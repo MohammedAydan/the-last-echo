@@ -128,6 +128,12 @@ const main = async (): Promise<void> => {
     if (entry.kind !== "prop" && entry.kind !== "env") continue;
     const source = resolve(REPO_ROOT, entry.runtimePath);
     const l0 = entry.triangles ?? triangleCount(await io.read(source));
+    // A scan whose topology will not decimate can ship variants that were built
+    // elsewhere (the Met statue's were). Those are kept, not overwritten.
+    if ((entry as { lodSource?: string }).lodSource === "delivered") {
+      rows.push({ assetId: entry.assetId, l0, l1: entry.lods?.[0]?.triangles ?? null, l2: entry.lods?.[1]?.triangles ?? null, bytes: 0, problems: [] });
+      continue;
+    }
     if (l0 < LOD_FLOOR_TRIANGLES) {
       delete entry.lods;
       continue;

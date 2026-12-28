@@ -940,16 +940,244 @@
       "creator": "The Metropolitan Museum of Art",
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "triangles": 11997,
+      "triangles": 4999,
       "sizeMeters": [
         0.56,
-        0.85,
+        0.84,
         0.73
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/statue_yuny_renenutet_collider.glb",
-      "bytes": 799180,
-      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Kept at 1024 textures because it is read at arm's length, the one justified exception to the 512 rule."
+      "bytes": 482236,
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Hero prop, so L0 is allowed 5000 triangles rather than the 1200 that ordinary props get, and it is kept at 1024 textures because it is read at arm's length. Delivered-file asset: the Met API has no 3D file endpoint, so it is reproduced from assets/source/met_yuny and not from a public URL."
+    },
+    {
+      "assetId": "prop.tool.crowbar_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/crowbar_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/crowbar_01",
+      "creator": "Alexander Otterbeck",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2300,
+      "sizeMeters": [
+        0.04,
+        0.56,
+        0.13
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/crowbar_01_collider.glb",
+      "bytes": 222676,
+      "notes": "Crowbar. Iron, used for levering blocks and opening crates."
+    },
+    {
+      "assetId": "prop.stool.folding_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/folding_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/folding_wooden_stool",
+      "creator": "Ulan Cabanilla",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.53,
+        0.44,
+        0.55
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/folding_01_collider.glb",
+      "bytes": 331276,
+      "notes": "Folding wooden stool for the camp."
+    },
+    {
+      "assetId": "prop.jug.metal_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/metal_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/metal_jug",
+      "creator": "Anzor Lezhava",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.2,
+        0.29,
+        0.2
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/metal_01_collider.glb",
+      "bytes": 224956,
+      "notes": "Metal water jug for the mess table."
+    },
+    {
+      "assetId": "prop.shoring.pier_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/pier_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/modular_wooden_pier",
+      "creator": "Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 5984,
+      "sizeMeters": [
+        3.09,
+        7.51,
+        19.03
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/pier_01_collider.glb",
+      "bytes": 834308,
+      "notes": "Modular timber pier, 19 m of posts and planks. Source for shoring and scaffold pieces; capped hard because the source is 84780 triangles."
+    },
+    {
+      "assetId": "prop.bed.iron_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/iron_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/old_bed_frame",
+      "creator": "Luca B",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3998,
+      "sizeMeters": [
+        0.9,
+        1.2,
+        2
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/iron_01_collider.glb",
+      "bytes": 433908,
+      "notes": "Iron bed frame for the sleeping tent."
+    },
+    {
+      "assetId": "prop.compass.brass_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/brass_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/seadogs_compass",
+      "creator": "Benny Weimer",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2997,
+      "sizeMeters": [
+        0.08,
+        0.09,
+        0.15
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/brass_01_collider.glb",
+      "bytes": 400112,
+      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render."
+    },
+    {
+      "assetId": "prop.basket.wicker_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wicker_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/wicker_basket_01",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2468,
+      "sizeMeters": [
+        0.38,
+        0.12,
+        0.29
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wicker_02_collider.glb",
+      "bytes": 329172,
+      "notes": "Open wicker basket for finds and tools."
+    },
+    {
+      "assetId": "prop.basket.wicker_03",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wicker_03.glb",
+      "sourceUrl": "https://polyhaven.com/a/wicker_basket_02",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2998,
+      "sizeMeters": [
+        0.37,
+        0.22,
+        0.27
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wicker_03_collider.glb",
+      "bytes": 379612,
+      "notes": "Wicker basket with a lid."
+    },
+    {
+      "assetId": "prop.broom.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_broom",
+      "creator": "Balen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2991,
+      "sizeMeters": [
+        0.49,
+        1.45,
+        0.11
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
+      "bytes": 477816,
+      "notes": "Wooden broom for sweeping the trench edge."
+    },
+    {
+      "assetId": "prop.bucket.wooden_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wooden_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_bucket_02",
+      "creator": "James Ray Cock",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2998,
+      "sizeMeters": [
+        0.61,
+        0.35,
+        0.61
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wooden_02_collider.glb",
+      "bytes": 360524,
+      "notes": "Second wooden bucket, different staves."
+    },
+    {
+      "assetId": "prop.ladder.wooden_04",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wooden_04.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_ladder_02",
+      "creator": "JN_3DPRINTINGNERD",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        0.99,
+        1.72,
+        0.62
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wooden_04_collider.glb",
+      "bytes": 336184,
+      "notes": "Second wooden ladder, shorter than the 3.5 m one."
+    },
+    {
+      "assetId": "prop.stool.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_stool_01",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.42,
+        0.44,
+        0.44
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
+      "bytes": 328544,
+      "notes": "Wooden stool."
     }
   ]
 }

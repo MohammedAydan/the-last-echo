@@ -759,7 +759,7 @@
         "M_Tile_04",
         "M_Temple_Base_R"
       ],
-      "notes": "The Temple of Dendur, Met object 547802, photogrammetry at real size (13.6 x 7.0 x 27.4 m). The build cuts the Met's gallery floor: the two tile materials and M_Temple_Base_R, which is the flat scan plate the museum captured around the temple, not the temple's own podium."
+      "notes": "The Temple of Dendur, Met object 547802, photogrammetry at real size (13.6 x 7.0 x 27.4 m). The build cuts the Met's gallery floor: the two tile materials and M_Temple_Base_R, which is the flat scan plate the museum captured around the temple, not the temple's own podium. Delivered-file asset: reproduced from assets/source/met_dendur, not from a public URL (the Met API has no 3D file endpoint)."
     },
     {
       "assetId": "prop.statue.yuny_renenutet",
@@ -773,9 +773,201 @@
         "type": "model",
         "resolution": "delivered"
       },
-      "triangleBudget": 12000,
+      "triangleBudget": 5000,
       "textureCap": 1024,
-      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Kept at 1024 textures because it is read at arm's length, the one justified exception to the 512 rule."
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Hero prop, so L0 is allowed 5000 triangles rather than the 1200 that ordinary props get, and it is kept at 1024 textures because it is read at arm's length. Delivered-file asset: the Met API has no 3D file endpoint, so it is reproduced from assets/source/met_yuny and not from a public URL."
+    },
+    {
+      "assetId": "prop.tool.crowbar_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "crowbar_01",
+      "licenseRecordId": "PH_CROWBAR_01",
+      "runtimePath": "assets/runtime/props/crowbar_01.glb",
+      "sourceDir": "assets/source/polyhaven_crowbar_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Crowbar. Iron, used for levering blocks and opening crates."
+    },
+    {
+      "assetId": "prop.stool.folding_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "folding_wooden_stool",
+      "licenseRecordId": "PH_FOLDING_WOODEN_STOOL",
+      "runtimePath": "assets/runtime/props/folding_01.glb",
+      "sourceDir": "assets/source/polyhaven_folding_wooden_stool",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Folding wooden stool for the camp."
+    },
+    {
+      "assetId": "prop.jug.metal_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "metal_jug",
+      "licenseRecordId": "PH_METAL_JUG",
+      "runtimePath": "assets/runtime/props/metal_01.glb",
+      "sourceDir": "assets/source/polyhaven_metal_jug",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Metal water jug for the mess table."
+    },
+    {
+      "assetId": "prop.shoring.pier_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "modular_wooden_pier",
+      "licenseRecordId": "PH_MODULAR_WOODEN_PIER",
+      "runtimePath": "assets/runtime/props/pier_01.glb",
+      "sourceDir": "assets/source/polyhaven_modular_wooden_pier",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 6000,
+      "textureCap": 512,
+      "notes": "Modular timber pier, 19 m of posts and planks. Source for shoring and scaffold pieces; capped hard because the source is 84780 triangles."
+    },
+    {
+      "assetId": "prop.bed.iron_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "old_bed_frame",
+      "licenseRecordId": "PH_OLD_BED_FRAME",
+      "runtimePath": "assets/runtime/props/iron_01.glb",
+      "sourceDir": "assets/source/polyhaven_old_bed_frame",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Iron bed frame for the sleeping tent."
+    },
+    {
+      "assetId": "prop.compass.brass_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "seadogs_compass",
+      "licenseRecordId": "PH_SEADOGS_COMPASS",
+      "runtimePath": "assets/runtime/props/brass_01.glb",
+      "sourceDir": "assets/source/polyhaven_seadogs_compass",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render."
+    },
+    {
+      "assetId": "prop.basket.wicker_02",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wicker_basket_01",
+      "licenseRecordId": "PH_WICKER_BASKET_01",
+      "runtimePath": "assets/runtime/props/wicker_02.glb",
+      "sourceDir": "assets/source/polyhaven_wicker_basket_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Open wicker basket for finds and tools."
+    },
+    {
+      "assetId": "prop.basket.wicker_03",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wicker_basket_02",
+      "licenseRecordId": "PH_WICKER_BASKET_02",
+      "runtimePath": "assets/runtime/props/wicker_03.glb",
+      "sourceDir": "assets/source/polyhaven_wicker_basket_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Wicker basket with a lid."
+    },
+    {
+      "assetId": "prop.broom.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_broom",
+      "licenseRecordId": "PH_WOODEN_BROOM",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_broom",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Wooden broom for sweeping the trench edge."
+    },
+    {
+      "assetId": "prop.bucket.wooden_02",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_bucket_02",
+      "licenseRecordId": "PH_WOODEN_BUCKET_02",
+      "runtimePath": "assets/runtime/props/wooden_02.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_bucket_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Second wooden bucket, different staves."
+    },
+    {
+      "assetId": "prop.ladder.wooden_04",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_ladder_02",
+      "licenseRecordId": "PH_WOODEN_LADDER_02",
+      "runtimePath": "assets/runtime/props/wooden_04.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_ladder_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Second wooden ladder, shorter than the 3.5 m one."
+    },
+    {
+      "assetId": "prop.stool.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_stool_01",
+      "licenseRecordId": "PH_WOODEN_STOOL_01",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_stool_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Wooden stool."
     }
   ]
 }

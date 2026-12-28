@@ -99,6 +99,14 @@
           "notes": {
             "type": "string",
             "maxLength": 400
+          },
+          "lodSource": {
+            "type": "string",
+            "enum": [
+              "generated",
+              "delivered"
+            ],
+            "description": "Where the LOD variants came from. Delivered variants are kept as shipped because the source topology will not decimate further."
           }
         },
         "allOf": [

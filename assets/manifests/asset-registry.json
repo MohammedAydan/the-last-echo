@@ -1055,9 +1055,282 @@
       "licenseRecordId": "MET_YUNY",
       "sourcePath": "assets/source/met_yuny/statue_yuny.gltf",
       "colliderPath": "assets/runtime/colliders/statue_yuny_renenutet_collider.glb",
-      "triangles": 11997,
-      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Kept at 1024 textures because it is read at arm's length, the one justified exception to the 512 rule.",
-      "lods": []
+      "triangles": 4999,
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Hero prop, so L0 is allowed 5000 triangles rather than the 1200 that ordinary props get, and it is kept at 1024 textures because it is read at arm's length. Delivered-file asset: the Met API has no 3D file endpoint, so it is reproduced from assets/source/met_yuny and not from a public URL.",
+      "lodSource": "delivered",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_yuny_renenutet_l1.glb",
+          "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_yuny_renenutet_l2.glb",
+          "triangles": 327
+        }
+      ]
+    },
+    {
+      "assetId": "prop.tool.crowbar_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/crowbar_01.glb",
+      "licenseRecordId": "PH_CROWBAR_01",
+      "sourcePath": "assets/source/polyhaven_crowbar_01/crowbar_01_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/crowbar_01_collider.glb",
+      "triangles": 2300,
+      "notes": "Crowbar. Iron, used for levering blocks and opening crates.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/crowbar_01_l1.glb",
+          "triangles": 1150
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/crowbar_01_l2.glb",
+          "triangles": 300
+        }
+      ]
+    },
+    {
+      "assetId": "prop.stool.folding_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/folding_01.glb",
+      "licenseRecordId": "PH_FOLDING_WOODEN_STOOL",
+      "sourcePath": "assets/source/polyhaven_folding_wooden_stool/folding_wooden_stool_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/folding_01_collider.glb",
+      "triangles": 3000,
+      "notes": "Folding wooden stool for the camp.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/folding_01_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/folding_01_l2.glb",
+          "triangles": 349
+        }
+      ]
+    },
+    {
+      "assetId": "prop.jug.metal_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/metal_01.glb",
+      "licenseRecordId": "PH_METAL_JUG",
+      "sourcePath": "assets/source/polyhaven_metal_jug/metal_jug_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/metal_01_collider.glb",
+      "triangles": 3000,
+      "notes": "Metal water jug for the mess table.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/metal_01_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/metal_01_l2.glb",
+          "triangles": 300
+        }
+      ]
+    },
+    {
+      "assetId": "prop.shoring.pier_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/pier_01.glb",
+      "licenseRecordId": "PH_MODULAR_WOODEN_PIER",
+      "sourcePath": "assets/source/polyhaven_modular_wooden_pier/modular_wooden_pier_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/pier_01_collider.glb",
+      "triangles": 5984,
+      "notes": "Modular timber pier, 19 m of posts and planks. Source for shoring and scaffold pieces; capped hard because the source is 84780 triangles.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/pier_01_l1.glb",
+          "triangles": 1607
+        }
+      ]
+    },
+    {
+      "assetId": "prop.bed.iron_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/iron_01.glb",
+      "licenseRecordId": "PH_OLD_BED_FRAME",
+      "sourcePath": "assets/source/polyhaven_old_bed_frame/old_bed_frame_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/iron_01_collider.glb",
+      "triangles": 3998,
+      "notes": "Iron bed frame for the sleeping tent.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/iron_01_l1.glb",
+          "triangles": 1199
+        }
+      ]
+    },
+    {
+      "assetId": "prop.compass.brass_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/brass_01.glb",
+      "licenseRecordId": "PH_SEADOGS_COMPASS",
+      "sourcePath": "assets/source/polyhaven_seadogs_compass/seadogs_compass_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/brass_01_collider.glb",
+      "triangles": 2997,
+      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/brass_01_l1.glb",
+          "triangles": 1263
+        }
+      ]
+    },
+    {
+      "assetId": "prop.basket.wicker_02",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/wicker_02.glb",
+      "licenseRecordId": "PH_WICKER_BASKET_01",
+      "sourcePath": "assets/source/polyhaven_wicker_basket_01/wicker_basket_01_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/wicker_02_collider.glb",
+      "triangles": 2468,
+      "notes": "Open wicker basket for finds and tools.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/wicker_02_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/wicker_02_l2.glb",
+          "triangles": 300
+        }
+      ]
+    },
+    {
+      "assetId": "prop.basket.wicker_03",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/wicker_03.glb",
+      "licenseRecordId": "PH_WICKER_BASKET_02",
+      "sourcePath": "assets/source/polyhaven_wicker_basket_02/wicker_basket_02_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/wicker_03_collider.glb",
+      "triangles": 2998,
+      "notes": "Wicker basket with a lid.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/wicker_03_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/wicker_03_l2.glb",
+          "triangles": 296
+        }
+      ]
+    },
+    {
+      "assetId": "prop.broom.wooden_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "licenseRecordId": "PH_WOODEN_BROOM",
+      "sourcePath": "assets/source/polyhaven_wooden_broom/wooden_broom_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
+      "triangles": 2991,
+      "notes": "Wooden broom for sweeping the trench edge.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/wooden_01_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
+          "triangles": 300
+        }
+      ]
+    },
+    {
+      "assetId": "prop.bucket.wooden_02",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/wooden_02.glb",
+      "licenseRecordId": "PH_WOODEN_BUCKET_02",
+      "sourcePath": "assets/source/polyhaven_wooden_bucket_02/wooden_bucket_02_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/wooden_02_collider.glb",
+      "triangles": 2998,
+      "notes": "Second wooden bucket, different staves.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/wooden_02_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/wooden_02_l2.glb",
+          "triangles": 588
+        }
+      ]
+    },
+    {
+      "assetId": "prop.ladder.wooden_04",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/wooden_04.glb",
+      "licenseRecordId": "PH_WOODEN_LADDER_02",
+      "sourcePath": "assets/source/polyhaven_wooden_ladder_02/wooden_ladder_02_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/wooden_04_collider.glb",
+      "triangles": 4000,
+      "notes": "Second wooden ladder, shorter than the 3.5 m one.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/wooden_04_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
+          "triangles": 373
+        }
+      ]
+    },
+    {
+      "assetId": "prop.stool.wooden_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "licenseRecordId": "PH_WOODEN_STOOL_01",
+      "sourcePath": "assets/source/polyhaven_wooden_stool_01/wooden_stool_01_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
+      "triangles": 3000,
+      "notes": "Wooden stool.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/wooden_01_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
+          "triangles": 300
+        }
+      ]
     }
   ]
 }
