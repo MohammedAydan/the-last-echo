@@ -435,11 +435,16 @@
           "arm"
         ]
       },
-      "textureCap": 1024,
-      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched.",
+      "textureCap": 2048,
+      "notes": "Open desert sand. Base colour graded to pale grey-warm (the source albedo doubled the dawn light and read terracotta) and baked at 2k with grain at 0.5 m and structure at 2 m, so the mip chain keeps variation at distance instead of averaging to flat colour. Normal and roughness untouched.",
       "colourGrade": {
         "saturation": 0.5,
         "brightness": 1.08
+      },
+      "detailBake": {
+        "size": 2048,
+        "grainCycles": 8,
+        "structureCycles": 2
       }
     },
     {

@@ -604,10 +604,10 @@
         0,
         1
       ],
-      "textureCapPixels": 1024,
+      "textureCapPixels": 2048,
       "colliderPath": null,
-      "bytes": 1386160,
-      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched."
+      "bytes": 1856856,
+      "notes": "Open desert sand. Base colour graded to pale grey-warm (the source albedo doubled the dawn light and read terracotta) and baked at 2k with grain at 0.5 m and structure at 2 m, so the mip chain keeps variation at distance instead of averaging to flat colour. Normal and roughness untouched."
     },
     {
       "assetId": "mat.sand.excavated_01",
@@ -855,25 +855,6 @@
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
       "bytes": 213416,
       "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
-    },
-    {
-      "assetId": "mat.detail.sand_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/materials/detail_sand_01.glb",
-      "sourceUrl": "project-original",
-      "creator": "THE LAST ECHO",
-      "licence": "project-original",
-      "licenceUrl": "project-original",
-      "triangles": 2,
-      "sizeMeters": [
-        1,
-        0,
-        1
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/materials/detail_sand_01_collider.glb",
-      "bytes": 93944,
-      "notes": "Sand detail map. Greyscale grain and grit, tileable, values 0.82-1.0. Multiply over mat.sand.desert_01 at 0.5 m per tile to restore detail past 15 m. Neutral: it does not shift hue."
     },
     {
       "assetId": "mat.detail.canvas_01",

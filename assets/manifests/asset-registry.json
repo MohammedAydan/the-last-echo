@@ -638,7 +638,7 @@
       "licenseRecordId": "PH_TEX_AERIAL_SAND",
       "sourcePath": "assets/source/polyhaven_tex_aerial_sand/aerial_sand_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched."
+      "notes": "Open desert sand. Base colour graded to pale grey-warm (the source albedo doubled the dawn light and read terracotta) and baked at 2k with grain at 0.5 m and structure at 2 m, so the mip chain keeps variation at distance instead of averaging to flat colour. Normal and roughness untouched."
     },
     {
       "assetId": "mat.sand.excavated_01",
@@ -770,16 +770,6 @@
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
       "triangles": 336,
       "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
-    },
-    {
-      "assetId": "mat.detail.sand_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/detail_sand_01.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/materials/detail_sand_01_collider.glb",
-      "triangles": 2,
-      "notes": "Sand detail map. Greyscale grain and grit, tileable, values 0.82-1.0. Multiply over mat.sand.desert_01 at 0.5 m per tile to restore detail past 15 m. Neutral: it does not shift hue."
     },
     {
       "assetId": "mat.detail.canvas_01",

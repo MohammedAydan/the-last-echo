@@ -21,7 +21,6 @@ import sharp from "sharp";
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const REGISTRY_PATH = resolve(REPO_ROOT, "assets/manifests/asset-registry.json");
 const CATALOG_PATH = resolve(REPO_ROOT, "assets/manifests/asset-catalog.json");
-const CSV_PATH = resolve(REPO_ROOT, "assets/licenses/ASSET_LICENSES.csv");
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 

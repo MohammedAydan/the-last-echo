@@ -67,6 +67,7 @@ interface LibraryItem {
   readonly sourceDir: string;
   readonly fetch: { readonly type: string; readonly resolution: string; readonly maps?: readonly string[] };
   readonly colourGrade?: { readonly saturation?: number; readonly brightness?: number };
+  readonly detailBake?: { readonly size: number; readonly grainCycles: number; readonly structureCycles: number };
   readonly triangleBudget?: number;
   readonly textureCap?: number;
   readonly notes?: string;
@@ -145,6 +146,59 @@ const gradeAlbedo = async (
     normal: await read(images.normal),
     orm: await read(images.orm),
   };
+};
+
+
+/** Periodic value noise: the lattice wraps, so the bake stays tileable. */
+const tileNoise = (size: number, lattice: number, seed: number): Float32Array => {
+  const out = new Float32Array(size * size);
+  const hash = (x: number, y: number): number => {
+    const n = Math.sin((((x % lattice) + lattice) % lattice) * 127.1 + ((((y % lattice) + lattice) % lattice)) * 311.7 + seed * 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const fade = (t: number): number => t * t * (3 - 2 * t);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const fx = (x / size) * lattice;
+      const fy = (y / size) * lattice;
+      const x0 = Math.floor(fx);
+      const y0 = Math.floor(fy);
+      const tx = fade(fx - x0);
+      const ty = fade(fy - y0);
+      const a = hash(x0, y0);
+      const b = hash(x0 + 1, y0);
+      const c = hash(x0, y0 + 1);
+      const d = hash(x0 + 1, y0 + 1);
+      out[y * size + x] = (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
+    }
+  }
+  return out;
+};
+
+/**
+ * Bakes two scales of detail into the albedo itself, because the engine has a
+ * single diffuse slot and no detail slot. Whole-number cycle counts keep the
+ * result tileable: grain at 8 cycles per tile and structure at 2.
+ */
+const bakeDetail = async (
+  albedo: Uint8Array,
+  size: number,
+  scales: { readonly grainCycles: number; readonly structureCycles: number },
+): Promise<Uint8Array> => {
+  const base = await sharp(Buffer.from(albedo)).resize(size, size, { fit: "fill", kernel: "lanczos3" }).raw().toBuffer({ resolveWithObject: true });
+  const grain = tileNoise(size, scales.grainCycles, 5);
+  const structure = tileNoise(size, scales.structureCycles, 31);
+  const out = Buffer.alloc(base.data.length);
+  for (let index = 0; index < size * size; index += 1) {
+    const g = 0.9 + (grain[index] ?? 0.5) * 0.1;
+    const s = 0.93 + (structure[index] ?? 0.5) * 0.07;
+    const factor = g * s;
+    out[index * 3] = Math.min(255, Math.round((base.data[index * 3] ?? 0) * factor));
+    out[index * 3 + 1] = Math.min(255, Math.round((base.data[index * 3 + 1] ?? 0) * factor));
+    out[index * 3 + 2] = Math.min(255, Math.round((base.data[index * 3 + 2] ?? 0) * factor));
+  }
+  const encoded = await sharp(out, { raw: { width: size, height: size, channels: 3 } }).jpeg({ quality: 92 }).toBuffer();
+  return new Uint8Array(encoded);
 };
 
 /** Caps every embedded texture at `cap` pixels, re-encoding to JPEG. */
@@ -374,9 +428,16 @@ const buildMaterialGlb = async (
   const texture = (name: string, bytes: Uint8Array) =>
     document.createTexture(name).setImage(bytes).setMimeType("image/jpeg");
 
+  const albedo =
+    item.detailBake === undefined
+      ? graded.albedo
+      : await bakeDetail(graded.albedo, item.detailBake.size, {
+          grainCycles: item.detailBake.grainCycles,
+          structureCycles: item.detailBake.structureCycles,
+        });
   const material = document
     .createMaterial(item.assetId)
-    .setBaseColorTexture(texture("albedo", graded.albedo))
+    .setBaseColorTexture(texture("albedo", albedo))
     .setNormalTexture(texture("normal", graded.normal))
     .setMetallicRoughnessTexture(texture("orm", graded.orm))
     .setOcclusionTexture(texture("orm", graded.orm))
@@ -401,7 +462,7 @@ const buildMaterialGlb = async (
   return {
     triangles: triangleCount(document),
     size: [1, 0, 1],
-    modifications: `material rebuilt as a 1 m quad with base colour, normal and packed occlusion/roughness/metal; textures capped at ${cap}px${item.colourGrade ? `; albedo graded (saturation ${item.colourGrade.saturation ?? 1}, brightness ${item.colourGrade.brightness ?? 1})` : ""}`,
+    modifications: `material rebuilt as a 1 m quad with base colour, normal and packed occlusion/roughness/metal; textures capped at ${cap}px${item.detailBake ? `; albedo baked at ${item.detailBake.size}px with grain at ${item.detailBake.grainCycles} and structure at ${item.detailBake.structureCycles} cycles per tile` : ""}${item.colourGrade ? `; albedo graded (saturation ${item.colourGrade.saturation ?? 1}, brightness ${item.colourGrade.brightness ?? 1})` : ""}`,
   };
 };
 
