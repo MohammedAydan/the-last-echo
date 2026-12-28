@@ -16,6 +16,11 @@ interface EchoBenchApi {
   result(): unknown;
 }
 
+interface EchoThreatApi {
+  snapshot(): { state: string; awareness: number; target: readonly [number, number, number] | null; warning: boolean };
+  hearNoise(kind: string, intensity: number, position: readonly [number, number, number], decoy?: boolean): void;
+}
+
 interface EchoPlayerSnapshot {
   readonly position: readonly [number, number, number];
   readonly eye: readonly [number, number, number];
@@ -45,6 +50,7 @@ declare global {
     __ECHO_BENCH_RESULT__?: unknown;
     __ECHO_PLAYER__?: EchoPlayerApi;
     __ECHO_INTERACTION__?: EchoInteractionApi;
+    __ECHO_THREAT__?: EchoThreatApi;
   }
 }
 

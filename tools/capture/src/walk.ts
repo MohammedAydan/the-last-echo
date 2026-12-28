@@ -51,6 +51,11 @@ const main = async (): Promise<void> => {
     await page.waitForTimeout(400);
     const evidenceAfter = await page.evaluate(() => window.__ECHO_INTERACTION__?.state()["evidence_mahmoud"] ?? null);
 
+    const threatBefore = await page.evaluate(() => window.__ECHO_THREAT__?.snapshot() ?? null);
+    await page.evaluate(() => window.__ECHO_THREAT__?.hearNoise("run", 1, [0, 0, 0]));
+    await page.waitForTimeout(300);
+    const threatAfter = await page.evaluate(() => window.__ECHO_THREAT__?.snapshot() ?? null);
+
     await page.screenshot({ path: outPath });
 
     const travelled = Math.hypot(
@@ -71,6 +76,9 @@ const main = async (): Promise<void> => {
       promptShown: promptBefore?.interactionId ?? null,
       evidenceBefore,
       evidenceAfter,
+      threatBefore: threatBefore?.awareness ?? null,
+      threatAfter: threatAfter?.awareness ?? null,
+      threatState: threatAfter?.state ?? null,
       consoleErrors,
       screenshot: outPath,
     };
@@ -84,6 +92,9 @@ const main = async (): Promise<void> => {
     if (summary.promptShown !== "inspect_recorder_case") failures.push("no prompt when facing the recorder case");
     if (!(typeof evidenceAfter === "number" && typeof evidenceBefore === "number" && evidenceAfter > evidenceBefore)) {
       failures.push("pressing E did not advance the story state");
+    }
+    if (!(typeof threatAfter?.awareness === "number" && typeof threatBefore?.awareness === "number" && threatAfter.awareness > threatBefore.awareness)) {
+      failures.push("a noise did not raise the Listener's awareness");
     }
     if (consoleErrors.length > 0) failures.push(`console errors: ${consoleErrors.join(" | ")}`);
     if (failures.length > 0) {
