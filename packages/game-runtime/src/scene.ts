@@ -15,6 +15,8 @@ import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
 import { buildStructures } from "./visuals/structures.js";
+import { adoptMaps } from "./visuals/materials.js";
+import type { MaterialOverrides } from "./boot.js";
 
 export interface SceneEnvironment {
   readonly materials: MaterialLibrary;
@@ -71,6 +73,7 @@ export const buildScene = (
   level: ResolvedLevel,
   instances: ReadonlyMap<string, Entity> = new Map(),
   structureInstances: ReadonlyMap<string, Entity> = new Map(),
+  materialOverrides: MaterialOverrides = {},
 ): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
@@ -79,6 +82,14 @@ export const buildScene = (
   const lighting = buildLighting(app, root);
   const sky = buildSky(app, root, bounds);
   const materials = createMaterialLibrary(app);
+  // A library PBR set replaces the procedural one on the surfaces it belongs
+  // to, while the geometry, the tiling and the cut holes stay exactly as they
+  // are: the ground is slabs with real holes in it, not a mesh.
+  adoptMaps(materials.sand, materialOverrides.ground);
+  adoptMaps(materials.sandBox, materialOverrides.ground);
+  adoptMaps(materials.sandCut, materialOverrides.cut);
+  adoptMaps(materials.sandCutBox, materialOverrides.cut);
+  adoptMaps(materials.strata, materialOverrides.cut);
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);

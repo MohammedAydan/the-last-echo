@@ -196,6 +196,27 @@ const makeMaterial = (surfaceMap: Surface | null, options: MaterialOptions): Sta
   return material;
 };
 
+
+/**
+ * Copies a library PBR set's maps onto one of the procedural materials. Only
+ * the maps move: tiling, tint and the geometry that carries them are the
+ * runtime's, because the ground is a slab with real holes cut in it and the
+ * sand is not a quad.
+ */
+export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined): void => {
+  if (source === undefined) return;
+  if (source.diffuseMap !== null) {
+    target.diffuseMap = source.diffuseMap;
+    target.diffuseMapTiling = target.diffuseMapTiling;
+  }
+  if (source.normalMap !== null) target.normalMap = source.normalMap;
+  if (source.glossMap !== null) target.glossMap = source.glossMap;
+  if (source.metalnessMap !== null) target.metalnessMap = source.metalnessMap;
+  if (source.aoMap !== null) target.aoMap = source.aoMap;
+  target.useMetalness = true;
+  target.update();
+};
+
 export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const surfaces = {
     sand: surface(app, {

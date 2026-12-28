@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { Application, Asset, Entity, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO } from "playcanvas";
+import { Application, Asset, Entity, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -150,6 +150,45 @@ const loadStructureAssets = async (
   return instances;
 };
 
+
+/** The material quads the library ships: a 1 m plane carrying one PBR set. */
+const MATERIAL_SLOTS = {
+  ground: "mat.sand.desert_01",
+  cut: "mat.sand.excavated_01",
+} as const;
+
+export type MaterialOverrides = Partial<Record<keyof typeof MATERIAL_SLOTS, StandardMaterial>>;
+
+/**
+ * Loads a PBR set from the library by taking the material off its 1 m quad.
+ * Absent from the registry means the procedural material stays, so a tree
+ * without the library still draws exactly as it did.
+ */
+const loadMaterialAssets = async (app: Application, registry: AssetRegistry): Promise<MaterialOverrides> => {
+  const overrides: MaterialOverrides = {};
+  const resolver = createResolver(registry);
+  for (const [slot, assetId] of Object.entries(MATERIAL_SLOTS) as [keyof typeof MATERIAL_SLOTS, string][]) {
+    const resolved = resolver.resolve(assetId as AssetId, { requireReady: true });
+    if (!resolved.ok) continue;
+    const asset = new Asset(`asset:${assetId}`, "container", { url: resolved.value.url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`material ${assetId}: could not load: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+    if (typeof container.instantiateRenderEntity !== "function") {
+      throw new GameBootError(`material ${assetId}: not a scene container`, []);
+    }
+    const quad = container.instantiateRenderEntity();
+    const source = quad.render?.meshInstances[0]?.material;
+    if (source !== undefined && source !== null) overrides[slot] = source as unknown as StandardMaterial;
+    quad.destroy();
+  }
+  return overrides;
+};
+
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const status: MutableAppStatus = {
     state: "booting",
@@ -190,7 +229,8 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   const instances = await loadEntityAssets(app, data.value.level);
   const structureInstances = await loadStructureAssets(app, data.value.level, data.value.registry);
-  const scene = buildScene(app, data.value.level, instances, structureInstances);
+  const materialOverrides = await loadMaterialAssets(app, data.value.registry);
+  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides);
 
   app.on("update", () => {
     status.frameCount += 1;
