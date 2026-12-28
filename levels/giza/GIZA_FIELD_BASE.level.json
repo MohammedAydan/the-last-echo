@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "levelId": "GIZA_FIELD_BASE",
-  "displayName": "\u063a\u0628\u0627\u0631 \u0641\u0648\u0642 \u0627\u0644\u0647\u0636\u0628\u0629",
+  "displayName": "غبار فوق الهضبة",
   "worldBounds": {
     "x": 800,
     "y": 700,
@@ -1774,6 +1774,34 @@
         18.0
       ],
       "surface": "rubble"
+    },
+    {
+      "id": "trench_floor",
+      "min": [
+        -8.0,
+        -2.5,
+        6.8
+      ],
+      "max": [
+        3.0,
+        -2.4,
+        10.2
+      ],
+      "surface": "rubble"
+    },
+    {
+      "id": "pit_floor",
+      "min": [
+        3.0,
+        -2.9,
+        1.0
+      ],
+      "max": [
+        21.0,
+        -2.8,
+        13.0
+      ],
+      "surface": "debris"
     }
   ],
   "audioEmitters": [
