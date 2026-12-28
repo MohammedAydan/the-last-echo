@@ -22,7 +22,9 @@ import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut, type GroundSurface } from "./visuals/site.js";
+import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
+import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
@@ -37,6 +39,10 @@ export interface SceneHandle {
   readonly camera: Entity;
   readonly entityCount: number;
   readonly structureNodeCount: number;
+  /** Far ground beyond worldBounds, null when no terrain was delivered. */
+  readonly terrain: TerrainHandle | null;
+  /** Instanced ground debris for the first 50 m, null when none was delivered. */
+  readonly scatter: ScatterHandle | null;
   readonly environment: SceneEnvironment;
   dispose(): void;
 }
@@ -53,6 +59,26 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 };
 
 const STAND_IN_SIZE = 0.6;
+
+/** The camp clearing, where the ground is trampled and dusty. */
+const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
+
+/** Dried rain pools on the plateau: cracked mud, a few metres across. */
+const DRY_POOLS: readonly (readonly [number, number, number, number])[] = [
+  [58, 28, 15, 8],
+  [-96, -34, 19, 9],
+  [148, 24, 12, 7],
+];
+
+/** A PBR set adopted onto a copy of the procedural sand material. */
+const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number): GroundSurface => {
+  const material = base.clone();
+  adoptMaps(material, maps);
+  return { material, tileMetres };
+};
+
+const insideCut = (cuts: readonly Cut[], x: number, z: number, margin: number): boolean =>
+  cuts.some((cut) => x > cut.x0 - margin && x < cut.x1 + margin && z > cut.z0 - margin && z < cut.z1 + margin);
 
 const standInMaterial = (colour: Color, emissive: boolean): StandardMaterial => {
   const material = new StandardMaterial();
@@ -84,6 +110,8 @@ export const buildScene = (
   structureInstances: ReadonlyMap<string, Entity> = new Map(),
   materialOverrides: MaterialOverrides = {},
   skyTextures: SkyTextures | null = null,
+  terrainAssets: TerrainAssets | null = null,
+  scatterPieces: readonly ScatterPiece[] = [],
 ): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
@@ -122,11 +150,44 @@ export const buildScene = (
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);
+
+  // Four ground sets, one per surface the player crosses: wind-rippled sand
+  // over most of the plateau, gravel on the rim apron where the spoil and the
+  // feet are, cracked mud in the dried pools, dusty soil in the camp clearing.
+  // They share one palette, so a change between them reads as a change of
+  // surface rather than a change of colour.
+  const groundSets = {
+    ripples: { material: materials.sand, tileMetres: 1.2 },
+    gravel: groundSet(materials.sand, materialOverrides.apron, 1.0),
+    mud: groundSet(materials.sand, materialOverrides.mud, 1.5),
+    dust: groundSet(materials.sand, materialOverrides.dust, 2.0),
+  } as const;
+  const surfaceAt = (x: number, z: number): GroundSurface => {
+    for (const [poolX, poolZ, radiusX, radiusZ] of DRY_POOLS) {
+      const dx = (x - poolX) / radiusX;
+      const dz = (z - poolZ) / radiusZ;
+      if (dx * dx + dz * dz < 1) return groundSets.mud;
+    }
+    if (Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]) < 16) return groundSets.dust;
+    if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
+    return groundSets.ripples;
+  };
+
   const groundCells = level.manifest.environment?.groundCells;
-  buildGround(app, root, bounds, cuts, materials.sand, {
+  buildGround(app, root, bounds, cuts, surfaceAt, {
     size: groundCells?.size ?? DEFAULT_GROUND_GRID.size,
     origin: groundCells?.origin ?? DEFAULT_GROUND_GRID.origin,
   });
+
+  // The far ground starts exactly where the plateau ends, so it goes in before
+  // anything is placed on the ground and everything can ask it for a height.
+  const terrain = terrainAssets === null
+    ? null
+    : buildTerrain(root, terrainAssets.rings, terrainAssets.fields, {
+        material: groundSets.ripples.material,
+        tileMetres: groundSets.ripples.tileMetres,
+      });
+  const heightAt = (x: number, z: number): number => (terrain === null ? 0 : terrain.heightAt(x, z));
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
@@ -139,7 +200,14 @@ export const buildScene = (
     const loaded = instances.get(entity.id);
     if (loaded !== undefined) {
       const scale = entity.scale ?? 1;
-      loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
+      // y comes from the ground, not from the manifest: the plateau is flat at
+      // zero but the far ground is real relief, and a prop placed at y = 0 out
+      // there floats or sinks.
+      loaded.setPosition(
+        entity.position[0],
+        entity.position[1] + heightAt(entity.position[0], entity.position[2]),
+        entity.position[2],
+      );
       loaded.setEulerAngles(0, entity.yaw, 0);
       loaded.setLocalScale(scale, scale, scale);
       loaded.forEach((node) => {
@@ -161,10 +229,18 @@ export const buildScene = (
     const node = new Entity(`standin:${entity.id}`);
     node.addComponent("render", { type: "box", material, castShadows: true, receiveShadows: true });
     node.setLocalScale(STAND_IN_SIZE, STAND_IN_SIZE, STAND_IN_SIZE);
-    node.setPosition(entity.position[0], entity.position[1] + STAND_IN_SIZE / 2, entity.position[2]);
+    node.setPosition(
+      entity.position[0],
+      entity.position[1] + heightAt(entity.position[0], entity.position[2]) + STAND_IN_SIZE / 2,
+      entity.position[2],
+    );
     node.setEulerAngles(0, entity.yaw, 0);
     root.addChild(node);
   }
+
+  const scatter = scatterPieces.length === 0
+    ? null
+    : buildScatter(app, root, scatterPieces, { heightAt, bounds, camp: CAMP_CENTRE });
 
   const camera = new Entity("player-camera");
   camera.addComponent("camera", {
@@ -230,6 +306,8 @@ export const buildScene = (
     camera,
     entityCount: level.entities.length,
     structureNodeCount,
+    terrain,
+    scatter,
     environment: {
       materials,
       dispose: () => {
@@ -239,6 +317,8 @@ export const buildScene = (
       },
     },
     dispose: () => {
+      scatter?.dispose();
+      terrain?.dispose();
       root.destroy();
       if (frame !== null && cameraComponent !== undefined) cameraComponent.framePasses = [];
       frame?.destroy();

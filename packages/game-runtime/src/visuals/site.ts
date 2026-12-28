@@ -259,7 +259,14 @@ export interface GroundGrid {
 /** The grid a manifest gets when it does not describe one. */
 export const DEFAULT_GROUND_GRID: GroundGrid = { size: 16, origin: [0, 0] };
 
-export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], material: StandardMaterial, grid: GroundGrid = DEFAULT_GROUND_GRID): Entity => {
+/** One part of the plateau: a PBR set and the world size its maps cover. */
+export interface GroundSurface {
+  readonly material: StandardMaterial;
+  /** World metres one repeat of the maps covers. */
+  readonly tileMetres: number;
+}
+
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
   for (const cut of cuts) {
@@ -279,7 +286,6 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
 
   const xList = [...xs].sort((a, b) => a - b);
   const zList = [...zs].sort((a, b) => a - b);
-  const detail = 4;
 
   const group = new Entity("ground");
   parent.addChild(group);
@@ -293,23 +299,34 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       if (cuts.some((cut) => inside(cut, (x0 + x1) / 2, (z0 + z1) / 2))) continue;
       const width = x1 - x0;
       const depth = z1 - z0;
-      // Each slab gets its own tiling so the sand detail stays at 4 m per tile
-      // however big the slab is. A shared material would stretch one tile across
-      // two hundred metres.
-      const slab = material.clone();
-      slab.diffuseMapTiling = new Vec2(width / detail, depth / detail);
-      slab.normalMapTiling = new Vec2(width / detail, depth / detail);
+      const surface = surfaceAt((x0 + x1) / 2, (z0 + z1) / 2);
+      // Each slab gets its own tiling so the ground grain keeps the world size
+      // it was authored at however big the slab is. A shared material would
+      // stretch one tile across two hundred metres.
+      const tile = surface.tileMetres;
+      const slab = surface.material.clone();
+      slab.diffuseMapTiling = new Vec2(width / tile, depth / tile);
+      slab.normalMapTiling = new Vec2(width / tile, depth / tile);
       // Every slab samples from a different corner of the texture. Shared
       // tiling repeats the same grain in a grid, which reads as a pattern from
       // a few metres away; the hash keeps the world identical on every load.
       const offsetX = ((ix * 37 + iz * 11) % 7) / 7;
       const offsetZ = ((ix * 13 + iz * 29) % 5) / 5;
       slab.diffuseMapOffset = new Vec2(offsetX, offsetZ);
-      // The relief keeps a tighter scale than the colour: it is the only thing
-      // still carrying detail once the colour map has blurred out.
-      slab.normalMapTiling = new Vec2(width / 1.1, depth / 1.1);
       slab.normalMapOffset = new Vec2(offsetX, offsetZ);
-      const macro = 0.9 + 0.2 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
+      // A second sample of the same map, rotated 90 degrees and 2.7x larger.
+      // The two periods never line up, so the tile stops reading as a grid even
+      // though it is one texture sampled twice.
+      if (slab.diffuseMap !== null) {
+        slab.diffuseDetailMap = slab.diffuseMap;
+        slab.diffuseDetailMapTiling = new Vec2(width / (tile * 2.7), depth / (tile * 2.7));
+        slab.diffuseDetailMapRotation = 90;
+        slab.diffuseDetailMode = "overlay";
+      }
+      // Large-scale variation, one value per slab. It stays inside a few percent
+      // on purpose: a stronger tint turns every slab edge into a visible line,
+      // which is the grid the macro is supposed to remove.
+      const macro = 0.97 + 0.06 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
       slab.diffuse = new Color(slab.diffuse.r * macro, slab.diffuse.g * macro, slab.diffuse.b * macro);
       slab.update();
       const node = new Entity(`ground-slab-${ix}-${iz}`);

@@ -22,6 +22,8 @@ import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
 import type { AssetId } from "@echo/shared-contracts";
+import { decodeHeightField, type HeightField, type TerrainAssets } from "./visuals/terrain.js";
+import type { ScatterPiece } from "./visuals/scatter.js";
 
 export interface AppStatus {
   readonly state: "booting" | "ready" | "error";
@@ -157,7 +159,10 @@ const loadStructureAssets = async (
 
 /** The material quads the library ships: a 1 m plane carrying one PBR set. */
 const MATERIAL_SLOTS = {
-  ground: "mat.sand.desert_01",
+  ground: "mat.ground.sand_ripples_01",
+  apron: "mat.ground.gravel_01",
+  mud: "mat.ground.mud_crust_01",
+  dust: "mat.ground.dusty_soil_01",
   cut: "mat.sand.excavated_01",
 } as const;
 
@@ -193,6 +198,105 @@ const loadMaterialAssets = async (app: Application, registry: AssetRegistry): Pr
   return overrides;
 };
 
+
+/** Far ground: the three rings and the height fields that go with them. */
+const TERRAIN_ASSET = "env.terrain.plateau";
+const TERRAIN_FIELDS = ["env.terrain.collider_fine", "env.terrain.collider_coarse"] as const;
+
+const instantiateContainer = (asset: Asset, label: string): Entity => {
+  const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+  if (typeof container.instantiateRenderEntity !== "function") {
+    throw new GameBootError(`${label} is not a scene container`, []);
+  }
+  return container.instantiateRenderEntity();
+};
+
+const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Promise<TerrainAssets | null> => {
+  const entry = registry.assets.find((candidate) => candidate.assetId === TERRAIN_ASSET);
+  if (entry === undefined || entry.status !== "ready") return null;
+  const resolver = createResolver(registry);
+  const resolved = resolver.resolve(TERRAIN_ASSET as AssetId, { requireReady: true });
+  if (!resolved.ok) return null;
+
+  // The registry keeps the coarse rings as LOD entries on one asset, and every
+  // path in it is already validated against the runtime tree, so the URL is the
+  // path with the same relative prefix the resolver puts on the first ring.
+  const lodPaths = (entry as { lods?: readonly { runtimePath?: string }[] }).lods ?? [];
+  const urls = [resolved.value.url, ...lodPaths.map((lod) => `./${lod.runtimePath ?? ""}`).filter((url) => url !== "./")];
+
+  const rings: Entity[] = [];
+  for (const [index, url] of urls.entries()) {
+    const asset = new Asset(`asset:terrain-lod${index}`, "container", { url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`terrain ring ${index}: could not load ${url}: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    const ring = instantiateContainer(asset, `terrain ring ${index} (${url})`);
+    ring.name = `terrain-ring-${index}`;
+    rings.push(ring);
+  }
+
+  const fields: (HeightField | null)[] = [];
+  for (const assetId of TERRAIN_FIELDS) {
+    const fieldUrl = resolver.resolve(assetId as AssetId, { requireReady: true });
+    if (!fieldUrl.ok) {
+      fields.push(null);
+      continue;
+    }
+    const asset = new Asset(`asset:${assetId}`, "json", { url: fieldUrl.value.url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`${assetId}: could not load: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    fields.push(decodeHeightField(asset.resource));
+  }
+  return { rings, fields };
+};
+
+/** The 8 scatter pieces, kept as containers so each instance is a fresh clone. */
+const SCATTER_PIECES: readonly { readonly assetId: AssetId; readonly name: string; readonly sizeMetres: number; readonly zone: "rim" | "spoil" | "camp"; readonly count: number }[] = [
+  { assetId: "env.scatter.pebble_01" as AssetId, name: "pebble_01", sizeMetres: 0.038, zone: "rim", count: 900 },
+  { assetId: "env.scatter.pebble_02" as AssetId, name: "pebble_02", sizeMetres: 0.075, zone: "rim", count: 600 },
+  { assetId: "env.scatter.pebble_03" as AssetId, name: "pebble_03", sizeMetres: 0.026, zone: "rim", count: 600 },
+  { assetId: "env.scatter.pebble_04" as AssetId, name: "pebble_04", sizeMetres: 0.102, zone: "rim", count: 300 },
+  { assetId: "env.scatter.shard_01" as AssetId, name: "shard_01", sizeMetres: 0.131, zone: "spoil", count: 140 },
+  { assetId: "env.scatter.shard_02" as AssetId, name: "shard_02", sizeMetres: 0.17, zone: "spoil", count: 80 },
+  { assetId: "env.scatter.twig_01" as AssetId, name: "twig_01", sizeMetres: 0.38, zone: "camp", count: 60 },
+  { assetId: "env.scatter.twig_02" as AssetId, name: "twig_02", sizeMetres: 0.26, zone: "camp", count: 30 },
+];
+
+const loadScatterPieces = async (app: Application, registry: AssetRegistry): Promise<ScatterPiece[]> => {
+  const resolver = createResolver(registry);
+  const pieces: ScatterPiece[] = [];
+  for (const spec of SCATTER_PIECES) {
+    const resolved = resolver.resolve(spec.assetId, { requireReady: true });
+    if (!resolved.ok) continue;
+    const asset = new Asset(`asset:${spec.assetId}`, "container", { url: resolved.value.url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`${spec.assetId}: could not load: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+    const instantiate = container.instantiateRenderEntity;
+    if (typeof instantiate !== "function") {
+      throw new GameBootError(`${spec.assetId}: not a scene container`, []);
+    }
+    pieces.push({
+      name: spec.name,
+      instantiate: () => instantiate.call(container),
+      count: spec.count,
+      sizeMetres: spec.sizeMetres,
+      zone: spec.zone,
+    });
+  }
+  return pieces;
+};
 
 export interface SkyTextures {
   /** Cubemap the skybox draws. */
@@ -275,7 +379,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const structureInstances = await loadStructureAssets(app, data.value.level, data.value.registry);
   const materialOverrides = await loadMaterialAssets(app, data.value.registry);
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
-  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures);
+  const terrainAssets = await loadTerrainAssets(app, data.value.registry);
+  const scatterPieces = await loadScatterPieces(app, data.value.registry);
+  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures, terrainAssets, scatterPieces);
 
   app.on("update", () => {
     status.frameCount += 1;
