@@ -190,6 +190,11 @@ export const buildScene = (
   const softwareRenderer = detectSoftwareRenderer(rendererName) !== null && !forced;
   const frame = cameraComponent === undefined || softwareRenderer ? null : new CameraFrame(app, cameraComponent);
   if (frame !== null && cameraComponent !== undefined) {
+    // The frame tonemaps in its own pass, so the camera hands it linear light.
+    // With both set to ACES the highlights were squeezed twice and the sky
+    // landed above 250 on a fifth of the frame. TONEMAP_NONE is declared but
+    // not exported by the pinned engine build, so its value stands here.
+    cameraComponent.toneMapping = 6;
     frame.rendering.toneMapping = TONEMAP_ACES;
     // SSAO reconstructs depth, so the frame has to keep a depth map.
     frame.rendering.sceneDepthMap = true;
