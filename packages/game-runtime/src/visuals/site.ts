@@ -11,7 +11,12 @@ import type { MaterialLibrary } from "./materials.js";
 
 export const SUN_AZIMUTH_DEG = 14;
 export const SUN_ELEVATION_DEG = 22;
-export const HORIZON_COLOUR = new Color(0.83, 0.76, 0.64);
+// The haze takes the dust colour measured from aarfontein_sunrise one degree
+// above the horizon on the anti-sun side, #c4a898, converted to linear because
+// that is the space the fog and the clear colour are applied in. The sun side
+// of a real dawn warms to #fbf3cf, but a fog has one colour: the warmth comes
+// from the sky itself rather than from the air.
+export const HORIZON_COLOUR = new Color(0.552, 0.445, 0.314);
 
 /** Unit vector from the site toward the sun. */
 export const sunDirection = (): readonly [number, number, number] => {
@@ -24,8 +29,10 @@ export const sunDirection = (): readonly [number, number, number] => {
 // v = 0.5 is the horizon on the dome. The stop there is exactly the fog
 // colour, which is what stops the sky and the ground meeting in a hard band.
 const SKY_STOPS: readonly (readonly [number, readonly [number, number, number]])[] = [
-  [0.0, [44, 66, 92]],
-  [0.24, [96, 118, 141]],
+  // The top of the dome takes the measured dawn zenith, #4a6a8b: the old stop
+  // was darker and less blue than the sky it was standing in for.
+  [0.0, [74, 106, 139]],
+  [0.24, [112, 132, 152]],
   [0.4, [150, 160, 160]],
   [0.5, [212, 194, 163]],
   [0.6, [214, 197, 168]],
@@ -102,8 +109,11 @@ export const buildSky = (app: Application, parent: Entity, bounds: { x: number; 
   const sunMaterial = new StandardMaterial();
   sunMaterial.useLighting = false;
   sunMaterial.useFog = false;
-  sunMaterial.emissive = new Color(1, 0.95, 0.84);
-  sunMaterial.emissiveIntensity = 1.6;
+  // 1925 K, the measured disc at a quarter of a degree of elevation, in linear
+  // space. A near-neutral disc is a midday sun; a dawn one is an orange ball
+  // with limb darkening, and that colour is what says how low it is.
+  sunMaterial.emissive = new Color(1, 0.26, 0.05);
+  sunMaterial.emissiveIntensity = 1.15;
   sunMaterial.update();
   const sun = new Entity("sun-disc");
   sun.addComponent("render", { type: "sphere", material: sunMaterial });
