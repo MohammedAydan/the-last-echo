@@ -6,7 +6,7 @@
  * shot: nothing is re-framed per model, so a trowel looks small next to a
  * ladder. The reference cube sits at x = +1.6 m, its base on the ground.
  *
- * Run: pnpm props:sheet [-- --only=crate]
+ * Run: pnpm props:sheet [-- --only=crate] [--close] [--yaw=90] [--size=1440x1080]
  */
 import { createServer } from "node:http";
 import { createReadStream, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -55,6 +55,7 @@ import * as pc from "/playcanvas.mjs";
 const params = new URLSearchParams(location.search);
 const assetUrl = params.get("asset");
 const close = params.get("close") === "1";
+const yaw = Number(params.get("yaw") ?? "0");
 
 const canvas = document.createElement("canvas");
 document.body.appendChild(canvas);
@@ -114,6 +115,7 @@ app.on("update", () => {
 app.assets.loadFromUrl(assetUrl, "container", (error, asset) => {
   if (error) { window.__ERROR__ = String(error); return; }
   const entity = asset.resource.instantiateRenderEntity();
+  if (yaw) entity.setEulerAngles(0, yaw, 0);
   app.root.addChild(entity);
   if (!close) return;
   // Close mode: frame the model itself so the surface and silhouette can be
@@ -169,6 +171,13 @@ const main = async (): Promise<void> => {
   };
   const only = process.argv.find((argument) => argument.startsWith("--only="))?.slice("--only=".length);
   const close = process.argv.includes("--close");
+  const yaw = process.argv.find((argument) => argument.startsWith("--yaw="))?.slice("--yaw=".length) ?? "0";
+  // Optional larger frame, for looking closely at one model rather than at a sheet.
+  const [shotWidth, shotHeight] = (
+    process.argv.find((argument) => argument.startsWith("--size="))?.slice("--size=".length) ?? "720x540"
+  )
+    .split("x")
+    .map(Number);
   const items = catalog.items
     .filter((item) => item.kind === "prop" || item.kind === "env" || item.kind === "mat")
     .filter((item) => !only || item.assetId.includes(only))
@@ -177,18 +186,18 @@ const main = async (): Promise<void> => {
 
   mkdirSync(OUT_DIR, { recursive: true });
   const stop = await serve();
-  const { browser, page, consoleErrors } = await launch({ width: 720, height: 540 });
+  const { browser, page, consoleErrors } = await launch({ width: shotWidth ?? 720, height: shotHeight ?? 540 });
   let failures = 0;
   const rows: string[] = [];
   for (const item of items) {
-    const url = `http://127.0.0.1:${PORT}/sheet.html?asset=/${item.runtimePath}${close ? "&close=1" : ""}`;
+    const url = `http://127.0.0.1:${PORT}/sheet.html?asset=/${item.runtimePath}${close ? "&close=1" : ""}&yaw=${yaw}`;
     await page.goto(url, { waitUntil: "load" });
     try {
       await page.waitForFunction("window.__READY__ === true || window.__ERROR__", null, { timeout: 20_000 });
       const error = (await page.evaluate("window.__ERROR__ ?? null")) as string | null;
       if (error) throw new Error(error);
       await page.waitForTimeout(150);
-      const file = join(OUT_DIR, `${item.assetId.replace(/\./g, "_")}${close ? "_close" : ""}.png`);
+      const file = join(OUT_DIR, `${item.assetId.replace(/\./g, "_")}${close ? "_close" : ""}${yaw !== "0" ? `_yaw${yaw}` : ""}.png`);
       await page.screenshot({ path: file });
       rows.push(`${item.assetId} ${item.sizeMeters?.join("x") ?? "-"} ${file}`);
       console.log(`ok   ${item.assetId} — ${item.sizeMeters?.join(" x ") ?? "-"} m`);

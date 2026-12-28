@@ -143,10 +143,11 @@ describe("asset registry triangle counts", () => {
   });
 
   it("keeps a pending asset exempt", () => {
+    // Every shipped asset is ready now, so the pending case is made here.
     const data = registry();
-    const pending = find(data, "prop.recorder.case");
-    expect(pending["status"]).toBe("pending");
-    expect(pending["triangles"]).toBeUndefined();
+    const pending = find(data, "env.boulder.desert");
+    pending["status"] = "pending";
+    delete pending["triangles"];
     expect(validateAgainstSchema("assetRegistry", data)).toEqual([]);
   });
 
