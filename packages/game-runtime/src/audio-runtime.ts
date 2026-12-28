@@ -26,6 +26,8 @@ import {
 } from "@echo/audio-system";
 import {
   DEFAULT_MIX_PROFILES,
+  OFFSET_BED_GAIN_DB,
+  offsetVoicesFor,
   WALK_BED_FADE_SECONDS,
   WALK_BED_HOLD_SECONDS,
   dbToGain,
@@ -61,6 +63,8 @@ export interface ZoneSnapshot {
   readonly profile: string;
   readonly weight: number;
   readonly playing: boolean;
+  /** How many sources the zone is running: a long bed runs two, offset. */
+  readonly voices: number;
 }
 
 export interface AudioSnapshot {
@@ -680,6 +684,13 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       const weight = zoneWeights.get(mix.id) ?? 0;
       const profile = ambienceProfile(mix.profile) ?? AMBIENCE_PROFILES.test_room;
       let voice = zoneVoices.get(mix.id);
+      // A zone whose layers had not decoded yet was left with no sources and
+      // never retried, which is silence that looks like a running zone. Drop it
+      // so the build below happens again with the buffers in hand.
+      if (voice !== undefined && voice.sources.length === 0) {
+        zoneVoices.delete(mix.id);
+        voice = undefined;
+      }
       if (voice === undefined && weight > 0.01) {
         const gain = context.createGain();
         gain.gain.value = 0;
@@ -694,15 +705,19 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
             void loadBuffer(assetId);
             continue;
           }
-          const source = context.createBufferSource();
-          source.buffer = buffer;
-          source.loop = true;
-          const layerGain = context.createGain();
-          layerGain.gain.value = dbToGain(layer.gainDb);
-          source.connect(layerGain);
-          layerGain.connect(gain);
-          source.start();
-          sources.push(source);
+          const voices = offsetVoicesFor(layer.event);
+          for (let voice = 0; voice < voices; voice += 1) {
+            const source = context.createBufferSource();
+            source.buffer = buffer;
+            source.loop = true;
+            const layerGain = context.createGain();
+            layerGain.gain.value = dbToGain(layer.gainDb + (voice === 0 ? 0 : OFFSET_BED_GAIN_DB));
+            source.connect(layerGain);
+            layerGain.connect(gain);
+            // The second copy starts half a loop in, so the two never line up.
+            source.start(0, voice === 0 ? 0 : buffer.duration / 2);
+            sources.push(source);
+          }
         }
         voice = { gain, sources };
         zoneVoices.set(mix.id, voice);
@@ -1017,6 +1032,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
           profile: zone?.profile ?? "unknown",
           weight,
           playing: zoneVoices.has(id),
+          voices: zoneVoices.get(id)?.sources.length ?? 0,
         };
       }),
       emitters: emitterVoices.length,

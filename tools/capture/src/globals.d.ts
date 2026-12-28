@@ -67,7 +67,7 @@ interface EchoAudioSnapshot {
     readonly occlusion: number;
     readonly atMs: number;
   }[];
-  readonly zones: readonly { readonly id: string; readonly profile: string; readonly weight: number; readonly playing: boolean }[];
+  readonly zones: readonly { readonly id: string; readonly profile: string; readonly weight: number; readonly playing: boolean; readonly voices: number }[];
   readonly emitters: number;
   readonly reverbSpace: string;
   readonly reverbsLoaded: readonly string[];
