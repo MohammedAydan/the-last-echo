@@ -1495,9 +1495,10 @@
       ],
       "size": [
         9,
-        2.3,
-        0.35
-      ]
+        1.5,
+        0.3
+      ],
+      "variant": "timber"
     },
     {
       "id": "pit_revetment_e",

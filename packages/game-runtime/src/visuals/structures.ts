@@ -605,26 +605,60 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
 const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
 
-  // Timber shoring: the working face of a cut is held up with planks, walings
+  // Timber shoring: the working face of a cut is held up with boards, walings
   // and props before anyone stands under it.
+  //
+  // Not a picket fence. The boards are different lengths, they lean back into
+  // the face at slightly different angles, they are set with gaps where the
+  // ground has run, and they are darker and rougher than the camp's timber: a
+  // shored cut is a working surface, and a row of equal planks reads as a fence
+  // standing in front of a wall.
   if (spec.variant === "timber") {
     let shored = 0;
-    const planks = Math.max(2, Math.round(w / 0.3));
-    for (let index = 0; index < planks; index += 1) {
-      const width = w / planks;
-      box(group, `plank-${index}`, [width - 0.02, h, d], [-w / 2 + width * (index + 0.5), h / 2, 0], ctx.lib.timber);
+    const boardWidth = 0.32;
+    const boards = Math.max(2, Math.round(w / boardWidth));
+    const rough = ctx.lib.timber.clone();
+    rough.diffuse = new Color(0.62, 0.58, 0.52);
+    rough.gloss = 0.12;
+    rough.update();
+    for (let index = 0; index < boards; index += 1) {
+      const width = w / boards;
+      const x = -w / 2 + width * (index + 0.5);
+      // Each board is its own length: cut to what was needed, not to a rule.
+      const length = h * (0.72 + ((index * 37) % 11) / 11 * 0.28);
+      const lean = (((index * 53) % 7) / 7 - 0.5) * 3.2;
+      const gap = index % 5 === 0 ? 0.06 : 0;
+      const board = box(
+        group,
+        `board-${index}`,
+        [width - 0.02 - gap, length, d * 0.9],
+        [x, length / 2, -0.02 - (index % 3) * 0.01],
+        rough,
+      );
+      board.setLocalEulerAngles(lean, 0, 0);
       shored += 1;
     }
-    for (const level of [0.22, 0.62]) {
-      box(group, "waling", [w, 0.12, 0.12], [0, h * level, d / 2 + 0.08], ctx.lib.timber);
+    // Walers: the horizontal members that hold the boards against the face,
+    // and the wedges behind them.
+    for (const level of [0.18, 0.58, 0.86]) {
+      box(group, "waling", [w, 0.13, 0.13], [0, h * level, d / 2 + 0.06], rough);
       shored += 1;
+      const wedges = Math.max(2, Math.round(w / 2.2));
+      for (let index = 0; index < wedges; index += 1) {
+        const x = -w / 2 + (w * (index + 0.5)) / wedges;
+        const wedge = box(group, "wedge", [0.09, 0.16, 0.07], [x, h * level + 0.14, d / 2 + 0.05], rough, false);
+        wedge.setLocalEulerAngles(0, 0, ((index * 29) % 5) * 3 - 6);
+        shored += 1;
+      }
     }
+    // Props raking back to a sole plate, and the pegs that pin them.
     const props = Math.max(1, Math.round(w / 3.2));
     for (let index = 0; index < props; index += 1) {
       const x = -w / 2 + (w * (index + 0.5)) / props;
-      beam(group, "prop", [x, h * 0.86, d / 2 + 0.1], [x, 0.08, d / 2 + 1.3], 0.11, ctx.lib.timber);
-      box(group, "sole", [0.5, 0.08, 0.5], [x, 0.04, d / 2 + 1.25], ctx.lib.timber, false);
-      shored += 2;
+      beam(group, "prop", [x, h * 0.82, d / 2 + 0.1], [x, 0.08, d / 2 + 1.3], 0.1, rough);
+      box(group, "sole", [0.5, 0.08, 0.5], [x, 0.04, d / 2 + 1.25], rough, false);
+      cylinder(group, "peg", 0.02, 0.18, [x + 0.1, h * 0.82, d / 2 + 0.12], rough, false);
+      shored += 3;
     }
     return shored;
   }
@@ -1175,26 +1209,50 @@ const spoilCone = (
       indices.push(a, b, c, b, d, c);
     }
   }
-  // Face normals, so the slope catches the low sun.
-  for (let index = 0; index < positions.length; index += 9) {
-    const ax = positions[index] ?? 0, ay = positions[index + 1] ?? 0, az = positions[index + 2] ?? 0;
-    const bx = positions[index + 3] ?? 0, by = positions[index + 4] ?? 0, bz = positions[index + 5] ?? 0;
-    const cx = positions[index + 6] ?? 0, cy = positions[index + 7] ?? 0, cz = positions[index + 8] ?? 0;
-    const ux = bx - ax, uy = by - ay, uz = bz - az;
-    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+  // Normals accumulated from the triangles that actually use each vertex.
+  // Reading them off consecutive entries of the position array instead — as
+  // this did — averages unrelated corners of the grid, and the heap comes out
+  // unlit whatever the winding is.
+  for (let index = 0; index < positions.length; index += 3) {
+    normals[index] = 0;
+    normals[index + 1] = 0;
+    normals[index + 2] = 0;
+  }
+  for (let triangle = 0; triangle < indices.length; triangle += 3) {
+    const ia = (indices[triangle] ?? 0) * 3;
+    const ib = (indices[triangle + 1] ?? 0) * 3;
+    const ic = (indices[triangle + 2] ?? 0) * 3;
+    const ux = (positions[ib] ?? 0) - (positions[ia] ?? 0);
+    const uy = (positions[ib + 1] ?? 0) - (positions[ia + 1] ?? 0);
+    const uz = (positions[ib + 2] ?? 0) - (positions[ia + 2] ?? 0);
+    const vx = (positions[ic] ?? 0) - (positions[ia] ?? 0);
+    const vy = (positions[ic + 1] ?? 0) - (positions[ia + 1] ?? 0);
+    const vz = (positions[ic + 2] ?? 0) - (positions[ia + 2] ?? 0);
     const nx = uy * vz - uz * vy;
     const ny = uz * vx - ux * vz;
     const nz = ux * vy - uy * vx;
-    const len = Math.hypot(nx, ny, nz) || 1;
-    for (let vertex = 0; vertex < 3; vertex += 1) {
-      normals[index + vertex * 3] = nx / len;
-      normals[index + vertex * 3 + 1] = ny / len;
-      normals[index + vertex * 3 + 2] = nz / len;
+    for (const vertex of [ia, ib, ic]) {
+      normals[vertex] = (normals[vertex] ?? 0) + nx;
+      normals[vertex + 1] = (normals[vertex + 1] ?? 0) + ny;
+      normals[vertex + 2] = (normals[vertex + 2] ?? 0) + nz;
     }
   }
+  for (let index = 0; index < normals.length; index += 3) {
+    const len = Math.hypot(normals[index] ?? 0, normals[index + 1] ?? 0, normals[index + 2] ?? 0) || 1;
+    normals[index] = (normals[index] ?? 0) / len;
+    normals[index + 1] = (normals[index + 1] ?? 0) / len;
+    normals[index + 2] = (normals[index + 2] ?? 0) / len;
+  }
+
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
+  // A metalness material with no environment atlas renders black, and a heap is
+  // not metal: the excavated sand set's own metalness map is a photograph, not
+  // a material property.
+  material.useMetalness = false;
+  material.metalness = 0;
+  material.cull = CULLFACE_NONE;
   material.update();
   const node = meshEntity(ctx.app, group, name, { positions, normals, uvs, indices }, material);
   node.setLocalPosition(position[0], position[1], position[2]);
