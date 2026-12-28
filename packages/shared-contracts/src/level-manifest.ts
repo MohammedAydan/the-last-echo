@@ -41,6 +41,8 @@ export interface PlacedEntity {
   readonly position: Vec3;
   /** Yaw in degrees, clockwise from +Z. */
   readonly yaw: number;
+  /** Uniform scale on the asset's authored size; defaults to 1. */
+  readonly scale?: number;
   readonly interactive: boolean;
   /** Required when interactive is true; resolves against the interaction registry. */
   readonly interactionId?: InteractionId;

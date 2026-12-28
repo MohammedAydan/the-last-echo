@@ -6,7 +6,7 @@
  * a level can be walked before its content exists without pretending the
  * content is there.
  */
-import { Application, Color, Entity, FOG_LINEAR, StandardMaterial, Vec3 } from "playcanvas";
+import { Application, Color, Entity, FOG_LINEAR, StandardMaterial, Vec3, type GraphNode } from "playcanvas";
 import type { ResolvedLevel } from "@echo/level-loader";
 import { buildEnvironment, type EnvironmentHandle } from "./environment.js";
 
@@ -56,6 +56,8 @@ export const buildScene = (
   ground.addComponent("render", { type: "box", material: environment.groundMaterial });
   ground.setLocalScale(new Vec3(bounds.x, 0.2, bounds.z));
   ground.setPosition(0, -0.1, 0);
+  const groundRender = (ground as Entity & { render?: { receiveShadows: boolean } }).render;
+  if (groundRender !== undefined) groundRender.receiveShadows = true;
   root.addChild(ground);
 
   const standInMaterials: StandardMaterial[] = [];
@@ -63,8 +65,17 @@ export const buildScene = (
   for (const entity of level.entities) {
     const loaded = instances.get(entity.id);
     if (loaded !== undefined) {
+      const scale = entity.scale ?? 1;
       loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
       loaded.setEulerAngles(0, entity.yaw, 0);
+      loaded.setLocalScale(scale, scale, scale);
+      loaded.forEach((node: GraphNode) => {
+        const renderable = node as GraphNode & { render?: { castShadows: boolean; receiveShadows: boolean } };
+        if (renderable.render !== undefined) {
+          renderable.render.castShadows = true;
+          renderable.render.receiveShadows = true;
+        }
+      });
       root.addChild(loaded);
       continue;
     }
@@ -99,21 +110,36 @@ export const buildScene = (
 
   // One directional light, no dynamic shadows: inside the lighting budget and
   // cheap enough that a software-rendered capture is still usable for checks.
+  // One shadow-casting light (plan budget: 1-3) plus a shadowless fill.
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
     type: "directional",
-    color: new Color(1, 0.94, 0.84),
-    intensity: 1.15,
-    castShadows: false,
+    color: new Color(1, 0.93, 0.8),
+    intensity: 1.95,
+    castShadows: true,
+    shadowDistance: 25,
+    shadowResolution: 1024,
+    shadowBias: 0.05,
+    normalOffsetBias: 0.06,
   });
-  sun.setEulerAngles(28, -35, 0);
+  sun.setEulerAngles(-42, 62, 0);
   root.addChild(sun);
 
-  app.scene.ambientLight = new Color(0.34, 0.34, 0.36);
+  const fill = new Entity("sky-fill");
+  fill.addComponent("light", {
+    type: "directional",
+    color: new Color(0.55, 0.66, 0.85),
+    intensity: 0.35,
+    castShadows: false,
+  });
+  fill.setEulerAngles(-25, 140, 0);
+  root.addChild(fill);
+
+  app.scene.ambientLight = new Color(0.56, 0.56, 0.6);
   const fog = app.scene.fog;
   fog.type = FOG_LINEAR;
   fog.color = new Color(0.72, 0.64, 0.52);
-  fog.start = Math.min(80, bounds.x / 4);
+  fog.start = Math.min(120, bounds.x / 3);
   fog.end = Math.max(bounds.x, bounds.z) * 0.85;
 
   return {

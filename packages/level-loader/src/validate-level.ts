@@ -33,6 +33,7 @@ export interface ResolvedEntity {
   readonly asset: ResolvedAsset;
   readonly position: readonly [number, number, number];
   readonly yaw: number;
+  readonly scale: number;
   readonly interactive: boolean;
   readonly interactionId?: string;
 }
@@ -170,6 +171,7 @@ export const resolveLevel = (
       asset: resolved.value,
       position: entity.position,
       yaw: entity.yaw,
+      scale: entity.scale ?? 1,
       interactive: entity.interactive,
       ...(entity.interactionId === undefined ? {} : { interactionId: entity.interactionId }),
     });

@@ -3,6 +3,7 @@ import type { AppStatus } from "./boot.js";
 import type { BenchApi } from "./bench/harness.js";
 
 interface EchoPlayerApi {
+  setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
   snapshot(): {
     position: readonly [number, number, number];
     eye: readonly [number, number, number];

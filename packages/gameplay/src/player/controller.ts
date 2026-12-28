@@ -14,6 +14,7 @@ import {
   STEP_HEIGHT,
   ACCELERATION,
   DECELERATION,
+  MAX_PITCH,
   approach,
   applyLook,
   desiredVelocity,
@@ -175,6 +176,18 @@ export class PlayerController {
       };
     }
     return null;
+  }
+
+  /** Places the player without simulating movement. Used by capture tooling. */
+  teleport(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void {
+    this.x = position[0];
+    this.y = position[1];
+    this.z = position[2];
+    this.velocityX = 0;
+    this.velocityZ = 0;
+    this.verticalVelocity = 0;
+    this.yaw = (yawDegrees * Math.PI) / 180;
+    this.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, (pitchDegrees * Math.PI) / 180));
   }
 
   /** Eye position including head bob; the renderer uses this, tests use snapshot(). */
