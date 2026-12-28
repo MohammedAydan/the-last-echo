@@ -6,9 +6,45 @@
  */
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import sharp from "sharp";
 import { launch } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
+
+/**
+ * Frame statistics, measured from the saved PNG.
+ *
+ * Not from the live canvas: a WebGL drawing buffer is cleared once the frame is
+ * presented, so sampling it with drawImage returns the same blank image for
+ * every viewpoint and every build, which is how this line came to report
+ * identical numbers for different frames. The screenshot is what a person
+ * actually sees, so the screenshot is what gets measured.
+ */
+const measureFrame = async (path: string): Promise<{ mean: number; stdev: number; dark: number }> => {
+  const { data, info } = await sharp(path)
+    .resize(160, 90, { fit: "fill" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const count = info.width * info.height;
+  let sum = 0;
+  let sumSquares = 0;
+  let dark = 0;
+  for (let index = 0; index < data.length; index += info.channels) {
+    const luminance =
+      0.2126 * (data[index] ?? 0) + 0.7152 * (data[index + 1] ?? 0) + 0.0722 * (data[index + 2] ?? 0);
+    sum += luminance;
+    sumSquares += luminance * luminance;
+    if (luminance < 24) dark += 1;
+  }
+  const mean = sum / count;
+  const variance = Math.max(0, sumSquares / count - mean * mean);
+  return {
+    mean: Math.round(mean * 10) / 10,
+    stdev: Math.round(Math.sqrt(variance) * 10) / 10,
+    dark: Math.round((dark / count) * 100),
+  };
+};
 
 const argument = (name: string, fallback: string): string => {
   const index = process.argv.indexOf(`--${name}`);
@@ -169,47 +205,13 @@ const main = async (): Promise<void> => {
         [viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], yaw, pitch] as const,
       );
       await page.waitForTimeout(600);
-      // An eye inside geometry renders a flat wash of one surface: no depth,
-      // no edges, almost no variance. Measure the frame rather than trust the
-      // coordinates, because a viewpoint can look sane and still be inside a
-      // wall.
-      const frameStats = await page.evaluate(() => {
-        const canvas = document.querySelector("canvas");
-        if (canvas === null) return { error: "no canvas" };
-        const sample = document.createElement("canvas");
-        sample.width = 160;
-        sample.height = 90;
-        const context = sample.getContext("2d");
-        if (context === null) return { error: "no 2d context" };
-        context.drawImage(canvas, 0, 0, sample.width, sample.height);
-        const pixels = context.getImageData(0, 0, sample.width, sample.height).data;
-        const count = sample.width * sample.height;
-        let sum = 0;
-        let sumSquares = 0;
-        let dark = 0;
-        for (let index = 0; index < pixels.length; index += 4) {
-          const red = pixels[index] ?? 0;
-          const green = pixels[index + 1] ?? 0;
-          const blue = pixels[index + 2] ?? 0;
-          const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-          sum += luminance;
-          sumSquares += luminance * luminance;
-          if (luminance < 24) dark += 1;
-        }
-        const mean = sum / count;
-        const variance = Math.max(0, sumSquares / count - mean * mean);
-        // Two failure modes: a flat wash (inside geometry, nothing to see) and
-        // a mostly black frame (eye inside a solid, looking at its inner face,
-        // which still has texture variance and would pass the flatness test).
-        return {
-          mean: Math.round(mean * 10) / 10,
-          stdev: Math.round(Math.sqrt(variance) * 10) / 10,
-          dark: Math.round((dark / count) * 100),
-        };
-      });
-      console.error(`frame stats ${viewpoint.name}: ${JSON.stringify(frameStats)}`);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
       await page.screenshot({ path });
+      // An eye inside geometry renders a flat wash of one surface: no depth, no
+      // edges, almost no variance. Measure the saved frame rather than trust the
+      // coordinates, because a viewpoint can look sane and still be inside a wall.
+      const frameStats = await measureFrame(path);
+      console.error(`frame stats ${viewpoint.name}: ${JSON.stringify(frameStats)}`);
       shots.push(path);
       console.error(`shot ${viewpoint.name} at ${Date.now() - started}ms`);
     }
