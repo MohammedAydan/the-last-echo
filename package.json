@@ -40,7 +40,9 @@
     "build:site-kit": "tsx tools/assets/src/build-site-kit.ts",
     "check:desktop-bundle": "tsx tools/build/check-desktop-bundle.ts",
     "build:recorder": "tsx tools/assets/src/build-recorder.ts",
-    "cost": "tsx tools/capture/src/cost.ts"
+    "cost": "tsx tools/capture/src/cost.ts",
+    "audio:vet": "tsx tools/audio/src/vet-audio.ts",
+    "audio:probe": "tsx tools/capture/src/audio-level-probe.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

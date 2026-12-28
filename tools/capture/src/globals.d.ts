@@ -48,6 +48,7 @@ interface EchoProbeMeasurement {
   readonly frames: number;
   readonly peak: number;
   readonly rms: number;
+  readonly tailRms: number;
 }
 
 interface EchoAudioSnapshot {
@@ -68,6 +69,8 @@ interface EchoAudioSnapshot {
   }[];
   readonly zones: readonly { readonly id: string; readonly profile: string; readonly weight: number; readonly playing: boolean }[];
   readonly emitters: number;
+  readonly reverbSpace: string;
+  readonly reverbsLoaded: readonly string[];
   readonly listener: readonly [number, number, number];
   readonly decodedAssets: number;
   readonly failedAssets: readonly string[];
@@ -79,7 +82,13 @@ interface EchoAudioApi {
   playEvent(eventId: string, options?: { position?: readonly [number, number, number]; gainDb?: number }): unknown;
   snapshot(): EchoAudioSnapshot;
   probe(
-    requests: readonly { assetId: string; distanceMetres?: number; occlusion?: number; gainDb?: number }[],
+    requests: readonly {
+      assetId: string;
+      distanceMetres?: number;
+      occlusion?: number;
+      gainDb?: number;
+      reverb?: "open_air" | "small_room" | "corridor" | "tunnel";
+    }[],
   ): Promise<readonly EchoProbeMeasurement[]>;
   measureLive(milliseconds: number): Promise<{ rms: number; peak: number }>;
   setPreset(preset: "headphones" | "speakers" | "night"): void;

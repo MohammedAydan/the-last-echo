@@ -10,3 +10,4 @@ export * from "./spatial.js";
 export * from "./zones.js";
 export * from "./profiles.js";
 export * from "./footsteps.js";
+export * from "./reverb.js";

@@ -36,7 +36,14 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.step.sand"),
     bus: "sfx",
-    variants: [asset("audio.footstep.sand_v1"), asset("audio.footstep.sand_v2"), asset("audio.footstep.sand_v3")],
+    variants: [
+      asset("audio.footstep.sand_cc0_v1"),
+      asset("audio.footstep.sand_cc0_v2"),
+      asset("audio.footstep.sand_cc0_v3"),
+      asset("audio.footstep.sand_v1"),
+      asset("audio.footstep.sand_v2"),
+      asset("audio.footstep.sand_v3"),
+    ],
     gainDb: -6,
     pitchJitterCents: 70,
     spatial: true,
@@ -46,7 +53,14 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.step.stone"),
     bus: "sfx",
-    variants: [asset("audio.footstep.stone_v1"), asset("audio.footstep.stone_v2"), asset("audio.footstep.stone_v3")],
+    variants: [
+      asset("audio.footstep.stone_cc0_v1"),
+      asset("audio.footstep.stone_cc0_v2"),
+      asset("audio.footstep.stone_cc0_v3"),
+      asset("audio.footstep.stone_v1"),
+      asset("audio.footstep.stone_v2"),
+      asset("audio.footstep.stone_v3"),
+    ],
     gainDb: -4,
     pitchJitterCents: 60,
     spatial: true,
@@ -230,6 +244,154 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     loop: true,
   },
 
+  {
+    id: event("audio.ambience.street_night"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.street_night_v1")],
+    gainDb: -12,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.ambience.distant_horn"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.distant_horn_v1")],
+    gainDb: -18,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 60,
+    loop: false,
+  },
+
+  // Licensed beds and foley from the sound scout (OpenGameArt, CC0).
+  {
+    id: event("audio.ambience.city_hum"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.city_hum_cc0")],
+    gainDb: -22,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.ambience.birds_dawn"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.birds_dawn_cc0")],
+    gainDb: -24,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.ambience.crows"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.crows_cc0")],
+    gainDb: -26,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.ambience.wind_gust"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.wind_gust_cc0")],
+    gainDb: -20,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.sfx.crow_caw"),
+    bus: "sfx",
+    variants: [asset("audio.sfx.crow_caw_cc0")],
+    gainDb: -12,
+    pitchJitterCents: 120,
+    spatial: true,
+    maxDistance: 60,
+    loop: false,
+  },
+  {
+    id: event("audio.foley.cloth"),
+    bus: "sfx",
+    variants: [asset("audio.cloth.move_cc0_v1"), asset("audio.cloth.move_cc0_v2"), asset("audio.cloth.move_cc0_v3")],
+    gainDb: -14,
+    pitchJitterCents: 90,
+    spatial: true,
+    maxDistance: 14,
+    loop: false,
+  },
+  {
+    id: event("audio.foley.gear"),
+    bus: "sfx",
+    variants: [asset("audio.gear.move_cc0_v1"), asset("audio.gear.move_cc0_v2")],
+    gainDb: -16,
+    pitchJitterCents: 70,
+    spatial: true,
+    maxDistance: 14,
+    loop: false,
+  },
+  {
+    id: event("audio.music.sting"),
+    bus: "music",
+    variants: [asset("audio.music.sting_desert_mystic_cc0")],
+    // The file is mastered hot (rms 0.30), so it needs 12 dB off to sit with
+    // the beds instead of on top of them.
+    gainDb: -12,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: false,
+  },
+
+  // Reverb impulse responses. Each is a synthesised room, played through a
+  // convolver, so a corridor answers and open desert does not.
+  {
+    id: event("audio.reverb.open_air"),
+    bus: "ambience",
+    variants: [asset("audio.reverb.open_air_v1")],
+    gainDb: -6,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: false,
+  },
+  {
+    id: event("audio.reverb.small_room"),
+    bus: "ambience",
+    variants: [asset("audio.reverb.small_room_v1")],
+    gainDb: -6,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: false,
+  },
+  {
+    id: event("audio.reverb.corridor"),
+    bus: "ambience",
+    variants: [asset("audio.reverb.corridor_v1")],
+    gainDb: -6,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: false,
+  },
+  {
+    id: event("audio.reverb.tunnel"),
+    bus: "ambience",
+    variants: [asset("audio.reverb.tunnel_v1")],
+    gainDb: -6,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: false,
+  },
+
   // Interface.
   {
     id: event("audio.ui.tick"),
@@ -262,9 +424,21 @@ export const AMBIENCE_PROFILE_IDS = [
   "tent_interior",
   "dig_trench",
   "tunnel_deep",
+  "street_night",
   "test_room",
 ] as const;
 export type AmbienceProfileId = (typeof AMBIENCE_PROFILE_IDS)[number];
 
 export const isAmbienceProfileId = (value: string): value is AmbienceProfileId =>
   (AMBIENCE_PROFILE_IDS as readonly string[]).includes(value);
+
+/**
+ * The spaces a level can put around the player. A reverb is not a decoration:
+ * it is what tells the ear whether it is indoors, and it is the one thing that
+ * makes a flat mix sound recorded rather than assembled.
+ */
+export const REVERB_SPACE_IDS = ["open_air", "small_room", "corridor", "tunnel"] as const;
+export type ReverbSpaceId = (typeof REVERB_SPACE_IDS)[number];
+
+export const isReverbSpaceId = (value: string): value is ReverbSpaceId =>
+  (REVERB_SPACE_IDS as readonly string[]).includes(value);

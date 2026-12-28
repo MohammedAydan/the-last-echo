@@ -773,6 +773,190 @@
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
       "triangles": 336,
       "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
+    },
+    {
+      "assetId": "audio.ambience.distant_horn_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_distant_horn_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.ambience.street_night_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_street_night_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.reverb.corridor_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/reverb_corridor_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.reverb.open_air_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/reverb_open_air_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.reverb.small_room_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/reverb_small_room_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.reverb.tunnel_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/reverb_tunnel_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.ambience.city_hum_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_city_hum_cc0.wav",
+      "licenseRecordId": "audio.ambience.city_hum_cc0",
+      "notes": "High traffic road sounds by IgnasD, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.ambience.birds_dawn_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_birds_dawn_cc0.wav",
+      "licenseRecordId": "audio.ambience.birds_dawn_cc0",
+      "notes": "Ambient Bird Sounds by isaiah658, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.ambience.crows_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_crows_cc0.wav",
+      "licenseRecordId": "audio.ambience.crows_cc0",
+      "notes": "Crows singing by IgnasD, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.ambience.wind_gust_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_wind_gust_cc0.wav",
+      "licenseRecordId": "audio.ambience.wind_gust_cc0",
+      "notes": "wind whoosh loop by SketchMan3, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.sand_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_sand_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.sand_cc0_v1",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.sand_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_sand_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.sand_cc0_v2",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.sand_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_sand_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.sand_cc0_v3",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.stone_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_stone_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.stone_cc0_v1",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.stone_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_stone_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.stone_cc0_v2",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.stone_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_stone_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.stone_cc0_v3",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.cloth.move_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/cloth_move_cc0_v1.wav",
+      "licenseRecordId": "audio.cloth.move_cc0_v1",
+      "notes": "Fabric Rustling by Iochi Glaucus, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.cloth.move_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/cloth_move_cc0_v2.wav",
+      "licenseRecordId": "audio.cloth.move_cc0_v2",
+      "notes": "Fabric Rustling by Iochi Glaucus, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.cloth.move_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/cloth_move_cc0_v3.wav",
+      "licenseRecordId": "audio.cloth.move_cc0_v3",
+      "notes": "Fabric Rustling by Iochi Glaucus, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.gear.move_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/gear_move_cc0_v1.wav",
+      "licenseRecordId": "audio.gear.move_cc0_v1",
+      "notes": "Footsteps Leather, Cloth, Armor by HaelDB, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.gear.move_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/gear_move_cc0_v2.wav",
+      "licenseRecordId": "audio.gear.move_cc0_v2",
+      "notes": "Footsteps Leather, Cloth, Armor by HaelDB, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.sfx.crow_caw_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/sfx_crow_caw_cc0.wav",
+      "licenseRecordId": "audio.sfx.crow_caw_cc0",
+      "notes": "Crow caw by zeroisnotnull, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.music.sting_desert_mystic_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/sting_desert_mystic_cc0.wav",
+      "licenseRecordId": "audio.music.sting_desert_mystic_cc0",
+      "notes": "Desert_mystic (dynastic Egyptian theme) CC0 by PolygonDan, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
     }
   ]
 }

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  reverbAssetId,
+  reverbSendDb,
+  reverbSendGain,
+  reverbSpec,
   airCutoffHz,
   ambienceProfile,
   distanceGain,
@@ -204,5 +208,50 @@ describe("audio catalog and registry", () => {
       expect(definition.gainDb).toBeLessThanOrEqual(0);
       if (definition.spatial) expect(definition.maxDistance).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("reverb spaces", () => {
+  it("gives every space a longer tail the more enclosed it is", () => {
+    const tails = ["open_air", "small_room", "corridor", "tunnel"].map((space) => reverbSpec(space as never).decaySeconds);
+    for (let index = 1; index < tails.length; index += 1) {
+      expect(tails[index]!).toBeGreaterThan(tails[index - 1]!);
+    }
+    expect(reverbSpec("open_air").wetDb).toBeLessThan(reverbSpec("tunnel").wetDb);
+  });
+
+  it("sends more into the room as the sound gets farther away", () => {
+    expect(reverbSendDb("tunnel", 20)).toBeGreaterThan(reverbSendDb("tunnel", 0));
+    expect(reverbSendGain("tunnel", 0)).toBeLessThan(1);
+    expect(reverbSendGain("tunnel", 200)).toBeLessThanOrEqual(1);
+  });
+
+  it("names an impulse response asset for every space", () => {
+    for (const space of ["open_air", "small_room", "corridor", "tunnel"] as const) {
+      expect(reverbAssetId(space)).toBe(`audio.reverb.${space}_v1`);
+    }
+  });
+
+  it("puts every ambience profile in a space", () => {
+    for (const id of AMBIENCE_PROFILE_IDS) {
+      const profile = ambienceProfile(id);
+      expect(profile?.reverb, `${id} has no reverb space`).toBeDefined();
+    }
+    expect(ambienceProfile("street_night")?.layers.some((layer) => layer.event === "audio.ambience.city_hum")).toBe(true);
+  });
+});
+
+describe("licensed audio leads the mix", () => {
+  it("plays the licensed footstep takes before the synthesised ones", () => {
+    for (const surface of ["sand", "stone"] as const) {
+      const definition = audioEventDefinition(`audio.step.${surface}`)!;
+      expect(definition.variants[0]).toContain("_cc0_");
+      expect(definition.variants.some((variant) => !variant.includes("_cc0_"))).toBe(true);
+    }
+  });
+
+  it("has a music bus event for the sting and nothing else on it", () => {
+    const music = AUDIO_EVENTS.filter((definition) => definition.bus === "music");
+    expect(music.map((definition) => definition.id)).toEqual(["audio.music.sting"]);
   });
 });
