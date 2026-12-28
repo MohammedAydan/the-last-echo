@@ -63,12 +63,20 @@ const ring = (
  * are one flat wall with five seams in it.
  */
 const STRATA_BEDS: readonly { readonly share: number; readonly tint: readonly [number, number, number] }[] = [
-  { share: 0.24, tint: [0.8, 0.79, 0.76] },
-  { share: 0.27, tint: [0.94, 0.91, 0.85] },
-  { share: 0.1, tint: [0.53, 0.51, 0.48] },
-  { share: 0.18, tint: [0.68, 0.57, 0.48] },
-  { share: 0.21, tint: [0.89, 0.86, 0.8] },
+  // Limestone rubble: the pale grey chips the plateau sits on.
+  { share: 0.17, tint: [0.86, 0.85, 0.82] },
+  // Laminated wind-blown sand: the lightest thing in the section.
+  { share: 0.23, tint: [0.97, 0.95, 0.9] },
+  // Occupation: ash, charcoal and burnt material, the darkest by far.
+  { share: 0.08, tint: [0.3, 0.28, 0.26] },
+  // Burnt mud brick from a wall that stood above: red, and it is a red.
+  { share: 0.26, tint: [0.6, 0.38, 0.29] },
+  // Loose surface sand, back to pale.
+  { share: 0.26, tint: [0.92, 0.89, 0.83] },
 ];
+
+/** Beds do not run dead level: each one dips and thickens along the face. */
+const BED_LEAN = [0.09, -0.14, 0.22, -0.07, 0.12];
 
 const bedMaterial = (ctx: StructureContext, bed: { readonly tint: readonly [number, number, number] }): StructureContext["lib"]["strata"] => {
   const material = ctx.lib.strata.clone();
@@ -92,9 +100,16 @@ const strataRing = (
   let bedBottom = bottom;
   for (const [index, bed] of STRATA_BEDS.entries()) {
     const bedTop = index === STRATA_BEDS.length - 1 ? top : bedBottom + height * bed.share;
-    // The worked face recedes in uneven steps, a few centimetres per bed.
-    const recess = ((index * 7) % 3) * 0.055;
-    ring(parent, `${name}-bed${index}`, outerW, outerD, innerW + recess * 2, innerD + recess * 2, bedBottom, bedTop, bedMaterial(ctx, bed));
+    // The worked face recedes in uneven steps, up to a hand's width per bed.
+    const recess = ((index * 7) % 3) * 0.075;
+    const material = bedMaterial(ctx, bed);
+    ring(parent, `${name}-bed${index}`, outerW, outerD, innerW + recess * 2, innerD + recess * 2, bedBottom, bedTop, material);
+    // A wedge of the same bed, leaning a few degrees, breaks the level line:
+    // real beds thicken and thin along a face, and a section of five parallel
+    // bands reads as painted stripes however good the colours are.
+    const lean = (BED_LEAN[index] ?? 0) * (top - bottom);
+    const wedge = box(parent, `${name}-bed${index}-lens`, [outerW * 0.42, 0.16, (outerD - innerD) / 2 + 0.06], [-outerW * 0.22, bedTop - 0.08, -(outerD + innerD) / 4], material);
+    wedge.setLocalEulerAngles(0, 0, lean * 24);
     bedBottom = bedTop;
   }
   return STRATA_BEDS.length;
