@@ -43,6 +43,13 @@
       "licenseUrl": "https://sketchfab.com/licenses",
       "licensePage": "https://sketchfab.com/3d-models/egyptian-false-door-about-2400-bce-ffe4b699e75849d59d8efe47d3538f03",
       "apiBase": "https://api.sketchfab.com/v3/models/"
+    },
+    "scout": {
+      "name": "Scout delivery",
+      "licenseName": "USGS (public domain) / per delivery",
+      "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "licensePage": "https://www.usgs.gov/",
+      "apiBase": ""
     }
   },
   "items": [
@@ -1780,7 +1787,7 @@
       "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and no LOD variant (the mesh has no legal collapses), so the scene may place at most two copies."
     },
     {
-      "assetId": "mat.sand_rocks_small_01",
+      "assetId": "rock.sand_rocks_small_01",
       "kind": "rock",
       "provider": "polyhaven",
       "slug": "sand_rocks_small_01",
@@ -1792,24 +1799,8 @@
         "resolution": "1k"
       },
       "triangleBudget": 12000,
-      "textureCap": 1024,
+      "textureCap": 2048,
       "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
-      "assetId": "rock.coast_land_02",
-      "kind": "rock",
-      "provider": "polyhaven",
-      "slug": "coast_land_rocks_02",
-      "licenseRecordId": "PH_COAST_LAND_ROCKS_02",
-      "runtimePath": "assets/runtime/env/rock_coast_land_rocks_02.glb",
-      "sourceDir": "assets/source/polyhaven_coast_land_rocks_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 12000,
-      "textureCap": 1024,
-      "notes": "Low bedrock outcrop with a rubble ridge, 4.9 x 10.5 m. Exposed limestone bench at the edge of an excavation. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
       "assetId": "rock.coast_land_03",
@@ -1856,8 +1847,12 @@
         "resolution": "1k"
       },
       "triangleBudget": 12000,
-      "textureCap": 1024,
-      "notes": "Cliff face, 20.2 x 6.6 x 7.2 m: the plateau edge. Poly Haven CC0 scan, decimated from the published mesh."
+      "textureCap": 2048,
+      "notes": "Cliff face, 20.2 x 6.6 x 7.2 m: the plateau edge. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
       "assetId": "rock.namaqualand_boulder_02",
@@ -1873,7 +1868,11 @@
       },
       "triangleBudget": 4000,
       "textureCap": 1024,
-      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
       "assetId": "rock.namaqualand_boulder_03",
@@ -1889,7 +1888,11 @@
       },
       "triangleBudget": 4000,
       "textureCap": 1024,
-      "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
       "assetId": "rock.namaqualand_boulder_04",
@@ -1905,7 +1908,11 @@
       },
       "triangleBudget": 4000,
       "textureCap": 1024,
-      "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
       "assetId": "rock.namaqualand_boulder_05",
@@ -1921,7 +1928,11 @@
       },
       "triangleBudget": 4000,
       "textureCap": 1024,
-      "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
       "assetId": "rock.namaqualand_boulder_06",
@@ -1937,7 +1948,11 @@
       },
       "triangleBudget": 4000,
       "textureCap": 1024,
-      "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
       "assetId": "rock.namaqualand_boulders_01",
@@ -1953,7 +1968,11 @@
       },
       "triangleBudget": 4000,
       "textureCap": 1024,
-      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
       "assetId": "rock.namaqualand_rocks_01",
@@ -1969,7 +1988,11 @@
       },
       "triangleBudget": 2000,
       "textureCap": 1024,
-      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
       "assetId": "rock.namaqualand_stones_01",
@@ -1985,7 +2008,11 @@
       },
       "triangleBudget": 2000,
       "textureCap": 1024,
-      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
       "assetId": "rock.moon_01",
@@ -2066,6 +2093,22 @@
       "triangleBudget": 3000,
       "textureCap": 1024,
       "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.terrain.giza_plateau",
+      "kind": "env",
+      "provider": "scout",
+      "slug": "giza_plateau_terrain",
+      "licenseRecordId": "USGS_GIZA_PLATEAU",
+      "runtimePath": "assets/runtime/env/terrain_giza_plateau.glb",
+      "sourceDir": "assets/source/scout_giza_terrain",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 40000,
+      "textureCap": 1024,
+      "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned."
     }
   ]
 }

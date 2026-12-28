@@ -4,14 +4,14 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 153,
+    "assets": 156,
     "byKind": {
       "prop": 65,
-      "env": 25,
+      "env": 26,
       "audio": 30,
       "sky": 5,
       "mat": 15,
-      "rock": 13
+      "rock": 15
     },
     "attributionRequired": 14
   },
@@ -5043,6 +5043,92 @@
       "tags": [
         "rock",
         "moon_06"
+      ]
+    },
+    {
+      "assetId": "env.terrain.giza_plateau",
+      "name": "Terrain Giza Plateau",
+      "kind": "env",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/terrain_giza_plateau.glb",
+      "colliderPath": "assets/runtime/env/terrain_giza_plateau_collider.glb",
+      "lods": [],
+      "owner": "",
+      "sourceUrl": "",
+      "licence": "USGS (public domain) / per delivery",
+      "licenceUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 39999,
+      "sizeMeters": [
+        4000,
+        109.01,
+        4000
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 727952,
+      "tags": [
+        "env",
+        "terrain",
+        "giza_plateau",
+        "environment"
+      ]
+    },
+    {
+      "assetId": "rock.sand_rocks_small_01",
+      "name": "Sand Rocks Small 01",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
+      "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 14788,
+      "sizeMeters": [
+        4.63,
+        0.53,
+        3.88
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 2968052,
+      "tags": [
+        "rock",
+        "sand_rocks_small_01"
+      ]
+    },
+    {
+      "assetId": "rock.namaqualand_cliff_02",
+      "name": "Namaqualand Cliff 02",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_cliff_02_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_cliff_02",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 12000,
+      "sizeMeters": [
+        20.23,
+        7.18,
+        6.59
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 3023292,
+      "tags": [
+        "rock",
+        "namaqualand_cliff_02"
       ]
     }
   ]

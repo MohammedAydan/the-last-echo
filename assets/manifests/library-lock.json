@@ -338,6 +338,30 @@
       "fetchedAt": "2026-12-28T20:07:00.000Z"
     },
     {
+      "assetId": "env.terrain.giza_plateau",
+      "slug": "giza_plateau_terrain",
+      "provider": "scout",
+      "sourceDir": "assets/source/scout_giza_terrain",
+      "pageUrl": "",
+      "creator": "USGS elevation data, masked by the terrain scout",
+      "licenseRecordId": "USGS_GIZA_PLATEAU",
+      "files": [
+        {
+          "path": "giza_plateau_terrain.bin",
+          "url": "delivered:assets/source/scout_giza_terrain/giza_plateau_terrain.bin",
+          "bytes": 3460128,
+          "md5": "50114c5767764f1af58ad269d6cc6564"
+        },
+        {
+          "path": "giza_plateau_terrain.gltf",
+          "url": "delivered:assets/source/scout_giza_terrain/giza_plateau_terrain.gltf",
+          "bytes": 1641,
+          "md5": "d1a9c88007b508cdfbb42f6436238f65"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:24:00.000Z"
+    },
+    {
       "assetId": "env.veg.bark_debris_01",
       "slug": "bark_debris_01",
       "provider": "polyhaven",
@@ -1392,6 +1416,48 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:38.479Z"
+    },
+    {
+      "assetId": "rock.sand_rocks_small_01",
+      "slug": "sand_rocks_small_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_sand_rocks_small_01",
+      "pageUrl": "https://polyhaven.com/a/sand_rocks_small_01",
+      "creator": "Rob Tuytel, Rico Cilliers",
+      "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
+      "files": [
+        {
+          "path": "sand_rocks_small_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sand_rocks_small_01/sand_rocks_small_01_1k.gltf",
+          "bytes": 2887,
+          "md5": "b6c774681b156d8e969c81e263f6c7ff"
+        },
+        {
+          "path": "textures/sand_rocks_small_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_nor_gl_1k.jpg",
+          "bytes": 1008354,
+          "md5": "c1d26206377745357b0e03d71c7c9412"
+        },
+        {
+          "path": "textures/sand_rocks_small_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_diff_1k.jpg",
+          "bytes": 788042,
+          "md5": "d819c51a8f18f0a496b0fcf8d672824a"
+        },
+        {
+          "path": "sand_rocks_small_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/sand_rocks_small_01/sand_rocks_small_01.bin",
+          "bytes": 21253052,
+          "md5": "327c5e2efdde87ecf9d89bbe90ed923e"
+        },
+        {
+          "path": "textures/sand_rocks_small_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_arm_1k.jpg",
+          "bytes": 758948,
+          "md5": "7c8f7fb524059726d323f60df943807c"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:25:08.645Z"
     },
     {
       "assetId": "mat.sand.desert_01",
@@ -4398,6 +4464,48 @@
         }
       ],
       "fetchedAt": "2026-12-28T20:23:33.914Z"
+    },
+    {
+      "assetId": "rock.namaqualand_cliff_02",
+      "slug": "namaqualand_cliff_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_cliff_02",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_cliff_02",
+      "creator": "Dario Barresi, Rico Cilliers",
+      "licenseRecordId": "PH_NAMAQUALAND_CLIFF_02",
+      "files": [
+        {
+          "path": "namaqualand_cliff_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_cliff_02/namaqualand_cliff_02_1k.gltf",
+          "bytes": 2857,
+          "md5": "3a4f323a98171ce6670f906db122c538"
+        },
+        {
+          "path": "textures/namaqualand_cliff_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_cliff_02/namaqualand_cliff_02_diff_1k.jpg",
+          "bytes": 793208,
+          "md5": "1bdbd81c80c6693ea589a3005164fd2b"
+        },
+        {
+          "path": "textures/namaqualand_cliff_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_cliff_02/namaqualand_cliff_02_nor_gl_1k.jpg",
+          "bytes": 1071907,
+          "md5": "db4096e8ccf0ace17c228de9f5e69180"
+        },
+        {
+          "path": "namaqualand_cliff_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_cliff_02/namaqualand_cliff_02.bin",
+          "bytes": 5697152,
+          "md5": "2920477744cce1a827a61c0d36a1061a"
+        },
+        {
+          "path": "textures/namaqualand_cliff_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_cliff_02/namaqualand_cliff_02_arm_1k.jpg",
+          "bytes": 813799,
+          "md5": "67a9604a9d78af65ce82316d19275f0e"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:25:07.649Z"
     },
     {
       "assetId": "rock.namaqualand_rocks_01",

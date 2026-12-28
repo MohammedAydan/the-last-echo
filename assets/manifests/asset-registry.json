@@ -2214,7 +2214,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_02_collider.glb",
       "triangles": 3997,
-      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
       "assetId": "rock.namaqualand_boulder_03",
@@ -2225,7 +2225,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_boulder_03/namaqualand_boulder_03_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_03_collider.glb",
       "triangles": 4000,
-      "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
       "assetId": "rock.namaqualand_boulder_04",
@@ -2236,7 +2236,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_boulder_04/namaqualand_boulder_04_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_04_collider.glb",
       "triangles": 4000,
-      "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
       "assetId": "rock.namaqualand_boulder_05",
@@ -2247,7 +2247,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_boulder_05/namaqualand_boulder_05_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_05_collider.glb",
       "triangles": 4000,
-      "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
       "assetId": "rock.namaqualand_boulder_06",
@@ -2258,7 +2258,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_boulder_06/namaqualand_boulder_06_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_06_collider.glb",
       "triangles": 4000,
-      "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
       "assetId": "rock.namaqualand_boulders_01",
@@ -2269,7 +2269,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_boulders_01/namaqualand_boulders_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulders_01_collider.glb",
       "triangles": 3998,
-      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
       "assetId": "rock.namaqualand_rocks_01",
@@ -2280,7 +2280,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_rocks_01/namaqualand_rocks_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_rocks_01_collider.glb",
       "triangles": 1996,
-      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
       "assetId": "rock.namaqualand_stones_01",
@@ -2291,7 +2291,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_stones_01/namaqualand_stones_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_stones_01_collider.glb",
       "triangles": 1996,
-      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh."
+      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
       "assetId": "rock.moon_01",
@@ -2347,6 +2347,39 @@
       "colliderPath": "assets/runtime/env/rock_moon_rock_06_collider.glb",
       "triangles": 3000,
       "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.terrain.giza_plateau",
+      "kind": "env",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/terrain_giza_plateau.glb",
+      "licenseRecordId": "USGS_GIZA_PLATEAU",
+      "sourcePath": "assets/source/scout_giza_terrain/giza_plateau_terrain.gltf",
+      "colliderPath": "assets/runtime/env/terrain_giza_plateau_collider.glb",
+      "triangles": 39999,
+      "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned."
+    },
+    {
+      "assetId": "rock.sand_rocks_small_01",
+      "kind": "rock",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
+      "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
+      "sourcePath": "assets/source/polyhaven_sand_rocks_small_01/sand_rocks_small_01_1k.gltf",
+      "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
+      "triangles": 14788,
+      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.namaqualand_cliff_02",
+      "kind": "rock",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
+      "licenseRecordId": "PH_NAMAQUALAND_CLIFF_02",
+      "sourcePath": "assets/source/polyhaven_namaqualand_cliff_02/namaqualand_cliff_02_1k.gltf",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_cliff_02_collider.glb",
+      "triangles": 12000,
+      "notes": "Cliff face, 20.2 x 6.6 x 7.2 m: the plateau edge. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     }
   ]
 }
