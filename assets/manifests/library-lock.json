@@ -1418,48 +1418,6 @@
       "fetchedAt": "2026-12-28T16:49:38.479Z"
     },
     {
-      "assetId": "rock.sand_rocks_small_01",
-      "slug": "sand_rocks_small_01",
-      "provider": "polyhaven",
-      "sourceDir": "assets/source/polyhaven_sand_rocks_small_01",
-      "pageUrl": "https://polyhaven.com/a/sand_rocks_small_01",
-      "creator": "Rob Tuytel, Rico Cilliers",
-      "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
-      "files": [
-        {
-          "path": "sand_rocks_small_01_1k.gltf",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sand_rocks_small_01/sand_rocks_small_01_1k.gltf",
-          "bytes": 2887,
-          "md5": "b6c774681b156d8e969c81e263f6c7ff"
-        },
-        {
-          "path": "textures/sand_rocks_small_01_nor_gl_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_nor_gl_1k.jpg",
-          "bytes": 1008354,
-          "md5": "c1d26206377745357b0e03d71c7c9412"
-        },
-        {
-          "path": "textures/sand_rocks_small_01_diff_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_diff_1k.jpg",
-          "bytes": 788042,
-          "md5": "d819c51a8f18f0a496b0fcf8d672824a"
-        },
-        {
-          "path": "sand_rocks_small_01.bin",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/sand_rocks_small_01/sand_rocks_small_01.bin",
-          "bytes": 21253052,
-          "md5": "327c5e2efdde87ecf9d89bbe90ed923e"
-        },
-        {
-          "path": "textures/sand_rocks_small_01_arm_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_arm_1k.jpg",
-          "bytes": 758948,
-          "md5": "7c8f7fb524059726d323f60df943807c"
-        }
-      ],
-      "fetchedAt": "2026-12-28T20:25:08.645Z"
-    },
-    {
       "assetId": "mat.sand.desert_01",
       "slug": "aerial_sand",
       "provider": "polyhaven",
@@ -4253,7 +4211,7 @@
           "md5": "155c01a1e90b8e2a52b287ada98c52d0"
         }
       ],
-      "fetchedAt": "2026-12-28T20:23:30.059Z"
+      "fetchedAt": "2026-12-28T20:26:50.634Z"
     },
     {
       "assetId": "rock.namaqualand_boulder_03",
@@ -4295,7 +4253,7 @@
           "md5": "d474b780658e7038da53b4328725b4f1"
         }
       ],
-      "fetchedAt": "2026-12-28T20:23:30.797Z"
+      "fetchedAt": "2026-12-28T20:26:51.444Z"
     },
     {
       "assetId": "rock.namaqualand_boulder_04",
@@ -4337,7 +4295,7 @@
           "md5": "bd83376dfe39432568dc13a8fb738953"
         }
       ],
-      "fetchedAt": "2026-12-28T20:23:31.550Z"
+      "fetchedAt": "2026-12-28T20:26:52.211Z"
     },
     {
       "assetId": "rock.namaqualand_boulder_05",
@@ -4379,7 +4337,7 @@
           "md5": "de60e1accb73ea17db74fc2fedda85b5"
         }
       ],
-      "fetchedAt": "2026-12-28T20:23:32.385Z"
+      "fetchedAt": "2026-12-28T20:26:52.969Z"
     },
     {
       "assetId": "rock.namaqualand_boulder_06",
@@ -4421,7 +4379,7 @@
           "md5": "edffd9c1cd6a0acbaccc2b75eeda47ba"
         }
       ],
-      "fetchedAt": "2026-12-28T20:23:33.156Z"
+      "fetchedAt": "2026-12-28T20:26:53.715Z"
     },
     {
       "assetId": "rock.namaqualand_boulders_01",
@@ -4463,7 +4421,7 @@
           "md5": "9827ad42f724de4fc327b063878939d6"
         }
       ],
-      "fetchedAt": "2026-12-28T20:23:33.914Z"
+      "fetchedAt": "2026-12-28T20:26:54.463Z"
     },
     {
       "assetId": "rock.namaqualand_cliff_02",
@@ -4505,7 +4463,7 @@
           "md5": "67a9604a9d78af65ce82316d19275f0e"
         }
       ],
-      "fetchedAt": "2026-12-28T20:25:07.649Z"
+      "fetchedAt": "2026-12-28T20:26:56.836Z"
     },
     {
       "assetId": "rock.namaqualand_rocks_01",
@@ -4547,7 +4505,7 @@
           "md5": "46c9238b7d2cbcbc7bbf417a7ffd6e56"
         }
       ],
-      "fetchedAt": "2026-12-28T20:23:34.671Z"
+      "fetchedAt": "2026-12-28T20:26:55.261Z"
     },
     {
       "assetId": "rock.namaqualand_stones_01",
@@ -4589,7 +4547,103 @@
           "md5": "9646b4b939dd3936de3917762ec81bb6"
         }
       ],
-      "fetchedAt": "2026-12-28T20:23:35.431Z"
+      "fetchedAt": "2026-12-28T20:26:56.045Z"
+    },
+    {
+      "assetId": "rock.sand_rocks_small_01",
+      "slug": "sand_rocks_small_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_sand_rocks_small_01",
+      "pageUrl": "https://polyhaven.com/a/sand_rocks_small_01",
+      "creator": "Rob Tuytel, Rico Cilliers",
+      "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
+      "files": [
+        {
+          "path": "sand_rocks_small_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sand_rocks_small_01/sand_rocks_small_01_1k.gltf",
+          "bytes": 2887,
+          "md5": "b6c774681b156d8e969c81e263f6c7ff"
+        },
+        {
+          "path": "textures/sand_rocks_small_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_nor_gl_1k.jpg",
+          "bytes": 1008354,
+          "md5": "c1d26206377745357b0e03d71c7c9412"
+        },
+        {
+          "path": "textures/sand_rocks_small_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_diff_1k.jpg",
+          "bytes": 788042,
+          "md5": "d819c51a8f18f0a496b0fcf8d672824a"
+        },
+        {
+          "path": "sand_rocks_small_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/sand_rocks_small_01/sand_rocks_small_01.bin",
+          "bytes": 21253052,
+          "md5": "327c5e2efdde87ecf9d89bbe90ed923e"
+        },
+        {
+          "path": "textures/sand_rocks_small_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_arm_1k.jpg",
+          "bytes": 758948,
+          "md5": "7c8f7fb524059726d323f60df943807c"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:25:08.645Z"
+    },
+    {
+      "assetId": "sky.afternoon.aarfontein_dirt_road",
+      "slug": "aarfontein_dirt_road",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dirt_road",
+      "pageUrl": "https://polyhaven.com/a/aarfontein_dirt_road",
+      "creator": "Jarod Guest, Dario Barresi",
+      "licenseRecordId": "PH_AARFONTEIN_DIRT_ROAD",
+      "files": [
+        {
+          "path": "aarfontein_dirt_road_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aarfontein_dirt_road_1k.hdr",
+          "bytes": 1475206,
+          "md5": "30b1d0d98cb70ceeacaacfbd0c43e0fa"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:37.410Z"
+    },
+    {
+      "assetId": "sky.afternoon.parched_canal",
+      "slug": "parched_canal",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_parched_canal",
+      "pageUrl": "https://polyhaven.com/a/parched_canal",
+      "creator": "Sergej Majboroda",
+      "licenseRecordId": "PH_PARCHED_CANAL",
+      "files": [
+        {
+          "path": "parched_canal_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/parched_canal_1k.hdr",
+          "bytes": 1639284,
+          "md5": "03da7bafae27df832a9334b75468deb2"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:38.086Z"
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_puresky",
+      "slug": "qwantani_late_afternoon_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_late_afternoon_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_LATE_AFTERNOON_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_late_afternoon_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_late_afternoon_puresky_1k.hdr",
+          "bytes": 1115880,
+          "md5": "80b4eae23e4984fc1e643f3bb147c6d1"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:38.842Z"
     },
     {
       "assetId": "sky.dawn.arid_01",
@@ -4646,6 +4700,24 @@
       "fetchedAt": "2026-12-28T16:49:27.721Z"
     },
     {
+      "assetId": "sky.dusk.aarfontein_dusk",
+      "slug": "aarfontein_dusk",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dusk",
+      "pageUrl": "https://polyhaven.com/a/aarfontein_dusk",
+      "creator": "Dario Barresi",
+      "licenseRecordId": "PH_AARFONTEIN_DUSK",
+      "files": [
+        {
+          "path": "aarfontein_dusk_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aarfontein_dusk_1k.hdr",
+          "bytes": 1597055,
+          "md5": "6b6c7634250791507b9004687e6f52f3"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:39.532Z"
+    },
+    {
       "assetId": "sky.dusk.desolation_01",
       "slug": "valley_of_desolation",
       "provider": "polyhaven",
@@ -4661,7 +4733,79 @@
           "md5": "11ad0c81cfc47c7c4bbe16b08e7230ad"
         }
       ],
-      "fetchedAt": "2026-12-28T16:49:28.878Z"
+      "fetchedAt": "2026-12-28T20:27:29.630Z"
+    },
+    {
+      "assetId": "sky.dusk.qwantani_dusk_1_puresky",
+      "slug": "qwantani_dusk_1_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_dusk_1_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_dusk_1_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_DUSK_1_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_dusk_1_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_dusk_1_puresky_1k.hdr",
+          "bytes": 952192,
+          "md5": "cb1f0fbae91740c0379ec1a5d646df74"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:40.228Z"
+    },
+    {
+      "assetId": "sky.morning.kiara_3_morning",
+      "slug": "kiara_3_morning",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_kiara_3_morning",
+      "pageUrl": "https://polyhaven.com/a/kiara_3_morning",
+      "creator": "Greg Zaal",
+      "licenseRecordId": "PH_KIARA_3_MORNING",
+      "files": [
+        {
+          "path": "kiara_3_morning_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kiara_3_morning_1k.hdr",
+          "bytes": 1677384,
+          "md5": "03f1dd4de5bcd3f52e2fa5b7c4c8543f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:35.242Z"
+    },
+    {
+      "assetId": "sky.morning.kloofendal_28d_misty_puresky",
+      "slug": "kloofendal_28d_misty_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_kloofendal_28d_misty_puresky",
+      "pageUrl": "https://polyhaven.com/a/kloofendal_28d_misty_puresky",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_KLOOFENDAL_28D_MISTY_PURESKY",
+      "files": [
+        {
+          "path": "kloofendal_28d_misty_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_28d_misty_puresky_1k.hdr",
+          "bytes": 1235831,
+          "md5": "1752b28c5ba858bf1826b778ffb00d4b"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:35.952Z"
+    },
+    {
+      "assetId": "sky.morning.qwantani_morning_puresky",
+      "slug": "qwantani_morning_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_morning_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_morning_puresky",
+      "creator": "Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_MORNING_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_morning_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_morning_puresky_1k.hdr",
+          "bytes": 1118343,
+          "md5": "0458a3c3dcb2c4b6e19d469a16611335"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:36.671Z"
     },
     {
       "assetId": "sky.noon.harsh_01",
@@ -4679,7 +4823,133 @@
           "md5": "8f93f2c13cdc98563ec105c1f70b665c"
         }
       ],
-      "fetchedAt": "2026-12-28T16:49:28.049Z"
+      "fetchedAt": "2026-12-28T20:27:29.090Z"
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn",
+      "slug": "aarfontein_dawn",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dawn",
+      "pageUrl": "https://polyhaven.com/a/aarfontein_dawn",
+      "creator": "Jarod Guest, Greg Zaal",
+      "licenseRecordId": "PH_AARFONTEIN_DAWN",
+      "files": [
+        {
+          "path": "aarfontein_dawn_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aarfontein_dawn_1k.hdr",
+          "bytes": 1539622,
+          "md5": "fbc763188401ddd22cf33a6a5d8c4a96"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:30.360Z"
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn_2",
+      "slug": "aarfontein_dawn_2",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dawn_2",
+      "pageUrl": "https://polyhaven.com/a/aarfontein_dawn_2",
+      "creator": "Dario Barresi",
+      "licenseRecordId": "PH_AARFONTEIN_DAWN_2",
+      "files": [
+        {
+          "path": "aarfontein_dawn_2_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aarfontein_dawn_2_1k.hdr",
+          "bytes": 1486826,
+          "md5": "9ab1420c62b957d31111b1c5b1fc488e"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:30.734Z"
+    },
+    {
+      "assetId": "sky.sunrise.kiara_1_dawn",
+      "slug": "kiara_1_dawn",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_kiara_1_dawn",
+      "pageUrl": "https://polyhaven.com/a/kiara_1_dawn",
+      "creator": "Greg Zaal",
+      "licenseRecordId": "PH_KIARA_1_DAWN",
+      "files": [
+        {
+          "path": "kiara_1_dawn_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kiara_1_dawn_1k.hdr",
+          "bytes": 1475077,
+          "md5": "fcefd321c51b468ead9d5e1a369a3735"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:31.732Z"
+    },
+    {
+      "assetId": "sky.sunrise.klippad_dawn_2",
+      "slug": "klippad_dawn_2",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_klippad_dawn_2",
+      "pageUrl": "https://polyhaven.com/a/klippad_dawn_2",
+      "creator": "Greg Zaal",
+      "licenseRecordId": "PH_KLIPPAD_DAWN_2",
+      "files": [
+        {
+          "path": "klippad_dawn_2_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/klippad_dawn_2_1k.hdr",
+          "bytes": 1645375,
+          "md5": "98126639bbceeaec45962f88627bdb96"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:32.469Z"
+    },
+    {
+      "assetId": "sky.sunrise.noga",
+      "slug": "noga",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_noga",
+      "pageUrl": "https://polyhaven.com/a/noga",
+      "creator": "Greg Zaal",
+      "licenseRecordId": "PH_NOGA",
+      "files": [
+        {
+          "path": "noga_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/noga_1k.hdr",
+          "bytes": 1674992,
+          "md5": "fee797f04fb894475a25251f48a055f6"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:33.212Z"
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_dawn_puresky",
+      "slug": "qwantani_dawn_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_dawn_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_dawn_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_DAWN_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_dawn_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_dawn_puresky_1k.hdr",
+          "bytes": 1053221,
+          "md5": "ad24f073518565d702b22b354b17db83"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:33.947Z"
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_sunrise_puresky",
+      "slug": "qwantani_sunrise_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_sunrise_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_sunrise_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_SUNRISE_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_sunrise_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_sunrise_puresky_1k.hdr",
+          "bytes": 1033946,
+          "md5": "9803c0c384d5175805c28f83b8489338"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:34.502Z"
     }
   ]
 }

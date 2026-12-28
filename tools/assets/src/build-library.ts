@@ -552,6 +552,7 @@ const buildMesh = async (
     triangles = triangleCount(document);
   }
   await resizeTextures(document, cap);
+  if (item.colourGrade) await gradeBaseColour(document, item.colourGrade);
   if (item.textureCapSurface !== undefined) await capNonAlbedo(document, item.textureCapSurface);
   if (item.roughnessFloor !== undefined) await applyRoughnessFloor(document, item.roughnessFloor);
   const box = boundsWorld(document);
@@ -561,7 +562,8 @@ const buildMesh = async (
   const runtimePath = resolve(REPO_ROOT, item.runtimePath);
   mkdirSync(dirname(runtimePath), { recursive: true });
   await io.write(runtimePath, document);
-  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px; origin rebaked to footprint centre, base at y=0${scaleNote}; repacked as GLB`;
+  const gradeNote = item.colourGrade ? `; albedo graded (saturation ${item.colourGrade.saturation ?? 1}, brightness ${item.colourGrade.brightness ?? 1})` : "";
+  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px${gradeNote}; origin rebaked to footprint centre, base at y=0${scaleNote}; repacked as GLB`;
   return { triangles, size, colliderPath, modifications };
 };
 
@@ -569,6 +571,30 @@ const findFile = (entry: LockEntry, pattern: RegExp): string => {
   const found = entry.files.find((file) => pattern.test(basename(file.path)));
   if (!found) throw new Error(`${entry.assetId}: no file matching ${String(pattern)}`);
   return found.path;
+};
+
+/**
+ * Grades the base colour of every material in a document. Photogrammetry
+ * arrives with the colour of the place it was shot, and a rust-orange rock
+ * fights the pale limestone the plateau is made of. The normal and ORM maps are
+ * untouched: only the albedo carries the hue.
+ */
+const gradeBaseColour = async (
+  document: Document,
+  grade: { readonly saturation?: number; readonly brightness?: number },
+): Promise<void> => {
+  const seen = new Set<unknown>();
+  for (const material of document.getRoot().listMaterials()) {
+    const texture = material.getBaseColorTexture();
+    const image = texture?.getImage();
+    if (!texture || !image || seen.has(image)) continue;
+    seen.add(image);
+    const graded = await sharp(Buffer.from(image))
+      .modulate({ saturation: grade.saturation ?? 1, brightness: grade.brightness ?? 1 })
+      .jpeg({ quality: 92 })
+      .toBuffer();
+    texture.setImage(new Uint8Array(graded)).setMimeType("image/jpeg");
+  }
 };
 
 /** A 1 m quad carrying the whole PBR set, so a material travels as one GLB. */

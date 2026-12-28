@@ -2380,6 +2380,141 @@
       "colliderPath": "assets/runtime/env/rock_namaqualand_cliff_02_collider.glb",
       "triangles": 12000,
       "notes": "Cliff face, 20.2 x 6.6 x 7.2 m: the plateau edge. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dawn.hdr",
+      "licenseRecordId": "PH_AARFONTEIN_DAWN",
+      "sourcePath": "assets/source/polyhaven_aarfontein_dawn/aarfontein_dawn_1k.hdr",
+      "notes": "Aarfontein Dawn, sunrise, clear, medium contrast. Pre-sunrise twilight: deep blue zenith, moon in frame, sun still below the horizon. The 'first light' sky for the opening dig chapter."
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn_2",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dawn_2.hdr",
+      "licenseRecordId": "PH_AARFONTEIN_DAWN_2",
+      "sourcePath": "assets/source/polyhaven_aarfontein_dawn_2/aarfontein_dawn_2_1k.hdr",
+      "notes": "Aarfontein Dawn 2, sunrise, partly_cloudy, low contrast. Soft dawn with cloud cover, low contrast (4.5 EV). Background sky behind tents when no hard sun should be visible."
+    },
+    {
+      "assetId": "sky.sunrise.kiara_1_dawn",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/kiara_1_dawn.hdr",
+      "licenseRecordId": "PH_KIARA_1_DAWN",
+      "sourcePath": "assets/source/polyhaven_kiara_1_dawn/kiara_1_dawn_1k.hdr",
+      "notes": "Kiara 1 Dawn, sunrise, partly_cloudy, medium contrast. Purple-pink dawn over red rock. Reads stylised; use as a horror tint, not the realistic plate."
+    },
+    {
+      "assetId": "sky.sunrise.klippad_dawn_2",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/klippad_dawn_2.hdr",
+      "licenseRecordId": "PH_KLIPPAD_DAWN_2",
+      "sourcePath": "assets/source/polyhaven_klippad_dawn_2/klippad_dawn_2_1k.hdr",
+      "notes": "Klippad Dawn 2, sunrise, partly_cloudy, low contrast. Flattest dawn in the set (2.5 EV), hazy and low contrast: dust in the air before sunrise."
+    },
+    {
+      "assetId": "sky.sunrise.noga",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/noga.hdr",
+      "licenseRecordId": "PH_NOGA",
+      "sourcePath": "assets/source/polyhaven_noga/noga_1k.hdr",
+      "notes": "Noga, sunrise, clear, high contrast. Sunrise over open dry veld, clear and hard (6.3 EV). Long shadows across sand."
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_dawn_puresky",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/qwantani_dawn_puresky.hdr",
+      "licenseRecordId": "PH_QWANTANI_DAWN_PURESKY",
+      "sourcePath": "assets/source/polyhaven_qwantani_dawn_puresky/qwantani_dawn_puresky_1k.hdr",
+      "notes": "Qwantani Dawn (Pure Sky), sunrise, clear, low contrast. Sky only, no terrain. Drop-in dome replacement for dawn without adding any ground to the reflection."
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_sunrise_puresky",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/qwantani_sunrise_puresky.hdr",
+      "licenseRecordId": "PH_QWANTANI_SUNRISE_PURESKY",
+      "sourcePath": "assets/source/polyhaven_qwantani_sunrise_puresky/qwantani_sunrise_puresky_1k.hdr",
+      "notes": "Qwantani Sunrise (Pure Sky), sunrise, clear, low contrast. Sky only, sun 2 deg up. Dome and IBL for sunrise."
+    },
+    {
+      "assetId": "sky.morning.kiara_3_morning",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/kiara_3_morning.hdr",
+      "licenseRecordId": "PH_KIARA_3_MORNING",
+      "sourcePath": "assets/source/polyhaven_kiara_3_morning/kiara_3_morning_1k.hdr",
+      "notes": "Kiara 3 Morning, morning, partly_cloudy, high contrast. Arid valley, sun 21 deg, partly cloudy: a 9-10 am dig."
+    },
+    {
+      "assetId": "sky.morning.kloofendal_28d_misty_puresky",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/kloofendal_28d_misty_puresky.hdr",
+      "licenseRecordId": "PH_KLOOFENDAL_28D_MISTY_PURESKY",
+      "sourcePath": "assets/source/polyhaven_kloofendal_28d_misty_puresky/kloofendal_28d_misty_puresky_1k.hdr",
+      "notes": "Kloofendal 28d Misty (Pure Sky), morning, fog, medium contrast. "
+    },
+    {
+      "assetId": "sky.morning.qwantani_morning_puresky",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/qwantani_morning_puresky.hdr",
+      "licenseRecordId": "PH_QWANTANI_MORNING_PURESKY",
+      "sourcePath": "assets/source/polyhaven_qwantani_morning_puresky/qwantani_morning_puresky_1k.hdr",
+      "notes": "Qwantani Morning (Pure Sky), morning, clear, high contrast. Sky only, clear morning. Mid-morning dome."
+    },
+    {
+      "assetId": "sky.afternoon.aarfontein_dirt_road",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dirt_road.hdr",
+      "licenseRecordId": "PH_AARFONTEIN_DIRT_ROAD",
+      "sourcePath": "assets/source/polyhaven_aarfontein_dirt_road/aarfontein_dirt_road_1k.hdr",
+      "notes": "Aarfontein Dirt Road, afternoon, clear, high contrast. Late morning over a dirt track, strong bounce from pale sand (5.7 EV)."
+    },
+    {
+      "assetId": "sky.afternoon.parched_canal",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/parched_canal.hdr",
+      "licenseRecordId": "PH_PARCHED_CANAL",
+      "sourcePath": "assets/source/polyhaven_parched_canal/parched_canal_1k.hdr",
+      "notes": "Parched Canal, afternoon, partly_cloudy, high contrast. "
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_puresky",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/qwantani_late_afternoon_puresky.hdr",
+      "licenseRecordId": "PH_QWANTANI_LATE_AFTERNOON_PURESKY",
+      "sourcePath": "assets/source/polyhaven_qwantani_late_afternoon_puresky/qwantani_late_afternoon_puresky_1k.hdr",
+      "notes": "Qwantani Late Afternoon (Pure Sky), afternoon, clear, high contrast. Sky only, late afternoon."
+    },
+    {
+      "assetId": "sky.dusk.aarfontein_dusk",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dusk.hdr",
+      "licenseRecordId": "PH_AARFONTEIN_DUSK",
+      "sourcePath": "assets/source/polyhaven_aarfontein_dusk/aarfontein_dusk_1k.hdr",
+      "notes": "Aarfontein Dusk, dusk, overcast, low contrast. Overcast dusk, flat and cool (2.6 EV): sun gone, sky still lit."
+    },
+    {
+      "assetId": "sky.dusk.qwantani_dusk_1_puresky",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/qwantani_dusk_1_puresky.hdr",
+      "licenseRecordId": "PH_QWANTANI_DUSK_1_PURESKY",
+      "sourcePath": "assets/source/polyhaven_qwantani_dusk_1_puresky/qwantani_dusk_1_puresky_1k.hdr",
+      "notes": "Qwantani Dusk 1 (Pure Sky), dusk, partly_cloudy, low contrast. Sky only, dusk, very flat (2.0 EV). Dome for after-sunset scenes."
     }
   ]
 }

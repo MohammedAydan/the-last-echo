@@ -4,12 +4,12 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 156,
+    "assets": 171,
     "byKind": {
       "prop": 65,
       "env": 26,
       "audio": 30,
-      "sky": 5,
+      "sky": 20,
       "mat": 15,
       "rock": 15
     },
@@ -4703,7 +4703,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 2961388,
+      "bytes": 2416456,
       "tags": [
         "rock",
         "namaqualand_boulder_02"
@@ -4731,7 +4731,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 2422916,
+      "bytes": 1947180,
       "tags": [
         "rock",
         "namaqualand_boulder_03"
@@ -4759,7 +4759,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 2489180,
+      "bytes": 1999196,
       "tags": [
         "rock",
         "namaqualand_boulder_04"
@@ -4787,7 +4787,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 2781700,
+      "bytes": 2308908,
       "tags": [
         "rock",
         "namaqualand_boulder_05"
@@ -4815,7 +4815,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 2889904,
+      "bytes": 2356160,
       "tags": [
         "rock",
         "namaqualand_boulder_06"
@@ -4843,7 +4843,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 2808924,
+      "bytes": 2336300,
       "tags": [
         "rock",
         "namaqualand_boulders_01"
@@ -4871,7 +4871,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 2902792,
+      "bytes": 2401184,
       "tags": [
         "rock",
         "namaqualand_rocks_01"
@@ -4899,7 +4899,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 2606820,
+      "bytes": 2167692,
       "tags": [
         "rock",
         "namaqualand_stones_01"
@@ -5125,10 +5125,385 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 2048,
-      "bytes": 3023292,
+      "bytes": 2560188,
       "tags": [
         "rock",
         "namaqualand_cliff_02"
+      ]
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn",
+      "name": "Sunrise Aarfontein Dawn",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/aarfontein_dawn.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_dawn",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1539622,
+      "tags": [
+        "sky",
+        "sunrise",
+        "aarfontein_dawn"
+      ]
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn_2",
+      "name": "Sunrise Aarfontein Dawn 2",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/aarfontein_dawn_2.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_dawn_2",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1486826,
+      "tags": [
+        "sky",
+        "sunrise",
+        "aarfontein_dawn_2"
+      ]
+    },
+    {
+      "assetId": "sky.sunrise.kiara_1_dawn",
+      "name": "Sunrise Kiara 1 Dawn",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/kiara_1_dawn.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/kiara_1_dawn",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1475077,
+      "tags": [
+        "sky",
+        "sunrise",
+        "kiara_1_dawn"
+      ]
+    },
+    {
+      "assetId": "sky.sunrise.klippad_dawn_2",
+      "name": "Sunrise Klippad Dawn 2",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/klippad_dawn_2.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/klippad_dawn_2",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1645375,
+      "tags": [
+        "sky",
+        "sunrise",
+        "klippad_dawn_2"
+      ]
+    },
+    {
+      "assetId": "sky.sunrise.noga",
+      "name": "Sunrise Noga",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/noga.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/noga",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1674992,
+      "tags": [
+        "sky",
+        "sunrise",
+        "noga"
+      ]
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_dawn_puresky",
+      "name": "Sunrise Qwantani Dawn Puresky",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/qwantani_dawn_puresky.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_dawn_puresky",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1053221,
+      "tags": [
+        "sky",
+        "sunrise",
+        "qwantani_dawn_puresky"
+      ]
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_sunrise_puresky",
+      "name": "Sunrise Qwantani Sunrise Puresky",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/qwantani_sunrise_puresky.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_sunrise_puresky",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1033946,
+      "tags": [
+        "sky",
+        "sunrise",
+        "qwantani_sunrise_puresky"
+      ]
+    },
+    {
+      "assetId": "sky.morning.kiara_3_morning",
+      "name": "Morning Kiara 3 Morning",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/kiara_3_morning.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/kiara_3_morning",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1677384,
+      "tags": [
+        "sky",
+        "morning",
+        "kiara_3_morning"
+      ]
+    },
+    {
+      "assetId": "sky.morning.kloofendal_28d_misty_puresky",
+      "name": "Morning Kloofendal 28d Misty Puresky",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/kloofendal_28d_misty_puresky.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/kloofendal_28d_misty_puresky",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1235831,
+      "tags": [
+        "sky",
+        "morning",
+        "kloofendal_28d_misty_puresky"
+      ]
+    },
+    {
+      "assetId": "sky.morning.qwantani_morning_puresky",
+      "name": "Morning Qwantani Morning Puresky",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/qwantani_morning_puresky.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_morning_puresky",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1118343,
+      "tags": [
+        "sky",
+        "morning",
+        "qwantani_morning_puresky"
+      ]
+    },
+    {
+      "assetId": "sky.afternoon.aarfontein_dirt_road",
+      "name": "Afternoon Aarfontein Dirt Road",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/aarfontein_dirt_road.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_dirt_road",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1475206,
+      "tags": [
+        "sky",
+        "afternoon",
+        "aarfontein_dirt_road"
+      ]
+    },
+    {
+      "assetId": "sky.afternoon.parched_canal",
+      "name": "Afternoon Parched Canal",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/parched_canal.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/parched_canal",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1639284,
+      "tags": [
+        "sky",
+        "afternoon",
+        "parched_canal"
+      ]
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_puresky",
+      "name": "Afternoon Qwantani Late Afternoon Puresky",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/qwantani_late_afternoon_puresky.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1115880,
+      "tags": [
+        "sky",
+        "afternoon",
+        "qwantani_late_afternoon_puresky"
+      ]
+    },
+    {
+      "assetId": "sky.dusk.aarfontein_dusk",
+      "name": "Dusk Aarfontein Dusk",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/aarfontein_dusk.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_dusk",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 1597055,
+      "tags": [
+        "sky",
+        "dusk",
+        "aarfontein_dusk"
+      ]
+    },
+    {
+      "assetId": "sky.dusk.qwantani_dusk_1_puresky",
+      "name": "Dusk Qwantani Dusk 1 Puresky",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/qwantani_dusk_1_puresky.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_dusk_1_puresky",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": 952192,
+      "tags": [
+        "sky",
+        "dusk",
+        "qwantani_dusk_1_puresky"
       ]
     }
   ]
