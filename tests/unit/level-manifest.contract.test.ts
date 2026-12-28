@@ -23,7 +23,11 @@ describe("level manifest contract", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.level.manifest.levelId).toBe("GIZA_FIELD_BASE");
-      expect(result.value.level.entities.map((entity) => entity.id)).toEqual(["generator_01", "recorder_case_01"]);
+      expect(result.value.level.entities.map((entity) => entity.id)).toEqual([
+        "generator_01",
+        "recorder_case_01",
+        "boulder_01",
+      ]);
     }
   });
 
