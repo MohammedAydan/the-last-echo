@@ -4,7 +4,8 @@
  * before the level has passed validation.
  */
 import { Application, Asset, Entity, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO } from "playcanvas";
-import type { ContractIssue } from "@echo/shared-contracts";
+import { createInitialStoryState, type ContractIssue } from "@echo/shared-contracts";
+import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
 import { loadRuntimeData, createResolver } from "./level-source.js";
 import { createDefaultInteractions } from "@echo/gameplay";
@@ -13,6 +14,8 @@ import { installBenchApi, type BenchApi } from "./bench/harness.js";
 import { createPlayerRuntime, type PlayerRuntime } from "./player-runtime.js";
 import { createInteractionRuntime, type InteractionRuntime } from "./interaction-runtime.js";
 import { createThreatRuntime, type ThreatRuntime } from "./threat-runtime.js";
+import { createSaveRuntime, SaveLoadError, type SaveRuntime } from "./save-runtime.js";
+import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -55,6 +58,12 @@ export interface BootOptions {
   readonly levelFile?: string;
   /** Release builds set this so a pending asset fails the boot. */
   readonly requireReadyAssets?: boolean;
+  /** Chapter name written into a save, default "prologue". */
+  readonly chapter?: string;
+  /** Where saves go. Defaults to the host store: Rust on desktop, localStorage in a browser. */
+  readonly saveStore?: SaveStore;
+  /** Slot to load right after the level is ready. */
+  readonly resumeSlot?: string;
 }
 
 export interface GameHandle {
@@ -64,6 +73,7 @@ export interface GameHandle {
   readonly threat: ThreatRuntime | null;
   readonly audio: AudioRuntime;
   readonly recorder: RecorderRuntime | null;
+  readonly save: SaveRuntime;
   readonly level: ResolvedLevel;
   readonly scene: SceneHandle;
   readonly bench: BenchApi;
@@ -214,6 +224,49 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
           player,
         });
 
+  const startedAt = performance.now();
+  const save = createSaveRuntime({
+    levelId: data.value.level.manifest.levelId,
+    chapter: options.chapter ?? "prologue",
+    player,
+    story: () => (interaction === null ? createInitialStoryState() : interaction.state()),
+    restoreStory: (state) => {
+      interaction?.story.restore(state);
+    },
+    evidence: () => (interaction === null ? [] : interaction.history()),
+    recorder:
+      recorder === null
+        ? undefined
+        : {
+            capture: () => recorder.clips(),
+            restore: (clips, selected) => {
+              recorder.restore(clips, selected);
+            },
+          },
+    playtimeSeconds: () => (performance.now() - startedAt) / 1000,
+    store: options.saveStore ?? createHostSaveStore(),
+  });
+
+  // One autosave per completed interaction: a safe point the player reached
+  // rather than a timer that fires while they are mid-sentence.
+  app.on("echo:interaction", () => {
+    void save.autosave();
+  });
+
+  const resumeSlot = options.resumeSlot ?? new URLSearchParams(window.location.search).get("load") ?? undefined;
+  const resumeIssues: ContractIssue[] = [];
+  if (resumeSlot !== undefined && resumeSlot.length > 0) {
+    try {
+      const restored = await save.load(resumeSlot);
+      resumeIssues.push(...restored.warnings);
+    } catch (error) {
+      if (error instanceof SaveLoadError) resumeIssues.push(...error.issues);
+      else throw error;
+    }
+  }
+
+  window.__ECHO_SAVE__ = save;
+
   const bench = installBenchApi({
     app,
     canvas: options.canvas,
@@ -224,7 +277,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   status.state = "ready";
   status.levelId = data.value.level.manifest.levelId;
   status.entityCount = data.value.level.entities.length;
-  status.warnings = data.value.warnings;
+  status.warnings = [...data.value.warnings, ...resumeIssues];
 
   return {
     app,
@@ -233,6 +286,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     threat,
     audio,
     recorder,
+    save,
     level: data.value.level,
     scene,
     bench,

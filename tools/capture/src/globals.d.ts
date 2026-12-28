@@ -103,6 +103,14 @@ declare global {
       selectClip(index: number): void;
       answer(puzzleId: string, value: string): boolean;
     };
+    __ECHO_SAVE__?: {
+      save(slot: string): Promise<unknown>;
+      load(slot: string): Promise<unknown>;
+      list(): Promise<readonly { slot: string; savedAt: string; chapter: string }[]>;
+      autosave(): Promise<unknown>;
+      capture(): unknown;
+      lastSavedAt(): string | null;
+    };
   }
 }
 

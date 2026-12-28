@@ -1,0 +1,14 @@
+{
+  "name": "@echo/persistence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Save contract: capture, migrate, validate and restore game state through a host save store.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -b" },
+  "dependencies": {
+    "@echo/shared-contracts": "workspace:*",
+    "@echo/level-loader": "workspace:*"
+  },
+  "devDependencies": { "typescript": "7.1.2" }
+}
