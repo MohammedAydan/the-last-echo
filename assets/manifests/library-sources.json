@@ -741,43 +741,6 @@
       "roughnessFloor": 0.82
     },
     {
-      "assetId": "env.temple.dendur",
-      "kind": "env",
-      "provider": "met",
-      "slug": "547802",
-      "licenseRecordId": "MET_DENDUR",
-      "runtimePath": "assets/runtime/env/temple_dendur.glb",
-      "sourceDir": "assets/source/met_dendur",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 12000,
-      "textureCap": 512,
-      "stripMaterials": [
-        "M_Tile_02",
-        "M_Tile_04",
-        "M_Temple_Base_R"
-      ],
-      "notes": "The Temple of Dendur, Met object 547802, photogrammetry at real size (13.6 x 7.0 x 27.4 m). The build cuts the Met's gallery floor: the two tile materials and M_Temple_Base_R, which is the flat scan plate the museum captured around the temple, not the temple's own podium. Delivered-file asset: reproduced from assets/source/met_dendur, not from a public URL (the Met API has no 3D file endpoint)."
-    },
-    {
-      "assetId": "prop.statue.yuny_renenutet",
-      "kind": "prop",
-      "provider": "met",
-      "slug": "544740",
-      "licenseRecordId": "MET_YUNY",
-      "runtimePath": "assets/runtime/props/statue_yuny_renenutet.glb",
-      "sourceDir": "assets/source/met_yuny",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 5000,
-      "textureCap": 1024,
-      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Hero prop, so L0 is allowed 5000 triangles rather than the 1200 that ordinary props get, and it is kept at 1024 textures because it is read at arm's length. Delivered-file asset: the Met API has no 3D file endpoint, so it is reproduced from assets/source/met_yuny and not from a public URL."
-    },
-    {
       "assetId": "prop.tool.crowbar_01",
       "kind": "prop",
       "provider": "polyhaven",
@@ -968,6 +931,92 @@
       "triangleBudget": 3000,
       "textureCap": 512,
       "notes": "Wooden stool."
+    },
+    {
+      "assetId": "env.temple.dendur",
+      "kind": "env",
+      "provider": "met",
+      "slug": "547802",
+      "licenseRecordId": "MET_DENDUR",
+      "runtimePath": "assets/runtime/env/temple_dendur.glb",
+      "sourceDir": "assets/source/met_dendur2",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 12000,
+      "textureCap": 2048,
+      "notes": "The Temple of Dendur, Met object 547802, full photogrammetry at real size. Gallery floor cut in the build. 2048 textures because it is a 27 m monument the player walks through.",
+      "stripMaterials": [
+        "M_Tile_02",
+        "M_Tile_04",
+        "M_Temple_Base_R"
+      ],
+      "textureCapSurface": 1024
+    },
+    {
+      "assetId": "prop.statue.yuny_renenutet",
+      "kind": "prop",
+      "provider": "met",
+      "slug": "544740",
+      "licenseRecordId": "MET_YUNY",
+      "runtimePath": "assets/runtime/props/statue_yuny_renenutet.glb",
+      "sourceDir": "assets/source/met_yuny2",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 5000,
+      "textureCap": 1024,
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures."
+    },
+    {
+      "assetId": "prop.sarcophagus.harkhebit",
+      "kind": "prop",
+      "provider": "met",
+      "slug": "548211",
+      "licenseRecordId": "MET_HARKHEBIT",
+      "runtimePath": "assets/runtime/props/sarcophagus_harkhebit.glb",
+      "sourceDir": "assets/source/met_sarcophagus",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 16000,
+      "textureCap": 1024,
+      "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that."
+    },
+    {
+      "assetId": "prop.statue.horus_falcon",
+      "kind": "prop",
+      "provider": "met",
+      "slug": "544887",
+      "licenseRecordId": "MET_HORUS",
+      "runtimePath": "assets/runtime/props/statue_horus_falcon.glb",
+      "sourceDir": "assets/source/met_horus",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 15000,
+      "textureCap": 1024,
+      "notes": "Horus falcon, Met object 544887, photogrammetry."
+    },
+    {
+      "assetId": "prop.relief.barley",
+      "kind": "prop",
+      "provider": "met",
+      "slug": "544065",
+      "licenseRecordId": "MET_BARLEY",
+      "runtimePath": "assets/runtime/props/relief_barley.glb",
+      "sourceDir": "assets/source/met_barley",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 15000,
+      "textureCap": 1024,
+      "notes": "Ripe barley relief, Met object 544065, photogrammetry."
     }
   ]
 }

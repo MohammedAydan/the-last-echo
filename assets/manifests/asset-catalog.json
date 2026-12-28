@@ -921,16 +921,16 @@
       "creator": "The Metropolitan Museum of Art",
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "triangles": 10725,
+      "triangles": 11086,
       "sizeMeters": [
         12.75,
         7.03,
         27.44
       ],
-      "textureCapPixels": 512,
+      "textureCapPixels": 2048,
       "colliderPath": "assets/runtime/env/temple_dendur_collider.glb",
-      "bytes": 641944,
-      "notes": "The Temple of Dendur, Met object 547802, photogrammetry at real size (13.6 x 7.0 x 27.4 m). The build cuts the Met's gallery floor: the two tile materials and M_Temple_Base_R, which is the flat scan plate the museum captured around the temple, not the temple's own podium. Delivered-file asset: reproduced from assets/source/met_dendur, not from a public URL (the Met API has no 3D file endpoint)."
+      "bytes": 1702932,
+      "notes": "The Temple of Dendur, Met object 547802, full photogrammetry at real size. Gallery floor cut in the build. 2048 textures because it is a 27 m monument the player walks through."
     },
     {
       "assetId": "prop.statue.yuny_renenutet",
@@ -940,7 +940,7 @@
       "creator": "The Metropolitan Museum of Art",
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "triangles": 4999,
+      "triangles": 8107,
       "sizeMeters": [
         0.56,
         0.84,
@@ -948,8 +948,8 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/statue_yuny_renenutet_collider.glb",
-      "bytes": 482236,
-      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Hero prop, so L0 is allowed 5000 triangles rather than the 1200 that ordinary props get, and it is kept at 1024 textures because it is read at arm's length. Delivered-file asset: the Met API has no 3D file endpoint, so it is reproduced from assets/source/met_yuny and not from a public URL."
+      "bytes": 1255968,
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures."
     },
     {
       "assetId": "prop.tool.crowbar_01",
@@ -1178,6 +1178,63 @@
       "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
       "bytes": 328544,
       "notes": "Wooden stool."
+    },
+    {
+      "assetId": "prop.sarcophagus.harkhebit",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sarcophagus_harkhebit.glb",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/548211",
+      "creator": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 15999,
+      "sizeMeters": [
+        1.26,
+        2.57,
+        1.31
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sarcophagus_harkhebit_collider.glb",
+      "bytes": 1388416,
+      "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that."
+    },
+    {
+      "assetId": "prop.statue.horus_falcon",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_horus_falcon.glb",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/544887",
+      "creator": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 15000,
+      "sizeMeters": [
+        0.2,
+        0.72,
+        0.48
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/statue_horus_falcon_collider.glb",
+      "bytes": 791076,
+      "notes": "Horus falcon, Met object 544887, photogrammetry."
+    },
+    {
+      "assetId": "prop.relief.barley",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/relief_barley.glb",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/544065",
+      "creator": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 15000,
+      "sizeMeters": [
+        0.53,
+        0.25,
+        0.1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/relief_barley_collider.glb",
+      "bytes": 1538496,
+      "notes": "Ripe barley relief, Met object 544065, photogrammetry."
     }
   ]
 }

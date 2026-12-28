@@ -85,6 +85,11 @@ interface LibraryItem {
    * museum: Dendur carries the Met's grey tiled floor around the temple.
    */
   readonly stripMaterials?: readonly string[];
+  /**
+   * Cap for every map except base colour. A monument can carry a big albedo
+   * where the eye reads the carving, while its normal and ORM stay cheap.
+   */
+  readonly textureCapSurface?: number;
   readonly textureCap?: number;
   readonly notes?: string;
 }
@@ -210,6 +215,24 @@ const scaleMeshes = (document: Document, factor: number): void => {
       if (!position || !array) continue;
       for (let index = 0; index < array.length; index += 1) array[index] = (array[index] ?? 0) * factor;
     }
+  }
+};
+
+/** Caps normal and ORM maps while leaving base colour at its own cap. */
+const capNonAlbedo = async (document: Document, cap: number): Promise<void> => {
+  const keep = new Set<unknown>();
+  for (const material of document.getRoot().listMaterials()) {
+    const albedo = material.getBaseColorTexture();
+    if (albedo) keep.add(albedo);
+  }
+  for (const texture of document.getRoot().listTextures()) {
+    if (keep.has(texture)) continue;
+    const image = texture.getImage();
+    if (!image) continue;
+    const metadata = await sharp(Buffer.from(image)).metadata();
+    if (Math.max(metadata.width ?? 0, metadata.height ?? 0) <= cap) continue;
+    const resized = await sharp(Buffer.from(image)).resize(cap, cap, { fit: "inside", kernel: "lanczos3" }).jpeg({ quality: 92 }).toBuffer();
+    texture.setImage(new Uint8Array(resized)).setMimeType("image/jpeg");
   }
 };
 
@@ -407,6 +430,7 @@ const buildMesh = async (
     triangles = triangleCount(document);
   }
   await resizeTextures(document, cap);
+  if (item.textureCapSurface !== undefined) await capNonAlbedo(document, item.textureCapSurface);
   if (item.roughnessFloor !== undefined) await applyRoughnessFloor(document, item.roughnessFloor);
   const box = boundsWorld(document);
   if (box) bakeOrigin(document, box);

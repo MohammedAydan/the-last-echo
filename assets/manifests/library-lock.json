@@ -230,114 +230,6 @@
       "fetchedAt": "2026-12-28T16:49:19.717Z"
     },
     {
-      "assetId": "env.temple.dendur",
-      "slug": "547802",
-      "provider": "met",
-      "sourceDir": "assets/source/met_dendur",
-      "pageUrl": "https://www.metmuseum.org/art/collection/search/547802",
-      "creator": "The Metropolitan Museum of Art",
-      "licenseRecordId": "MET_DENDUR",
-      "files": [
-        {
-          "path": "baseColor_1.jpg",
-          "url": "delivered:assets/source/met_dendur/baseColor_1.jpg",
-          "bytes": 26212,
-          "md5": "3320629577abc54a72eb9ae851dd186e"
-        },
-        {
-          "path": "baseColor_2.jpg",
-          "url": "delivered:assets/source/met_dendur/baseColor_2.jpg",
-          "bytes": 9322,
-          "md5": "3af1154552c08d7ad5352a082502650e"
-        },
-        {
-          "path": "baseColor_3.jpg",
-          "url": "delivered:assets/source/met_dendur/baseColor_3.jpg",
-          "bytes": 11280,
-          "md5": "7f62499f804d2ce616da2fb8c01bdd8c"
-        },
-        {
-          "path": "baseColor_4.jpg",
-          "url": "delivered:assets/source/met_dendur/baseColor_4.jpg",
-          "bytes": 35414,
-          "md5": "9b703b41afec2cf89d6edc1d22c669f9"
-        },
-        {
-          "path": "baseColor_5.jpg",
-          "url": "delivered:assets/source/met_dendur/baseColor_5.jpg",
-          "bytes": 10616,
-          "md5": "ef17208b73773f44b297711b099273a8"
-        },
-        {
-          "path": "metallicRoughness_1.jpg",
-          "url": "delivered:assets/source/met_dendur/metallicRoughness_1.jpg",
-          "bytes": 1351,
-          "md5": "f7c4ac895621a05d4c97ceef6acecf6f"
-        },
-        {
-          "path": "metallicRoughness_2.jpg",
-          "url": "delivered:assets/source/met_dendur/metallicRoughness_2.jpg",
-          "bytes": 2013,
-          "md5": "40c270af5b4c95dec2ecb9c3355d8736"
-        },
-        {
-          "path": "normal_1.jpg",
-          "url": "delivered:assets/source/met_dendur/normal_1.jpg",
-          "bytes": 21893,
-          "md5": "2752bf46ca1446c07095b0cfd85d0a49"
-        },
-        {
-          "path": "normal_2.jpg",
-          "url": "delivered:assets/source/met_dendur/normal_2.jpg",
-          "bytes": 7286,
-          "md5": "825eb29c02aed4fc51db4963ba1186fb"
-        },
-        {
-          "path": "normal_3.jpg",
-          "url": "delivered:assets/source/met_dendur/normal_3.jpg",
-          "bytes": 46758,
-          "md5": "e6e9c2931e25d201b17691501ed01075"
-        },
-        {
-          "path": "normal_4.jpg",
-          "url": "delivered:assets/source/met_dendur/normal_4.jpg",
-          "bytes": 69341,
-          "md5": "e89515dab6e8fbcce6227f81b27dc76c"
-        },
-        {
-          "path": "normal_5.jpg",
-          "url": "delivered:assets/source/met_dendur/normal_5.jpg",
-          "bytes": 23701,
-          "md5": "6543295fc59767915c6d80d60521167a"
-        },
-        {
-          "path": "occlusion_1.jpg",
-          "url": "delivered:assets/source/met_dendur/occlusion_1.jpg",
-          "bytes": 38100,
-          "md5": "e5d08bf0f424f00722a51afa6f4e6c29"
-        },
-        {
-          "path": "occlusion_2.jpg",
-          "url": "delivered:assets/source/met_dendur/occlusion_2.jpg",
-          "bytes": 10826,
-          "md5": "5da3a1e47387db9bad4c0a7e4b548ec7"
-        },
-        {
-          "path": "temple_dendur.bin",
-          "url": "delivered:assets/source/met_dendur/temple_dendur.bin",
-          "bytes": 480576,
-          "md5": "5efe0900f720fdd2b1ebe820ec84d4fa"
-        },
-        {
-          "path": "temple_dendur.gltf",
-          "url": "delivered:assets/source/met_dendur/temple_dendur.gltf",
-          "bytes": 16302,
-          "md5": "1a2200cf66d11f7fd7bc05863ae8d87e"
-        }
-      ],
-      "fetchedAt": "2026-12-28T20:00:00.000Z"
-    },
-    {
       "assetId": "mat.fabric.canvas_01",
       "slug": "hessian_230",
       "provider": "polyhaven",
@@ -1838,48 +1730,6 @@
       "fetchedAt": "2026-12-28T20:04:11.668Z"
     },
     {
-      "assetId": "prop.statue.yuny_renenutet",
-      "slug": "544740",
-      "provider": "met",
-      "sourceDir": "assets/source/met_yuny",
-      "pageUrl": "https://www.metmuseum.org/art/collection/search/544740",
-      "creator": "The Metropolitan Museum of Art",
-      "licenseRecordId": "MET_YUNY",
-      "files": [
-        {
-          "path": "baseColor_1.jpg",
-          "url": "delivered:assets/source/met_yuny/baseColor_1.jpg",
-          "bytes": 45845,
-          "md5": "912e942c1bf131ff5d3f3cb656aba2dc"
-        },
-        {
-          "path": "normal_1.jpg",
-          "url": "delivered:assets/source/met_yuny/normal_1.jpg",
-          "bytes": 75421,
-          "md5": "f8f2adb0393f143c8eae96e353ee5eea"
-        },
-        {
-          "path": "occlusion_1.jpg",
-          "url": "delivered:assets/source/met_yuny/occlusion_1.jpg",
-          "bytes": 37722,
-          "md5": "7389e7748509da1709bf308ce08fcf5b"
-        },
-        {
-          "path": "statue_yuny.bin",
-          "url": "delivered:assets/source/met_yuny/statue_yuny.bin",
-          "bytes": 638044,
-          "md5": "9389225afc8cba2bd7278de0c31f1950"
-        },
-        {
-          "path": "statue_yuny.gltf",
-          "url": "delivered:assets/source/met_yuny/statue_yuny.gltf",
-          "bytes": 3417,
-          "md5": "5e48729e34afec52b1c00241af3c477a"
-        }
-      ],
-      "fetchedAt": "2026-12-28T20:00:00.000Z"
-    },
-    {
       "assetId": "prop.stool.folding_01",
       "slug": "folding_wooden_stool",
       "provider": "polyhaven",
@@ -2388,6 +2238,276 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:28.049Z"
+    },
+    {
+      "assetId": "env.temple.dendur",
+      "slug": "547802",
+      "provider": "met",
+      "sourceDir": "assets/source/met_dendur2",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/547802",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_DENDUR",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_1.jpg",
+          "bytes": 98720,
+          "md5": "e6c822705a8cc1f8a197ab74ebed3d0e"
+        },
+        {
+          "path": "baseColor_2.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_2.jpg",
+          "bytes": 25566,
+          "md5": "946b93c92357c8d69fc88c9f257f3870"
+        },
+        {
+          "path": "baseColor_3.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_3.jpg",
+          "bytes": 10098,
+          "md5": "4a6f0017b2a697419197b7bb8ca5814c"
+        },
+        {
+          "path": "baseColor_4.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_4.jpg",
+          "bytes": 1259864,
+          "md5": "4ff1e59d29ed83bb27c808a993e4c0d0"
+        },
+        {
+          "path": "baseColor_5.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_5.jpg",
+          "bytes": 111167,
+          "md5": "8385b0ede177fc4af93406d64f621d18"
+        },
+        {
+          "path": "metallicRoughness_1.jpg",
+          "url": "delivered:assets/source/met_dendur2/metallicRoughness_1.jpg",
+          "bytes": 1655,
+          "md5": "5a7482a9bd7480b4c1e9387a31a96cd0"
+        },
+        {
+          "path": "metallicRoughness_2.jpg",
+          "url": "delivered:assets/source/met_dendur2/metallicRoughness_2.jpg",
+          "bytes": 974,
+          "md5": "705ce2345dd35b0a5dbec15bc26a6044"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_1.jpg",
+          "bytes": 71260,
+          "md5": "6eb8f84ecfefecb8524d9d3b51ca4a16"
+        },
+        {
+          "path": "normal_2.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_2.jpg",
+          "bytes": 56379,
+          "md5": "a1139f496bfaaf0beb0aabfe7bbf6a22"
+        },
+        {
+          "path": "normal_3.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_3.jpg",
+          "bytes": 54142,
+          "md5": "849807af7cfe8d65fe89cf4c97964431"
+        },
+        {
+          "path": "normal_4.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_4.jpg",
+          "bytes": 4787260,
+          "md5": "d6c4718015d28cb18721089ea2a298e8"
+        },
+        {
+          "path": "normal_5.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_5.jpg",
+          "bytes": 374529,
+          "md5": "83bca26a0a613a6c311eeaba4a65c4b5"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_dendur2/occlusion_1.jpg",
+          "bytes": 462782,
+          "md5": "81b535078b01fadb7185738c4e637f9e"
+        },
+        {
+          "path": "occlusion_2.jpg",
+          "url": "delivered:assets/source/met_dendur2/occlusion_2.jpg",
+          "bytes": 41037,
+          "md5": "d50b07310d4c595b3385fc9132e2546e"
+        },
+        {
+          "path": "temple_dendur.bin",
+          "url": "delivered:assets/source/met_dendur2/temple_dendur.bin",
+          "bytes": 3110628,
+          "md5": "01479a7e0e29fd2c63bbf786f0bdbaf7"
+        },
+        {
+          "path": "temple_dendur.gltf",
+          "url": "delivered:assets/source/met_dendur2/temple_dendur.gltf",
+          "bytes": 16345,
+          "md5": "55ffafca4a1dea5313835ac0b3ad8387"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.yuny_renenutet",
+      "slug": "544740",
+      "provider": "met",
+      "sourceDir": "assets/source/met_yuny2",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/544740",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_YUNY",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_yuny2/baseColor_1.jpg",
+          "bytes": 1248685,
+          "md5": "f70f19a4efa9a6c725552ac2e7d33456"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_yuny2/normal_1.jpg",
+          "bytes": 3476967,
+          "md5": "bddcba3858884e7bb5f2d5c401b6a7b0"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_yuny2/occlusion_1.jpg",
+          "bytes": 570188,
+          "md5": "7aac3d7a23a5041a968380738e7d320a"
+        },
+        {
+          "path": "statue_yuny.bin",
+          "url": "delivered:assets/source/met_yuny2/statue_yuny.bin",
+          "bytes": 4362412,
+          "md5": "6eade13e5a17249f6b78c92bac5c5ee1"
+        },
+        {
+          "path": "statue_yuny.gltf",
+          "url": "delivered:assets/source/met_yuny2/statue_yuny.gltf",
+          "bytes": 3427,
+          "md5": "2598ddac85cd1fbbff8b9fb1c338e319"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.sarcophagus.harkhebit",
+      "slug": "548211",
+      "provider": "met",
+      "sourceDir": "assets/source/met_sarcophagus",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/548211",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_HARKHEBIT",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_sarcophagus/baseColor_1.jpg",
+          "bytes": 804027,
+          "md5": "14f55e59086e85e68dd7ab4f49f08bc5"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_sarcophagus/normal_1.jpg",
+          "bytes": 2420472,
+          "md5": "edcb8bf363fedbd9edbe6aace487e962"
+        },
+        {
+          "path": "sarcophagus_harkhebit.bin",
+          "url": "delivered:assets/source/met_sarcophagus/sarcophagus_harkhebit.bin",
+          "bytes": 3353776,
+          "md5": "1804c4c95235b4791d4ba443f968f63f"
+        },
+        {
+          "path": "sarcophagus_harkhebit.gltf",
+          "url": "delivered:assets/source/met_sarcophagus/sarcophagus_harkhebit.gltf",
+          "bytes": 3238,
+          "md5": "7a250f09d6dd4cb9af0934fd361abc39"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.horus_falcon",
+      "slug": "544887",
+      "provider": "met",
+      "sourceDir": "assets/source/met_horus",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/544887",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_HORUS",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_horus/baseColor_1.jpg",
+          "bytes": 688213,
+          "md5": "a7a5df59d8824719f5245c66b41fef00"
+        },
+        {
+          "path": "horus_falcon.bin",
+          "url": "delivered:assets/source/met_horus/horus_falcon.bin",
+          "bytes": 2859048,
+          "md5": "089301558d18acf38ceb57a29dafa6e5"
+        },
+        {
+          "path": "horus_falcon.gltf",
+          "url": "delivered:assets/source/met_horus/horus_falcon.gltf",
+          "bytes": 3032,
+          "md5": "27c85b785b72e2443c2b721ef6ef1731"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_horus/normal_1.jpg",
+          "bytes": 763488,
+          "md5": "e95801e4759458beef62f71183b8479a"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_horus/occlusion_1.jpg",
+          "bytes": 959160,
+          "md5": "cb31dcef336e668ed14db0702fa35077"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.relief.barley",
+      "slug": "544065",
+      "provider": "met",
+      "sourceDir": "assets/source/met_barley",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/544065",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_BARLEY",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_barley/baseColor_1.jpg",
+          "bytes": 521564,
+          "md5": "2cd86798c4c051c42321cb05c8f03be9"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_barley/normal_1.jpg",
+          "bytes": 732323,
+          "md5": "8d596a06fc0846b16be8e19e32518b9d"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_barley/occlusion_1.jpg",
+          "bytes": 134822,
+          "md5": "9c632121ae381975ad72553be51afbda"
+        },
+        {
+          "path": "relief_barley.bin",
+          "url": "delivered:assets/source/met_barley/relief_barley.bin",
+          "bytes": 4143312,
+          "md5": "c0ba0c71c28de16b29ac956484301b6e"
+        },
+        {
+          "path": "relief_barley.gltf",
+          "url": "delivered:assets/source/met_barley/relief_barley.gltf",
+          "bytes": 3391,
+          "md5": "522ca69147159346eeec20c956453a78"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
     }
   ]
 }
