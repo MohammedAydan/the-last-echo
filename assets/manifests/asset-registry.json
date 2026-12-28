@@ -3610,6 +3610,43 @@
       "runtimePath": "assets/runtime/audio/step_wood_metal_rubble_cc0.wav",
       "licenseRecordId": "audio.ambience.wood_metal_cc0_bed",
       "notes": "loganzsound, CC0. 14.4 s one-shot, 32k mono, peak -1.0. Walk loop, not a one-shot."
+    },
+    {
+      "assetId": "mat.relief.hiero_panel_a",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_a.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "triangles": 2,
+      "notes": "Inscribed panel from the RMO relief, the whole inscribed slab: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
+    },
+    {
+      "assetId": "mat.relief.hiero_panel_b",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_b.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "triangles": 2,
+      "notes": "Inscribed panel from the RMO relief, the owl glyph: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
+    },
+    {
+      "assetId": "mat.relief.hiero_panel_c",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_c.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "triangles": 2,
+      "notes": "Inscribed panel from the RMO relief, the glyph below the owl: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
+    },
+    {
+      "assetId": "mat.rock.bedrock_face_01",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/rock_bedrock_face.glb",
+      "licenseRecordId": "PH_TEX_ROCK_FACE_03",
+      "sourcePath": "assets/source/polyhaven_tex_rock_face_03/rock_face_03_Diffuse_1k.jpg",
+      "triangles": 2,
+      "notes": "Limestone bedrock face, 2.7 m tile: pale, rough, not thin-bedded, so a dig wall reads as rock instead of timber. Poly Haven rock_face_03, CC0. Ships its height map for the displaced wall builder."
     }
   ]
 }

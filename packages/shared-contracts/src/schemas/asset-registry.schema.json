@@ -107,6 +107,11 @@
               "delivered"
             ],
             "description": "Where the LOD variants came from. Delivered variants are kept as shipped because the source topology will not decimate further."
+          },
+          "cullDistance": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Metres beyond which the renderer may stop drawing this asset. Cheaper than a LOD tier for anything small enough that it is a few pixels at distance."
           }
         },
         "allOf": [

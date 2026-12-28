@@ -1,7 +1,7 @@
 {
-  "outPath": "assets/runtime/test/hiero_wall_preview.glb",
-  "triangles": 16000,
-  "columns": 100,
-  "rows": 80,
-  "quadMeters": 0.02
+  "outPath": "assets/runtime/test/bedrock_wall.glb",
+  "triangles": 7680,
+  "columns": 120,
+  "rows": 32,
+  "quadMeters": 0.05
 }
