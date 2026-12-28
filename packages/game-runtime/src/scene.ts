@@ -136,7 +136,7 @@ export const buildScene = (
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
     // sand out and flattens every shadow.
-    app.scene.ambientLight = new Color(0.04, 0.042, 0.05);
+    app.scene.ambientLight = new Color(0.072, 0.076, 0.086);
   }
   const materials = createMaterialLibrary(app);
   // A library PBR set replaces the procedural one on the surfaces it belongs

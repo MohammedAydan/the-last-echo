@@ -159,7 +159,7 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
     type: "directional",
-    color: new Color(1, 0.88, 0.72),
+    color: new Color(1, 0.94, 0.88),
     // With an environment atlas lighting the scene, the sun is no longer the
     // only source: it is the key, not the whole exposure.
     intensity: 0.78,
@@ -326,7 +326,7 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // Large-scale variation, one value per slab. It stays inside a few percent
       // on purpose: a stronger tint turns every slab edge into a visible line,
       // which is the grid the macro is supposed to remove.
-      const macro = 0.97 + 0.06 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
+      const macro = 0.95 + 0.09 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
       slab.diffuse = new Color(slab.diffuse.r * macro, slab.diffuse.g * macro, slab.diffuse.b * macro);
       slab.update();
       const node = new Entity(`ground-slab-${ix}-${iz}`);
