@@ -1,0 +1,248 @@
+/**
+ * First-person player controller: movement, look, stance, steps and interaction
+ * picking. It owns no rendering and no input binding, so it runs identically in
+ * the browser, in a headless test and in a future replay tool.
+ */
+import type { InteractionId } from "@echo/shared-contracts";
+import { CollisionWorld } from "./collision.js";
+import { STRIDE_JOG, STRIDE_WALK, footstepEvent, stepNoise, type SurfaceType } from "../audio/footsteps.js";
+import {
+  CROUCH_TRANSITION_PER_SECOND,
+  EYE_HEIGHT_STAND,
+  GRAVITY,
+  PLAYER_RADIUS,
+  STEP_HEIGHT,
+  ACCELERATION,
+  DECELERATION,
+  approach,
+  applyLook,
+  desiredVelocity,
+  eyeHeightFor,
+  headBobOffset,
+  type Gait,
+  type Stance,
+} from "./movement.js";
+import { sanitizePlayerSettings, type PlayerSettings } from "./settings.js";
+
+export interface PlayerInput {
+  readonly forward: number;
+  readonly strafe: number;
+  readonly jog: boolean;
+  readonly crouch: boolean;
+  /** Mouse movement since the last frame, in pixels. */
+  readonly lookX: number;
+  readonly lookY: number;
+}
+
+export const IDLE_INPUT: PlayerInput = { forward: 0, strafe: 0, jog: false, crouch: false, lookX: 0, lookY: 0 };
+
+export interface FootstepEvent {
+  readonly surface: SurfaceType;
+  readonly noise: number;
+  readonly position: readonly [number, number, number];
+  readonly eventId: string;
+}
+
+export interface PickResult {
+  readonly interactionId: InteractionId;
+  readonly distance: number;
+}
+
+export interface InteractableVolume {
+  readonly interactionId: InteractionId;
+  readonly center: readonly [number, number, number];
+  readonly radius: number;
+}
+
+export interface PlayerSnapshot {
+  readonly position: readonly [number, number, number];
+  readonly eye: readonly [number, number, number];
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly stance: Stance;
+  readonly speed: number;
+  readonly onGround: boolean;
+}
+
+export class PlayerController {
+  private settings: PlayerSettings;
+  private readonly world: CollisionWorld;
+  private readonly interactables: readonly InteractableVolume[];
+
+  private x: number;
+  private y: number;
+  private z: number;
+  private velocityX = 0;
+  private velocityZ = 0;
+  private verticalVelocity = 0;
+  private yaw = 0;
+  private pitch = 0;
+  private stance: Stance = "stand";
+  private eyeHeight = EYE_HEIGHT_STAND;
+  private travelled = 0;
+  private strideAccumulator = 0;
+  private onGround = true;
+
+  constructor(options: {
+    world: CollisionWorld;
+    spawn: readonly [number, number, number];
+    yaw?: number;
+    settings?: Partial<PlayerSettings>;
+    interactables?: readonly InteractableVolume[];
+  }) {
+    this.world = options.world;
+    [this.x, this.y, this.z] = options.spawn;
+    this.yaw = options.yaw ?? 0;
+    this.settings = sanitizePlayerSettings(options.settings);
+    this.interactables = options.interactables ?? [];
+  }
+
+  applySettings(settings: Partial<PlayerSettings>): void {
+    this.settings = sanitizePlayerSettings({ ...this.settings, ...settings });
+  }
+
+  getSettings(): PlayerSettings {
+    return this.settings;
+  }
+
+  snapshot(): PlayerSnapshot {
+    const eyeY = this.y + this.eyeHeight;
+    return {
+      position: [this.x, this.y, this.z],
+      eye: [this.x, eyeY, this.z],
+      yaw: this.yaw,
+      pitch: this.pitch,
+      stance: this.stance,
+      speed: Math.hypot(this.velocityX, this.velocityZ),
+      onGround: this.onGround,
+    };
+  }
+
+  /** One fixed step. Returns the footstep produced this frame, if any. */
+  update(deltaSeconds: number, input: PlayerInput): FootstepEvent | null {
+    const dt = Math.min(deltaSeconds, 0.1);
+
+    const look = applyLook({ yaw: this.yaw, pitch: this.pitch }, input.lookX, input.lookY, this.settings.mouseSensitivity, this.settings.invertY);
+    this.yaw = look.yaw;
+    this.pitch = look.pitch;
+
+    const wantsCrouch = input.crouch;
+    if (wantsCrouch && this.stance === "stand") this.stance = "crouch";
+    if (!wantsCrouch && this.stance === "crouch" && this.hasHeadroom(EYE_HEIGHT_STAND)) this.stance = "stand";
+
+    const targetEye = eyeHeightFor(this.stance);
+    const eyeStep = CROUCH_TRANSITION_PER_SECOND * dt;
+    this.eyeHeight += Math.max(-eyeStep, Math.min(eyeStep, targetEye - this.eyeHeight));
+
+    const gait: Gait = input.jog && this.stance === "stand" ? "jog" : "walk";
+    const target = desiredVelocity({ strafe: input.strafe, forward: input.forward, gait, stance: this.stance }, this.yaw);
+    const rate = target.x === 0 && target.z === 0 ? DECELERATION : ACCELERATION;
+    this.velocityX = approach(this.velocityX, target.x, rate, dt);
+    this.velocityZ = approach(this.velocityZ, target.z, rate, dt);
+
+    this.moveWithCollision(this.velocityX * dt, this.velocityZ * dt);
+
+    const ground = this.world.supportHeight(this.x, this.z, PLAYER_RADIUS, this.y);
+    if (this.y > ground + 0.001) {
+      this.verticalVelocity += GRAVITY * dt;
+      this.y += this.verticalVelocity * dt;
+      this.onGround = false;
+      if (this.y <= ground) {
+        this.y = ground;
+        this.verticalVelocity = 0;
+        this.onGround = true;
+      }
+    } else {
+      this.y = ground;
+      this.verticalVelocity = 0;
+      this.onGround = true;
+    }
+
+    const speed = Math.hypot(this.velocityX, this.velocityZ);
+    const distance = speed * dt;
+    this.travelled += distance;
+
+    const stride = gait === "jog" ? STRIDE_JOG : STRIDE_WALK;
+    this.strideAccumulator += distance;
+    if (speed > 0.25 && this.strideAccumulator >= stride) {
+      this.strideAccumulator -= stride;
+      const surface = this.world.surfaceAt(this.x, this.z);
+      return {
+        surface,
+        noise: stepNoise(speed, this.stance),
+        position: [this.x, this.y, this.z],
+        eventId: footstepEvent(surface),
+      };
+    }
+    return null;
+  }
+
+  /** Eye position including head bob; the renderer uses this, tests use snapshot(). */
+  cameraEye(): readonly [number, number, number] {
+    const speed = Math.hypot(this.velocityX, this.velocityZ);
+    const bob = headBobOffset(this.travelled, speed, this.settings.headBob, this.stance);
+    return [this.x, this.y + this.eyeHeight + bob, this.z];
+  }
+
+  /** Nearest interactable in front of the player within `range` metres. */
+  pick(range = 2.2): PickResult | null {
+    const [ex, ey, ez] = this.cameraEye();
+    const forwardX = -Math.sin(this.yaw) * Math.cos(this.pitch);
+    const forwardY = Math.sin(this.pitch);
+    const forwardZ = -Math.cos(this.yaw) * Math.cos(this.pitch);
+
+    let best: PickResult | null = null;
+    for (const volume of this.interactables) {
+      const dx = volume.center[0] - ex;
+      const dy = volume.center[1] - ey;
+      const dz = volume.center[2] - ez;
+      const distance = Math.hypot(dx, dy, dz);
+      if (distance > range) continue;
+      const facing = (dx * forwardX + dy * forwardY + dz * forwardZ) / Math.max(distance, 0.0001);
+      if (facing < 0.5) continue;
+      if (best === null || distance < best.distance) best = { interactionId: volume.interactionId, distance };
+    }
+    return best;
+  }
+
+  private hasHeadroom(standingEyeHeight: number): boolean {
+    return !this.world.blocked(this.x, this.z, PLAYER_RADIUS, this.y, standingEyeHeight);
+  }
+
+  /**
+   * Axis-separated resolution: try X, then Z, then a single step-up. Moving into
+   * a wall stops that axis and keeps the other, so the player slides along it
+   * instead of sticking.
+   */
+  private moveWithCollision(dx: number, dz: number): void {
+    const height = this.eyeHeight;
+    if (!this.world.blocked(this.x + dx, this.z, PLAYER_RADIUS, this.y, height)) {
+      this.x += dx;
+    } else {
+      const top = this.world.blockingTop(this.x + dx, this.z, PLAYER_RADIUS, this.y, height);
+      if (
+        top !== null &&
+        top - this.y > 0 &&
+        top - this.y <= STEP_HEIGHT &&
+        !this.world.blocked(this.x + dx, this.z, PLAYER_RADIUS, top, height)
+      ) {
+        this.x += dx;
+        this.y = top;
+      }
+    }
+    if (!this.world.blocked(this.x, this.z + dz, PLAYER_RADIUS, this.y, height)) {
+      this.z += dz;
+    } else {
+      const top = this.world.blockingTop(this.x, this.z + dz, PLAYER_RADIUS, this.y, height);
+      if (
+        top !== null &&
+        top - this.y > 0 &&
+        top - this.y <= STEP_HEIGHT &&
+        !this.world.blocked(this.x, this.z + dz, PLAYER_RADIUS, top, height)
+      ) {
+        this.z += dz;
+        this.y = top;
+      }
+    }
+  }
+}

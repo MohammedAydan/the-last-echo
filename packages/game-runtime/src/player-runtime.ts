@@ -1,0 +1,154 @@
+/**
+ * Binds the player controller to the DOM and to the PlayCanvas camera.
+ *
+ * Input policy: keyboard on window, mouse look only while the canvas holds the
+ * pointer lock, and the lock is released on blur so Alt+Tab never leaves the
+ * game holding the mouse or the keys down (plan Phase 1 acceptance).
+ */
+import type { Application, Entity } from "playcanvas";
+import { CollisionWorld, PlayerController, IDLE_INPUT, type PlayerInput, type PlayerSnapshot } from "@echo/gameplay";
+import type { ResolvedLevel } from "@echo/level-loader";
+import type { InteractionRegistry } from "@echo/gameplay";
+import type { InteractionId } from "@echo/shared-contracts";
+
+export interface PlayerRuntime {
+  readonly controller: PlayerController;
+  snapshot(): PlayerSnapshot;
+  prompt(): { ar: string; en: string; interactionId: InteractionId } | null;
+  dispose(): void;
+}
+
+const KEY_BINDINGS = {
+  forward: ["KeyW", "ArrowUp"],
+  back: ["KeyS", "ArrowDown"],
+  left: ["KeyA", "ArrowLeft"],
+  right: ["KeyD", "ArrowRight"],
+  jog: ["ShiftLeft", "ShiftRight"],
+  crouch: ["KeyC", "ControlLeft"],
+} as const;
+
+export const createPlayerRuntime = (options: {
+  app: Application;
+  canvas: HTMLCanvasElement;
+  level: ResolvedLevel;
+  camera: Entity;
+  interactions: InteractionRegistry;
+}): PlayerRuntime => {
+  const { app, canvas, level, camera, interactions } = options;
+
+  const colliders = (level.manifest.colliders ?? []).map((collider) => ({
+    id: collider.id,
+    min: collider.min,
+    max: collider.max,
+    surface: collider.surface,
+  }));
+  const world = new CollisionWorld(colliders);
+
+  const interactables = level.entities
+    .filter((entity) => entity.interactive && entity.interactionId !== undefined)
+    .map((entity) => ({
+      interactionId: entity.interactionId as InteractionId,
+      center: [entity.position[0], entity.position[1] + 0.6, entity.position[2]] as const,
+      radius: 0.6,
+    }));
+
+  const controller = new PlayerController({
+    world,
+    spawn: level.manifest.spawn.position,
+    yaw: (level.manifest.spawn.rotationY * Math.PI) / 180,
+    interactables,
+  });
+
+  const pressed = new Set<string>();
+  let lookX = 0;
+  let lookY = 0;
+  let locked = false;
+
+  const onKeyDown = (event: KeyboardEvent): void => {
+    pressed.add(event.code);
+    if (event.code === "Escape") document.exitPointerLock?.();
+  };
+  const onKeyUp = (event: KeyboardEvent): void => {
+    pressed.delete(event.code);
+  };
+  const onBlur = (): void => {
+    pressed.clear();
+    lookX = 0;
+    lookY = 0;
+  };
+  const onMouseMove = (event: MouseEvent): void => {
+    if (!locked) return;
+    lookX += event.movementX;
+    lookY += event.movementY;
+  };
+  const onPointerLockChange = (): void => {
+    locked = document.pointerLockElement === canvas;
+  };
+  const onClick = (): void => {
+    if (!locked) void canvas.requestPointerLock?.();
+  };
+
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", onBlur);
+  document.addEventListener("mousemove", onMouseMove);
+  document.addEventListener("pointerlockchange", onPointerLockChange);
+  canvas.addEventListener("click", onClick);
+
+  const readInput = (): PlayerInput => {
+    const axis = (positive: readonly string[], negative: readonly string[]): number => {
+      const up = positive.some((code) => pressed.has(code)) ? 1 : 0;
+      const down = negative.some((code) => pressed.has(code)) ? 1 : 0;
+      return up - down;
+    };
+    const input: PlayerInput = {
+      forward: axis(KEY_BINDINGS.forward, KEY_BINDINGS.back),
+      strafe: axis(KEY_BINDINGS.right, KEY_BINDINGS.left),
+      jog: KEY_BINDINGS.jog.some((code) => pressed.has(code)),
+      crouch: KEY_BINDINGS.crouch.some((code) => pressed.has(code)),
+      lookX,
+      lookY,
+    };
+    lookX = 0;
+    lookY = 0;
+    return input;
+  };
+
+  app.on("update", (dt: number) => {
+    const input = readInput();
+    const step = controller.update(dt, input);
+    if (step !== null) {
+      // Phase 2 turns this into audio; the event is already the audio contract's.
+      app.fire("echo:footstep", step);
+    }
+    const eye = controller.cameraEye();
+    camera.setPosition(eye[0], eye[1], eye[2]);
+    const snapshot = controller.snapshot();
+    camera.setEulerAngles((snapshot.pitch * 180) / Math.PI, (snapshot.yaw * 180) / Math.PI, 0);
+  });
+
+  const api: PlayerRuntime = {
+    controller,
+    snapshot: () => controller.snapshot(),
+    prompt: () => {
+      const pick = controller.pick();
+      if (pick === null) return null;
+      const interactable = interactions.get(pick.interactionId);
+      if (interactable === undefined) return null;
+      const prompt = interactable.getPrompt({ levelId: level.manifest.levelId, storyFlags: {}, inventory: [] });
+      return { ...prompt, interactionId: pick.interactionId };
+    },
+    dispose: () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("pointerlockchange", onPointerLockChange);
+      canvas.removeEventListener("click", onClick);
+      void IDLE_INPUT;
+    },
+  };
+
+  window.__ECHO_PLAYER__ = api;
+  return api;
+};

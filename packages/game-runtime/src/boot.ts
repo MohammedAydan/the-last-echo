@@ -10,6 +10,7 @@ import { loadRuntimeData } from "./level-source.js";
 import { createPhase0Interactions } from "@echo/gameplay";
 import { buildScene, type SceneHandle } from "./scene.js";
 import { installBenchApi, type BenchApi } from "./bench/harness.js";
+import { createPlayerRuntime, type PlayerRuntime } from "./player-runtime.js";
 import { captureEnvironment } from "./bench/collector.js";
 
 export interface AppStatus {
@@ -53,6 +54,7 @@ export interface BootOptions {
 
 export interface GameHandle {
   readonly app: Application;
+  readonly player: PlayerRuntime | null;
   readonly level: ResolvedLevel;
   readonly scene: SceneHandle;
   readonly bench: BenchApi;
@@ -139,6 +141,17 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   status.glRenderer = captureEnvironment(app, options.canvas).glRenderer;
 
+  const player =
+    (data.value.level.manifest.colliders ?? []).length > 0
+      ? createPlayerRuntime({
+          app,
+          canvas: options.canvas,
+          level: data.value.level,
+          camera: scene.camera,
+          interactions,
+        })
+      : null;
+
   const bench = installBenchApi({
     app,
     canvas: options.canvas,
@@ -153,6 +166,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   return {
     app,
+    player,
     level: data.value.level,
     scene,
     bench,
