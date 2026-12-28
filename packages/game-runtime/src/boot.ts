@@ -18,6 +18,7 @@ import { createSaveRuntime, SaveLoadError, type SaveRuntime } from "./save-runti
 import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
+import { createShadowBudget } from "./visuals/shadow-budget.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
@@ -284,6 +285,29 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // Per-frame cost, recorded from the first frame. Measurement only: it reads
   // engine counters and the browser's resource timing, and draws nothing.
   const cost: CostProbe = attachCostProbe(app);
+
+  // Shadow casters by distance: the probe had 589 of 1,144 draw calls in the
+  // shadow pass, every mesh in the level casting into a map with no resolution
+  // for most of them.
+  // Data-driven, not tuned for this camp: the level says how far shadows reach
+  // and how small a caster may be, and the registry may override either per
+  // asset. A rebuilt scene inherits the mechanism, not the numbers.
+  const overrides = new Map<string, boolean>();
+  for (const entity of data.value.level.entities) {
+    if (entity.asset.shadowCaster !== undefined) overrides.set(entity.id, entity.asset.shadowCaster);
+  }
+  const shadows = createShadowBudget({
+    root: scene.root,
+    camera: scene.camera,
+    distance: data.value.level.manifest.environment?.shadowDistance ?? 45,
+    minExtent: data.value.level.manifest.environment?.shadowMinExtent ?? 0.6,
+    overrides,
+  });
+  // Once, not per frame: changing casters every frame invalidates the shadow
+  // map and forces it to re-render, which measured worse than leaving every
+  // caster on (1,345 draw calls against 1,144). The level is static, so the
+  // decision is static too.
+  shadows.update();
 
   app.start();
 

@@ -405,6 +405,16 @@
               }
             }
           }
+        },
+        "shadowMinExtent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "shadowDistance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 400
         }
       }
     }
