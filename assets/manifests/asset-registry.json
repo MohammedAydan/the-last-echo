@@ -978,39 +978,6 @@
       ]
     },
     {
-      "assetId": "prop.sandbag.hessian_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_01.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
-      "triangles": 896,
-      "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment.",
-      "shadowCaster": true
-    },
-    {
-      "assetId": "prop.sandbag.hessian_02",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_02.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
-      "triangles": 896,
-      "notes": "Hessian sandbag, 42 cm, for stacking the lower course.",
-      "shadowCaster": true
-    },
-    {
-      "assetId": "prop.sandbag.hessian_03",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_03.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
-      "triangles": 896,
-      "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line.",
-      "shadowCaster": true
-    },
-    {
       "assetId": "prop.ladder.leaning_01",
       "kind": "prop",
       "status": "ready",
@@ -3676,7 +3643,8 @@
       "licenseRecordId": "TEVY_SACK_01",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
       "triangles": 1000,
-      "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant."
+      "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant.",
+      "shadowCaster": true
     },
     {
       "assetId": "prop.sandbag.scan_02",
@@ -3686,7 +3654,8 @@
       "licenseRecordId": "TEVY_SACK_02",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
       "triangles": 1000,
-      "notes": "Scanned burlap sack, compressed variant: settled 0.40, wider. Bottom course of a stack."
+      "notes": "Scanned burlap sack, compressed variant: settled 0.40, wider. Bottom course of a stack.",
+      "shadowCaster": true
     },
     {
       "assetId": "prop.sandbag.scan_03",
@@ -3696,7 +3665,8 @@
       "licenseRecordId": "TEVY_SACK_03",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
       "triangles": 1000,
-      "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped."
+      "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped.",
+      "shadowCaster": true
     },
     {
       "assetId": "prop.sandbag.scan_04",
@@ -3706,7 +3676,8 @@
       "licenseRecordId": "TEVY_SACK_04",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",
       "triangles": 1000,
-      "notes": "Scanned burlap sack, flat variant: settled 0.33. Top course and half-buried bags."
+      "notes": "Scanned burlap sack, flat variant: settled 0.33. Top course and half-buried bags.",
+      "shadowCaster": true
     }
   ]
 }
