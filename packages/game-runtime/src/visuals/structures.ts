@@ -660,12 +660,35 @@ const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
 
 const spoil = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
-  ball(group, "heap", [w, h, d], [0, h * 0.32, 0], ctx.lib.sandCutBox);
-  for (let index = 0; index < 5; index += 1) {
-    const angle = (index / 5) * Math.PI * 2;
-    ball(group, "lump", [w * 0.16, h * 0.14, d * 0.16], [Math.cos(angle) * w * 0.32, h * 0.16, Math.sin(angle) * d * 0.32], ctx.lib.sandCutBox, false);
+  // Excavated sand does not pile into a dome. It comes out in loads, so the
+  // pile has a broken top edge, slumps where a barrow was tipped, and loose
+  // material spilling from the toe.
+  let count = 0;
+  const loads: readonly (readonly [number, number, number, number, number, number])[] = [
+    [0, 0, w * 0.7, h * 0.95, d * 0.7, 0],
+    [-w * 0.18, h * 0.18, w * 0.45, h * 0.7, d * 0.5, 14],
+    [w * 0.16, h * 0.1, w * 0.4, h * 0.62, d * 0.46, -22],
+    [w * 0.02, h * 0.3, w * 0.3, h * 0.55, d * 0.34, 41],
+  ];
+  for (const [x, y, bw, bh, bd, yaw] of loads) {
+    const load = ball(group, "load", [bw, bh, bd], [x, y + bh * 0.32, 0], ctx.lib.sandCutBox);
+    load.setLocalEulerAngles(0, yaw, 0);
+    count += 1;
   }
-  return 6;
+  // Spill at the toe, where the barrow tipped.
+  for (let index = 0; index < 6; index += 1) {
+    const angle = (index / 6) * Math.PI * 2;
+    ball(
+      group,
+      "spill",
+      [w * 0.22, h * 0.18, d * 0.2],
+      [Math.cos(angle) * w * 0.42, h * 0.06, Math.sin(angle) * d * 0.42],
+      ctx.lib.sandCutBox,
+      false,
+    );
+    count += 1;
+  }
+  return count;
 };
 
 const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, group: Entity, spec: StructureSpec) => number>> = {

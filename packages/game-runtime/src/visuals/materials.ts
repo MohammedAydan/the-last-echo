@@ -218,7 +218,9 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   // An environment atlas lights these surfaces on top of the sun, so the
   // albedo comes down to keep the grain readable in the middle distance
   // instead of blowing out to white.
-  target.diffuse = new Color(0.58, 0.57, 0.55);
+  // Giza sand is pale gold, not red: the tint pulls the library albedo
+  // toward neutral and lets the dawn sun put the warmth back in.
+  target.diffuse = new Color(0.5, 0.58, 0.68);
   target.useMetalness = true;
   target.update();
 };
