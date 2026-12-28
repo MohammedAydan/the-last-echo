@@ -373,13 +373,16 @@ const buildMaterialGlb = async (
   );
   const texture = (name: string, bytes: Uint8Array) =>
     document.createTexture(name).setImage(bytes).setMimeType("image/jpeg");
+  // One ORM texture serves occlusion and metallic-roughness. Two copies of the
+  // same image make the renderer decode and keep it twice.
+  const orm = texture("orm", graded.orm);
 
   const material = document
     .createMaterial(item.assetId)
     .setBaseColorTexture(texture("albedo", graded.albedo))
     .setNormalTexture(texture("normal", graded.normal))
-    .setMetallicRoughnessTexture(texture("orm", graded.orm))
-    .setOcclusionTexture(texture("orm", graded.orm))
+    .setMetallicRoughnessTexture(orm)
+    .setOcclusionTexture(orm)
     .setMetallicFactor(1)
     .setRoughnessFactor(1)
     .setDoubleSided(true);
