@@ -1172,6 +1172,19 @@ const spoilCone = (
       uvs.push((Math.cos(angle) * r) / 1.2, (Math.sin(angle) * r) / 1.2);
     }
   }
+  // Both ends are closed. The top ring is nineteen vertices with no face
+  // across it, so a camera above the pile looks into an interior that no light
+  // reaches: every heap read as a black hole in the ground. The base is under
+  // the ground and closed for the same reason - it costs one vertex.
+  const topCentre = positions.length / 3;
+  positions.push(0, height, 0);
+  normals.push(0, 1, 0);
+  uvs.push(0.5, 0.5);
+  const bottomRing = rings * (segments + 1);
+  const bottomCentre = positions.length / 3;
+  positions.push(0, 0, 0);
+  normals.push(0, -1, 0);
+  uvs.push(0.5, 0.5);
   for (let ring = 0; ring < rings; ring += 1) {
     for (let segment = 0; segment < segments; segment += 1) {
       const a = ring * (segments + 1) + segment;
@@ -1182,6 +1195,11 @@ const spoilCone = (
       // round is a heap lit from behind, which renders black.
       indices.push(a, b, c, b, d, c);
     }
+  }
+  for (let segment = 0; segment < segments; segment += 1) {
+    // Fans, wound so the top faces up and the base faces down.
+    indices.push(topCentre, segment + 1, segment);
+    indices.push(bottomCentre, bottomRing + segment, bottomRing + segment + 1);
   }
   // Face normals, so the slope catches the low sun.
   for (let index = 0; index < positions.length; index += 9) {
