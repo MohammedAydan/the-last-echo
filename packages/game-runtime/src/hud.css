@@ -88,3 +88,16 @@
       .recorder-clue { opacity: 0.75; font-size: 11px; }
       .recorder-feedback { color: #e8ddc6; min-height: 18px; }
       .recorder-help { opacity: 0.6; font-size: 11px; }
+      .recorder-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+      .recorder-tab {
+        font: inherit;
+        font-size: 11px;
+        color: inherit;
+        background: transparent;
+        border: 1px solid rgba(201, 182, 143, 0.25);
+        border-radius: 4px;
+        padding: 2px 5px;
+        cursor: pointer;
+        opacity: 0.7;
+      }
+      .recorder-tab.is-active { opacity: 1; border-color: #c9b68f; }

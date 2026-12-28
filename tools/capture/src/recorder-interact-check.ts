@@ -90,7 +90,7 @@ const main = async (): Promise<void> => {
       .waitForFunction(
         () => {
           const snapshot = window.__ECHO_RECORDER__!.snapshot() as { lastFeedback: string };
-          return snapshot.lastFeedback.includes("الأوعية");
+          return snapshot.lastFeedback.includes("ضربت");
         },
         undefined,
         { timeout: 20_000 },
@@ -113,7 +113,7 @@ const main = async (): Promise<void> => {
     if (!afterWall.lastFeedback.includes("الجدار")) failures.push("pressing E at the wall changed nothing");
     if (wallPulses < 1) failures.push("the wall pulse never reached the audio system");
     if (vesselPrompt !== "puzzle_three_vessels") failures.push(`vessel prompt was ${String(vesselPrompt)}`);
-    if (!afterVessels.lastFeedback.includes("الأوعية")) failures.push("pressing E at the vessel table changed nothing");
+    if (!afterVessels.lastFeedback.includes("ضربت")) failures.push("pressing E at a vessel changed nothing");
     if (consoleErrors.length > 0) failures.push(`console errors: ${consoleErrors.join(" | ")}`);
 
     if (failures.length > 0) {

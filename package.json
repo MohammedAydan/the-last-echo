@@ -32,7 +32,8 @@
     "recorder:check": "tsx tools/capture/src/recorder-check.ts",
     "save:check": "tsx tools/capture/src/save-check.ts",
     "recorder:interact": "tsx tools/capture/src/recorder-interact-check.ts",
-    "recorder:shots": "tsx tools/capture/src/recorder-shots.ts"
+    "recorder:shots": "tsx tools/capture/src/recorder-shots.ts",
+    "recorder:deaf": "tsx tools/capture/src/recorder-deaf-check.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
