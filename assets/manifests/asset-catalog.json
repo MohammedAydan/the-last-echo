@@ -855,6 +855,25 @@
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
       "bytes": 213472,
       "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
+    },
+    {
+      "assetId": "env.boulder.desert",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/boulder_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/boulder_01",
+      "creator": "Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 54122,
+      "sizeMeters": [
+        1.27,
+        1,
+        1.83
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/boulder_01_collider.glb",
+      "bytes": 2497800,
+      "notes": "Boulder framing the plateau and the trench edge. Hero rock for the wide shots, so it keeps 512 while the loose sandstone block went to 256."
     }
   ]
 }

@@ -697,6 +697,22 @@
       "triangleBudget": 3000,
       "textureCap": 512,
       "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
+    },
+    {
+      "assetId": "env.boulder.desert",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "boulder_01",
+      "licenseRecordId": "BOULDER_01",
+      "runtimePath": "assets/runtime/env/boulder_01.glb",
+      "sourceDir": "assets/source/polyhaven_boulder_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 30000,
+      "textureCap": 512,
+      "notes": "Boulder framing the plateau and the trench edge. Hero rock for the wide shots, so it keeps 512 while the loose sandstone block went to 256."
     }
   ]
 }

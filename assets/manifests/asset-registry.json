@@ -34,10 +34,11 @@
       "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/boulder_01.glb",
-      "sourcePath": "assets/source/polyhaven_boulder_01/boulder_01_1k.gltf",
       "licenseRecordId": "BOULDER_01",
-      "triangles": 29755,
-      "notes": "Poly Haven boulder_01, CC0. Simplified to 45% and repacked as GLB by glTF Transform."
+      "sourcePath": "assets/source/polyhaven_boulder_01/boulder_01_1k.gltf",
+      "colliderPath": "assets/runtime/env/boulder_01_collider.glb",
+      "triangles": 54122,
+      "notes": "Boulder framing the plateau and the trench edge. Hero rock for the wide shots, so it keeps 512 while the loose sandstone block went to 256."
     },
     {
       "assetId": "env.rocks.sand_cluster",
