@@ -102,7 +102,7 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "18-ground-detail", position: [-150, 0, 30], lookAt: [-156, -0.4, 24], pitch: -22 },
   // Three metres off the north face, at the height of a person standing on the
   // floor: close enough to judge the relief rather than the composition.
-  { name: "19-wall-close", position: [12, -2.5, 3.4], lookAt: [12, -2.0, 1.0], pitch: -14 },
+  { name: "19-wall-close", position: [4.6, 0.9, -1.6], lookAt: [7.6, 0.1, 0.9], pitch: -14 },
   // The same face seen from outside the pit, at the rim: this is where a person
   // actually stands to look at a cut, and the eye height is the rim's, not a
   // guessed pit-floor height.
