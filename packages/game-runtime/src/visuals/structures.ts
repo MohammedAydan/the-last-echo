@@ -216,7 +216,11 @@ const cutFace = (
 
   const material = ctx.lib.limestone.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
-  material.normalMapTiling = new Vec2(1, 1);
+  // The normal repeats at twice the albedo's rate: the scan's grain and its
+  // pitting are the size a hand sees at arm's length, and at one repeat over
+  // 2.7 m they are too coarse to read as grit. The bedding comes from the
+  // geometry and the tint, so the finer normal does not fight it.
+  material.normalMapTiling = new Vec2(2.2, 2.2);
   material.aoMapTiling = new Vec2(1, 1);
   material.cull = CULLFACE_NONE;
   material.update();
