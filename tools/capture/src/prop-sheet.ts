@@ -178,7 +178,19 @@ const main = async (): Promise<void> => {
   )
     .split("x")
     .map(Number);
-  const items = catalog.items
+  // One named GLB, for looking at a variant that is not in the catalog (an LOD
+  // tier, a candidate). Framing and lighting are the same as the sheet.
+  const file = process.argv.find((argument) => argument.startsWith("--file="))?.slice("--file=".length);
+  const items = file
+    ? [
+        {
+          assetId: file.replace(/^.*\//, "").replace(/\.glb$/, ""),
+          kind: "prop",
+          runtimePath: file,
+          sizeMeters: null,
+        } as CatalogItem,
+      ]
+    : catalog.items
     .filter((item) => item.kind === "prop" || item.kind === "env" || item.kind === "mat")
     .filter((item) => !only || item.assetId.includes(only))
     .filter((item) => existsSync(resolve(REPO_ROOT, item.runtimePath)))

@@ -1,0 +1,3 @@
+Statue of Khonsu by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Khonsu,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up.
+
+Changes made for this project: converted from STL to glTF, decimated to 8000 triangles, box-projected UVs at a 2 m tile, and given the library's limestone material.

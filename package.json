@@ -43,7 +43,11 @@
     "cost": "tsx tools/capture/src/cost.ts",
     "audio:vet": "tsx tools/audio/src/vet-audio.ts",
     "audio:probe": "tsx tools/capture/src/audio-level-probe.ts",
-    "music:check": "tsx tools/capture/src/music-check.ts"
+    "music:check": "tsx tools/capture/src/music-check.ts",
+    "build:lod": "tsx tools/assets/src/build-lod.ts",
+    "build:index": "tsx tools/assets/src/build-index.ts",
+    "build:wall": "tsx tools/assets/src/build-wall.ts",
+    "audit:library": "tsx tools/assets/src/audit-library.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

@@ -31,6 +31,8 @@ interface FetchSpec {
   readonly type: "model" | "texture" | "hdri" | "ambientcg-material" | "ambientcg-hdri";
   readonly resolution: string;
   readonly maps?: readonly string[];
+  /** Optional sharper resolution for the height map only. */
+  readonly dispResolution?: string;
 }
 
 interface LibraryItem {
@@ -126,9 +128,12 @@ const fetchPolyHavenTexture = async (item: LibraryItem, dir: string): Promise<Fe
   const files = await polyHavenFiles(item.slug);
   const lock: FetchedFile[] = [];
   for (const map of item.fetch.maps ?? []) {
-    const entry = files[map]?.[item.fetch.resolution]?.["jpg"];
-    if (!entry) throw new Error(`no ${map} ${item.fetch.resolution} jpg for ${item.slug}`);
-    const name = `${item.slug}_${map}_${item.fetch.resolution}.jpg`;
+    // The height map drives displaced geometry, so it can be fetched sharper
+    // than the maps glTF carries.
+    const resolution = map === "Displacement" ? item.fetch.dispResolution ?? item.fetch.resolution : item.fetch.resolution;
+    const entry = files[map]?.[resolution]?.["jpg"];
+    if (!entry) throw new Error(`no ${map} ${resolution} jpg for ${item.slug}`);
+    const name = `${item.slug}_${map}_${resolution}.jpg`;
     const bytes = await download(entry.url as string, resolve(dir, name));
     recordFile(lock, name, entry.url as string, bytes);
   }

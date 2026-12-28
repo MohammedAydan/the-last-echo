@@ -104,6 +104,48 @@
       "fetchedAt": "2026-12-28T16:49:19.171Z"
     },
     {
+      "assetId": "env.rock.boulder_01",
+      "slug": "rock_07",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_rock_07",
+      "pageUrl": "https://polyhaven.com/a/rock_07",
+      "creator": "Jenelle van Heerden",
+      "licenseRecordId": "PH_ROCK_07",
+      "files": [
+        {
+          "path": "rock_07_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_07/rock_07_1k.gltf",
+          "bytes": 2979,
+          "md5": "2bdb563c126a9d284e60e94951759e2f"
+        },
+        {
+          "path": "rock_07.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin",
+          "bytes": 468936,
+          "md5": "817b2cfd1626cb06f18a825f87f58ec3"
+        },
+        {
+          "path": "textures/rock_07_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_arm_1k.jpg",
+          "bytes": 309735,
+          "md5": "530bfd2a510fe6f778bb1198a2395574"
+        },
+        {
+          "path": "textures/rock_07_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_diff_1k.jpg",
+          "bytes": 635452,
+          "md5": "b68ac1824bb3bd3867641b830ad02099"
+        },
+        {
+          "path": "textures/rock_07_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_nor_gl_1k.jpg",
+          "bytes": 766986,
+          "md5": "d3a2a0df0db0177c4df8ef644b003652"
+        }
+      ],
+      "fetchedAt": "2026-12-28T19:50:18.397Z"
+    },
+    {
       "assetId": "env.rock.sandstone_01",
       "slug": "stone_01",
       "provider": "polyhaven",
@@ -188,6 +230,894 @@
       "fetchedAt": "2026-12-28T16:49:19.717Z"
     },
     {
+      "assetId": "env.temple.dendur",
+      "slug": "547802",
+      "provider": "met",
+      "sourceDir": "assets/source/met_dendur2",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/547802",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_DENDUR",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_1.jpg",
+          "bytes": 98720,
+          "md5": "e6c822705a8cc1f8a197ab74ebed3d0e"
+        },
+        {
+          "path": "baseColor_2.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_2.jpg",
+          "bytes": 25566,
+          "md5": "946b93c92357c8d69fc88c9f257f3870"
+        },
+        {
+          "path": "baseColor_3.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_3.jpg",
+          "bytes": 10098,
+          "md5": "4a6f0017b2a697419197b7bb8ca5814c"
+        },
+        {
+          "path": "baseColor_4.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_4.jpg",
+          "bytes": 1259864,
+          "md5": "4ff1e59d29ed83bb27c808a993e4c0d0"
+        },
+        {
+          "path": "baseColor_5.jpg",
+          "url": "delivered:assets/source/met_dendur2/baseColor_5.jpg",
+          "bytes": 111167,
+          "md5": "8385b0ede177fc4af93406d64f621d18"
+        },
+        {
+          "path": "metallicRoughness_1.jpg",
+          "url": "delivered:assets/source/met_dendur2/metallicRoughness_1.jpg",
+          "bytes": 1655,
+          "md5": "5a7482a9bd7480b4c1e9387a31a96cd0"
+        },
+        {
+          "path": "metallicRoughness_2.jpg",
+          "url": "delivered:assets/source/met_dendur2/metallicRoughness_2.jpg",
+          "bytes": 974,
+          "md5": "705ce2345dd35b0a5dbec15bc26a6044"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_1.jpg",
+          "bytes": 71260,
+          "md5": "6eb8f84ecfefecb8524d9d3b51ca4a16"
+        },
+        {
+          "path": "normal_2.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_2.jpg",
+          "bytes": 56379,
+          "md5": "a1139f496bfaaf0beb0aabfe7bbf6a22"
+        },
+        {
+          "path": "normal_3.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_3.jpg",
+          "bytes": 54142,
+          "md5": "849807af7cfe8d65fe89cf4c97964431"
+        },
+        {
+          "path": "normal_4.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_4.jpg",
+          "bytes": 4787260,
+          "md5": "d6c4718015d28cb18721089ea2a298e8"
+        },
+        {
+          "path": "normal_5.jpg",
+          "url": "delivered:assets/source/met_dendur2/normal_5.jpg",
+          "bytes": 374529,
+          "md5": "83bca26a0a613a6c311eeaba4a65c4b5"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_dendur2/occlusion_1.jpg",
+          "bytes": 462782,
+          "md5": "81b535078b01fadb7185738c4e637f9e"
+        },
+        {
+          "path": "occlusion_2.jpg",
+          "url": "delivered:assets/source/met_dendur2/occlusion_2.jpg",
+          "bytes": 41037,
+          "md5": "d50b07310d4c595b3385fc9132e2546e"
+        },
+        {
+          "path": "temple_dendur.bin",
+          "url": "delivered:assets/source/met_dendur2/temple_dendur.bin",
+          "bytes": 3110628,
+          "md5": "01479a7e0e29fd2c63bbf786f0bdbaf7"
+        },
+        {
+          "path": "temple_dendur.gltf",
+          "url": "delivered:assets/source/met_dendur2/temple_dendur.gltf",
+          "bytes": 16345,
+          "md5": "55ffafca4a1dea5313835ac0b3ad8387"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "env.terrain.giza_plateau",
+      "slug": "giza_plateau_terrain",
+      "provider": "scout",
+      "sourceDir": "assets/source/scout_giza_terrain",
+      "pageUrl": "",
+      "creator": "USGS elevation data, masked by the terrain scout",
+      "licenseRecordId": "USGS_GIZA_PLATEAU",
+      "files": [
+        {
+          "path": "giza_plateau_terrain.bin",
+          "url": "delivered:assets/source/scout_giza_terrain/giza_plateau_terrain.bin",
+          "bytes": 3460128,
+          "md5": "50114c5767764f1af58ad269d6cc6564"
+        },
+        {
+          "path": "giza_plateau_terrain.gltf",
+          "url": "delivered:assets/source/scout_giza_terrain/giza_plateau_terrain.gltf",
+          "bytes": 1641,
+          "md5": "d1a9c88007b508cdfbb42f6436238f65"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:24:00.000Z"
+    },
+    {
+      "assetId": "env.veg.bark_debris_01",
+      "slug": "bark_debris_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_bark_debris_01",
+      "pageUrl": "https://polyhaven.com/a/bark_debris_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_BARK_DEBRIS_01",
+      "files": [
+        {
+          "path": "bark_debris_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/bark_debris_01/bark_debris_01_1k.gltf",
+          "bytes": 7646,
+          "md5": "fb8033c97ecda56330815ca1e8d944ae"
+        },
+        {
+          "path": "textures/bark_debris_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bark_debris_01/bark_debris_01_arm_1k.jpg",
+          "bytes": 1006457,
+          "md5": "6eaf9f99f8e4c9f8d7a5424c1ad276ee"
+        },
+        {
+          "path": "bark_debris_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/bark_debris_01/bark_debris_01.bin",
+          "bytes": 4869268,
+          "md5": "2ccb9e30747a8e33b354b0e242386e96"
+        },
+        {
+          "path": "textures/bark_debris_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bark_debris_01/bark_debris_01_diff_1k.jpg",
+          "bytes": 967420,
+          "md5": "35ede1acf485d0b70bee810829ea977e"
+        },
+        {
+          "path": "textures/bark_debris_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bark_debris_01/bark_debris_01_nor_gl_1k.jpg",
+          "bytes": 1216990,
+          "md5": "466940d4520a89476211446a451e9271"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:03.417Z"
+    },
+    {
+      "assetId": "env.veg.cheiridopsis_succulent",
+      "slug": "cheiridopsis_succulent",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_cheiridopsis_succulent",
+      "pageUrl": "https://polyhaven.com/a/cheiridopsis_succulent",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licenseRecordId": "PH_CHEIRIDOPSIS_SUCCULENT",
+      "files": [
+        {
+          "path": "cheiridopsis_succulent_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cheiridopsis_succulent/cheiridopsis_succulent_1k.gltf",
+          "bytes": 21966,
+          "md5": "57d2405eaab419e2f786153776cd6d8a"
+        },
+        {
+          "path": "textures/cheiridopsis_succulent_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cheiridopsis_succulent/cheiridopsis_succulent_nor_gl_1k.jpg",
+          "bytes": 724619,
+          "md5": "a731447a99c54f4c844ec77c57e2594b"
+        },
+        {
+          "path": "textures/cheiridopsis_succulent_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cheiridopsis_succulent/cheiridopsis_succulent_diff_1k.jpg",
+          "bytes": 526293,
+          "md5": "d752f6ee06c3c5f1b8eabed21498e086"
+        },
+        {
+          "path": "textures/cheiridopsis_succulent_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cheiridopsis_succulent/cheiridopsis_succulent_arm_1k.jpg",
+          "bytes": 484264,
+          "md5": "95bb867b029422654d248554f3d6f5a1"
+        },
+        {
+          "path": "cheiridopsis_succulent.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/cheiridopsis_succulent/cheiridopsis_succulent.bin",
+          "bytes": 2504328,
+          "md5": "2cebafe46a5d6a949c11e75471d56328"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:04.217Z"
+    },
+    {
+      "assetId": "env.veg.dead_quiver_branch_02",
+      "slug": "dead_quiver_branch_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_dead_quiver_branch_02",
+      "pageUrl": "https://polyhaven.com/a/dead_quiver_branch_02",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_DEAD_QUIVER_BRANCH_02",
+      "files": [
+        {
+          "path": "dead_quiver_branch_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dead_quiver_branch_02/dead_quiver_branch_02_1k.gltf",
+          "bytes": 2863,
+          "md5": "0a6eb67a8b01ee477ef1f5d89c77d2b9"
+        },
+        {
+          "path": "dead_quiver_branch_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dead_quiver_branch_02/dead_quiver_branch_02.bin",
+          "bytes": 350572,
+          "md5": "da7df3548c0a84666c4ff6a64877f86b"
+        },
+        {
+          "path": "textures/dead_quiver_branch_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_quiver_branch_02/dead_quiver_branch_02_diff_1k.jpg",
+          "bytes": 617273,
+          "md5": "2ef7e10b6930e9f7daf033a23a637276"
+        },
+        {
+          "path": "textures/dead_quiver_branch_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_quiver_branch_02/dead_quiver_branch_02_nor_gl_1k.jpg",
+          "bytes": 737343,
+          "md5": "09b370b4078946043df16e8ef7ccdad2"
+        },
+        {
+          "path": "textures/dead_quiver_branch_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_quiver_branch_02/dead_quiver_branch_02_arm_1k.jpg",
+          "bytes": 501350,
+          "md5": "5a7d4b51506d683837235bcea8b22ad1"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:05.129Z"
+    },
+    {
+      "assetId": "env.veg.dead_quiver_trunk",
+      "slug": "dead_quiver_trunk",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_dead_quiver_trunk",
+      "pageUrl": "https://polyhaven.com/a/dead_quiver_trunk",
+      "creator": "James Ray Cock, Dario Barresi, Rico Cilliers",
+      "licenseRecordId": "PH_DEAD_QUIVER_TRUNK",
+      "files": [
+        {
+          "path": "dead_quiver_trunk_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dead_quiver_trunk/dead_quiver_trunk_1k.gltf",
+          "bytes": 2833,
+          "md5": "c51327370de65114dbab13686deb3f07"
+        },
+        {
+          "path": "dead_quiver_trunk.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dead_quiver_trunk/dead_quiver_trunk.bin",
+          "bytes": 411388,
+          "md5": "14020d9d6b8a6303ef0c4204f3aecf39"
+        },
+        {
+          "path": "textures/dead_quiver_trunk_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_quiver_trunk/dead_quiver_trunk_arm_1k.jpg",
+          "bytes": 514214,
+          "md5": "4cb21dced87f656ceef25711d8897a55"
+        },
+        {
+          "path": "textures/dead_quiver_trunk_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_quiver_trunk/dead_quiver_trunk_nor_gl_1k.jpg",
+          "bytes": 573241,
+          "md5": "dbc98d5bbef2f50325b8527811eb7377"
+        },
+        {
+          "path": "textures/dead_quiver_trunk_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_quiver_trunk/dead_quiver_trunk_diff_1k.jpg",
+          "bytes": 768713,
+          "md5": "e9348ba90e390c46d9d6837cf0425d4b"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:06.003Z"
+    },
+    {
+      "assetId": "env.veg.dead_tree_trunk",
+      "slug": "dead_tree_trunk",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_dead_tree_trunk",
+      "pageUrl": "https://polyhaven.com/a/dead_tree_trunk",
+      "creator": "Rob Tuytel",
+      "licenseRecordId": "PH_DEAD_TREE_TRUNK",
+      "files": [
+        {
+          "path": "dead_tree_trunk_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dead_tree_trunk/dead_tree_trunk_1k.gltf",
+          "bytes": 2812,
+          "md5": "7bbf9fc9fdf61b50ed0495a29c03ecab"
+        },
+        {
+          "path": "textures/dead_tree_trunk_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk/dead_tree_trunk_arm_1k.jpg",
+          "bytes": 724384,
+          "md5": "548a72849ce709a9f38fa06776732a07"
+        },
+        {
+          "path": "textures/dead_tree_trunk_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk/dead_tree_trunk_nor_gl_1k.jpg",
+          "bytes": 1053075,
+          "md5": "28992c1123371ae1899e49360953c846"
+        },
+        {
+          "path": "textures/dead_tree_trunk_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk/dead_tree_trunk_diff_1k.jpg",
+          "bytes": 713480,
+          "md5": "fe92c64532d4684d3239f6edc7733192"
+        },
+        {
+          "path": "dead_tree_trunk.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dead_tree_trunk/dead_tree_trunk.bin",
+          "bytes": 2293788,
+          "md5": "2a2b05e67a5c51fba5fc7591a7857957"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:06.860Z"
+    },
+    {
+      "assetId": "env.veg.dead_tree_trunk_02",
+      "slug": "dead_tree_trunk_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_dead_tree_trunk_02",
+      "pageUrl": "https://polyhaven.com/a/dead_tree_trunk_02",
+      "creator": "Jenelle van Heerden, Rico Cilliers",
+      "licenseRecordId": "PH_DEAD_TREE_TRUNK_02",
+      "files": [
+        {
+          "path": "dead_tree_trunk_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dead_tree_trunk_02/dead_tree_trunk_02_1k.gltf",
+          "bytes": 2849,
+          "md5": "c16595a5951634914898e1eb6bb0ed3d"
+        },
+        {
+          "path": "textures/dead_tree_trunk_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk_02/dead_tree_trunk_02_diff_1k.jpg",
+          "bytes": 932059,
+          "md5": "c1d318584b077b9350477f8873821b45"
+        },
+        {
+          "path": "textures/dead_tree_trunk_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk_02/dead_tree_trunk_02_arm_1k.jpg",
+          "bytes": 805609,
+          "md5": "ce5e467040435895862245a39e295504"
+        },
+        {
+          "path": "textures/dead_tree_trunk_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_tree_trunk_02/dead_tree_trunk_02_nor_gl_1k.jpg",
+          "bytes": 1192056,
+          "md5": "941c7d88f2eaffd771807b3bc7f4a01f"
+        },
+        {
+          "path": "dead_tree_trunk_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dead_tree_trunk_02/dead_tree_trunk_02.bin",
+          "bytes": 1974352,
+          "md5": "7848170c88b67d9e1d5e7d111db7b7ff"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:07.438Z"
+    },
+    {
+      "assetId": "env.veg.dry_branches_medium_01",
+      "slug": "dry_branches_medium_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_dry_branches_medium_01",
+      "pageUrl": "https://polyhaven.com/a/dry_branches_medium_01",
+      "creator": "Rico Cilliers",
+      "licenseRecordId": "PH_DRY_BRANCHES_MEDIUM_01",
+      "files": [
+        {
+          "path": "dry_branches_medium_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dry_branches_medium_01/dry_branches_medium_01_1k.gltf",
+          "bytes": 5844,
+          "md5": "bd6d60dff97c59a80d770f94f23b566b"
+        },
+        {
+          "path": "textures/dry_branches_medium_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dry_branches_medium_01/dry_branches_medium_01_arm_1k.jpg",
+          "bytes": 831180,
+          "md5": "a0c5fface8ffdf81a806fcd5cf05788f"
+        },
+        {
+          "path": "textures/dry_branches_medium_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dry_branches_medium_01/dry_branches_medium_01_diff_1k.jpg",
+          "bytes": 778799,
+          "md5": "2b01d9d1613c88496250f64828566f7c"
+        },
+        {
+          "path": "textures/dry_branches_medium_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dry_branches_medium_01/dry_branches_medium_01_nor_gl_1k.jpg",
+          "bytes": 1170647,
+          "md5": "d374fbbd8c4829310104cce0de7cd826"
+        },
+        {
+          "path": "dry_branches_medium_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dry_branches_medium_01/dry_branches_medium_01.bin",
+          "bytes": 465172,
+          "md5": "10de852c8bf38e3f3ca5fb1d6c8de9d0"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:08.747Z"
+    },
+    {
+      "assetId": "env.veg.dry_quiver_leaf",
+      "slug": "dry_quiver_leaf",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_dry_quiver_leaf",
+      "pageUrl": "https://polyhaven.com/a/dry_quiver_leaf",
+      "creator": "Greg Zaal, Rico Cilliers",
+      "licenseRecordId": "PH_DRY_QUIVER_LEAF",
+      "files": [
+        {
+          "path": "dry_quiver_leaf_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dry_quiver_leaf/dry_quiver_leaf_1k.gltf",
+          "bytes": 4517,
+          "md5": "038fe7b176581a32befb2c9fb8ee646e"
+        },
+        {
+          "path": "textures/dry_quiver_leaf_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dry_quiver_leaf/dry_quiver_leaf_nor_gl_1k.jpg",
+          "bytes": 1138424,
+          "md5": "44579f44b37529a169ec8d2507317f71"
+        },
+        {
+          "path": "textures/dry_quiver_leaf_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dry_quiver_leaf/dry_quiver_leaf_arm_1k.jpg",
+          "bytes": 738729,
+          "md5": "e73b8f15547a4f647137ad0db3ae2cd2"
+        },
+        {
+          "path": "textures/dry_quiver_leaf_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dry_quiver_leaf/dry_quiver_leaf_diff_1k.jpg",
+          "bytes": 771272,
+          "md5": "f6003244acf59f6cfd55452284d19764"
+        },
+        {
+          "path": "dry_quiver_leaf.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dry_quiver_leaf/dry_quiver_leaf.bin",
+          "bytes": 1836000,
+          "md5": "3be2bae40fb596b169434a99150f9cf2"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:09.748Z"
+    },
+    {
+      "assetId": "env.veg.grass_medium_02",
+      "slug": "grass_medium_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_grass_medium_02",
+      "pageUrl": "https://polyhaven.com/a/grass_medium_02",
+      "creator": "Rico Cilliers",
+      "licenseRecordId": "PH_GRASS_MEDIUM_02",
+      "files": [
+        {
+          "path": "grass_medium_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_02/grass_medium_02_1k.gltf",
+          "bytes": 8864,
+          "md5": "dd8f166a6399238553bc3b2931677b68"
+        },
+        {
+          "path": "textures/grass_medium_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_nor_gl_1k.jpg",
+          "bytes": 118146,
+          "md5": "90b4c27b0c0ff058bd37b88bb70784c1"
+        },
+        {
+          "path": "textures/grass_medium_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_diff_1k.jpg",
+          "bytes": 161235,
+          "md5": "4bb5230e09358d60dd767331685b2d36"
+        },
+        {
+          "path": "textures/grass_medium_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_arm_1k.jpg",
+          "bytes": 241181,
+          "md5": "2b7a7e6f8b71fd2da62cf172d4784bbb"
+        },
+        {
+          "path": "grass_medium_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/grass_medium_02/grass_medium_02.bin",
+          "bytes": 272048,
+          "md5": "145041ae03fe02783a0adbd1cdcb4988"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:10.682Z"
+    },
+    {
+      "assetId": "env.veg.othonna_cerarioides",
+      "slug": "othonna_cerarioides",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_othonna_cerarioides",
+      "pageUrl": "https://polyhaven.com/a/othonna_cerarioides",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licenseRecordId": "PH_OTHONNA_CERARIOIDES",
+      "files": [
+        {
+          "path": "othonna_cerarioides_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/othonna_cerarioides/othonna_cerarioides_1k.gltf",
+          "bytes": 21758,
+          "md5": "868c491cb934ca1a1524d905a9866a68"
+        },
+        {
+          "path": "textures/othonna_cerarioides_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/othonna_cerarioides/othonna_cerarioides_diff_1k.jpg",
+          "bytes": 641517,
+          "md5": "b9b55a58caea647bbddb44627c93a366"
+        },
+        {
+          "path": "textures/othonna_cerarioides_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/othonna_cerarioides/othonna_cerarioides_nor_gl_1k.jpg",
+          "bytes": 945491,
+          "md5": "7110e3749dcab4e90ee311ef95574b1a"
+        },
+        {
+          "path": "othonna_cerarioides.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/othonna_cerarioides/othonna_cerarioides.bin",
+          "bytes": 5552964,
+          "md5": "be60ab52933bf10ac179481ae7d30c62"
+        },
+        {
+          "path": "textures/othonna_cerarioides_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/othonna_cerarioides/othonna_cerarioides_arm_1k.jpg",
+          "bytes": 718041,
+          "md5": "4f99818ba4420799278bdaf9edb29e2f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:11.599Z"
+    },
+    {
+      "assetId": "env.veg.root_cluster_01",
+      "slug": "root_cluster_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_root_cluster_01",
+      "pageUrl": "https://polyhaven.com/a/root_cluster_01",
+      "creator": "Jenelle van Heerden, Rico Cilliers",
+      "licenseRecordId": "PH_ROOT_CLUSTER_01",
+      "files": [
+        {
+          "path": "root_cluster_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/root_cluster_01/root_cluster_01_1k.gltf",
+          "bytes": 2827,
+          "md5": "a19d94111afa0b2dd7a480ac928f4adc"
+        },
+        {
+          "path": "textures/root_cluster_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/root_cluster_01/root_cluster_01_arm_1k.jpg",
+          "bytes": 875276,
+          "md5": "23df6aea4553abed0760b74195feaf22"
+        },
+        {
+          "path": "textures/root_cluster_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/root_cluster_01/root_cluster_01_nor_gl_1k.jpg",
+          "bytes": 1340361,
+          "md5": "8d0c2f342d5112959bb6cb8d4561be2b"
+        },
+        {
+          "path": "textures/root_cluster_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/root_cluster_01/root_cluster_01_diff_1k.jpg",
+          "bytes": 769880,
+          "md5": "e16fcba268d6ab34622fb476c9f3f560"
+        },
+        {
+          "path": "root_cluster_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/root_cluster_01/root_cluster_01.bin",
+          "bytes": 6464764,
+          "md5": "0e64cb42ea471829b95151e08888d8e1"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:12.773Z"
+    },
+    {
+      "assetId": "env.veg.root_cluster_02",
+      "slug": "root_cluster_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_root_cluster_02",
+      "pageUrl": "https://polyhaven.com/a/root_cluster_02",
+      "creator": "Jenelle van Heerden",
+      "licenseRecordId": "PH_ROOT_CLUSTER_02",
+      "files": [
+        {
+          "path": "root_cluster_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/root_cluster_02/root_cluster_02_1k.gltf",
+          "bytes": 15712,
+          "md5": "f43d7caa6ef088ff70d924d239b8a5d7"
+        },
+        {
+          "path": "textures/root_cluster_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/root_cluster_02/root_cluster_02_arm_1k.jpg",
+          "bytes": 679976,
+          "md5": "0b2c0a8d5940dee2d8042da5a6297e01"
+        },
+        {
+          "path": "textures/root_cluster_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/root_cluster_02/root_cluster_02_diff_1k.jpg",
+          "bytes": 522108,
+          "md5": "33f9e772a4b0ab1e7e55ad940752e4f3"
+        },
+        {
+          "path": "textures/root_cluster_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/root_cluster_02/root_cluster_02_nor_gl_1k.jpg",
+          "bytes": 949843,
+          "md5": "398d31188b991a38383ec05411e0e04a"
+        },
+        {
+          "path": "root_cluster_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/root_cluster_02/root_cluster_02.bin",
+          "bytes": 11790508,
+          "md5": "73dab67407ffb274f4fc27de20e50428"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:13.849Z"
+    },
+    {
+      "assetId": "env.veg.searsia_burchellii",
+      "slug": "searsia_burchellii",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_searsia_burchellii",
+      "pageUrl": "https://polyhaven.com/a/searsia_burchellii",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licenseRecordId": "PH_SEARSIA_BURCHELLII",
+      "files": [
+        {
+          "path": "searsia_burchellii_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/searsia_burchellii/searsia_burchellii_1k.gltf",
+          "bytes": 15079,
+          "md5": "10c7bacdd3b744f84946e33882ef572e"
+        },
+        {
+          "path": "textures/searsia_burchellii_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_burchellii/searsia_burchellii_diff_1k.jpg",
+          "bytes": 421041,
+          "md5": "2e19b9347887ed13773ab2b9faaea7a5"
+        },
+        {
+          "path": "searsia_burchellii.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/searsia_burchellii/searsia_burchellii.bin",
+          "bytes": 33273876,
+          "md5": "a415e710a2b077d2b1b33401a13f8b9a"
+        },
+        {
+          "path": "textures/searsia_burchellii_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_burchellii/searsia_burchellii_nor_gl_1k.jpg",
+          "bytes": 468430,
+          "md5": "eea5d67def985748b6522e5691790c59"
+        },
+        {
+          "path": "textures/searsia_burchellii_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_burchellii/searsia_burchellii_arm_1k.jpg",
+          "bytes": 432403,
+          "md5": "adf18720b0c170d51564d6b2d918165b"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:15.005Z"
+    },
+    {
+      "assetId": "env.veg.searsia_lucida",
+      "slug": "searsia_lucida",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_searsia_lucida",
+      "pageUrl": "https://polyhaven.com/a/searsia_lucida",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licenseRecordId": "PH_SEARSIA_LUCIDA",
+      "files": [
+        {
+          "path": "searsia_lucida_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/searsia_lucida/searsia_lucida_1k.gltf",
+          "bytes": 31443,
+          "md5": "befd961f4f139131eda7dfca952e8d78"
+        },
+        {
+          "path": "searsia_lucida.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/searsia_lucida/searsia_lucida.bin",
+          "bytes": 17913396,
+          "md5": "aa4c42ee903a3ac22d53386d82480e6d"
+        },
+        {
+          "path": "textures/searsia_lucida_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_lucida/searsia_lucida_nor_gl_1k.jpg",
+          "bytes": 793264,
+          "md5": "a1e95f7d4cb702b8c6ddfedaafbadcc5"
+        },
+        {
+          "path": "textures/searsia_lucida_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_lucida/searsia_lucida_diff_1k.jpg",
+          "bytes": 498655,
+          "md5": "d41a7089a41122ddc4edc96288105ecd"
+        },
+        {
+          "path": "textures/searsia_lucida_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_lucida/searsia_lucida_arm_1k.jpg",
+          "bytes": 580075,
+          "md5": "979fb34427cc5b5580ce89feaff65ef9"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:15.972Z"
+    },
+    {
+      "assetId": "env.veg.single_root",
+      "slug": "single_root",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_single_root",
+      "pageUrl": "https://polyhaven.com/a/single_root",
+      "creator": "Jenelle van Heerden",
+      "licenseRecordId": "PH_SINGLE_ROOT",
+      "files": [
+        {
+          "path": "single_root_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/single_root/single_root_1k.gltf",
+          "bytes": 3023,
+          "md5": "d813d8168927654debab4864c728116b"
+        },
+        {
+          "path": "textures/single_root_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/single_root/single_root_diff_1k.jpg",
+          "bytes": 542448,
+          "md5": "f7a74c8a20dced72dfaa2c27f262ed14"
+        },
+        {
+          "path": "textures/single_root_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/single_root/single_root_arm_1k.jpg",
+          "bytes": 551456,
+          "md5": "35e1c6dc5b56cfe44f26bc9d76e856f1"
+        },
+        {
+          "path": "single_root.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/single_root/single_root.bin",
+          "bytes": 1911860,
+          "md5": "5cb69fd5dec4a50da4166251dab34b28"
+        },
+        {
+          "path": "textures/single_root_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/single_root/single_root_nor_gl_1k.jpg",
+          "bytes": 836549,
+          "md5": "6d0d963e66891d76c7c81832fc80bdd9"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:16.979Z"
+    },
+    {
+      "assetId": "env.veg.tree_stump_01",
+      "slug": "tree_stump_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tree_stump_01",
+      "pageUrl": "https://polyhaven.com/a/tree_stump_01",
+      "creator": "Rob Tuytel",
+      "licenseRecordId": "PH_TREE_STUMP_01",
+      "files": [
+        {
+          "path": "tree_stump_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_stump_01/tree_stump_01_1k.gltf",
+          "bytes": 2793,
+          "md5": "fedfc620634a8dbaf6345413b13abe1a"
+        },
+        {
+          "path": "tree_stump_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tree_stump_01/tree_stump_01.bin",
+          "bytes": 965380,
+          "md5": "acb292727949126b92e58217fd50fca9"
+        },
+        {
+          "path": "textures/tree_stump_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_diff_1k.jpg",
+          "bytes": 907451,
+          "md5": "c71fe60400276a37b8847048cbec3720"
+        },
+        {
+          "path": "textures/tree_stump_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_nor_gl_1k.jpg",
+          "bytes": 1238404,
+          "md5": "cc2a3c6e4682a521b15cccc61a416bbf"
+        },
+        {
+          "path": "textures/tree_stump_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_01/tree_stump_01_arm_1k.jpg",
+          "bytes": 825646,
+          "md5": "09b7aa228dccb93f5cf4188ba5530578"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:18.013Z"
+    },
+    {
+      "assetId": "env.veg.tree_stump_02",
+      "slug": "tree_stump_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tree_stump_02",
+      "pageUrl": "https://polyhaven.com/a/tree_stump_02",
+      "creator": "Rob Tuytel",
+      "licenseRecordId": "PH_TREE_STUMP_02",
+      "files": [
+        {
+          "path": "tree_stump_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_stump_02/tree_stump_02_1k.gltf",
+          "bytes": 2802,
+          "md5": "b2344d2dfc9f0a00d82cdea8aee84c7a"
+        },
+        {
+          "path": "textures/tree_stump_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_02/tree_stump_02_nor_gl_1k.jpg",
+          "bytes": 1334839,
+          "md5": "c9cd86ad90819ca7a60a6ef9c77424e4"
+        },
+        {
+          "path": "tree_stump_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tree_stump_02/tree_stump_02.bin",
+          "bytes": 1433880,
+          "md5": "87f18fe07707d421da70fa2f69b12366"
+        },
+        {
+          "path": "textures/tree_stump_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_02/tree_stump_02_diff_1k.jpg",
+          "bytes": 901605,
+          "md5": "e791fc07d2f7a0c2c44a3fcc42b1313d"
+        },
+        {
+          "path": "textures/tree_stump_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_stump_02/tree_stump_02_arm_1k.jpg",
+          "bytes": 796214,
+          "md5": "0e3147e1cc44d37126fa2fb46ba425b1"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:19.139Z"
+    },
+    {
+      "assetId": "env.veg.wild_rooibos_bush",
+      "slug": "wild_rooibos_bush",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_wild_rooibos_bush",
+      "pageUrl": "https://polyhaven.com/a/wild_rooibos_bush",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licenseRecordId": "PH_WILD_ROOIBOS_BUSH",
+      "files": [
+        {
+          "path": "wild_rooibos_bush_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wild_rooibos_bush/wild_rooibos_bush_1k.gltf",
+          "bytes": 23122,
+          "md5": "589911681acc2ebac68ff12ded20460d"
+        },
+        {
+          "path": "textures/wild_rooibos_bush_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_nor_gl_1k.jpg",
+          "bytes": 463170,
+          "md5": "78a6bd59ce4a2e21fb01cadf382a1338"
+        },
+        {
+          "path": "textures/wild_rooibos_bush_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_diff_1k.jpg",
+          "bytes": 374003,
+          "md5": "47ee13b7a87d2aff07c0ec708a33f6ab"
+        },
+        {
+          "path": "textures/wild_rooibos_bush_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_arm_1k.jpg",
+          "bytes": 367273,
+          "md5": "bd65f1b013b7df7d75ef87d9a66b669c"
+        },
+        {
+          "path": "wild_rooibos_bush.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wild_rooibos_bush/wild_rooibos_bush.bin",
+          "bytes": 1236928,
+          "md5": "0d6c39ac444bac0381ecdff32a191a9c"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:13:19.918Z"
+    },
+    {
       "assetId": "mat.fabric.canvas_01",
       "slug": "hessian_230",
       "provider": "polyhaven",
@@ -248,6 +1178,36 @@
       "fetchedAt": "2026-12-28T16:49:22.924Z"
     },
     {
+      "assetId": "mat.ground.dry_crust_01",
+      "slug": "dry_ground_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_dry_ground_01",
+      "pageUrl": "https://polyhaven.com/a/dry_ground_01",
+      "creator": "Rob Tuytel",
+      "licenseRecordId": "PH_TEX_DRY_GROUND_01",
+      "files": [
+        {
+          "path": "dry_ground_01_Diffuse_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_01/dry_ground_01_diff_1k.jpg",
+          "bytes": 604799,
+          "md5": "f928726e24cf06765877ae77b9a04b4a"
+        },
+        {
+          "path": "dry_ground_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_01/dry_ground_01_nor_gl_1k.jpg",
+          "bytes": 243523,
+          "md5": "6088d590e646993784228156696e9948"
+        },
+        {
+          "path": "dry_ground_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_01/dry_ground_01_arm_1k.jpg",
+          "bytes": 184324,
+          "md5": "60e63a0fc45f87ecca09b39fd86ad0ec"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:17:43.393Z"
+    },
+    {
       "assetId": "mat.limestone.block_01",
       "slug": "white_sandstone_blocks_02",
       "provider": "polyhaven",
@@ -306,6 +1266,114 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:20.780Z"
+    },
+    {
+      "assetId": "mat.rock.cliff_side_01",
+      "slug": "cliff_side",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_cliff_side",
+      "pageUrl": "https://polyhaven.com/a/cliff_side",
+      "creator": "James Ray Cock, Jenelle van Heerden, Dario Barresi",
+      "licenseRecordId": "PH_TEX_CLIFF_SIDE",
+      "files": [
+        {
+          "path": "cliff_side_Diffuse_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_diff_1k.jpg",
+          "bytes": 859756,
+          "md5": "a64986e5f858e4f8df30f0394ededd78"
+        },
+        {
+          "path": "cliff_side_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_nor_gl_1k.jpg",
+          "bytes": 1007837,
+          "md5": "604fd4101fe5ad92181c22b96ed795c5"
+        },
+        {
+          "path": "cliff_side_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_arm_1k.jpg",
+          "bytes": 551350,
+          "md5": "acfd75dad2fcf906652d6209cd6c4af1"
+        },
+        {
+          "path": "cliff_side_Displacement_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_disp_2k.jpg",
+          "bytes": 628945,
+          "md5": "0cff18e450837d68f545e011aa8a84fa"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:21:23.029Z"
+    },
+    {
+      "assetId": "mat.rock.excavated_soil_wall_01",
+      "slug": "excavated_soil_wall",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_excavated_soil_wall",
+      "pageUrl": "https://polyhaven.com/a/excavated_soil_wall",
+      "creator": "Amal Kumar",
+      "licenseRecordId": "PH_TEX_EXCAVATED_SOIL_WALL",
+      "files": [
+        {
+          "path": "excavated_soil_wall_Diffuse_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/excavated_soil_wall/excavated_soil_wall_diff_1k.jpg",
+          "bytes": 639659,
+          "md5": "d54b94d47cbe687a0a41853b2f9b29db"
+        },
+        {
+          "path": "excavated_soil_wall_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/excavated_soil_wall/excavated_soil_wall_nor_gl_1k.jpg",
+          "bytes": 1320275,
+          "md5": "102de7c8d31a1c845082b8163e85938a"
+        },
+        {
+          "path": "excavated_soil_wall_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/excavated_soil_wall/excavated_soil_wall_arm_1k.jpg",
+          "bytes": 828247,
+          "md5": "c03807366ae4e93ef2fd40f75d11bc59"
+        },
+        {
+          "path": "excavated_soil_wall_Displacement_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/excavated_soil_wall/excavated_soil_wall_disp_2k.jpg",
+          "bytes": 843223,
+          "md5": "336a9f3606d08551c34ca4788e416577"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:21:22.431Z"
+    },
+    {
+      "assetId": "mat.rock.quarry_wall_01",
+      "slug": "quarry_wall",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_quarry_wall",
+      "pageUrl": "https://polyhaven.com/a/quarry_wall",
+      "creator": "Dimitrios Savva",
+      "licenseRecordId": "PH_TEX_QUARRY_WALL",
+      "files": [
+        {
+          "path": "quarry_wall_Diffuse_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/quarry_wall/quarry_wall_diff_1k.jpg",
+          "bytes": 957172,
+          "md5": "da541a91c112793caff532a96d9921ff"
+        },
+        {
+          "path": "quarry_wall_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/quarry_wall/quarry_wall_nor_gl_1k.jpg",
+          "bytes": 1079488,
+          "md5": "813c68e916807a98bb7c015c3dc933d4"
+        },
+        {
+          "path": "quarry_wall_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/quarry_wall/quarry_wall_arm_1k.jpg",
+          "bytes": 824841,
+          "md5": "d467615f8f93706c2bb38ea2b39e8cc6"
+        },
+        {
+          "path": "quarry_wall_Displacement_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/quarry_wall/quarry_wall_disp_2k.jpg",
+          "bytes": 1147350,
+          "md5": "703038b6c79e50d8eaf8de6bfe56e493"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:21:23.669Z"
     },
     {
       "assetId": "mat.rope.coir_01",
@@ -408,6 +1476,36 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:20.416Z"
+    },
+    {
+      "assetId": "mat.sand.trampled_01",
+      "slug": "sand_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_sand_01",
+      "pageUrl": "https://polyhaven.com/a/sand_01",
+      "creator": "Rob Tuytel",
+      "licenseRecordId": "PH_TEX_SAND_01",
+      "files": [
+        {
+          "path": "sand_01_Diffuse_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_diff_1k.jpg",
+          "bytes": 485088,
+          "md5": "c914c8edb419f040e04224081a3f79a5"
+        },
+        {
+          "path": "sand_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_nor_gl_1k.jpg",
+          "bytes": 877821,
+          "md5": "369b82aa417c77ec85c4c07c4c7b60a0"
+        },
+        {
+          "path": "sand_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_arm_1k.jpg",
+          "bytes": 131275,
+          "md5": "3ab2b7731c0430662bdc4d12425411a3"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:17:42.799Z"
     },
     {
       "assetId": "mat.steel.rusty_01",
@@ -590,6 +1688,132 @@
       "fetchedAt": "2026-12-28T17:07:35.029Z"
     },
     {
+      "assetId": "prop.basket.wicker_02",
+      "slug": "wicker_basket_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_wicker_basket_01",
+      "pageUrl": "https://polyhaven.com/a/wicker_basket_01",
+      "creator": "Kuutti Siitonen",
+      "licenseRecordId": "PH_WICKER_BASKET_01",
+      "files": [
+        {
+          "path": "wicker_basket_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wicker_basket_01/wicker_basket_01_1k.gltf",
+          "bytes": 2792,
+          "md5": "6910bb33f9b29c30e41c06342cba4f9b"
+        },
+        {
+          "path": "textures/wicker_basket_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_arm_1k.jpg",
+          "bytes": 874111,
+          "md5": "e456e1e051da9b8433162de9cb96cb61"
+        },
+        {
+          "path": "textures/wicker_basket_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_nor_gl_1k.jpg",
+          "bytes": 549218,
+          "md5": "4cca87156e77045fd29562b09609b41d"
+        },
+        {
+          "path": "textures/wicker_basket_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_diff_1k.jpg",
+          "bytes": 679110,
+          "md5": "54c05d9c5e4f92930cbbf67e4770fc61"
+        },
+        {
+          "path": "wicker_basket_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wicker_basket_01/wicker_basket_01.bin",
+          "bytes": 624920,
+          "md5": "154e2cd9157175591e3585e706925fa9"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:14.176Z"
+    },
+    {
+      "assetId": "prop.basket.wicker_03",
+      "slug": "wicker_basket_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_wicker_basket_02",
+      "pageUrl": "https://polyhaven.com/a/wicker_basket_02",
+      "creator": "Kuutti Siitonen",
+      "licenseRecordId": "PH_WICKER_BASKET_02",
+      "files": [
+        {
+          "path": "wicker_basket_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wicker_basket_02/wicker_basket_02_1k.gltf",
+          "bytes": 4497,
+          "md5": "aed62a99730dec42ef32e51c36187f37"
+        },
+        {
+          "path": "textures/wicker_basket_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_02/wicker_basket_02_nor_gl_1k.jpg",
+          "bytes": 1041220,
+          "md5": "502447f7dc5687b386f8c417c31feb07"
+        },
+        {
+          "path": "wicker_basket_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wicker_basket_02/wicker_basket_02.bin",
+          "bytes": 432572,
+          "md5": "32a855c75791b16826530611f9199e82"
+        },
+        {
+          "path": "textures/wicker_basket_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_02/wicker_basket_02_arm_1k.jpg",
+          "bytes": 718943,
+          "md5": "2967de2f99b85ee52d6bab63978c003a"
+        },
+        {
+          "path": "textures/wicker_basket_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_02/wicker_basket_02_diff_1k.jpg",
+          "bytes": 867277,
+          "md5": "61471823114f02ca04197e7e2af13e8f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:15.458Z"
+    },
+    {
+      "assetId": "prop.bed.iron_01",
+      "slug": "old_bed_frame",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_old_bed_frame",
+      "pageUrl": "https://polyhaven.com/a/old_bed_frame",
+      "creator": "Luca B",
+      "licenseRecordId": "PH_OLD_BED_FRAME",
+      "files": [
+        {
+          "path": "old_bed_frame_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_bed_frame/old_bed_frame_1k.gltf",
+          "bytes": 3326,
+          "md5": "c89bd90f816adc4a0ef7af72d868be51"
+        },
+        {
+          "path": "textures/old_bed_frame_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_bed_frame/old_bed_frame_nor_gl_1k.jpg",
+          "bytes": 642790,
+          "md5": "c202f1b179d7a418ccca622582734f67"
+        },
+        {
+          "path": "textures/old_bed_frame_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_bed_frame/old_bed_frame_diff_1k.jpg",
+          "bytes": 699001,
+          "md5": "f8ce1aa5413c1473f3bfa5ba95ea72ee"
+        },
+        {
+          "path": "textures/old_bed_frame_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_bed_frame/old_bed_frame_arm_1k.jpg",
+          "bytes": 831931,
+          "md5": "7da561d54a3373144e1744e83c901181"
+        },
+        {
+          "path": "old_bed_frame.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_bed_frame/old_bed_frame.bin",
+          "bytes": 1864580,
+          "md5": "f385c21ecbcb1da63cfe79cd22124c59"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:12.568Z"
+    },
+    {
       "assetId": "prop.board.chalkboard_01",
       "slug": "standing_chalkboard_01",
       "provider": "polyhaven",
@@ -650,6 +1874,54 @@
       "fetchedAt": "2026-12-28T16:49:40.369Z"
     },
     {
+      "assetId": "prop.broom.wooden_01",
+      "slug": "wooden_broom",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_wooden_broom",
+      "pageUrl": "https://polyhaven.com/a/wooden_broom",
+      "creator": "Balen",
+      "licenseRecordId": "PH_WOODEN_BROOM",
+      "files": [
+        {
+          "path": "wooden_broom_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_broom/wooden_broom_1k.gltf",
+          "bytes": 7588,
+          "md5": "11da4c522ca1a479ec65b17866f2e7be"
+        },
+        {
+          "path": "textures/wooden_broom_bristles_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_broom/wooden_broom_bristles_diff_1k.jpg",
+          "bytes": 388640,
+          "md5": "463e5bd2311720359f4e5cd19720601c"
+        },
+        {
+          "path": "textures/wooden_broom_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_broom/wooden_broom_nor_gl_1k.jpg",
+          "bytes": 873442,
+          "md5": "20fee130def21a2365679b78bb4e2cbb"
+        },
+        {
+          "path": "textures/wooden_broom_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_broom/wooden_broom_diff_1k.jpg",
+          "bytes": 759771,
+          "md5": "ff42e9a9b701b859e232d19474e62618"
+        },
+        {
+          "path": "textures/wooden_broom_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_broom/wooden_broom_arm_1k.jpg",
+          "bytes": 885939,
+          "md5": "5877e946e33ec34b2d344bbda0946ac6"
+        },
+        {
+          "path": "wooden_broom.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_broom/wooden_broom.bin",
+          "bytes": 508940,
+          "md5": "88cabae1cd73ba54ae7ef0155ed3d3ef"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:16.447Z"
+    },
+    {
       "assetId": "prop.bucket.wooden_01",
       "slug": "wooden_bucket_01",
       "provider": "polyhaven",
@@ -690,6 +1962,90 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:11.438Z"
+    },
+    {
+      "assetId": "prop.bucket.wooden_02",
+      "slug": "wooden_bucket_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_wooden_bucket_02",
+      "pageUrl": "https://polyhaven.com/a/wooden_bucket_02",
+      "creator": "James Ray Cock",
+      "licenseRecordId": "PH_WOODEN_BUCKET_02",
+      "files": [
+        {
+          "path": "wooden_bucket_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bucket_02/wooden_bucket_02_1k.gltf",
+          "bytes": 5625,
+          "md5": "d4f4c816e7f21e7532862935a9b8389c"
+        },
+        {
+          "path": "textures/wooden_bucket_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_02/wooden_bucket_02_nor_gl_1k.jpg",
+          "bytes": 756137,
+          "md5": "2c85542496f2ca81528b2bf217774d39"
+        },
+        {
+          "path": "textures/wooden_bucket_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_02/wooden_bucket_02_diff_1k.jpg",
+          "bytes": 648386,
+          "md5": "767e56a66acea53b9f6600f8895fcdb4"
+        },
+        {
+          "path": "wooden_bucket_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_bucket_02/wooden_bucket_02.bin",
+          "bytes": 227128,
+          "md5": "1795ede198f19fe6b81c92690a90fd79"
+        },
+        {
+          "path": "textures/wooden_bucket_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bucket_02/wooden_bucket_02_arm_1k.jpg",
+          "bytes": 875674,
+          "md5": "5c84ac7cecbf56c17d173ec77689516f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:17.350Z"
+    },
+    {
+      "assetId": "prop.bush.quiver_01",
+      "slug": "dead_quiver_branch_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_dead_quiver_branch_01",
+      "pageUrl": "https://polyhaven.com/a/dead_quiver_branch_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_DEAD_QUIVER_BRANCH_01",
+      "files": [
+        {
+          "path": "dead_quiver_branch_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dead_quiver_branch_01/dead_quiver_branch_01_1k.gltf",
+          "bytes": 2866,
+          "md5": "e8cf949bee8b828856a71d6486546504"
+        },
+        {
+          "path": "textures/dead_quiver_branch_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_quiver_branch_01/dead_quiver_branch_01_nor_gl_1k.jpg",
+          "bytes": 1023490,
+          "md5": "32e39448a04678618c9de25fb39bc9ea"
+        },
+        {
+          "path": "textures/dead_quiver_branch_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_quiver_branch_01/dead_quiver_branch_01_diff_1k.jpg",
+          "bytes": 720703,
+          "md5": "c99cf6384238acd5655095dd9743a3aa"
+        },
+        {
+          "path": "dead_quiver_branch_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/dead_quiver_branch_01/dead_quiver_branch_01.bin",
+          "bytes": 363116,
+          "md5": "a09e761f87363e1a453a1231d42e0cb1"
+        },
+        {
+          "path": "textures/dead_quiver_branch_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dead_quiver_branch_01/dead_quiver_branch_01_arm_1k.jpg",
+          "bytes": 595028,
+          "md5": "54febac298d6fa8789ae6132bd969377"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:12:35.705Z"
     },
     {
       "assetId": "prop.can.watering_01",
@@ -774,6 +2130,48 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:06.768Z"
+    },
+    {
+      "assetId": "prop.compass.brass_01",
+      "slug": "seadogs_compass",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_seadogs_compass",
+      "pageUrl": "https://polyhaven.com/a/seadogs_compass",
+      "creator": "Benny Weimer",
+      "licenseRecordId": "PH_SEADOGS_COMPASS",
+      "files": [
+        {
+          "path": "seadogs_compass_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/seadogs_compass/seadogs_compass_1k.gltf",
+          "bytes": 6060,
+          "md5": "0318994a5051b7db8510ba096f9b5f89"
+        },
+        {
+          "path": "textures/seadogs_compass_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/seadogs_compass/seadogs_compass_nor_gl_1k.jpg",
+          "bytes": 674750,
+          "md5": "2cd1f97104e1d1b0f31585d356ccf0b7"
+        },
+        {
+          "path": "textures/seadogs_compass_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/seadogs_compass/seadogs_compass_diff_1k.jpg",
+          "bytes": 727504,
+          "md5": "187da0dfe1009489de22f0386296e617"
+        },
+        {
+          "path": "textures/seadogs_compass_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/seadogs_compass/seadogs_compass_arm_1k.jpg",
+          "bytes": 901867,
+          "md5": "3a5bf5169a5360e13840818d5ae09f95"
+        },
+        {
+          "path": "seadogs_compass.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/seadogs_compass/seadogs_compass.bin",
+          "bytes": 385520,
+          "md5": "b982d0f8af97355aa77d920439b48823"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:13.465Z"
     },
     {
       "assetId": "prop.crate.military_01",
@@ -992,6 +2390,48 @@
       "fetchedAt": "2026-12-28T16:49:13.957Z"
     },
     {
+      "assetId": "prop.jug.metal_01",
+      "slug": "metal_jug",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_metal_jug",
+      "pageUrl": "https://polyhaven.com/a/metal_jug",
+      "creator": "Anzor Lezhava",
+      "licenseRecordId": "PH_METAL_JUG",
+      "files": [
+        {
+          "path": "metal_jug_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jug/metal_jug_1k.gltf",
+          "bytes": 2752,
+          "md5": "addd99e8946fda39512d0a5af97b42c5"
+        },
+        {
+          "path": "textures/metal_jug_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jug/metal_jug_diff_1k.jpg",
+          "bytes": 476536,
+          "md5": "8e93d0db75b71cd5f7de304975a9be94"
+        },
+        {
+          "path": "textures/metal_jug_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jug/metal_jug_arm_1k.jpg",
+          "bytes": 565389,
+          "md5": "2aa88591990cff448fc45d9793459484"
+        },
+        {
+          "path": "textures/metal_jug_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jug/metal_jug_nor_gl_1k.jpg",
+          "bytes": 605048,
+          "md5": "8c7751a944a19d5bf0589704cde6f11b"
+        },
+        {
+          "path": "metal_jug.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/metal_jug/metal_jug.bin",
+          "bytes": 144496,
+          "md5": "fccbed97bb8188ff50eb4dd0500edd00"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:10.636Z"
+    },
+    {
       "assetId": "prop.ladder.wooden_01",
       "slug": "wooden_ladder",
       "provider": "polyhaven",
@@ -1074,6 +2514,48 @@
         }
       ],
       "fetchedAt": "2026-12-28T17:07:36.972Z"
+    },
+    {
+      "assetId": "prop.ladder.wooden_04",
+      "slug": "wooden_ladder_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_wooden_ladder_02",
+      "pageUrl": "https://polyhaven.com/a/wooden_ladder_02",
+      "creator": "JN_3DPRINTINGNERD",
+      "licenseRecordId": "PH_WOODEN_LADDER_02",
+      "files": [
+        {
+          "path": "wooden_ladder_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_ladder_02/wooden_ladder_02_1k.gltf",
+          "bytes": 2800,
+          "md5": "0b751a899654330ba1749b737f2e94ef"
+        },
+        {
+          "path": "textures/wooden_ladder_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_ladder_02/wooden_ladder_02_nor_gl_1k.jpg",
+          "bytes": 788043,
+          "md5": "f49bbb01e92846e97058b4da2badd5eb"
+        },
+        {
+          "path": "textures/wooden_ladder_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_ladder_02/wooden_ladder_02_diff_1k.jpg",
+          "bytes": 688874,
+          "md5": "de80fb92a09963214a336657e632afc6"
+        },
+        {
+          "path": "textures/wooden_ladder_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_ladder_02/wooden_ladder_02_arm_1k.jpg",
+          "bytes": 681051,
+          "md5": "0d11d250474a472f7b5a9ba41ed821a8"
+        },
+        {
+          "path": "wooden_ladder_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_ladder_02/wooden_ladder_02.bin",
+          "bytes": 175892,
+          "md5": "735a43bc397ebbc9e245c64313f7bf15"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:18.196Z"
     },
     {
       "assetId": "prop.lamp.oil_01",
@@ -1286,6 +2768,864 @@
       "fetchedAt": "2026-12-28T16:49:08.278Z"
     },
     {
+      "assetId": "prop.relief.barley",
+      "slug": "544065",
+      "provider": "met",
+      "sourceDir": "assets/source/met_barley",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/544065",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_BARLEY",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_barley/baseColor_1.jpg",
+          "bytes": 521564,
+          "md5": "2cd86798c4c051c42321cb05c8f03be9"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_barley/normal_1.jpg",
+          "bytes": 732323,
+          "md5": "8d596a06fc0846b16be8e19e32518b9d"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_barley/occlusion_1.jpg",
+          "bytes": 134822,
+          "md5": "9c632121ae381975ad72553be51afbda"
+        },
+        {
+          "path": "relief_barley.bin",
+          "url": "delivered:assets/source/met_barley/relief_barley.bin",
+          "bytes": 4143312,
+          "md5": "c0ba0c71c28de16b29ac956484301b6e"
+        },
+        {
+          "path": "relief_barley.gltf",
+          "url": "delivered:assets/source/met_barley/relief_barley.gltf",
+          "bytes": 3391,
+          "md5": "522ca69147159346eeec20c956453a78"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.relief.false_door_hero",
+      "slug": "egyptian_false_door",
+      "provider": "sketchfab",
+      "sourceDir": "assets/source/sketchfab_false_door",
+      "pageUrl": "https://sketchfab.com/3d-models/egyptian-false-door-about-2400-bce-ffe4b699e75849d59d8efe47d3538f03",
+      "creator": "Minneapolis Institute of Art",
+      "licenseRecordId": "SKF_FALSE_DOOR",
+      "files": [
+        {
+          "path": "license.txt",
+          "url": "delivered:assets/source/sketchfab_false_door/license.txt",
+          "bytes": 405,
+          "md5": "468e3789c64f9b63a38c15bdfc48c077"
+        },
+        {
+          "path": "scene.bin",
+          "url": "delivered:assets/source/sketchfab_false_door/scene.bin",
+          "bytes": 3043648,
+          "md5": "fc939a7c19445f81946f2620d608505b"
+        },
+        {
+          "path": "scene.gltf",
+          "url": "delivered:assets/source/sketchfab_false_door/scene.gltf",
+          "bytes": 5544,
+          "md5": "89835eea155286dd06aecdf750904894"
+        },
+        {
+          "path": "textures/180108_mia348_001230_400_65Kmesh_OBJ_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_false_door/textures/180108_mia348_001230_400_65Kmesh_OBJ_baseColor.jpeg",
+          "bytes": 3980860,
+          "md5": "48ec2616c540a72e290f4cd88e07a9bb"
+        },
+        {
+          "path": "textures/180108_mia348_001230_400_65Kmesh_OBJ_metallicRoughness.png",
+          "url": "delivered:assets/source/sketchfab_false_door/textures/180108_mia348_001230_400_65Kmesh_OBJ_metallicRoughness.png",
+          "bytes": 5515226,
+          "md5": "ae504dc376adeb671313ed75ccb8eb65"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:20:00.000Z"
+    },
+    {
+      "assetId": "prop.relief.horus",
+      "slug": "relief_horus",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_relief_horus",
+      "pageUrl": "https://archive.org/details/thingiverse-relief_horus",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_RELIEF_HORUS",
+      "files": [
+        {
+          "path": "relief_horus.bin",
+          "url": "delivered:assets/source/ia_relief_horus/relief_horus.bin",
+          "bytes": 2699988,
+          "md5": "01c2d2ffce12a97d6e310ba9c9421fdc"
+        },
+        {
+          "path": "relief_horus.glb",
+          "url": "delivered:assets/source/ia_relief_horus/relief_horus.glb",
+          "bytes": 2700768,
+          "md5": "68cc3619993dab867249d7b41824f5c0"
+        },
+        {
+          "path": "relief_horus.gltf",
+          "url": "delivered:assets/source/ia_relief_horus/relief_horus.gltf",
+          "bytes": 1333,
+          "md5": "447c804fde4f9c0f133dcc5f51907012"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.relief.queen",
+      "slug": "relief_queen",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_relief_queen",
+      "pageUrl": "https://archive.org/details/thingiverse-relief_queen",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_RELIEF_QUEEN",
+      "files": [
+        {
+          "path": "relief_queen.bin",
+          "url": "delivered:assets/source/ia_relief_queen/relief_queen.bin",
+          "bytes": 2699196,
+          "md5": "882b1186fcfd6dd40d4cca9fcf281132"
+        },
+        {
+          "path": "relief_queen.glb",
+          "url": "delivered:assets/source/ia_relief_queen/relief_queen.glb",
+          "bytes": 2699980,
+          "md5": "a0a07fc60cac513f44506466cacb8b90"
+        },
+        {
+          "path": "relief_queen.gltf",
+          "url": "delivered:assets/source/ia_relief_queen/relief_queen.gltf",
+          "bytes": 1330,
+          "md5": "fb3fa7714c6ba3cb46935a2c5d74ca95"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.sarcophagus.harkhebit",
+      "slug": "548211",
+      "provider": "met",
+      "sourceDir": "assets/source/met_sarcophagus",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/548211",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_HARKHEBIT",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_sarcophagus/baseColor_1.jpg",
+          "bytes": 804027,
+          "md5": "14f55e59086e85e68dd7ab4f49f08bc5"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_sarcophagus/normal_1.jpg",
+          "bytes": 2420472,
+          "md5": "edcb8bf363fedbd9edbe6aace487e962"
+        },
+        {
+          "path": "sarcophagus_harkhebit.bin",
+          "url": "delivered:assets/source/met_sarcophagus/sarcophagus_harkhebit.bin",
+          "bytes": 3353776,
+          "md5": "1804c4c95235b4791d4ba443f968f63f"
+        },
+        {
+          "path": "sarcophagus_harkhebit.gltf",
+          "url": "delivered:assets/source/met_sarcophagus/sarcophagus_harkhebit.gltf",
+          "bytes": 3238,
+          "md5": "7a250f09d6dd4cb9af0934fd361abc39"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.shoring.pier_01",
+      "slug": "modular_wooden_pier",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_modular_wooden_pier",
+      "pageUrl": "https://polyhaven.com/a/modular_wooden_pier",
+      "creator": "Rico Cilliers",
+      "licenseRecordId": "PH_MODULAR_WOODEN_PIER",
+      "files": [
+        {
+          "path": "modular_wooden_pier_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_wooden_pier/modular_wooden_pier_1k.gltf",
+          "bytes": 21127,
+          "md5": "5a5c75c7711b8804c680970a60bd382f"
+        },
+        {
+          "path": "textures/modular_wooden_pier_poles_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_wooden_pier/modular_wooden_pier_poles_arm_1k.jpg",
+          "bytes": 813524,
+          "md5": "feb305e6fc0f59f48c57e0e5e591b637"
+        },
+        {
+          "path": "modular_wooden_pier.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_wooden_pier/modular_wooden_pier.bin",
+          "bytes": 2651092,
+          "md5": "dbdbeca4676a3012a64b4daa75d1f97c"
+        },
+        {
+          "path": "textures/modular_wooden_pier_planks_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_wooden_pier/modular_wooden_pier_planks_arm_1k.jpg",
+          "bytes": 722511,
+          "md5": "e6ffdf7314cc015aaa5c0899326b42a7"
+        },
+        {
+          "path": "textures/modular_wooden_pier_planks_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_wooden_pier/modular_wooden_pier_planks_diff_1k.jpg",
+          "bytes": 764066,
+          "md5": "f3fef39b0ec16e4006678c846d3601ab"
+        },
+        {
+          "path": "textures/modular_wooden_pier_poles_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_wooden_pier/modular_wooden_pier_poles_diff_1k.jpg",
+          "bytes": 836152,
+          "md5": "7aade157e5892017ee86a6e13074b727"
+        },
+        {
+          "path": "textures/modular_wooden_pier_poles_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_wooden_pier/modular_wooden_pier_poles_nor_gl_1k.jpg",
+          "bytes": 978238,
+          "md5": "2a6f536ed9057bb8e2a813b7755cc534"
+        },
+        {
+          "path": "textures/modular_wooden_pier_planks_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_wooden_pier/modular_wooden_pier_planks_nor_gl_1k.jpg",
+          "bytes": 1055218,
+          "md5": "b752108fe7504d5dd4ae0f4701b1218b"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:11.668Z"
+    },
+    {
+      "assetId": "prop.statue.amun_ra",
+      "slug": "amun_ra",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_amun_ra",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:amun_ra.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_AMUN_RA",
+      "files": [
+        {
+          "path": "amun_ra.bin",
+          "url": "delivered:assets/source/wikimedia_amun_ra/amun_ra.bin",
+          "bytes": 1080000,
+          "md5": "19bdb09c5dfcd8a8ebb2704b8c1e878a"
+        },
+        {
+          "path": "amun_ra.glb",
+          "url": "delivered:assets/source/wikimedia_amun_ra/amun_ra.glb",
+          "bytes": 1080764,
+          "md5": "597198b52171f01b075cd2aa2675aa4e"
+        },
+        {
+          "path": "amun_ra.gltf",
+          "url": "delivered:assets/source/wikimedia_amun_ra/amun_ra.gltf",
+          "bytes": 1308,
+          "md5": "c87b8d6ce36a6741ccc2948c09e67f08"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.anubis",
+      "slug": "anubis",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_anubis",
+      "pageUrl": "https://archive.org/details/thingiverse-anubis",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_ANUBIS",
+      "files": [
+        {
+          "path": "anubis.bin",
+          "url": "delivered:assets/source/ia_anubis/anubis.bin",
+          "bytes": 859788,
+          "md5": "877ffd2b2bd8cfbd0da840661cc8fa5f"
+        },
+        {
+          "path": "anubis.glb",
+          "url": "delivered:assets/source/ia_anubis/anubis.glb",
+          "bytes": 860508,
+          "md5": "8c65a940d65dd907d04a80037f35beae"
+        },
+        {
+          "path": "anubis.gltf",
+          "url": "delivered:assets/source/ia_anubis/anubis.gltf",
+          "bytes": 1254,
+          "md5": "05ce0fe8d0d257f4df7e71f80f706130"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.anubis_head",
+      "slug": "anubis_head",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_anubis_head",
+      "pageUrl": "https://archive.org/details/thingiverse-anubis_head",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_ANUBIS_HEAD",
+      "files": [
+        {
+          "path": "anubis_head.bin",
+          "url": "delivered:assets/source/ia_anubis_head/anubis_head.bin",
+          "bytes": 2700060,
+          "md5": "2313e05f43676442725a6a219b93a503"
+        },
+        {
+          "path": "anubis_head.glb",
+          "url": "delivered:assets/source/ia_anubis_head/anubis_head.glb",
+          "bytes": 2700836,
+          "md5": "3630db27080a0bd54c596fc66b7c460a"
+        },
+        {
+          "path": "anubis_head.gltf",
+          "url": "delivered:assets/source/ia_anubis_head/anubis_head.gltf",
+          "bytes": 1325,
+          "md5": "aaa300e5d055b4e7ff58b59e18f41cdf"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.brooklyn_woman",
+      "slug": "brooklyn_woman",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_brooklyn_woman",
+      "pageUrl": "https://archive.org/details/thingiverse-brooklyn_woman",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_BROOKLYN_WOMAN",
+      "files": [
+        {
+          "path": "brooklyn_woman.bin",
+          "url": "delivered:assets/source/ia_brooklyn_woman/brooklyn_woman.bin",
+          "bytes": 1381992,
+          "md5": "3712f7adad507814664637ed34bb61a1"
+        },
+        {
+          "path": "brooklyn_woman.glb",
+          "url": "delivered:assets/source/ia_brooklyn_woman/brooklyn_woman.glb",
+          "bytes": 1382768,
+          "md5": "1735b9b11bb965726e17920cf82eedac"
+        },
+        {
+          "path": "brooklyn_woman.gltf",
+          "url": "delivered:assets/source/ia_brooklyn_woman/brooklyn_woman.gltf",
+          "bytes": 1326,
+          "md5": "a618309fb2a0efe6aff88ba0c9d9090b"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.hapi_scribe",
+      "slug": "hapi_scribe",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_hapi_scribe",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:hapi_scribe.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_HAPI_SCRIBE",
+      "files": [
+        {
+          "path": "hapi_scribe.bin",
+          "url": "delivered:assets/source/wikimedia_hapi_scribe/hapi_scribe.bin",
+          "bytes": 1079988,
+          "md5": "4259c316921309ca666ef98ed7f84fb7"
+        },
+        {
+          "path": "hapi_scribe.glb",
+          "url": "delivered:assets/source/wikimedia_hapi_scribe/hapi_scribe.glb",
+          "bytes": 1080756,
+          "md5": "42bf554aea788f96262a1a7cf4246a9c"
+        },
+        {
+          "path": "hapi_scribe.gltf",
+          "url": "delivered:assets/source/wikimedia_hapi_scribe/hapi_scribe.gltf",
+          "bytes": 1313,
+          "md5": "467805856fe7a30f9e230f3083f372dd"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.horus_falcon",
+      "slug": "544887",
+      "provider": "met",
+      "sourceDir": "assets/source/met_horus",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/544887",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_HORUS",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_horus/baseColor_1.jpg",
+          "bytes": 688213,
+          "md5": "a7a5df59d8824719f5245c66b41fef00"
+        },
+        {
+          "path": "horus_falcon.bin",
+          "url": "delivered:assets/source/met_horus/horus_falcon.bin",
+          "bytes": 2859048,
+          "md5": "089301558d18acf38ceb57a29dafa6e5"
+        },
+        {
+          "path": "horus_falcon.gltf",
+          "url": "delivered:assets/source/met_horus/horus_falcon.gltf",
+          "bytes": 3032,
+          "md5": "27c85b785b72e2443c2b721ef6ef1731"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_horus/normal_1.jpg",
+          "bytes": 763488,
+          "md5": "e95801e4759458beef62f71183b8479a"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_horus/occlusion_1.jpg",
+          "bytes": 959160,
+          "md5": "cb31dcef336e668ed14db0702fa35077"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.isis_bust",
+      "slug": "isis_bust",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_isis_bust",
+      "pageUrl": "https://archive.org/details/thingiverse-isis_bust",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_ISIS_BUST",
+      "files": [
+        {
+          "path": "isis_bust.bin",
+          "url": "delivered:assets/source/ia_isis_bust/isis_bust.bin",
+          "bytes": 2699988,
+          "md5": "457148af9d590909edd42f2ecfa89d29"
+        },
+        {
+          "path": "isis_bust.glb",
+          "url": "delivered:assets/source/ia_isis_bust/isis_bust.glb",
+          "bytes": 2700764,
+          "md5": "b966b59d7be1bd4f0a256e592ce7bb40"
+        },
+        {
+          "path": "isis_bust.gltf",
+          "url": "delivered:assets/source/ia_isis_bust/isis_bust.gltf",
+          "bytes": 1319,
+          "md5": "9d043204054650685b92cadb72562379"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.khonsu",
+      "slug": "khonsu",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_khonsu",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:khonsu.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_KHONSU",
+      "files": [
+        {
+          "path": "khonsu.bin",
+          "url": "delivered:assets/source/wikimedia_khonsu/khonsu.bin",
+          "bytes": 1079976,
+          "md5": "f4e2a020617cd2db36b266899624a41c"
+        },
+        {
+          "path": "khonsu.glb",
+          "url": "delivered:assets/source/wikimedia_khonsu/khonsu.glb",
+          "bytes": 1080744,
+          "md5": "838c531cd8fd8d7e7c1ff7b424d6116c"
+        },
+        {
+          "path": "khonsu.gltf",
+          "url": "delivered:assets/source/wikimedia_khonsu/khonsu.gltf",
+          "bytes": 1308,
+          "md5": "86a23c8be62229eb1e669460c8dc617e"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.osiris",
+      "slug": "osiris",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_osiris",
+      "pageUrl": "https://archive.org/details/thingiverse-osiris",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_OSIRIS",
+      "files": [
+        {
+          "path": "osiris.bin",
+          "url": "delivered:assets/source/ia_osiris/osiris.bin",
+          "bytes": 1095636,
+          "md5": "12cd57904af907cd833d1e4213fd8feb"
+        },
+        {
+          "path": "osiris.glb",
+          "url": "delivered:assets/source/ia_osiris/osiris.glb",
+          "bytes": 1096416,
+          "md5": "800c613bbcc6a5944c2d2e6ba4ef8d05"
+        },
+        {
+          "path": "osiris.gltf",
+          "url": "delivered:assets/source/ia_osiris/osiris.gltf",
+          "bytes": 1329,
+          "md5": "c0ee4f83a5dd3f3e157d4ed03ad942b7"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.pen_menkh",
+      "slug": "pen_menkh",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_pen_menkh",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:pen_menkh.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_PEN_MENKH",
+      "files": [
+        {
+          "path": "pen_menkh.bin",
+          "url": "delivered:assets/source/wikimedia_pen_menkh/pen_menkh.bin",
+          "bytes": 1080000,
+          "md5": "4b5c4d16a3f37e08f3669da200667443"
+        },
+        {
+          "path": "pen_menkh.glb",
+          "url": "delivered:assets/source/wikimedia_pen_menkh/pen_menkh.glb",
+          "bytes": 1080764,
+          "md5": "c529a3e19f1faeaba0d8c1e672728467"
+        },
+        {
+          "path": "pen_menkh.gltf",
+          "url": "delivered:assets/source/wikimedia_pen_menkh/pen_menkh.gltf",
+          "bytes": 1310,
+          "md5": "6dfe1f4dbe8d97cf37118ecf0b149cf5"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.ra_horakhty",
+      "slug": "ra_horakhty",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_ra_horakhty",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:ra_horakhty.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_RA_HORAKHTY",
+      "files": [
+        {
+          "path": "ra_horakhty.bin",
+          "url": "delivered:assets/source/wikimedia_ra_horakhty/ra_horakhty.bin",
+          "bytes": 1080024,
+          "md5": "037d62e6ac1e5a2ab3e5bcae8f4098d2"
+        },
+        {
+          "path": "ra_horakhty.glb",
+          "url": "delivered:assets/source/wikimedia_ra_horakhty/ra_horakhty.glb",
+          "bytes": 1080788,
+          "md5": "1b9f80deaa7f40ef763f93f69ce4ed7f"
+        },
+        {
+          "path": "ra_horakhty.gltf",
+          "url": "delivered:assets/source/wikimedia_ra_horakhty/ra_horakhty.gltf",
+          "bytes": 1312,
+          "md5": "4242f9bb9d05a4f507bdd62c5e6e521a"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.ramesses_ii",
+      "slug": "ramesses_ii",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_ramesses_ii",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:ramesses_ii.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_RAMESSES_II",
+      "files": [
+        {
+          "path": "ramesses_ii.bin",
+          "url": "delivered:assets/source/wikimedia_ramesses_ii/ramesses_ii.bin",
+          "bytes": 1086324,
+          "md5": "9ffcd62211af68bdb98662131e2862c4"
+        },
+        {
+          "path": "ramesses_ii.glb",
+          "url": "delivered:assets/source/wikimedia_ramesses_ii/ramesses_ii.glb",
+          "bytes": 1087088,
+          "md5": "bfefd75f5296437960ed6203fc5ed614"
+        },
+        {
+          "path": "ramesses_ii.gltf",
+          "url": "delivered:assets/source/wikimedia_ramesses_ii/ramesses_ii.gltf",
+          "bytes": 1311,
+          "md5": "b3e8dca594bddb2c82b27cbd7acc4de7"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.sphinx_hatshepsut",
+      "slug": "sphinx_hatshepsut",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_sphinx_hatshepsut",
+      "pageUrl": "https://archive.org/details/thingiverse-sphinx_hatshepsut",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_SPHINX_HATSHEPSUT",
+      "files": [
+        {
+          "path": "sphinx_hatshepsut.bin",
+          "url": "delivered:assets/source/ia_sphinx_hatshepsut/sphinx_hatshepsut.bin",
+          "bytes": 2700024,
+          "md5": "38a95339ae3769c5d2ef4ca316ff4a94"
+        },
+        {
+          "path": "sphinx_hatshepsut.glb",
+          "url": "delivered:assets/source/ia_sphinx_hatshepsut/sphinx_hatshepsut.glb",
+          "bytes": 2700800,
+          "md5": "93f5687fb34bfdabcf76a84aab6f1fc0"
+        },
+        {
+          "path": "sphinx_hatshepsut.gltf",
+          "url": "delivered:assets/source/ia_sphinx_hatshepsut/sphinx_hatshepsut.gltf",
+          "bytes": 1328,
+          "md5": "9bd5156a1208831c7d9a44401c2edd1e"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.taweret",
+      "slug": "taweret",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_taweret",
+      "pageUrl": "https://archive.org/details/thingiverse-taweret",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_TAWERET",
+      "files": [
+        {
+          "path": "taweret.bin",
+          "url": "delivered:assets/source/ia_taweret/taweret.bin",
+          "bytes": 2684640,
+          "md5": "51deaae36d8de92ddbffe69815ad7c39"
+        },
+        {
+          "path": "taweret.glb",
+          "url": "delivered:assets/source/ia_taweret/taweret.glb",
+          "bytes": 2685412,
+          "md5": "7a9b9895dc0d87da072e8b5365322cdc"
+        },
+        {
+          "path": "taweret.gltf",
+          "url": "delivered:assets/source/ia_taweret/taweret.gltf",
+          "bytes": 1316,
+          "md5": "db09906c520cd3404f8e4f741b754733"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.thoth",
+      "slug": "thoth",
+      "provider": "internetarchive",
+      "sourceDir": "assets/source/ia_thoth",
+      "pageUrl": "https://archive.org/details/thingiverse-thoth",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licenseRecordId": "IA_THOTH",
+      "files": [
+        {
+          "path": "thoth.bin",
+          "url": "delivered:assets/source/ia_thoth/thoth.bin",
+          "bytes": 1151724,
+          "md5": "3ac2737a2a6101eec28b3b0941070dfd"
+        },
+        {
+          "path": "thoth.glb",
+          "url": "delivered:assets/source/ia_thoth/thoth.glb",
+          "bytes": 1152500,
+          "md5": "afdbf130fe14fc4a72bb5532052e5c50"
+        },
+        {
+          "path": "thoth.gltf",
+          "url": "delivered:assets/source/ia_thoth/thoth.gltf",
+          "bytes": 1316,
+          "md5": "b2460e54e3daea7ca240f86f66d6d557"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:15:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.thutmose_iii",
+      "slug": "thutmose_iii",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_thutmose_iii",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:thutmose_iii.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_THUTMOSE_III",
+      "files": [
+        {
+          "path": "thutmose_iii.bin",
+          "url": "delivered:assets/source/wikimedia_thutmose_iii/thutmose_iii.bin",
+          "bytes": 1080000,
+          "md5": "cf33b97f79e75f84beac0fdf12489314"
+        },
+        {
+          "path": "thutmose_iii.glb",
+          "url": "delivered:assets/source/wikimedia_thutmose_iii/thutmose_iii.glb",
+          "bytes": 1080768,
+          "md5": "e4326d49cc8356fc48c369d76c0b2951"
+        },
+        {
+          "path": "thutmose_iii.gltf",
+          "url": "delivered:assets/source/wikimedia_thutmose_iii/thutmose_iii.gltf",
+          "bytes": 1315,
+          "md5": "a9e15784faebb9a39392addab3461f43"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.yuny_renenutet",
+      "slug": "544740",
+      "provider": "met",
+      "sourceDir": "assets/source/met_yuny2",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/544740",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_YUNY",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_yuny2/baseColor_1.jpg",
+          "bytes": 1248685,
+          "md5": "f70f19a4efa9a6c725552ac2e7d33456"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_yuny2/normal_1.jpg",
+          "bytes": 3476967,
+          "md5": "bddcba3858884e7bb5f2d5c401b6a7b0"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_yuny2/occlusion_1.jpg",
+          "bytes": 570188,
+          "md5": "7aac3d7a23a5041a968380738e7d320a"
+        },
+        {
+          "path": "statue_yuny.bin",
+          "url": "delivered:assets/source/met_yuny2/statue_yuny.bin",
+          "bytes": 4362412,
+          "md5": "6eade13e5a17249f6b78c92bac5c5ee1"
+        },
+        {
+          "path": "statue_yuny.gltf",
+          "url": "delivered:assets/source/met_yuny2/statue_yuny.gltf",
+          "bytes": 3427,
+          "md5": "2598ddac85cd1fbbff8b9fb1c338e319"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.stool.folding_01",
+      "slug": "folding_wooden_stool",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_folding_wooden_stool",
+      "pageUrl": "https://polyhaven.com/a/folding_wooden_stool",
+      "creator": "Ulan Cabanilla",
+      "licenseRecordId": "PH_FOLDING_WOODEN_STOOL",
+      "files": [
+        {
+          "path": "folding_wooden_stool_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/folding_wooden_stool/folding_wooden_stool_1k.gltf",
+          "bytes": 2842,
+          "md5": "a19174156f8a643c4f2cb14345beb204"
+        },
+        {
+          "path": "textures/folding_wooden_stool_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/folding_wooden_stool/folding_wooden_stool_nor_gl_1k.jpg",
+          "bytes": 726559,
+          "md5": "599b7f28e1f37de954e103deb03bca88"
+        },
+        {
+          "path": "folding_wooden_stool.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/folding_wooden_stool/folding_wooden_stool.bin",
+          "bytes": 193016,
+          "md5": "d80f2c158986ebd3f343e19156d691fb"
+        },
+        {
+          "path": "textures/folding_wooden_stool_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/folding_wooden_stool/folding_wooden_stool_diff_1k.jpg",
+          "bytes": 661939,
+          "md5": "d3810ba0c43af48a0fb0039a52f28ca8"
+        },
+        {
+          "path": "textures/folding_wooden_stool_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/folding_wooden_stool/folding_wooden_stool_arm_1k.jpg",
+          "bytes": 683576,
+          "md5": "2251302db3afb4b81293e593f1feb4ae"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:09.782Z"
+    },
+    {
+      "assetId": "prop.stool.wooden_01",
+      "slug": "wooden_stool_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_wooden_stool_01",
+      "pageUrl": "https://polyhaven.com/a/wooden_stool_01",
+      "creator": "Kuutti Siitonen",
+      "licenseRecordId": "PH_WOODEN_STOOL_01",
+      "files": [
+        {
+          "path": "wooden_stool_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_stool_01/wooden_stool_01_1k.gltf",
+          "bytes": 2715,
+          "md5": "6a3c9169ce7ade1796efca8b88c75c50"
+        },
+        {
+          "path": "textures/wooden_stool_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_stool_01/wooden_stool_01_diff_1k.jpg",
+          "bytes": 233863,
+          "md5": "11e0ab4da421bf248e8d9de2c34a95fb"
+        },
+        {
+          "path": "textures/wooden_stool_01_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_stool_01/wooden_stool_01_rough_1k.jpg",
+          "bytes": 203406,
+          "md5": "339c0ab3c8c1618a0ebcd281004ea5ba"
+        },
+        {
+          "path": "wooden_stool_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_stool_01/wooden_stool_01.bin",
+          "bytes": 290924,
+          "md5": "883e9617a69e90be7e19447dca83041c"
+        },
+        {
+          "path": "textures/wooden_stool_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_stool_01/wooden_stool_01_nor_gl_1k.jpg",
+          "bytes": 230812,
+          "md5": "99541327d77d7f8a740aad45ff86760f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:19.083Z"
+    },
+    {
       "assetId": "prop.table.field_01",
       "slug": "wooden_table_02",
       "provider": "polyhaven",
@@ -1326,6 +3666,48 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:08.723Z"
+    },
+    {
+      "assetId": "prop.tool.crowbar_01",
+      "slug": "crowbar_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_crowbar_01",
+      "pageUrl": "https://polyhaven.com/a/crowbar_01",
+      "creator": "Alexander Otterbeck",
+      "licenseRecordId": "PH_CROWBAR_01",
+      "files": [
+        {
+          "path": "crowbar_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/crowbar_01/crowbar_01_1k.gltf",
+          "bytes": 2741,
+          "md5": "b3cc9d75cecb82956227a4449c02921a"
+        },
+        {
+          "path": "textures/crowbar_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/crowbar_01/crowbar_01_nor_gl_1k.jpg",
+          "bytes": 523819,
+          "md5": "edd20b07d164710326340f8badd0cefd"
+        },
+        {
+          "path": "textures/crowbar_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/crowbar_01/crowbar_01_arm_1k.jpg",
+          "bytes": 514358,
+          "md5": "9e4c3ac1e4b66d54bbc61cc4f6440d9f"
+        },
+        {
+          "path": "crowbar_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/crowbar_01/crowbar_01.bin",
+          "bytes": 58664,
+          "md5": "5fe50025f7bdc916bc704db503a8ca79"
+        },
+        {
+          "path": "textures/crowbar_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/crowbar_01/crowbar_01_diff_1k.jpg",
+          "bytes": 488739,
+          "md5": "969ba5b2defceabc84bd4ed843e5b326"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:04:08.907Z"
     },
     {
       "assetId": "prop.tool.hammer_01",
@@ -1580,6 +3962,690 @@
       "fetchedAt": "2026-12-28T16:49:15.338Z"
     },
     {
+      "assetId": "env.rock.moon_01",
+      "slug": "moon_rock_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_moon_rock_01",
+      "pageUrl": "https://polyhaven.com/a/moon_rock_01",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden, Dario Barresi",
+      "licenseRecordId": "PH_MOON_ROCK_01",
+      "files": [
+        {
+          "path": "moon_rock_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/moon_rock_01/moon_rock_01_1k.gltf",
+          "bytes": 7088,
+          "md5": "86c6b4f7792f9600ae33cb3b4d42bb20"
+        },
+        {
+          "path": "textures/moon_rock_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_01/moon_rock_01_nor_gl_1k.jpg",
+          "bytes": 645714,
+          "md5": "5d222c1e40b180e8f376d72aec26703a"
+        },
+        {
+          "path": "textures/moon_rock_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_01/moon_rock_01_diff_1k.jpg",
+          "bytes": 276354,
+          "md5": "4cd48b9b451eef5f35c7be91deca6ead"
+        },
+        {
+          "path": "textures/moon_rock_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_01/moon_rock_01_arm_1k.jpg",
+          "bytes": 330395,
+          "md5": "f04ce87fb751ced28add48ad9eb50d0f"
+        },
+        {
+          "path": "moon_rock_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/moon_rock_01/moon_rock_01.bin",
+          "bytes": 448168,
+          "md5": "5dc30dc1be5e8dd5fff64dd824cad828"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:23:36.367Z"
+    },
+    {
+      "assetId": "env.rock.moon_03",
+      "slug": "moon_rock_03",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_moon_rock_03",
+      "pageUrl": "https://polyhaven.com/a/moon_rock_03",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+      "licenseRecordId": "PH_MOON_ROCK_03",
+      "files": [
+        {
+          "path": "moon_rock_03_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/moon_rock_03/moon_rock_03_1k.gltf",
+          "bytes": 2789,
+          "md5": "147dd843eeb4dd7fb661e26befca7f62"
+        },
+        {
+          "path": "textures/moon_rock_03_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_03/moon_rock_03_nor_gl_1k.jpg",
+          "bytes": 686128,
+          "md5": "4d5d635dfcaab32267d845e3c6140fa2"
+        },
+        {
+          "path": "textures/moon_rock_03_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_03/moon_rock_03_diff_1k.jpg",
+          "bytes": 299288,
+          "md5": "c8c1e94c7004977fe2b8cde7ebf472d5"
+        },
+        {
+          "path": "textures/moon_rock_03_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_03/moon_rock_03_arm_1k.jpg",
+          "bytes": 349061,
+          "md5": "96d560db01b47fa5b3572b5f5a2515fd"
+        },
+        {
+          "path": "moon_rock_03.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/moon_rock_03/moon_rock_03.bin",
+          "bytes": 131060,
+          "md5": "6d0b79c8e72e2340c0e8be38e78267e2"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:23:37.136Z"
+    },
+    {
+      "assetId": "env.rock.moon_04",
+      "slug": "moon_rock_04",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_moon_rock_04",
+      "pageUrl": "https://polyhaven.com/a/moon_rock_04",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+      "licenseRecordId": "PH_MOON_ROCK_04",
+      "files": [
+        {
+          "path": "moon_rock_04_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/moon_rock_04/moon_rock_04_1k.gltf",
+          "bytes": 2786,
+          "md5": "852de791bb2ad6a1944f5ec3ce5495fb"
+        },
+        {
+          "path": "textures/moon_rock_04_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_04/moon_rock_04_nor_gl_1k.jpg",
+          "bytes": 666275,
+          "md5": "919ca87d5ed303400177b7ebfcbf7e84"
+        },
+        {
+          "path": "textures/moon_rock_04_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_04/moon_rock_04_diff_1k.jpg",
+          "bytes": 325832,
+          "md5": "6e089f9753ce77b6127ea65e0c0d951b"
+        },
+        {
+          "path": "textures/moon_rock_04_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_04/moon_rock_04_arm_1k.jpg",
+          "bytes": 361429,
+          "md5": "4b362aad21f63f293d03f6628576d473"
+        },
+        {
+          "path": "moon_rock_04.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/moon_rock_04/moon_rock_04.bin",
+          "bytes": 175960,
+          "md5": "3f57979362dbc345bf7d36f79f94246a"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:23:38.131Z"
+    },
+    {
+      "assetId": "env.rock.moon_05",
+      "slug": "moon_rock_05",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_moon_rock_05",
+      "pageUrl": "https://polyhaven.com/a/moon_rock_05",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+      "licenseRecordId": "PH_MOON_ROCK_05",
+      "files": [
+        {
+          "path": "moon_rock_05_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/moon_rock_05/moon_rock_05_1k.gltf",
+          "bytes": 2789,
+          "md5": "44e295290c047f0024d856e75e18ff6a"
+        },
+        {
+          "path": "textures/moon_rock_05_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_05/moon_rock_05_nor_gl_1k.jpg",
+          "bytes": 659695,
+          "md5": "d879a760c613e48cbf74a7654fb1f327"
+        },
+        {
+          "path": "textures/moon_rock_05_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_05/moon_rock_05_diff_1k.jpg",
+          "bytes": 288046,
+          "md5": "87b98ba77cef7cfa31b9174d91ccb86d"
+        },
+        {
+          "path": "textures/moon_rock_05_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_05/moon_rock_05_arm_1k.jpg",
+          "bytes": 353183,
+          "md5": "057f49510fee9337610a5b90a7d68ac1"
+        },
+        {
+          "path": "moon_rock_05.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/moon_rock_05/moon_rock_05.bin",
+          "bytes": 226972,
+          "md5": "c8a01ca26ae5c4692a4ed2af8693233c"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:23:38.876Z"
+    },
+    {
+      "assetId": "env.rock.moon_06",
+      "slug": "moon_rock_06",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_moon_rock_06",
+      "pageUrl": "https://polyhaven.com/a/moon_rock_06",
+      "creator": "Greg Zaal, Jenelle van Heerden, Rico Cilliers",
+      "licenseRecordId": "PH_MOON_ROCK_06",
+      "files": [
+        {
+          "path": "moon_rock_06_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/moon_rock_06/moon_rock_06_1k.gltf",
+          "bytes": 2790,
+          "md5": "64167a15b24a13e34ecbd2c8ff291d02"
+        },
+        {
+          "path": "textures/moon_rock_06_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_06/moon_rock_06_nor_gl_1k.jpg",
+          "bytes": 628363,
+          "md5": "d47508bca4c6cf2841f7fe6856c38ae0"
+        },
+        {
+          "path": "textures/moon_rock_06_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_06/moon_rock_06_diff_1k.jpg",
+          "bytes": 339277,
+          "md5": "e7bc15e1e5938816e27f477a6bd1ce9d"
+        },
+        {
+          "path": "textures/moon_rock_06_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_06/moon_rock_06_arm_1k.jpg",
+          "bytes": 345311,
+          "md5": "c28ae98b58119a29d8bfbc51cbb2722d"
+        },
+        {
+          "path": "moon_rock_06.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/moon_rock_06/moon_rock_06.bin",
+          "bytes": 165072,
+          "md5": "7c194d53c9d2bf0e541e3e23bfa8fb5f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:23:39.720Z"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_02",
+      "slug": "namaqualand_boulder_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_02",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_boulder_02",
+      "creator": "Greg Zaal, Rico Cilliers",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_02",
+      "files": [
+        {
+          "path": "namaqualand_boulder_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf",
+          "bytes": 2818,
+          "md5": "0730814e31f50e85defd7b8833a02070"
+        },
+        {
+          "path": "namaqualand_boulder_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_02/namaqualand_boulder_02.bin",
+          "bytes": 2297768,
+          "md5": "aa8f2212633a07a7e9a805e90977f4fd"
+        },
+        {
+          "path": "textures/namaqualand_boulder_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_nor_gl_1k.jpg",
+          "bytes": 1031460,
+          "md5": "afe526a6ff3161fd748834455f24fba4"
+        },
+        {
+          "path": "textures/namaqualand_boulder_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_arm_1k.jpg",
+          "bytes": 796910,
+          "md5": "e55ce7ca61d88db276528e7097a21a47"
+        },
+        {
+          "path": "textures/namaqualand_boulder_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_02/namaqualand_boulder_02_diff_1k.jpg",
+          "bytes": 1010348,
+          "md5": "155c01a1e90b8e2a52b287ada98c52d0"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:26:50.634Z"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_03",
+      "slug": "namaqualand_boulder_03",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_03",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_boulder_03",
+      "creator": "Jenelle van Heerden, Dario Barresi",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_03",
+      "files": [
+        {
+          "path": "namaqualand_boulder_03_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_03/namaqualand_boulder_03_1k.gltf",
+          "bytes": 2823,
+          "md5": "419d98b4512f1bc06245555c84f6effc"
+        },
+        {
+          "path": "textures/namaqualand_boulder_03_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_03/namaqualand_boulder_03_diff_1k.jpg",
+          "bytes": 867015,
+          "md5": "d025cdf2d90fe94cbc2ae5a9784e7a03"
+        },
+        {
+          "path": "textures/namaqualand_boulder_03_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_03/namaqualand_boulder_03_nor_gl_1k.jpg",
+          "bytes": 851531,
+          "md5": "d2d2c1459c74ae308eb895178e4757ed"
+        },
+        {
+          "path": "namaqualand_boulder_03.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_03/namaqualand_boulder_03.bin",
+          "bytes": 1450268,
+          "md5": "ded61ea310a66144546eac2a891b6dba"
+        },
+        {
+          "path": "textures/namaqualand_boulder_03_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_03/namaqualand_boulder_03_arm_1k.jpg",
+          "bytes": 607318,
+          "md5": "d474b780658e7038da53b4328725b4f1"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:26:51.444Z"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_04",
+      "slug": "namaqualand_boulder_04",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_04",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_boulder_04",
+      "creator": "Jenelle van Heerden",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_04",
+      "files": [
+        {
+          "path": "namaqualand_boulder_04_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_04/namaqualand_boulder_04_1k.gltf",
+          "bytes": 2818,
+          "md5": "7cc9f708bf5792f89af6638465cac3b4"
+        },
+        {
+          "path": "textures/namaqualand_boulder_04_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_04/namaqualand_boulder_04_arm_1k.jpg",
+          "bytes": 600523,
+          "md5": "03f2b36ad3349fc1768dbd20c9b07403"
+        },
+        {
+          "path": "textures/namaqualand_boulder_04_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_04/namaqualand_boulder_04_diff_1k.jpg",
+          "bytes": 886013,
+          "md5": "0ef2c0fe9eaca715efad500c13ce140c"
+        },
+        {
+          "path": "textures/namaqualand_boulder_04_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_04/namaqualand_boulder_04_nor_gl_1k.jpg",
+          "bytes": 906782,
+          "md5": "e642a0c62a3b33adf953a7832f9231ae"
+        },
+        {
+          "path": "namaqualand_boulder_04.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_04/namaqualand_boulder_04.bin",
+          "bytes": 1319676,
+          "md5": "bd83376dfe39432568dc13a8fb738953"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:26:52.211Z"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_05",
+      "slug": "namaqualand_boulder_05",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_05",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_boulder_05",
+      "creator": "Jenelle van Heerden, Dario Barresi",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_05",
+      "files": [
+        {
+          "path": "namaqualand_boulder_05_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_05/namaqualand_boulder_05_1k.gltf",
+          "bytes": 2872,
+          "md5": "93b2f39714f9b4d19197335eb22d9283"
+        },
+        {
+          "path": "textures/namaqualand_boulder_05_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_05/namaqualand_boulder_05_arm_1k.jpg",
+          "bytes": 713844,
+          "md5": "aa40bbddb8be6e13b0e6cba68c99b3e0"
+        },
+        {
+          "path": "textures/namaqualand_boulder_05_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_05/namaqualand_boulder_05_nor_gl_1k.jpg",
+          "bytes": 1099873,
+          "md5": "0337869f7d21c538f307792a927c8db2"
+        },
+        {
+          "path": "namaqualand_boulder_05.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+          "bytes": 2015628,
+          "md5": "64bca194605dee7e361d43beabb3d4b7"
+        },
+        {
+          "path": "textures/namaqualand_boulder_05_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_05/namaqualand_boulder_05_diff_1k.jpg",
+          "bytes": 867775,
+          "md5": "de60e1accb73ea17db74fc2fedda85b5"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:26:52.969Z"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_06",
+      "slug": "namaqualand_boulder_06",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_06",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_boulder_06",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_06",
+      "files": [
+        {
+          "path": "namaqualand_boulder_06_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_06/namaqualand_boulder_06_1k.gltf",
+          "bytes": 2880,
+          "md5": "64791b0352526beffa233116758ef9a6"
+        },
+        {
+          "path": "textures/namaqualand_boulder_06_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_06/namaqualand_boulder_06_nor_gl_1k.jpg",
+          "bytes": 1080458,
+          "md5": "3798db04e45dbb4bccd35d64ad5dfa20"
+        },
+        {
+          "path": "textures/namaqualand_boulder_06_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_06/namaqualand_boulder_06_arm_1k.jpg",
+          "bytes": 733753,
+          "md5": "f858b35124fdd60f6220c96a9a09c3bf"
+        },
+        {
+          "path": "namaqualand_boulder_06.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_06/namaqualand_boulder_06.bin",
+          "bytes": 2463356,
+          "md5": "1643b528fa072dc3bf5bc5ad6add1933"
+        },
+        {
+          "path": "textures/namaqualand_boulder_06_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulder_06/namaqualand_boulder_06_diff_1k.jpg",
+          "bytes": 971983,
+          "md5": "edffd9c1cd6a0acbaccc2b75eeda47ba"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:26:53.715Z"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulders_01",
+      "slug": "namaqualand_boulders_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulders_01",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_boulders_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDERS_01",
+      "files": [
+        {
+          "path": "namaqualand_boulders_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulders_01/namaqualand_boulders_01_1k.gltf",
+          "bytes": 4427,
+          "md5": "904c7349856f65f757b7f6fd36f57641"
+        },
+        {
+          "path": "textures/namaqualand_boulders_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulders_01/namaqualand_boulders_01_diff_1k.jpg",
+          "bytes": 830079,
+          "md5": "1ed791727bbb6f26f77246e5de17d901"
+        },
+        {
+          "path": "textures/namaqualand_boulders_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulders_01/namaqualand_boulders_01_nor_gl_1k.jpg",
+          "bytes": 1159170,
+          "md5": "0f3ad6c29c72b9fe28fc91dc3cf15c00"
+        },
+        {
+          "path": "namaqualand_boulders_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulders_01/namaqualand_boulders_01.bin",
+          "bytes": 927724,
+          "md5": "58ed8a29120ad0807320ce49a9d14c2a"
+        },
+        {
+          "path": "textures/namaqualand_boulders_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_boulders_01/namaqualand_boulders_01_arm_1k.jpg",
+          "bytes": 719208,
+          "md5": "9827ad42f724de4fc327b063878939d6"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:26:54.463Z"
+    },
+    {
+      "assetId": "env.rock.namaqualand_cliff_02",
+      "slug": "namaqualand_cliff_02",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_cliff_02",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_cliff_02",
+      "creator": "Dario Barresi, Rico Cilliers",
+      "licenseRecordId": "PH_NAMAQUALAND_CLIFF_02",
+      "files": [
+        {
+          "path": "namaqualand_cliff_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_cliff_02/namaqualand_cliff_02_1k.gltf",
+          "bytes": 2857,
+          "md5": "3a4f323a98171ce6670f906db122c538"
+        },
+        {
+          "path": "textures/namaqualand_cliff_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_cliff_02/namaqualand_cliff_02_diff_1k.jpg",
+          "bytes": 793208,
+          "md5": "1bdbd81c80c6693ea589a3005164fd2b"
+        },
+        {
+          "path": "textures/namaqualand_cliff_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_cliff_02/namaqualand_cliff_02_nor_gl_1k.jpg",
+          "bytes": 1071907,
+          "md5": "db4096e8ccf0ace17c228de9f5e69180"
+        },
+        {
+          "path": "namaqualand_cliff_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_cliff_02/namaqualand_cliff_02.bin",
+          "bytes": 5697152,
+          "md5": "2920477744cce1a827a61c0d36a1061a"
+        },
+        {
+          "path": "textures/namaqualand_cliff_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_cliff_02/namaqualand_cliff_02_arm_1k.jpg",
+          "bytes": 813799,
+          "md5": "67a9604a9d78af65ce82316d19275f0e"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:26:56.836Z"
+    },
+    {
+      "assetId": "env.rock.namaqualand_rocks_01",
+      "slug": "namaqualand_rocks_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_rocks_01",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_rocks_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_NAMAQUALAND_ROCKS_01",
+      "files": [
+        {
+          "path": "namaqualand_rocks_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_rocks_01/namaqualand_rocks_01_1k.gltf",
+          "bytes": 7463,
+          "md5": "0426d6445f947a872f67dffba7ab5dbd"
+        },
+        {
+          "path": "textures/namaqualand_rocks_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_rocks_01/namaqualand_rocks_01_diff_1k.jpg",
+          "bytes": 868888,
+          "md5": "3b0bb3ffafa585b8e85565f2debb2dd1"
+        },
+        {
+          "path": "textures/namaqualand_rocks_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_rocks_01/namaqualand_rocks_01_arm_1k.jpg",
+          "bytes": 802099,
+          "md5": "ffeb3aba0ebf19f325fc4ec4cc9ae5c2"
+        },
+        {
+          "path": "namaqualand_rocks_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_rocks_01/namaqualand_rocks_01.bin",
+          "bytes": 1952600,
+          "md5": "26f7ff48dc3d03e0c3f98b0a3d2c1b72"
+        },
+        {
+          "path": "textures/namaqualand_rocks_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_rocks_01/namaqualand_rocks_01_nor_gl_1k.jpg",
+          "bytes": 1171905,
+          "md5": "46c9238b7d2cbcbc7bbf417a7ffd6e56"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:26:55.261Z"
+    },
+    {
+      "assetId": "env.rock.namaqualand_stones_01",
+      "slug": "namaqualand_stones_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_namaqualand_stones_01",
+      "pageUrl": "https://polyhaven.com/a/namaqualand_stones_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_NAMAQUALAND_STONES_01",
+      "files": [
+        {
+          "path": "namaqualand_stones_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_stones_01/namaqualand_stones_01_1k.gltf",
+          "bytes": 8681,
+          "md5": "54f6b6211437fa4798ad6513e0371064"
+        },
+        {
+          "path": "textures/namaqualand_stones_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_stones_01/namaqualand_stones_01_arm_1k.jpg",
+          "bytes": 694449,
+          "md5": "c9ca770eda12ab5919aaed3e887ab3bd"
+        },
+        {
+          "path": "textures/namaqualand_stones_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_stones_01/namaqualand_stones_01_nor_gl_1k.jpg",
+          "bytes": 1091306,
+          "md5": "1c99a5c24e6a7531e24a5cc05cf7b39f"
+        },
+        {
+          "path": "namaqualand_stones_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_stones_01/namaqualand_stones_01.bin",
+          "bytes": 1599304,
+          "md5": "65f3ea82d94ebf1113eae180aa85d68a"
+        },
+        {
+          "path": "textures/namaqualand_stones_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/namaqualand_stones_01/namaqualand_stones_01_diff_1k.jpg",
+          "bytes": 761118,
+          "md5": "9646b4b939dd3936de3917762ec81bb6"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:26:56.045Z"
+    },
+    {
+      "assetId": "env.rock.sand_rocks_small_01",
+      "slug": "sand_rocks_small_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_sand_rocks_small_01",
+      "pageUrl": "https://polyhaven.com/a/sand_rocks_small_01",
+      "creator": "Rob Tuytel, Rico Cilliers",
+      "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
+      "files": [
+        {
+          "path": "sand_rocks_small_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sand_rocks_small_01/sand_rocks_small_01_1k.gltf",
+          "bytes": 2887,
+          "md5": "b6c774681b156d8e969c81e263f6c7ff"
+        },
+        {
+          "path": "textures/sand_rocks_small_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_nor_gl_1k.jpg",
+          "bytes": 1008354,
+          "md5": "c1d26206377745357b0e03d71c7c9412"
+        },
+        {
+          "path": "textures/sand_rocks_small_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_diff_1k.jpg",
+          "bytes": 788042,
+          "md5": "d819c51a8f18f0a496b0fcf8d672824a"
+        },
+        {
+          "path": "sand_rocks_small_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/sand_rocks_small_01/sand_rocks_small_01.bin",
+          "bytes": 21253052,
+          "md5": "327c5e2efdde87ecf9d89bbe90ed923e"
+        },
+        {
+          "path": "textures/sand_rocks_small_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sand_rocks_small_01/sand_rocks_small_01_arm_1k.jpg",
+          "bytes": 758948,
+          "md5": "7c8f7fb524059726d323f60df943807c"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:25:08.645Z"
+    },
+    {
+      "assetId": "sky.afternoon.aarfontein_dirt_road",
+      "slug": "aarfontein_dirt_road",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dirt_road",
+      "pageUrl": "https://polyhaven.com/a/aarfontein_dirt_road",
+      "creator": "Jarod Guest, Dario Barresi",
+      "licenseRecordId": "PH_AARFONTEIN_DIRT_ROAD",
+      "files": [
+        {
+          "path": "aarfontein_dirt_road_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aarfontein_dirt_road_1k.hdr",
+          "bytes": 1475206,
+          "md5": "30b1d0d98cb70ceeacaacfbd0c43e0fa"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:37.410Z"
+    },
+    {
+      "assetId": "sky.afternoon.parched_canal",
+      "slug": "parched_canal",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_parched_canal",
+      "pageUrl": "https://polyhaven.com/a/parched_canal",
+      "creator": "Sergej Majboroda",
+      "licenseRecordId": "PH_PARCHED_CANAL",
+      "files": [
+        {
+          "path": "parched_canal_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/parched_canal_1k.hdr",
+          "bytes": 1639284,
+          "md5": "03da7bafae27df832a9334b75468deb2"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:38.086Z"
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_puresky",
+      "slug": "qwantani_late_afternoon_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_late_afternoon_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_LATE_AFTERNOON_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_late_afternoon_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_late_afternoon_puresky_1k.hdr",
+          "bytes": 1115880,
+          "md5": "80b4eae23e4984fc1e643f3bb147c6d1"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:38.842Z"
+    },
+    {
       "assetId": "sky.dawn.arid_01",
       "slug": "klippad_dawn_1",
       "provider": "polyhaven",
@@ -1634,6 +4700,24 @@
       "fetchedAt": "2026-12-28T16:49:27.721Z"
     },
     {
+      "assetId": "sky.dusk.aarfontein_dusk",
+      "slug": "aarfontein_dusk",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dusk",
+      "pageUrl": "https://polyhaven.com/a/aarfontein_dusk",
+      "creator": "Dario Barresi",
+      "licenseRecordId": "PH_AARFONTEIN_DUSK",
+      "files": [
+        {
+          "path": "aarfontein_dusk_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aarfontein_dusk_1k.hdr",
+          "bytes": 1597055,
+          "md5": "6b6c7634250791507b9004687e6f52f3"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:39.532Z"
+    },
+    {
       "assetId": "sky.dusk.desolation_01",
       "slug": "valley_of_desolation",
       "provider": "polyhaven",
@@ -1649,7 +4733,79 @@
           "md5": "11ad0c81cfc47c7c4bbe16b08e7230ad"
         }
       ],
-      "fetchedAt": "2026-12-28T16:49:28.878Z"
+      "fetchedAt": "2026-12-28T20:27:29.630Z"
+    },
+    {
+      "assetId": "sky.dusk.qwantani_dusk_1_puresky",
+      "slug": "qwantani_dusk_1_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_dusk_1_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_dusk_1_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_DUSK_1_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_dusk_1_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_dusk_1_puresky_1k.hdr",
+          "bytes": 952192,
+          "md5": "cb1f0fbae91740c0379ec1a5d646df74"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:40.228Z"
+    },
+    {
+      "assetId": "sky.morning.kiara_3_morning",
+      "slug": "kiara_3_morning",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_kiara_3_morning",
+      "pageUrl": "https://polyhaven.com/a/kiara_3_morning",
+      "creator": "Greg Zaal",
+      "licenseRecordId": "PH_KIARA_3_MORNING",
+      "files": [
+        {
+          "path": "kiara_3_morning_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kiara_3_morning_1k.hdr",
+          "bytes": 1677384,
+          "md5": "03f1dd4de5bcd3f52e2fa5b7c4c8543f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:35.242Z"
+    },
+    {
+      "assetId": "sky.morning.kloofendal_28d_misty_puresky",
+      "slug": "kloofendal_28d_misty_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_kloofendal_28d_misty_puresky",
+      "pageUrl": "https://polyhaven.com/a/kloofendal_28d_misty_puresky",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_KLOOFENDAL_28D_MISTY_PURESKY",
+      "files": [
+        {
+          "path": "kloofendal_28d_misty_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_28d_misty_puresky_1k.hdr",
+          "bytes": 1235831,
+          "md5": "1752b28c5ba858bf1826b778ffb00d4b"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:35.952Z"
+    },
+    {
+      "assetId": "sky.morning.qwantani_morning_puresky",
+      "slug": "qwantani_morning_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_morning_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_morning_puresky",
+      "creator": "Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_MORNING_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_morning_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_morning_puresky_1k.hdr",
+          "bytes": 1118343,
+          "md5": "0458a3c3dcb2c4b6e19d469a16611335"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:36.671Z"
     },
     {
       "assetId": "sky.noon.harsh_01",
@@ -1667,7 +4823,271 @@
           "md5": "8f93f2c13cdc98563ec105c1f70b665c"
         }
       ],
-      "fetchedAt": "2026-12-28T16:49:28.049Z"
+      "fetchedAt": "2026-12-28T20:27:29.090Z"
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn",
+      "slug": "aarfontein_dawn",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dawn",
+      "pageUrl": "https://polyhaven.com/a/aarfontein_dawn",
+      "creator": "Jarod Guest, Greg Zaal",
+      "licenseRecordId": "PH_AARFONTEIN_DAWN",
+      "files": [
+        {
+          "path": "aarfontein_dawn_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aarfontein_dawn_1k.hdr",
+          "bytes": 1539622,
+          "md5": "fbc763188401ddd22cf33a6a5d8c4a96"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:30.360Z"
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn_2",
+      "slug": "aarfontein_dawn_2",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dawn_2",
+      "pageUrl": "https://polyhaven.com/a/aarfontein_dawn_2",
+      "creator": "Dario Barresi",
+      "licenseRecordId": "PH_AARFONTEIN_DAWN_2",
+      "files": [
+        {
+          "path": "aarfontein_dawn_2_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aarfontein_dawn_2_1k.hdr",
+          "bytes": 1486826,
+          "md5": "9ab1420c62b957d31111b1c5b1fc488e"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:30.734Z"
+    },
+    {
+      "assetId": "sky.sunrise.kiara_1_dawn",
+      "slug": "kiara_1_dawn",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_kiara_1_dawn",
+      "pageUrl": "https://polyhaven.com/a/kiara_1_dawn",
+      "creator": "Greg Zaal",
+      "licenseRecordId": "PH_KIARA_1_DAWN",
+      "files": [
+        {
+          "path": "kiara_1_dawn_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kiara_1_dawn_1k.hdr",
+          "bytes": 1475077,
+          "md5": "fcefd321c51b468ead9d5e1a369a3735"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:31.732Z"
+    },
+    {
+      "assetId": "sky.sunrise.klippad_dawn_2",
+      "slug": "klippad_dawn_2",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_klippad_dawn_2",
+      "pageUrl": "https://polyhaven.com/a/klippad_dawn_2",
+      "creator": "Greg Zaal",
+      "licenseRecordId": "PH_KLIPPAD_DAWN_2",
+      "files": [
+        {
+          "path": "klippad_dawn_2_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/klippad_dawn_2_1k.hdr",
+          "bytes": 1645375,
+          "md5": "98126639bbceeaec45962f88627bdb96"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:32.469Z"
+    },
+    {
+      "assetId": "sky.sunrise.noga",
+      "slug": "noga",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_noga",
+      "pageUrl": "https://polyhaven.com/a/noga",
+      "creator": "Greg Zaal",
+      "licenseRecordId": "PH_NOGA",
+      "files": [
+        {
+          "path": "noga_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/noga_1k.hdr",
+          "bytes": 1674992,
+          "md5": "fee797f04fb894475a25251f48a055f6"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:33.212Z"
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_dawn_puresky",
+      "slug": "qwantani_dawn_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_dawn_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_dawn_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_DAWN_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_dawn_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_dawn_puresky_1k.hdr",
+          "bytes": 1053221,
+          "md5": "ad24f073518565d702b22b354b17db83"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:33.947Z"
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_sunrise_puresky",
+      "slug": "qwantani_sunrise_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_qwantani_sunrise_puresky",
+      "pageUrl": "https://polyhaven.com/a/qwantani_sunrise_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_SUNRISE_PURESKY",
+      "files": [
+        {
+          "path": "qwantani_sunrise_puresky_1k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_sunrise_puresky_1k.hdr",
+          "bytes": 1033946,
+          "md5": "9803c0c384d5175805c28f83b8489338"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:27:34.502Z"
+    },
+    {
+      "assetId": "prop.relief.hiero_slab_hero",
+      "slug": "rmo_hiero_relief",
+      "provider": "sketchfab",
+      "sourceDir": "assets/source/sketchfab_hiero_relief",
+      "pageUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "creator": "Rijksmuseum van Oudheden (National Museum of Antiquities)",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "files": [
+        {
+          "path": "license.txt",
+          "url": "delivered:assets/source/sketchfab_hiero_relief/license.txt",
+          "bytes": 419,
+          "md5": "61cc96f1dcb4b09442c5897733e43e86"
+        },
+        {
+          "path": "scene.bin",
+          "url": "delivered:assets/source/sketchfab_hiero_relief/scene.bin",
+          "bytes": 31156392,
+          "md5": "5ebd2a5df993c20a5f2631ff783fa329"
+        },
+        {
+          "path": "scene.gltf",
+          "url": "delivered:assets/source/sketchfab_hiero_relief/scene.gltf",
+          "bytes": 17222,
+          "md5": "32a58de71f71c0f5e70247df4630dd16"
+        },
+        {
+          "path": "textures/material_0_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_hiero_relief/textures/material_0_baseColor.jpeg",
+          "bytes": 4818774,
+          "md5": "1ec11b1547e5e441f23a7e00cb99f526"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:32:00.000Z"
+    },
+    {
+      "assetId": "prop.sarcophagus.aset_iri_khites",
+      "slug": "sketchfab_sarcophagus_aset",
+      "provider": "sketchfab",
+      "sourceDir": "assets/source/sketchfab_sarcophagus_aset",
+      "pageUrl": "https://sketchfab.com/",
+      "creator": "Sketchfab contributor",
+      "licenseRecordId": "SKF_ASET_SARCOPHAGUS",
+      "files": [
+        {
+          "path": "license.txt",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/license.txt",
+          "bytes": 447,
+          "md5": "ea0417350444e5f65ef173b210ff2488"
+        },
+        {
+          "path": "scene.bin",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/scene.bin",
+          "bytes": 8796848,
+          "md5": "26b0ff604f57deca17079a7da6084925"
+        },
+        {
+          "path": "scene.gltf",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/scene.gltf",
+          "bytes": 9570,
+          "md5": "b89cd9e33081bc847328c4154692f12e"
+        },
+        {
+          "path": "textures/kartonaz_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/kartonaz_baseColor.jpeg",
+          "bytes": 3111408,
+          "md5": "52e6e55fb2a9ea086a4d82e649c0aae1"
+        },
+        {
+          "path": "textures/kartonaz_metallicRoughness.png",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/kartonaz_metallicRoughness.png",
+          "bytes": 2013268,
+          "md5": "e77fe2fa7b62f8ed5c6a7c62b08745b2"
+        },
+        {
+          "path": "textures/mumia_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/mumia_baseColor.jpeg",
+          "bytes": 7821763,
+          "md5": "28033b74e27b680ef7d81ea304bbacea"
+        },
+        {
+          "path": "textures/pokrywa_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/pokrywa_baseColor.jpeg",
+          "bytes": 7496433,
+          "md5": "8ba5bcfc01aa1ff51ad82f164de26263"
+        },
+        {
+          "path": "textures/pokrywa_metallicRoughness.png",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/pokrywa_metallicRoughness.png",
+          "bytes": 169285,
+          "md5": "916590666d6ccb40f3ab6017a95bbfd9"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:36:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.tjairy_hathor",
+      "slug": "sketchfab_tjairy_734bbbc5",
+      "provider": "sketchfab",
+      "sourceDir": "assets/source/sketchfab_tjairy_734bbbc5",
+      "pageUrl": "https://sketchfab.com/",
+      "creator": "Sketchfab contributor",
+      "licenseRecordId": "SKF_TJAIRY_HATHOR",
+      "files": [
+        {
+          "path": "license.txt",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/license.txt",
+          "bytes": 397,
+          "md5": "f130c36300f05c1d58a11f86fcad6939"
+        },
+        {
+          "path": "scene.bin",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/scene.bin",
+          "bytes": 6737152,
+          "md5": "f47649623d97c635f91395e45e69e296"
+        },
+        {
+          "path": "scene.gltf",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/scene.gltf",
+          "bytes": 7284,
+          "md5": "94894af680c160f3fbdc9f0944da443b"
+        },
+        {
+          "path": "textures/material_0_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/textures/material_0_baseColor.jpeg",
+          "bytes": 4268665,
+          "md5": "b97dbba58e010cb7499d123a60a6a304"
+        },
+        {
+          "path": "textures/material_0_metallicRoughness.png",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/textures/material_0_metallicRoughness.png",
+          "bytes": 5927612,
+          "md5": "38184a62015ce39f7188f47e612a5f7f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:36:00.000Z"
     }
   ]
 }
