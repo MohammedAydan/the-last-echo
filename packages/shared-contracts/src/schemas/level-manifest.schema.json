@@ -348,6 +348,36 @@
           }
         }
       }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the level is lit and what the player sees beyond the play area. Absent means the runtime's procedural sky, so an older manifest stays valid.",
+      "required": [
+        "skyAsset"
+      ],
+      "properties": {
+        "skyAsset": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:prop|env|char|mat|audio|ui|vfx|anim|sky)(?:\\.[a-z][a-z0-9_]*){2,4}$",
+          "description": "Registry asset id of an equirectangular .hdr sky. Null means no sky texture: the level falls back to `fallback`."
+        },
+        "skyIntensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "fallback": {
+          "enum": [
+            "procedural",
+            "flat"
+          ],
+          "description": "What to draw when skyAsset is null or its asset is not ready. procedural keeps the generated gradient dome; flat clears to the horizon colour."
+        }
+      }
     }
   },
   "$defs": {

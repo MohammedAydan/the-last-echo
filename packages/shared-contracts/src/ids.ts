@@ -55,12 +55,13 @@ export const EntityIdDef = define<EntityId>(
   (v) => v as EntityId,
 );
 
-const ASSET_NAMESPACES = ["prop", "env", "char", "mat", "audio", "ui", "vfx", "anim"] as const;
+// "sky" is an equirectangular HDR image used for image-based lighting.
+const ASSET_NAMESPACES = ["prop", "env", "char", "mat", "audio", "ui", "vfx", "anim", "sky"] as const;
 export type AssetNamespace = (typeof ASSET_NAMESPACES)[number];
 
 export const AssetIdDef = define<AssetId>(
   "AssetId",
-  /^(?:prop|env|char|mat|audio|ui|vfx|anim)(?:\.[a-z][a-z0-9_]*){2,4}$/,
+  /^(?:prop|env|char|mat|audio|ui|vfx|anim|sky)(?:\.[a-z][a-z0-9_]*){2,4}$/,
   "prop.generator.small",
   `namespace.segment.segment using one of: ${ASSET_NAMESPACES.join(", ")} (2 to 4 segments)`,
   (v) => v as AssetId,

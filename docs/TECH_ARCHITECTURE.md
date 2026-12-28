@@ -124,6 +124,18 @@ corrupted slot is refused without moving the player.
 Still open: save points at chapter ends, and the recorder's clips are carried in
 the contract but the recorder runtime does not fill them yet.
 
+## 7b. Sky and lighting
+
+A level may name a sky in its optional `environment` block (`skyAsset`,
+`skyIntensity`, `fallback`); the asset is an equirectangular `.hdr` in the
+registry under `kind: "sky"`. The runtime generates the skybox cubemap and the
+prefiltered lighting atlas from it with PlayCanvas `EnvLighting`, so PBR
+materials get real image-based lighting instead of a gradient. Without the
+block, or with `skyAsset: null`, the procedural sky is used.
+
+`.exr` cannot be used: PlayCanvas 2.25 ships parsers for HDR, KTX2, Basis and
+DDS, and no EXR parser.
+
 ## 8. Reserved crates
 
 `crates/world-tools` and `crates/acoustic-tools` are empty on purpose. Plan
