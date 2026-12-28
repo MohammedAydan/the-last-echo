@@ -338,6 +338,52 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
   return group;
 };
 
+/**
+ * The plateau the level does not describe.
+ *
+ * `worldBounds` is the play area, not the world: Giza is 800 by 120 metres, so
+ * looking along the short axis the built ground ended sixty metres out and the
+ * sky's own lower hemisphere showed through beyond it as a dark band across
+ * every frame. This is one plane, one draw call, a little below the detailed
+ * ground so it is only ever seen past the edge of it.
+ */
+export const buildFarGround = (parent: Entity, bounds: { x: number; z: number }, material: StandardMaterial): Entity => {
+  const reach = Math.max(4000, Math.max(bounds.x, bounds.z) * 5);
+  const outerX = reach;
+  const outerZ = reach;
+  const innerX = bounds.x;
+  const innerZ = bounds.z;
+  const group = new Entity("far-ground");
+  parent.addChild(group);
+  // A ring, not a plane: the hole is exactly the level's own bounds, so the
+  // ground outside the play area is covered and nothing inside it is touched.
+  // A plane across the whole world would lie over the pit and bury it.
+  const bands: readonly (readonly [string, number, number, number, number])[] = [
+    // name, centre x, centre z, size x, size z
+    ["north", 0, -(innerZ + outerZ) / 4, outerX, (outerZ - innerZ) / 2],
+    ["south", 0, (innerZ + outerZ) / 4, outerX, (outerZ - innerZ) / 2],
+    ["east", (innerX + outerX) / 4, 0, (outerX - innerX) / 2, innerZ],
+    ["west", -(innerX + outerX) / 4, 0, (outerX - innerX) / 2, innerZ],
+  ];
+  for (const [name, x, z, sizeX, sizeZ] of bands) {
+    const slab = material.clone();
+    slab.diffuseMapTiling = new Vec2(sizeX / 4, sizeZ / 4);
+    slab.normalMapTiling = new Vec2(sizeX / 4, sizeZ / 4);
+    slab.update();
+    const node = new Entity(`far-ground-${name}`);
+    node.addComponent("render", { type: "box", material: slab });
+    node.setLocalScale(sizeX, 0.4, sizeZ);
+    node.setLocalPosition(x, -0.25, z);
+    group.addChild(node);
+    const render = (node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
+    if (render !== undefined) {
+      render.castShadows = false;
+      render.receiveShadows = true;
+    }
+  }
+  return group;
+};
+
 /** Distant dunes: the horizon needs a silhouette, not a straight edge. */
 export const buildDunes = (parent: Entity, bounds: { x: number; z: number }, lib: MaterialLibrary): Entity => {
   const group = new Entity("distant-dunes");
