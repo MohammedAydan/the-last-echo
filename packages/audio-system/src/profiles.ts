@@ -62,6 +62,7 @@ export const AMBIENCE_PROFILES: Readonly<Record<AmbienceProfileId, AmbienceProfi
       layer("audio.ambience.fire_camp", -6, 0.05, 3),
       layer("audio.ambience.crickets_night", -14, 0.02, 2),
       layer("audio.ambience.camp_murmur", -16, 0.02, 3),
+      layer("audio.ambience.market", -24, 0.02, 2),
     ],
   },
   tent_interior: {

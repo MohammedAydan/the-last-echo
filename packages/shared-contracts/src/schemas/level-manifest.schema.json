@@ -279,6 +279,8 @@
           "surface": {
             "enum": [
               "sand",
+              "rubble",
+              "debris",
               "stone",
               "wood",
               "water",

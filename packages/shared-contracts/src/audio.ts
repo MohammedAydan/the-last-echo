@@ -70,7 +70,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.step.wood"),
     bus: "sfx",
-    variants: [
+    variants: [asset("audio.step.woodmetal_cc0_v1"), asset("audio.step.woodmetal_cc0_v2"), 
       asset("audio.footstep.wood_cc0_v1"),
       asset("audio.footstep.wood_cc0_v2"),
       asset("audio.footstep.wood_cc0_v3"),
@@ -86,7 +86,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.step.metal"),
     bus: "sfx",
-    variants: [
+    variants: [asset("audio.step.woodmetal_cc0_v1"), asset("audio.step.woodmetal_cc0_v2"), 
       asset("audio.footstep.metal_cc0_v1"),
       asset("audio.footstep.metal_cc0_v2"),
       asset("audio.footstep.metal_cc0_v3"),
@@ -119,7 +119,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.step.gravel"),
     bus: "sfx",
-    variants: [asset("audio.footstep.gravel_cc0_v1"), asset("audio.footstep.gravel_cc0_v2"), asset("audio.footstep.gravel_cc0_v3")],
+    variants: [asset("audio.step.gravel_cc0_v1"), asset("audio.step.gravel_cc0_v2"), asset("audio.step.gravel_cc0_v3"), asset("audio.step.gravel_cc0_v4"), asset("audio.footstep.gravel_cc0_v1"), asset("audio.footstep.gravel_cc0_v2"), asset("audio.footstep.gravel_cc0_v3")],
     gainDb: -6,
     pitchJitterCents: 80,
     spatial: true,
@@ -308,7 +308,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.ambience.city_hum"),
     bus: "ambience",
-    variants: [asset("audio.ambience.city_hum_cc0")],
+    variants: [asset("audio.ambience.city_hum_bed_cc0"), asset("audio.ambience.city_hum_cc0")],
     gainDb: -22,
     pitchJitterCents: 0,
     spatial: false,
@@ -643,7 +643,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.ambience.camp_murmur"),
     bus: "ambience",
-    variants: [asset("audio.ambience.camp_murmur_pd")],
+    variants: [asset("audio.ambience.camp_murmur_arabic_cc0")],
     gainDb: -18,
     pitchJitterCents: 0,
     spatial: false,
@@ -759,6 +759,47 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     spatial: false,
     maxDistance: 0,
     loop: false,
+  },
+  // Batch 5: a market, a stone hall, and the dig's own floor underfoot.
+  {
+    id: event("audio.step.rubble"),
+    bus: "sfx",
+    variants: [asset("audio.step.rubble_cc0_v1"), asset("audio.step.rubble_cc0_v2"), asset("audio.step.rubble_cc0_v3"), asset("audio.step.rubble_cc0_v4"), asset("audio.step.rubble_cc0_v5"), asset("audio.step.rubble_cc0_v6")],
+    gainDb: -10,
+    pitchJitterCents: 80,
+    spatial: true,
+    maxDistance: 20,
+    loop: false,
+  },
+  {
+    id: event("audio.step.debris"),
+    bus: "sfx",
+    variants: [asset("audio.step.debris_cc0_v1"), asset("audio.step.debris_cc0_v2"), asset("audio.step.debris_cc0_v3"), asset("audio.step.debris_cc0_v4")],
+    gainDb: -11,
+    pitchJitterCents: 90,
+    spatial: true,
+    maxDistance: 20,
+    loop: false,
+  },
+  {
+    id: event("audio.ambience.market"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.market_arabic_cc0")],
+    gainDb: -16,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.ambience.stone_hall"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.stone_hall_cc0")],
+    gainDb: -12,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
   },
 ];
 

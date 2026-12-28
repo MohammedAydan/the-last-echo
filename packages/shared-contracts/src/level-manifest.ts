@@ -66,7 +66,7 @@ export interface PlacedEntity {
   readonly interactionId?: InteractionId;
 }
 
-export const SURFACE_TYPES = ["sand", "stone", "wood", "water", "metal", "gravel", "mud"] as const;
+export const SURFACE_TYPES = ["sand", "stone", "wood", "water", "metal", "gravel", "mud", "rubble", "debris"] as const;
 export type SurfaceType = (typeof SURFACE_TYPES)[number];
 
 /** A blockout collision volume: an axis-aligned box with the surface it exposes. */
