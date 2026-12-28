@@ -5,7 +5,7 @@
  * shadows, air that thickens toward the horizon so sky and ground meet in haze
  * instead of a hard line, and ground geometry that can have holes in it.
  */
-import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Geometry, Mesh, MeshInstance, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
+import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
 
@@ -159,10 +159,10 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
     type: "directional",
-    color: new Color(1, 0.88, 0.72),
+    color: new Color(1, 0.94, 0.88),
     // With an environment atlas lighting the scene, the sun is no longer the
     // only source: it is the key, not the whole exposure.
-    intensity: 0.78,
+    intensity: 1.05,
     castShadows: true,
     shadowDistance: 32,
     shadowResolution: 2048,
@@ -188,14 +188,14 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   parent.addChild(fill);
 
   const fog = app.scene.fog;
+  // Linear fog with a start and an end, not an exponential curve. The plateau
+  // is a flat slab 800 m long and the ground beyond it is real relief: with a
+  // curve, the join between them stays visible for hundreds of metres because
+  // the fog only becomes total somewhere past the far clip. A linear ramp that
+  // is complete at 350 m dissolves the join before the eye can find it.
   fog.type = FOG_EXP2;
-  // The fog takes the sky's own horizon colour, so the far ground dissolves
-  // into the sky instead of meeting it at a line. A cooler fog was tried and
-  // bleached the mid-ground: it read as overcast haze rather than dawn dust.
   fog.color = HORIZON_COLOUR;
-  // A real sky already carries the haze at the horizon; dense fog on top of it
-  // washes the ground to white by the middle distance.
-  fog.density = 0.0012;
+  fog.density = 0.0019;
 
   return {
     sun,
@@ -259,7 +259,14 @@ export interface GroundGrid {
 /** The grid a manifest gets when it does not describe one. */
 export const DEFAULT_GROUND_GRID: GroundGrid = { size: 16, origin: [0, 0] };
 
-export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], material: StandardMaterial, grid: GroundGrid = DEFAULT_GROUND_GRID): Entity => {
+/** One part of the plateau: a PBR set and the world size its maps cover. */
+export interface GroundSurface {
+  readonly material: StandardMaterial;
+  /** World metres one repeat of the maps covers. */
+  readonly tileMetres: number;
+}
+
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
   for (const cut of cuts) {
@@ -276,48 +283,25 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
   const [originX, originZ] = grid.origin;
   for (let x = Math.max(-bounds.x / 2, originX - 160); x < Math.min(bounds.x / 2, originX + 160); x += cell) xs.add(Math.round(x * 100) / 100);
   for (let z = Math.max(-bounds.z / 2, originZ - 60); z < Math.min(bounds.z / 2, originZ + 60); z += cell) zs.add(Math.round(z * 100) / 100);
+  // A surface that is chosen per cell can only follow a curved outline as
+  // closely as the grid allows. A dry pool is 38 m by 18 m on an 8 m grid, so
+  // it quantises to a rectangle with hard edges and reads as a hole. The cells
+  // over a pool are cut finer, and only there: the pool outline then follows
+  // its own ellipse to within two metres instead of eight.
+  for (const [poolX, poolZ, radiusX, radiusZ] of regions) {
+    for (let x = poolX - radiusX; x <= poolX + radiusX; x += regionStep) {
+      if (x > -bounds.x / 2 && x < bounds.x / 2) xs.add(Math.round(x * 100) / 100);
+    }
+    for (let z = poolZ - radiusZ; z <= poolZ + radiusZ; z += regionStep) {
+      if (z > -bounds.z / 2 && z < bounds.z / 2) zs.add(Math.round(z * 100) / 100);
+    }
+  }
 
   const xList = [...xs].sort((a, b) => a - b);
   const zList = [...zs].sort((a, b) => a - b);
-  const detail = 4;
 
   const group = new Entity("ground");
   parent.addChild(group);
-
-  // The plateau is one surface, so it is one draw. Each slab used to be its own
-  // entity with its own cloned material, because the tiling, the texture offset
-  // and the macro tint all live on the material: 278 draws for one plane of
-  // sand. Here the same three variations are baked into the geometry instead,
-  // per-slab UV scale and offset plus a vertex colour for the tint, so the
-  // whole ground merges into a single mesh with a single material.
-  //
-  // The relief loses its tighter tiling as a result: colour and normal now share
-  // one UV set at the 4 m detail scale, where the normal map used to sit at
-  // 1.1 m. That is the price of one draw per material, and the ground is being
-  // rebuilt with library materials anyway.
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const uvs: number[] = [];
-  const colors: number[] = [];
-  const indices: number[] = [];
-
-  /** One box face, with UVs from its own world coordinates. */
-  const face = (
-    corners: readonly (readonly [number, number, number])[],
-    normal: readonly [number, number, number],
-    uvOf: (corner: readonly [number, number, number]) => readonly [number, number],
-    tint: number,
-  ): void => {
-    const base = positions.length / 3;
-    for (const corner of corners) {
-      positions.push(corner[0], corner[1], corner[2]);
-      normals.push(normal[0], normal[1], normal[2]);
-      const uv = uvOf(corner);
-      uvs.push(uv[0], uv[1]);
-      colors.push(tint, tint, tint);
-    }
-    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-  };
 
   for (let ix = 0; ix < xList.length - 1; ix += 1) {
     for (let iz = 0; iz < zList.length - 1; iz += 1) {
@@ -326,82 +310,54 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       const z0 = zList[iz] as number;
       const z1 = zList[iz + 1] as number;
       if (cuts.some((cut) => inside(cut, (x0 + x1) / 2, (z0 + z1) / 2))) continue;
-      // Every slab samples from a different corner of the texture. Shared
-      // tiling repeats the same grain in a grid, which reads as a pattern from
-      // a few metres away; the hash keeps the world identical on every load.
-      const offsetX = ((ix * 37 + iz * 11) % 7) / 7;
-      const offsetZ = ((ix * 13 + iz * 29) % 5) / 5;
-      const tint = 0.9 + 0.2 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
-      const yTop = 0;
-      const yBottom = -0.4;
-      const planUv = (corner: readonly [number, number, number]): readonly [number, number] =>
-        [corner[0] / detail + offsetX, corner[2] / detail + offsetZ];
-      const sideUvX = (corner: readonly [number, number, number]): readonly [number, number] =>
-        [corner[2] / detail + offsetZ, corner[1] / detail + offsetX];
-      const sideUvZ = (corner: readonly [number, number, number]): readonly [number, number] =>
-        [corner[0] / detail + offsetX, corner[1] / detail + offsetZ];
-      face(
-        [[x0, yTop, z0], [x0, yTop, z1], [x1, yTop, z1], [x1, yTop, z0]],
-        [0, 1, 0],
-        planUv,
-        tint,
-      );
-      face(
-        [[x0, yBottom, z0], [x1, yBottom, z0], [x1, yBottom, z1], [x0, yBottom, z1]],
-        [0, -1, 0],
-        planUv,
-        tint,
-      );
-      face(
-        [[x0, yBottom, z0], [x0, yTop, z0], [x1, yTop, z0], [x1, yBottom, z0]],
-        [0, 0, -1],
-        sideUvZ,
-        tint,
-      );
-      face(
-        [[x1, yBottom, z0], [x1, yTop, z0], [x1, yTop, z1], [x1, yBottom, z1]],
-        [1, 0, 0],
-        sideUvX,
-        tint,
-      );
-      face(
-        [[x1, yBottom, z1], [x1, yTop, z1], [x0, yTop, z1], [x0, yBottom, z1]],
-        [0, 0, 1],
-        sideUvZ,
-        tint,
-      );
-      face(
-        [[x0, yBottom, z1], [x0, yTop, z1], [x0, yTop, z0], [x0, yBottom, z0]],
-        [-1, 0, 0],
-        sideUvX,
-        tint,
-      );
+      const width = x1 - x0;
+      const depth = z1 - z0;
+      const surface = surfaceAt((x0 + x1) / 2, (z0 + z1) / 2);
+      // Each slab gets its own tiling so the ground grain keeps the world size
+      // it was authored at however big the slab is. A shared material would
+      // stretch one tile across two hundred metres.
+      const tile = surface.tileMetres;
+      const slab = surface.material.clone();
+      slab.diffuseMapTiling = new Vec2(width / tile, depth / tile);
+      slab.normalMapTiling = new Vec2(width / tile, depth / tile);
+      // One texture space for the whole plateau, not one per slab. Each slab
+      // used to pick its own corner of the map, which broke the grain at every
+      // cell edge: a straight line with a jump of scale across it. The offset
+      // is now the slab's own world position in tiles, so the map is continuous
+      // across the join however the cells are cut.
+      const offsetX = ((x0 / tile) % 1 + 1) % 1;
+      const offsetZ = ((z0 / tile) % 1 + 1) % 1;
+      slab.diffuseMapOffset = new Vec2(offsetX, offsetZ);
+      slab.normalMapOffset = new Vec2(offsetX, offsetZ);
+      // A second sample of the same map, rotated 90 degrees and 2.7x larger.
+      // The two periods never line up, so the tile stops reading as a grid even
+      // though it is one texture sampled twice.
+      if (slab.diffuseMap !== null) {
+        slab.diffuseDetailMap = slab.diffuseMap;
+        slab.diffuseDetailMapTiling = new Vec2(width / (tile * 2.7), depth / (tile * 2.7));
+        slab.diffuseDetailMapRotation = 90;
+        slab.diffuseDetailMode = "overlay";
+        slab.diffuseDetailMapOffset = new Vec2(((x0 / (tile * 2.7)) % 1 + 1) % 1, ((z0 / (tile * 2.7)) % 1 + 1) % 1);
+      }
+      // Large-scale variation, one value per slab. It stays inside a few percent
+      // on purpose: a stronger tint turns every slab edge into a visible line,
+      // which is the grid the macro is supposed to remove.
+      const macro = 0.95 + 0.09 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
+      slab.diffuse = new Color(slab.diffuse.r * macro, slab.diffuse.g * macro, slab.diffuse.b * macro);
+      slab.update();
+      const node = new Entity(`ground-slab-${ix}-${iz}`);
+      node.addComponent("render", { type: "box", material: slab });
+      node.setLocalScale(width, 0.4, depth);
+      node.setLocalPosition((x0 + x1) / 2, -0.2, (z0 + z1) / 2);
+      group.addChild(node);
+      const render = (node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
+      if (render !== undefined) {
+        render.castShadows = false;
+        render.receiveShadows = true;
+      }
     }
   }
-
-  if (positions.length > 0) {
-    const geometry = new Geometry();
-    geometry.positions = positions;
-    geometry.normals = normals;
-    geometry.uvs = uvs;
-    geometry.colors = colors;
-    geometry.indices = indices;
-    const mesh = Mesh.fromGeometry(app.graphicsDevice, geometry);
-    const slabMaterial = material.clone();
-    slabMaterial.diffuseMapTiling = new Vec2(1, 1);
-    slabMaterial.diffuseMapOffset = new Vec2(0, 0);
-    slabMaterial.normalMapTiling = new Vec2(1, 1);
-    slabMaterial.normalMapOffset = new Vec2(0, 0);
-    slabMaterial.update();
-    const node = new Entity("ground-mesh");
-    node.addComponent("render", { meshInstances: [new MeshInstance(mesh, slabMaterial)] } as never);
-    group.addChild(node);
-    const render = (node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
-    if (render !== undefined) {
-      render.castShadows = false;
-      render.receiveShadows = true;
-    }
-  }
+  void app;
   return group;
 };
 

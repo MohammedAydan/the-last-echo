@@ -2705,6 +2705,82 @@
       "colliderPath": null,
       "bytes": 2349988,
       "notes": "Limestone bedrock face, 2.7 m tile: pale, rough, not thin-bedded, so a dig wall reads as rock instead of timber. Poly Haven rock_face_03, CC0. Ships its height map for the displaced wall builder."
+    },
+    {
+      "assetId": "mat.ground.sand_ripples_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/ground_sand_ripples.glb",
+      "sourceUrl": "https://ambientcg.com/a/Ground097",
+      "creator": "ambientCG",
+      "licence": "CC0",
+      "licenceUrl": "https://ambientcg.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 1337604,
+      "notes": "Wind-rippled desert sand, the plateau ground. Authored at a 1.20 m world tile: ripples land at a 10 cm wavelength. Graded toward the site palette so it sits with the other ground sets."
+    },
+    {
+      "assetId": "mat.ground.gravel_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/ground_gravel.glb",
+      "sourceUrl": "https://ambientcg.com/a/Gravel023",
+      "creator": "ambientCG",
+      "licence": "CC0",
+      "licenceUrl": "https://ambientcg.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 2974604,
+      "notes": "Small mixed gravel over sand for the pit rim apron and the traffic lines. Authored at a 1.00 m world tile. Graded to the site palette."
+    },
+    {
+      "assetId": "mat.ground.mud_crust_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/ground_mud_crust.glb",
+      "sourceUrl": "https://polyhaven.com/a/mud_cracked_dry_03",
+      "creator": "Dario Barresi, Dimitrios Savva",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 2551864,
+      "notes": "Sun-cracked mud crust for the low ground where water last sat. Authored at a 1.50 m world tile. Graded to the site palette."
+    },
+    {
+      "assetId": "mat.ground.dusty_soil_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/ground_dusty_soil.glb",
+      "sourceUrl": "https://polyhaven.com/a/dirt_aerial_03",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 633912,
+      "notes": "Fine dusty disturbed soil for the camp clearing and the rim apron. Authored at a 2.00 m world tile. Graded to the site palette."
     }
   ]
 }
