@@ -16,7 +16,7 @@ import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials
 import { buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
 import { buildStructures } from "./visuals/structures.js";
 import { adoptMaps } from "./visuals/materials.js";
-import type { MaterialOverrides } from "./boot.js";
+import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
 export interface SceneEnvironment {
   readonly materials: MaterialLibrary;
@@ -74,13 +74,21 @@ export const buildScene = (
   instances: ReadonlyMap<string, Entity> = new Map(),
   structureInstances: ReadonlyMap<string, Entity> = new Map(),
   materialOverrides: MaterialOverrides = {},
+  skyTextures: SkyTextures | null = null,
 ): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
 
   const bounds = level.manifest.worldBounds;
   const lighting = buildLighting(app, root);
-  const sky = buildSky(app, root, bounds);
+  // A real HDR sky replaces the procedural dome, and lights the scene as an
+  // environment: that is what gives metal and cloth their reflections and the
+  // ground its soft bounce, which no amount of directional light fakes.
+  const sky = skyTextures === null ? buildSky(app, root, bounds) : null;
+  if (skyTextures !== null) {
+    app.scene.skybox = skyTextures.skybox;
+    app.scene.envAtlas = skyTextures.atlas;
+  }
   const materials = createMaterialLibrary(app);
   // A library PBR set replaces the procedural one on the surfaces it belongs
   // to, while the geometry, the tiling and the cut holes stay exactly as they
@@ -194,7 +202,7 @@ export const buildScene = (
       materials,
       dispose: () => {
         materials.dispose();
-        sky.dispose();
+        sky?.dispose();
         lighting.dispose();
       },
     },
@@ -203,7 +211,7 @@ export const buildScene = (
       if (frame !== null && cameraComponent !== undefined) cameraComponent.framePasses = [];
       frame?.destroy();
       materials.dispose();
-      sky.dispose();
+      sky?.dispose();
       lighting.dispose();
       for (const material of standInMaterials) material.destroy();
     },

@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { Application, Asset, Entity, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO, type StandardMaterial } from "playcanvas";
+import { Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO, type StandardMaterial, type Texture } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -189,6 +189,46 @@ const loadMaterialAssets = async (app: Application, registry: AssetRegistry): Pr
   return overrides;
 };
 
+
+export interface SkyTextures {
+  /** Cubemap the skybox draws. */
+  readonly skybox: Texture;
+  /** Pre-filtered environment atlas the scene lights against. */
+  readonly atlas: Texture;
+}
+
+/**
+ * The level's sky, if it names one. The HDR loads as an equirectangular
+ * texture; the engine reprojects it into a cubemap for the skybox and a
+ * pre-filtered atlas for image-based lighting, which is what gives cloth and
+ * metal their reflections and the ground its bounce. A manifest without an
+ * `environment` block keeps the procedural dome.
+ */
+const loadSkyTextures = async (
+  app: Application,
+  level: ResolvedLevel,
+  registry: AssetRegistry,
+): Promise<SkyTextures | null> => {
+  const environment = level.manifest.environment;
+  if (environment === undefined || environment.skyAsset === null) return null;
+  const resolver = createResolver(registry);
+  const resolved = resolver.resolve(environment.skyAsset as AssetId, { requireReady: true });
+  if (!resolved.ok) return null;
+  const asset = new Asset(`asset:${environment.skyAsset}`, "texture", { url: resolved.value.url });
+  await new Promise<void>((resolve, reject) => {
+    asset.once("load", () => resolve());
+    asset.once("error", (error: unknown) => reject(new GameBootError(`sky ${environment.skyAsset}: ${String(error)}`, [])));
+    app.assets.add(asset);
+    app.assets.load(asset);
+  });
+  const equirect = asset.resource as Texture | undefined;
+  if (equirect === undefined) return null;
+  const skybox = EnvLighting.generateSkyboxCubemap(equirect);
+  const lighting = EnvLighting.generateLightingSource(equirect);
+  const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
+  return { skybox, atlas };
+};
+
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const status: MutableAppStatus = {
     state: "booting",
@@ -230,7 +270,8 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const instances = await loadEntityAssets(app, data.value.level);
   const structureInstances = await loadStructureAssets(app, data.value.level, data.value.registry);
   const materialOverrides = await loadMaterialAssets(app, data.value.registry);
-  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides);
+  const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
+  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures);
 
   app.on("update", () => {
     status.frameCount += 1;

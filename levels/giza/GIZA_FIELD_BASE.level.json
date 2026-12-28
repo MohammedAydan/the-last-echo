@@ -913,5 +913,10 @@
       "gainDb": -14,
       "maxDistance": 14
     }
-  ]
+  ],
+  "environment": {
+    "skyAsset": "sky.dawn.desert_01",
+    "skyIntensity": 1,
+    "fallback": "procedural"
+  }
 }

@@ -149,6 +149,12 @@ const main = async (): Promise<void> => {
     });
     console.error(`light probe: ${JSON.stringify(lightProbe)}`);
     console.error(`shadow diagnostics: ${JSON.stringify(diagnostics)}`);
+    const skyState = await page.evaluate(() => ({ resolve: (window as unknown as Record<string, any>)["__ECHO_SKY_RESOLVE__"], asset: (window as unknown as Record<string, any>)["__ECHO_SKY_ASSET__"], state: (window as unknown as Record<string, any>)["__ECHO_SKY__"] }));
+    const skyApplied = await page.evaluate(() => {
+      const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      return { skybox: engine?.scene?.skybox?.name ?? null, envAtlas: engine?.scene?.envAtlas?.name ?? null };
+    });
+    console.error(`sky state: ${JSON.stringify({ skyState, skyApplied })}`);
 
     const shots: string[] = [];
     const started = Date.now();
