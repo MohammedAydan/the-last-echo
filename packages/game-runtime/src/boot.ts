@@ -17,6 +17,7 @@ import { createThreatRuntime, type ThreatRuntime } from "./threat-runtime.js";
 import { createSaveRuntime, SaveLoadError, type SaveRuntime } from "./save-runtime.js";
 import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
+import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import type { AssetId } from "@echo/shared-contracts";
@@ -77,6 +78,7 @@ export interface GameHandle {
   readonly level: ResolvedLevel;
   readonly scene: SceneHandle;
   readonly bench: BenchApi;
+  readonly cost: CostProbe;
   readonly status: AppStatus;
   dispose(): void;
 }
@@ -277,6 +279,10 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     status.frameCount += 1;
   });
 
+  // Per-frame cost, recorded from the first frame. Measurement only: it reads
+  // engine counters and the browser's resource timing, and draws nothing.
+  const cost: CostProbe = attachCostProbe(app);
+
   app.start();
 
   status.glRenderer = captureEnvironment(app, options.canvas).glRenderer;
@@ -416,8 +422,10 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     level: data.value.level,
     scene,
     bench,
+    cost,
     status,
     dispose: () => {
+      cost.stop();
       recorder?.dispose();
       audio.dispose();
       threat?.dispose();
