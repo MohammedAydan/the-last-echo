@@ -180,7 +180,13 @@ export const buildScene = (
       // Repeated small props are welded per asset per chunk further down. An
       // asset that ships its own lighter variants keeps its own entities,
       // because the level-of-detail switch swaps them one by one.
-      const weldable = entity.interactionId === undefined && (entity.asset.lods?.length ?? 0) === 0;
+      // Sandbags stay individual: their own shadow is what makes them read as
+      // bags on the pit lip rather than a painted band, and three draws for the
+      // lot is not worth losing it. Everything else that repeats is welded.
+      const keepOwnShadow = entity.asset.assetId.includes("sandbag");
+      const weldable = entity.interactionId === undefined
+        && (entity.asset.lods?.length ?? 0) === 0
+        && !keepOwnShadow;
       if (weldable) {
         const bucket = propGroups.get(entity.asset.assetId) ?? [];
         bucket.push(loaded);
