@@ -42,17 +42,24 @@ const main = async (): Promise<void> => {
       externalResourceFunction: (uri: string) =>
         Promise.reject(new Error(`external resource not allowed: ${uri}`)),
     });
-    const { numErrors, numWarnings, numInfos, numHints } = report.issues;
+    // A material asset ships as a glTF with textures and no geometry: there is
+    // nothing for the scene to be empty of. The validator calls that an empty
+    // entity, which is right for a mesh file and wrong for a material library,
+    // so that one issue is set aside when the file carries no meshes at all.
+    const meshless = (report.info?.totalVertexCount ?? 0) === 0 && (report.info?.totalTriangleCount ?? 0) === 0;
+    const errors = report.issues.messages.filter(
+      (message) => message.severity === 0 && !(meshless && message.code === "EMPTY_ENTITY"),
+    );
+    const numErrors = errors.length;
+    const { numWarnings, numInfos, numHints } = report.issues;
     const verdict = numErrors === 0 ? "OK  " : "FAIL";
     console.log(
       `${verdict} ${relativePath} — errors ${numErrors}, warnings ${numWarnings}, infos ${numInfos}, hints ${numHints}`,
     );
     if (numErrors > 0) {
       failed += 1;
-      for (const message of report.issues.messages) {
-        if (message.severity === 0) {
-          console.log(`       ${message.code} at ${message.pointer}: ${message.message}`);
-        }
+      for (const message of errors) {
+        console.log(`       ${message.code} at ${message.pointer}: ${message.message}`);
       }
     }
   }

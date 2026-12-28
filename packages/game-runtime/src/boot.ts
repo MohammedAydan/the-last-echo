@@ -294,8 +294,12 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     (window as unknown as Record<string, unknown>)["__ECHO_ENGINE__"] = app;
   }
 
+  // `?player=off` is a measurement switch: the player runtime owns the camera,
+  // so a capture from a pose nobody walks to needs it out of the way. It is off
+  // in play, and only a capture tool asks for it.
+  const measurementCamera = new URLSearchParams(window.location.search).get("player") === "off";
   const player =
-    (data.value.level.manifest.colliders ?? []).length > 0
+    !measurementCamera && (data.value.level.manifest.colliders ?? []).length > 0
       ? createPlayerRuntime({
           app,
           canvas: options.canvas,
