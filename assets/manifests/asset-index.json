@@ -5816,11 +5816,11 @@
       ]
     },
     {
-      "assetId": "mat.relief.hiero_wall_a",
-      "name": "Relief Hiero Wall A",
+      "assetId": "mat.relief.hiero_panel_a",
+      "name": "Relief Hiero Panel A",
       "kind": "mat",
       "status": "ready",
-      "libraryPath": "assets/runtime/materials/relief_hiero_wall_a.glb",
+      "libraryPath": "assets/runtime/materials/relief_hiero_panel_a.glb",
       "colliderPath": null,
       "lods": [],
       "owner": "Sketchfab",
@@ -5837,20 +5837,20 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 2048,
-      "bytes": 753772,
+      "bytes": 783516,
       "tags": [
         "mat",
         "relief",
-        "hiero_wall_a",
+        "hiero_panel_a",
         "sculpture"
       ]
     },
     {
-      "assetId": "mat.relief.hiero_wall_b",
-      "name": "Relief Hiero Wall B",
+      "assetId": "mat.relief.hiero_panel_b",
+      "name": "Relief Hiero Panel B",
       "kind": "mat",
       "status": "ready",
-      "libraryPath": "assets/runtime/materials/relief_hiero_wall_b.glb",
+      "libraryPath": "assets/runtime/materials/relief_hiero_panel_b.glb",
       "colliderPath": null,
       "lods": [],
       "owner": "Sketchfab",
@@ -5867,20 +5867,20 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 2048,
-      "bytes": 753772,
+      "bytes": 514836,
       "tags": [
         "mat",
         "relief",
-        "hiero_wall_b",
+        "hiero_panel_b",
         "sculpture"
       ]
     },
     {
-      "assetId": "mat.relief.hiero_wall_c",
-      "name": "Relief Hiero Wall C",
+      "assetId": "mat.relief.hiero_panel_c",
+      "name": "Relief Hiero Panel C",
       "kind": "mat",
       "status": "ready",
-      "libraryPath": "assets/runtime/materials/relief_hiero_wall_c.glb",
+      "libraryPath": "assets/runtime/materials/relief_hiero_panel_c.glb",
       "colliderPath": null,
       "lods": [],
       "owner": "Sketchfab",
@@ -5897,11 +5897,11 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 2048,
-      "bytes": 753772,
+      "bytes": 507044,
       "tags": [
         "mat",
         "relief",
-        "hiero_wall_c",
+        "hiero_panel_c",
         "sculpture"
       ]
     }

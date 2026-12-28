@@ -2753,31 +2753,31 @@
       "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul..."
     },
     {
-      "assetId": "mat.relief.hiero_wall_a",
+      "assetId": "mat.relief.hiero_panel_a",
       "kind": "mat",
       "status": "ready",
-      "runtimePath": "assets/runtime/materials/relief_hiero_wall_a.glb",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_a.glb",
       "licenseRecordId": "SKF_HIERO_SLAB",
       "triangles": 2,
-      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant a: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs."
+      "notes": "Inscribed panel from the RMO relief, the whole inscribed slab: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
     },
     {
-      "assetId": "mat.relief.hiero_wall_b",
+      "assetId": "mat.relief.hiero_panel_b",
       "kind": "mat",
       "status": "ready",
-      "runtimePath": "assets/runtime/materials/relief_hiero_wall_b.glb",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_b.glb",
       "licenseRecordId": "SKF_HIERO_SLAB",
       "triangles": 2,
-      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant b: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs."
+      "notes": "Inscribed panel from the RMO relief, the owl glyph: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
     },
     {
-      "assetId": "mat.relief.hiero_wall_c",
+      "assetId": "mat.relief.hiero_panel_c",
       "kind": "mat",
       "status": "ready",
-      "runtimePath": "assets/runtime/materials/relief_hiero_wall_c.glb",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_c.glb",
       "licenseRecordId": "SKF_HIERO_SLAB",
       "triangles": 2,
-      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant c: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs."
+      "notes": "Inscribed panel from the RMO relief, the glyph below the owl: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
     }
   ]
 }
