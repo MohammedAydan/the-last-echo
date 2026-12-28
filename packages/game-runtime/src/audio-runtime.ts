@@ -37,6 +37,7 @@ import {
 } from "@echo/audio-system";
 import {
   AUDIO_EVENTS,
+  AUDIO_VARIANT_ASSET_IDS,
   audioEventDefinition,
   AUDIO_BUSES,
   type AudioBus,
@@ -84,6 +85,8 @@ export interface AudioSnapshot {
   readonly listener: Vec3;
   readonly decodedAssets: number;
   readonly failedAssets: readonly string[];
+  /** Catalog variants that are neither decoded nor failed: not asked for yet. */
+  readonly undecodedAssets: readonly string[];
 }
 
 export interface ProbeRequest {
@@ -112,6 +115,8 @@ export interface AudioRuntime {
   playEvent(eventId: string, options?: PlayOptions): PlayedEvent | null;
   /** Plays a recording (a clip captured from the world) at a position. */
   playRecording(options: { assetId: string; position: Vec3; gainDb: number }): PlayedEvent | null;
+  /** Loads every asset the catalog can play; resolves with the ones that failed. */
+  preloadAll(): Promise<readonly string[]>;
   /** The surface bed under the player while they move, or null when standing still. */
   walkBed(): WalkBedSnapshot | null;
   /** One music voice at a time: a new cue fades the old one out and replaces it. */
@@ -1018,6 +1023,11 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void unlocked;
     },
     playEvent,
+    preloadAll: async () => {
+      const wanted = [...new Set(AUDIO_VARIANT_ASSET_IDS)];
+      await Promise.all(wanted.map((assetId) => loadBuffer(assetId)));
+      return wanted.filter((assetId) => failed.has(assetId));
+    },
     playMusic,
     stopMusic,
     walkBed: () => {
@@ -1055,6 +1065,9 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       listener: options.listener().position,
       decodedAssets: buffers.size,
       failedAssets: [...failed],
+      undecodedAssets: [...new Set<string>(AUDIO_VARIANT_ASSET_IDS)].filter(
+        (assetId) => !buffers.has(assetId) && !failed.has(assetId),
+      ),
     }),
     probe,
     measureLive,
