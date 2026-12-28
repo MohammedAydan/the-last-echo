@@ -119,6 +119,7 @@ export const buildScene = (
   adoptMaps(materials.sandCut, materialOverrides.cut);
   adoptMaps(materials.sandCutBox, materialOverrides.cut);
   adoptMaps(materials.strata, materialOverrides.cut);
+  adoptMaps(materials.limestone, materialOverrides.stone);
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);

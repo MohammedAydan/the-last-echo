@@ -55,34 +55,96 @@ const ring = (
  * plane of sand.
  */
 /**
- * The beds a cut face shows, bottom to top, as the Giza reports describe them:
- * limestone rubble and compacted sand at the base, laminated wind-blown sand,
- * a dark occupation layer of ash and charcoal, mud brick debris from a wall
- * that stood above, then the loose surface sand. Each bed is a share of the
- * face's height and carries its own colour, because five beds of one colour
- * are one flat wall with five seams in it.
+ * One face of a cut: a single limestone surface with a worked relief.
+ *
+ * A cut in the Giza plateau is limestone, pale cream, and it is one surface.
+ * Stacking beds gave it hard horizontal edges and the eye read shelves; banding
+ * the colour made it a painted cliff. What a real face has is relief: horizontal
+ * tool scars where the pick ran, a top edge that crumbles because it was dug by
+ * hand, dust gathered at the foot, and a slow lean across the whole face.
  */
-const STRATA_BEDS: readonly { readonly share: number; readonly tint: readonly [number, number, number] }[] = [
-  // Limestone rubble: the pale grey chips the plateau sits on.
-  { share: 0.17, tint: [0.86, 0.85, 0.82] },
-  // Laminated wind-blown sand: the lightest thing in the section.
-  { share: 0.23, tint: [0.97, 0.95, 0.9] },
-  // Occupation: ash, charcoal and burnt material, the darkest by far.
-  { share: 0.08, tint: [0.3, 0.28, 0.26] },
-  // Burnt mud brick from a wall that stood above: red, and it is a red.
-  { share: 0.26, tint: [0.6, 0.38, 0.29] },
-  // Loose surface sand, back to pale.
-  { share: 0.26, tint: [0.92, 0.89, 0.83] },
-];
+const cutFace = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  from: readonly [number, number],
+  to: readonly [number, number],
+  normal: readonly [number, number],
+  bottom: number,
+  top: number,
+): void => {
+  const height = top - bottom;
+  const dx = to[0] - from[0];
+  const dz = to[1] - from[1];
+  const length = Math.hypot(dx, dz);
+  const across = Math.max(4, Math.round(length / 0.4));
+  const up = Math.max(6, Math.round(height / 0.22));
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
 
-/** Beds do not run dead level: each one dips and thickens along the face. */
-const BED_LEAN = [0.09, -0.14, 0.22, -0.07, 0.12];
+  const noise = (t: number, seed: number): number =>
+    Math.sin(t * seed) * 0.5 + Math.sin(t * seed * 2.7 + seed) * 0.3 + Math.sin(t * seed * 6.1 + seed * 1.7) * 0.2;
 
-const bedMaterial = (ctx: StructureContext, bed: { readonly tint: readonly [number, number, number] }): StructureContext["lib"]["strata"] => {
-  const material = ctx.lib.strata.clone();
-  material.diffuse = new Color(bed.tint[0], bed.tint[1], bed.tint[2]);
+  const relief = (along: number, y: number): number => {
+    const fromTop = (top - y) / height;
+    const fromBottom = (y - bottom) / height;
+    // Horizontal tool scars, wandering as the picker worked along the face.
+    const scars = Math.sin((y / 0.16) * Math.PI * 2 + noise(along * 0.8, 2.3) * 2.2) * 0.035;
+    // The face is not flat: it leans in and out over a metre or two.
+    const lean = noise(along * 0.35, 1.7) * 0.11;
+    // The top edge crumbles: the last thirty centimetres break away.
+    const crumble = fromTop < 0.26 ? (0.26 - fromTop) * (0.5 + noise(along * 3.1, 5.9)) * 0.42 : 0;
+    // Dust and fallen rock gather at the foot and bury the base of the face.
+    const dust = fromBottom < 0.12 ? (0.12 - fromBottom) * 0.5 : 0;
+    return scars + lean + crumble - dust;
+  };
+
+  const point = (column: number, row: number): readonly [number, number, number] => {
+    const t = column / across;
+    const along = t * length;
+    const y = bottom + (height * row) / up;
+    const depth = relief(along, y);
+    return [from[0] + dx * t + normal[0] * depth, y, from[1] + dz * t + normal[1] * depth];
+  };
+
+  for (let row = 0; row <= up; row += 1) {
+    for (let column = 0; column <= across; column += 1) {
+      const [x, y, z] = point(column, row);
+      positions.push(x, y, z);
+      const a = point(Math.max(0, column - 1), row);
+      const b = point(Math.min(across, column + 1), row);
+      const c = point(column, Math.max(0, row - 1));
+      const d = point(column, Math.min(up, row + 1));
+      const tx: readonly [number, number, number] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const ty: readonly [number, number, number] = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+      const nx = ty[1] * tx[2] - ty[2] * tx[1];
+      const ny = ty[2] * tx[0] - ty[0] * tx[2];
+      const nz = ty[0] * tx[1] - ty[1] * tx[0];
+      const len = Math.hypot(nx, ny, nz) || 1;
+      const sign = nx * normal[0] + nz * normal[1] < 0 ? -1 : 1;
+      normals.push((nx / len) * sign, (ny / len) * sign, (nz / len) * sign);
+      // UVs in metres over the set's own two metre tile, so the grain lands at
+      // the size the scan was measured at.
+      uvs.push((column / across) * (length / 2), (y - bottom) / 2);
+    }
+  }
+  for (let row = 0; row < up; row += 1) {
+    for (let column = 0; column < across; column += 1) {
+      const a = row * (across + 1) + column;
+      const b = a + 1;
+      const c = a + across + 1;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const material = ctx.lib.limestone.clone();
+  material.diffuse = new Color(1, 1, 1);
+  material.cull = CULLFACE_NONE;
   material.update();
-  return material;
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, material);
 };
 
 const strataRing = (
@@ -96,23 +158,16 @@ const strataRing = (
   top: number,
   ctx: StructureContext,
 ): number => {
-  const height = top - bottom;
-  let bedBottom = bottom;
-  for (const [index, bed] of STRATA_BEDS.entries()) {
-    const bedTop = index === STRATA_BEDS.length - 1 ? top : bedBottom + height * bed.share;
-    // The worked face recedes in uneven steps, up to a hand's width per bed.
-    const recess = ((index * 7) % 3) * 0.075;
-    const material = bedMaterial(ctx, bed);
-    ring(parent, `${name}-bed${index}`, outerW, outerD, innerW + recess * 2, innerD + recess * 2, bedBottom, bedTop, material);
-    // A wedge of the same bed, leaning a few degrees, breaks the level line:
-    // real beds thicken and thin along a face, and a section of five parallel
-    // bands reads as painted stripes however good the colours are.
-    const lean = (BED_LEAN[index] ?? 0) * (top - bottom);
-    const wedge = box(parent, `${name}-bed${index}-lens`, [outerW * 0.42, 0.16, (outerD - innerD) / 2 + 0.06], [-outerW * 0.22, bedTop - 0.08, -(outerD + innerD) / 4], material);
-    wedge.setLocalEulerAngles(0, 0, lean * 24);
-    bedBottom = bedTop;
-  }
-  return STRATA_BEDS.length;
+  const capHeight = 0.12;
+  ring(parent, `${name}-cap`, outerW, outerD, innerW, innerD, top - capHeight, top, ctx.lib.sandBox);
+  const halfW = innerW / 2;
+  const halfD = innerD / 2;
+  const wallTop = top - capHeight;
+  cutFace(ctx, parent, `${name}-face-n`, [-halfW, -halfD], [halfW, -halfD], [0, 1], bottom, wallTop);
+  cutFace(ctx, parent, `${name}-face-s`, [halfW, halfD], [-halfW, halfD], [0, -1], bottom, wallTop);
+  cutFace(ctx, parent, `${name}-face-w`, [-halfW, halfD], [-halfW, -halfD], [1, 0], bottom, wallTop);
+  cutFace(ctx, parent, `${name}-face-e`, [halfW, -halfD], [halfW, halfD], [-1, 0], bottom, wallTop);
+  return 4;
 };
 
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
@@ -200,6 +255,35 @@ const pitInterior = (
     const side = index % 2 === 0 ? -1 : 1;
     const size = 0.3 + ((index * 13) % 5) / 5 * 0.35;
     ball(group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox, false);
+    count += 1;
+  }
+
+  // The floor of a dug pit is gravel, chips and dust, not a poured slab.
+  for (let index = 0; index < 46; index += 1) {
+    const across = ((index * 73) % 31) / 31 - 0.5;
+    const along = ((index * 47) % 29) / 29 - 0.5;
+    const size = 0.04 + ((index * 19) % 7) / 7 * 0.09;
+    ball(
+      group,
+      `floor-gravel-${index}`,
+      [size, size * 0.5, size * 0.8],
+      [across * floorW * 0.94, floorY + size * 0.15, along * floorD * 0.94],
+      index % 3 === 0 ? ctx.lib.limestone : ctx.lib.sandCutBox,
+      false,
+    );
+    count += 1;
+  }
+  // Trowel scars, where the last lift was levelled.
+  for (let index = 0; index < 6; index += 1) {
+    const scar = box(
+      group,
+      `floor-scar-${index}`,
+      [0.6 + (index % 3) * 0.35, 0.02, 0.05],
+      [((index * 41) % 11) / 11 * floorW * 0.7 - floorW * 0.3, floorY + 0.02, ((index * 29) % 9) / 9 * floorD * 0.7 - floorD * 0.3],
+      ctx.lib.sandCutBox,
+      false,
+    );
+    scar.setLocalEulerAngles(0, (index * 53) % 70, 0);
     count += 1;
   }
 

@@ -159,6 +159,10 @@ const loadStructureAssets = async (
 const MATERIAL_SLOTS = {
   ground: "mat.sand.desert_01",
   cut: "mat.sand.excavated_01",
+  // The cut faces are rock, not sand: Giza is a limestone plateau and the walls
+  // of every hole in it are pale worked stone. The quarry face carries the
+  // chisel striations of a worked surface, which is what a dug wall is.
+  stone: "mat.limestone.block_01",
 } as const;
 
 export type MaterialOverrides = Partial<Record<keyof typeof MATERIAL_SLOTS, StandardMaterial>>;
