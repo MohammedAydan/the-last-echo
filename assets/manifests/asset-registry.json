@@ -3475,7 +3475,7 @@
       "licenseRecordId": "SKF_BELL_TENT",
       "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
       "triangles": 1800,
-      "notes": "Bell tent built from its photogrammetry scan rather than decimated from it: the scan's UV atlas is dozens of islands, so no reduced copy of it reads as canvas. The lathe is only a reference surface - 3.0 m wide, a 1.6 m straight wall, then a cone to 2.6 m - and every vertex is displaced by the scan's own radial deviation at the same height and angle, which puts the real folds back into welded geometry. 1,800 triangles, door with two hanging flaps, an inner lining 0.3 m in so the doorway shows canvas instead of a void, ridge pole, eight guy ropes from the eave to pegs 1.0 m out.",
+      "notes": "Bell tent rebuilt from its photogrammetry scan: the lathe is only a reference surface, 3.0 m wide with a 1.6 m wall, and each vertex is displaced by the scan's own radial deviation so the canvas folds are real. 1,800 triangles.",
       "lods": [
         {
           "level": 1,
