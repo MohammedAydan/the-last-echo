@@ -328,11 +328,12 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   const floorW = w - ledge * 4;
   const floorD = d - ledge * 4;
 
-  // The face leans in by 35 cm at the bottom, so the floor comes in with it:
-  // otherwise the last half metre of the floor is under the wall and the join
-  // shows as a slot of daylight at the foot of the face.
+  // The floor is built a metre wider than the hole it sits in, so its edge runs
+  // under the foot of the cut faces. It used to come in 1.6 m short, which left
+  // a ring of open ground between the floor edge and the faces: the white wedges
+  // in the pit shots were the background showing through that ring.
   const floorTop = -depth + 0.3;
-  pitFloor(ctx, group, floorW - 1.6, floorD - 1.6, floorTop);
+  pitFloor(ctx, group, floorW + 2.0, floorD + 2.0, floorTop);
   // The faces run 40 cm below the floor. The floor undulates, and where it
   // dipped past the bottom of a face the background showed through the seam as
   // a wedge of sky inside the pit.
