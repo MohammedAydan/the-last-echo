@@ -1,0 +1,3 @@
+thutmose_iii — Wikimedia Commons photogrammetry scan (STL source, geometry only).
+Licence: CC BY-SA 4.0.
+Full licence text: https://creativecommons.org/licenses/by-sa/4.0/legalcode

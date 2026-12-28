@@ -1,0 +1,3 @@
+Asset: relief_queen
+Source: Internet Archive (Thingiverse mirror of a museum scan)
+Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)

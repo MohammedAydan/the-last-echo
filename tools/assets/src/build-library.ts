@@ -16,9 +16,9 @@
  *
  * Run: pnpm build:library [--only=<substring>]
  */
-import { Document, NodeIO, type Node } from "@gltf-transform/core";
+import { Document, NodeIO, type Node, type Texture } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { dedup, prune, simplify, weld } from "@gltf-transform/functions";
+import { dedup, join, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
@@ -74,6 +74,35 @@ interface LibraryItem {
    * them at; this scales the mesh rather than leaving a silent mismatch.
    */
   readonly targetSizeMeters?: number;
+  /**
+   * Minimum roughness for a model's ORM map. Photogrammetry scans arrive with
+   * the specular of the day they were shot, which reads as wet plastic next to
+   * this kit's matte stone; a floor makes them dry.
+   */
+  readonly roughnessFloor?: number;
+  /**
+   * Material names to cut out of a scan. A museum scan arrives with the
+   * museum: Dendur carries the Met's grey tiled floor around the temple.
+   */
+  readonly stripMaterials?: readonly string[];
+  /**
+   * Cap for every map except base colour. A monument can carry a big albedo
+   * where the eye reads the carving, while its normal and ORM stay cheap.
+   */
+  readonly textureCapSurface?: number;
+  /**
+   * Geometry-only scans arrive with no UVs and no material. This box-projects
+   * UVs at a real-world tile size, and `textureFromAsset` gives them the maps
+   * from a library material instead of a scan texture.
+   */
+  readonly boxUvTileMeters?: number;
+  readonly textureFromAsset?: string;
+  /**
+   * Foliage arrives with alphaMode BLEND and no alpha in the diffuse, so every
+   * leaf card renders as an opaque rectangle. This derives the mask from
+   * luminance and switches the material to MASK, which gives crisp edges.
+   */
+  readonly alphaFromLuminance?: number;
   readonly textureCap?: number;
   readonly notes?: string;
 }
@@ -202,6 +231,144 @@ const scaleMeshes = (document: Document, factor: number): void => {
   }
 };
 
+/**
+ * Box-projects UVs onto a mesh that has none: each triangle takes the plane of
+ * its dominant normal axis, scaled so one tile covers `tileMeters` in the world.
+ */
+const boxProjectUvs = (document: Document, tileMeters: number): void => {
+  const scale = 1 / tileMeters;
+  for (const mesh of document.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const position = primitive.getAttribute("POSITION");
+      const array = position?.getArray();
+      if (!position || !array) continue;
+      // One UV per vertex, not per index: TEXCOORD_0 has to line up with
+      // POSITION or the renderer builds a buffer of the wrong length.
+      const vertexCount = position.getCount();
+      const uv = new Float32Array(vertexCount * 2);
+      const at = (i: number): [number, number, number] => [array[i * 3] ?? 0, array[i * 3 + 1] ?? 0, array[i * 3 + 2] ?? 0];
+      const indices = primitive.getIndices();
+      const indexCount = indices ? indices.getCount() : vertexCount;
+      for (let t = 0; t + 2 < indexCount; t += 3) {
+        const ia = indices ? indices.getScalar(t) : t;
+        const ib = indices ? indices.getScalar(t + 1) : t + 1;
+        const ic = indices ? indices.getScalar(t + 2) : t + 2;
+        const [ax, ay, az] = at(ia);
+        const [bx, by, bz] = at(ib);
+        const [cx, cy, cz] = at(ic);
+        const ux = bx - ax, uy = by - ay, uz = bz - az;
+        const vx = cx - ax, vy = cy - ay, vz = cz - az;
+        const nx = Math.abs(uy * vz - uz * vy);
+        const ny = Math.abs(uz * vx - ux * vz);
+        const nz = Math.abs(ux * vy - uy * vx);
+        for (const index of [ia, ib, ic]) {
+          const p = at(index);
+          const [u, v] =
+            nx >= ny && nx >= nz ? [p[2] * scale, p[1] * scale]
+            : ny >= nz ? [p[0] * scale, p[2] * scale]
+            : [p[0] * scale, p[1] * scale];
+          uv[index * 2] = u;
+          uv[index * 2 + 1] = v;
+        }
+      }
+      primitive.setAttribute("TEXCOORD_0", document.createAccessor().setType("VEC2").setArray(uv));
+    }
+  }
+};
+
+/**
+ * Derives an alpha channel from luminance and writes the base colour as PNG.
+ * Photogrammetry foliage is shot on black, so everything at or below the
+ * threshold is empty space between the leaves.
+ */
+const applyAlphaMask = async (document: Document, threshold: number): Promise<void> => {
+  const seen = new Set<unknown>();
+  for (const material of document.getRoot().listMaterials()) {
+    const texture = material.getBaseColorTexture();
+    const image = texture?.getImage();
+    if (!texture || !image || seen.has(image)) continue;
+    seen.add(image);
+    const { data, info } = await sharp(Buffer.from(image)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const rgba = Buffer.alloc(info.width * info.height * 4);
+    const cut = threshold * 255;
+    for (let i = 0, p = 0; i < data.length; i += info.channels, p += 4) {
+      const r = data[i] ?? 0, g = data[i + 1] ?? 0, b = data[i + 2] ?? 0;
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      rgba[p] = r; rgba[p + 1] = g; rgba[p + 2] = b;
+      rgba[p + 3] = luma >= cut ? 255 : 0;
+    }
+    const encoded = await sharp(rgba, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
+    texture.setImage(new Uint8Array(encoded)).setMimeType("image/png");
+    material.setAlphaMode("MASK").setAlphaCutoff(0.5);
+  }
+};
+
+/** Copies the maps of a library material GLB onto every material in a document. */
+const applyLibraryTextures = async (document: Document, assetId: string): Promise<void> => {
+  const registry = JSON.parse(readFileSync(REGISTRY_PATH, "utf8")) as { assets: { assetId: string; runtimePath: string }[] };
+  const entry = registry.assets.find((asset) => asset.assetId === assetId);
+  if (!entry) throw new Error(`textureFromAsset: ${assetId} is not in the registry`);
+  const source = await io.read(resolve(REPO_ROOT, entry.runtimePath));
+  const donor = source.getRoot().listMaterials()[0];
+  if (!donor) throw new Error(`textureFromAsset: ${assetId} has no material`);
+  const copy = (texture: Texture | null): Texture | null => {
+    const image = texture?.getImage();
+    if (!texture || !image) return null;
+    return document.createTexture(texture.getName()).setImage(image).setMimeType("image/jpeg");
+  };
+  const albedo = copy(donor.getBaseColorTexture());
+  const normal = copy(donor.getNormalTexture());
+  const orm = copy(donor.getMetallicRoughnessTexture());
+  for (const mesh of document.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const material = document.createMaterial(`${assetId}_stone`)
+        .setMetallicFactor(0).setRoughnessFactor(1).setDoubleSided(true);
+      if (albedo) material.setBaseColorTexture(albedo);
+      if (normal) material.setNormalTexture(normal);
+      if (orm) { material.setMetallicRoughnessTexture(orm); material.setOcclusionTexture(orm); }
+      primitive.setMaterial(material);
+    }
+  }
+};
+
+/** Caps normal and ORM maps while leaving base colour at its own cap. */
+const capNonAlbedo = async (document: Document, cap: number): Promise<void> => {
+  const keep = new Set<unknown>();
+  for (const material of document.getRoot().listMaterials()) {
+    const albedo = material.getBaseColorTexture();
+    if (albedo) keep.add(albedo);
+  }
+  for (const texture of document.getRoot().listTextures()) {
+    if (keep.has(texture)) continue;
+    const image = texture.getImage();
+    if (!image) continue;
+    const metadata = await sharp(Buffer.from(image)).metadata();
+    if (Math.max(metadata.width ?? 0, metadata.height ?? 0) <= cap) continue;
+    const resized = await sharp(Buffer.from(image)).resize(cap, cap, { fit: "inside", kernel: "lanczos3" }).jpeg({ quality: 92 }).toBuffer();
+    texture.setImage(new Uint8Array(resized)).setMimeType("image/jpeg");
+  }
+};
+
+/** Raises the green (roughness) channel of every ORM map to a floor. */
+const applyRoughnessFloor = async (document: Document, floor: number): Promise<void> => {
+  const seen = new Set<unknown>();
+  for (const material of document.getRoot().listMaterials()) {
+    const texture = material.getMetallicRoughnessTexture();
+    const image = texture?.getImage();
+    if (!texture || !image || seen.has(image)) continue;
+    seen.add(image);
+    const { data, info } = await sharp(Buffer.from(image)).raw().toBuffer({ resolveWithObject: true });
+    for (let index = 1; index < data.length; index += info.channels) {
+      const value = data[index] ?? 0;
+      data[index] = Math.max(value, Math.round(floor * 255));
+    }
+    const encoded = await sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
+      .jpeg({ quality: 92 })
+      .toBuffer();
+    texture.setImage(new Uint8Array(encoded)).setMimeType("image/jpeg");
+  }
+};
+
 const boundsWorld = (document: Document): { min: [number, number, number]; max: [number, number, number] } | null => {
   let min: [number, number, number] = [Infinity, Infinity, Infinity];
   let max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
@@ -325,6 +492,7 @@ const buildMesh = async (
   const first = await io.read(sourcePath);
   const before = triangleCount(first);
   const budget = item.triangleBudget ?? before;
+
   const cap = item.textureCap ?? 1024;
   const ratio = before > budget ? Math.max(0.02, budget / before) : 1;
   let scaleNote = "";
@@ -340,6 +508,15 @@ const buildMesh = async (
     );
     triangles = triangleCount(document);
     if (triangles <= budget) break;
+  }
+  if (item.alphaFromLuminance !== undefined) {
+    await applyAlphaMask(document, item.alphaFromLuminance);
+  }
+  if (item.boxUvTileMeters) {
+    boxProjectUvs(document, item.boxUvTileMeters);
+  }
+  if (item.textureFromAsset) {
+    await applyLibraryTextures(document, item.textureFromAsset);
   }
   if (item.targetSizeMeters) {
     const raw = boundsWorld(document);
@@ -359,7 +536,31 @@ const buildMesh = async (
       `${item.assetId}: ${triangles} triangles against a budget of ${budget} (over twice the budget). The mesh did not simplify; replace the source or raise the budget deliberately.`,
     );
   }
+  // Strip after the last read, not before: the simplify loop re-reads the
+  // source each pass and would put the museum floor back.
+  if (item.stripMaterials?.length) {
+    const wanted = new Set(item.stripMaterials);
+    for (const mesh of document.getRoot().listMeshes()) {
+      for (const primitive of mesh.listPrimitives()) {
+        if (wanted.has(primitive.getMaterial()?.getName() ?? "")) mesh.removePrimitive(primitive);
+      }
+    }
+    for (const mesh of document.getRoot().listMeshes()) if (mesh.listPrimitives().length === 0) mesh.dispose();
+    // Drop the materials and textures nothing uses any more, so the file does
+    // not still carry the museum floor it no longer draws.
+    await document.transform(prune());
+    triangles = triangleCount(document);
+  }
+  // One primitive per surface type, not one per imported part. A museum scan can
+  // arrive as ten meshes sharing a single material, which is ten draw calls for
+  // nothing; joining keeps the UVs and the material assignment intact.
+  const primitivesBefore = document.getRoot().listMeshes().reduce((sum, mesh) => sum + mesh.listPrimitives().length, 0);
+  await document.transform(join({ keepNamed: false }));
+  const primitivesAfter = document.getRoot().listMeshes().reduce((sum, mesh) => sum + mesh.listPrimitives().length, 0);
   await resizeTextures(document, cap);
+  if (item.colourGrade) await gradeBaseColour(document, item.colourGrade);
+  if (item.textureCapSurface !== undefined) await capNonAlbedo(document, item.textureCapSurface);
+  if (item.roughnessFloor !== undefined) await applyRoughnessFloor(document, item.roughnessFloor);
   const box = boundsWorld(document);
   if (box) bakeOrigin(document, box);
   const size = box ? sizeOf(box) : null;
@@ -367,7 +568,9 @@ const buildMesh = async (
   const runtimePath = resolve(REPO_ROOT, item.runtimePath);
   mkdirSync(dirname(runtimePath), { recursive: true });
   await io.write(runtimePath, document);
-  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px; origin rebaked to footprint centre, base at y=0${scaleNote}; repacked as GLB`;
+  const gradeNote = item.colourGrade ? `; albedo graded (saturation ${item.colourGrade.saturation ?? 1}, brightness ${item.colourGrade.brightness ?? 1})` : "";
+  const joinNote = primitivesAfter < primitivesBefore ? `; ${primitivesBefore} primitives joined into ${primitivesAfter}` : "";
+  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px${gradeNote}${joinNote}; origin rebaked to footprint centre, base at y=0${scaleNote}; repacked as GLB`;
   return { triangles, size, colliderPath, modifications };
 };
 
@@ -375,6 +578,30 @@ const findFile = (entry: LockEntry, pattern: RegExp): string => {
   const found = entry.files.find((file) => pattern.test(basename(file.path)));
   if (!found) throw new Error(`${entry.assetId}: no file matching ${String(pattern)}`);
   return found.path;
+};
+
+/**
+ * Grades the base colour of every material in a document. Photogrammetry
+ * arrives with the colour of the place it was shot, and a rust-orange rock
+ * fights the pale limestone the plateau is made of. The normal and ORM maps are
+ * untouched: only the albedo carries the hue.
+ */
+const gradeBaseColour = async (
+  document: Document,
+  grade: { readonly saturation?: number; readonly brightness?: number },
+): Promise<void> => {
+  const seen = new Set<unknown>();
+  for (const material of document.getRoot().listMaterials()) {
+    const texture = material.getBaseColorTexture();
+    const image = texture?.getImage();
+    if (!texture || !image || seen.has(image)) continue;
+    seen.add(image);
+    const graded = await sharp(Buffer.from(image))
+      .modulate({ saturation: grade.saturation ?? 1, brightness: grade.brightness ?? 1 })
+      .jpeg({ quality: 92 })
+      .toBuffer();
+    texture.setImage(new Uint8Array(graded)).setMimeType("image/jpeg");
+  }
 };
 
 /** A 1 m quad carrying the whole PBR set, so a material travels as one GLB. */

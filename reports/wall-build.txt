@@ -1,0 +1,7 @@
+{
+  "outPath": "assets/runtime/test/hiero_wall_preview.glb",
+  "triangles": 16000,
+  "columns": 100,
+  "rows": 80,
+  "quadMeters": 0.02
+}

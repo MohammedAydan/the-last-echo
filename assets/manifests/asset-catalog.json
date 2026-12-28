@@ -893,6 +893,1799 @@
       "colliderPath": null,
       "bytes": 1530066,
       "notes": "High white sun over an arid pan. Bleached, shadowless noon."
+    },
+    {
+      "assetId": "env.rock.boulder_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_boulder_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/rock_07",
+      "creator": "Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 6000,
+      "sizeMeters": [
+        1.26,
+        1.08,
+        2.4
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/rock_boulder_01_collider.glb",
+      "bytes": 390424,
+      "notes": "Weathered sandstone boulder, 3.2 m tall. Reads as the limestone blocks and boulder fall at the plateau edge and in the rock void; silhouette carries at distance. Authored at 2.4 m: the source scan is rock_07 at its capture size, and the scout's stated size was not in the file."
+    },
+    {
+      "assetId": "env.temple.dendur",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/temple_dendur.glb",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/547802",
+      "creator": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 11086,
+      "sizeMeters": [
+        12.75,
+        7.03,
+        27.44
+      ],
+      "textureCapPixels": 2048,
+      "colliderPath": "assets/runtime/env/temple_dendur_collider.glb",
+      "bytes": 1702932,
+      "notes": "The Temple of Dendur, Met object 547802, full photogrammetry at real size. Gallery floor cut in the build. 2048 textures because it is a 27 m monument the player walks through."
+    },
+    {
+      "assetId": "prop.statue.yuny_renenutet",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_yuny_renenutet.glb",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/544740",
+      "creator": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 8107,
+      "sizeMeters": [
+        0.56,
+        0.84,
+        0.73
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/statue_yuny_renenutet_collider.glb",
+      "bytes": 1255968,
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures."
+    },
+    {
+      "assetId": "prop.tool.crowbar_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/crowbar_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/crowbar_01",
+      "creator": "Alexander Otterbeck",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2300,
+      "sizeMeters": [
+        0.04,
+        0.56,
+        0.13
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/crowbar_01_collider.glb",
+      "bytes": 222676,
+      "notes": "Crowbar. Iron, used for levering blocks and opening crates."
+    },
+    {
+      "assetId": "prop.stool.folding_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/folding_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/folding_wooden_stool",
+      "creator": "Ulan Cabanilla",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.53,
+        0.44,
+        0.55
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/folding_01_collider.glb",
+      "bytes": 331276,
+      "notes": "Folding wooden stool for the camp."
+    },
+    {
+      "assetId": "prop.jug.metal_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/metal_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/metal_jug",
+      "creator": "Anzor Lezhava",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.2,
+        0.29,
+        0.2
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/metal_01_collider.glb",
+      "bytes": 224956,
+      "notes": "Metal water jug for the mess table."
+    },
+    {
+      "assetId": "prop.shoring.pier_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/pier_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/modular_wooden_pier",
+      "creator": "Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 5984,
+      "sizeMeters": [
+        3.09,
+        7.51,
+        19.03
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/pier_01_collider.glb",
+      "bytes": 834308,
+      "notes": "Modular timber pier, 19 m of posts and planks. Source for shoring and scaffold pieces; capped hard because the source is 84780 triangles."
+    },
+    {
+      "assetId": "prop.bed.iron_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/iron_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/old_bed_frame",
+      "creator": "Luca B",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3998,
+      "sizeMeters": [
+        0.9,
+        1.2,
+        2
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/iron_01_collider.glb",
+      "bytes": 433908,
+      "notes": "Iron bed frame for the sleeping tent."
+    },
+    {
+      "assetId": "prop.compass.brass_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/brass_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/seadogs_compass",
+      "creator": "Benny Weimer",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2997,
+      "sizeMeters": [
+        0.08,
+        0.09,
+        0.15
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/brass_01_collider.glb",
+      "bytes": 400112,
+      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render."
+    },
+    {
+      "assetId": "prop.basket.wicker_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wicker_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/wicker_basket_01",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2468,
+      "sizeMeters": [
+        0.38,
+        0.12,
+        0.29
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wicker_02_collider.glb",
+      "bytes": 329172,
+      "notes": "Open wicker basket for finds and tools."
+    },
+    {
+      "assetId": "prop.basket.wicker_03",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wicker_03.glb",
+      "sourceUrl": "https://polyhaven.com/a/wicker_basket_02",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2998,
+      "sizeMeters": [
+        0.37,
+        0.22,
+        0.27
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wicker_03_collider.glb",
+      "bytes": 379612,
+      "notes": "Wicker basket with a lid."
+    },
+    {
+      "assetId": "prop.broom.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_broom",
+      "creator": "Balen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2991,
+      "sizeMeters": [
+        0.49,
+        1.45,
+        0.11
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
+      "bytes": 477816,
+      "notes": "Wooden broom for sweeping the trench edge."
+    },
+    {
+      "assetId": "prop.bucket.wooden_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wooden_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_bucket_02",
+      "creator": "James Ray Cock",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2998,
+      "sizeMeters": [
+        0.61,
+        0.35,
+        0.61
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wooden_02_collider.glb",
+      "bytes": 360524,
+      "notes": "Second wooden bucket, different staves."
+    },
+    {
+      "assetId": "prop.ladder.wooden_04",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wooden_04.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_ladder_02",
+      "creator": "JN_3DPRINTINGNERD",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        0.99,
+        1.72,
+        0.62
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wooden_04_collider.glb",
+      "bytes": 336184,
+      "notes": "Second wooden ladder, shorter than the 3.5 m one."
+    },
+    {
+      "assetId": "prop.stool.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_stool_01",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.42,
+        0.44,
+        0.44
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
+      "bytes": 328544,
+      "notes": "Wooden stool."
+    },
+    {
+      "assetId": "prop.sarcophagus.harkhebit",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sarcophagus_harkhebit.glb",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/548211",
+      "creator": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 15999,
+      "sizeMeters": [
+        1.26,
+        2.57,
+        1.31
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sarcophagus_harkhebit_collider.glb",
+      "bytes": 1388416,
+      "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that."
+    },
+    {
+      "assetId": "prop.statue.horus_falcon",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_horus_falcon.glb",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/544887",
+      "creator": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 15000,
+      "sizeMeters": [
+        0.2,
+        0.72,
+        0.48
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/statue_horus_falcon_collider.glb",
+      "bytes": 791076,
+      "notes": "Horus falcon, Met object 544887, photogrammetry."
+    },
+    {
+      "assetId": "prop.relief.barley",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/relief_barley.glb",
+      "sourceUrl": "https://www.metmuseum.org/art/collection/search/544065",
+      "creator": "The Metropolitan Museum of Art",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 15000,
+      "sizeMeters": [
+        0.53,
+        0.25,
+        0.1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/relief_barley_collider.glb",
+      "bytes": 1538496,
+      "notes": "Ripe barley relief, Met object 544065, photogrammetry."
+    },
+    {
+      "assetId": "prop.statue.khonsu",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_khonsu.glb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:khonsu.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licence": "CC BY-SA 4.0 / CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.61,
+        2.49,
+        0.81
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/statue_khonsu_collider.glb",
+      "bytes": 367200,
+      "notes": "khonsu, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.ra_horakhty",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_ra_horakhty.glb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:ra_horakhty.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licence": "CC BY-SA 4.0 / CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.68,
+        2.17,
+        0.7
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/statue_ra_horakhty_collider.glb",
+      "bytes": 367276,
+      "notes": "ra_horakhty, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.hapi_scribe",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_hapi_scribe.glb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:hapi_scribe.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licence": "CC BY-SA 4.0 / CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.72,
+        1.12,
+        0.75
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/statue_hapi_scribe_collider.glb",
+      "bytes": 367284,
+      "notes": "hapi_scribe, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.thutmose_iii",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_thutmose_iii.glb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:thutmose_iii.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licence": "CC BY-SA 4.0 / CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.5,
+        1.52,
+        0.83
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/statue_thutmose_iii_collider.glb",
+      "bytes": 367284,
+      "notes": "thutmose_iii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.pen_menkh",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_pen_menkh.glb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:pen_menkh.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licence": "CC BY-SA 4.0 / CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "triangles": 8000,
+      "sizeMeters": [
+        1,
+        2.7,
+        0.97
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/statue_pen_menkh_collider.glb",
+      "bytes": 367280,
+      "notes": "pen_menkh, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.amun_ra",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_amun_ra.glb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:amun_ra.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licence": "CC BY-SA 4.0 / CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.91,
+        2.53,
+        1.14
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/statue_amun_ra_collider.glb",
+      "bytes": 367280,
+      "notes": "amun_ra, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.ramesses_ii",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_ramesses_ii.glb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:ramesses_ii.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licence": "CC BY-SA 4.0 / CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "triangles": 7997,
+      "sizeMeters": [
+        28.43,
+        48.76,
+        14.58
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/statue_ramesses_ii_collider.glb",
+      "bytes": 368400,
+      "notes": "ramesses_ii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.bush.quiver_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/bush_quiver_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/dead_quiver_branch_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3998,
+      "sizeMeters": [
+        0.25,
+        0.44,
+        0.23
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/bush_quiver_01_collider.glb",
+      "bytes": 405592,
+      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG."
+    },
+    {
+      "assetId": "env.veg.bark_debris_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_bark_debris_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/bark_debris_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4238,
+      "sizeMeters": [
+        1.21,
+        0.11,
+        0.67
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_bark_debris_01_collider.glb",
+      "bytes": 567556,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.cheiridopsis_succulent",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_cheiridopsis_succulent.glb",
+      "sourceUrl": "https://polyhaven.com/a/cheiridopsis_succulent",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4013,
+      "sizeMeters": [
+        2.16,
+        0.27,
+        0.96
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_cheiridopsis_succulent_collider.glb",
+      "bytes": 434348,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+    },
+    {
+      "assetId": "env.veg.dead_quiver_branch_02",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_dead_quiver_branch_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/dead_quiver_branch_02",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3990,
+      "sizeMeters": [
+        0.29,
+        0.53,
+        0.2
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_dead_quiver_branch_02_collider.glb",
+      "bytes": 326108,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dead_quiver_trunk",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_dead_quiver_trunk.glb",
+      "sourceUrl": "https://polyhaven.com/a/dead_quiver_trunk",
+      "creator": "James Ray Cock, Dario Barresi, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3986,
+      "sizeMeters": [
+        0.31,
+        1.99,
+        0.27
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_dead_quiver_trunk_collider.glb",
+      "bytes": 306428,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dead_tree_trunk",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk.glb",
+      "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        3.05,
+        0.29,
+        0.28
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
+      "bytes": 369996,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dead_tree_trunk_02",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk_02",
+      "creator": "Jenelle van Heerden, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3992,
+      "sizeMeters": [
+        4.05,
+        1.05,
+        1.05
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_02_collider.glb",
+      "bytes": 443036,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dry_branches_medium_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_dry_branches_medium_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/dry_branches_medium_01",
+      "creator": "Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3997,
+      "sizeMeters": [
+        1.06,
+        0.34,
+        1.3
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_dry_branches_medium_01_collider.glb",
+      "bytes": 479268,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dry_quiver_leaf",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_dry_quiver_leaf.glb",
+      "sourceUrl": "https://polyhaven.com/a/dry_quiver_leaf",
+      "creator": "Greg Zaal, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3998,
+      "sizeMeters": [
+        0.4,
+        0.42,
+        0.19
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_dry_quiver_leaf_collider.glb",
+      "bytes": 414692,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+    },
+    {
+      "assetId": "env.veg.grass_medium_02",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_grass_medium_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/grass_medium_02",
+      "creator": "Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3997,
+      "sizeMeters": [
+        1.31,
+        0.41,
+        0.43
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_grass_medium_02_collider.glb",
+      "bytes": 239824,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+    },
+    {
+      "assetId": "env.veg.othonna_cerarioides",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_othonna_cerarioides.glb",
+      "sourceUrl": "https://polyhaven.com/a/othonna_cerarioides",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3934,
+      "sizeMeters": [
+        3.97,
+        1.93,
+        1.78
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_othonna_cerarioides_collider.glb",
+      "bytes": 616184,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+    },
+    {
+      "assetId": "env.veg.root_cluster_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_root_cluster_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/root_cluster_01",
+      "creator": "Jenelle van Heerden, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4489,
+      "sizeMeters": [
+        4.11,
+        1.51,
+        2.68
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_root_cluster_01_collider.glb",
+      "bytes": 440936,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.root_cluster_02",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_root_cluster_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/root_cluster_02",
+      "creator": "Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 6781,
+      "sizeMeters": [
+        2.38,
+        0.2,
+        2.7
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_root_cluster_02_collider.glb",
+      "bytes": 484496,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.searsia_lucida",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_searsia_lucida.glb",
+      "sourceUrl": "https://polyhaven.com/a/searsia_lucida",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 7230,
+      "sizeMeters": [
+        4.73,
+        2.28,
+        2.79
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_searsia_lucida_collider.glb",
+      "bytes": 683940,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+    },
+    {
+      "assetId": "env.veg.single_root",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_single_root.glb",
+      "sourceUrl": "https://polyhaven.com/a/single_root",
+      "creator": "Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        0.56,
+        0.18,
+        1.84
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_single_root_collider.glb",
+      "bytes": 332484,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.tree_stump_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_tree_stump_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/tree_stump_01",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3999,
+      "sizeMeters": [
+        1.43,
+        0.57,
+        1.59
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_tree_stump_01_collider.glb",
+      "bytes": 471324,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.tree_stump_02",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_tree_stump_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/tree_stump_02",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3996,
+      "sizeMeters": [
+        1.52,
+        0.52,
+        1.39
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_tree_stump_02_collider.glb",
+      "bytes": 441400,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.wild_rooibos_bush",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_wild_rooibos_bush.glb",
+      "sourceUrl": "https://polyhaven.com/a/wild_rooibos_bush",
+      "creator": "James Ray Cock, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3939,
+      "sizeMeters": [
+        2.27,
+        0.53,
+        0.83
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/veg_wild_rooibos_bush_collider.glb",
+      "bytes": 436340,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+    },
+    {
+      "assetId": "prop.statue.thoth",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/thoth.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-thoth",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.02,
+        0.1,
+        0.03
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/thoth_collider.glb",
+      "bytes": 367172,
+      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.osiris",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/osiris.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-osiris",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 7998,
+      "sizeMeters": [
+        0.03,
+        0.11,
+        0.03
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/osiris_collider.glb",
+      "bytes": 367316,
+      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.brooklyn_woman",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/brooklyn_woman.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-brooklyn_woman",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.02,
+        0.06,
+        0.02
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/brooklyn_woman_collider.glb",
+      "bytes": 367200,
+      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.anubis",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/anubis.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-anubis",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 7998,
+      "sizeMeters": [
+        0.09,
+        0.09,
+        0.07
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/anubis_collider.glb",
+      "bytes": 367240,
+      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.anubis_head",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/anubis_head.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-anubis_head",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.1,
+        0.12,
+        0.08
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/anubis_head_collider.glb",
+      "bytes": 367296,
+      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.taweret",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/taweret.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-taweret",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 7984,
+      "sizeMeters": [
+        0.19,
+        0.19,
+        0.07
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/taweret_collider.glb",
+      "bytes": 365832,
+      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.isis_bust",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/isis_bust.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-isis_bust",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.06,
+        0.15,
+        0.06
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/isis_bust_collider.glb",
+      "bytes": 367300,
+      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.sphinx_hatshepsut",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sphinx_hatshepsut.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-sphinx_hatshepsut",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.08,
+        0.12,
+        0.08
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/sphinx_hatshepsut_collider.glb",
+      "bytes": 367292,
+      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.relief.horus",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/relief_horus.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-relief_horus",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 8000,
+      "sizeMeters": [
+        0.06,
+        0.07,
+        0
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": null,
+      "bytes": 367304,
+      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.relief.queen",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/relief_queen.glb",
+      "sourceUrl": "https://archive.org/details/thingiverse-relief_queen",
+      "creator": "Internet Archive (Thingiverse mirror)",
+      "licence": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenceUrl": "https://archive.org/about/terms.php",
+      "triangles": 7996,
+      "sizeMeters": [
+        0.03,
+        0.04,
+        0
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": null,
+      "bytes": 367176,
+      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "mat.rock.excavated_soil_wall_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/rock_excavated_soil_wall.glb",
+      "sourceUrl": "https://polyhaven.com/a/excavated_soil_wall",
+      "creator": "Amal Kumar",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 2790024,
+      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface."
+    },
+    {
+      "assetId": "mat.rock.cliff_side_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/rock_cliff_side.glb",
+      "sourceUrl": "https://polyhaven.com/a/cliff_side",
+      "creator": "James Ray Cock, Jenelle van Heerden, Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 2420748,
+      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface."
+    },
+    {
+      "assetId": "mat.rock.quarry_wall_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/rock_quarry_wall.glb",
+      "sourceUrl": "https://polyhaven.com/a/quarry_wall",
+      "creator": "Dimitrios Savva",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 2863304,
+      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface."
+    },
+    {
+      "assetId": "mat.sand.trampled_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/sand_trampled.glb",
+      "sourceUrl": "https://polyhaven.com/a/sand_01",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 1495972,
+      "notes": "Sand 01 at a 1.5 m tile: trampled sand-clay for the working surfaces of the dig. Tile size 1.5 m: set UVs so one texture repeat covers 1.5 m on the surface."
+    },
+    {
+      "assetId": "mat.ground.dry_crust_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/ground_dry_crust.glb",
+      "sourceUrl": "https://polyhaven.com/a/dry_ground_01",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 1034448,
+      "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
+    },
+    {
+      "assetId": "prop.relief.false_door_hero",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/relief_false_door.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/egyptian-false-door-about-2400-bce-ffe4b699e75849d59d8efe47d3538f03",
+      "creator": "Minneapolis Institute of Art",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "triangles": 21386,
+      "sizeMeters": [
+        1.16,
+        1.55,
+        0.12
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
+      "bytes": 1664248,
+      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and... Scale corrected to the museum record (154.9 x 115.8 x 11.4 cm): the file's longest side was 1.81 m, so every axis is scaled by 0.856 and the built asset measures 1.55 x 1.16 x 0.12 m."
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_02",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_02",
+      "creator": "Greg Zaal, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3997,
+      "sizeMeters": [
+        2.52,
+        0.88,
+        1.23
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_02_collider.glb",
+      "bytes": 2416456,
+      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_03",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_03",
+      "creator": "Jenelle van Heerden, Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        2.4,
+        1.47,
+        3.06
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_03_collider.glb",
+      "bytes": 1947180,
+      "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_04",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_04",
+      "creator": "Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        2.52,
+        1.9,
+        2.48
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_04_collider.glb",
+      "bytes": 1999196,
+      "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_05",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_05",
+      "creator": "Jenelle van Heerden, Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        1.36,
+        0.53,
+        0.75
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_05_collider.glb",
+      "bytes": 2308908,
+      "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_06",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_06",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        0.67,
+        0.65,
+        1.21
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_06_collider.glb",
+      "bytes": 2356160,
+      "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulders_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulders_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3998,
+      "sizeMeters": [
+        1.06,
+        0.25,
+        0.58
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulders_01_collider.glb",
+      "bytes": 2336300,
+      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "env.rock.namaqualand_rocks_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_rocks_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1996,
+      "sizeMeters": [
+        1.45,
+        0.15,
+        0.21
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_rocks_01_collider.glb",
+      "bytes": 2401184,
+      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "env.rock.namaqualand_stones_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_stones_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_stones_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1996,
+      "sizeMeters": [
+        1.02,
+        0.08,
+        0.11
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_stones_01_collider.glb",
+      "bytes": 2167692,
+      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "env.rock.moon_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_01",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden, Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2994,
+      "sizeMeters": [
+        0.21,
+        0.08,
+        0.11
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_01_collider.glb",
+      "bytes": 1340796,
+      "notes": "Small rock, 21 cm: scatter detail. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.moon_03",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_03.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_03",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.11,
+        0.06,
+        0.09
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_03_collider.glb",
+      "bytes": 1409544,
+      "notes": "Small rock, 11 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.moon_04",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_04.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_04",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.12,
+        0.05,
+        0.17
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_04_collider.glb",
+      "bytes": 1427868,
+      "notes": "Small rock, 12 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.moon_05",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_05.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_05",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.07,
+        0.07,
+        0.08
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_05_collider.glb",
+      "bytes": 1376184,
+      "notes": "Small rock, 7 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.moon_06",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_06.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_06",
+      "creator": "Greg Zaal, Jenelle van Heerden, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.09,
+        0.06,
+        0.09
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_06_collider.glb",
+      "bytes": 1391224,
+      "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.terrain.giza_plateau",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/terrain_giza_plateau.glb",
+      "sourceUrl": "",
+      "creator": "USGS elevation data, masked by the terrain scout",
+      "licence": "USGS (public domain) / per delivery",
+      "licenceUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "triangles": 39999,
+      "sizeMeters": [
+        4000,
+        109.01,
+        4000
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/terrain_giza_plateau_collider.glb",
+      "bytes": 727952,
+      "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned."
+    },
+    {
+      "assetId": "env.rock.sand_rocks_small_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
+      "creator": "Rob Tuytel, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 14788,
+      "sizeMeters": [
+        4.63,
+        0.53,
+        3.88
+      ],
+      "textureCapPixels": 2048,
+      "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
+      "bytes": 2968052,
+      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.namaqualand_cliff_02",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_cliff_02",
+      "creator": "Dario Barresi, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 12000,
+      "sizeMeters": [
+        20.23,
+        7.18,
+        6.59
+      ],
+      "textureCapPixels": 2048,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_cliff_02_collider.glb",
+      "bytes": 2560188,
+      "notes": "Cliff face, 20.2 x 6.6 x 7.2 m: the plateau edge. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dawn.hdr",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_dawn",
+      "creator": "Jarod Guest, Greg Zaal",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1539622,
+      "notes": "Aarfontein Dawn, sunrise, clear, medium contrast. Pre-sunrise twilight: deep blue zenith, moon in frame, sun still below the horizon. The 'first light' sky for the opening dig chapter."
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn_2",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dawn_2.hdr",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_dawn_2",
+      "creator": "Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1486826,
+      "notes": "Aarfontein Dawn 2, sunrise, partly_cloudy, low contrast. Soft dawn with cloud cover, low contrast (4.5 EV). Background sky behind tents when no hard sun should be visible."
+    },
+    {
+      "assetId": "sky.sunrise.kiara_1_dawn",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/kiara_1_dawn.hdr",
+      "sourceUrl": "https://polyhaven.com/a/kiara_1_dawn",
+      "creator": "Greg Zaal",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1475077,
+      "notes": "Kiara 1 Dawn, sunrise, partly_cloudy, medium contrast. Purple-pink dawn over red rock. Reads stylised; use as a horror tint, not the realistic plate."
+    },
+    {
+      "assetId": "sky.sunrise.klippad_dawn_2",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/klippad_dawn_2.hdr",
+      "sourceUrl": "https://polyhaven.com/a/klippad_dawn_2",
+      "creator": "Greg Zaal",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1645375,
+      "notes": "Klippad Dawn 2, sunrise, partly_cloudy, low contrast. Flattest dawn in the set (2.5 EV), hazy and low contrast: dust in the air before sunrise."
+    },
+    {
+      "assetId": "sky.sunrise.noga",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/noga.hdr",
+      "sourceUrl": "https://polyhaven.com/a/noga",
+      "creator": "Greg Zaal",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1674992,
+      "notes": "Noga, sunrise, clear, high contrast. Sunrise over open dry veld, clear and hard (6.3 EV). Long shadows across sand."
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_dawn_puresky",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/qwantani_dawn_puresky.hdr",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_dawn_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1053221,
+      "notes": "Qwantani Dawn (Pure Sky), sunrise, clear, low contrast. Sky only, no terrain. Drop-in dome replacement for dawn without adding any ground to the reflection."
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_sunrise_puresky",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/qwantani_sunrise_puresky.hdr",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_sunrise_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1033946,
+      "notes": "Qwantani Sunrise (Pure Sky), sunrise, clear, low contrast. Sky only, sun 2 deg up. Dome and IBL for sunrise."
+    },
+    {
+      "assetId": "sky.morning.kiara_3_morning",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/kiara_3_morning.hdr",
+      "sourceUrl": "https://polyhaven.com/a/kiara_3_morning",
+      "creator": "Greg Zaal",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1677384,
+      "notes": "Kiara 3 Morning, morning, partly_cloudy, high contrast. Arid valley, sun 21 deg, partly cloudy: a 9-10 am dig."
+    },
+    {
+      "assetId": "sky.morning.kloofendal_28d_misty_puresky",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/kloofendal_28d_misty_puresky.hdr",
+      "sourceUrl": "https://polyhaven.com/a/kloofendal_28d_misty_puresky",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1235831,
+      "notes": "Kloofendal 28d Misty (Pure Sky), morning, fog, medium contrast. "
+    },
+    {
+      "assetId": "sky.morning.qwantani_morning_puresky",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/qwantani_morning_puresky.hdr",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_morning_puresky",
+      "creator": "Jarod Guest",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1118343,
+      "notes": "Qwantani Morning (Pure Sky), morning, clear, high contrast. Sky only, clear morning. Mid-morning dome."
+    },
+    {
+      "assetId": "sky.afternoon.aarfontein_dirt_road",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dirt_road.hdr",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_dirt_road",
+      "creator": "Jarod Guest, Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1475206,
+      "notes": "Aarfontein Dirt Road, afternoon, clear, high contrast. Late morning over a dirt track, strong bounce from pale sand (5.7 EV)."
+    },
+    {
+      "assetId": "sky.afternoon.parched_canal",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/parched_canal.hdr",
+      "sourceUrl": "https://polyhaven.com/a/parched_canal",
+      "creator": "Sergej Majboroda",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1639284,
+      "notes": "Parched Canal, afternoon, partly_cloudy, high contrast. "
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_puresky",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/qwantani_late_afternoon_puresky.hdr",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1115880,
+      "notes": "Qwantani Late Afternoon (Pure Sky), afternoon, clear, high contrast. Sky only, late afternoon."
+    },
+    {
+      "assetId": "sky.dusk.aarfontein_dusk",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dusk.hdr",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_dusk",
+      "creator": "Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1597055,
+      "notes": "Aarfontein Dusk, dusk, overcast, low contrast. Overcast dusk, flat and cool (2.6 EV): sun gone, sky still lit."
+    },
+    {
+      "assetId": "sky.dusk.qwantani_dusk_1_puresky",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/qwantani_dusk_1_puresky.hdr",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_dusk_1_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 952192,
+      "notes": "Qwantani Dusk 1 (Pure Sky), dusk, partly_cloudy, low contrast. Sky only, dusk, very flat (2.0 EV). Dome for after-sunset scenes."
+    },
+    {
+      "assetId": "env.rocks.sand_cluster",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 14788,
+      "sizeMeters": [
+        4.626,
+        0.535,
+        3.883
+      ],
+      "bytes": 2968052
+    },
+    {
+      "assetId": "env.wood.dead_trunk",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk.glb",
+      "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        3.051,
+        0.29,
+        0.278
+      ],
+      "bytes": 369996
+    },
+    {
+      "assetId": "prop.relief.hiero_slab_hero",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/relief_hiero_slab.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "creator": "Rijksmuseum van Oudheden (National Museum of Antiquities)",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "triangles": 33265,
+      "sizeMeters": [
+        0.11,
+        0.11,
+        0.04
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/relief_hiero_slab_collider.glb",
+      "bytes": 1114652,
+      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm."
+    },
+    {
+      "assetId": "prop.statue.tjairy_hathor",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/statue_tjairy_hathor.glb",
+      "sourceUrl": "https://sketchfab.com/",
+      "creator": "Sketchfab contributor",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "triangles": 19908,
+      "sizeMeters": [
+        0.54,
+        1.3,
+        0.79
+      ],
+      "textureCapPixels": 2048,
+      "colliderPath": "assets/runtime/colliders/statue_tjairy_hathor_collider.glb",
+      "bytes": 1970872,
+      "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it."
+    },
+    {
+      "assetId": "prop.sarcophagus.aset_iri_khites",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
+      "sourceUrl": "https://sketchfab.com/",
+      "creator": "Sketchfab contributor",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "triangles": 39995,
+      "sizeMeters": [
+        0.56,
+        2.07,
+        2.26
+      ],
+      "textureCapPixels": 2048,
+      "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
+      "bytes": 4422800,
+      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the result must not be treated as a verified size."
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_a",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/relief_hiero_wall_a.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "creator": "Rijksmuseum van Oudheden",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 2048,
+      "bytes": 753772,
+      "notes": "Baked wall material from the hieroglyph relief; tile 0.5 m."
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_b",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/relief_hiero_wall_b.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "creator": "Rijksmuseum van Oudheden",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 2048,
+      "bytes": 753772,
+      "notes": "Baked wall material from the hieroglyph relief; tile 0.5 m."
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_c",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/relief_hiero_wall_c.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "creator": "Rijksmuseum van Oudheden",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 2048,
+      "bytes": 753772,
+      "notes": "Baked wall material from the hieroglyph relief; tile 0.5 m."
     }
   ]
 }

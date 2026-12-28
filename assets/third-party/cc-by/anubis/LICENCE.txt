@@ -1,0 +1,3 @@
+Asset: anubis
+Source: Internet Archive (Thingiverse mirror of a museum scan)
+Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
