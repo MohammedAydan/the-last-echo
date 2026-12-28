@@ -168,6 +168,8 @@ for (let i = 0; i < seamPts.length; i += 1) {
 
 // ---- normals by face accumulation -----------------------------------------
 normals.length = positions.length;
+// Holes read as undefined, and undefined + a face normal is NaN: fill first.
+for (let i = 0; i < normals.length; i += 1) normals[i] = 0;
 const P = positions;
 for (let i = 0; i < indices.length; i += 3) {
   const i0 = indices[i] * 3, i1 = indices[i + 1] * 3, i2 = indices[i + 2] * 3;
