@@ -34,7 +34,8 @@ import {
   type AudioZoneId,
   type Vec3,
 } from "@echo/shared-contracts";
-import { SURFACES } from "@echo/gameplay";
+import { INTERACTION_SOUNDS, SURFACES, soundsForInteraction } from "@echo/gameplay";
+import { AMBIENCE_PROFILES } from "@echo/audio-system";
 import { loadRegistry } from "../helpers/repo.js";
 
 const zone = (overrides: Partial<AudioZone> = {}): AudioZone => ({
@@ -252,9 +253,40 @@ describe("licensed audio leads the mix", () => {
     }
   });
 
-  it("has a music bus event for the sting and nothing else on it", () => {
+  it("keeps music on the music bus, non-spatial and loop only where the file loops", () => {
     const music = AUDIO_EVENTS.filter((definition) => definition.bus === "music");
-    expect(music.map((definition) => definition.id)).toEqual(["audio.music.sting"]);
+    // The sting plus the licensed cue library (batch 4). The bible forbids
+    // constant music, so cues are triggered, never layered into a bed profile.
+    expect(music.map((definition) => definition.id)).toContain("audio.music.sting");
+    for (const definition of music) {
+      expect(definition.spatial, `${definition.id} must not be positional`).toBe(false);
+      expect(definition.maxDistance).toBe(0);
+    }
+    const loops = music.filter((definition) => definition.loop).map((definition) => definition.id);
+    expect(loops.sort()).toEqual(["audio.music.desert_loop", "audio.music.watch_the_sand"]);
+    for (const profile of Object.values(AMBIENCE_PROFILES)) {
+      for (const layer of profile.layers) {
+        expect(
+          audioEventDefinition(layer.event)?.bus,
+          `${profile.id} must not layer music (${layer.event})`,
+        ).not.toBe("music");
+      }
+    }
+  });
+});
+
+describe("bed balance", () => {
+  it("keeps every layer inside a window where it is heard but never leads the profile", () => {
+    for (const profile of Object.values(AMBIENCE_PROFILES)) {
+      const gains = profile.layers.map((layer) => layer.gainDb);
+      const lead = Math.max(...gains);
+      for (const layer of profile.layers) {
+        // A layer more than 26 dB under the lead bed is silent in practice, and
+        // a layer above the lead means the profile is named for the wrong thing.
+        expect(layer.gainDb, `${profile.id}/${layer.event} is buried`).toBeGreaterThanOrEqual(lead - 26);
+        expect(layer.gainDb, `${profile.id}/${layer.event} leads the profile`).toBeLessThanOrEqual(lead);
+      }
+    }
   });
 });
 
@@ -274,5 +306,21 @@ describe("surfaces", () => {
       const definition = audioEventDefinition(`audio.step.${surface}`)!;
       expect(definition.variants[0], `${surface} does not lead with a licensed take`).toContain("_cc0_");
     }
+  });
+});
+
+describe("interaction sounds", () => {
+  it("names a catalog event for every interaction that makes a sound", () => {
+    const entries = Object.entries(INTERACTION_SOUNDS);
+    expect(entries.length).toBeGreaterThan(4);
+    for (const [interactionId, sound] of entries) {
+      expect(audioEventDefinition(sound.enter), `${interactionId} enter`).toBeDefined();
+      if (sound.exit !== undefined) expect(audioEventDefinition(sound.exit), `${interactionId} exit`).toBeDefined();
+    }
+  });
+
+  it("has no sound for an interaction it does not know", () => {
+    expect(soundsForInteraction("not_an_interaction")).toBeUndefined();
+    expect(soundsForInteraction("open_door")?.enter).toBe("audio.foley.door.wood_open");
   });
 });

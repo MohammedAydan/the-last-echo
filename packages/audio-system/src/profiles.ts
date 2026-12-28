@@ -46,6 +46,9 @@ export const AMBIENCE_PROFILES: Readonly<Record<AmbienceProfileId, AmbienceProfi
       layer("audio.ambience.camp", -12, 0.03, 2),
       layer("audio.ambience.birds_dawn", -24, 0.02, 3),
       layer("audio.ambience.city_hum", -22, 0.01, 2),
+      // Camp far behind you: fire and voices only as a wash, never close.
+      layer("audio.ambience.fire_camp", -12, 0.03, 2),
+      layer("audio.ambience.camp_murmur", -16, 0.02, 2),
     ],
   },
   camp_generator: {
@@ -53,14 +56,24 @@ export const AMBIENCE_PROFILES: Readonly<Record<AmbienceProfileId, AmbienceProfi
     reverb: "open_air",
     trimDb: -3,
     description: "A generator running under everything, wind outside the canvas.",
-    layers: [layer("audio.ambience.generator", 0, 0.09, 1.5), layer("audio.ambience.wind_open", -10, 0.04, 2)],
+    layers: [
+      layer("audio.ambience.generator", 0, 0.09, 1.5),
+      layer("audio.ambience.wind_open", -10, 0.04, 2),
+      layer("audio.ambience.fire_camp", -6, 0.05, 3),
+      layer("audio.ambience.crickets_night", -14, 0.02, 2),
+      layer("audio.ambience.camp_murmur", -16, 0.02, 3),
+    ],
   },
   tent_interior: {
     id: "tent_interior",
     reverb: "small_room",
     trimDb: -4,
     description: "Canvas walls killing the wind, a room tone with no air movement.",
-    layers: [layer("audio.ambience.room_tone", 0), layer("audio.ambience.wind_open", -20, 0.04, 2)],
+    layers: [
+      layer("audio.ambience.room_tone", 0),
+      layer("audio.ambience.wind_open", -20, 0.04, 2),
+      layer("audio.ambience.camp_murmur", -26, 0.02, 2),
+    ],
   },
   dig_trench: {
     id: "dig_trench",
@@ -75,6 +88,13 @@ export const AMBIENCE_PROFILES: Readonly<Record<AmbienceProfileId, AmbienceProfi
     trimDb: -2,
     description: "A corridor that answers: room tone with a long tail and no wind.",
     layers: [layer("audio.ambience.tunnel", 0, 0.04, 1.5), layer("audio.ambience.room_tone", -6)],
+  },
+  stone_interior: {
+    id: "stone_interior",
+    reverb: "small_room",
+    trimDb: -4,
+    description: "A stone room with no wind: room tone, a little water, and every step answering off the walls.",
+    layers: [layer("audio.ambience.room_tone", 0), layer("audio.ambience.tunnel", -18, 0.04, 2)],
   },
   street_night: {
     id: "street_night",
