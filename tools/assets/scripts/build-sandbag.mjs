@@ -51,7 +51,7 @@ const cordMat = dark.clone().setName("mat.fabric.hessian_cord_01").setBaseColorF
 function roundedRect(cw, ch, r) {
   const pts = [];
   const arc = (cz, cy, from, to) => {
-    const n = 12;
+    const n = 6;
     for (let i = 0; i <= n; i += 1) {
       const t = from + ((to - from) * i) / n;
       pts.push([cz + Math.cos(t) * r, cy + Math.sin(t) * r]);
@@ -96,8 +96,8 @@ function station(i) {
   // sand bulges the middle out and the ends taper into the seam
   // the neck is gathered where the cord goes, not only at the very tip
   const pinch = Math.exp(-Math.pow((x - PINCH_X) / 0.030, 2));
-  const sz = V.sz * endT * (1 + 0.09 * V.mid * mid) * (1 - 0.62 * tie) * (1 - 0.40 * pinch);
-  const sy = V.sy * endT * (1 + 0.10 * V.mid * mid) * (1 - 0.30 * tie) * (1 - 0.26 * pinch);
+  const sz = V.sz * endT * (1 + 0.09 * V.mid * mid) * (1 - 0.62 * tie) * (1 - 0.52 * pinch);
+  const sy = V.sy * endT * (1 + 0.10 * V.mid * mid) * (1 - 0.30 * tie) * (1 - 0.36 * pinch);
   let lift = -V.tilt * Math.pow(Math.max(0, t - 0.3) / 0.7, 2);
   // past the tie the cloth flattens and lies down: no x displacement, so the
   // surface never folds back through itself
@@ -178,9 +178,18 @@ for (const [i, flip] of [[0, true], [K, false]]) {
   groups.cloth.pos.push(fx, fy, 0);
   groups.cloth.uv.push(0.5, 0.5);
   groups.cloth.col.push(...clothColour(fy, fx, 0));
+  // the cap has to face out of the tube: pick the winding from the geometry
+  // instead of trusting the section's point order
+  const gp = (k) => [groups.cloth.pos[k * 3], groups.cloth.pos[k * 3 + 1], groups.cloth.pos[k * 3 + 2]];
+  const c0 = gp(centre), p0 = gp(i * M), p1 = gp(i * M + 1);
+  const ux = p0[0] - c0[0], uy = p0[1] - c0[1], uz = p0[2] - c0[2];
+  const vx = p1[0] - c0[0], vy = p1[1] - c0[1], vz = p1[2] - c0[2];
+  const nx = uy * vz - uz * vy;
+  const wantPositive = i === K; // the far cap faces +x, the near one faces -x
+  const forward = wantPositive ? nx > 0 : nx < 0;
   for (let j = 0; j < M; j += 1) {
     const p = i * M + j, q = i * M + ((j + 1) % M);
-    if (flip) groups.cloth.idx.push(centre, q, p); else groups.cloth.idx.push(centre, p, q);
+    if (forward) groups.cloth.idx.push(centre, p, q); else groups.cloth.idx.push(centre, q, p);
   }
 }
 
@@ -232,8 +241,10 @@ for (const [x, z] of loop) {
     groups.cloth.col.push(...clothColour(by, bx, zz));
   }
 }
-for (let i = 0; i < loop.length; i += 1) {
-  const n = (i + 1) % loop.length;
+// the band is two runs along the top edges, not a closed loop: closing it
+// draws a stripe straight across the bag's width at the near end
+for (let i = 0; i < loop.length - 1; i += 1) {
+  const n = i + 1;
   const a0 = bandBase + i * 2, b0 = a0 + 1, c0 = bandBase + n * 2, d0 = c0 + 1;
   groups.cloth.idx.push(a0, c0, b0, b0, c0, d0);
 }
@@ -263,55 +274,59 @@ for (const [x, side] of (SKIP.has("band") ? [] : stitches)) {
   groups.dark.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
 }
 
-// ---- cord: two wraps and a knot around the gathered neck -------------------
-// The rope follows the actual section outline, not an ellipse: an ellipse
-// cuts inside the corners and floats over the flats, which reads as blades.
-function cordLoop(xc, radial, tube) {
-  if (SKIP.has("cord")) return;
+// ---- cord ------------------------------------------------------------------
+// A closed ring that follows the section outline: 8-sided tube, no dive into
+// the cloth (that left black wedges), and it only reaches below the neck where
+// the pinched underside is already higher than the bag's own bottom.
+const CORD_ON = process.env.CORD === "1";
+function cordLoop(xc, tube) {
   const t = (xc + a) / (2 * a);
-  const s = station(t * K);
+  const st = station(t * K);
   const ring = [];
-  for (let j = 0; j < M; j += 2) {
-    const [pz, py] = section.pts[j];
-    // same gather and corner crease the body uses, or the rope sinks into it
-    const theta = (j / M) * Math.PI * 2;
-    const gather = 1 + 0.09 * Math.sin(5 * theta) * s.tie;
-    const crease = 1 - 0.05 * Math.pow(Math.abs(pz / c), 4) * Math.pow(Math.abs(py / b), 4);
-    ring.push([pz * s.sz * gather * crease, py * s.sy * gather * crease + s.lift]);
+  const n = 6;
+  for (let i = 0; i < n; i += 1) {
+    const th = (i / n) * Math.PI * 2;
+    // walk the rounded-rect section by angle
+    let best = null;
+    for (let j = 0; j < M; j += 1) {
+      const [pz, py] = section.pts[j];
+      const ang = Math.atan2(py, pz);
+      let d = Math.abs(ang - th);
+      if (d > Math.PI) d = 2 * Math.PI - d;
+      if (!best || d < best.d) best = { d, pz, py, j };
+    }
+    const theta = (best.j / M) * Math.PI * 2;
+    const gather = 1 + 0.09 * Math.sin(5 * theta) * st.tie;
+    const crease = 1 - 0.05 * Math.pow(Math.abs(best.pz / c), 4) * Math.pow(Math.abs(best.py / b), 4);
+    const z = best.pz * st.sz * gather * crease;
+    const y = best.py * st.sy * gather * crease + st.lift;
+    const lz = z, ly = y - st.lift;
+    const len = Math.hypot(lz, ly) || 1;
+    ring.push([z + (lz / len) * tube * 0.55, y + (ly / len) * tube * 0.55]);
   }
-  const n = ring.length;
   const base = groups.cord.pos.length / 3;
   for (let i = 0; i < n; i += 1) {
     const p = ring[i], pp = ring[(i - 1 + n) % n], pn = ring[(i + 1) % n];
     let nz = pn[1] - pp[1], ny = -(pn[0] - pp[0]);
     const len = Math.hypot(nz, ny) || 1;
     nz /= len; ny /= len;
-    if (nz * p[0] + ny * (p[1] - s.lift) < 0) { nz = -nz; ny = -ny; }
-    // the rope sinks inside the cloth on the underside, where a real bag rests
-    // on it anyway: left proud it hangs below the silhouette as dark needles
-    const f = Math.max(0, Math.min(1, (ny + 0.35) / 0.45));
-    const g2 = f * f * (3 - 2 * f);
-    const out = -0.028 + (tube + radial + 0.028) * g2;
-    const cz = p[0] + nz * out;
-    const cy = p[1] + ny * out;
-    for (let k = 0; k < 4; k += 1) {
-      const ph = (k / 4) * Math.PI * 2;
-      groups.cord.pos.push(xc + Math.sin(ph) * tube, cy + ny * Math.cos(ph) * tube, cz + nz * Math.cos(ph) * tube);
+    if (nz * (p[0]) + ny * (p[1] - st.lift) < 0) { nz = -nz; ny = -ny; }
+    for (let k = 0; k < 8; k += 1) {
+      const ph = (k / 8) * Math.PI * 2;
+      groups.cord.pos.push(xc + Math.sin(ph) * tube, p[1] + ny * Math.cos(ph) * tube, p[0] + nz * Math.cos(ph) * tube);
       groups.cord.uv.push(0.5, 0.5);
       groups.cord.col.push(1, 1, 1, 1);
     }
   }
   for (let i = 0; i < n; i += 1) {
-    for (let k = 0; k < 4; k += 1) {
-      const i0 = base + i * 4 + k, i1 = base + i * 4 + ((k + 1) % 4);
-      const i2 = base + ((i + 1) % n) * 4 + k, i3 = base + ((i + 1) % n) * 4 + ((k + 1) % 4);
+    for (let k = 0; k < 8; k += 1) {
+      const i0 = base + i * 8 + k, i1 = base + i * 8 + ((k + 1) % 8);
+      const i2 = base + ((i + 1) % n) * 8 + k, i3 = base + ((i + 1) % n) * 8 + ((k + 1) % 8);
       groups.cord.idx.push(i0, i2, i1, i1, i2, i3);
     }
   }
-  return s;
 }
 function cordBlob(cx, cy, cz, r) {
-  if (SKIP.has("cord")) return;
   const base = groups.cord.pos.length / 3;
   const v = [[r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]];
   for (const [dx, dy, dz] of v) {
@@ -323,14 +338,12 @@ function cordBlob(cx, cy, cz, r) {
     groups.cord.idx.push(base + f[0], base + f[1], base + f[2]);
   }
 }
-{
-  const xc = PINCH_X;
-  cordLoop(xc, 0.005, 0.0062);
-  cordLoop(xc - 0.021, 0.005, 0.0062);
-  // knot sitting on the wraps, on the top of the neck where it reads
-  const kn = station(((xc - a) / (2 * a) + 0.5) * K);
-  const ky = Math.abs(b * kn.sy) + kn.lift;
-  cordBlob(xc - 0.010, ky + 0.004, 0.004, 0.013);
+if (CORD_ON) {
+  cordLoop(PINCH_X, 0.0082);
+  cordLoop(PINCH_X - 0.018, 0.0082);
+  cordLoop(PINCH_X - 0.036, 0.0082);
+  const kn = station(((PINCH_X - 0.017 - a) / (2 * a) + 0.5) * K);
+  cordBlob(PINCH_X - 0.017, Math.abs(b * kn.sy) + kn.lift + 0.004, 0.006, 0.011);
 }
 
 // ---- normals and output ----------------------------------------------------
