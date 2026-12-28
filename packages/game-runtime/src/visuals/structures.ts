@@ -5,9 +5,9 @@
  * footprint is centred on the origin and y = 0 is the ground. The structure's
  * position, yaw and size come from the manifest, so the layout stays data.
  */
-import { Color, Entity, type Application } from "playcanvas";
+import { CULLFACE_NONE, Color, Entity, type Application } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
-import { ball, beam, box, cylinder, type Point } from "./mesh.js";
+import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import type { MaterialLibrary } from "./materials.js";
 
 export interface StructureContext {
@@ -277,24 +277,91 @@ const stake = (ctx: StructureContext, group: Entity, spec: StructureSpec): numbe
   return 2;
 };
 
+
+/**
+ * A canvas roof as cloth rather than as two boards. The ridge sags between the
+ * end poles, the panels fall from it to the hem, and a shallow ripple across
+ * the weave keeps the surface from reading as a flat plane under a low sun.
+ *
+ * The cloth is drawn double-sided: a roof is seen from underneath whenever
+ * anyone walks into the tent, and a culled panel leaves a hole in the
+ * silhouette that no amount of lighting hides.
+ */
+const clothRoof = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  h: number,
+  d: number,
+  eave: number,
+): number => {
+  const nx = 16;
+  const nz = 14;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const heightAt = (x: number, z: number): number => {
+    const across = 1 - Math.min(1, Math.abs(x) / (w / 2));
+    const ridge = eave - 0.05 + (h - eave + 0.05) * Math.pow(across, 0.8);
+    // The sag is between the poles at each end, so it is zero at z = +-d/2.
+    const sag = 0.12 * Math.sin((z / d + 0.5) * Math.PI) * (0.35 + across * 0.65);
+    const fold = 0.03 * Math.sin(x * 4.7 + z * 1.9) * across;
+    return ridge - sag + fold;
+  };
+
+  for (let iz = 0; iz <= nz; iz += 1) {
+    const z = -d / 2 + (d * iz) / nz;
+    for (let ix = 0; ix <= nx; ix += 1) {
+      const x = -w / 2 + (w * ix) / nx;
+      positions.push(x, heightAt(x, z), z);
+      uvs.push(ix / nx, iz / nz);
+      const epsilon = 0.05;
+      const dx = heightAt(x + epsilon, z) - heightAt(x - epsilon, z);
+      const dz = heightAt(x, z + epsilon) - heightAt(x, z - epsilon);
+      const length = Math.hypot(dx, 2 * epsilon, dz);
+      normals.push(-dx / length, (2 * epsilon) / length, -dz / length);
+    }
+  }
+  for (let iz = 0; iz < nz; iz += 1) {
+    for (let ix = 0; ix < nx; ix += 1) {
+      const a = iz * (nx + 1) + ix;
+      const b = a + 1;
+      const c = a + nx + 1;
+      const corner = c + 1;
+      indices.push(a, c, b, b, c, corner);
+    }
+  }
+  const cloth = ctx.lib.canvas.clone();
+  cloth.cull = CULLFACE_NONE;
+  cloth.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  return 1;
+};
+
 const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
   const eave = h * 0.5;
-  const panel = Math.hypot(d / 2, h - eave);
-  const angle = (Math.atan2(h - eave, d / 2) * 180) / Math.PI;
   let count = 0;
 
   box(group, "inside", [w - 0.12, eave + 0.1, d - 0.25], [0, (eave + 0.1) / 2, 0], ctx.lib.interior, false);
   box(group, "groundsheet", [w - 0.5, 0.02, d - 0.5], [0, 0.02, 0], ctx.lib.tarp, false);
 
-  const north = box(group, "roof-n", [w + 0.1, 0.05, panel], [0, (h + eave) / 2, -d / 4], ctx.lib.canvas);
-  north.setLocalEulerAngles(-angle, 0, 0);
-  const south = box(group, "roof-s", [w + 0.1, 0.05, panel], [0, (h + eave) / 2, d / 4], ctx.lib.canvas);
-  south.setLocalEulerAngles(angle, 0, 0);
-  box(group, "wall-n", [w, eave, 0.04], [0, eave / 2, -d / 2 + 0.02], ctx.lib.canvas);
-  box(group, "wall-s", [w, eave, 0.04], [0, eave / 2, d / 2 - 0.02], ctx.lib.canvas);
-  box(group, "ridge", [w + 0.3, 0.05, 0.05], [0, h + 0.02, 0], ctx.lib.timber);
-  count += 7;
+  // Walls reach past the hem so the cloth overlaps them: a sagging roof must
+  // not be able to open a seam against a straight wall.
+  const wallHeight = eave + 0.12;
+  box(group, "wall-n", [w, wallHeight, 0.05], [0, wallHeight / 2, -d / 2 + 0.025], ctx.lib.canvas);
+  box(group, "wall-s", [w, wallHeight, 0.05], [0, wallHeight / 2, d / 2 - 0.025], ctx.lib.canvas);
+  count += clothRoof(ctx, group, "roof", w + 0.14, h, d + 0.18, wallHeight);
+  // The ridge rides on a pole at each end, which is what the sag hangs from.
+  for (const sz of [-1, 1]) {
+    beam(group, "ridge-pole", [0, h + 0.04, sz * (d / 2 - 0.1)], [0, 0.02, sz * (d / 2 - 0.1)], 0.035, ctx.lib.timber);
+    count += 1;
+  }
+  box(group, "ridge", [w + 0.3, 0.05, 0.05], [0, h + 0.04, 0], ctx.lib.timber);
+  count += 2;
 
   for (const sx of [-1, 1]) {
     beam(group, "guy-n", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, -0.7], 0.02, ctx.lib.rope, false);
