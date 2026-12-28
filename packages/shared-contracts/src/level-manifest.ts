@@ -32,7 +32,25 @@ export interface AudioZone {
   readonly shape: AudioZoneShape;
   /** Box: [width, height, depth] in metres. Sphere: [diameter, diameter, diameter]. */
   readonly bounds: Vec3;
+  /** Centre of the zone; defaults to the origin, which is where a whole-level bed sits. */
+  readonly position?: Vec3;
   readonly profile: string;
+}
+
+/**
+ * A point source the level places: a generator, a dripping pipe, a radio. The
+ * event is a catalog id from ./audio.js, never a file, and the emitter is what
+ * makes distance and occlusion audible in a level without any code.
+ */
+export interface AudioEmitter {
+  readonly id: string;
+  readonly event: string;
+  readonly position: Vec3;
+  /** True for beds that run the whole time the level is loaded. */
+  readonly loop: boolean;
+  /** Offset from the catalog gain, in dB. */
+  readonly gainDb?: number;
+  readonly maxDistance?: number;
 }
 
 export interface PlacedEntity {
@@ -70,6 +88,8 @@ export interface LevelManifest {
   readonly spawn: SpawnPoint;
   readonly entities: readonly PlacedEntity[];
   readonly audioZones: readonly AudioZone[];
+  /** Optional point sources. Zones describe a space; emitters are objects in it. */
+  readonly audioEmitters?: readonly AudioEmitter[];
   readonly storyTriggers: readonly StoryTriggerId[];
   /** Optional in Phase 0 manifests; required once a level is walkable. */
   readonly colliders?: readonly ColliderSpec[];

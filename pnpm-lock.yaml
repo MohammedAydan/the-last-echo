@@ -244,6 +244,9 @@ importers:
 
   packages/game-runtime:
     dependencies:
+      '@echo/audio-system':
+        specifier: workspace:*
+        version: link:../audio-system
       '@echo/gameplay':
         specifier: workspace:*
         version: link:../gameplay
@@ -327,6 +330,18 @@ importers:
         specifier: workspace:*
         version: link:../../packages/shared-contracts
     devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+
+  tools/audio:
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.12
+        version: 26.6.12
+      tsx:
+        specifier: 4.23.16
+        version: 4.23.16
       typescript:
         specifier: 7.1.2
         version: 7.1.2

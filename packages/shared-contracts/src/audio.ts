@@ -1,0 +1,270 @@
+/**
+ * Audio contract (plan section 6.8).
+ *
+ * The catalog is data: a level names an audio event and never a file, so
+ * re-recording a footstep changes the asset registry and nothing else. The
+ * runtime resolves an event to its variant assets here.
+ *
+ * Every event id follows `audio.<group>.<name>` (docs/STORY_BIBLE.md 11.2) and
+ * every variant names an entry in the asset registry.
+ */
+import type { AssetId, AudioEventId } from "./ids.js";
+
+export const AUDIO_BUSES = ["voice", "ambience", "sfx", "music"] as const;
+export type AudioBus = (typeof AUDIO_BUSES)[number];
+
+export interface AudioEventDefinition {
+  readonly id: AudioEventId;
+  readonly bus: AudioBus;
+  /** Asset ids in variant order; the runtime picks one per play. */
+  readonly variants: readonly AssetId[];
+  readonly gainDb: number;
+  /** Random pitch spread in cents, so a repeated sample does not sound stamped. */
+  readonly pitchJitterCents: number;
+  /** False for UI and recorder clicks that belong to the player, not the world. */
+  readonly spatial: boolean;
+  /** Metres after which the event is silent. */
+  readonly maxDistance: number;
+  readonly loop: boolean;
+}
+
+const event = (id: string): AudioEventId => id as AudioEventId;
+const asset = (id: string): AssetId => id as AssetId;
+
+export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
+  // Footsteps, one entry per collider surface (packages/gameplay/src/audio/footsteps.ts).
+  {
+    id: event("audio.step.sand"),
+    bus: "sfx",
+    variants: [asset("audio.footstep.sand_v1"), asset("audio.footstep.sand_v2"), asset("audio.footstep.sand_v3")],
+    gainDb: -6,
+    pitchJitterCents: 70,
+    spatial: true,
+    maxDistance: 22,
+    loop: false,
+  },
+  {
+    id: event("audio.step.stone"),
+    bus: "sfx",
+    variants: [asset("audio.footstep.stone_v1"), asset("audio.footstep.stone_v2"), asset("audio.footstep.stone_v3")],
+    gainDb: -4,
+    pitchJitterCents: 60,
+    spatial: true,
+    maxDistance: 28,
+    loop: false,
+  },
+  {
+    id: event("audio.step.wood"),
+    bus: "sfx",
+    variants: [asset("audio.footstep.wood_v1"), asset("audio.footstep.wood_v2")],
+    gainDb: -4,
+    pitchJitterCents: 60,
+    spatial: true,
+    maxDistance: 24,
+    loop: false,
+  },
+  {
+    id: event("audio.step.metal"),
+    bus: "sfx",
+    variants: [asset("audio.footstep.metal_v1"), asset("audio.footstep.metal_v2")],
+    gainDb: -5,
+    pitchJitterCents: 45,
+    spatial: true,
+    maxDistance: 26,
+    loop: false,
+  },
+  {
+    id: event("audio.step.water"),
+    bus: "sfx",
+    variants: [asset("audio.footstep.water_v1"), asset("audio.footstep.water_v2")],
+    gainDb: -6,
+    pitchJitterCents: 80,
+    spatial: true,
+    maxDistance: 20,
+    loop: false,
+  },
+
+  // The recorder's own mechanics.
+  {
+    id: event("audio.recorder.click"),
+    bus: "sfx",
+    variants: [asset("audio.recorder.click_v1"), asset("audio.recorder.click_v2")],
+    gainDb: -10,
+    pitchJitterCents: 30,
+    spatial: false,
+    maxDistance: 0,
+    loop: false,
+  },
+  {
+    id: event("audio.recorder.arm"),
+    bus: "sfx",
+    variants: [asset("audio.recorder.arm_v1")],
+    gainDb: -12,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: false,
+  },
+  {
+    id: event("audio.recorder.filter"),
+    bus: "sfx",
+    variants: [asset("audio.recorder.filter_v1")],
+    gainDb: -12,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: false,
+  },
+  {
+    id: event("audio.recorder.play"),
+    bus: "voice",
+    variants: [asset("audio.recorder.play_v1")],
+    gainDb: -4,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 30,
+    loop: false,
+  },
+
+  // Puzzle material: the calibration pulse, the three vessels, the gate.
+  {
+    id: event("audio.puzzle.pulse"),
+    bus: "sfx",
+    variants: [asset("audio.puzzle.pulse_v1")],
+    gainDb: -3,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 45,
+    loop: false,
+  },
+  {
+    id: event("audio.puzzle.strike.stone"),
+    bus: "sfx",
+    variants: [asset("audio.puzzle.strike_stone_v1")],
+    gainDb: -4,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 30,
+    loop: false,
+  },
+  {
+    id: event("audio.puzzle.strike.metal"),
+    bus: "sfx",
+    variants: [asset("audio.puzzle.strike_metal_v1")],
+    gainDb: -4,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 30,
+    loop: false,
+  },
+  {
+    id: event("audio.puzzle.strike.clay"),
+    bus: "sfx",
+    variants: [asset("audio.puzzle.strike_clay_v1")],
+    gainDb: -5,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 30,
+    loop: false,
+  },
+  {
+    id: event("audio.puzzle.gate"),
+    bus: "sfx",
+    variants: [asset("audio.puzzle.gate_v1")],
+    gainDb: -6,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 35,
+    loop: false,
+  },
+
+  // Ambience beds. Looping, one instance per zone.
+  {
+    id: event("audio.ambience.wind_open"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.wind_open_v1")],
+    gainDb: -8,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.ambience.camp"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.camp_v1")],
+    gainDb: -14,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.ambience.generator"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.generator_v1")],
+    gainDb: -10,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 25,
+    loop: true,
+  },
+  {
+    id: event("audio.ambience.room_tone"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.room_tone_v1")],
+    gainDb: -16,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.ambience.tunnel"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.tunnel_v1")],
+    gainDb: -12,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+
+  // Interface.
+  {
+    id: event("audio.ui.tick"),
+    bus: "sfx",
+    variants: [asset("audio.ui.tick_v1")],
+    gainDb: -18,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: false,
+  },
+];
+
+const INDEX: ReadonlyMap<string, AudioEventDefinition> = new Map(AUDIO_EVENTS.map((entry) => [entry.id, entry]));
+
+export const audioEventDefinition = (id: string): AudioEventDefinition | undefined => INDEX.get(id);
+
+export const AUDIO_EVENT_IDS: ReadonlySet<string> = new Set(AUDIO_EVENTS.map((entry) => entry.id));
+
+/** Every variant asset id, so the registry and the catalog can be checked against each other. */
+export const AUDIO_VARIANT_ASSET_IDS: readonly AssetId[] = AUDIO_EVENTS.flatMap((entry) => entry.variants);
+
+/**
+ * Ambience profiles a zone may name. The audio runtime owns what each profile
+ * sounds like; the level only picks one, so a manifest never hard-codes layers.
+ */
+export const AMBIENCE_PROFILE_IDS = [
+  "desert_open",
+  "camp_generator",
+  "tent_interior",
+  "dig_trench",
+  "tunnel_deep",
+  "test_room",
+] as const;
+export type AmbienceProfileId = (typeof AMBIENCE_PROFILE_IDS)[number];
+
+export const isAmbienceProfileId = (value: string): value is AmbienceProfileId =>
+  (AMBIENCE_PROFILE_IDS as readonly string[]).includes(value);

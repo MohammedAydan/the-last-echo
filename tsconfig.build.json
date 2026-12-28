@@ -1,15 +1,38 @@
 {
   "files": [],
   "references": [
-    { "path": "./packages/shared-contracts" },
-    { "path": "./packages/level-loader" },
-    { "path": "./packages/narrative" },
-    { "path": "./packages/gameplay" },
-    { "path": "./packages/audio-system" },
-    { "path": "./packages/ui" },
-    { "path": "./packages/game-runtime" },
-    { "path": "./tools/validation" },
-    { "path": "./tools/assets" },
-    { "path": "./tools/capture" }
+    {
+      "path": "./packages/shared-contracts"
+    },
+    {
+      "path": "./packages/level-loader"
+    },
+    {
+      "path": "./packages/narrative"
+    },
+    {
+      "path": "./packages/gameplay"
+    },
+    {
+      "path": "./packages/audio-system"
+    },
+    {
+      "path": "./packages/ui"
+    },
+    {
+      "path": "./packages/game-runtime"
+    },
+    {
+      "path": "./tools/validation"
+    },
+    {
+      "path": "./tools/assets"
+    },
+    {
+      "path": "./tools/audio"
+    },
+    {
+      "path": "./tools/capture"
+    }
   ]
 }

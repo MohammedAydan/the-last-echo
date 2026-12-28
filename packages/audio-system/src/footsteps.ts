@@ -1,0 +1,85 @@
+/**
+ * Surface-aware footsteps, from the event the player already emits.
+ *
+ * Phase 1 sends `audio.step.<surface>` with a noise value; this turns that into
+ * something the audio runtime can play: which variant, how loud, how detuned.
+ */
+import {
+  audioEventDefinition,
+  type AudioEventDefinition,
+  type AudioEventId,
+  type AssetId,
+  type SurfaceType,
+  type Vec3,
+} from "@echo/shared-contracts";
+import { distanceGain } from "./attenuation.js";
+import { occlusionCutoffHz, occlusionGain } from "./occlusion.js";
+
+export const footstepEventId = (surface: SurfaceType): AudioEventId => `audio.step.${surface}` as AudioEventId;
+
+/** Deterministic variant choice: the same step never flickers between takes. */
+export const variantIndex = (seed: number, count: number): number => {
+  if (count <= 1) return 0;
+  let value = seed | 0;
+  value ^= value << 13;
+  value ^= value >>> 17;
+  value ^= value << 5;
+  return Math.abs(value) % count;
+};
+
+/** Cheap position hash so variant choice follows the step, not the frame. */
+export const stepSeed = (position: Vec3, strideIndex: number): number => {
+  const x = Math.round(position[0] * 100);
+  const z = Math.round(position[2] * 100);
+  return (x * 73856093) ^ (z * 19349663) ^ (strideIndex * 83492791);
+};
+
+export interface StepPlayback {
+  readonly eventId: AudioEventId;
+  readonly definition: AudioEventDefinition;
+  readonly assetId: AssetId;
+  readonly gainDb: number;
+  readonly pitchCents: number;
+  readonly cutoffHz: number;
+}
+
+export interface StepOptions {
+  readonly surface: SurfaceType;
+  /** 0..1 from the controller's stepNoise(). */
+  readonly noise: number;
+  readonly position: Vec3;
+  readonly listener: Vec3;
+  /** 0..1 occlusion between the step and the listener. */
+  readonly occlusion: number;
+  readonly strideIndex: number;
+}
+
+/** Resolves one step to a concrete asset and playback values. Null when silent. */
+export const stepPlayback = (options: StepOptions): StepPlayback | null => {
+  const eventId = footstepEventId(options.surface);
+  const definition = audioEventDefinition(eventId);
+  if (definition === undefined || definition.variants.length === 0) return null;
+
+  const distance = Math.hypot(
+    options.position[0] - options.listener[0],
+    options.position[1] - options.listener[1],
+    options.position[2] - options.listener[2],
+  );
+  const attenuation = distanceGain(distance, { maxDistance: definition.maxDistance });
+  if (attenuation <= 0) return null;
+
+  const seed = stepSeed(options.position, options.strideIndex);
+  const assetId = definition.variants[variantIndex(seed, definition.variants.length)] as AssetId;
+  const jitter = ((seed % 200) / 100 - 1) * definition.pitchJitterCents;
+
+  return {
+    eventId,
+    definition,
+    assetId,
+    gainDb: definition.gainDb + 20 * Math.log10(Math.max(0.05, options.noise)) + 20 * Math.log10(attenuation),
+    pitchCents: jitter,
+    cutoffHz: Math.min(occlusionCutoffHz(options.occlusion), 20000),
+  };
+};
+
+export const stepGainWithOcclusion = (gainDb: number, occlusion: number): number => gainDb + 20 * Math.log10(occlusionGain(occlusion));

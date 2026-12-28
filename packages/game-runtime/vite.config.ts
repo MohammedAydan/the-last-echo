@@ -15,6 +15,7 @@ export default defineConfig({
       { find: /^@echo\/level-loader$/, replacement: fileURLToPath(new URL("../level-loader/src/index.ts", import.meta.url)) },
       { find: /^@echo\/narrative$/, replacement: fileURLToPath(new URL("../narrative/src/index.ts", import.meta.url)) },
       { find: /^@echo\/gameplay$/, replacement: fileURLToPath(new URL("../gameplay/src/index.ts", import.meta.url)) },
+      { find: /^@echo\/audio-system$/, replacement: fileURLToPath(new URL("../audio-system/src/index.ts", import.meta.url)) },
       { find: /^@echo\/ui$/, replacement: fileURLToPath(new URL("../ui/src/index.ts", import.meta.url)) },
     ],
   },

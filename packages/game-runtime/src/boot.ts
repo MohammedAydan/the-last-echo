@@ -6,7 +6,7 @@
 import { Application, Asset, Entity, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO } from "playcanvas";
 import type { ContractIssue } from "@echo/shared-contracts";
 import type { ResolvedLevel } from "@echo/level-loader";
-import { loadRuntimeData } from "./level-source.js";
+import { loadRuntimeData, createResolver } from "./level-source.js";
 import { createPhase0Interactions } from "@echo/gameplay";
 import { buildScene, type SceneHandle } from "./scene.js";
 import { installBenchApi, type BenchApi } from "./bench/harness.js";
@@ -14,6 +14,8 @@ import { createPlayerRuntime, type PlayerRuntime } from "./player-runtime.js";
 import { createInteractionRuntime, type InteractionRuntime } from "./interaction-runtime.js";
 import { createThreatRuntime, type ThreatRuntime } from "./threat-runtime.js";
 import { captureEnvironment } from "./bench/collector.js";
+import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
+import type { AssetId } from "@echo/shared-contracts";
 
 export interface AppStatus {
   readonly state: "booting" | "ready" | "error";
@@ -59,6 +61,7 @@ export interface GameHandle {
   readonly player: PlayerRuntime | null;
   readonly interaction: InteractionRuntime | null;
   readonly threat: ThreatRuntime | null;
+  readonly audio: AudioRuntime;
   readonly level: ResolvedLevel;
   readonly scene: SceneHandle;
   readonly bench: BenchApi;
@@ -176,6 +179,26 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
           playerPosition: () => player.snapshot().position,
         });
 
+  const resolver = createResolver(data.value.registry);
+  const audio = createAudioRuntime({
+    app,
+    level: data.value.level,
+    assetUrl: (assetId: string) => {
+      const resolved = resolver.resolve(assetId as AssetId);
+      return resolved.ok ? resolved.value.url : null;
+    },
+    listener: () => ({
+      position: [scene.camera.getPosition().x, scene.camera.getPosition().y, scene.camera.getPosition().z] as const,
+      forward: [scene.camera.forward.x, scene.camera.forward.y, scene.camera.forward.z] as const,
+    }),
+  });
+  options.canvas.addEventListener("click", () => {
+    void audio.unlock();
+  });
+  window.addEventListener("pointerdown", () => {
+    void audio.unlock();
+  });
+
   const bench = installBenchApi({
     app,
     canvas: options.canvas,
@@ -193,11 +216,14 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     player,
     interaction,
     threat,
+    audio,
     level: data.value.level,
     scene,
     bench,
     status,
     dispose: () => {
+      audio.dispose();
+      threat?.dispose();
       app.destroy();
       scene.dispose();
     },

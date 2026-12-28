@@ -1,6 +1,7 @@
 import type { BenchmarkReport } from "@echo/shared-contracts";
 import type { AppStatus } from "./boot.js";
 import type { BenchApi } from "./bench/harness.js";
+import type { AudioRuntime } from "./audio-runtime.js";
 
 interface EchoPlayerApi {
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
@@ -39,5 +40,6 @@ declare global {
     __ECHO_PLAYER__?: EchoPlayerApi;
     __ECHO_INTERACTION__?: EchoInteractionApi;
     __ECHO_THREAT__?: EchoThreatApi;
+    __ECHO_AUDIO__?: AudioRuntime;
   }
 }
