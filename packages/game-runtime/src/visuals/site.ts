@@ -249,7 +249,17 @@ const inside = (cut: Cut, x: number, z: number): boolean => x > cut.x0 && x < cu
  * The plateau floor as one mesh with rectangular holes for the cuts, UVs in
  * metres so the sand detail keeps the same scale everywhere.
  */
-export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], material: StandardMaterial): Entity => {
+export interface GroundGrid {
+  /** Edge length of one cell in metres. */
+  readonly size: number;
+  /** World x/z the grid is laid out from. */
+  readonly origin: readonly [number, number];
+}
+
+/** The grid a manifest gets when it does not describe one. */
+export const DEFAULT_GROUND_GRID: GroundGrid = { size: 16, origin: [0, 0] };
+
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], material: StandardMaterial, grid: GroundGrid = DEFAULT_GROUND_GRID): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
   for (const cut of cuts) {
@@ -262,9 +272,10 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
   // so the ground is cut into cells here: each cell carries its own share of
   // the macro variation below. The cut boundaries stay as they are, so a cell
   // is either wholly inside a hole or wholly outside it.
-  const cell = 16;
-  for (let x = Math.max(-bounds.x / 2, -160); x < Math.min(bounds.x / 2, 160); x += cell) xs.add(Math.round(x * 100) / 100);
-  for (let z = Math.max(-bounds.z / 2, -60); z < Math.min(bounds.z / 2, 60); z += cell) zs.add(Math.round(z * 100) / 100);
+  const cell = grid.size;
+  const [originX, originZ] = grid.origin;
+  for (let x = Math.max(-bounds.x / 2, originX - 160); x < Math.min(bounds.x / 2, originX + 160); x += cell) xs.add(Math.round(x * 100) / 100);
+  for (let z = Math.max(-bounds.z / 2, originZ - 60); z < Math.min(bounds.z / 2, originZ + 60); z += cell) zs.add(Math.round(z * 100) / 100);
 
   const xList = [...xs].sort((a, b) => a - b);
   const zList = [...zs].sort((a, b) => a - b);

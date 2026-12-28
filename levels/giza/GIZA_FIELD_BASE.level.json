@@ -1841,6 +1841,13 @@
   "environment": {
     "skyAsset": "sky.dawn.desert_01",
     "skyIntensity": 1,
-    "fallback": "procedural"
+    "fallback": "procedural",
+    "groundCells": {
+      "size": 16,
+      "origin": [
+        0,
+        0
+      ]
+    }
   }
 }

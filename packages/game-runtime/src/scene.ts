@@ -13,7 +13,7 @@ import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
 import { buildStructures } from "./visuals/structures.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
@@ -113,7 +113,11 @@ export const buildScene = (
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);
-  buildGround(app, root, bounds, cuts, materials.sand);
+  const groundCells = level.manifest.environment?.groundCells;
+  buildGround(app, root, bounds, cuts, materials.sand, {
+    size: groundCells?.size ?? DEFAULT_GROUND_GRID.size,
+    origin: groundCells?.origin ?? DEFAULT_GROUND_GRID.origin,
+  });
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
