@@ -18,6 +18,8 @@ export interface LaunchOptions {
   readonly extraArgs?: readonly string[];
   /** Chrome mutes the audio device by default here; an audio check needs it unmuted. */
   readonly muteAudio?: boolean;
+  /** Default flags to drop, e.g. the autoplay override when the check is about autoplay. */
+  readonly ignoreDefaultArgs?: readonly string[];
 }
 
 const LAUNCH_ARGS = [
@@ -79,6 +81,7 @@ export const launch = async (options: LaunchOptions = {}): Promise<LaunchedBrows
   const browser = await chromium.launch({
     executablePath: options.chromePath ?? CHROME_PATH,
     headless: options.headed !== true,
+    ...(options.ignoreDefaultArgs === undefined ? {} : { ignoreDefaultArgs: [...options.ignoreDefaultArgs] }),
     args: [
       ...LAUNCH_ARGS.filter((flag) => options.muteAudio !== false || flag !== "--mute-audio"),
       ...(options.extraArgs ?? []),
