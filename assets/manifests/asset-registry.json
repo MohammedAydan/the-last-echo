@@ -2031,7 +2031,7 @@
       "licenseRecordId": "TEVY_SACK_05",
       "colliderPath": "assets/runtime/colliders/sandbag_pile_scan_01_collider.glb",
       "triangles": 6000,
-      "notes": "Six scanned sacks stacked three-two-one, 0.59 x 0.48 x 0.99 m, 8496 tris. One mesh, one material: instance it, do not place six.",
+      "notes": "Six scanned sacks stacked three-two-one, 0.59 x 0.47 x 0.83 m, 6000 tris, L1 2568. One mesh, one material: instance it, do not place six. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill.",
       "lods": [
         {
           "level": 1,
@@ -2048,7 +2048,7 @@
       "licenseRecordId": "TEVY_SACK_01",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
       "triangles": 1000,
-      "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant."
+      "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base laid on its side for sandbag work. Hero variant. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill."
     },
     {
       "assetId": "prop.sandbag.scan_02",
@@ -2058,7 +2058,7 @@
       "licenseRecordId": "TEVY_SACK_02",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
       "triangles": 1000,
-      "notes": "Scanned burlap sack, compressed variant: settled 0.40, wider. Bottom course of a stack."
+      "notes": "Scanned burlap sack, compressed variant: settled 0.36, wider. Bottom course of a stack. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill."
     },
     {
       "assetId": "prop.sandbag.scan_03",
@@ -2068,7 +2068,7 @@
       "licenseRecordId": "TEVY_SACK_03",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
       "triangles": 1000,
-      "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped."
+      "notes": "Scanned burlap sack, slumped variant: neck sagging, twisted, a pressed hollow. Reads as a bag that has been dropped. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill."
     },
     {
       "assetId": "prop.sandbag.scan_04",
@@ -2078,7 +2078,7 @@
       "licenseRecordId": "TEVY_SACK_04",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",
       "triangles": 1000,
-      "notes": "Scanned burlap sack, flat variant: settled 0.33. Top course and half-buried bags."
+      "notes": "Scanned burlap sack, flat variant: settled 0.30, tail kicked up. Top course and half-buried bags. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill."
     },
     {
       "assetId": "prop.sarcophagus.aset_iri_khites",
