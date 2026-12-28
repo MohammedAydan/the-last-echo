@@ -19,9 +19,10 @@ const main = async (): Promise<void> => {
     const start = await page.evaluate(() => window.__ECHO_APP__?.frameCount ?? 0);
     await page.waitForFunction((t) => (window.__ECHO_APP__?.frameCount ?? 0) >= t, start + 3, { timeout: 120_000 });
     const sky = await page.evaluate(() => (globalThis as { __ECHO_SKY__?: unknown }).__ECHO_SKY__ ?? null);
+    const bootMarks = await page.evaluate(() => (globalThis as { __ECHO_BOOT__?: unknown }).__ECHO_BOOT__ ?? null);
     await page.screenshot({ path: `${REPORTS_DIR}/sky-after.png` });
-    writeFileSync(`${REPORTS_DIR}/sky.json`, JSON.stringify({ sky, readyMs, consoleErrors }, null, 2));
-    console.log(JSON.stringify({ sky, readyMs, consoleErrors: consoleErrors.slice(0, 3) }));
+    writeFileSync(`${REPORTS_DIR}/sky.json`, JSON.stringify({ sky, readyMs, bootMarks, consoleErrors }, null, 2));
+    console.log(JSON.stringify({ sky, readyMs, bootMarks, consoleErrors: consoleErrors.slice(0, 3) }));
   } finally {
     await browser.close();
     server.stop();
