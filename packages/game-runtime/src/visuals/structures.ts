@@ -54,6 +54,29 @@ const ring = (
  * little differently, so the ground shows layers and relief instead of one flat
  * plane of sand.
  */
+/**
+ * The beds a cut face shows, bottom to top, as the Giza reports describe them:
+ * limestone rubble and compacted sand at the base, laminated wind-blown sand,
+ * a dark occupation layer of ash and charcoal, mud brick debris from a wall
+ * that stood above, then the loose surface sand. Each bed is a share of the
+ * face's height and carries its own colour, because five beds of one colour
+ * are one flat wall with five seams in it.
+ */
+const STRATA_BEDS: readonly { readonly share: number; readonly tint: readonly [number, number, number] }[] = [
+  { share: 0.24, tint: [0.8, 0.79, 0.76] },
+  { share: 0.27, tint: [0.94, 0.91, 0.85] },
+  { share: 0.1, tint: [0.53, 0.51, 0.48] },
+  { share: 0.18, tint: [0.68, 0.57, 0.48] },
+  { share: 0.21, tint: [0.89, 0.86, 0.8] },
+];
+
+const bedMaterial = (ctx: StructureContext, bed: { readonly tint: readonly [number, number, number] }): StructureContext["lib"]["strata"] => {
+  const material = ctx.lib.strata.clone();
+  material.diffuse = new Color(bed.tint[0], bed.tint[1], bed.tint[2]);
+  material.update();
+  return material;
+};
+
 const strataRing = (
   parent: Entity,
   name: string,
@@ -65,16 +88,16 @@ const strataRing = (
   top: number,
   ctx: StructureContext,
 ): number => {
-  const beds = 5;
   const height = top - bottom;
-  for (let index = 0; index < beds; index += 1) {
-    const bedBottom = bottom + (height * index) / beds;
-    const bedTop = bottom + (height * (index + 1)) / beds;
-    // The worked face recedes in uneven steps: 0, 3.5, 7 cm and so on.
-    const recess = ((index * 7) % 3) * 0.035;
-    ring(parent, `${name}-bed${index}`, outerW, outerD, innerW + recess * 2, innerD + recess * 2, bedBottom, bedTop, ctx.lib.strata);
+  let bedBottom = bottom;
+  for (const [index, bed] of STRATA_BEDS.entries()) {
+    const bedTop = index === STRATA_BEDS.length - 1 ? top : bedBottom + height * bed.share;
+    // The worked face recedes in uneven steps, a few centimetres per bed.
+    const recess = ((index * 7) % 3) * 0.055;
+    ring(parent, `${name}-bed${index}`, outerW, outerD, innerW + recess * 2, innerD + recess * 2, bedBottom, bedTop, bedMaterial(ctx, bed));
+    bedBottom = bedTop;
   }
-  return beds;
+  return STRATA_BEDS.length;
 };
 
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
