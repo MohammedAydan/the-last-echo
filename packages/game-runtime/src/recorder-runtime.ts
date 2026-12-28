@@ -19,7 +19,7 @@ import {
   type RecorderSnapshot,
   type RecorderState,
 } from "@echo/gameplay";
-import { type InteractionId, type StoryEvent, type Vec3 } from "@echo/shared-contracts";
+import {  type InteractionId, type StoryEvent, type Vec3 , type RecordingId } from "@echo/shared-contracts";
 import type { AudioRuntime } from "./audio-runtime.js";
 import type { PlayerRuntime } from "./player-runtime.js";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -42,6 +42,10 @@ export interface RecorderRuntime {
   playAtCrosshair(): void;
   selectClip(index: number): void;
   answer(puzzleId: string, value: string): boolean;
+  /** Clips and selection for the save contract. */
+  clips(): { clips: readonly RecorderClip[]; selected: RecordingId | null };
+  /** Puts saved clips back. */
+  restore(clips: readonly RecorderClip[], selected: string | null): void;
   dispose(): void;
 }
 
@@ -426,6 +430,14 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
       render();
     },
     answer,
+    clips: () => {
+      const snapshot = recorder.snapshot();
+      return { clips: snapshot.clips, selected: snapshot.selected as RecordingId | null };
+    },
+    restore: (clips, selected) => {
+      recorder.restore(clips, selected);
+      render();
+    },
     dispose: () => {
       options.app.off("update", tick);
       window.removeEventListener("keydown", onKeyDown);

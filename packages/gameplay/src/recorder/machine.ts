@@ -268,6 +268,18 @@ export class Recorder {
     return clip;
   }
 
+  /**
+   * Puts clips back from a save. Only the save loader calls this: recording
+   * still goes through press/release, so a restored clip cannot be re-derived
+   * and the ids stay what the save said.
+   */
+  restore(clips: readonly RecorderClip[], selected: string | null): void {
+    this.clips = [...clips];
+    this.selectedIndex = selected === null ? null : this.clips.findIndex((clip) => clip.id === selected);
+    if (this.selectedIndex !== null && this.selectedIndex < 0) this.selectedIndex = null;
+    this.setState("idle");
+  }
+
   selected(): RecorderClip | null {
     if (this.selectedIndex === null) return null;
     return this.clips[this.selectedIndex] ?? null;

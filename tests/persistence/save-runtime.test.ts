@@ -91,3 +91,48 @@ describe("save runtime", () => {
     await expect(runtime.autosave()).resolves.toBeNull();
   });
 });
+
+describe("save runtime with the recorder", () => {
+  it("carries clips into the save and puts them back on load", async () => {
+    const clip = {
+      id: "REC-001" as never,
+      durationSeconds: 4,
+      peak: 0.4,
+      rms: 0.2,
+      bands: { low: 0.2, mid: 0.5, high: 0.1 },
+      echoDelayMs: 140,
+      position: [1, 1, 1] as const,
+      filter: "mid" as const,
+      capturedAtSeconds: 12,
+    };
+    let held: { clips: readonly unknown[]; selected: unknown } = { clips: [], selected: null };
+    const bridge = {
+      capture: () => ({ clips: [clip], selected: "REC-001" as never }),
+      restore: (clips: readonly unknown[], selected: unknown) => {
+        held = { clips, selected };
+      },
+    };
+    const player = playerAt([0, 0, 0], 0);
+    const store = new MemorySaveStore();
+    const runtime = createSaveRuntime({
+      levelId: "GIZA_FIELD_BASE" as LevelId,
+      chapter: "prologue",
+      player: player as never,
+      story: () => createInitialStoryState(),
+      restoreStory: () => undefined,
+      evidence: () => [],
+      recorder: bridge as never,
+      playtimeSeconds: () => 1,
+      store,
+    });
+
+    const payload = await runtime.save("manual");
+    expect(payload.state.recorder.clips).toHaveLength(1);
+    expect(payload.state.recorder.selected).toBe("REC-001");
+
+    held = { clips: [], selected: null };
+    await runtime.load("manual");
+    expect(held.clips).toHaveLength(1);
+    expect(held.selected).toBe("REC-001");
+  });
+});

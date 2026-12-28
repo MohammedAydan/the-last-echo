@@ -12,7 +12,15 @@ import {
   type SaveStore,
   type RestoredSave,
 } from "@echo/persistence";
-import type { ContractIssue, LevelId, SaveGame, SaveState, StoryState } from "@echo/shared-contracts";
+import type {
+  ContractIssue,
+  LevelId,
+  RecordingId,
+  SaveGame,
+  SaveState,
+  SavedClip,
+  StoryState,
+} from "@echo/shared-contracts";
 import type { PlayerRuntime } from "./player-runtime.js";
 
 export interface SaveRuntimeOptions {
@@ -23,6 +31,13 @@ export interface SaveRuntimeOptions {
   readonly restoreStory: (state: StoryState) => void;
   /** Interaction ids that already ran, in order. */
   readonly evidence: () => readonly string[];
+  /** Recorder clips, when this build has a recorder. */
+  readonly recorder?:
+    | {
+        readonly capture: () => { clips: readonly SavedClip[]; selected: RecordingId | null };
+        readonly restore: (clips: readonly SavedClip[], selected: RecordingId | null) => void;
+      }
+    | undefined;
   /** Milliseconds since boot; the caller owns the clock so tests can drive it. */
   readonly playtimeSeconds: () => number;
   readonly store: SaveStore;
@@ -63,9 +78,7 @@ export const createSaveRuntime = (options: SaveRuntimeOptions): SaveRuntime => {
         stance: player === undefined ? "stand" : player.stance,
       },
       story: options.story(),
-      // The recorder is not part of this build; the field stays in the contract
-      // so a save written later still reads back here.
-      recorder: { clips: [], selected: null },
+      recorder: options.recorder === undefined ? { clips: [], selected: null } : options.recorder.capture(),
       evidence: [...options.evidence()],
       checkpoint: null,
     };
@@ -80,6 +93,7 @@ export const createSaveRuntime = (options: SaveRuntimeOptions): SaveRuntime => {
       const { position, yaw, pitch } = save.state.player;
       options.player.setView(position, yaw, pitch);
     }
+    options.recorder?.restore(save.state.recorder.clips, save.state.recorder.selected);
   };
 
   const save = async (slot: string): Promise<SaveGame> => {

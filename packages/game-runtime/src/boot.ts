@@ -234,6 +234,15 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
       interaction?.story.restore(state);
     },
     evidence: () => (interaction === null ? [] : interaction.history()),
+    recorder:
+      recorder === null
+        ? undefined
+        : {
+            capture: () => recorder.clips(),
+            restore: (clips, selected) => {
+              recorder.restore(clips, selected);
+            },
+          },
     playtimeSeconds: () => (performance.now() - startedAt) / 1000,
     store: options.saveStore ?? createHostSaveStore(),
   });
