@@ -1400,6 +1400,25 @@
       "notes": "Long stencilled supply crate for expedition stores."
     },
     {
+      "assetId": "prop.crate.military_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/crate_military_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "creator": "Jack Mavar",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3995,
+      "sizeMeters": [
+        1.82,
+        0.3,
+        0.97
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/crate_military_02_collider.glb",
+      "bytes": 489568,
+      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge."
+    },
+    {
       "assetId": "prop.crate.wooden_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/crate_wooden_large.glb",
@@ -2312,6 +2331,44 @@
       "notes": "Heavy trestle table. The registration and finds table in the work tent."
     },
     {
+      "assetId": "prop.table.small_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/table_small.glb",
+      "sourceUrl": "https://polyhaven.com/a/small_wooden_table_01",
+      "creator": "Ulan Cabanilla",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3399,
+      "sizeMeters": [
+        0.92,
+        0.53,
+        0.44
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/table_small_collider.glb",
+      "bytes": 213136,
+      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
+    },
+    {
+      "assetId": "prop.tent.bell",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/tent_bell.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/bell-tent-6m-with-double-roof-shade-cloth-scan-2120db7c40e64c7c89a720fa688b050b",
+      "creator": "Glamx",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "triangles": 740,
+      "sizeMeters": [
+        5.59,
+        3.126,
+        5.592
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
+      "bytes": 103564,
+      "notes": "Bell tent rebuilt from a photogrammetry scan: the scan's silhouette measured into a 14-band radius profile and lathed back as clean geometry, because the scan's UV atlas is dozens of islands and no decimation of it reads as canvas. 740 triangles, 3.0 m across at its widest, 2.6 m to the ridge, hem 2.82 m; door cut with two flaps, ridge pole, eight guy ropes and pegs out to 3.0 m. Texture is the library's mat.fabric.canvas_01 on a cylindrical projection. Size is the full footprint with the guy ropes; the tent itself is 3.0 m across."
+    },
+    {
       "assetId": "prop.tool.crowbar_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/crowbar_01.glb",
@@ -2743,44 +2800,6 @@
       "colliderPath": null,
       "bytes": 1033946,
       "notes": "Qwantani Sunrise (Pure Sky), sunrise, clear, low contrast. Sky only, sun 2 deg up. Dome and IBL for sunrise."
-    },
-    {
-      "assetId": "prop.crate.military_02",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/crate_military_02.glb",
-      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
-      "creator": "Jack Mavar",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 3995,
-      "sizeMeters": [
-        1.82,
-        0.3,
-        0.97
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/crate_military_02_collider.glb",
-      "bytes": 489568,
-      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge."
-    },
-    {
-      "assetId": "prop.table.small_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/table_small.glb",
-      "sourceUrl": "https://polyhaven.com/a/small_wooden_table_01",
-      "creator": "Ulan Cabanilla",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 3399,
-      "sizeMeters": [
-        0.92,
-        0.53,
-        0.44
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/table_small_collider.glb",
-      "bytes": 213136,
-      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
     }
   ]
 }
