@@ -111,7 +111,10 @@ export const buildScene = (
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);
   buildGround(app, root, bounds, cuts, materials.sand);
-  buildDunes(root, bounds, materials);
+  // The haze dunes exist to hide the join between a procedural gradient and the
+  // ground. With a real sky the horizon is the sky's own, and the unlit dunes
+  // read as white lens shapes lying along it, so they stay out of the scene.
+  if (skyTextures === null) buildDunes(root, bounds, materials);
   const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
 
   const standInMaterials: StandardMaterial[] = [];
