@@ -1269,9 +1269,15 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_arm_1k.jpg",
           "bytes": 551350,
           "md5": "acfd75dad2fcf906652d6209cd6c4af1"
+        },
+        {
+          "path": "cliff_side_Displacement_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_disp_1k.jpg",
+          "bytes": 210785,
+          "md5": "c80689a88e38487c36cc92f21b2e1604"
         }
       ],
-      "fetchedAt": "2026-12-28T20:17:41.494Z"
+      "fetchedAt": "2026-12-28T20:20:03.634Z"
     },
     {
       "assetId": "mat.rock.excavated_soil_wall_01",
@@ -1299,9 +1305,15 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/excavated_soil_wall/excavated_soil_wall_arm_1k.jpg",
           "bytes": 828247,
           "md5": "c03807366ae4e93ef2fd40f75d11bc59"
+        },
+        {
+          "path": "excavated_soil_wall_Displacement_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/excavated_soil_wall/excavated_soil_wall_disp_1k.jpg",
+          "bytes": 282679,
+          "md5": "23b4ab576c4646bf7b1b9c77fac23344"
         }
       ],
-      "fetchedAt": "2026-12-28T20:17:40.834Z"
+      "fetchedAt": "2026-12-28T20:20:02.950Z"
     },
     {
       "assetId": "mat.rock.quarry_wall_01",
@@ -1329,9 +1341,15 @@
           "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/quarry_wall/quarry_wall_arm_1k.jpg",
           "bytes": 824841,
           "md5": "d467615f8f93706c2bb38ea2b39e8cc6"
+        },
+        {
+          "path": "quarry_wall_Displacement_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/quarry_wall/quarry_wall_disp_1k.jpg",
+          "bytes": 390462,
+          "md5": "3d0a4dd9d23940a4adc031b1885aa16b"
         }
       ],
-      "fetchedAt": "2026-12-28T20:17:42.125Z"
+      "fetchedAt": "2026-12-28T20:20:04.264Z"
     },
     {
       "assetId": "mat.rope.coir_01",

@@ -1,1 +1,1 @@
-rock_quarry_wall - /workspace/repo-fresh/reports/props/rock_quarry_wall_close.png
+wallgeo_quarry_wall - /workspace/repo-fresh/reports/props/wallgeo_quarry_wall_close.png

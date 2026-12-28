@@ -1383,9 +1383,9 @@
         "type": "model",
         "resolution": "1k"
       },
-      "triangleBudget": 4000,
+      "triangleBudget": 12000,
       "textureCap": 512,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse. HERO vegetation: the only bush with this silhouette. Budget raised to 12000 triangles by the lead's decision; the scene may place at most three copies of it.",
       "alphaFromLuminance": 0.08
     },
     {
@@ -1664,11 +1664,13 @@
         "maps": [
           "Diffuse",
           "nor_gl",
-          "arm"
-        ]
+          "arm",
+          "Displacement"
+        ],
+        "dispResolution": "2k"
       },
       "textureCap": 1024,
-      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface."
+      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface. Ships the 2k displacement (height) map as well: the standard material cannot displace, so the height map is there for a parallax/height shader on the game side."
     },
     {
       "assetId": "mat.rock.cliff_side_01",
@@ -1684,11 +1686,13 @@
         "maps": [
           "Diffuse",
           "nor_gl",
-          "arm"
-        ]
+          "arm",
+          "Displacement"
+        ],
+        "dispResolution": "2k"
       },
       "textureCap": 1024,
-      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface."
+      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface. Ships the 2k displacement (height) map as well: the standard material cannot displace, so the height map is there for a parallax/height shader on the game side."
     },
     {
       "assetId": "mat.rock.quarry_wall_01",
@@ -1704,11 +1708,13 @@
         "maps": [
           "Diffuse",
           "nor_gl",
-          "arm"
-        ]
+          "arm",
+          "Displacement"
+        ],
+        "dispResolution": "2k"
       },
       "textureCap": 1024,
-      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface."
+      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface. Ships the 2k displacement (height) map as well: the standard material cannot displace, so the height map is there for a parallax/height shader on the game side."
     },
     {
       "assetId": "mat.sand.trampled_01",
