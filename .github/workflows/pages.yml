@@ -1,0 +1,54 @@
+# Publishes the web build to GitHub Pages, so the game can be played from a link
+# instead of a clone. The bundle is the same one the desktop shell packages:
+# relative paths throughout, so it works at a project subpath.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build the web bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: Production web build
+        run: pnpm build
+      # A published build that cannot boot is worse than no link, so the same
+      # check the desktop bundle gets runs here before anything is uploaded.
+      - name: The published bundle boots with its level and assets
+        run: pnpm check:desktop-bundle -- --dist packages/game-runtime/dist
+      - name: Stop GitHub Pages running the site through Jekyll
+        run: touch packages/game-runtime/dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/game-runtime/dist
+
+  deploy:
+    name: deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

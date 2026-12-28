@@ -11,7 +11,7 @@
  * Tauri asset protocol would, load it in a browser, and require the registry to
  * resolve and the level to reach `ready`.
  *
- * Run: pnpm check:desktop-bundle
+ * Run: pnpm check:desktop-bundle [-- --dist packages/game-runtime/dist]
  */
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
@@ -19,7 +19,15 @@ import { extname, join, resolve } from "node:path";
 import { launch } from "../capture/src/browser.js";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
-const DIST = join(REPO_ROOT, "apps", "desktop", "dist");
+const argument = (name: string, fallback: string): string => {
+  const index = process.argv.indexOf(`--${name}`);
+  return index >= 0 && process.argv[index + 1] !== undefined ? (process.argv[index + 1] as string) : fallback;
+};
+/**
+ * Which bundle to check. The desktop package and the web build are the same
+ * runtime with different vite configs, so both are checked the same way.
+ */
+const DIST = resolve(REPO_ROOT, argument("dist", "apps/desktop/dist"));
 const PORT = Number(process.env["ECHO_BUNDLE_PORT"] ?? 4199);
 
 const MIME: Readonly<Record<string, string>> = {
@@ -106,7 +114,7 @@ const main = async (): Promise<void> => {
     if (consoleErrors.length > 0) fail(`console errors during boot: ${consoleErrors.slice(0, 5).join(" | ")}`);
 
     console.log(
-      JSON.stringify({ bundle: "apps/desktop/dist", state: status.state, levelId: status.levelId, entities: status.entityCount }, null, 2),
+      JSON.stringify({ bundle: DIST.slice(REPO_ROOT.length + 1), state: status.state, levelId: status.levelId, entities: status.entityCount }, null, 2),
     );
     console.log("desktop bundle check: the packaged app boots with its level and assets");
   } finally {
