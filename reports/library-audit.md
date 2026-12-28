@@ -1,37 +1,35 @@
 # Library audit
 
-177 ready assets, 27 with at least one gap.
+177 ready assets, 25 with at least one gap.
 
 | issue | count |
 | --- | --- |
-| lod | 27 |
+| lod | 25 |
 
 | asset | issue | detail |
 | --- | --- | --- |
-| prop.generator.small | lod | 4106 triangles but no L1 variant |
-| env.rocks.sand_cluster | lod | L1 is 1199 triangles and there is no L2 |
-| prop.crate.military_01 | lod | L1 is 1610 triangles and there is no L2 |
-| prop.barrel.wooden_01 | lod | L1 is 2000 triangles and there is no L2 |
-| prop.chest.wooden_01 | lod | L1 is 1948 triangles and there is no L2 |
-| prop.ladder.wooden_01 | lod | L1 is 1485 triangles and there is no L2 |
-| prop.lantern.metal_01 | lod | L1 is 1195 triangles and there is no L2 |
-| prop.lantern.wooden_01 | lod | L1 is 1028 triangles and there is no L2 |
-| prop.vessel.vase_01 | lod | L1 is 1200 triangles and there is no L2 |
-| prop.board.chalkboard_01 | lod | L1 is 1190 triangles and there is no L2 |
-| prop.ladder.wooden_03 | lod | L1 is 1748 triangles and there is no L2 |
-| env.temple.dendur | lod | L1 is 1470 triangles and there is no L2 |
-| prop.statue.yuny_renenutet | lod | 8107 triangles but no L1 variant |
-| prop.shoring.pier_01 | lod | L1 is 1607 triangles and there is no L2 |
-| prop.bed.iron_01 | lod | L1 is 1199 triangles and there is no L2 |
-| prop.compass.brass_01 | lod | L1 is 1263 triangles and there is no L2 |
-| prop.sarcophagus.harkhebit | lod | 15999 triangles but no L1 variant |
-| prop.relief.barley | lod | 15000 triangles but no L1 variant |
-| env.veg.bark_debris_01 | lod | 4238 triangles but no L1 variant |
-| env.veg.dead_tree_trunk_02 | lod | L1 is 1198 triangles and there is no L2 |
-| env.veg.dry_branches_medium_01 | lod | 3997 triangles but no L1 variant |
-| prop.relief.false_door_hero | lod | 21386 triangles but no L1 variant |
-| env.rock.sand_rocks_small_01 | lod | L1 is 1199 triangles and there is no L2 |
-| env.rock.namaqualand_cliff_02 | lod | L1 is 1200 triangles and there is no L2 |
-| prop.relief.hiero_slab_hero | lod | 33265 triangles but no L1 variant |
-| prop.statue.tjairy_hathor | lod | 19908 triangles but no L1 variant |
-| prop.sarcophagus.aset_iri_khites | lod | 39995 triangles but no L1 variant |
+| prop.generator.small | lod | no L1: floors at 3675 triangles, more than 1.5x the budget of 1200, so this mesh needs a different LOD strategy |
+| env.rocks.sand_cluster | lod | no L2: floors at 1009 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.crate.military_01 | lod | no L2: floors at 1536 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.barrel.wooden_01 | lod | no L2: floors at 2012 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.chest.wooden_01 | lod | no L2: floors at 1948 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.ladder.wooden_01 | lod | no L2: floors at 1454 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.lantern.metal_01 | lod | no L2: floors at 688 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.lantern.wooden_01 | lod | no L2: floors at 791 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.vessel.vase_01 | lod | no L2: floors at 746 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.board.chalkboard_01 | lod | no L2: floors at 768 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.ladder.wooden_03 | lod | no L2: floors at 1730 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| env.temple.dendur | lod | no L2: floors at 1438 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.statue.yuny_renenutet | lod | no L1: floors at 4591 triangles, more than 1.5x the budget of 1200, so this mesh needs a different LOD strategy |
+| prop.shoring.pier_01 | lod | no L2: floors at 1130 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.bed.iron_01 | lod | no L2: floors at 852 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.compass.brass_01 | lod | no L2: floors at 1042 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.sarcophagus.harkhebit | lod | no L1: floors at 14934 triangles, more than 1.5x the budget of 1200, so this mesh needs a different LOD strategy |
+| prop.relief.barley | lod | no L1: floors at 6496 triangles, more than 1.5x the budget of 1200, so this mesh needs a different LOD strategy |
+| env.veg.bark_debris_01 | lod | no L1: floors at 2760 triangles, more than 1.5x the budget of 1200, so this mesh needs a different LOD strategy |
+| env.veg.dry_branches_medium_01 | lod | no L1: floors at 2460 triangles, more than 1.5x the budget of 1200, so this mesh needs a different LOD strategy |
+| prop.relief.false_door_hero | lod | no L1: floors at 18851 triangles, more than 1.5x the budget of 1200, so this mesh needs a different LOD strategy |
+| env.rock.sand_rocks_small_01 | lod | no L2: floors at 1009 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| env.rock.namaqualand_cliff_02 | lod | no L2: floors at 825 triangles, more than 1.5x the budget of 300, so this mesh needs a different LOD strategy |
+| prop.relief.hiero_slab_hero | lod | no L1: floors at 2777 triangles, more than 1.5x the budget of 1200, so this mesh needs a different LOD strategy |
+| prop.statue.tjairy_hathor | lod | no L1: floors at 8985 triangles, more than 1.5x the budget of 1200, so this mesh needs a different LOD strategy |

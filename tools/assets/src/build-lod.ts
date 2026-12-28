@@ -99,18 +99,24 @@ const decimate = async (
   // cost of silhouette: the wooden chest's L2 came out with its iron straps torn
   // into floating shards at error 0.2, which reads as broken geometry rather
   // than as a cheaper chest.
-  for (const error of [0.001, 0.01, 0.02, 0.05, 0.1].filter((value) => value <= maxError)) {
-    document = await io.read(source);
-    // Weld first: photogrammetry exports arrive as triangle soup, and a
-    // decimator with no shared topology has nothing to collapse.
-    await document.transform(
-      weld(),
-      simplify({ simplifier: MeshoptSimplifier, ratio, error }),
-      dedup(),
-      prune(),
-    );
-    triangles = triangleCount(document);
-    if (triangles <= budget) break;
+  // Ratio as well as error: the simplifier can stop well above the budget at the
+  // nominal ratio while still having legal collapses left, which is what made a
+  // 40,000 triangle sarcophagus look like a topology dead end when it can reach
+  // 202 triangles. Halving the ratio costs nothing when the mesh cannot go lower.
+  outer: for (const attempt of [ratio, ratio / 2, ratio / 8, 0.001]) {
+    for (const error of [0.001, 0.01, 0.02, 0.05, 0.1].filter((value) => value <= maxError)) {
+      document = await io.read(source);
+      // Weld first: photogrammetry exports arrive as triangle soup, and a
+      // decimator with no shared topology has nothing to collapse.
+      await document.transform(
+        weld(),
+        simplify({ simplifier: MeshoptSimplifier, ratio: attempt, error }),
+        dedup(),
+        prune(),
+      );
+      triangles = triangleCount(document);
+      if (triangles <= budget) break outer;
+    }
   }
   await capTextures(document, textureCap);
   const bytes = await io.writeBinary(document);
