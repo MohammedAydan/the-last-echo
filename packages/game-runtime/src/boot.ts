@@ -12,6 +12,7 @@ import { buildScene, type SceneHandle } from "./scene.js";
 import { installBenchApi, type BenchApi } from "./bench/harness.js";
 import { createPlayerRuntime, type PlayerRuntime } from "./player-runtime.js";
 import { createInteractionRuntime, type InteractionRuntime } from "./interaction-runtime.js";
+import { createThreatRuntime, type ThreatRuntime } from "./threat-runtime.js";
 import { captureEnvironment } from "./bench/collector.js";
 
 export interface AppStatus {
@@ -57,6 +58,7 @@ export interface GameHandle {
   readonly app: Application;
   readonly player: PlayerRuntime | null;
   readonly interaction: InteractionRuntime | null;
+  readonly threat: ThreatRuntime | null;
   readonly level: ResolvedLevel;
   readonly scene: SceneHandle;
   readonly bench: BenchApi;
@@ -165,6 +167,15 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
           promptElement: document.getElementById("echo-prompt"),
         });
 
+  const threat =
+    player === null || interaction === null
+      ? null
+      : createThreatRuntime({
+          app,
+          story: interaction.story,
+          playerPosition: () => player.snapshot().position,
+        });
+
   const bench = installBenchApi({
     app,
     canvas: options.canvas,
@@ -181,6 +192,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     app,
     player,
     interaction,
+    threat,
     level: data.value.level,
     scene,
     bench,

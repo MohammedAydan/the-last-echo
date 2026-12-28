@@ -26,6 +26,11 @@ interface EchoInteractionApi {
   interact(): Promise<{ interactionId: string; events: readonly unknown[] } | null>;
 }
 
+interface EchoThreatApi {
+  snapshot(): { state: string; awareness: number; target: readonly [number, number, number] | null; warning: boolean };
+  hearNoise(kind: string, intensity: number, position: readonly [number, number, number], decoy?: boolean): void;
+}
+
 declare global {
   interface Window {
     __ECHO_APP__?: AppStatus;
@@ -33,5 +38,6 @@ declare global {
     __ECHO_BENCH_RESULT__?: BenchmarkReport;
     __ECHO_PLAYER__?: EchoPlayerApi;
     __ECHO_INTERACTION__?: EchoInteractionApi;
+    __ECHO_THREAT__?: EchoThreatApi;
   }
 }
