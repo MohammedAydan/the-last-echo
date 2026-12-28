@@ -189,10 +189,13 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
 
   const fog = app.scene.fog;
   fog.type = FOG_EXP2;
+  // The fog takes the sky's own horizon colour, so the far ground dissolves
+  // into the sky instead of meeting it at a line. A cooler fog was tried and
+  // bleached the mid-ground: it read as overcast haze rather than dawn dust.
   fog.color = HORIZON_COLOUR;
   // A real sky already carries the haze at the horizon; dense fog on top of it
   // washes the ground to white by the middle distance.
-  fog.density = 0.0021;
+  fog.density = 0.0012;
 
   return {
     sun,
