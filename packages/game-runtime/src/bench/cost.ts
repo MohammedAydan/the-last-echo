@@ -20,7 +20,13 @@ export interface FrameCost {
   /** The share of those from the forward pass and from the shadow pass. */
   readonly drawCallsForward: number;
   readonly drawCallsShadow: number;
-  /** Triangles, lines and points submitted in the previous frame. */
+  /**
+   * Triangles on enabled, visible render components in the scene. The engine's
+   * own primitive counter is initialised and never incremented in the pinned
+   * PlayCanvas build (app-stats.js sets frame.primitives to 0 and nothing adds
+   * to it), so this counts the geometry the scene is asking to draw, which is
+   * exactly what the LOD switch changes.
+   */
   readonly primitives: number;
   /**
    * Bytes of texture resident on the GPU. This is the number that decides
@@ -71,6 +77,27 @@ const textureBytes = (app: {
   return total;
 };
 
+/** Triangles on every enabled, visible render component under the app root. */
+const enabledTriangles = (root: {
+  forEach(callback: (node: unknown) => void): void;
+}): number => {
+  let triangles = 0;
+  root.forEach((node) => {
+    const entity = node as {
+      enabled?: boolean;
+      render?: { enabled?: boolean; visible?: boolean; meshInstances?: { mesh: { primitive: { count: number }[] }; visible?: boolean }[] };
+    };
+    if (entity.enabled === false) return;
+    const render = entity.render;
+    if (render === undefined || render.enabled === false || render.visible === false) return;
+    for (const instance of render.meshInstances ?? []) {
+      if (instance.visible === false) continue;
+      for (const primitive of instance.mesh.primitive) triangles += Math.floor(primitive.count / 3);
+    }
+  });
+  return triangles;
+};
+
 export interface CostProbe {
   /** The frames recorded so far, oldest first. */
   readonly frames: readonly FrameCost[];
@@ -84,9 +111,9 @@ export interface CostProbe {
  * the page rather than scraping a HUD.
  */
 export const attachCostProbe = (app: {
+  root: { forEach(callback: (node: unknown) => void): void };
   stats: {
     drawCallCount: number;
-    primitiveCount: number;
     drawCalls: { forward: number; shadow: number };
   };
   graphicsDevice: { textures?: Iterable<{ gpuSize?: number }> };
@@ -122,7 +149,7 @@ export const attachCostProbe = (app: {
       drawCalls: app.stats.drawCallCount,
       drawCallsForward: app.stats.drawCalls.forward,
       drawCallsShadow: app.stats.drawCalls.shadow,
-      primitives: app.stats.primitiveCount,
+      primitives: enabledTriangles(app.root),
       textureBytes: textureBytes(app),
       residentAssetBytes: fetchedAssetBytes(),
       tiers,

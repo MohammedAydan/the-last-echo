@@ -13,6 +13,8 @@ export interface ResolvedAsset {
   readonly status: AssetRegistryEntry["status"];
   /** URL the runtime fetches, relative to the served asset root. */
   readonly url: string;
+  /** Lighter copies of the same asset, resolved to fetchable URLs. */
+  readonly lods?: readonly { readonly level: number; readonly url: string; readonly triangles?: number }[];
   readonly triangles?: number;
 }
 
@@ -97,12 +99,24 @@ export class AssetResolver {
     const url = toRuntimeUrl(entry.runtimePath);
     if (!url.ok) return url;
 
+    const lods: { level: number; url: string; triangles?: number }[] = [];
+    for (const lod of entry.lods ?? []) {
+      const lodUrl = toRuntimeUrl(lod.runtimePath);
+      if (!lodUrl.ok) return lodUrl;
+      lods.push({
+        level: lod.level,
+        url: lodUrl.value,
+        ...(lod.triangles === undefined ? {} : { triangles: lod.triangles }),
+      });
+    }
+
     const resolved: ResolvedAsset = {
       assetId: entry.assetId,
       kind: entry.kind,
       status: entry.status,
       url: url.value,
       ...(entry.triangles === undefined ? {} : { triangles: entry.triangles }),
+      ...(lods.length === 0 ? {} : { lods }),
     };
     return ok(resolved);
   }

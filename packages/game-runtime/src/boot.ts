@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO, type StandardMaterial, type Texture } from "playcanvas";
+import { Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO, type Material, type StandardMaterial, type Texture } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -18,6 +18,7 @@ import { createSaveRuntime, SaveLoadError, type SaveRuntime } from "./save-runti
 import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
+import { createLodController, type LodController, type LodObject, type LodTier } from "./visuals/lod.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
@@ -81,6 +82,7 @@ export interface GameHandle {
   readonly scene: SceneHandle;
   readonly bench: BenchApi;
   readonly cost: CostProbe;
+  readonly lod: LodController;
   readonly status: AppStatus;
   dispose(): void;
 }
@@ -233,6 +235,98 @@ const loadSkyTextures = async (
   return { skybox, atlas };
 };
 
+
+/**
+ * Loads the lighter variants of every placed asset that has them and hands the
+ * set to the switch. Variants are siblings of the placed entity, at the same
+ * transform, disabled until the switch asks for them: the level places one
+ * object and the runtime chooses which copy of it to draw.
+ */
+const loadLodVariants = async (
+  app: Application,
+  level: ResolvedLevel,
+  instances: ReadonlyMap<string, Entity>,
+  root: Entity,
+): Promise<LodObject[]> => {
+  const objects: LodObject[] = [];
+  const radiusOf = (entity: Entity): number => {
+    let radius = 0;
+    entity.forEach((node) => {
+      const render = (node as Entity & { render?: { meshInstances: { aabb: { halfExtents: { x: number; y: number; z: number } } }[] } }).render;
+      if (render === undefined) return;
+      for (const instance of render.meshInstances) {
+        const half = instance.aabb.halfExtents;
+        radius = Math.max(radius, Math.hypot(half.x, half.y, half.z));
+      }
+    });
+    return radius;
+  };
+
+  for (const entity of level.entities) {
+    const lods = entity.asset.lods ?? [];
+    const l0 = instances.get(entity.id);
+    if (l0 === undefined || lods.length === 0) continue;
+
+    const variants: { level: LodTier; entity: Entity }[] = [];
+    for (const lod of lods) {
+      const asset = new Asset(`lod:${entity.asset.assetId}:${lod.level}`, "container", { url: lod.url });
+      try {
+        await new Promise<void>((resolve, reject) => {
+          asset.once("load", () => resolve());
+          asset.once("error", (error: unknown) => reject(new Error(String(error))));
+          app.assets.add(asset);
+          app.assets.load(asset);
+        });
+      } catch {
+        // A variant that will not load is not a reason to fail the level: the
+        // object simply stays at full detail, which is the correct fallback.
+        continue;
+      }
+      const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+      if (typeof container.instantiateRenderEntity !== "function") continue;
+      const variant = container.instantiateRenderEntity();
+      // A variant GLB carries its own copy of the material textures. Drawing
+      // with L0's materials instead keeps the variant at L0's texture cost
+      // instead of adding a second copy of every map to VRAM, and the swap
+      // happens before the variant is ever enabled, so its own textures are
+      // never uploaded.
+      const l0Materials: Material[] = [];
+      l0.forEach((node) => {
+        const render = (node as Entity & { render?: { meshInstances?: { material: Material | null }[] } }).render;
+        for (const instance of render?.meshInstances ?? []) {
+          if (instance.material !== null) l0Materials.push(instance.material);
+        }
+      });
+      let materialIndex = 0;
+      variant.forEach((node) => {
+        const render = (node as Entity & { render?: { meshInstances?: { material: Material | null }[] } }).render;
+        for (const instance of render?.meshInstances ?? []) {
+          const material = l0Materials[materialIndex % l0Materials.length];
+          if (l0Materials.length === 0 || material === undefined) continue;
+          instance.material = material;
+          materialIndex += 1;
+        }
+      });
+      variant.setPosition(l0.getPosition());
+      variant.setEulerAngles(l0.getEulerAngles());
+      const scale = entity.scale ?? 1;
+      variant.setLocalScale(scale, scale, scale);
+      variant.forEach((node) => {
+        const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
+        if (renderable.render !== undefined) {
+          renderable.render.castShadows = true;
+          renderable.render.receiveShadows = true;
+        }
+      });
+      root.addChild(variant);
+      variants.push({ level: lod.level as LodTier, entity: variant });
+    }
+    if (variants.length === 0) continue;
+    objects.push({ id: entity.id, l0, radius: Math.max(0.1, radiusOf(l0)), variants });
+  }
+  return objects;
+};
+
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const status: MutableAppStatus = {
     state: "booting",
@@ -284,6 +378,17 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // Per-frame cost, recorded from the first frame. Measurement only: it reads
   // engine counters and the browser's resource timing, and draws nothing.
   const cost: CostProbe = attachCostProbe(app);
+
+  // Level of detail: the variants are loaded here, once, and the switch decides
+  // per frame which copy each object draws.
+  const lodObjects = await loadLodVariants(app, data.value.level, instances, scene.root);
+  const lod = createLodController({
+    camera: scene.camera,
+    viewportHeight: () => app.graphicsDevice.height,
+    fov: scene.camera.camera?.fov ?? 68,
+    objects: lodObjects,
+  });
+  app.on("update", () => lod.update());
 
   app.start();
 
@@ -431,8 +536,10 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     scene,
     bench,
     cost,
+    lod,
     status,
     dispose: () => {
+      lod.dispose();
       cost.stop();
       recorder?.dispose();
       music.dispose();
