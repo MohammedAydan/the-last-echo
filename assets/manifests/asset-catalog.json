@@ -151,25 +151,6 @@
       "notes": "Long timber ladder for the trench and the shaft entrance."
     },
     {
-      "assetId": "prop.ladder.wooden_02",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/ladder_wooden_short.glb",
-      "sourceUrl": "https://polyhaven.com/a/wooden_ladder_02",
-      "creator": "JN_3DPRINTINGNERD",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 2500,
-      "sizeMeters": [
-        0.99,
-        1.72,
-        0.62
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/ladder_wooden_short_collider.glb",
-      "bytes": 297644,
-      "notes": "Shorter ladder for the step-down into the excavated square."
-    },
-    {
       "assetId": "prop.plank.board_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/plank_board.glb",
@@ -417,45 +398,7 @@
       "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
     },
     {
-      "assetId": "prop.bag.sack_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/bag_sack.glb",
-      "sourceUrl": "https://polyhaven.com/a/cement_bag",
-      "creator": "PierreB3D",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 844,
-      "sizeMeters": [
-        0.46,
-        0.18,
-        0.7
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/bag_sack_collider.glb",
-      "bytes": 150488,
-      "notes": "Paper cement sack. Closest CC0 stand-in for a filled sandbag; pair with mat.fabric.canvas for hessian."
-    },
-    {
-      "assetId": "prop.pottery.pot_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/pottery_pot.glb",
-      "sourceUrl": "https://polyhaven.com/a/ceramic_pot",
-      "creator": "Aron Łyczek",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 2500,
-      "sizeMeters": [
-        0.66,
-        0.37,
-        0.5
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/pottery_pot_collider.glb",
-      "bytes": 241384,
-      "notes": "Unglazed ceramic pot. Site pottery for the finds table."
-    },
-    {
-      "assetId": "prop.pottery.vase_01",
+      "assetId": "prop.vessel.vase_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/pottery_vase.glb",
       "sourceUrl": "https://polyhaven.com/a/ceramic_vase_02",
@@ -471,10 +414,10 @@
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/pottery_vase_collider.glb",
       "bytes": 243528,
-      "notes": "Tall ceramic vessel for the register shelf."
+      "notes": "Pale ceramic vessel. Site pottery for the register shelf."
     },
     {
-      "assetId": "prop.pottery.jug_01",
+      "assetId": "prop.crockery.jug_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/pottery_jug.glb",
       "sourceUrl": "https://polyhaven.com/a/jug_01",
@@ -490,26 +433,7 @@
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/pottery_jug_collider.glb",
       "bytes": 137776,
-      "notes": "Water jug with a handle. Camp utility, not a find."
-    },
-    {
-      "assetId": "prop.basket.wicker_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/basket_wicker.glb",
-      "sourceUrl": "https://polyhaven.com/a/wicker_basket_01",
-      "creator": "Kuutti Siitonen",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 2260,
-      "sizeMeters": [
-        0.38,
-        0.12,
-        0.29
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/basket_wicker_collider.glb",
-      "bytes": 322352,
-      "notes": "Wicker basket for carrying potsherds out of the square."
+      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find."
     },
     {
       "assetId": "prop.board.chalkboard_01",
@@ -531,44 +455,6 @@
       "notes": "A-frame chalkboard. The site register and section numbers."
     },
     {
-      "assetId": "prop.tray.finds_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/tray_finds.glb",
-      "sourceUrl": "https://polyhaven.com/a/seeding_tray_01",
-      "creator": "Satyaki Mandal",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 1500,
-      "sizeMeters": [
-        0.22,
-        0.06,
-        0.22
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/tray_finds_collider.glb",
-      "bytes": 264536,
-      "notes": "Shallow tray. Finds sorting tray on the field table."
-    },
-    {
-      "assetId": "prop.case.suitcase_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/case_suitcase.glb",
-      "sourceUrl": "https://polyhaven.com/a/vintage_suitcase",
-      "creator": "Maximilian Schuster",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 2488,
-      "sizeMeters": [
-        1.6,
-        0.57,
-        0.23
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/case_suitcase_collider.glb",
-      "bytes": 421876,
-      "notes": "Leather suitcase. Expedition luggage in the sleeping tent."
-    },
-    {
       "assetId": "env.rock.sandstone_01",
       "kind": "env",
       "runtimePath": "assets/runtime/env/rock_sandstone.glb",
@@ -586,25 +472,6 @@
       "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
       "bytes": 2654956,
       "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
-    },
-    {
-      "assetId": "env.rock.cluster_01",
-      "kind": "env",
-      "runtimePath": "assets/runtime/env/rocks_cluster.glb",
-      "sourceUrl": "https://polyhaven.com/a/namaqualand_stones_01",
-      "creator": "Greg Zaal, Jenelle van Heerden",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 7992,
-      "sizeMeters": [
-        1.02,
-        0.08,
-        0.11
-      ],
-      "textureCapPixels": 1024,
-      "colliderPath": "assets/runtime/env/rocks_cluster_collider.glb",
-      "bytes": 2749336,
-      "notes": "Arid stone cluster. Breaks up the plateau silhouette."
     },
     {
       "assetId": "env.stone.firepit_01",

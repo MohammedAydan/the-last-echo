@@ -302,7 +302,7 @@
       "notes": "OpenGameArt Loopable Dungeon Ambience by JaggedStone, CC0. 20 s loop, mono 32 kHz. Replaces the synthesised tunnel bed as the primary variant."
     },
     {
-"assetId": "sky.dawn.desert_01",
+      "assetId": "sky.dawn.desert_01",
       "kind": "sky",
       "status": "ready",
       "runtimePath": "assets/runtime/env/sky/dawn_desert_01.hdr",
@@ -386,17 +386,6 @@
       "colliderPath": "assets/runtime/colliders/ladder_wooden_long_collider.glb",
       "triangles": 2499,
       "notes": "Long timber ladder for the trench and the shaft entrance."
-    },
-    {
-      "assetId": "prop.ladder.wooden_02",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/ladder_wooden_short.glb",
-      "licenseRecordId": "PH_WOODEN_LADDER_02",
-      "sourcePath": "assets/source/polyhaven_wooden_ladder_02/wooden_ladder_02_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/ladder_wooden_short_collider.glb",
-      "triangles": 2500,
-      "notes": "Shorter ladder for the step-down into the excavated square."
     },
     {
       "assetId": "prop.plank.board_01",
@@ -531,29 +520,7 @@
       "notes": "Wood and glass lantern for the trench rail."
     },
     {
-      "assetId": "prop.bag.sack_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/bag_sack.glb",
-      "licenseRecordId": "PH_CEMENT_BAG",
-      "sourcePath": "assets/source/polyhaven_cement_bag/cement_bag_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/bag_sack_collider.glb",
-      "triangles": 844,
-      "notes": "Paper cement sack. Closest CC0 stand-in for a filled sandbag; pair with mat.fabric.canvas for hessian."
-    },
-    {
-      "assetId": "prop.pottery.pot_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/pottery_pot.glb",
-      "licenseRecordId": "PH_CERAMIC_POT",
-      "sourcePath": "assets/source/polyhaven_ceramic_pot/ceramic_pot_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/pottery_pot_collider.glb",
-      "triangles": 2500,
-      "notes": "Unglazed ceramic pot. Site pottery for the finds table."
-    },
-    {
-      "assetId": "prop.pottery.vase_01",
+      "assetId": "prop.vessel.vase_01",
       "kind": "prop",
       "status": "ready",
       "runtimePath": "assets/runtime/props/pottery_vase.glb",
@@ -561,10 +528,10 @@
       "sourcePath": "assets/source/polyhaven_ceramic_vase_02/ceramic_vase_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/pottery_vase_collider.glb",
       "triangles": 2500,
-      "notes": "Tall ceramic vessel for the register shelf."
+      "notes": "Pale ceramic vessel. Site pottery for the register shelf."
     },
     {
-      "assetId": "prop.pottery.jug_01",
+      "assetId": "prop.crockery.jug_01",
       "kind": "prop",
       "status": "ready",
       "runtimePath": "assets/runtime/props/pottery_jug.glb",
@@ -572,18 +539,7 @@
       "sourcePath": "assets/source/polyhaven_jug_01/jug_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/pottery_jug_collider.glb",
       "triangles": 2000,
-      "notes": "Water jug with a handle. Camp utility, not a find."
-    },
-    {
-      "assetId": "prop.basket.wicker_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/basket_wicker.glb",
-      "licenseRecordId": "PH_WICKER_BASKET_01",
-      "sourcePath": "assets/source/polyhaven_wicker_basket_01/wicker_basket_01_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/basket_wicker_collider.glb",
-      "triangles": 2260,
-      "notes": "Wicker basket for carrying potsherds out of the square."
+      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find."
     },
     {
       "assetId": "prop.board.chalkboard_01",
@@ -597,28 +553,6 @@
       "notes": "A-frame chalkboard. The site register and section numbers."
     },
     {
-      "assetId": "prop.tray.finds_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/tray_finds.glb",
-      "licenseRecordId": "PH_SEEDING_TRAY_01",
-      "sourcePath": "assets/source/polyhaven_seeding_tray_01/seeding_tray_01_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/tray_finds_collider.glb",
-      "triangles": 1500,
-      "notes": "Shallow tray. Finds sorting tray on the field table."
-    },
-    {
-      "assetId": "prop.case.suitcase_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/case_suitcase.glb",
-      "licenseRecordId": "PH_VINTAGE_SUITCASE",
-      "sourcePath": "assets/source/polyhaven_vintage_suitcase/vintage_suitcase_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/case_suitcase_collider.glb",
-      "triangles": 2488,
-      "notes": "Leather suitcase. Expedition luggage in the sleeping tent."
-    },
-    {
       "assetId": "env.rock.sandstone_01",
       "kind": "env",
       "status": "ready",
@@ -628,17 +562,6 @@
       "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
       "triangles": 5998,
       "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
-    },
-    {
-      "assetId": "env.rock.cluster_01",
-      "kind": "env",
-      "status": "ready",
-      "runtimePath": "assets/runtime/env/rocks_cluster.glb",
-      "licenseRecordId": "PH_NAMAQUALAND_STONES_01",
-      "sourcePath": "assets/source/polyhaven_namaqualand_stones_01/namaqualand_stones_01_1k.gltf",
-      "colliderPath": "assets/runtime/env/rocks_cluster_collider.glb",
-      "triangles": 7992,
-      "notes": "Arid stone cluster. Breaks up the plateau silhouette."
     },
     {
       "assetId": "env.stone.firepit_01",

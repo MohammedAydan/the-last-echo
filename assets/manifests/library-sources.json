@@ -131,22 +131,6 @@
       "notes": "Long timber ladder for the trench and the shaft entrance."
     },
     {
-      "assetId": "prop.ladder.wooden_02",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_ladder_02",
-      "licenseRecordId": "PH_WOODEN_LADDER_02",
-      "runtimePath": "assets/runtime/props/ladder_wooden_short.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_ladder_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2500,
-      "textureCap": 512,
-      "notes": "Shorter ladder for the step-down into the excavated square."
-    },
-    {
       "assetId": "prop.plank.board_01",
       "kind": "prop",
       "provider": "polyhaven",
@@ -355,39 +339,7 @@
       "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
     },
     {
-      "assetId": "prop.bag.sack_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "cement_bag",
-      "licenseRecordId": "PH_CEMENT_BAG",
-      "runtimePath": "assets/runtime/props/bag_sack.glb",
-      "sourceDir": "assets/source/polyhaven_cement_bag",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2000,
-      "textureCap": 512,
-      "notes": "Paper cement sack. Closest CC0 stand-in for a filled sandbag; pair with mat.fabric.canvas for hessian."
-    },
-    {
-      "assetId": "prop.pottery.pot_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "ceramic_pot",
-      "licenseRecordId": "PH_CERAMIC_POT",
-      "runtimePath": "assets/runtime/props/pottery_pot.glb",
-      "sourceDir": "assets/source/polyhaven_ceramic_pot",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2500,
-      "textureCap": 512,
-      "notes": "Unglazed ceramic pot. Site pottery for the finds table."
-    },
-    {
-      "assetId": "prop.pottery.vase_01",
+      "assetId": "prop.vessel.vase_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "ceramic_vase_02",
@@ -400,10 +352,10 @@
       },
       "triangleBudget": 2500,
       "textureCap": 512,
-      "notes": "Tall ceramic vessel for the register shelf."
+      "notes": "Pale ceramic vessel. Site pottery for the register shelf."
     },
     {
-      "assetId": "prop.pottery.jug_01",
+      "assetId": "prop.crockery.jug_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "jug_01",
@@ -416,23 +368,7 @@
       },
       "triangleBudget": 2000,
       "textureCap": 512,
-      "notes": "Water jug with a handle. Camp utility, not a find."
-    },
-    {
-      "assetId": "prop.basket.wicker_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wicker_basket_01",
-      "licenseRecordId": "PH_WICKER_BASKET_01",
-      "runtimePath": "assets/runtime/props/basket_wicker.glb",
-      "sourceDir": "assets/source/polyhaven_wicker_basket_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2500,
-      "textureCap": 512,
-      "notes": "Wicker basket for carrying potsherds out of the square."
+      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find."
     },
     {
       "assetId": "prop.board.chalkboard_01",
@@ -451,38 +387,6 @@
       "notes": "A-frame chalkboard. The site register and section numbers."
     },
     {
-      "assetId": "prop.tray.finds_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "seeding_tray_01",
-      "licenseRecordId": "PH_SEEDING_TRAY_01",
-      "runtimePath": "assets/runtime/props/tray_finds.glb",
-      "sourceDir": "assets/source/polyhaven_seeding_tray_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 1500,
-      "textureCap": 512,
-      "notes": "Shallow tray. Finds sorting tray on the field table."
-    },
-    {
-      "assetId": "prop.case.suitcase_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "vintage_suitcase",
-      "licenseRecordId": "PH_VINTAGE_SUITCASE",
-      "runtimePath": "assets/runtime/props/case_suitcase.glb",
-      "sourceDir": "assets/source/polyhaven_vintage_suitcase",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2500,
-      "textureCap": 512,
-      "notes": "Leather suitcase. Expedition luggage in the sleeping tent."
-    },
-    {
       "assetId": "env.rock.sandstone_01",
       "kind": "env",
       "provider": "polyhaven",
@@ -497,22 +401,6 @@
       "triangleBudget": 6000,
       "textureCap": 1024,
       "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
-    },
-    {
-      "assetId": "env.rock.cluster_01",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_stones_01",
-      "licenseRecordId": "PH_NAMAQUALAND_STONES_01",
-      "runtimePath": "assets/runtime/env/rocks_cluster.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_stones_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 8000,
-      "textureCap": 1024,
-      "notes": "Arid stone cluster. Breaks up the plateau silhouette."
     },
     {
       "assetId": "env.stone.firepit_01",
