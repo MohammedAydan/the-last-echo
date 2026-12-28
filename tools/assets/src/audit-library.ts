@@ -72,6 +72,9 @@ const main = (): void => {
   };
 
   for (const entry of registry.assets) {
+    // The pipeline probe is a harness fixture, not an asset: it is in the registry
+    // so the loader can resolve it, but it is not owed a size or a licence.
+    if (entry.assetId === "prop.pipeline.probe") continue;
     if (!KINDS.includes(entry.kind as (typeof KINDS)[number])) note(entry, "kind", `"${entry.kind}" is not one of ${KINDS.join(", ")}`);
     if (!ID_PATTERN.test(entry.assetId)) note(entry, "assetId", "does not match the id pattern");
     else if (!entry.assetId.startsWith(`${entry.kind}.`)) note(entry, "assetId", `id prefix does not match kind "${entry.kind}"`);

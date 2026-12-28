@@ -5740,7 +5740,7 @@
       "licenceUrl": "https://sketchfab.com/licenses",
       "attributionRequired": true,
       "attributionText": "not-required",
-      "triangles": 40532,
+      "triangles": 33265,
       "sizeMeters": [
         0.11,
         0.11,
@@ -5748,7 +5748,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 1421324,
+      "bytes": 1114652,
       "tags": [
         "prop",
         "relief",

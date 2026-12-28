@@ -1,16 +1,14 @@
 # Library audit
 
-172 ready assets, 26 with at least one gap.
+177 ready assets, 27 with at least one gap.
 
 | issue | count |
 | --- | --- |
-| lod | 25 |
-| size | 1 |
+| lod | 27 |
 
 | asset | issue | detail |
 | --- | --- | --- |
 | prop.generator.small | lod | 4106 triangles but no L1 variant |
-| prop.pipeline.probe | size | no measured size in the catalogue |
 | env.rocks.sand_cluster | lod | L1 is 1199 triangles and there is no L2 |
 | prop.crate.military_01 | lod | L1 is 1610 triangles and there is no L2 |
 | prop.barrel.wooden_01 | lod | L1 is 2000 triangles and there is no L2 |
@@ -34,4 +32,6 @@
 | prop.relief.false_door_hero | lod | 21386 triangles but no L1 variant |
 | env.rock.sand_rocks_small_01 | lod | L1 is 1199 triangles and there is no L2 |
 | env.rock.namaqualand_cliff_02 | lod | L1 is 1200 triangles and there is no L2 |
-| prop.relief.hiero_slab_hero | lod | 40532 triangles but no L1 variant |
+| prop.relief.hiero_slab_hero | lod | 33265 triangles but no L1 variant |
+| prop.statue.tjairy_hathor | lod | 19908 triangles but no L1 variant |
+| prop.sarcophagus.aset_iri_khites | lod | 39995 triangles but no L1 variant |
