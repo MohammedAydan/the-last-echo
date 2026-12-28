@@ -1,6 +1,7 @@
 {
-  "outPath": "assets/runtime/test/wall_far_30m.glb",
-  "triangles": 60000,
-  "columns": 750,
-  "rows": 40
+  "outPath": "assets/runtime/test/wall_near_4m.glb",
+  "triangles": 20480,
+  "columns": 160,
+  "rows": 64,
+  "quadMeters": 0.025
 }

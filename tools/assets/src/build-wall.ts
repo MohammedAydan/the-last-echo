@@ -9,7 +9,7 @@
  *
  *   pnpm build:wall -- --material=assets/runtime/materials/rock_excavated_soil_wall.glb \
  *     --displacement=assets/source/polyhaven_tex_excavated_soil_wall/excavated_soil_wall_Displacement_2k.jpg \
- *     --out=assets/runtime/test/wall_30m.glb --length=30 --height=1.6 --tile=2 --quad=0.04 --depth=0.05
+ *     --out=assets/runtime/test/wall_30m.glb --length=30 --height=1.6 --tile=2 --depth=0.05
  */
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -26,8 +26,13 @@ export interface WallOptions {
   readonly heightMeters: number;
   /** Metres covered by one texture repeat. Must match the material's published tile. */
   readonly tileMeters: number;
-  /** Target quad edge in metres. The grid is derived from it, never fixed. */
-  readonly quadMeters: number;
+  /**
+   * Target quad edge in metres. Omit it and the length picks the tier: walls of
+   * 10 m or more get 5 cm (a 30 m wall is 600x32, 38,400 triangles), shorter
+   * panels get 2.5 cm. A wall that sits away from the play area should pass
+   * 0.10 explicitly, which is 9,600 triangles for the same 30 m.
+   */
+  readonly quadMeters?: number;
   /** Peak displacement in metres. */
   readonly depthMeters: number;
 }
@@ -37,6 +42,7 @@ export interface WallResult {
   readonly triangles: number;
   readonly columns: number;
   readonly rows: number;
+  readonly quadMeters: number;
 }
 
 export const buildWall = async (options: WallOptions): Promise<WallResult> => {
@@ -59,8 +65,9 @@ export const buildWall = async (options: WallOptions): Promise<WallResult> => {
     return (data[y * info.width + x] ?? 0) / 255;
   };
 
-  const columns = Math.max(1, Math.round(options.lengthMeters / options.quadMeters));
-  const rows = Math.max(1, Math.round(options.heightMeters / options.quadMeters));
+  const quadMeters = options.quadMeters ?? (options.lengthMeters >= 10 ? 0.05 : 0.025);
+  const columns = Math.max(1, Math.round(options.lengthMeters / quadMeters));
+  const rows = Math.max(1, Math.round(options.heightMeters / quadMeters));
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
@@ -97,7 +104,7 @@ export const buildWall = async (options: WallOptions): Promise<WallResult> => {
 
   const destination = resolve(options.outPath);
   await io.write(destination, document);
-  return { outPath: options.outPath, triangles: indices.length / 3, columns, rows };
+  return { outPath: options.outPath, triangles: indices.length / 3, columns, rows, quadMeters };
 };
 
 const main = async (): Promise<void> => {
@@ -107,17 +114,18 @@ const main = async (): Promise<void> => {
     if (result === undefined) throw new Error(`--${name}= is required`);
     return result;
   };
-  const result = await buildWall({
+  const options: WallOptions = {
     materialPath: argument("material"),
     displacementPath: argument("displacement"),
     outPath: argument("out"),
     lengthMeters: Number(argument("length", "30")),
     heightMeters: Number(argument("height", "1.6")),
     tileMeters: Number(argument("tile", "2")),
-    quadMeters: Number(argument("quad", "0.04")),
     depthMeters: Number(argument("depth", "0.05")),
-  });
-  console.log(`${result.outPath}: ${result.triangles} triangles, ${result.columns}x${result.rows} quads`);
+  };
+  const quad = process.argv.find((value) => value.startsWith("--quad="));
+  const result = await buildWall(quad ? { ...options, quadMeters: Number(argument("quad")) } : options);
+  console.log(`${result.outPath}: ${result.triangles} triangles, ${result.columns}x${result.rows} quads at ${result.quadMeters} m`);
   writeFileSync(resolve("reports/wall-build.txt"), `${JSON.stringify(result, null, 2)}\n`);
 };
 

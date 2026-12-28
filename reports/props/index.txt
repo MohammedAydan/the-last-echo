@@ -1,1 +1,1 @@
-relief_false_door - /workspace/repo-fresh/reports/props/relief_false_door_close.png
+wall_30m_default - /workspace/repo-fresh/reports/props/wall_30m_default_close.png

@@ -1038,7 +1038,14 @@
       "sourcePath": "assets/source/met_dendur2/temple_dendur.gltf",
       "colliderPath": "assets/runtime/env/temple_dendur_collider.glb",
       "triangles": 11086,
-      "notes": "The Temple of Dendur, Met object 547802, full photogrammetry at real size. Gallery floor cut in the build. 2048 textures because it is a 27 m monument the player walks through."
+      "notes": "The Temple of Dendur, Met object 547802, full photogrammetry at real size. Gallery floor cut in the build. 2048 textures because it is a 27 m monument the player walks through.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/temple_dendur_l1.glb",
+          "triangles": 1470
+        }
+      ]
     },
     {
       "assetId": "prop.statue.yuny_renenutet",
@@ -1049,7 +1056,8 @@
       "sourcePath": "assets/source/met_yuny2/statue_yuny.gltf",
       "colliderPath": "assets/runtime/colliders/statue_yuny_renenutet_collider.glb",
       "triangles": 8107,
-      "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures."
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures.",
+      "lods": []
     },
     {
       "assetId": "prop.tool.crowbar_01",
@@ -1321,7 +1329,8 @@
       "sourcePath": "assets/source/met_sarcophagus/sarcophagus_harkhebit.gltf",
       "colliderPath": "assets/runtime/colliders/sarcophagus_harkhebit_collider.glb",
       "triangles": 15999,
-      "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that."
+      "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that.",
+      "lods": []
     },
     {
       "assetId": "prop.statue.horus_falcon",
@@ -1332,7 +1341,19 @@
       "sourcePath": "assets/source/met_horus/horus_falcon.gltf",
       "colliderPath": "assets/runtime/colliders/statue_horus_falcon_collider.glb",
       "triangles": 15000,
-      "notes": "Horus falcon, Met object 544887, photogrammetry."
+      "notes": "Horus falcon, Met object 544887, photogrammetry.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_horus_falcon_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_horus_falcon_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.relief.barley",
@@ -1343,7 +1364,8 @@
       "sourcePath": "assets/source/met_barley/relief_barley.gltf",
       "colliderPath": "assets/runtime/colliders/relief_barley_collider.glb",
       "triangles": 15000,
-      "notes": "Ripe barley relief, Met object 544065, photogrammetry."
+      "notes": "Ripe barley relief, Met object 544065, photogrammetry.",
+      "lods": []
     },
     {
       "assetId": "prop.statue.khonsu",
@@ -1354,7 +1376,19 @@
       "sourcePath": "assets/source/wikimedia_khonsu/khonsu.gltf",
       "colliderPath": "assets/runtime/colliders/statue_khonsu_collider.glb",
       "triangles": 8000,
-      "notes": "khonsu, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Khonsu by OmarElAtabany, CC BY-SA 4.0,."
+      "notes": "khonsu, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Khonsu by OmarElAtabany, CC BY-SA 4.0,.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_khonsu_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_khonsu_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.ra_horakhty",
@@ -1365,7 +1399,19 @@
       "sourcePath": "assets/source/wikimedia_ra_horakhty/ra_horakhty.gltf",
       "colliderPath": "assets/runtime/colliders/statue_ra_horakhty_collider.glb",
       "triangles": 8000,
-      "notes": "ra_horakhty, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Ra-Horakhty by OmarElAtabany, CC."
+      "notes": "ra_horakhty, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Ra-Horakhty by OmarElAtabany, CC.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.hapi_scribe",
@@ -1376,7 +1422,19 @@
       "sourcePath": "assets/source/wikimedia_hapi_scribe/hapi_scribe.gltf",
       "colliderPath": "assets/runtime/colliders/statue_hapi_scribe_collider.glb",
       "triangles": 8000,
-      "notes": "hapi_scribe, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Hapi the Scribe by OmarElAtabany,."
+      "notes": "hapi_scribe, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Hapi the Scribe by OmarElAtabany,.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.thutmose_iii",
@@ -1387,7 +1445,19 @@
       "sourcePath": "assets/source/wikimedia_thutmose_iii/thutmose_iii.gltf",
       "colliderPath": "assets/runtime/colliders/statue_thutmose_iii_collider.glb",
       "triangles": 8000,
-      "notes": "thutmose_iii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of King Thutmose III by."
+      "notes": "thutmose_iii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of King Thutmose III by.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.pen_menkh",
@@ -1398,7 +1468,19 @@
       "sourcePath": "assets/source/wikimedia_pen_menkh/pen_menkh.gltf",
       "colliderPath": "assets/runtime/colliders/statue_pen_menkh_collider.glb",
       "triangles": 8000,
-      "notes": "pen_menkh, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Pen-Menkh, Governor of Dendara by."
+      "notes": "pen_menkh, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Pen-Menkh, Governor of Dendara by.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_pen_menkh_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_pen_menkh_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.amun_ra",
@@ -1409,7 +1491,19 @@
       "sourcePath": "assets/source/wikimedia_amun_ra/amun_ra.gltf",
       "colliderPath": "assets/runtime/colliders/statue_amun_ra_collider.glb",
       "triangles": 8000,
-      "notes": "amun_ra, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Amun-Ra, King of the Gods by."
+      "notes": "amun_ra, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Statue of Amun-Ra, King of the Gods by.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_amun_ra_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_amun_ra_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.ramesses_ii",
@@ -1420,7 +1514,19 @@
       "sourcePath": "assets/source/wikimedia_ramesses_ii/ramesses_ii.gltf",
       "colliderPath": "assets/runtime/colliders/statue_ramesses_ii_collider.glb",
       "triangles": 7997,
-      "notes": "ramesses_ii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Colossal sculpture of Ramesses II (relief)."
+      "notes": "ramesses_ii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Licence attribution (author and source URL) is not supplied yet, so the asset is pending and not shipped. Colossal sculpture of Ramesses II (relief).",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l1.glb",
+          "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l2.glb",
+          "triangles": 299
+        }
+      ]
     },
     {
       "assetId": "prop.bush.quiver_01",
@@ -1431,7 +1537,19 @@
       "sourcePath": "assets/source/polyhaven_dead_quiver_branch_01/dead_quiver_branch_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/bush_quiver_01_collider.glb",
       "triangles": 3998,
-      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG."
+      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/bush_quiver_01_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/bush_quiver_01_l2.glb",
+          "triangles": 298
+        }
+      ]
     },
     {
       "assetId": "env.veg.bark_debris_01",
@@ -1442,7 +1560,8 @@
       "sourcePath": "assets/source/polyhaven_bark_debris_01/bark_debris_01_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_bark_debris_01_collider.glb",
       "triangles": 4238,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": []
     },
     {
       "assetId": "env.veg.cheiridopsis_succulent",
@@ -1453,7 +1572,19 @@
       "sourcePath": "assets/source/polyhaven_cheiridopsis_succulent/cheiridopsis_succulent_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_cheiridopsis_succulent_collider.glb",
       "triangles": 4013,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l2.glb",
+          "triangles": 351
+        }
+      ]
     },
     {
       "assetId": "env.veg.dead_quiver_branch_02",
@@ -1464,7 +1595,19 @@
       "sourcePath": "assets/source/polyhaven_dead_quiver_branch_02/dead_quiver_branch_02_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dead_quiver_branch_02_collider.glb",
       "triangles": 3990,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "env.veg.dead_quiver_trunk",
@@ -1475,7 +1618,19 @@
       "sourcePath": "assets/source/polyhaven_dead_quiver_trunk/dead_quiver_trunk_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dead_quiver_trunk_collider.glb",
       "triangles": 3986,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "env.veg.dead_tree_trunk",
@@ -1486,7 +1641,19 @@
       "sourcePath": "assets/source/polyhaven_dead_tree_trunk/dead_tree_trunk_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
       "triangles": 4000,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
+          "triangles": 298
+        }
+      ]
     },
     {
       "assetId": "env.veg.dead_tree_trunk_02",
@@ -1497,7 +1664,14 @@
       "sourcePath": "assets/source/polyhaven_dead_tree_trunk_02/dead_tree_trunk_02_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_02_collider.glb",
       "triangles": 3992,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l1.glb",
+          "triangles": 1198
+        }
+      ]
     },
     {
       "assetId": "env.veg.dry_branches_medium_01",
@@ -1508,7 +1682,8 @@
       "sourcePath": "assets/source/polyhaven_dry_branches_medium_01/dry_branches_medium_01_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dry_branches_medium_01_collider.glb",
       "triangles": 3997,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": []
     },
     {
       "assetId": "env.veg.dry_quiver_leaf",
@@ -1519,7 +1694,19 @@
       "sourcePath": "assets/source/polyhaven_dry_quiver_leaf/dry_quiver_leaf_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dry_quiver_leaf_collider.glb",
       "triangles": 3998,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l2.glb",
+          "triangles": 298
+        }
+      ]
     },
     {
       "assetId": "env.veg.grass_medium_02",
@@ -1530,7 +1717,19 @@
       "sourcePath": "assets/source/polyhaven_grass_medium_02/grass_medium_02_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_grass_medium_02_collider.glb",
       "triangles": 3997,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l1.glb",
+          "triangles": 1197
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l2.glb",
+          "triangles": 298
+        }
+      ]
     },
     {
       "assetId": "env.veg.othonna_cerarioides",
@@ -1541,7 +1740,19 @@
       "sourcePath": "assets/source/polyhaven_othonna_cerarioides/othonna_cerarioides_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_othonna_cerarioides_collider.glb",
       "triangles": 3934,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l1.glb",
+          "triangles": 1189
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l2.glb",
+          "triangles": 291
+        }
+      ]
     },
     {
       "assetId": "env.veg.root_cluster_01",
@@ -1552,7 +1763,19 @@
       "sourcePath": "assets/source/polyhaven_root_cluster_01/root_cluster_01_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_root_cluster_01_collider.glb",
       "triangles": 4489,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l1.glb",
+          "triangles": 1193
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l2.glb",
+          "triangles": 561
+        }
+      ]
     },
     {
       "assetId": "env.veg.root_cluster_02",
@@ -1563,7 +1786,19 @@
       "sourcePath": "assets/source/polyhaven_root_cluster_02/root_cluster_02_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_root_cluster_02_collider.glb",
       "triangles": 6781,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l1.glb",
+          "triangles": 1203
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l2.glb",
+          "triangles": 383
+        }
+      ]
     },
     {
       "assetId": "env.veg.searsia_lucida",
@@ -1574,7 +1809,19 @@
       "sourcePath": "assets/source/polyhaven_searsia_lucida/searsia_lucida_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_searsia_lucida_collider.glb",
       "triangles": 7230,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l1.glb",
+          "triangles": 1147
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l2.glb",
+          "triangles": 289
+        }
+      ]
     },
     {
       "assetId": "env.veg.single_root",
@@ -1585,7 +1832,19 @@
       "sourcePath": "assets/source/polyhaven_single_root/single_root_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_single_root_collider.glb",
       "triangles": 4000,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_single_root_l1.glb",
+          "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_single_root_l2.glb",
+          "triangles": 299
+        }
+      ]
     },
     {
       "assetId": "env.veg.tree_stump_01",
@@ -1596,7 +1855,19 @@
       "sourcePath": "assets/source/polyhaven_tree_stump_01/tree_stump_01_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_tree_stump_01_collider.glb",
       "triangles": 3999,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "env.veg.tree_stump_02",
@@ -1607,7 +1878,19 @@
       "sourcePath": "assets/source/polyhaven_tree_stump_02/tree_stump_02_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_tree_stump_02_collider.glb",
       "triangles": 3996,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l1.glb",
+          "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l2.glb",
+          "triangles": 299
+        }
+      ]
     },
     {
       "assetId": "env.veg.wild_rooibos_bush",
@@ -1618,7 +1901,19 @@
       "sourcePath": "assets/source/polyhaven_wild_rooibos_bush/wild_rooibos_bush_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_wild_rooibos_bush_collider.glb",
       "triangles": 3939,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse."
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l1.glb",
+          "triangles": 1211
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l2.glb",
+          "triangles": 591
+        }
+      ]
     },
     {
       "assetId": "prop.statue.thoth",
@@ -1629,7 +1924,19 @@
       "sourcePath": "assets/source/ia_thoth/thoth.gltf",
       "colliderPath": "assets/runtime/colliders/thoth_collider.glb",
       "triangles": 8000,
-      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/thoth_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/thoth_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.osiris",
@@ -1640,7 +1947,19 @@
       "sourcePath": "assets/source/ia_osiris/osiris.gltf",
       "colliderPath": "assets/runtime/colliders/osiris_collider.glb",
       "triangles": 7998,
-      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/osiris_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/osiris_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.brooklyn_woman",
@@ -1651,7 +1970,19 @@
       "sourcePath": "assets/source/ia_brooklyn_woman/brooklyn_woman.gltf",
       "colliderPath": "assets/runtime/colliders/brooklyn_woman_collider.glb",
       "triangles": 8000,
-      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/brooklyn_woman_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.anubis",
@@ -1662,7 +1993,19 @@
       "sourcePath": "assets/source/ia_anubis/anubis.gltf",
       "colliderPath": "assets/runtime/colliders/anubis_collider.glb",
       "triangles": 7998,
-      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/anubis_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/anubis_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.anubis_head",
@@ -1673,7 +2016,19 @@
       "sourcePath": "assets/source/ia_anubis_head/anubis_head.gltf",
       "colliderPath": "assets/runtime/colliders/anubis_head_collider.glb",
       "triangles": 8000,
-      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/anubis_head_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/anubis_head_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.taweret",
@@ -1684,7 +2039,19 @@
       "sourcePath": "assets/source/ia_taweret/taweret.gltf",
       "colliderPath": "assets/runtime/colliders/taweret_collider.glb",
       "triangles": 7984,
-      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/taweret_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/taweret_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.isis_bust",
@@ -1695,7 +2062,19 @@
       "sourcePath": "assets/source/ia_isis_bust/isis_bust.gltf",
       "colliderPath": "assets/runtime/colliders/isis_bust_collider.glb",
       "triangles": 8000,
-      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/isis_bust_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/isis_bust_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.statue.sphinx_hatshepsut",
@@ -1706,7 +2085,19 @@
       "sourcePath": "assets/source/ia_sphinx_hatshepsut/sphinx_hatshepsut.gltf",
       "colliderPath": "assets/runtime/colliders/sphinx_hatshepsut_collider.glb",
       "triangles": 8000,
-      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.relief.horus",
@@ -1716,7 +2107,19 @@
       "licenseRecordId": "IA_RELIEF_HORUS",
       "sourcePath": "assets/source/ia_relief_horus/relief_horus.gltf",
       "triangles": 8000,
-      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/relief_horus_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "prop.relief.queen",
@@ -1726,7 +2129,19 @@
       "licenseRecordId": "IA_RELIEF_QUEEN",
       "sourcePath": "assets/source/ia_relief_queen/relief_queen.gltf",
       "triangles": 7996,
-      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/relief_queen_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "mat.rock.excavated_soil_wall_01",
@@ -1787,7 +2202,8 @@
       "sourcePath": "assets/source/sketchfab_false_door/scene.gltf",
       "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
       "triangles": 21386,
-      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call."
+      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call.",
+      "lods": []
     }
   ]
 }
