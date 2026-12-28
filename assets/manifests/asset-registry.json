@@ -25,6 +25,16 @@
       "licenseRecordId": "project-original",
       "triangles": 12,
       "notes": "Generated cube that proves the asset pipeline: generation, glTF validation, registry lookup, runtime load."
+    },
+    {
+      "assetId": "env.boulder.desert",
+      "kind": "env",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/boulder_01.glb",
+      "sourcePath": "assets/source/polyhaven_boulder_01/boulder_01_1k.gltf",
+      "licenseRecordId": "BOULDER_01",
+      "triangles": 29755,
+      "notes": "Poly Haven boulder_01, CC0. Simplified to 45% and repacked as GLB by glTF Transform."
     }
   ]
 }

@@ -27,6 +27,7 @@
     "tauri:dev": "pnpm --filter @echo/desktop tauri:dev"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
     "@types/node": "26.6.12",
     "ajv": "8.21.0",
     "ajv-formats": "3.0.1",

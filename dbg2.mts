@@ -1,0 +1,10 @@
+import { launch } from "./tools/capture/src/browser.js";
+import { startPreviewServer } from "./tools/capture/src/server.js";
+const server = await startPreviewServer("http://127.0.0.1:4173/");
+const { browser, page } = await launch({});
+page.on("console", (m) => console.log("console:", m.type(), m.text().slice(0, 200)));
+page.on("pageerror", (e) => console.log("pageerror:", e.message.slice(0, 300)));
+await page.goto("http://127.0.0.1:4173/?capture=1", { waitUntil: "domcontentloaded" });
+await new Promise((r) => setTimeout(r, 8000));
+console.log("status:", JSON.stringify(await page.evaluate(() => window.__ECHO_APP__ ?? null)).slice(0, 500));
+await browser.close(); server.stop();

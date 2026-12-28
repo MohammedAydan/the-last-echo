@@ -27,6 +27,7 @@ export const echoDataPlugin = (options: DataPluginOptions): Plugin => {
   const prefix = options.prefix ?? "data";
   const levelsDir = join(options.repoRoot, "levels");
   const manifestsDir = join(options.repoRoot, "assets", "manifests");
+  const runtimeAssetsDir = join(options.repoRoot, "assets", "runtime");
 
   const resolveRequest = (url: string): string | null => {
     const path = url.split("?")[0] ?? "";
@@ -37,7 +38,8 @@ export const echoDataPlugin = (options: DataPluginOptions): Plugin => {
     if (segments.length === 0 || !segments.every((segment) => SAFE_SEGMENT.test(segment))) {
       return null;
     }
-    const root = segments[0] === "levels" ? levelsDir : segments[0] === "manifests" ? manifestsDir : null;
+    const root =
+      segments[0] === "levels" ? levelsDir : segments[0] === "manifests" ? manifestsDir : null;
     if (root === null) return null;
     const candidate = resolve(root, segments.slice(1).join(sep));
     const normalizedRoot = normalize(root + sep);
@@ -49,6 +51,15 @@ export const echoDataPlugin = (options: DataPluginOptions): Plugin => {
     name: "echo-data",
     configureServer(server: ViteDevServer) {
       server.middlewares.use((req, res, next) => {
+        const url = req.url ?? "";
+        if (url.startsWith("/assets/runtime/")) {
+          const candidate = resolve(runtimeAssetsDir, url.slice("/assets/runtime/".length).split("?")[0] ?? "");
+          if (candidate.startsWith(runtimeAssetsDir) && existsSync(candidate) && statSync(candidate).isFile()) {
+            res.setHeader("Content-Type", "model/gltf-binary");
+            createReadStream(candidate).pipe(res);
+            return;
+          }
+        }
         const file = req.url === undefined ? null : resolveRequest(req.url);
         if (file === null) {
           next();
@@ -65,6 +76,7 @@ export const echoDataPlugin = (options: DataPluginOptions): Plugin => {
       const dataRoot = join(outDir, prefix);
       cpSync(levelsDir, join(dataRoot, "levels"), { recursive: true });
       cpSync(manifestsDir, join(dataRoot, "manifests"), { recursive: true });
+      cpSync(runtimeAssetsDir, join(outDir, "assets", "runtime"), { recursive: true });
     },
   };
 };

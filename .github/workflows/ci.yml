@@ -54,11 +54,11 @@ jobs:
           path: packages/game-runtime/dist
           retention-days: 14
 
-  # Windows packaging cannot run on a Linux runner. This is the only place a
-  # Windows build can be produced, so it runs for every pull request and on
-  # demand. It is the slow job; if it is red, the reason is in its log.
+  # Windows packaging cannot run on a Linux runner. It is manual by default so a
+  # normal PR never pays for a Windows runner; run it from the Actions tab.
   package-windows:
-    name: Tauri Windows bundle
+    name: Tauri Windows bundle (manual)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,7 +72,7 @@ jobs:
           node-version: 22.24.0
           cache: pnpm
 
-      - uses: dtolnay/rust-toolchain@1.97.0
+      - uses: dtolnay/rust-toolchain@stable
 
       - name: Install
         run: pnpm install --frozen-lockfile

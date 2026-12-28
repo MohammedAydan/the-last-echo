@@ -3,7 +3,7 @@ name = "native-core"
 version = "0.1.0"
 description = "Filesystem and persistence core for the Tauri host: saves, settings, diagnostics, pack verification."
 edition = "2021"
-rust-version = "1.97"
+rust-version = "1.84"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

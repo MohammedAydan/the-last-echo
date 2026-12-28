@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { Application, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO } from "playcanvas";
+import { Application, Asset, Entity, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO } from "playcanvas";
 import type { ContractIssue } from "@echo/shared-contracts";
 import type { ResolvedLevel } from "@echo/level-loader";
 import { loadRuntimeData } from "./level-source.js";
@@ -64,6 +64,32 @@ const publishStatus = (status: MutableAppStatus): void => {
   window.__ECHO_APP__ = status;
 };
 
+/**
+ * Loads a GLB for every placed entity whose asset is ready. Pending assets are
+ * left to the scene builder, which draws a stand-in volume instead.
+ */
+const loadEntityAssets = async (app: Application, level: ResolvedLevel): Promise<Map<string, Entity>> => {
+  const instances = new Map<string, Entity>();
+  for (const entity of level.entities) {
+    if (entity.asset.status !== "ready") continue;
+    if (entity.asset.kind !== "prop" && entity.asset.kind !== "env") continue;
+
+    const asset = new Asset(`asset:${entity.asset.assetId}`, "container", { url: entity.asset.url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`could not load ${entity.asset.url}: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+    if (typeof container.instantiateRenderEntity !== "function") {
+      throw new GameBootError(`asset ${entity.asset.assetId} is not a scene container`, []);
+    }
+    instances.set(entity.id, container.instantiateRenderEntity());
+  }
+  return instances;
+};
+
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const status: MutableAppStatus = {
     state: "booting",
@@ -102,7 +128,8 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   app.setCanvasResolution(RESOLUTION_AUTO);
   window.addEventListener("resize", () => app.resizeCanvas());
 
-  const scene = buildScene(app, data.value.level);
+  const instances = await loadEntityAssets(app, data.value.level);
+  const scene = buildScene(app, data.value.level, instances);
 
   app.on("update", () => {
     status.frameCount += 1;

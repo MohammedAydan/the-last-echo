@@ -45,6 +45,17 @@
       "yaw": 0,
       "interactive": true,
       "interactionId": "inspect_recorder_case"
+    },
+    {
+      "id": "boulder_01",
+      "asset": "env.boulder.desert",
+      "position": [
+        16,
+        0,
+        4
+      ],
+      "yaw": 25,
+      "interactive": false
     }
   ],
   "audioZones": [

@@ -1,15 +1,19 @@
 /**
- * Scene construction from a validated level. Phase 0 has no GLB assets yet, so
- * each placed entity is drawn as a stand-in volume of the right size and colour
- * for its namespace. The placement, IDs and camera come from the manifest; only
- * the mesh is provisional.
+ * Scene construction from a validated level.
+ *
+ * Entities whose asset is registered and ready are loaded from their GLB;
+ * assets still marked pending render as stand-in volumes of the right size, so
+ * a level can be walked before its content exists without pretending the
+ * content is there.
  */
 import { Application, Color, Entity, FOG_LINEAR, StandardMaterial, Vec3 } from "playcanvas";
 import type { ResolvedLevel } from "@echo/level-loader";
+import { buildEnvironment, type EnvironmentHandle } from "./environment.js";
 
 export interface SceneHandle {
   readonly root: Entity;
   readonly entityCount: number;
+  readonly environment: EnvironmentHandle;
   dispose(): void;
 }
 
@@ -26,42 +30,52 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 
 const STAND_IN_SIZE = 0.6;
 
-const makeMaterial = (colour: Color, emissive: boolean): StandardMaterial => {
+const standInMaterial = (colour: Color, emissive: boolean): StandardMaterial => {
   const material = new StandardMaterial();
   material.diffuse = colour;
   material.specular = new Color(0.05, 0.05, 0.05);
   material.useMetalness = false;
-  if (emissive) {
-    material.emissive = new Color(colour.r * 0.35, colour.g * 0.35, colour.b * 0.35);
-  }
+  if (emissive) material.emissive = new Color(colour.r * 0.35, colour.g * 0.35, colour.b * 0.35);
   material.update();
   return material;
 };
 
-export const buildScene = (app: Application, level: ResolvedLevel): SceneHandle => {
+export const buildScene = (
+  app: Application,
+  level: ResolvedLevel,
+  instances: ReadonlyMap<string, Entity> = new Map(),
+): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
 
   const bounds = level.manifest.worldBounds;
-  const materials: StandardMaterial[] = [];
+  const environment = buildEnvironment(app, bounds);
 
-  const groundMaterial = makeMaterial(new Color(0.32, 0.28, 0.22), false);
-  materials.push(groundMaterial);
   const ground = new Entity("ground");
-  ground.addComponent("render", { type: "box", material: groundMaterial });
+  ground.addComponent("render", { type: "box", material: environment.groundMaterial });
   ground.setLocalScale(new Vec3(bounds.x, 0.2, bounds.z));
   ground.setPosition(0, -0.1, 0);
   root.addChild(ground);
 
+  const standInMaterials: StandardMaterial[] = [];
+
   for (const entity of level.entities) {
+    const loaded = instances.get(entity.id);
+    if (loaded !== undefined) {
+      loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
+      loaded.setEulerAngles(0, entity.yaw, 0);
+      root.addChild(loaded);
+      continue;
+    }
+
     const namespace = entity.asset.assetId.split(".")[0] ?? "prop";
     const colour = NAMESPACE_COLOURS[namespace] ?? new Color(0.6, 0.6, 0.6);
-    const material = makeMaterial(colour, entity.interactive);
-    materials.push(material);
+    const material = standInMaterial(colour, entity.interactive);
+    standInMaterials.push(material);
 
-    const node = new Entity(`entity:${entity.id}`);
+    const node = new Entity(`standin:${entity.id}`);
     node.addComponent("render", { type: "box", material });
-    node.setLocalScale(new Vec3(STAND_IN_SIZE, STAND_IN_SIZE, STAND_IN_SIZE));
+    node.setLocalScale(STAND_IN_SIZE, STAND_IN_SIZE, STAND_IN_SIZE);
     node.setPosition(entity.position[0], entity.position[1] + STAND_IN_SIZE / 2, entity.position[2]);
     node.setEulerAngles(0, entity.yaw, 0);
     root.addChild(node);
@@ -69,7 +83,7 @@ export const buildScene = (app: Application, level: ResolvedLevel): SceneHandle 
 
   const camera = new Entity("player-camera");
   camera.addComponent("camera", {
-    clearColor: new Color(0.05, 0.06, 0.08),
+    clearColor: new Color(0.13, 0.16, 0.21),
     fov: 85,
     nearClip: 0.05,
     farClip: Math.max(200, Math.max(bounds.x, bounds.z) * 1.5),
@@ -82,29 +96,33 @@ export const buildScene = (app: Application, level: ResolvedLevel): SceneHandle 
   camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
   root.addChild(camera);
 
-  const sun = new Entity("sun");
+  // One directional light, no dynamic shadows: inside the lighting budget and
+  // cheap enough that a software-rendered capture is still usable for checks.
+  const sun = new Entity("sun-light");
   sun.addComponent("light", {
     type: "directional",
-    color: new Color(1, 0.95, 0.86),
-    intensity: 1.1,
+    color: new Color(1, 0.94, 0.84),
+    intensity: 1.15,
     castShadows: false,
   });
-  sun.setEulerAngles(50, -35, 0);
+  sun.setEulerAngles(28, -35, 0);
   root.addChild(sun);
 
-  app.scene.ambientLight = new Color(0.3, 0.31, 0.34);
+  app.scene.ambientLight = new Color(0.34, 0.34, 0.36);
   const fog = app.scene.fog;
   fog.type = FOG_LINEAR;
-  fog.color = new Color(0.55, 0.52, 0.46);
-  fog.start = Math.min(60, bounds.x / 4);
-  fog.end = Math.max(bounds.x, bounds.z) * 0.9;
+  fog.color = new Color(0.72, 0.64, 0.52);
+  fog.start = Math.min(80, bounds.x / 4);
+  fog.end = Math.max(bounds.x, bounds.z) * 0.85;
 
   return {
     root,
     entityCount: level.entities.length,
+    environment,
     dispose: () => {
       root.destroy();
-      for (const material of materials) material.destroy();
+      environment.dispose();
+      for (const material of standInMaterials) material.destroy();
     },
   };
 };

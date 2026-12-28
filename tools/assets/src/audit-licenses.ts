@@ -81,12 +81,12 @@ const main = (): void => {
   }
 
   const problems: string[] = [];
-  const readyIds = new Set<string>();
+  const usedLicenceIds = new Set<string>();
 
   for (const entry of registry.assets) {
     const filePath = resolve(REPO_ROOT, entry.runtimePath);
     if (entry.status === "ready") {
-      readyIds.add(entry.assetId);
+      if (entry.licenseRecordId !== PROJECT_ORIGINAL_LICENSE) usedLicenceIds.add(entry.licenseRecordId);
       if (!existsSync(filePath)) {
         problems.push(`${entry.assetId}: marked ready but ${entry.runtimePath} does not exist`);
       }
@@ -101,14 +101,9 @@ const main = (): void => {
     }
   }
 
-  for (const assetId of approvals.keys()) {
-    if (!readyIds.has(assetId)) {
-      const known = registry.assets.some((entry) => entry.assetId === assetId);
-      problems.push(
-        known
-          ? `${assetId}: has a licence row but is not marked ready in the registry`
-          : `${assetId}: licence row has no matching registry entry`,
-      );
+  for (const licenceId of approvals.keys()) {
+    if (!usedLicenceIds.has(licenceId)) {
+      problems.push(`${licenceId}: licence row is not used by any ready registry entry`);
     }
   }
 
