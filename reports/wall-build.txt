@@ -1,7 +1,7 @@
 {
-  "outPath": "assets/runtime/test/wall_near_4m.glb",
-  "triangles": 20480,
-  "columns": 160,
-  "rows": 64,
-  "quadMeters": 0.025
+  "outPath": "assets/runtime/test/hiero_wall_preview.glb",
+  "triangles": 16000,
+  "columns": 100,
+  "rows": 80,
+  "quadMeters": 0.02
 }

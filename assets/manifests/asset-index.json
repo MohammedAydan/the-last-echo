@@ -4,15 +4,15 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 174,
+    "assets": 177,
     "byKind": {
       "prop": 68,
       "env": 41,
       "audio": 30,
       "sky": 20,
-      "mat": 15
+      "mat": 18
     },
-    "attributionRequired": 17
+    "attributionRequired": 20
   },
   "entries": [
     {
@@ -5813,6 +5813,96 @@
         "prop",
         "sarcophagus",
         "aset_iri_khites"
+      ]
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_a",
+      "name": "Relief Hiero Wall A",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/relief_hiero_wall_a.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 753772,
+      "tags": [
+        "mat",
+        "relief",
+        "hiero_wall_a",
+        "sculpture"
+      ]
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_b",
+      "name": "Relief Hiero Wall B",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/relief_hiero_wall_b.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 753772,
+      "tags": [
+        "mat",
+        "relief",
+        "hiero_wall_b",
+        "sculpture"
+      ]
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_c",
+      "name": "Relief Hiero Wall C",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/relief_hiero_wall_c.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 753772,
+      "tags": [
+        "mat",
+        "relief",
+        "hiero_wall_c",
+        "sculpture"
       ]
     }
   ]

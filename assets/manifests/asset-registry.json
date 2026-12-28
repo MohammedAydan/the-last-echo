@@ -2751,7 +2751,34 @@
       "sourcePath": "assets/source/sketchfab_sarcophagus_aset/scene.gltf",
       "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
       "triangles": 39995,
-      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the result must not be treated as a verified size."
+      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul..."
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_a",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/relief_hiero_wall_a.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "triangles": 2,
+      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant a: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs."
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_b",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/relief_hiero_wall_b.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "triangles": 2,
+      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant b: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs."
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_c",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/relief_hiero_wall_c.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "triangles": 2,
+      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant c: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs."
     }
   ]
 }
