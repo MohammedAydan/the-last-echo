@@ -606,8 +606,8 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 1527576,
-      "notes": "Open desert sand. Base colour, normal and packed AO/roughness/metal in one glTF material."
+      "bytes": 1386160,
+      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched."
     },
     {
       "assetId": "mat.sand.excavated_01",
@@ -775,9 +775,9 @@
         0.17,
         0.29
       ],
-      "textureCapPixels": 1024,
+      "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
-      "bytes": 477488,
+      "bytes": 440144,
       "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment."
     },
     {
@@ -794,9 +794,9 @@
         0.14,
         0.24
       ],
-      "textureCapPixels": 1024,
+      "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
-      "bytes": 477516,
+      "bytes": 440172,
       "notes": "Hessian sandbag, 42 cm, for stacking the lower course."
     },
     {
@@ -813,9 +813,9 @@
         0.19,
         0.32
       ],
-      "textureCapPixels": 1024,
+      "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
-      "bytes": 477516,
+      "bytes": 440176,
       "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line."
     },
     {
@@ -832,9 +832,9 @@
         3.47,
         0.5
       ],
-      "textureCapPixels": 1024,
+      "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/ladder_leaning_01_collider.glb",
-      "bytes": 207476,
+      "bytes": 207416,
       "notes": "Leaning ladder, 3.5 m, two rails and twelve rungs, tilted 8 degrees in the mesh so it leans into the pit wall."
     },
     {
@@ -851,10 +851,67 @@
         3.6,
         1.36
       ],
-      "textureCapPixels": 1024,
+      "textureCapPixels": 512,
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
-      "bytes": 213472,
+      "bytes": 213416,
       "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
+    },
+    {
+      "assetId": "mat.detail.sand_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/materials/detail_sand_01.glb",
+      "sourceUrl": "project-original",
+      "creator": "THE LAST ECHO",
+      "licence": "project-original",
+      "licenceUrl": "project-original",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/materials/detail_sand_01_collider.glb",
+      "bytes": 93944,
+      "notes": "Sand detail map. Greyscale grain and grit, tileable, values 0.82-1.0. Multiply over mat.sand.desert_01 at 0.5 m per tile to restore detail past 15 m. Neutral: it does not shift hue."
+    },
+    {
+      "assetId": "mat.detail.canvas_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/materials/detail_canvas_01.glb",
+      "sourceUrl": "project-original",
+      "creator": "THE LAST ECHO",
+      "licence": "project-original",
+      "licenceUrl": "project-original",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/materials/detail_canvas_01_collider.glb",
+      "bytes": 65432,
+      "notes": "Canvas detail map. Greyscale weave and slub, tileable, values 0.84-1.0. Multiply over mat.fabric.canvas_01 at 0.4 m per tile for the tent and canopy slabs."
+    },
+    {
+      "assetId": "mat.detail.macro_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/materials/detail_macro_01.glb",
+      "sourceUrl": "project-original",
+      "creator": "THE LAST ECHO",
+      "licence": "project-original",
+      "licenceUrl": "project-original",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/materials/detail_macro_01_collider.glb",
+      "bytes": 9076,
+      "notes": "Macro variation map. Very low frequency luminance, tileable at 100 m per tile, values 0.75-1.0. Multiply over the ground so no two stretches of sand read identical."
     }
   ]
 }

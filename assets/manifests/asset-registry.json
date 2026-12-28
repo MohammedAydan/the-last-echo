@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "assets": [
     {
+      "assetId": "prop.recorder.case",
+      "kind": "prop",
+      "status": "pending",
+      "runtimePath": "assets/runtime/props/recorder_case.glb",
+      "licenseRecordId": "pending-review",
+      "notes": "Custom hero asset (plan section 4.6). To be modelled in Blender, not licensed."
+    },
+    {
       "assetId": "prop.generator.small",
       "kind": "prop",
       "status": "ready",
@@ -11,14 +19,6 @@
       "colliderPath": "assets/runtime/colliders/generator_small_collider.glb",
       "triangles": 4106,
       "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
-    },
-    {
-      "assetId": "prop.recorder.case",
-      "kind": "prop",
-      "status": "pending",
-      "runtimePath": "assets/runtime/props/recorder_case.glb",
-      "licenseRecordId": "pending-review",
-      "notes": "Custom hero asset (plan section 4.6). To be modelled in Blender, not licensed."
     },
     {
       "assetId": "prop.pipeline.probe",
@@ -638,7 +638,7 @@
       "licenseRecordId": "PH_TEX_AERIAL_SAND",
       "sourcePath": "assets/source/polyhaven_tex_aerial_sand/aerial_sand_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Open desert sand. Base colour, normal and packed AO/roughness/metal in one glTF material."
+      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched."
     },
     {
       "assetId": "mat.sand.excavated_01",
@@ -770,6 +770,36 @@
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
       "triangles": 336,
       "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
+    },
+    {
+      "assetId": "mat.detail.sand_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/detail_sand_01.glb",
+      "licenseRecordId": "project-original",
+      "colliderPath": "assets/runtime/materials/detail_sand_01_collider.glb",
+      "triangles": 2,
+      "notes": "Sand detail map. Greyscale grain and grit, tileable, values 0.82-1.0. Multiply over mat.sand.desert_01 at 0.5 m per tile to restore detail past 15 m. Neutral: it does not shift hue."
+    },
+    {
+      "assetId": "mat.detail.canvas_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/detail_canvas_01.glb",
+      "licenseRecordId": "project-original",
+      "colliderPath": "assets/runtime/materials/detail_canvas_01_collider.glb",
+      "triangles": 2,
+      "notes": "Canvas detail map. Greyscale weave and slub, tileable, values 0.84-1.0. Multiply over mat.fabric.canvas_01 at 0.4 m per tile for the tent and canopy slabs."
+    },
+    {
+      "assetId": "mat.detail.macro_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/detail_macro_01.glb",
+      "licenseRecordId": "project-original",
+      "colliderPath": "assets/runtime/materials/detail_macro_01_collider.glb",
+      "triangles": 2,
+      "notes": "Macro variation map. Very low frequency luminance, tileable at 100 m per tile, values 0.75-1.0. Multiply over the ground so no two stretches of sand read identical."
     }
   ]
 }
