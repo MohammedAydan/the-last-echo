@@ -1,1 +1,1 @@
-hiero_wall_preview - /workspace/repo-fresh/reports/props/hiero_wall_preview_close.png
+sandbag_slumped - /workspace/repo-fresh/reports/props/sandbag_slumped_close.png

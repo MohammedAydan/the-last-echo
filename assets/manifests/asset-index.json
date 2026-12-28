@@ -4,13 +4,13 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 177,
+    "assets": 178,
     "byKind": {
       "prop": 68,
       "env": 41,
       "audio": 30,
       "sky": 20,
-      "mat": 18
+      "mat": 19
     },
     "attributionRequired": 20
   },
@@ -114,7 +114,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/boulder_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -191,7 +191,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -1047,7 +1047,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crate_wooden_small_l2.glb",
-          "triangles": 315
+          "triangles": 477
         }
       ],
       "owner": "Poly Haven",
@@ -1082,7 +1082,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_military_l1.glb",
-          "triangles": 1610
+          "triangles": 1536
         }
       ],
       "owner": "Poly Haven",
@@ -1122,7 +1122,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/barrel_steel_l2.glb",
-          "triangles": 352
+          "triangles": 479
         }
       ],
       "owner": "Poly Haven",
@@ -1157,7 +1157,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/barrel_wooden_l1.glb",
-          "triangles": 2000
+          "triangles": 2016
         }
       ],
       "owner": "Poly Haven",
@@ -1192,7 +1192,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/chest_wooden_l1.glb",
-          "triangles": 1948
+          "triangles": 1952
         }
       ],
       "owner": "Poly Haven",
@@ -1227,7 +1227,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_l1.glb",
-          "triangles": 1485
+          "triangles": 1454
         }
       ],
       "owner": "Poly Haven",
@@ -1365,7 +1365,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_spade_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
       ],
       "owner": "Poly Haven",
@@ -1405,7 +1405,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_pickaxe_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
       ],
       "owner": "Poly Haven",
@@ -1514,7 +1514,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bucket_wooden_l2.glb",
-          "triangles": 437
+          "triangles": 408
         }
       ],
       "owner": "Poly Haven",
@@ -1554,7 +1554,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/can_watering_l2.glb",
-          "triangles": 501
+          "triangles": 503
         }
       ],
       "owner": "Poly Haven",
@@ -1594,7 +1594,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/lamp_oil_l2.glb",
-          "triangles": 305
+          "triangles": 350
         }
       ],
       "owner": "Poly Haven",
@@ -1630,6 +1630,11 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_metal_l1.glb",
           "triangles": 1195
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/lantern_metal_l2.glb",
+          "triangles": 688
         }
       ],
       "owner": "Poly Haven",
@@ -1664,7 +1669,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_wooden_l1.glb",
-          "triangles": 1028
+          "triangles": 924
         }
       ],
       "owner": "Poly Haven",
@@ -1700,6 +1705,11 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/pottery_vase_l1.glb",
           "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/pottery_vase_l2.glb",
+          "triangles": 746
         }
       ],
       "owner": "Poly Haven",
@@ -1739,7 +1749,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/pottery_jug_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
       ],
       "owner": "Poly Haven",
@@ -1774,7 +1784,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/board_chalkboard_l1.glb",
-          "triangles": 1190
+          "triangles": 806
         }
       ],
       "owner": "Poly Haven",
@@ -1814,7 +1824,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
       ],
       "owner": "Poly Haven",
@@ -1855,7 +1865,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/stone_firepit_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
       ],
       "owner": "Poly Haven",
@@ -2281,7 +2291,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_01_l1.glb",
-          "triangles": 1748
+          "triangles": 1730
         }
       ],
       "owner": "Poly Haven",
@@ -2467,7 +2477,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_boulder_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -2503,7 +2513,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/temple_dendur_l1.glb",
-          "triangles": 1470
+          "triangles": 1438
         }
       ],
       "owner": "Met",
@@ -2574,7 +2584,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crowbar_01_l2.glb",
-          "triangles": 300
+          "triangles": 460
         }
       ],
       "owner": "Poly Haven",
@@ -2614,7 +2624,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/folding_01_l2.glb",
-          "triangles": 349
+          "triangles": 477
         }
       ],
       "owner": "Poly Haven",
@@ -2654,7 +2664,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/metal_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -2689,7 +2699,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/pier_01_l1.glb",
-          "triangles": 1607
+          "triangles": 1170
         }
       ],
       "owner": "Poly Haven",
@@ -2725,6 +2735,11 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/iron_01_l1.glb",
           "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/iron_01_l2.glb",
+          "triangles": 856
         }
       ],
       "owner": "Poly Haven",
@@ -2759,7 +2774,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/brass_01_l1.glb",
-          "triangles": 1263
+          "triangles": 1125
         }
       ],
       "owner": "Poly Haven",
@@ -2799,7 +2814,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_02_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -2839,7 +2854,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_03_l2.glb",
-          "triangles": 296
+          "triangles": 478
         }
       ],
       "owner": "Poly Haven",
@@ -2879,7 +2894,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
+          "triangles": 476
         }
       ],
       "owner": "Poly Haven",
@@ -2919,7 +2934,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_02_l2.glb",
-          "triangles": 588
+          "triangles": 586
         }
       ],
       "owner": "Poly Haven",
@@ -2959,7 +2974,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
-          "triangles": 373
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -2999,7 +3014,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
+          "triangles": 476
         }
       ],
       "owner": "Poly Haven",
@@ -3068,7 +3083,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_horus_falcon_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Met",
@@ -3139,7 +3154,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_khonsu_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Wikimedia",
@@ -3180,7 +3195,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Wikimedia",
@@ -3221,7 +3236,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Wikimedia",
@@ -3262,7 +3277,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Wikimedia",
@@ -3303,7 +3318,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_pen_menkh_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Wikimedia",
@@ -3344,7 +3359,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_amun_ra_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Wikimedia",
@@ -3385,7 +3400,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ],
       "owner": "Wikimedia",
@@ -3426,7 +3441,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bush_quiver_01_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -3496,7 +3511,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l2.glb",
-          "triangles": 351
+          "triangles": 314
         }
       ],
       "owner": "Poly Haven",
@@ -3537,7 +3552,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -3578,7 +3593,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -3619,7 +3634,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -3656,6 +3671,11 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l1.glb",
           "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l2.glb",
+          "triangles": 600
         }
       ],
       "owner": "Poly Haven",
@@ -3726,7 +3746,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
       ],
       "owner": "Poly Haven",
@@ -3767,7 +3787,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l2.glb",
-          "triangles": 298
+          "triangles": 477
         }
       ],
       "owner": "Poly Haven",
@@ -3808,7 +3828,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l2.glb",
-          "triangles": 291
+          "triangles": 467
         }
       ],
       "owner": "Poly Haven",
@@ -3849,7 +3869,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l2.glb",
-          "triangles": 561
+          "triangles": 557
         }
       ],
       "owner": "Poly Haven",
@@ -3885,12 +3905,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l1.glb",
-          "triangles": 1203
+          "triangles": 817
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l2.glb",
-          "triangles": 383
+          "triangles": 388
         }
       ],
       "owner": "Poly Haven",
@@ -3931,7 +3951,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l2.glb",
-          "triangles": 289
+          "triangles": 469
         }
       ],
       "owner": "Poly Haven",
@@ -3972,7 +3992,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_single_root_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -4013,7 +4033,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l2.glb",
-          "triangles": 300
+          "triangles": 479
         }
       ],
       "owner": "Poly Haven",
@@ -4054,7 +4074,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -4090,12 +4110,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l1.glb",
-          "triangles": 1211
+          "triangles": 1083
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l2.glb",
-          "triangles": 591
+          "triangles": 430
         }
       ],
       "owner": "Poly Haven",
@@ -4136,7 +4156,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/thoth_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4177,7 +4197,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/osiris_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4218,7 +4238,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4259,7 +4279,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4300,7 +4320,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_head_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4341,7 +4361,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/taweret_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4382,7 +4402,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/isis_bust_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4423,7 +4443,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4464,7 +4484,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4505,7 +4525,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Internet Archive",
@@ -4721,7 +4741,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_02_l2.glb",
-          "triangles": 381
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -4762,7 +4782,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -4803,7 +4823,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_04_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -4844,7 +4864,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -4885,7 +4905,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -4926,7 +4946,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulders_01_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
       ],
       "owner": "Poly Haven",
@@ -4967,7 +4987,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_rocks_01_l2.glb",
-          "triangles": 296
+          "triangles": 394
         }
       ],
       "owner": "Poly Haven",
@@ -5008,7 +5028,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_stones_01_l2.glb",
-          "triangles": 296
+          "triangles": 392
         }
       ],
       "owner": "Poly Haven",
@@ -5049,7 +5069,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_01_l2.glb",
-          "triangles": 294
+          "triangles": 474
         }
       ],
       "owner": "Poly Haven",
@@ -5090,7 +5110,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -5131,7 +5151,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_04_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -5172,7 +5192,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -5213,7 +5233,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "owner": "Poly Haven",
@@ -5254,7 +5274,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l2.glb",
-          "triangles": 299
+          "triangles": 479
         }
       ],
       "owner": "www.usgs.gov",
@@ -5327,6 +5347,11 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l1.glb",
           "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l2.glb",
+          "triangles": 825
         }
       ],
       "owner": "Poly Haven",
@@ -5793,7 +5818,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
       "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/sarcophagus_aset_iri_khites_l1.glb",
+          "triangles": 1196
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/sarcophagus_aset_iri_khites_l2.glb",
+          "triangles": 478
+        }
+      ],
       "owner": "Sketchfab",
       "sourceUrl": "https://sketchfab.com/",
       "licence": "per asset (CC0 / CC BY)",
@@ -5816,11 +5852,11 @@
       ]
     },
     {
-      "assetId": "mat.relief.hiero_wall_a",
-      "name": "Relief Hiero Wall A",
+      "assetId": "mat.relief.hiero_panel_a",
+      "name": "Relief Hiero Panel A",
       "kind": "mat",
       "status": "ready",
-      "libraryPath": "assets/runtime/materials/relief_hiero_wall_a.glb",
+      "libraryPath": "assets/runtime/materials/relief_hiero_panel_a.glb",
       "colliderPath": null,
       "lods": [],
       "owner": "Sketchfab",
@@ -5837,20 +5873,20 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 2048,
-      "bytes": 753772,
+      "bytes": 783516,
       "tags": [
         "mat",
         "relief",
-        "hiero_wall_a",
+        "hiero_panel_a",
         "sculpture"
       ]
     },
     {
-      "assetId": "mat.relief.hiero_wall_b",
-      "name": "Relief Hiero Wall B",
+      "assetId": "mat.relief.hiero_panel_b",
+      "name": "Relief Hiero Panel B",
       "kind": "mat",
       "status": "ready",
-      "libraryPath": "assets/runtime/materials/relief_hiero_wall_b.glb",
+      "libraryPath": "assets/runtime/materials/relief_hiero_panel_b.glb",
       "colliderPath": null,
       "lods": [],
       "owner": "Sketchfab",
@@ -5867,20 +5903,20 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 2048,
-      "bytes": 753772,
+      "bytes": 514836,
       "tags": [
         "mat",
         "relief",
-        "hiero_wall_b",
+        "hiero_panel_b",
         "sculpture"
       ]
     },
     {
-      "assetId": "mat.relief.hiero_wall_c",
-      "name": "Relief Hiero Wall C",
+      "assetId": "mat.relief.hiero_panel_c",
+      "name": "Relief Hiero Panel C",
       "kind": "mat",
       "status": "ready",
-      "libraryPath": "assets/runtime/materials/relief_hiero_wall_c.glb",
+      "libraryPath": "assets/runtime/materials/relief_hiero_panel_c.glb",
       "colliderPath": null,
       "lods": [],
       "owner": "Sketchfab",
@@ -5897,12 +5933,41 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 2048,
-      "bytes": 753772,
+      "bytes": 507044,
       "tags": [
         "mat",
         "relief",
-        "hiero_wall_c",
+        "hiero_panel_c",
         "sculpture"
+      ]
+    },
+    {
+      "assetId": "mat.rock.bedrock_face_01",
+      "name": "Rock Bedrock Face 01",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/rock_bedrock_face.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/rock_face_03",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 2349988,
+      "tags": [
+        "mat",
+        "rock",
+        "bedrock_face_01"
       ]
     }
   ]

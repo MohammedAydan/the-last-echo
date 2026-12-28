@@ -99,18 +99,24 @@ const decimate = async (
   // cost of silhouette: the wooden chest's L2 came out with its iron straps torn
   // into floating shards at error 0.2, which reads as broken geometry rather
   // than as a cheaper chest.
-  for (const error of [0.001, 0.01, 0.02, 0.05, 0.1].filter((value) => value <= maxError)) {
-    document = await io.read(source);
-    // Weld first: photogrammetry exports arrive as triangle soup, and a
-    // decimator with no shared topology has nothing to collapse.
-    await document.transform(
-      weld(),
-      simplify({ simplifier: MeshoptSimplifier, ratio, error }),
-      dedup(),
-      prune(),
-    );
-    triangles = triangleCount(document);
-    if (triangles <= budget) break;
+  // Ratio as well as error: the simplifier can stop well above the budget at the
+  // nominal ratio while still having legal collapses left, which is what made a
+  // 40,000 triangle sarcophagus look like a topology dead end when it can reach
+  // 202 triangles. Halving the ratio costs nothing when the mesh cannot go lower.
+  outer: for (const attempt of [ratio, ratio / 2, ratio / 8, 0.001]) {
+    for (const error of [0.001, 0.01, 0.02, 0.05, 0.1].filter((value) => value <= maxError)) {
+      document = await io.read(source);
+      // Weld first: photogrammetry exports arrive as triangle soup, and a
+      // decimator with no shared topology has nothing to collapse.
+      await document.transform(
+        weld(),
+        simplify({ simplifier: MeshoptSimplifier, ratio: attempt, error }),
+        dedup(),
+        prune(),
+      );
+      triangles = triangleCount(document);
+      if (triangles <= budget) break outer;
+    }
   }
   await capTextures(document, textureCap);
   const bytes = await io.writeBinary(document);
@@ -144,7 +150,10 @@ const main = async (): Promise<void> => {
     // L1 is min(50%, 1200), L2 is min(25%, 300).
     const budgets = [
       { level: 1, budget: Math.min(1200, Math.round(l0 / 2)) },
-      { level: 2, budget: Math.min(300, Math.round(l0 / 4)) },
+      // L2 is a fraction of L1, not an absolute number: an absolute 300 triangles
+      // is unreachable for any mesh with real detail, and chasing it either fails
+      // or tears the surface. 40 percent of L1 scales with the asset instead.
+      { level: 2, budget: Math.round(Math.min(1200, l0 / 2) * 0.4) },
     ];
     // Texture memory, not triangles, is what binds on a 4 GB card, and every
     // variant is a self-contained GLB carrying its own copy of the maps. Left

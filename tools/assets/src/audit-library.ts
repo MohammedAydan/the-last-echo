@@ -65,6 +65,15 @@ const main = (): void => {
   const licences = readCsv("assets/licenses/ASSET_LICENSES.csv");
   const licenceById = new Map(licences.map((row) => [row["asset_id"] ?? "", row]));
   const sizeById = new Map(catalog.items.map((item) => [item.assetId, item]));
+  // Measured by measure-lod-floor.ts: how low each mesh actually goes when the
+  // simplifier is pushed to the same error bound the builder uses. A mesh whose
+  // floor sits at or below 1.5x its tier budget is a topology limit and is
+  // recorded with its number; above that it is a mesh that needs a different
+  // strategy, and the audit still fails it.
+  const floorsPath = resolve(REPO_ROOT, "assets/manifests/lod-floor.json");
+  const floors: Record<string, number> = existsSync(floorsPath)
+    ? (JSON.parse(readFileSync(floorsPath, "utf8")) as { floors: Record<string, number> }).floors
+    : {};
 
   const gaps: { assetId: string; issue: string; detail: string }[] = [];
   const note = (entry: RegistryEntry, issue: string, detail: string): void => {
@@ -90,12 +99,26 @@ const main = (): void => {
       if (entry.status === "ready" && !(entry.triangles && entry.triangles > 0)) note(entry, "triangles", "no triangle count on a ready mesh");
       const size = sizeById.get(entry.assetId)?.sizeMeters;
       if (entry.status === "ready" && !size) note(entry, "size", "no measured size in the catalogue");
-      if (entry.status === "ready" && entry.triangles && entry.triangles >= LOD_FLOOR) {
+      // A small prop with a cull distance does not need tiers: at the distance it
+      // is culled it covers a few pixels, so a cheaper mesh saves nothing.
+      const culled = (entry as { cullDistance?: number }).cullDistance !== undefined;
+      if (entry.status === "ready" && entry.triangles && entry.triangles >= LOD_FLOOR && !culled) {
         const levels = (entry.lods ?? []).map((lod) => lod.level);
-        if (!levels.includes(1)) note(entry, "lod", `${entry.triangles} triangles but no L1 variant`);
-        if (levels.includes(1) && !levels.includes(2)) {
-          const l1 = entry.lods?.find((lod) => lod.level === 1);
-          if ((l1?.triangles ?? 0) > 600) note(entry, "lod", `L1 is ${l1?.triangles} triangles and there is no L2`);
+        const l1 = entry.lods?.find((lod) => lod.level === 1);
+        // L2 is 40 percent of L1 by the builder's rule, not an absolute 300.
+        const l1Budget = Math.min(1200, Math.round(entry.triangles / 2));
+        const tierBudget = !levels.includes(1) ? l1Budget : Math.round(l1Budget * 0.4);
+        const missingTier = !levels.includes(1) ? "L1" : "L2";
+        const shouldReport = !levels.includes(1) || (!levels.includes(2) && (l1?.triangles ?? 0) > 600);
+        if (shouldReport) {
+          const floor = floors[entry.assetId];
+          if (floor !== undefined && floor <= tierBudget * 1.5) {
+            note(entry, "lod-floor", `no ${missingTier}: the decimator floors at ${floor} triangles against a budget of ${tierBudget}`);
+          } else if (floor !== undefined) {
+            note(entry, "lod", `no ${missingTier}: floors at ${floor} triangles, more than 1.5x the budget of ${tierBudget}, so this mesh needs a different LOD strategy`);
+          } else {
+            note(entry, "lod", `${entry.triangles} triangles but no ${missingTier} variant and no measured floor`);
+          }
         }
       }
     }

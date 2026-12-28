@@ -2634,9 +2634,9 @@
       "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the result must not be treated as a verified size."
     },
     {
-      "assetId": "mat.relief.hiero_wall_a",
+      "assetId": "mat.relief.hiero_panel_a",
       "kind": "mat",
-      "runtimePath": "assets/runtime/materials/relief_hiero_wall_a.glb",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_a.glb",
       "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
       "creator": "Rijksmuseum van Oudheden",
       "licence": "CC0",
@@ -2648,13 +2648,13 @@
         1
       ],
       "textureCapPixels": 2048,
-      "bytes": 753772,
-      "notes": "Baked wall material from the hieroglyph relief; tile 0.5 m."
+      "bytes": 783516,
+      "notes": "Inscribed panel (the whole inscribed slab) for inset placement, tile 0.5 m."
     },
     {
-      "assetId": "mat.relief.hiero_wall_b",
+      "assetId": "mat.relief.hiero_panel_b",
       "kind": "mat",
-      "runtimePath": "assets/runtime/materials/relief_hiero_wall_b.glb",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_b.glb",
       "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
       "creator": "Rijksmuseum van Oudheden",
       "licence": "CC0",
@@ -2666,13 +2666,13 @@
         1
       ],
       "textureCapPixels": 2048,
-      "bytes": 753772,
-      "notes": "Baked wall material from the hieroglyph relief; tile 0.5 m."
+      "bytes": 514836,
+      "notes": "Inscribed panel (the owl glyph) for inset placement, tile 0.5 m."
     },
     {
-      "assetId": "mat.relief.hiero_wall_c",
+      "assetId": "mat.relief.hiero_panel_c",
       "kind": "mat",
-      "runtimePath": "assets/runtime/materials/relief_hiero_wall_c.glb",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_c.glb",
       "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
       "creator": "Rijksmuseum van Oudheden",
       "licence": "CC0",
@@ -2684,8 +2684,27 @@
         1
       ],
       "textureCapPixels": 2048,
-      "bytes": 753772,
-      "notes": "Baked wall material from the hieroglyph relief; tile 0.5 m."
+      "bytes": 507044,
+      "notes": "Inscribed panel (the glyph below the owl) for inset placement, tile 0.5 m."
+    },
+    {
+      "assetId": "mat.rock.bedrock_face_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/rock_bedrock_face.glb",
+      "sourceUrl": "https://polyhaven.com/a/rock_face_03",
+      "creator": "Dario Barresi, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 2048,
+      "colliderPath": null,
+      "bytes": 2349988,
+      "notes": "Limestone bedrock face, 2.7 m tile: pale, rough, not thin-bedded, so a dig wall reads as rock instead of timber. Poly Haven rock_face_03, CC0. Ships its height map for the displaced wall builder."
     }
   ]
 }

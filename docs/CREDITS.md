@@ -73,6 +73,8 @@ release. Until that screen exists, this file is the record the licence asks for.
 - Used in: `audio.music.night_in_the_desert_ccby` (event `audio.music.night_in_the_desert`)
 - Changes: encoded to Ogg Vorbis q5, level-matched.
 
+
+
 # Credits and licensing
 
 The code in this repository is MIT licensed. The assets in it are not: each one
@@ -112,6 +114,9 @@ at a 2 m tile, library limestone material.
 
 Giza plateau terrain: United States 3DEP (formerly NED) and global GMTED2010 and
 SRTM terrain data courtesy of the U.S. Geological Survey.
+<<<<<<< HEAD
 
 
 
+=======
+>>>>>>> refs/remotes/origin/perf/lod-tiers
