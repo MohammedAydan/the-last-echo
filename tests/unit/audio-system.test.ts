@@ -244,12 +244,15 @@ describe("reverb spaces", () => {
   });
 });
 
+/** A recorded take: the file's own licence tag says where it came from. */
+const isRecordedTake = (assetId: string): boolean => /_cc0_|_ccby_|_pd\b/.test(assetId) || assetId.endsWith("_pd");
+
 describe("licensed audio leads the mix", () => {
   it("plays the licensed footstep takes before the synthesised ones", () => {
     for (const surface of ["sand", "stone"] as const) {
       const definition = audioEventDefinition(`audio.step.${surface}`)!;
-      expect(definition.variants[0]).toContain("_cc0_");
-      expect(definition.variants.some((variant) => !variant.includes("_cc0_"))).toBe(true);
+      expect(isRecordedTake(definition.variants[0] as string), `${surface} leads with ${definition.variants[0]}`).toBe(true);
+      expect(definition.variants.some((variant) => !isRecordedTake(variant as string))).toBe(true);
     }
   });
 
@@ -304,7 +307,10 @@ describe("surfaces", () => {
   it("plays a licensed take first on every surface that has one", () => {
     for (const surface of ["sand", "stone", "wood", "metal", "water", "gravel", "mud"] as const) {
       const definition = audioEventDefinition(`audio.step.${surface}`)!;
-      expect(definition.variants[0], `${surface} does not lead with a licensed take`).toContain("_cc0_");
+      expect(
+        isRecordedTake(definition.variants[0] as string),
+        `${surface} does not lead with a licensed take: ${definition.variants[0]}`,
+      ).toBe(true);
     }
   });
 });
