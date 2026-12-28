@@ -5,9 +5,8 @@
  * shadows, air that thickens toward the horizon so sky and ground meet in haze
  * instead of a hard line, and ground geometry that can have holes in it.
  */
-import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, StandardMaterial, type Application } from "playcanvas";
+import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
 import { createTexture } from "./textures.js";
-import { meshEntity, type MeshData } from "./mesh.js";
 import type { MaterialLibrary } from "./materials.js";
 
 export const SUN_AZIMUTH_DEG = 14;
@@ -66,6 +65,14 @@ const skyPixels = (size: number): Uint8ClampedArray => {
   return pixels;
 };
 
+/** Atmosphere never casts: a sky sphere in the shadow map flattens everything. */
+const noShadow = (entity: Entity): void => {
+  const render = (entity as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
+  if (render === undefined) return;
+  render.castShadows = false;
+  render.receiveShadows = false;
+};
+
 export interface SkyHandle {
   dispose(): void;
 }
@@ -86,6 +93,7 @@ export const buildSky = (app: Application, parent: Entity, bounds: { x: number; 
 
   const sky = new Entity("sky-dome");
   sky.addComponent("render", { type: "sphere", material: skyMaterial });
+  noShadow(sky);
   sky.setLocalScale(radius * 2, radius * 2, radius * 2);
   parent.addChild(sky);
 
@@ -99,6 +107,7 @@ export const buildSky = (app: Application, parent: Entity, bounds: { x: number; 
   sunMaterial.update();
   const sun = new Entity("sun-disc");
   sun.addComponent("render", { type: "sphere", material: sunMaterial });
+  noShadow(sun);
   sun.setLocalScale(radius * 0.005, radius * 0.005, radius * 0.005);
   sun.setLocalPosition(direction[0] * distance, direction[1] * distance, direction[2] * distance);
   parent.addChild(sun);
@@ -118,6 +127,7 @@ export const buildSky = (app: Application, parent: Entity, bounds: { x: number; 
     glowMaterials.push(material);
     const glow = new Entity("sun-glow");
     glow.addComponent("render", { type: "sphere", material });
+    noShadow(glow);
     glow.setLocalScale(radius * scale, radius * scale, radius * scale);
     glow.setLocalPosition(direction[0] * distance, direction[1] * distance, direction[2] * distance);
     parent.addChild(glow);
@@ -143,22 +153,23 @@ export interface LightingHandle {
 }
 
 /** One shadow-casting sun, one cool sky fill, and filmic tone mapping. */
-export const buildLighting = (app: Application, parent: Entity, bounds: { x: number; z: number }): LightingHandle => {
-  app.scene.ambientLight = new Color(0.17, 0.19, 0.24);
+export const buildLighting = (app: Application, parent: Entity): LightingHandle => {
+  app.scene.ambientLight = new Color(0.18, 0.17, 0.16);
 
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
     type: "directional",
     color: new Color(1, 0.88, 0.72),
-    intensity: 2.7,
+    intensity: 1.2,
     castShadows: true,
-    shadowDistance: Math.min(90, Math.max(bounds.x, bounds.z) * 0.16),
+    shadowDistance: 32,
     shadowResolution: 2048,
+    shadowType: SHADOW_PCF3,
     // shadowBias is in normalised depth, so it scales with the shadow camera's
     // depth range: 0.06 over a 150 m range is nine metres of bias and erases
     // every shadow. Keep it small and lean on the normal offset instead.
-    shadowBias: 0.0015,
-    normalOffsetBias: 0.03,
+    shadowBias: 0.2,
+    normalOffsetBias: 0.05,
   });
   sun.setEulerAngles(-SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
   sun.setLocalPosition(0, 40, 0);
@@ -167,8 +178,8 @@ export const buildLighting = (app: Application, parent: Entity, bounds: { x: num
   const fill = new Entity("sky-fill");
   fill.addComponent("light", {
     type: "directional",
-    color: new Color(0.52, 0.63, 0.82),
-    intensity: 0.3,
+    color: new Color(0.58, 0.62, 0.7),
+    intensity: 0.12,
     castShadows: false,
   });
   fill.setEulerAngles(-38, SUN_AZIMUTH_DEG + 165, 0);
@@ -177,7 +188,7 @@ export const buildLighting = (app: Application, parent: Entity, bounds: { x: num
   const fog = app.scene.fog;
   fog.type = FOG_EXP2;
   fog.color = HORIZON_COLOUR;
-  fog.density = 0.0055;
+  fog.density = 0.0042;
 
   return {
     sun,
@@ -212,12 +223,10 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
   }
   const xList = [...xs].sort((a, b) => a - b);
   const zList = [...zs].sort((a, b) => a - b);
-
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
   const detail = 4;
+
+  const group = new Entity("ground");
+  parent.addChild(group);
 
   for (let ix = 0; ix < xList.length - 1; ix += 1) {
     for (let iz = 0; iz < zList.length - 1; iz += 1) {
@@ -226,18 +235,29 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       const z0 = zList[iz] as number;
       const z1 = zList[iz + 1] as number;
       if (cuts.some((cut) => inside(cut, (x0 + x1) / 2, (z0 + z1) / 2))) continue;
-      const base = positions.length / 3;
-      for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] as const) {
-        positions.push(x, 0, z);
-        normals.push(0, 1, 0);
-        uvs.push(x / detail, z / detail);
+      const width = x1 - x0;
+      const depth = z1 - z0;
+      // Each slab gets its own tiling so the sand detail stays at 4 m per tile
+      // however big the slab is. A shared material would stretch one tile across
+      // two hundred metres.
+      const slab = material.clone();
+      slab.diffuseMapTiling = new Vec2(width / detail, depth / detail);
+      slab.normalMapTiling = new Vec2(width / detail, depth / detail);
+      slab.update();
+      const node = new Entity(`ground-slab-${ix}-${iz}`);
+      node.addComponent("render", { type: "box", material: slab });
+      node.setLocalScale(width, 0.4, depth);
+      node.setLocalPosition((x0 + x1) / 2, -0.2, (z0 + z1) / 2);
+      group.addChild(node);
+      const render = (node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
+      if (render !== undefined) {
+        render.castShadows = false;
+        render.receiveShadows = true;
       }
-      indices.push(base, base + 2, base + 1, base, base + 3, base + 2);
     }
   }
-
-  const data: MeshData = { positions, normals, uvs, indices };
-  return meshEntity(app, parent, "ground", data, material);
+  void app;
+  return group;
 };
 
 /** Distant dunes: the horizon needs a silhouette, not a straight edge. */
@@ -252,6 +272,7 @@ export const buildDunes = (parent: Entity, bounds: { x: number; z: number }, lib
     const height = 5 + ((index * 29) % 11);
     const dune = new Entity(`dune-${index}`);
     dune.addComponent("render", { type: "sphere", material: lib.dune });
+    noShadow(dune);
     dune.setLocalScale(width, height * 2, width * 0.8);
     dune.setLocalPosition(Math.cos(angle) * radius, -height * 0.75, Math.sin(angle) * radius);
     group.addChild(dune);

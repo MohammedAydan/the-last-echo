@@ -74,9 +74,9 @@ export const buildScene = (
   app.root.addChild(root);
 
   const bounds = level.manifest.worldBounds;
-  const materials = createMaterialLibrary(app);
+  const lighting = buildLighting(app, root);
   const sky = buildSky(app, root, bounds);
-  const lighting = buildLighting(app, root, bounds);
+  const materials = createMaterialLibrary(app);
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);

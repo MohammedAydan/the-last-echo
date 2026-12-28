@@ -198,7 +198,7 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   let count = 0;
 
   box(group, "inside", [w - 0.12, eave + 0.1, d - 0.25], [0, (eave + 0.1) / 2, 0], ctx.lib.interior, false);
-  box(group, "groundsheet", [w - 0.05, 0.03, d - 0.05], [0, 0.03, 0], ctx.lib.tarp, false);
+  box(group, "groundsheet", [w - 0.5, 0.02, d - 0.5], [0, 0.02, 0], ctx.lib.tarp, false);
 
   const north = box(group, "roof-n", [w + 0.1, 0.05, panel], [0, (h + eave) / 2, -d / 4], ctx.lib.canvas);
   north.setLocalEulerAngles(-angle, 0, 0);

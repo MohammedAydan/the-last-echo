@@ -34,7 +34,7 @@ interface Viewpoint {
  * passes the pit floor instead.
  */
 const VIEWPOINTS: readonly Viewpoint[] = [
-  { name: "01-spawn-view", position: [0, 0, 0], lookAt: [12, 0.4, 7] },
+  { name: "01-arrival", position: [-2.5, 0, -7], lookAt: [8, 0.6, 6] },
   { name: "02-dig-overview", position: [1, 0, -3], lookAt: [13, -1.2, 7] },
   { name: "03-pit-edge", position: [11.5, 0, 0.0], lookAt: [12, -2.2, 7], pitch: -19 },
   { name: "04-pit-floor", position: [15, -2.8, 9.5], lookAt: [7, -1.6, 3.5], pitch: -4 },

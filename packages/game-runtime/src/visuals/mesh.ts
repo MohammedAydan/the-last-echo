@@ -85,7 +85,12 @@ export const meshEntity = (app: Application, parent: Entity, name: string, data:
   parent.addChild(node);
   const render = (node as Entity & { render?: RenderComponent }).render;
   if (render !== undefined) {
-    render.meshInstances = [new MeshInstance(mesh, material, node)];
+    const instance = new MeshInstance(mesh, material, node);
+    // A replaced mesh instance does not inherit the component's flags, so the
+    // ground has to be told it receives shadows explicitly.
+    instance.receiveShadows = true;
+    instance.castShadows = false;
+    render.meshInstances = [instance];
     render.castShadows = false;
     render.receiveShadows = true;
   }

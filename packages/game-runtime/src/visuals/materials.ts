@@ -31,8 +31,8 @@ const surface = (app: Application, spec: SurfaceSpec): Surface => {
 
 const scale = (base: Rgb, factor: number): Rgb => [base[0] * factor, base[1] * factor, base[2] * factor];
 
-const SAND: Rgb = [222, 203, 170];
-const SAND_DEEP: Rgb = [186, 162, 128];
+const SAND: Rgb = [178, 165, 143];
+const SAND_DEEP: Rgb = [176, 158, 133];
 const MUD: Rgb = [168, 140, 104];
 const STONE: Rgb = [199, 190, 170];
 const TIMBER: Rgb = [134, 116, 92];
@@ -265,10 +265,13 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   lamp.diffuse = new Color(0.12, 0.11, 0.1);
   lamp.emissiveIntensity = 2.2;
   lamp.update();
-  // Distant dunes sit in the haze, so they are tinted to the horizon colour
-  // rather than to sunlit sand: that is what removes the bright band.
-  const dune = makeMaterial(surfaces.sand, { tiling: 3, gloss: 0.06 });
-  dune.diffuse = new Color(0.83, 0.78, 0.68);
+  // Distant dunes are haze, not hills: unlit and tinted just under the horizon
+  // colour, so they read as a silhouette fading into the sky instead of as a
+  // dark ridge or a bright band.
+  const dune = makeMaterial(null, { tiling: 3, gloss: 0.06 });
+  dune.useLighting = false;
+  dune.useFog = true;
+  dune.emissive = new Color(0.74, 0.68, 0.57);
   dune.update();
 
   const materials = [sand, sandBox, sandCut, sandCutBox, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, lamp, dune];
