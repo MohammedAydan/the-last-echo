@@ -82,10 +82,12 @@ const cutFace = (
   const dx = to[0] - from[0];
   const dz = to[1] - from[1];
   const length = Math.hypot(dx, dz);
-  // Ten centimetres a quad. Finer than that buys nothing: the field is
-  // smoothed over twelve for the mesh, and the rest is the normal map's job.
-  const across = Math.max(8, Math.round(length / 0.1));
-  const up = Math.max(6, Math.round(height / 0.1));
+  // Twenty centimetres a quad. The face is seen from the rim or from the
+  // floor, never from ten centimetres away, so the swell of the rock is all the
+  // geometry has to carry: the gouges, the drag lines and the grain are the
+  // normal map's and the baked occlusion's job, and they cost nothing.
+  const across = Math.max(8, Math.round(length / 0.2));
+  const up = Math.max(6, Math.round(height / 0.2));
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];

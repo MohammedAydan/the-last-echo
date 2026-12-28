@@ -61,6 +61,11 @@ const from = Number(argument("from", "1"));
 // measurement, only a picture.
 const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
 const to = Number(argument("to", "99"));
+// A software rasteriser on a small box cannot always hold a 1600x900 frame in
+// memory long enough to screenshot it. The size is a capture setting, never a
+// game setting: it changes how big the picture is, not how the level is built.
+const width = Number(argument("width", "1600"));
+const height = Number(argument("height", "900"));
 
 interface Viewpoint {
   readonly name: string;
@@ -89,6 +94,9 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "13-trench-interior", position: [-6.4, -2.4, 8.5], lookAt: [-1.6, -2.3, 8.4] },
   { name: "14-doorway", position: [-5.2, -2.4, 8.5], lookAt: [-8.2, -0.6, 8.5] },
   { name: "15-trench-from-rim", position: [-3.0, 0, 4.6], lookAt: [-6.0, -1.8, 8.5] },
+  // Three metres off the north face, at the height of a person standing on the
+  // floor: close enough to judge the relief rather than the composition.
+  { name: "16-wall-close", position: [12, -2.5, 3.4], lookAt: [12, -2.0, 1.0], pitch: -14 },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
@@ -105,7 +113,7 @@ const pitchTo = (from: readonly [number, number, number], to: readonly [number, 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
-  const { browser, page, consoleErrors } = await launch({ width: 1600, height: 900 });
+  const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
     await page.goto(`${DEFAULT_URL}?capture=1${postQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
@@ -192,6 +200,7 @@ const main = async (): Promise<void> => {
     });
     console.error(`sky state: ${JSON.stringify({ skyState, skyApplied })}`);
 
+    if (consoleErrors.length > 0) console.error(`console errors before capture: ${JSON.stringify(consoleErrors.slice(0, 8))}`);
     const shots: string[] = [];
     const started = Date.now();
     for (const [index, viewpoint] of VIEWPOINTS.entries()) {
