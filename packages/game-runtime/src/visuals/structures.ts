@@ -341,6 +341,53 @@ const clothRoof = (
   return 1;
 };
 
+
+/**
+ * The closed end of a tent: the triangle between the two eave corners and the
+ * ridge, in the same double-sided cloth as the roof. Without it the end of the
+ * tent is a hole showing the dark interior, which reads as a bug rather than as
+ * a tent with its door at the other end.
+ */
+const clothGable = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  h: number,
+  z: number,
+  eave: number,
+): number => {
+  const steps = 10;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  // Rows from the eave up to the ridge, each row narrowing toward the peak.
+  for (let row = 0; row <= steps; row += 1) {
+    const t = row / steps;
+    const halfWidth = (w / 2) * (1 - t);
+    const y = eave - 0.05 + (h - eave + 0.05) * t;
+    for (let column = 0; column <= 1; column += 1) {
+      const x = column === 0 ? -halfWidth : halfWidth;
+      positions.push(x, y, z);
+      normals.push(0, 0, z < 0 ? 1 : -1);
+      uvs.push(column, t);
+    }
+  }
+  for (let row = 0; row < steps; row += 1) {
+    const a = row * 2;
+    const b = a + 1;
+    const c = a + 2;
+    const d = a + 3;
+    indices.push(a, c, b, b, c, d);
+  }
+  const cloth = ctx.lib.canvas.clone();
+  cloth.cull = CULLFACE_NONE;
+  cloth.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  return 1;
+};
+
 const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
   // A real pitch: the walls stop at 42% of the height so the roof has a
@@ -359,6 +406,8 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   // The roof overhangs both gable ends: a real tent does, and it removes the
   // possibility of a gap between the roof surface and the end wall.
   count += clothRoof(ctx, group, "roof", w + 0.14, h, d + 0.5, wallHeight);
+  // The far end is closed; the near end stays open as the door.
+  count += clothGable(ctx, group, "gable", w, h, -d / 2 + 0.03, wallHeight);
   // The ridge rides on a pole at each end, which is what the sag hangs from.
   for (const sz of [-1, 1]) {
     beam(group, "ridge-pole", [0, h + 0.04, sz * (d / 2 - 0.1)], [0, 0.02, sz * (d / 2 - 0.1)], 0.035, ctx.lib.timber);
