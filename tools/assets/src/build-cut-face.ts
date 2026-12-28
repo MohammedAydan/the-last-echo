@@ -294,7 +294,10 @@ const halveContrast = async (image: Buffer): Promise<Buffer> => {
   for (let index = 0; index < count; index += 1) {
     for (let channel = 0; channel < 3; channel += 1) {
       const mean = means[channel] ?? 128;
-      const value = mean + ((data[index * info.channels + channel] ?? 0) - mean) * 0.5;
+      // Half the contrast, then a quarter off the brightness: the stone is pale
+      // but it is not white, and a face that renders at 90 of 255 with a
+      // specular on it reads as polished limestone rather than as rock.
+      const value = (mean + ((data[index * info.channels + channel] ?? 0) - mean) * 0.5) * 0.75;
       out[index * 3 + channel] = Math.round(Math.min(255, Math.max(0, value)));
     }
   }
@@ -345,7 +348,7 @@ const main = async (): Promise<void> => {
   // streaks and loses the polish.
   const albedoImage = albedo.getImage();
   if (albedoImage !== null) {
-    const softened = await halveContrast(Buffer.from(albedoImage));
+      const softened = await halveContrast(Buffer.from(albedoImage));
     albedo.setImage(new Uint8Array(softened)).setMimeType("image/jpeg");
   }
   material.getNormalTexture()?.setImage(new Uint8Array(normals)).setMimeType("image/jpeg");

@@ -92,6 +92,7 @@ const cutFace = (
   const normals: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
+  const colors: number[] = [];
 
   const wander = (t: number): number => Math.sin(t * 3.1) * 0.5 + Math.sin(t * 7.7 + 1.9) * 0.3 + Math.sin(t * 17.3 + 4.1) * 0.2;
 
@@ -111,11 +112,17 @@ const cutFace = (
     return swell - crumble - dust;
   };
 
+  // A dug face is not vertical. The digger stands back from the edge and the
+  // face runs in as it goes down, so the floor ends up smaller than the opening:
+  // 35 cm of batter over the depth is what a hand-dug cut actually has, and a
+  // wall without it reads as a room.
+  const batter = 0.35;
   const point = (column: number, row: number): readonly [number, number, number] => {
     const t = column / across;
     const along = t * length;
     const y = bottom + (height * row) / up;
-    const depth = relief(along, y);
+    const fromBottom = (y - bottom) / height;
+    const depth = relief(along, y) - batter * (1 - fromBottom);
     return [from[0] + dx * t + normal[0] * depth, y, from[1] + dz * t + normal[1] * depth];
   };
 
@@ -134,7 +141,14 @@ const cutFace = (
       const nz = ty[0] * tx[1] - ty[1] * tx[0];
       const len = Math.hypot(nx, ny, nz) || 1;
       const sign = nx * normal[0] + nz * normal[1] < 0 ? -1 : 1;
-      normals.push((nx / len) * sign, (ny / len) * sign, (nz / len) * sign);
+      const normalY = (ny / len) * sign;
+      normals.push((nx / len) * sign, normalY, (nz / len) * sign);
+      // Dust settles on anything facing up: the ledges, the shelf of a tool
+      // mark, the top of a ledge. It is paler and drier than the face, and it
+      // is the one thing that separates a rock surface from a wet one.
+      const dust = Math.max(0, normalY);
+      const tint = 1 + dust * 0.3;
+      colors.push(tint, tint * 0.99, tint * 0.95);
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
       uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
@@ -156,7 +170,7 @@ const cutFace = (
   material.aoMapTiling = new Vec2(1, 1);
   material.cull = CULLFACE_NONE;
   material.update();
-  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, material);
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices, colors }, material);
 };
 
 const strataRing = (
@@ -299,8 +313,11 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   const floorW = w - ledge * 4;
   const floorD = d - ledge * 4;
 
+  // The face leans in by 35 cm at the bottom, so the floor comes in with it:
+  // otherwise the last half metre of the floor is under the wall and the join
+  // shows as a slot of daylight at the foot of the face.
   const floorTop = -depth + 0.3;
-  pitFloor(ctx, group, floorW, floorD, floorTop);
+  pitFloor(ctx, group, floorW - 0.7, floorD - 0.7, floorTop);
   strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx);
   strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx);
 
@@ -382,12 +399,22 @@ const pitInterior = (
     count += 1;
   }
 
-  // The floor dried and cracked into plates that lifted at the edges.
+  // The floor dried and cracked into plates that lifted at the edges. They are
+  // lumps of set clay, not boards: a flattened irregular body with a real
+  // section, tilted, because a straight-edged rectangle on a dug floor reads as
+  // a sheet of plywood laid on it.
   for (let index = 0; index < 7; index += 1) {
     const x = (((index * 43) % 13) / 13 - 0.5) * floorW * 0.8;
     const z = (((index * 71) % 11) / 11 - 0.5) * floorD * 0.8;
-    const plate = box(group, `floor-plate-${index}`, [0.9 + (index % 3) * 0.4, 0.05, 0.7 + (index % 2) * 0.5], [x, floorY + 0.02, z], ctx.lib.sandCutBox, false);
-    plate.setLocalEulerAngles(0, (index * 37) % 30, 0);
+    const plate = ball(
+      group,
+      `floor-plate-${index}`,
+      [0.9 + (index % 3) * 0.4, 0.09 + (index % 2) * 0.04, 0.7 + (index % 2) * 0.5],
+      [x, floorY + 0.02, z],
+      ctx.lib.sandCutBox,
+      false,
+    );
+    plate.setLocalEulerAngles((index % 3) * 2.5 - 2.5, (index * 37) % 180, (index % 2) * 2 - 1);
     count += 1;
   }
 
@@ -425,14 +452,19 @@ const pitInterior = (
     );
     count += 1;
   }
-  // Trowel scars, where the last lift was levelled.
+  // Trowel scars: the sweep of the blade where the last lift was levelled.
+  // A dark, shallow depression, not a stick lying on the floor.
+  const scarMaterial = ctx.lib.sandCutBox.clone();
+  scarMaterial.diffuse = new Color(0.42, 0.4, 0.38);
+  scarMaterial.gloss = 0.02;
+  scarMaterial.update();
   for (let index = 0; index < 6; index += 1) {
-    const scar = box(
+    const scar = ball(
       group,
       `floor-scar-${index}`,
-      [0.6 + (index % 3) * 0.35, 0.02, 0.05],
-      [((index * 41) % 11) / 11 * floorW * 0.7 - floorW * 0.3, floorY + 0.02, ((index * 29) % 9) / 9 * floorD * 0.7 - floorD * 0.3],
-      ctx.lib.sandCutBox,
+      [0.7 + (index % 3) * 0.4, 0.04, 0.16],
+      [((index * 41) % 11) / 11 * floorW * 0.7 - floorW * 0.3, floorY + 0.01, ((index * 29) % 9) / 9 * floorD * 0.7 - floorD * 0.3],
+      scarMaterial,
       false,
     );
     scar.setLocalEulerAngles(0, (index * 53) % 70, 0);
