@@ -331,12 +331,26 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     }
     const target = ensureContext();
     if (target === null) return null;
+    // Opus ships first and is what almost every browser decodes. A browser that
+    // cannot decode it gets the Vorbis copy of the same file instead, so the
+    // fallback is a second fetch rather than a second code path in the mix.
+    const fallbackUrl = url.endsWith(".webm") ? `${url.slice(0, -5)}.ogg` : null;
     const job = (async (): Promise<AudioBuffer | null> => {
-      try {
-        const response = await fetch(url, { cache: "force-cache" });
-        if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+      const decode = async (candidate: string): Promise<AudioBuffer> => {
+        const response = await fetch(candidate, { cache: "force-cache" });
+        if (!response.ok) throw new Error(`${candidate} answered ${response.status}`);
         const bytes = await response.arrayBuffer();
-        const buffer = await target.decodeAudioData(bytes);
+        return target.decodeAudioData(bytes);
+      };
+      try {
+        let buffer: AudioBuffer;
+        try {
+          buffer = await decode(url);
+        } catch (primary) {
+          if (fallbackUrl === null) throw primary;
+          console.warn(`audio: ${url} did not decode, trying the Vorbis copy`);
+          buffer = await decode(fallbackUrl);
+        }
         buffers.set(assetId, buffer);
         return buffer;
       } catch (error) {

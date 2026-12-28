@@ -27,7 +27,7 @@ export interface ResolveOptions {
 
 // .hdr is an equirectangular sky; the engine reads it as RGBE for image-based
 // lighting. .exr is deliberately absent: PlayCanvas 2.25 has no EXR parser.
-const RUNTIME_PATH = /^assets\/runtime\/[a-z0-9_]+(?:\/[a-z0-9_]+)*\.(?:glb|ktx2|hdr|ogg|wav|json)$/;
+const RUNTIME_PATH = /^assets\/runtime\/[a-z0-9_]+(?:\/[a-z0-9_]+)*\.(?:glb|ktx2|hdr|ogg|wav|webm|json)$/;
 
 /**
  * Rejects traversal, absolute paths, backslashes and anything outside
