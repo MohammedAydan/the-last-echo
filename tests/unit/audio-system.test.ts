@@ -1,0 +1,206 @@
+import { describe, expect, it } from "vitest";
+import {
+  airCutoffHz,
+  ambienceProfile,
+  distanceGain,
+  dominantZone,
+  footstepEventId,
+  occlusionAmount,
+  occlusionCutoffHz,
+  occlusionGain,
+  occludersBetween,
+  segmentIntersectsBox,
+  smoothWeight,
+  stepPlayback,
+  stereoPan,
+  azimuthDegrees,
+  directionSector,
+  elevationDegrees,
+  zoneMix,
+  zoneWeight,
+} from "@echo/audio-system";
+import {
+  AMBIENCE_PROFILE_IDS,
+  AUDIO_EVENTS,
+  AUDIO_VARIANT_ASSET_IDS,
+  audioEventDefinition,
+  isAmbienceProfileId,
+  type AudioZone,
+  type AudioZoneId,
+  type Vec3,
+} from "@echo/shared-contracts";
+import { loadRegistry } from "../helpers/repo.js";
+
+const zone = (overrides: Partial<AudioZone> = {}): AudioZone => ({
+  id: "test_room" as AudioZoneId,
+  shape: "box",
+  bounds: [20, 8, 20],
+  profile: "test_room",
+  ...overrides,
+});
+
+describe("distance attenuation", () => {
+  it("is 1 at the reference distance and 0 at the maximum", () => {
+    expect(distanceGain(1.5)).toBe(1);
+    expect(distanceGain(0.2)).toBe(1);
+    expect(distanceGain(40)).toBe(0);
+    expect(distanceGain(400)).toBe(0);
+  });
+
+  it("falls monotonically in between", () => {
+    const samples = [2, 5, 10, 20, 30].map((distance) => distanceGain(distance));
+    for (let index = 1; index < samples.length; index += 1) {
+      expect(samples[index]!).toBeLessThan(samples[index - 1]!);
+    }
+  });
+
+  it("dulls the top end with distance before the sound is gone", () => {
+    expect(airCutoffHz(1)).toBe(20000);
+    expect(airCutoffHz(30)).toBeLessThan(airCutoffHz(5));
+    expect(airCutoffHz(30)).toBeGreaterThanOrEqual(1200);
+  });
+});
+
+describe("occlusion", () => {
+  const box = { min: [4, 0, -1] as Vec3, max: [5, 3, 1] as Vec3 };
+
+  it("detects a wall between the listener and the sound", () => {
+    expect(segmentIntersectsBox([0, 1, 0], [10, 1, 0], box)).toBe(true);
+    expect(segmentIntersectsBox([0, 1, 5], [10, 1, 5], box)).toBe(false);
+  });
+
+  it("counts the walls on the line", () => {
+    const second = { min: [7, 0, -1] as Vec3, max: [8, 3, 1] as Vec3 };
+    expect(occludersBetween([0, 1, 0], [10, 1, 0], [box, second])).toBe(2);
+    expect(occludersBetween([0, 1, 5], [10, 1, 5], [box, second])).toBe(0);
+  });
+
+  it("muffles behind a wall without silencing it", () => {
+    expect(occlusionAmount(0)).toBe(0);
+    expect(occlusionAmount(1)).toBeGreaterThan(0.6);
+    expect(occlusionAmount(4)).toBeLessThan(1);
+    expect(occlusionGain(occlusionAmount(1))).toBeLessThan(0.6);
+    expect(occlusionGain(occlusionAmount(1))).toBeGreaterThan(0.3);
+    expect(occlusionCutoffHz(occlusionAmount(1))).toBeLessThan(1000);
+    expect(occlusionCutoffHz(0)).toBe(20000);
+  });
+});
+
+describe("listener geometry", () => {
+  const pose = { position: [0, 1, 0] as Vec3, forward: [0, 0, -1] as Vec3 };
+
+  it("reports azimuth clockwise from forward", () => {
+    expect(azimuthDegrees(pose, [0, 1, -5])).toBeCloseTo(0, 5);
+    expect(azimuthDegrees(pose, [5, 1, 0])).toBeCloseTo(90, 5);
+    expect(azimuthDegrees(pose, [-5, 1, 0])).toBeCloseTo(-90, 5);
+    expect(Math.abs(azimuthDegrees(pose, [0, 1, 5]))).toBeCloseTo(180, 5);
+  });
+
+  it("maps azimuth to the eight sectors the indicator shows", () => {
+    expect(directionSector(0)).toBe("front");
+    expect(directionSector(90)).toBe("right");
+    expect(directionSector(-90)).toBe("left");
+    expect(directionSector(180)).toBe("back");
+    expect(directionSector(370)).toBe("front");
+    expect(directionSector(45)).toBe("front_right");
+  });
+
+  it("reports elevation and stereo pan", () => {
+    expect(elevationDegrees(pose, [0, 5, -5])).toBeGreaterThan(20);
+    expect(stereoPan(pose, [5, 1, 0])).toBeCloseTo(1, 5);
+    expect(stereoPan(pose, [-5, 1, 0])).toBeCloseTo(-1, 5);
+  });
+});
+
+describe("audio zones", () => {
+  it("is 1 inside and 0 beyond the fade band", () => {
+    expect(zoneWeight(zone(), [0, 1.8, 0])).toBe(1);
+    expect(zoneWeight(zone(), [0, 1.8, 20])).toBe(0);
+    const justOutside = zoneWeight(zone(), [0, 1.8, 11]);
+    expect(justOutside).toBeGreaterThan(0);
+    expect(justOutside).toBeLessThan(1);
+  });
+
+  it("uses a sphere when the zone is a sphere", () => {
+    const sphere = zone({ shape: "sphere", bounds: [10, 10, 10] });
+    expect(zoneWeight(sphere, [0, 1, 0])).toBe(1);
+    expect(zoneWeight(sphere, [8, 1, 0])).toBe(0);
+  });
+
+  it("orders active zones by weight and fades smoothly", () => {
+    const mixes = zoneMix([zone(), zone({ id: "wind_open" as AudioZoneId, bounds: [80, 30, 80], profile: "desert_open" })], [0, 1, 0]);
+    expect(mixes[0]?.profile).toBe("test_room");
+    expect(dominantZone(mixes)?.profile).toBe("test_room");
+    const rising = smoothWeight(0, 1, 0.35);
+    expect(rising).toBeGreaterThan(0.4);
+    expect(rising).toBeLessThan(0.6);
+    expect(smoothWeight(1, 1, 0.5)).toBe(1);
+  });
+
+  it("has a profile for every id the level may name", () => {
+    for (const id of AMBIENCE_PROFILE_IDS) {
+      expect(isAmbienceProfileId(id)).toBe(true);
+      const profile = ambienceProfile(id);
+      expect(profile).toBeDefined();
+      expect(profile?.layers.length).toBeGreaterThan(0);
+    }
+    expect(ambienceProfile("not_a_profile")).toBeUndefined();
+  });
+});
+
+describe("footsteps", () => {
+  it("maps a surface to its catalog event", () => {
+    expect(footstepEventId("sand")).toBe("audio.step.sand");
+    expect(audioEventDefinition("audio.step.stone")).toBeDefined();
+  });
+
+  it("picks a registered variant and scales with noise", () => {
+    const definition = audioEventDefinition("audio.step.sand")!;
+    const quiet = stepPlayback({ surface: "sand", noise: 0.2, position: [0, 0, -2], listener: [0, 1.8, 0], occlusion: 0, strideIndex: 3 });
+    const loud = stepPlayback({ surface: "sand", noise: 1, position: [0, 0, -2], listener: [0, 1.8, 0], occlusion: 0, strideIndex: 3 });
+    expect(quiet).not.toBeNull();
+    expect(definition.variants).toContain(quiet!.assetId);
+    expect(loud!.gainDb).toBeGreaterThan(quiet!.gainDb);
+  });
+
+  it("is silent past the event's maximum distance", () => {
+    const far = stepPlayback({ surface: "sand", noise: 1, position: [0, 0, -80], listener: [0, 1.8, 0], occlusion: 0, strideIndex: 1 });
+    expect(far).toBeNull();
+  });
+
+  it("is deterministic for the same step", () => {
+    const a = stepPlayback({ surface: "stone", noise: 0.8, position: [1, 0, 2], listener: [0, 1.8, 0], occlusion: 0, strideIndex: 9 });
+    const b = stepPlayback({ surface: "stone", noise: 0.8, position: [1, 0, 2], listener: [0, 1.8, 0], occlusion: 0, strideIndex: 9 });
+    expect(a?.assetId).toBe(b?.assetId);
+    expect(a?.pitchCents).toBe(b?.pitchCents);
+  });
+});
+
+describe("audio catalog and registry", () => {
+  const registry = loadRegistry();
+
+  it("registers every catalog variant as a ready project-original asset", () => {
+    for (const assetId of AUDIO_VARIANT_ASSET_IDS) {
+      const entry = registry.assets.find((candidate) => candidate.assetId === assetId);
+      expect(entry, `${assetId} is in the catalog but not the registry`).toBeDefined();
+      expect(entry?.kind).toBe("audio");
+      expect(entry?.status).toBe("ready");
+      expect(entry?.licenseRecordId).toBe("project-original");
+    }
+  });
+
+  it("has no registry audio asset the catalog cannot play", () => {
+    const registered = registry.assets.filter((entry) => entry.kind === "audio").map((entry) => entry.assetId);
+    for (const assetId of registered) {
+      expect(AUDIO_VARIANT_ASSET_IDS).toContain(assetId);
+    }
+  });
+
+  it("gives every event at least one variant and a sane level", () => {
+    for (const definition of AUDIO_EVENTS) {
+      expect(definition.variants.length).toBeGreaterThan(0);
+      expect(definition.gainDb).toBeLessThanOrEqual(0);
+      if (definition.spatial) expect(definition.maxDistance).toBeGreaterThan(0);
+    }
+  });
+});

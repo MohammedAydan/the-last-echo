@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { loadLevel, validateAgainstSchema } from "@echo/level-loader";
 import { knownStoryTriggerIds } from "@echo/narrative";
-import { createPhase0Interactions } from "@echo/gameplay";
+import { createDefaultInteractions } from "@echo/gameplay";
 import { clone, loadGizaLevel, loadRegistry, typedGizaLevel } from "../helpers/repo.js";
 
 const context = () => ({
   registry: loadRegistry(),
   knownStoryTriggers: knownStoryTriggerIds,
-  knownInteractions: createPhase0Interactions().ids(),
+  knownInteractions: createDefaultInteractions().ids(),
 });
 
 const issuesFor = (mutate: (manifest: Record<string, unknown>) => void) => {

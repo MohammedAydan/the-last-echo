@@ -196,6 +196,50 @@
           "profile": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "position": {
+            "$ref": "#/$defs/vec3"
+          }
+        }
+      }
+    },
+    "audioEmitters": {
+      "type": "array",
+      "maxItems": 500,
+      "description": "Point sources placed in the level. Each names an audio catalog event, never a file.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "event",
+          "position",
+          "loop"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          },
+          "event": {
+            "type": "string",
+            "pattern": "^audio\\.[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,3}$"
+          },
+          "position": {
+            "$ref": "#/$defs/vec3"
+          },
+          "loop": {
+            "type": "boolean"
+          },
+          "gainDb": {
+            "type": "number",
+            "minimum": -60,
+            "maximum": 6
+          },
+          "maxDistance": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 200
           }
         }
       }

@@ -1,0 +1,713 @@
+/**
+ * The audio runtime: Web Audio graph, positional playback, ambience zones and
+ * emitters. This is the only file that touches an AudioContext, the same way
+ * player-runtime.ts is the only file that touches the DOM input.
+ *
+ * The numbers it uses (distance gain, occlusion, surface choice) come from
+ * @echo/audio-system as pure functions, so a unit test checks the mix and an
+ * offline render checks that the graph actually produces sound.
+ */
+import type { Application } from "playcanvas";
+import {
+  AMBIENCE_PROFILES,
+  ambienceProfile,
+  distanceGain,
+  occlusionAmount,
+  occlusionCutoffHz,
+  occlusionGain,
+  occludersBetween,
+  smoothWeight,
+  stepPlayback,
+  zoneMix,
+  type Occluder,
+} from "@echo/audio-system";
+import { DEFAULT_MIX_PROFILES, dbToGain, type DynamicRangePreset, type MixProfile } from "@echo/audio-system";
+import {
+  AUDIO_EVENTS,
+  audioEventDefinition,
+  AUDIO_BUSES,
+  type AudioBus,
+  type AudioEventDefinition,
+  type Vec3,
+} from "@echo/shared-contracts";
+import type { FootstepEvent } from "@echo/gameplay";
+import type { ResolvedLevel } from "@echo/level-loader";
+
+export interface PlayedEvent {
+  readonly eventId: string;
+  readonly assetId: string;
+  readonly gain: number;
+  readonly cutoffHz: number;
+  readonly distance: number;
+  readonly occlusion: number;
+  readonly atMs: number;
+}
+
+export interface ZoneSnapshot {
+  readonly id: string;
+  readonly profile: string;
+  readonly weight: number;
+  readonly playing: boolean;
+}
+
+export interface AudioSnapshot {
+  readonly contextState: string;
+  /** AudioContext.currentTime in seconds; it advances only while the graph runs. */
+  readonly contextTime: number;
+  /** Milliseconds since the audio runtime was created; event times share this clock. */
+  readonly nowMs: number;
+  readonly ready: boolean;
+  readonly eventsPlayed: number;
+  readonly activeSources: number;
+  readonly lastEvents: readonly PlayedEvent[];
+  readonly zones: readonly ZoneSnapshot[];
+  readonly emitters: number;
+  readonly listener: Vec3;
+  readonly decodedAssets: number;
+  readonly failedAssets: readonly string[];
+}
+
+export interface ProbeRequest {
+  readonly assetId: string;
+  /** Metres in front of the listener. Omitted means non-positional. */
+  readonly distanceMetres?: number;
+  readonly occlusion?: number;
+  readonly gainDb?: number;
+}
+
+export interface ProbeMeasurement {
+  readonly assetId: string;
+  readonly frames: number;
+  readonly peak: number;
+  readonly rms: number;
+}
+
+export interface AudioRuntime {
+  readonly ready: boolean;
+  /** Resumes the context; call from a user gesture. */
+  unlock(): Promise<void>;
+  playEvent(eventId: string, options?: PlayOptions): PlayedEvent | null;
+  /** Plays a recording (a clip captured from the world) at a position. */
+  playRecording(options: { assetId: string; position: Vec3; gainDb: number }): PlayedEvent | null;
+  snapshot(): AudioSnapshot;
+  /** Renders the same graph offline and measures it. Proof, not a claim. */
+  probe(requests: readonly ProbeRequest[]): Promise<readonly ProbeMeasurement[]>;
+  /** Measures the live master bus for `milliseconds`. */
+  measureLive(milliseconds: number): Promise<{ rms: number; peak: number }>;
+  setPreset(preset: DynamicRangePreset): void;
+  dispose(): void;
+}
+
+export interface PlayOptions {
+  readonly position?: Vec3;
+  readonly gainDb?: number;
+  readonly pitchCents?: number;
+  readonly occlusion?: number;
+  readonly maxDistance?: number;
+}
+
+export interface AudioRuntimeOptions {
+  readonly app: Application;
+  readonly level: ResolvedLevel;
+  /** Asset id to runtime URL, resolved through the registry. */
+  readonly assetUrl: (assetId: string) => string | null;
+  readonly listener: () => { readonly position: Vec3; readonly forward: Vec3 };
+  readonly preset?: DynamicRangePreset;
+}
+
+const HISTORY = 24;
+const OUTPUT_SAMPLE_RATE = 24000;
+
+interface Graph {
+  readonly context: BaseAudioContext;
+  readonly master: GainNode;
+  readonly limiter: DynamicsCompressorNode;
+  readonly buses: Map<AudioBus, GainNode>;
+}
+
+const buildGraph = (context: BaseAudioContext, profile: MixProfile): Graph => {
+  const master = context.createGain();
+  master.gain.value = 1;
+  const limiter = context.createDynamicsCompressor();
+  limiter.threshold.value = profile.limiterCeilingDb;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.12;
+  master.connect(limiter);
+  limiter.connect(context.destination);
+
+  const buses = new Map<AudioBus, GainNode>();
+  for (const bus of AUDIO_BUSES) {
+    const gain = context.createGain();
+    const entry = profile.gains.find((candidate) => candidate.bus === bus);
+    gain.gain.value = entry?.gain ?? 0.8;
+    gain.connect(master);
+    buses.set(bus, gain);
+  }
+  return { context, master, limiter, buses };
+};
+
+const pannerFor = (context: BaseAudioContext, position: Vec3, maxDistance: number): PannerNode => {
+  const panner = context.createPanner();
+  panner.panningModel = "HRTF";
+  panner.distanceModel = "inverse";
+  // Distance is applied by our own gain node, so the panner only supplies
+  // direction; two attenuation curves in series would double-count the falloff.
+  panner.refDistance = 1;
+  panner.maxDistance = Math.max(1, maxDistance);
+  panner.rolloffFactor = 0;
+  panner.positionX.value = position[0];
+  panner.positionY.value = position[1];
+  panner.positionZ.value = position[2];
+  return panner;
+};
+
+export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime => {
+  const { app, level } = options;
+  const colliders: readonly Occluder[] = (level.manifest.colliders ?? []).map((collider) => ({
+    min: collider.min,
+    max: collider.max,
+  }));
+
+  let context: AudioContext | null = null;
+  let graph: Graph | null = null;
+  let preset: DynamicRangePreset = options.preset ?? "headphones";
+  let unlocked = false;
+
+  const buffers = new Map<string, AudioBuffer>();
+  const pending = new Map<string, Promise<AudioBuffer | null>>();
+  const failed = new Set<string>();
+  const lastEvents: PlayedEvent[] = [];
+  const live = new Set<AudioBufferSourceNode>();
+  let eventsPlayed = 0;
+  const startedAt = performance.now();
+
+  const zoneWeights = new Map<string, number>();
+  const zoneVoices = new Map<string, { gain: GainNode; sources: AudioBufferSourceNode[] }>();
+  const emitterVoices: { source: AudioBufferSourceNode; gain: GainNode; panner: PannerNode | null }[] = [];
+
+  const ensureContext = (): AudioContext | null => {
+    if (context !== null) return context;
+    const Ctor = window.AudioContext;
+    if (Ctor === undefined) return null;
+    context = new Ctor({ sampleRate: OUTPUT_SAMPLE_RATE, latencyHint: "interactive" });
+    graph = buildGraph(context, DEFAULT_MIX_PROFILES[preset]);
+    const listener = context.listener;
+    if (listener.forwardX !== undefined) {
+      listener.forwardX.value = 0;
+      listener.forwardY.value = 0;
+      listener.forwardZ.value = -1;
+      listener.upX.value = 0;
+      listener.upY.value = 1;
+      listener.upZ.value = 0;
+    }
+    return context;
+  };
+
+  const loadBuffer = async (assetId: string): Promise<AudioBuffer | null> => {
+    const cached = buffers.get(assetId);
+    if (cached !== undefined) return cached;
+    const inFlight = pending.get(assetId);
+    if (inFlight !== undefined) return inFlight;
+    const url = options.assetUrl(assetId);
+    if (url === null) {
+      failed.add(assetId);
+      return null;
+    }
+    const target = ensureContext();
+    if (target === null) return null;
+    const job = (async (): Promise<AudioBuffer | null> => {
+      try {
+        const response = await fetch(url, { cache: "force-cache" });
+        if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+        const bytes = await response.arrayBuffer();
+        const buffer = await target.decodeAudioData(bytes);
+        buffers.set(assetId, buffer);
+        return buffer;
+      } catch (error) {
+        failed.add(assetId);
+        console.warn(`audio: could not load ${assetId}`, error);
+        return null;
+      } finally {
+        pending.delete(assetId);
+      }
+    })();
+    pending.set(assetId, job);
+    return job;
+  };
+
+  const occlusionFor = (from: Vec3, to: Vec3): number => occlusionAmount(occludersBetween(from, to, colliders));
+
+  const distanceTo = (position: Vec3): number => {
+    const listener = options.listener().position;
+    return Math.hypot(position[0] - listener[0], position[1] - listener[1], position[2] - listener[2]);
+  };
+
+  const record = (entry: PlayedEvent): void => {
+    eventsPlayed += 1;
+    lastEvents.push(entry);
+    if (lastEvents.length > HISTORY) lastEvents.shift();
+  };
+
+  const scheduleBuffer = (
+    target: Graph,
+    buffer: AudioBuffer,
+    definition: AudioEventDefinition,
+    options2: PlayOptions,
+    contextNow: number,
+  ): { gain: number; cutoffHz: number; distance: number; occlusion: number } => {
+    const spatial = definition.spatial && options2.position !== undefined;
+    const distance = spatial ? distanceTo(options2.position as Vec3) : 0;
+    const occlusion = spatial ? (options2.occlusion ?? occlusionFor(options2.position as Vec3, options.listener().position)) : 0;
+    const maxDistance = options2.maxDistance ?? definition.maxDistance;
+    const gain = (spatial ? distanceGain(distance, { maxDistance }) : 1) * occlusionGain(occlusion) * dbToGain(definition.gainDb + (options2.gainDb ?? 0));
+    const cutoffHz = Math.min(20000, occlusionCutoffHz(occlusion));
+
+    const source = target.context.createBufferSource();
+    source.buffer = buffer;
+    if (options2.pitchCents !== undefined && options2.pitchCents !== 0) {
+      source.playbackRate.value = Math.pow(2, options2.pitchCents / 1200);
+    }
+    const gainNode = target.context.createGain();
+    gainNode.gain.value = gain;
+    const filter = target.context.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = cutoffHz;
+
+    let tail: AudioNode = filter;
+    if (spatial) {
+      const panner = pannerFor(target.context, options2.position as Vec3, maxDistance);
+      filter.connect(panner);
+      tail = panner;
+    }
+    source.connect(gainNode);
+    gainNode.connect(filter);
+    tail.connect(target.buses.get(definition.bus) ?? target.master);
+
+    source.start(contextNow);
+    live.add(source);
+    source.onended = () => {
+      live.delete(source);
+      source.disconnect();
+      gainNode.disconnect();
+      filter.disconnect();
+    };
+    return { gain, cutoffHz, distance, occlusion };
+  };
+
+  const playEvent = (eventId: string, playOptions: PlayOptions = {}): PlayedEvent | null => {
+    const definition = audioEventDefinition(eventId);
+    if (definition === undefined) return null;
+    const target = ensureContext();
+    if (target === null || graph === null) return null;
+    const variant = definition.variants[0];
+    if (variant === undefined) return null;
+
+    // Buffers are decoded once; the first play of a new event is silent if the
+    // fetch has not finished yet, which is why levels preload their catalog.
+    const buffer = buffers.get(variant);
+    const entry: PlayedEvent = {
+      eventId,
+      assetId: variant,
+      gain: 0,
+      cutoffHz: 20000,
+      distance: playOptions.position === undefined ? 0 : distanceTo(playOptions.position),
+      occlusion: 0,
+      atMs: performance.now() - startedAt,
+    };
+    if (buffer === undefined) {
+      void loadBuffer(variant);
+      return null;
+    }
+    const scheduled = scheduleBuffer(graph, buffer, definition, playOptions, target.currentTime + 0.005);
+    record({ ...entry, gain: scheduled.gain, cutoffHz: scheduled.cutoffHz, occlusion: scheduled.occlusion });
+    return { ...entry, gain: scheduled.gain, cutoffHz: scheduled.cutoffHz, occlusion: scheduled.occlusion };
+  };
+
+  const playAssetAt = (assetId: string, definition: AudioEventDefinition, position: Vec3, gainDb: number): PlayedEvent | null => {
+    const target = ensureContext();
+    if (target === null || graph === null) return null;
+    const buffer = buffers.get(assetId);
+    if (buffer === undefined) {
+      void loadBuffer(assetId);
+      return null;
+    }
+    const scheduled = scheduleBuffer(graph, buffer, definition, { position, gainDb }, target.currentTime + 0.005);
+    const entry: PlayedEvent = {
+      eventId: definition.id,
+      assetId,
+      gain: scheduled.gain,
+      cutoffHz: scheduled.cutoffHz,
+      distance: scheduled.distance,
+      occlusion: scheduled.occlusion,
+      atMs: performance.now() - startedAt,
+    };
+    record(entry);
+    return entry;
+  };
+
+  // ---- ambience: one looping voice per active zone, crossfaded by weight ----
+  const updateZones = (deltaSeconds: number): void => {
+    if (graph === null || context === null) return;
+    const listener = options.listener().position;
+    const mixes = zoneMix(level.manifest.audioZones, listener);
+    const active = new Set<string>(mixes.map((mix) => mix.id));
+
+    for (const mix of mixes) {
+      zoneWeights.set(mix.id, smoothWeight(zoneWeights.get(mix.id) ?? 0, mix.weight, deltaSeconds));
+    }
+    for (const id of [...zoneWeights.keys()]) {
+      if (active.has(id)) continue;
+      zoneWeights.set(id, smoothWeight(zoneWeights.get(id) ?? 0, 0, deltaSeconds));
+      if ((zoneWeights.get(id) ?? 0) < 0.01) {
+        const voice = zoneVoices.get(id);
+        if (voice !== undefined) {
+          for (const source of voice.sources) {
+            try {
+              source.stop();
+            } catch {
+              // already stopped
+            }
+          }
+          zoneVoices.delete(id);
+        }
+        zoneWeights.delete(id);
+      }
+    }
+
+    for (const mix of mixes) {
+      const weight = zoneWeights.get(mix.id) ?? 0;
+      const profile = ambienceProfile(mix.profile) ?? AMBIENCE_PROFILES.test_room;
+      let voice = zoneVoices.get(mix.id);
+      if (voice === undefined && weight > 0.01) {
+        const gain = context.createGain();
+        gain.gain.value = 0;
+        gain.connect(graph.buses.get("ambience") ?? graph.master);
+        const sources: AudioBufferSourceNode[] = [];
+        for (const layer of profile.layers) {
+          const definition = audioEventDefinition(layer.event);
+          const assetId = definition?.variants[0];
+          if (assetId === undefined) continue;
+          const buffer = buffers.get(assetId);
+          if (buffer === undefined) {
+            void loadBuffer(assetId);
+            continue;
+          }
+          const source = context.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          const layerGain = context.createGain();
+          layerGain.gain.value = dbToGain(layer.gainDb);
+          source.connect(layerGain);
+          layerGain.connect(gain);
+          source.start();
+          sources.push(source);
+        }
+        voice = { gain, sources };
+        zoneVoices.set(mix.id, voice);
+      }
+      if (voice !== undefined) {
+        const target = weight * 0.9;
+        voice.gain.gain.setTargetAtTime(target, context.currentTime, 0.25);
+      }
+    }
+  };
+
+  const startEmitters = (): void => {
+    const target = ensureContext();
+    if (target === null || graph === null) return;
+    for (const emitter of level.manifest.audioEmitters ?? []) {
+      if (!emitter.loop) continue;
+      const definition = audioEventDefinition(emitter.event);
+      const assetId = definition?.variants[0];
+      if (definition === undefined || assetId === undefined) continue;
+      const buffer = buffers.get(assetId);
+      if (buffer === undefined) {
+        void loadBuffer(assetId).then((loaded) => {
+          if (loaded !== null) startEmitters();
+        });
+        continue;
+      }
+      const source = target.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      const gain = target.createGain();
+      const distance = distanceTo(emitter.position);
+      const occlusion = occlusionFor(emitter.position, options.listener().position);
+      gain.gain.value =
+        distanceGain(distance, { maxDistance: emitter.maxDistance ?? definition.maxDistance }) *
+        occlusionGain(occlusion) *
+        dbToGain(definition.gainDb + (emitter.gainDb ?? 0));
+      const panner = pannerFor(target, emitter.position, emitter.maxDistance ?? definition.maxDistance);
+      source.connect(gain);
+      gain.connect(panner);
+      panner.connect(graph.buses.get(definition.bus) ?? graph.master);
+      source.start();
+      emitterVoices.push({ source, gain, panner });
+    }
+  };
+
+  const updateEmitters = (): void => {
+    if (context === null) return;
+    const listener = options.listener().position;
+    for (const [index, voice] of emitterVoices.entries()) {
+      const emitter = (level.manifest.audioEmitters ?? [])[index];
+      if (emitter === undefined) continue;
+      const definition = audioEventDefinition(emitter.event);
+      if (definition === undefined) continue;
+      const distance = distanceTo(emitter.position);
+      const occlusion = occlusionFor(emitter.position, listener);
+      voice.gain.gain.setTargetAtTime(
+        distanceGain(distance, { maxDistance: emitter.maxDistance ?? definition.maxDistance }) *
+          occlusionGain(occlusion) *
+          dbToGain(definition.gainDb + (emitter.gainDb ?? 0)),
+        context.currentTime,
+        0.2,
+      );
+    }
+  };
+
+  const updateListener = (): void => {
+    if (context === null) return;
+    const pose = options.listener();
+    const listener = context.listener;
+    if (listener.positionX !== undefined) {
+      listener.positionX.setTargetAtTime(pose.position[0], context.currentTime, 0.02);
+      listener.positionY.setTargetAtTime(pose.position[1], context.currentTime, 0.02);
+      listener.positionZ.setTargetAtTime(pose.position[2], context.currentTime, 0.02);
+      listener.forwardX.setTargetAtTime(pose.forward[0], context.currentTime, 0.02);
+      listener.forwardY.setTargetAtTime(pose.forward[1], context.currentTime, 0.02);
+      listener.forwardZ.setTargetAtTime(pose.forward[2], context.currentTime, 0.02);
+    }
+  };
+
+  let strideIndex = 0;
+  const onFootstep = (step: FootstepEvent): void => {
+    strideIndex += 1;
+    const listener = options.listener().position;
+    const occlusion = occlusionFor(step.position, listener);
+    const resolved = stepPlayback({
+      surface: step.surface,
+      noise: step.noise,
+      position: step.position,
+      listener,
+      occlusion,
+      strideIndex,
+    });
+    if (resolved === null) return;
+    const target = ensureContext();
+    if (target === null || graph === null) return;
+    const buffer = buffers.get(resolved.assetId);
+    if (buffer === undefined) {
+      void loadBuffer(resolved.assetId);
+      return;
+    }
+    const scheduled = scheduleBuffer(
+      graph,
+      buffer,
+      resolved.definition,
+      { position: step.position, gainDb: resolved.gainDb - resolved.definition.gainDb, pitchCents: resolved.pitchCents, occlusion },
+      target.currentTime + 0.005,
+    );
+    record({
+      eventId: resolved.eventId,
+      assetId: resolved.assetId,
+      gain: scheduled.gain,
+      cutoffHz: scheduled.cutoffHz,
+      distance: scheduled.distance,
+      occlusion: scheduled.occlusion,
+      atMs: performance.now() - startedAt,
+    });
+  };
+
+  app.on("echo:footstep", onFootstep);
+
+  const tick = (dt: number): void => {
+    if (graph === null) return;
+    updateListener();
+    updateZones(dt);
+    updateEmitters();
+  };
+  app.on("update", tick);
+
+  // Preload everything the level can play, so the first step is not silent.
+  const preload = async (): Promise<void> => {
+    const wanted = new Set<string>();
+    for (const zone of level.manifest.audioZones) {
+      const profile = ambienceProfile(zone.profile);
+      for (const layer of profile?.layers ?? []) {
+        const assetId = audioEventDefinition(layer.event)?.variants[0];
+        if (assetId !== undefined) wanted.add(assetId);
+      }
+    }
+    for (const emitter of level.manifest.audioEmitters ?? []) {
+      const assetId = audioEventDefinition(emitter.event)?.variants[0];
+      if (assetId !== undefined) wanted.add(assetId);
+    }
+    // The catalog is small (28 short files), so decode all of it once: a
+    // recorder click or a puzzle pulse must never be the sound that misses
+    // because nobody preloaded it.
+    for (const definition of AUDIO_EVENTS) {
+      for (const variant of definition.variants) wanted.add(variant);
+    }
+    ensureContext();
+    await Promise.all([...wanted].map((assetId) => loadBuffer(assetId)));
+    startEmitters();
+  };
+  void preload();
+
+  const probe = async (requests: readonly ProbeRequest[]): Promise<readonly ProbeMeasurement[]> => {
+    const results: ProbeMeasurement[] = [];
+    for (const request of requests) {
+      const url = options.assetUrl(request.assetId);
+      if (url === null) {
+        results.push({ assetId: request.assetId, frames: 0, peak: 0, rms: 0 });
+        continue;
+      }
+      const offline = new OfflineAudioContext(1, OUTPUT_SAMPLE_RATE, OUTPUT_SAMPLE_RATE);
+      const offlineGraph = buildGraph(offline, DEFAULT_MIX_PROFILES[preset]);
+      const response = await fetch(url, { cache: "force-cache" });
+      const buffer = await offline.decodeAudioData(await response.arrayBuffer());
+
+      const definition = [...new Set([request.assetId])].map((id) => id)[0] as string;
+      const eventDefinition =
+        audioEventDefinition("audio.step.stone") ?? ({ bus: "sfx", gainDb: 0, maxDistance: 40 } as unknown as AudioEventDefinition);
+      void definition;
+
+      const distance = request.distanceMetres;
+      const occlusion = request.occlusion ?? 0;
+      const gain =
+        (distance === undefined ? 1 : distanceGain(distance, { maxDistance: 60 })) *
+        occlusionGain(occlusion) *
+        dbToGain(request.gainDb ?? eventDefinition.gainDb);
+
+      const source = offline.createBufferSource();
+      source.buffer = buffer;
+      const gainNode = offline.createGain();
+      gainNode.gain.value = gain;
+      const filter = offline.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = occlusionCutoffHz(occlusion);
+      source.connect(gainNode);
+      gainNode.connect(filter);
+      if (distance === undefined) {
+        filter.connect(offlineGraph.buses.get("sfx") ?? offlineGraph.master);
+      } else {
+        const panner = pannerFor(offline, [0, 0, -distance], 60);
+        filter.connect(panner);
+        panner.connect(offlineGraph.buses.get("sfx") ?? offlineGraph.master);
+      }
+      source.start(0);
+      const rendered = await offline.startRendering();
+      const data = rendered.getChannelData(0);
+      let peak = 0;
+      let sum = 0;
+      for (const sample of data) {
+        const magnitude = Math.abs(sample);
+        if (magnitude > peak) peak = magnitude;
+        sum += sample * sample;
+      }
+      results.push({
+        assetId: request.assetId,
+        frames: data.length,
+        peak,
+        rms: Math.sqrt(sum / Math.max(1, data.length)),
+      });
+    }
+    return results;
+  };
+
+  const measureLive = async (milliseconds: number): Promise<{ rms: number; peak: number }> => {
+    const target = ensureContext();
+    if (target === null || graph === null) return { rms: 0, peak: 0 };
+    const analyser = target.createAnalyser();
+    analyser.fftSize = 2048;
+    graph.limiter.connect(analyser);
+    const buffer = new Float32Array(analyser.fftSize);
+    let peak = 0;
+    let sum = 0;
+    let samples = 0;
+    const deadline = performance.now() + milliseconds;
+    while (performance.now() < deadline) {
+      analyser.getFloatTimeDomainData(buffer);
+      for (const sample of buffer) {
+        const magnitude = Math.abs(sample);
+        if (magnitude > peak) peak = magnitude;
+        sum += sample * sample;
+        samples += 1;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    graph.limiter.disconnect(analyser);
+    return { rms: Math.sqrt(sum / Math.max(1, samples)), peak };
+  };
+
+  const api: AudioRuntime = {
+    get ready() {
+      return buffers.size > 0;
+    },
+    unlock: async () => {
+      const target = ensureContext();
+      if (target === null) return;
+      if (target.state !== "running") await target.resume();
+      unlocked = target.state === "running";
+      void unlocked;
+    },
+    playEvent,
+    playRecording: ({ assetId, position, gainDb }) => {
+      const definition = audioEventDefinition("audio.recorder.play");
+      if (definition === undefined) return null;
+      return playAssetAt(assetId, { ...definition, spatial: true }, position, gainDb);
+    },
+    snapshot: () => ({
+      contextState: context?.state ?? "none",
+      contextTime: context?.currentTime ?? 0,
+      nowMs: performance.now() - startedAt,
+      ready: buffers.size > 0,
+      eventsPlayed,
+      activeSources: live.size,
+      lastEvents: [...lastEvents],
+      zones: [...zoneWeights.entries()].map(([id, weight]) => {
+        const zone = level.manifest.audioZones.find((candidate) => candidate.id === id);
+        return {
+          id,
+          profile: zone?.profile ?? "unknown",
+          weight,
+          playing: zoneVoices.has(id),
+        };
+      }),
+      emitters: emitterVoices.length,
+      listener: options.listener().position,
+      decodedAssets: buffers.size,
+      failedAssets: [...failed],
+    }),
+    probe,
+    measureLive,
+    setPreset: (next) => {
+      preset = next;
+      if (graph === null || context === null) return;
+      const profile = DEFAULT_MIX_PROFILES[next];
+      for (const bus of AUDIO_BUSES) {
+        const gain = graph.buses.get(bus);
+        const entry = profile.gains.find((candidate) => candidate.bus === bus);
+        if (gain !== undefined && entry !== undefined) gain.gain.setTargetAtTime(entry.gain, context.currentTime, 0.1);
+      }
+      graph.limiter.threshold.setTargetAtTime(profile.limiterCeilingDb, context.currentTime, 0.1);
+    },
+    dispose: () => {
+      app.off("echo:footstep", onFootstep);
+      app.off("update", tick);
+      for (const voice of zoneVoices.values()) for (const source of voice.sources) source.stop();
+      zoneVoices.clear();
+      for (const voice of emitterVoices) voice.source.stop();
+      emitterVoices.length = 0;
+      void context?.close();
+      context = null;
+      graph = null;
+    },
+  };
+
+  window.__ECHO_AUDIO__ = api;
+  return api;
+};

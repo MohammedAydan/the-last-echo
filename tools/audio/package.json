@@ -1,0 +1,15 @@
+{
+  "name": "@echo/tools-audio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Generates and verifies the project-original audio set.",
+  "scripts": {
+    "generate": "tsx src/generate-audio.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2"
+  }
+}

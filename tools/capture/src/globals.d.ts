@@ -43,6 +43,48 @@ interface EchoPlayerApi {
   prompt(): { ar: string; en: string; interactionId: string } | null;
 }
 
+interface EchoProbeMeasurement {
+  readonly assetId: string;
+  readonly frames: number;
+  readonly peak: number;
+  readonly rms: number;
+}
+
+interface EchoAudioSnapshot {
+  readonly contextState: string;
+  readonly contextTime: number;
+  readonly nowMs: number;
+  readonly ready: boolean;
+  readonly eventsPlayed: number;
+  readonly activeSources: number;
+  readonly lastEvents: readonly {
+    readonly eventId: string;
+    readonly assetId: string;
+    readonly gain: number;
+    readonly cutoffHz: number;
+    readonly distance: number;
+    readonly occlusion: number;
+    readonly atMs: number;
+  }[];
+  readonly zones: readonly { readonly id: string; readonly profile: string; readonly weight: number; readonly playing: boolean }[];
+  readonly emitters: number;
+  readonly listener: readonly [number, number, number];
+  readonly decodedAssets: number;
+  readonly failedAssets: readonly string[];
+}
+
+interface EchoAudioApi {
+  readonly ready: boolean;
+  unlock(): Promise<void>;
+  playEvent(eventId: string, options?: { position?: readonly [number, number, number]; gainDb?: number }): unknown;
+  snapshot(): EchoAudioSnapshot;
+  probe(
+    requests: readonly { assetId: string; distanceMetres?: number; occlusion?: number; gainDb?: number }[],
+  ): Promise<readonly EchoProbeMeasurement[]>;
+  measureLive(milliseconds: number): Promise<{ rms: number; peak: number }>;
+  setPreset(preset: "headphones" | "speakers" | "night"): void;
+}
+
 declare global {
   interface Window {
     __ECHO_APP__?: EchoAppStatus;
@@ -51,6 +93,16 @@ declare global {
     __ECHO_PLAYER__?: EchoPlayerApi;
     __ECHO_INTERACTION__?: EchoInteractionApi;
     __ECHO_THREAT__?: EchoThreatApi;
+    __ECHO_AUDIO__?: EchoAudioApi;
+    __ECHO_RECORDER__?: {
+      snapshot(): unknown;
+      press(): void;
+      release(): void;
+      cycleFilter(): void;
+      playAtCrosshair(): void;
+      selectClip(index: number): void;
+      answer(puzzleId: string, value: string): boolean;
+    };
   }
 }
 

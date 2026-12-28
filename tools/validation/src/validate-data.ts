@@ -11,7 +11,7 @@ import type { AssetRegistry, ContractIssue } from "@echo/shared-contracts";
 import { loadLevel, validateAgainstSchema } from "@echo/level-loader";
 import { validateDialogueDocument } from "@echo/narrative";
 import { knownStoryTriggerIds } from "@echo/narrative";
-import { createPhase0Interactions } from "@echo/gameplay";
+import { createDefaultInteractions } from "@echo/gameplay";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const LEVELS_DIR = resolve(REPO_ROOT, "levels");
@@ -40,7 +40,7 @@ const main = (): void => {
     return;
   }
 
-  const interactions = createPhase0Interactions();
+  const interactions = createDefaultInteractions();
   let failures = 0;
   let warnings = 0;
 

@@ -14,6 +14,10 @@ export interface LaunchOptions {
   readonly height?: number;
   readonly headed?: boolean;
   readonly chromePath?: string;
+  /** Extra Chrome flags, e.g. the autoplay policy for an audio check. */
+  readonly extraArgs?: readonly string[];
+  /** Chrome mutes the audio device by default here; an audio check needs it unmuted. */
+  readonly muteAudio?: boolean;
 }
 
 const LAUNCH_ARGS = [
@@ -40,7 +44,10 @@ export const launch = async (options: LaunchOptions = {}): Promise<LaunchedBrows
   const browser = await chromium.launch({
     executablePath: options.chromePath ?? CHROME_PATH,
     headless: options.headed !== true,
-    args: LAUNCH_ARGS,
+    args: [
+      ...LAUNCH_ARGS.filter((flag) => options.muteAudio !== false || flag !== "--mute-audio"),
+      ...(options.extraArgs ?? []),
+    ],
   });
   const context = await browser.newContext({
     viewport: { width: options.width ?? 1280, height: options.height ?? 720 },

@@ -8,6 +8,8 @@
  * unregistered story trigger.
  */
 import {
+  AUDIO_EVENT_IDS,
+  isAmbienceProfileId,
   issue,
   type AssetRegistry,
   type AssetId,
@@ -116,6 +118,31 @@ export const checkLevelSemantics = (
     if (zone.bounds.some((value) => value <= 0)) {
       problems.push(issue(`${base}.bounds`, "level.invalid_zone", "audio zone bounds must all be positive"));
     }
+    if (!isAmbienceProfileId(zone.profile)) {
+      problems.push(
+        issue(`${base}.profile`, "level.unknown_audio_profile", `ambience profile "${zone.profile}" is not a known profile`),
+      );
+    }
+    if (zone.position !== undefined) {
+      const outOfBounds = halfExtentCheck(zone.position, manifest.worldBounds, `${base}.position`);
+      if (outOfBounds !== null) problems.push(outOfBounds);
+    }
+  });
+
+  const emitterIds = new Set<string>();
+  (manifest.audioEmitters ?? []).forEach((emitter, index) => {
+    const base = `audioEmitters[${index}]`;
+    if (emitterIds.has(emitter.id)) {
+      problems.push(issue(`${base}.id`, "level.duplicate_emitter", `audio emitter id "${emitter.id}" is used more than once`));
+    }
+    emitterIds.add(emitter.id);
+    if (!AUDIO_EVENT_IDS.has(emitter.event)) {
+      problems.push(
+        issue(`${base}.event`, "level.unknown_audio_event", `audio event "${emitter.event}" is not in the audio catalog`),
+      );
+    }
+    const outOfBounds = halfExtentCheck(emitter.position, manifest.worldBounds, `${base}.position`);
+    if (outOfBounds !== null) problems.push(outOfBounds);
   });
 
   const colliderIds = new Set<string>();

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadLevel } from "@echo/level-loader";
 import { knownStoryTriggerIds, validateDialogueDocument } from "@echo/narrative";
-import { createPhase0Interactions } from "@echo/gameplay";
+import { createDefaultInteractions } from "@echo/gameplay";
 import { REPO_ROOT, loadRegistry } from "../helpers/repo.js";
 
 const walk = (directory: string, suffix: string): string[] => {
@@ -20,7 +20,7 @@ describe("repository data", () => {
   it("every level manifest in levels/ validates", () => {
     const files = walk(resolve(REPO_ROOT, "levels"), ".level.json");
     expect(files.length).toBeGreaterThan(0);
-    const interactions = createPhase0Interactions();
+    const interactions = createDefaultInteractions();
     for (const file of files) {
       const raw = JSON.parse(readFileSync(file, "utf8")) as unknown;
       const result = loadLevel(raw, {
