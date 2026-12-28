@@ -218,6 +218,11 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   // An environment atlas lights these surfaces on top of the sun, so the
   // albedo comes down to keep the grain readable in the middle distance
   // instead of blowing out to white.
+  // The albedo arrives already graded: the runtime leaves the hue alone and
+  // lets the light put the warmth in. Tinting the hue here would fight the
+  // asset. This is an exposure trim, not a colour: with the maps passed
+  // through untouched the sand renders at a median luminance of 173 out of
+  // 255 and the grain flattens, so the albedo comes down evenly instead.
   target.diffuse = new Color(0.58, 0.57, 0.55);
   target.useMetalness = true;
   target.update();

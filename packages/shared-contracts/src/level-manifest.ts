@@ -130,6 +130,14 @@ export type SkyFallback = "procedural" | "flat";
  * the runtime keeps its procedural sky, which is why every manifest written
  * before HDR skies existed still loads.
  */
+/** The grid the plateau is built from, in metres. */
+export interface GroundCellsSpec {
+  /** Edge length of one cell. Default 16. */
+  readonly size?: number;
+  /** World x/z the grid is laid out from. Default [0, 0]. */
+  readonly origin?: readonly [number, number];
+}
+
 export interface EnvironmentSpec {
   /** Registry asset id of an equirectangular .hdr sky, or null for none. */
   readonly skyAsset: string | null;
@@ -137,6 +145,8 @@ export interface EnvironmentSpec {
   readonly skyIntensity?: number;
   /** Used when skyAsset is null or its asset is not ready. Default "procedural". */
   readonly fallback?: SkyFallback;
+  /** Ground cell grid. Optional: without it the plateau keeps the 16 m default. */
+  readonly groundCells?: GroundCellsSpec;
 }
 
 export interface LevelManifest {

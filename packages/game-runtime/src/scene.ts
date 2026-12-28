@@ -9,11 +9,20 @@
  * there.
  */
 import { CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
+
+/**
+ * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
+ * camera component types but not exported from the package entry point, so it
+ * cannot be imported. Its numeric value is written once, here, and
+ * `tests/unit/tonemap-none.test.ts` fails the day the engine starts exporting
+ * it: when that test goes red, import the constant and delete this.
+ */
+const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
 import { buildStructures } from "./visuals/structures.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
@@ -92,7 +101,10 @@ export const buildScene = (
     // The engine bakes the skybox into an 8-bit cubemap, so the HDR's brightest
     // values arrive clipped; dimming the skybox is what brings the dawn gradient
     // back into range without touching the lighting.
-    app.scene.skyboxIntensity = intensity * 0.45;
+    // The sky saturates the tone curve at 0.45: a fifth of the frame above 250
+    // of 255. The lead's measurement puts 0.2 at 5.7 percent, and what is left
+    // is the sun disc, which is allowed to be the brightest thing in frame.
+    app.scene.skyboxIntensity = intensity * 0.2;
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
     // sand out and flattens every shadow.
@@ -110,7 +122,11 @@ export const buildScene = (
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);
-  buildGround(app, root, bounds, cuts, materials.sand);
+  const groundCells = level.manifest.environment?.groundCells;
+  buildGround(app, root, bounds, cuts, materials.sand, {
+    size: groundCells?.size ?? DEFAULT_GROUND_GRID.size,
+    origin: groundCells?.origin ?? DEFAULT_GROUND_GRID.origin,
+  });
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
@@ -190,6 +206,10 @@ export const buildScene = (
   const softwareRenderer = detectSoftwareRenderer(rendererName) !== null && !forced;
   const frame = cameraComponent === undefined || softwareRenderer ? null : new CameraFrame(app, cameraComponent);
   if (frame !== null && cameraComponent !== undefined) {
+    // The frame tonemaps in its own pass, so the camera hands it linear light.
+    // With both set to ACES the highlights were squeezed twice and the sky
+    // landed above 250 on a fifth of the frame.
+    cameraComponent.toneMapping = TONEMAP_NONE_VALUE;
     frame.rendering.toneMapping = TONEMAP_ACES;
     // SSAO reconstructs depth, so the frame has to keep a depth map.
     frame.rendering.sceneDepthMap = true;

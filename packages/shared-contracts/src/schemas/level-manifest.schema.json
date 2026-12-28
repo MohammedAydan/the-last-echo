@@ -381,6 +381,26 @@
             "flat"
           ],
           "description": "What to draw when skyAsset is null or its asset is not ready. procedural keeps the generated gradient dome; flat clears to the horizon colour."
+        },
+        "groundCells": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The grid the plateau is built from. A cell is the unit a streaming pass would hand over, so the level describes it rather than the runtime hard-coding it.",
+          "properties": {
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 512
+            },
+            "origin": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
         }
       }
     }

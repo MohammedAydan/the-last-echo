@@ -189,10 +189,13 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
 
   const fog = app.scene.fog;
   fog.type = FOG_EXP2;
+  // The fog takes the sky's own horizon colour, so the far ground dissolves
+  // into the sky instead of meeting it at a line. A cooler fog was tried and
+  // bleached the mid-ground: it read as overcast haze rather than dawn dust.
   fog.color = HORIZON_COLOUR;
   // A real sky already carries the haze at the horizon; dense fog on top of it
   // washes the ground to white by the middle distance.
-  fog.density = 0.0021;
+  fog.density = 0.0012;
 
   return {
     sun,
@@ -210,13 +213,53 @@ export interface Cut {
   readonly z1: number;
 }
 
+/**
+ * Broad, slow variation in the sand's value, sampled per ground slab. Texture
+ * tiling cannot supply this: a four metre tile is fully mip-blurred by fifteen
+ * metres, which is why the plateau read as one flat plane. The wavelength is
+ * long enough that neighbouring slabs differ by a few percent and the steps
+ * between them stay invisible, and short enough to break the horizon up.
+ */
+const MACRO_WAVELENGTH = 47;
+
+const macroNoise = (x: number, z: number): number => {
+  const scale = 1 / MACRO_WAVELENGTH;
+  const fx = x * scale;
+  const fz = z * scale;
+  const ix = Math.floor(fx);
+  const iz = Math.floor(fz);
+  const hash = (i: number, j: number): number => {
+    let n = (i * 374761393 + j * 668265263) | 0;
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return (((n ^ (n >>> 16)) >>> 0) % 1000) / 1000;
+  };
+  const smooth = (t: number): number => t * t * (3 - 2 * t);
+  const ux = smooth(fx - ix);
+  const uz = smooth(fz - iz);
+  const a = hash(ix, iz);
+  const b = hash(ix + 1, iz);
+  const c = hash(ix, iz + 1);
+  const d = hash(ix + 1, iz + 1);
+  return (a * (1 - ux) + b * ux) * (1 - uz) + (c * (1 - ux) + d * ux) * uz;
+};
+
 const inside = (cut: Cut, x: number, z: number): boolean => x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1;
 
 /**
  * The plateau floor as one mesh with rectangular holes for the cuts, UVs in
  * metres so the sand detail keeps the same scale everywhere.
  */
-export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], material: StandardMaterial): Entity => {
+export interface GroundGrid {
+  /** Edge length of one cell in metres. */
+  readonly size: number;
+  /** World x/z the grid is laid out from. */
+  readonly origin: readonly [number, number];
+}
+
+/** The grid a manifest gets when it does not describe one. */
+export const DEFAULT_GROUND_GRID: GroundGrid = { size: 16, origin: [0, 0] };
+
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], material: StandardMaterial, grid: GroundGrid = DEFAULT_GROUND_GRID): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
   for (const cut of cuts) {
@@ -225,6 +268,15 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
     zs.add(cut.z0);
     zs.add(cut.z1);
   }
+  // The plateau is 800 m by 120 m and a single slab has one value across it,
+  // so the ground is cut into cells here: each cell carries its own share of
+  // the macro variation below. The cut boundaries stay as they are, so a cell
+  // is either wholly inside a hole or wholly outside it.
+  const cell = grid.size;
+  const [originX, originZ] = grid.origin;
+  for (let x = Math.max(-bounds.x / 2, originX - 160); x < Math.min(bounds.x / 2, originX + 160); x += cell) xs.add(Math.round(x * 100) / 100);
+  for (let z = Math.max(-bounds.z / 2, originZ - 60); z < Math.min(bounds.z / 2, originZ + 60); z += cell) zs.add(Math.round(z * 100) / 100);
+
   const xList = [...xs].sort((a, b) => a - b);
   const zList = [...zs].sort((a, b) => a - b);
   const detail = 4;
@@ -253,7 +305,12 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       const offsetX = ((ix * 37 + iz * 11) % 7) / 7;
       const offsetZ = ((ix * 13 + iz * 29) % 5) / 5;
       slab.diffuseMapOffset = new Vec2(offsetX, offsetZ);
+      // The relief keeps a tighter scale than the colour: it is the only thing
+      // still carrying detail once the colour map has blurred out.
+      slab.normalMapTiling = new Vec2(width / 1.1, depth / 1.1);
       slab.normalMapOffset = new Vec2(offsetX, offsetZ);
+      const macro = 0.9 + 0.2 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
+      slab.diffuse = new Color(slab.diffuse.r * macro, slab.diffuse.g * macro, slab.diffuse.b * macro);
       slab.update();
       const node = new Entity(`ground-slab-${ix}-${iz}`);
       node.addComponent("render", { type: "box", material: slab });

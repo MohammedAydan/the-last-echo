@@ -70,6 +70,11 @@ export const createTexture = (app: Application, size: number, pixels: Uint8Clamp
     height: size,
     format: PIXELFORMAT_RGBA8,
     mipmaps: true,
+    // The plateau is seen at a grazing angle, and that is exactly the case a
+    // trilinear filter cannot serve: without anisotropy the sand collapses to
+    // its average colour a few metres out, which is why the ground read as one
+    // flat plane past fifteen metres.
+    anisotropy: 16,
     addressU: ADDRESS_REPEAT,
     addressV: ADDRESS_REPEAT,
   });
