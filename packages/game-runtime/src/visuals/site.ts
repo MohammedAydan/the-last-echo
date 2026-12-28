@@ -5,7 +5,7 @@
  * shadows, air that thickens toward the horizon so sky and ground meet in haze
  * instead of a hard line, and ground geometry that can have holes in it.
  */
-import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
+import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Geometry, Mesh, MeshInstance, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
 
@@ -284,6 +284,41 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
   const group = new Entity("ground");
   parent.addChild(group);
 
+  // The plateau is one surface, so it is one draw. Each slab used to be its own
+  // entity with its own cloned material, because the tiling, the texture offset
+  // and the macro tint all live on the material: 278 draws for one plane of
+  // sand. Here the same three variations are baked into the geometry instead,
+  // per-slab UV scale and offset plus a vertex colour for the tint, so the
+  // whole ground merges into a single mesh with a single material.
+  //
+  // The relief loses its tighter tiling as a result: colour and normal now share
+  // one UV set at the 4 m detail scale, where the normal map used to sit at
+  // 1.1 m. That is the price of one draw per material, and the ground is being
+  // rebuilt with library materials anyway.
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+
+  /** One box face, with UVs from its own world coordinates. */
+  const face = (
+    corners: readonly (readonly [number, number, number])[],
+    normal: readonly [number, number, number],
+    uvOf: (corner: readonly [number, number, number]) => readonly [number, number],
+    tint: number,
+  ): void => {
+    const base = positions.length / 3;
+    for (const corner of corners) {
+      positions.push(corner[0], corner[1], corner[2]);
+      normals.push(normal[0], normal[1], normal[2]);
+      const uv = uvOf(corner);
+      uvs.push(uv[0], uv[1]);
+      colors.push(tint, tint, tint);
+    }
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+
   for (let ix = 0; ix < xList.length - 1; ix += 1) {
     for (let iz = 0; iz < zList.length - 1; iz += 1) {
       const x0 = xList[ix] as number;
@@ -291,40 +326,82 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       const z0 = zList[iz] as number;
       const z1 = zList[iz + 1] as number;
       if (cuts.some((cut) => inside(cut, (x0 + x1) / 2, (z0 + z1) / 2))) continue;
-      const width = x1 - x0;
-      const depth = z1 - z0;
-      // Each slab gets its own tiling so the sand detail stays at 4 m per tile
-      // however big the slab is. A shared material would stretch one tile across
-      // two hundred metres.
-      const slab = material.clone();
-      slab.diffuseMapTiling = new Vec2(width / detail, depth / detail);
-      slab.normalMapTiling = new Vec2(width / detail, depth / detail);
       // Every slab samples from a different corner of the texture. Shared
       // tiling repeats the same grain in a grid, which reads as a pattern from
       // a few metres away; the hash keeps the world identical on every load.
       const offsetX = ((ix * 37 + iz * 11) % 7) / 7;
       const offsetZ = ((ix * 13 + iz * 29) % 5) / 5;
-      slab.diffuseMapOffset = new Vec2(offsetX, offsetZ);
-      // The relief keeps a tighter scale than the colour: it is the only thing
-      // still carrying detail once the colour map has blurred out.
-      slab.normalMapTiling = new Vec2(width / 1.1, depth / 1.1);
-      slab.normalMapOffset = new Vec2(offsetX, offsetZ);
-      const macro = 0.9 + 0.2 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
-      slab.diffuse = new Color(slab.diffuse.r * macro, slab.diffuse.g * macro, slab.diffuse.b * macro);
-      slab.update();
-      const node = new Entity(`ground-slab-${ix}-${iz}`);
-      node.addComponent("render", { type: "box", material: slab });
-      node.setLocalScale(width, 0.4, depth);
-      node.setLocalPosition((x0 + x1) / 2, -0.2, (z0 + z1) / 2);
-      group.addChild(node);
-      const render = (node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
-      if (render !== undefined) {
-        render.castShadows = false;
-        render.receiveShadows = true;
-      }
+      const tint = 0.9 + 0.2 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
+      const yTop = 0;
+      const yBottom = -0.4;
+      const planUv = (corner: readonly [number, number, number]): readonly [number, number] =>
+        [corner[0] / detail + offsetX, corner[2] / detail + offsetZ];
+      const sideUvX = (corner: readonly [number, number, number]): readonly [number, number] =>
+        [corner[2] / detail + offsetZ, corner[1] / detail + offsetX];
+      const sideUvZ = (corner: readonly [number, number, number]): readonly [number, number] =>
+        [corner[0] / detail + offsetX, corner[1] / detail + offsetZ];
+      face(
+        [[x0, yTop, z0], [x0, yTop, z1], [x1, yTop, z1], [x1, yTop, z0]],
+        [0, 1, 0],
+        planUv,
+        tint,
+      );
+      face(
+        [[x0, yBottom, z0], [x1, yBottom, z0], [x1, yBottom, z1], [x0, yBottom, z1]],
+        [0, -1, 0],
+        planUv,
+        tint,
+      );
+      face(
+        [[x0, yBottom, z0], [x0, yTop, z0], [x1, yTop, z0], [x1, yBottom, z0]],
+        [0, 0, -1],
+        sideUvZ,
+        tint,
+      );
+      face(
+        [[x1, yBottom, z0], [x1, yTop, z0], [x1, yTop, z1], [x1, yBottom, z1]],
+        [1, 0, 0],
+        sideUvX,
+        tint,
+      );
+      face(
+        [[x1, yBottom, z1], [x1, yTop, z1], [x0, yTop, z1], [x0, yBottom, z1]],
+        [0, 0, 1],
+        sideUvZ,
+        tint,
+      );
+      face(
+        [[x0, yBottom, z1], [x0, yTop, z1], [x0, yTop, z0], [x0, yBottom, z0]],
+        [-1, 0, 0],
+        sideUvX,
+        tint,
+      );
     }
   }
-  void app;
+
+  if (positions.length > 0) {
+    const geometry = new Geometry();
+    geometry.positions = positions;
+    geometry.normals = normals;
+    geometry.uvs = uvs;
+    geometry.colors = colors;
+    geometry.indices = indices;
+    const mesh = Mesh.fromGeometry(app.graphicsDevice, geometry);
+    const slabMaterial = material.clone();
+    slabMaterial.diffuseMapTiling = new Vec2(1, 1);
+    slabMaterial.diffuseMapOffset = new Vec2(0, 0);
+    slabMaterial.normalMapTiling = new Vec2(1, 1);
+    slabMaterial.normalMapOffset = new Vec2(0, 0);
+    slabMaterial.update();
+    const node = new Entity("ground-mesh");
+    node.addComponent("render", { meshInstances: [new MeshInstance(mesh, slabMaterial)] } as never);
+    group.addChild(node);
+    const render = (node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
+    if (render !== undefined) {
+      render.castShadows = false;
+      render.receiveShadows = true;
+    }
+  }
   return group;
 };
 
