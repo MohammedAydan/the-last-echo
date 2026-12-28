@@ -51,13 +51,21 @@ jobs:
       # `window.__ECHO_AUDIO__` out of dist/. Run them against a stale build and
       # they fail with a missing method that exists in the source, which is how
       # `audio:demand` came to look broken when only dist/ was old.
+      # The light ones run everywhere: each is one browser boot and about
+      # fifteen seconds. The two that walk every bed and every source take
+      # minutes on a shared runner, so they gate main instead of every PR.
       - name: Audio and interaction checks against the built runtime
         run: |
           pnpm audio:check
-          pnpm audio:offset
-          pnpm audio:demand
           pnpm audio:unlock
           pnpm recorder:interact
+
+      - name: Audio offset and demand checks (main only)
+        if: github.ref == 'refs/heads/main'
+        timeout-minutes: 15
+        run: |
+          pnpm audio:offset
+          pnpm audio:demand
 
       # The desktop bundle is a second build of the same runtime with its own
       # vite config. It shipped without the level and the assets for weeks
