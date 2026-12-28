@@ -10,7 +10,14 @@
       "sourcePath": "assets/source/polyhaven_portable_generator/portable_generator_1k.gltf",
       "colliderPath": "assets/runtime/colliders/generator_small_collider.glb",
       "triangles": 4106,
-      "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
+      "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/generator_small_l1.glb",
+          "triangles": 3662
+        }
+      ]
     },
     {
       "assetId": "prop.recorder.case",
@@ -40,7 +47,19 @@
       "sourcePath": "assets/source/polyhaven_moon_rock_02/moon_rock_02_1k.gltf",
       "colliderPath": "assets/runtime/env/boulder_01_collider.glb",
       "triangles": 3304,
-      "notes": "Weathered desert rock filling the boulder's place at the plateau edge. Poly Haven moon_rock_02, CC0, 3304 triangles, scaled up to 1.7 m because the scan was captured at 25 cm. Chosen for topology that can still be decimated: the previous asset was a 66k photogrammetry scan with no legal collapses left."
+      "notes": "Weathered desert rock filling the boulder's place at the plateau edge. Poly Haven moon_rock_02, CC0, 3304 triangles, scaled up to 1.7 m because the scan was captured at 25 cm. Chosen for topology that can still be decimated: the previous asset was a 66k photogrammetry scan with no legal collapses left.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/boulder_01_l1.glb",
+          "triangles": 1652
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/boulder_01_l2.glb",
+          "triangles": 826
+        }
+      ]
     },
     {
       "assetId": "env.rocks.sand_cluster",
@@ -322,7 +341,19 @@
       "sourcePath": "assets/source/polyhaven_wooden_crate_01/wooden_crate_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_wooden_large_collider.glb",
       "triangles": 3998,
-      "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets."
+      "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/crate_wooden_large_l1.glb",
+          "triangles": 1998
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/crate_wooden_large_l2.glb",
+          "triangles": 996
+        }
+      ]
     },
     {
       "assetId": "prop.crate.wooden_02",
@@ -333,7 +364,19 @@
       "sourcePath": "assets/source/polyhaven_wooden_crate_02/wooden_crate_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_wooden_small_collider.glb",
       "triangles": 2999,
-      "notes": "Smaller slatted crate. Reads as a finds box next to the trench."
+      "notes": "Smaller slatted crate. Reads as a finds box next to the trench.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/crate_wooden_small_l1.glb",
+          "triangles": 1498
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/crate_wooden_small_l2.glb",
+          "triangles": 748
+        }
+      ]
     },
     {
       "assetId": "prop.crate.military_01",
@@ -344,7 +387,19 @@
       "sourcePath": "assets/source/polyhaven_wooden_military_crate/wooden_military_crate_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_military_collider.glb",
       "triangles": 3997,
-      "notes": "Long stencilled supply crate for expedition stores."
+      "notes": "Long stencilled supply crate for expedition stores.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/crate_military_l1.glb",
+          "triangles": 1996
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/crate_military_l2.glb",
+          "triangles": 1600
+        }
+      ]
     },
     {
       "assetId": "prop.barrel.steel_01",
@@ -355,7 +410,19 @@
       "sourcePath": "assets/source/polyhaven_barrel_01/Barrel_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/barrel_steel_collider.glb",
       "triangles": 2682,
-      "notes": "Rusted steel drum. Fuel and water storage at the camp edge."
+      "notes": "Rusted steel drum. Fuel and water storage at the camp edge.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/barrel_steel_l1.glb",
+          "triangles": 1341
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/barrel_steel_l2.glb",
+          "triangles": 671
+        }
+      ]
     },
     {
       "assetId": "prop.barrel.wooden_01",
@@ -366,7 +433,19 @@
       "sourcePath": "assets/source/polyhaven_wine_barrel_01/wine_barrel_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/barrel_wooden_collider.glb",
       "triangles": 3998,
-      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp."
+      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/barrel_wooden_l1.glb",
+          "triangles": 2030
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/barrel_wooden_l2.glb",
+          "triangles": 1934
+        }
+      ]
     },
     {
       "assetId": "prop.chest.wooden_01",
@@ -377,7 +456,19 @@
       "sourcePath": "assets/source/polyhaven_treasure_chest/treasure_chest_1k.gltf",
       "colliderPath": "assets/runtime/colliders/chest_wooden_collider.glb",
       "triangles": 4098,
-      "notes": "Iron-banded chest used as the finds lock-up."
+      "notes": "Iron-banded chest used as the finds lock-up.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/chest_wooden_l1.glb",
+          "triangles": 2153
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/chest_wooden_l2.glb",
+          "triangles": 1941
+        }
+      ]
     },
     {
       "assetId": "prop.ladder.wooden_01",
@@ -388,7 +479,14 @@
       "sourcePath": "assets/source/polyhaven_wooden_ladder/wooden_ladder_1k.gltf",
       "colliderPath": "assets/runtime/colliders/ladder_wooden_long_collider.glb",
       "triangles": 2499,
-      "notes": "Long timber ladder for the trench and the shaft entrance."
+      "notes": "Long timber ladder for the trench and the shaft entrance.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/ladder_wooden_long_l1.glb",
+          "triangles": 1511
+        }
+      ]
     },
     {
       "assetId": "prop.plank.board_01",
@@ -399,7 +497,19 @@
       "sourcePath": "assets/source/polyhaven_wooden_cutting_board/wooden_cutting_board_1k.gltf",
       "colliderPath": "assets/runtime/colliders/plank_board_collider.glb",
       "triangles": 1500,
-      "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging."
+      "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/plank_board_l1.glb",
+          "triangles": 750
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/plank_board_l2.glb",
+          "triangles": 374
+        }
+      ]
     },
     {
       "assetId": "prop.table.field_01",
@@ -432,7 +542,19 @@
       "sourcePath": "assets/source/polyhaven_rusted_spade_01/rusted_spade_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/tool_spade_collider.glb",
       "triangles": 2000,
-      "notes": "Rusted spade for clearing sand off the paving."
+      "notes": "Rusted spade for clearing sand off the paving.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/tool_spade_l1.glb",
+          "triangles": 1000
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/tool_spade_l2.glb",
+          "triangles": 500
+        }
+      ]
     },
     {
       "assetId": "prop.tool.pickaxe_01",
@@ -443,7 +565,19 @@
       "sourcePath": "assets/source/polyhaven_picke_dirty_01/picke_dirty_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/tool_pickaxe_collider.glb",
       "triangles": 2000,
-      "notes": "Dirty pickaxe leaning against the trench shoring."
+      "notes": "Dirty pickaxe leaning against the trench shoring.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/tool_pickaxe_l1.glb",
+          "triangles": 1000
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/tool_pickaxe_l2.glb",
+          "triangles": 500
+        }
+      ]
     },
     {
       "assetId": "prop.tool.hammer_01",
@@ -454,7 +588,19 @@
       "sourcePath": "assets/source/polyhaven_cross_pein_hammer/cross_pein_hammer_1k.gltf",
       "colliderPath": "assets/runtime/colliders/tool_hammer_collider.glb",
       "triangles": 1500,
-      "notes": "Cross-pein hammer for crates, pegs and shoring."
+      "notes": "Cross-pein hammer for crates, pegs and shoring.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/tool_hammer_l1.glb",
+          "triangles": 750
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/tool_hammer_l2.glb",
+          "triangles": 374
+        }
+      ]
     },
     {
       "assetId": "prop.tool.mallet_01",
@@ -476,7 +622,19 @@
       "sourcePath": "assets/source/polyhaven_wooden_bucket_01/wooden_bucket_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/bucket_wooden_collider.glb",
       "triangles": 1997,
-      "notes": "Staved bucket for spoil and water."
+      "notes": "Staved bucket for spoil and water.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/bucket_wooden_l1.glb",
+          "triangles": 997
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/bucket_wooden_l2.glb",
+          "triangles": 496
+        }
+      ]
     },
     {
       "assetId": "prop.can.watering_01",
@@ -487,7 +645,19 @@
       "sourcePath": "assets/source/polyhaven_watering_can_metal_01/watering_can_metal_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/can_watering_collider.glb",
       "triangles": 1999,
-      "notes": "Galvanised watering can. Damping the spoil so it holds a section."
+      "notes": "Galvanised watering can. Damping the spoil so it holds a section.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/can_watering_l1.glb",
+          "triangles": 997
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/can_watering_l2.glb",
+          "triangles": 500
+        }
+      ]
     },
     {
       "assetId": "prop.lamp.oil_01",
@@ -498,7 +668,19 @@
       "sourcePath": "assets/source/polyhaven_vintage_oil_lamp/vintage_oil_lamp_1k.gltf",
       "colliderPath": "assets/runtime/colliders/lamp_oil_collider.glb",
       "triangles": 2503,
-      "notes": "Kerosene table lamp with chimney. The work-tent light."
+      "notes": "Kerosene table lamp with chimney. The work-tent light.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/lamp_oil_l1.glb",
+          "triangles": 1252
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/lamp_oil_l2.glb",
+          "triangles": 630
+        }
+      ]
     },
     {
       "assetId": "prop.lantern.metal_01",
@@ -509,7 +691,19 @@
       "sourcePath": "assets/source/polyhaven_lantern_01/Lantern_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/lantern_metal_collider.glb",
       "triangles": 2430,
-      "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames."
+      "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/lantern_metal_l1.glb",
+          "triangles": 1211
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/lantern_metal_l2.glb",
+          "triangles": 652
+        }
+      ]
     },
     {
       "assetId": "prop.lantern.wooden_01",
@@ -520,7 +714,19 @@
       "sourcePath": "assets/source/polyhaven_wooden_lantern_01/wooden_lantern_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/lantern_wooden_collider.glb",
       "triangles": 2032,
-      "notes": "Wood and glass lantern for the trench rail."
+      "notes": "Wood and glass lantern for the trench rail.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/lantern_wooden_l1.glb",
+          "triangles": 1028
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/lantern_wooden_l2.glb",
+          "triangles": 817
+        }
+      ]
     },
     {
       "assetId": "prop.vessel.vase_01",
@@ -531,7 +737,19 @@
       "sourcePath": "assets/source/polyhaven_ceramic_vase_02/ceramic_vase_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/pottery_vase_collider.glb",
       "triangles": 2500,
-      "notes": "Pale ceramic vessel. Site pottery for the register shelf."
+      "notes": "Pale ceramic vessel. Site pottery for the register shelf.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/pottery_vase_l1.glb",
+          "triangles": 1250
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/pottery_vase_l2.glb",
+          "triangles": 724
+        }
+      ]
     },
     {
       "assetId": "prop.crockery.jug_01",
@@ -542,7 +760,19 @@
       "sourcePath": "assets/source/polyhaven_jug_01/jug_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/pottery_jug_collider.glb",
       "triangles": 2000,
-      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find."
+      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/pottery_jug_l1.glb",
+          "triangles": 1000
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/pottery_jug_l2.glb",
+          "triangles": 500
+        }
+      ]
     },
     {
       "assetId": "prop.board.chalkboard_01",
@@ -553,7 +783,19 @@
       "sourcePath": "assets/source/polyhaven_standing_chalkboard/standing_chalkboard_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/board_chalkboard_collider.glb",
       "triangles": 2372,
-      "notes": "A-frame chalkboard. The site register and section numbers."
+      "notes": "A-frame chalkboard. The site register and section numbers.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/board_chalkboard_l1.glb",
+          "triangles": 1190
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/board_chalkboard_l2.glb",
+          "triangles": 768
+        }
+      ]
     },
     {
       "assetId": "env.rock.sandstone_01",
@@ -564,7 +806,19 @@
       "sourcePath": "assets/source/polyhaven_stone_01/stone_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
       "triangles": 5998,
-      "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
+      "notes": "Loose sandstone block. Dressing for the trench edge and the plateau.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_sandstone_l1.glb",
+          "triangles": 2998
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
+          "triangles": 1500
+        }
+      ]
     },
     {
       "assetId": "env.stone.firepit_01",
@@ -575,7 +829,19 @@
       "sourcePath": "assets/source/polyhaven_stone_fire_pit/stone_fire_pit_1k.gltf",
       "colliderPath": "assets/runtime/env/stone_firepit_collider.glb",
       "triangles": 3887,
-      "notes": "Stone-ringed fire pit. The camp's night anchor point."
+      "notes": "Stone-ringed fire pit. The camp's night anchor point.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/stone_firepit_l1.glb",
+          "triangles": 1943
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/stone_firepit_l2.glb",
+          "triangles": 970
+        }
+      ]
     },
     {
       "assetId": "mat.rope.coir_01",
@@ -722,7 +988,14 @@
       "sourcePath": "assets/source/polyhaven_ladder_sectioned_01/ladder_sectioned_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/ladder_wooden_long_01_collider.glb",
       "triangles": 3000,
-      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
+      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/ladder_wooden_long_01_l1.glb",
+          "triangles": 1752
+        }
+      ]
     },
     {
       "assetId": "prop.sandbag.hessian_01",

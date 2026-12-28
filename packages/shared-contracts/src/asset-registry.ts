@@ -19,6 +19,8 @@ export const PROJECT_ORIGINAL_LICENSE = "project-original" as const;
 export interface LodLevel {
   readonly level: number;
   readonly runtimePath: string;
+  /** Triangles in this tier, so the switch can reason about cost without loading it. */
+  readonly triangles?: number;
 }
 
 export interface AssetRegistryEntry {
