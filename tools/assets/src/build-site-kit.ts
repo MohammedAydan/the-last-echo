@@ -192,6 +192,7 @@ const writeCollider = async (
   return path;
 };
 
+
 /** Two rails, twelve rungs, tilted 8° so it leans into the pit wall. */
 const leaningLadder = (height: number, tiltDegrees: number): Mesh => {
   const positions: number[] = [];
