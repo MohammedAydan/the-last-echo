@@ -294,10 +294,12 @@ const halveContrast = async (image: Buffer): Promise<Buffer> => {
   for (let index = 0; index < count; index += 1) {
     for (let channel = 0; channel < 3; channel += 1) {
       const mean = means[channel] ?? 128;
-      // Half the contrast, then a quarter off the brightness: the stone is pale
-      // but it is not white, and a face that renders at 90 of 255 with a
-      // specular on it reads as polished limestone rather than as rock.
-      const value = (mean + ((data[index * info.channels + channel] ?? 0) - mean) * 0.5) * 0.75;
+      // Compress towards the mean, and take a quarter off the brightness. The
+      // mean is what the exposure trim then sets; the spread is what decides
+      // whether the face reads as stone or as snow. Pulling the bright veins in
+      // stops the highlights clipping at 255, which is what makes a wall look
+      // burnt even when its average is right.
+      const value = (mean + ((data[index * info.channels + channel] ?? 0) - mean) * 0.35) * 0.75;
       out[index * 3 + channel] = Math.round(Math.min(255, Math.max(0, value)));
     }
   }

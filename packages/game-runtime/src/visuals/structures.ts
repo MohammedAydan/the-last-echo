@@ -113,10 +113,10 @@ const cutFace = (
   };
 
   // A dug face is not vertical. The digger stands back from the edge and the
-  // face runs in as it goes down, so the floor ends up smaller than the opening:
-  // 35 cm of batter over the depth is what a hand-dug cut actually has, and a
-  // wall without it reads as a room.
-  const batter = 0.35;
+  // face runs in as it goes down, so the floor ends up smaller than the opening.
+  // At 35 cm over this depth the lean is six degrees and the eye does not read
+  // it; 80 cm is fifteen and it does.
+  const batter = 0.8;
   const point = (column: number, row: number): readonly [number, number, number] => {
     const t = column / across;
     const along = t * length;
@@ -317,7 +317,7 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   // otherwise the last half metre of the floor is under the wall and the join
   // shows as a slot of daylight at the foot of the face.
   const floorTop = -depth + 0.3;
-  pitFloor(ctx, group, floorW - 0.7, floorD - 0.7, floorTop);
+  pitFloor(ctx, group, floorW - 1.6, floorD - 1.6, floorTop);
   strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx);
   strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx);
 
@@ -359,12 +359,16 @@ const pitInterior = (
     const across = ((index * 37) % 23) / 23 - 0.5;
     const deep = ((index * 53) % 19) / 19 - 0.5;
     const size = 0.05 + ((index * 17) % 11) / 11 * 0.1;
+    // A clod is a lump, not a disc: nearly as tall as it is wide, so it has a
+    // silhouette instead of lying flat on the floor.
     ball(
       group,
       `clod-${index}`,
-      [size, size * 0.55, size * 0.8],
-      [across * floorW * 0.94, floorY + size * 0.16, deep * floorD * 0.94],
+      [size, size * 0.9, size * 0.85],
+      [across * floorW * 0.94, floorY + size * 0.3, deep * floorD * 0.94],
       ctx.lib.sandCutBox,
+      // Sixty-four extra shadow casters cost more than the shadows they throw
+      // at this size; the ambient occlusion and the relief carry them.
       false,
     );
     count += 1;
@@ -409,8 +413,8 @@ const pitInterior = (
     const plate = ball(
       group,
       `floor-plate-${index}`,
-      [0.9 + (index % 3) * 0.4, 0.09 + (index % 2) * 0.04, 0.7 + (index % 2) * 0.5],
-      [x, floorY + 0.02, z],
+      [0.9 + (index % 3) * 0.4, 0.16 + (index % 2) * 0.08, 0.7 + (index % 2) * 0.5],
+      [x, floorY + 0.06, z],
       ctx.lib.sandCutBox,
       false,
     );
