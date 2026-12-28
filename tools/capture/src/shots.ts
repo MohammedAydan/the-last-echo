@@ -106,6 +106,9 @@ const main = async (): Promise<void> => {
       };
     });
 
+    // The component exposes `type` as a string ("omni", "directional"); the
+    // internal Light object behind `light.light` carries a numeric enum, which
+    // is why an earlier probe compared against "omni" and found none.
     const lightProbe = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       if (engine === undefined) return { error: "engine not exposed" };
@@ -115,16 +118,15 @@ const main = async (): Promise<void> => {
         const entity: any = stack.pop();
         const light = entity.light;
         if (light !== undefined) {
-          const c = light.light;
           const pos = entity.getPosition();
           const scale = entity.getWorldTransform().getScale();
           out.push({
             name: entity.name,
-            type: c && c.type,
-            enabled: c && c.enabled,
+            type: light.type,
+            enabled: light.enabled,
             inHierarchy: entity.enabledInHierarchy,
-            intensity: c && c.intensity,
-            range: c && c.range,
+            intensity: light.intensity,
+            range: light.range,
             pos: [Math.round(pos.x * 100) / 100, Math.round(pos.y * 100) / 100, Math.round(pos.z * 100) / 100],
             scale: [scale.x, scale.y, scale.z],
             layers: light.layers,
@@ -132,7 +134,14 @@ const main = async (): Promise<void> => {
         }
         for (let i = 0; i < entity.children.length; i += 1) stack.push(entity.children[i]);
       }
-      return { count: out.length, omni: out.filter((l) => l.type === "omni") };
+      const byType: Record<string, number> = {};
+      for (const entry of out) byType[String(entry.type)] = (byType[String(entry.type)] ?? 0) + 1;
+      return {
+        count: out.length,
+        byType,
+        omni: out.filter((l) => l.type === "omni"),
+        directional: out.filter((l) => l.type === "directional"),
+      };
     });
     console.error(`light probe: ${JSON.stringify(lightProbe)}`);
     console.error(`shadow diagnostics: ${JSON.stringify(diagnostics)}`);
