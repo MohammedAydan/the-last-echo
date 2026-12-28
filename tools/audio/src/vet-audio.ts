@@ -10,8 +10,8 @@
  */
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { licenceVerdict } from "./licences.js";
 
-const ALLOWED_LICENCES = ["CC0", "CC0 1.0", "CC-BY-4.0", "CC BY 4.0", "CC-BY 4.0", "CC BY 3.0", "CC-BY-3.0", "CC-BY 3.0"];
 /** A loop seam above this is audible as a click at the wrap point. */
 const SEAM_LIMIT = 0.08;
 
@@ -152,7 +152,8 @@ const main = (): void => {
       problems.push(`${cell("filename")}: not a readable WAV`);
       continue;
     }
-    if (!ALLOWED_LICENCES.includes(licence)) problems.push(`${cell("filename")}: licence "${licence}" is not on the allow list`);
+    const verdict = licenceVerdict(licence);
+    if (!verdict.ok) problems.push(`${cell("filename")}: ${verdict.problem ?? "licence refused"}`);
     if (!sourceUrl.startsWith("https://")) problems.push(`${cell("filename")}: source URL is not https`);
     const proofName = basename(proof);
     if (!existsSync(join(dir, "proofs", proofName)) && !existsSync(join(dir, proofName))) {

@@ -1835,7 +1835,139 @@
           "md5": "60e63a0fc45f87ecca09b39fd86ad0ec"
         }
       ],
-      "fetchedAt": "2026-12-28T20:17:43.393Z"
+      "fetchedAt": "2026-12-28T21:17:34.130Z"
+    },
+    {
+      "assetId": "mat.ground.dusty_soil_01",
+      "slug": "dirt_aerial_03",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_dirt_aerial_03",
+      "pageUrl": "https://polyhaven.com/a/dirt_aerial_03",
+      "creator": "Rob Tuytel",
+      "licenseRecordId": "PH_TEX_DIRT_AERIAL_03",
+      "files": [
+        {
+          "path": "dirt_aerial_03_Diffuse_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_aerial_03/dirt_aerial_03_diff_1k.jpg",
+          "bytes": 284273,
+          "md5": "98228536c825f1aa0ceda0ebe8c98d6d"
+        },
+        {
+          "path": "dirt_aerial_03_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_aerial_03/dirt_aerial_03_nor_gl_1k.jpg",
+          "bytes": 295302,
+          "md5": "ad73f4b81af66b0ab0a75aad7e1b9409"
+        },
+        {
+          "path": "dirt_aerial_03_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_aerial_03/dirt_aerial_03_arm_1k.jpg",
+          "bytes": 97827,
+          "md5": "32f10945641d5aaaf0de45b175ba1c2a"
+        }
+      ],
+      "fetchedAt": "2026-12-28T21:17:38.139Z"
+    },
+    {
+      "assetId": "mat.ground.gravel_01",
+      "slug": "Gravel023",
+      "provider": "ambientcg",
+      "sourceDir": "assets/source/ambientcg_gravel023",
+      "pageUrl": "https://ambientcg.com/a/Gravel023",
+      "creator": "ambientCG",
+      "licenseRecordId": "ACG_GRAVEL023",
+      "files": [
+        {
+          "path": "Gravel023_1K-JPG_AmbientOcclusion.jpg",
+          "url": "https://ambientcg.com/get?file=Gravel023_1K-JPG.zip#Gravel023_1K-JPG_AmbientOcclusion.jpg",
+          "bytes": 880985,
+          "md5": "3fe1004374ffa6a4c7c2d84604770d8e"
+        },
+        {
+          "path": "Gravel023_1K-JPG_Color.jpg",
+          "url": "https://ambientcg.com/get?file=Gravel023_1K-JPG.zip#Gravel023_1K-JPG_Color.jpg",
+          "bytes": 1244622,
+          "md5": "4823839f6198b12e5a66e81fb49efffb"
+        },
+        {
+          "path": "Gravel023_1K-JPG_NormalGL.jpg",
+          "url": "https://ambientcg.com/get?file=Gravel023_1K-JPG.zip#Gravel023_1K-JPG_NormalGL.jpg",
+          "bytes": 2464864,
+          "md5": "66268ab5cf01012eb1925f2e9b27d8b9"
+        },
+        {
+          "path": "Gravel023_1K-JPG_Roughness.jpg",
+          "url": "https://ambientcg.com/get?file=Gravel023_1K-JPG.zip#Gravel023_1K-JPG_Roughness.jpg",
+          "bytes": 538605,
+          "md5": "e83e48565b19234c2c37118ac1cf4c17"
+        }
+      ],
+      "fetchedAt": "2026-12-28T21:17:37.931Z"
+    },
+    {
+      "assetId": "mat.ground.mud_crust_01",
+      "slug": "mud_cracked_dry_03",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_mud_cracked_dry_03",
+      "pageUrl": "https://polyhaven.com/a/mud_cracked_dry_03",
+      "creator": "Dario Barresi, Dimitrios Savva",
+      "licenseRecordId": "PH_TEX_MUD_CRACKED_DRY_03",
+      "files": [
+        {
+          "path": "mud_cracked_dry_03_Diffuse_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_03/mud_cracked_dry_03_diff_1k.jpg",
+          "bytes": 974865,
+          "md5": "6a86cfde5a73073397fcd13a5b6fed94"
+        },
+        {
+          "path": "mud_cracked_dry_03_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_03/mud_cracked_dry_03_nor_gl_1k.jpg",
+          "bytes": 1292317,
+          "md5": "fb1e722403440bb1790f35970645930c"
+        },
+        {
+          "path": "mud_cracked_dry_03_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_03/mud_cracked_dry_03_arm_1k.jpg",
+          "bytes": 890318,
+          "md5": "286b02a1bd1c1aa6cc371436ce1b15e4"
+        }
+      ],
+      "fetchedAt": "2026-12-28T21:17:38.053Z"
+    },
+    {
+      "assetId": "mat.ground.sand_ripples_01",
+      "slug": "Ground097",
+      "provider": "ambientcg",
+      "sourceDir": "assets/source/ambientcg_ground097",
+      "pageUrl": "https://ambientcg.com/a/Ground097",
+      "creator": "ambientCG",
+      "licenseRecordId": "ACG_GROUND097",
+      "files": [
+        {
+          "path": "Ground097_1K-JPG_AmbientOcclusion.jpg",
+          "url": "https://ambientcg.com/get?file=Ground097_1K-JPG.zip#Ground097_1K-JPG_AmbientOcclusion.jpg",
+          "bytes": 186909,
+          "md5": "574b9bcb1732fb3bf58dc0e3d92e87e1"
+        },
+        {
+          "path": "Ground097_1K-JPG_Color.jpg",
+          "url": "https://ambientcg.com/get?file=Ground097_1K-JPG.zip#Ground097_1K-JPG_Color.jpg",
+          "bytes": 467453,
+          "md5": "6e6b6b764896c43b54f84a7843e2c0d4"
+        },
+        {
+          "path": "Ground097_1K-JPG_NormalGL.jpg",
+          "url": "https://ambientcg.com/get?file=Ground097_1K-JPG.zip#Ground097_1K-JPG_NormalGL.jpg",
+          "bytes": 1105975,
+          "md5": "db8d0c5a0b182fb1c97177b10cbde567"
+        },
+        {
+          "path": "Ground097_1K-JPG_Roughness.jpg",
+          "url": "https://ambientcg.com/get?file=Ground097_1K-JPG.zip#Ground097_1K-JPG_Roughness.jpg",
+          "bytes": 569931,
+          "md5": "6de2217bb48fac894d8108a44f2144f0"
+        }
+      ],
+      "fetchedAt": "2026-12-28T21:17:37.026Z"
     },
     {
       "assetId": "mat.limestone.block_01",
