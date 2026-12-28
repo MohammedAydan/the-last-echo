@@ -97,6 +97,10 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // Three metres off the north face, at the height of a person standing on the
   // floor: close enough to judge the relief rather than the composition.
   { name: "16-wall-close", position: [12, -2.5, 3.4], lookAt: [12, -2.0, 1.0], pitch: -14 },
+  // The same face seen from outside the pit, at the rim: this is where a person
+  // actually stands to look at a cut, and the eye height is the rim's, not a
+  // guessed pit-floor height.
+  { name: "17-wall-from-rim", position: [9.6, 0, -0.2], lookAt: [11.8, -1.7, 3.0], pitch: -24 },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {

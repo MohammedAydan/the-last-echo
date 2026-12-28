@@ -31,6 +31,10 @@ const LAUNCH_ARGS = [
   "--disable-background-timer-throttling",
   "--disable-renderer-backgrounding",
   "--disable-backgrounding-occluded-windows",
+  // A container's /dev/shm is 64 MB by default, and Chrome's shared memory for
+  // a software-rendered frame is bigger than that: without this the renderer
+  // dies mid-frame on CI the way it does on a small box.
+  "--disable-dev-shm-usage",
 ];
 
 export interface LaunchedBrowser {

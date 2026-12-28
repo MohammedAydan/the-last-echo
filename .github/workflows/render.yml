@@ -1,0 +1,81 @@
+name: Render
+
+# Frames are captured here rather than on a laptop or in a sandbox because the
+# renderer needs memory: a software-rendered frame of this level does not fit
+# next to the build in 2 GB, and the screenshot is where it dies. A CI runner
+# has the room, and a frame that came from CI is a frame anyone can reproduce.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "packages/game-runtime/src/visuals/**"
+      - "packages/game-runtime/src/scene.ts"
+      - "levels/giza/**"
+      - "tools/capture/**"
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frames:
+    name: Capture the level's viewpoints
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Google Chrome is preinstalled on the runner image. The capture tool
+      # reads this so it never has to guess which browser is on the box.
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Production web build
+        run: pnpm build
+
+      # Camera 03 is the pit edge: the frame the design is judged from.
+      - name: Capture camera 03
+        run: pnpm shots -- --from 3 --to 3 --width 1600 --height 900 2>&1 | tee reports/capture-03.txt
+
+      # Camera 16 looks at the same face from inside the pit; 17 looks at it
+      # from the rim, which is where a person stands to judge the relief.
+      - name: Capture the wall close up
+        run: pnpm shots -- --from 16 --to 17 --width 1600 --height 900 2>&1 | tee reports/capture-16-17.txt
+
+      # A capture that produced no file is a failed capture, whatever the exit
+      # code said. Assert on the artefacts.
+      - name: Assert the frames exist
+        run: |
+          set -eu
+          for frame in reports/giza-03-pit-edge.png reports/giza-16-wall-close.png reports/giza-17-wall-from-rim.png; do
+            if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
+            echo "$frame: $(wc -c < "$frame") bytes"
+          done
+
+      - name: Upload the frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: giza-frames
+          path: reports/*.png
+          retention-days: 14
+
+      - name: Upload the capture log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: giza-frames-log
+          path: reports/*.txt
+          retention-days: 7
+          if-no-files-found: ignore

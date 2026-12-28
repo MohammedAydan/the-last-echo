@@ -112,7 +112,7 @@ const loadEntityAssets = async (app: Application, level: ResolvedLevel): Promise
       ({ id, asset }) =>
         new Promise<void>((resolve, reject) => {
           asset.once("load", () => resolve());
-          asset.once("error", (error: unknown) => reject(new GameBootError(`could not load ${asset.file?.url ?? id}: ${String(error)}`, [])));
+          asset.once("error", (error: unknown) => reject(new GameBootError(`could not load entity "${id}" (${asset.name}): ${String(error)}`, [])));
           app.assets.load(asset);
         }),
     ),

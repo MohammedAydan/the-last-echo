@@ -135,6 +135,13 @@ describe("level manifest contract", () => {
         "compass_01",
         "ladder_01",
         "ladder_02",
+        "bucket_floor_01",
+        "bucket_floor_02",
+        "trowel_floor_01",
+        "broom_floor_01",
+        "can_floor_01",
+        "basket_floor_01",
+        "rod_floor_01",
       ]);
     }
   });
