@@ -259,9 +259,9 @@
         0.3,
         0.02
       ],
-      "textureCapPixels": 512,
+      "textureCapPixels": 256,
       "colliderPath": "assets/runtime/colliders/tool_hammer_collider.glb",
-      "bytes": 215300,
+      "bytes": 96900,
       "notes": "Cross-pein hammer for crates, pegs and shoring."
     },
     {
@@ -278,9 +278,9 @@
         0.28,
         0.02
       ],
-      "textureCapPixels": 512,
+      "textureCapPixels": 256,
       "colliderPath": "assets/runtime/colliders/tool_mallet_collider.glb",
-      "bytes": 219920,
+      "bytes": 93876,
       "notes": "Wooden mallet. The tool that touches the object, not the trowel."
     },
     {
@@ -354,9 +354,9 @@
         0.29,
         0.1
       ],
-      "textureCapPixels": 512,
+      "textureCapPixels": 256,
       "colliderPath": "assets/runtime/colliders/lantern_metal_collider.glb",
-      "bytes": 293152,
+      "bytes": 144208,
       "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames."
     },
     {
@@ -411,9 +411,9 @@
         0.31,
         0.22
       ],
-      "textureCapPixels": 512,
+      "textureCapPixels": 256,
       "colliderPath": "assets/runtime/colliders/pottery_vase_collider.glb",
-      "bytes": 243528,
+      "bytes": 123068,
       "notes": "Pale ceramic vessel. Site pottery for the register shelf."
     },
     {
@@ -430,9 +430,9 @@
         0.21,
         0.17
       ],
-      "textureCapPixels": 512,
+      "textureCapPixels": 256,
       "colliderPath": "assets/runtime/colliders/pottery_jug_collider.glb",
-      "bytes": 137776,
+      "bytes": 79384,
       "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find."
     },
     {
@@ -468,9 +468,9 @@
         0.07,
         0.09
       ],
-      "textureCapPixels": 1024,
+      "textureCapPixels": 256,
       "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
-      "bytes": 2654956,
+      "bytes": 224468,
       "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
     },
     {
@@ -487,9 +487,9 @@
         0.39,
         1.43
       ],
-      "textureCapPixels": 1024,
+      "textureCapPixels": 512,
       "colliderPath": "assets/runtime/env/stone_firepit_collider.glb",
-      "bytes": 2534996,
+      "bytes": 362192,
       "notes": "Stone-ringed fire pit. The camp's night anchor point."
     },
     {
@@ -508,7 +508,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 1633240,
+      "bytes": 1511356,
       "notes": "Coir rope. Guy lines, hoist lines and the trench rail."
     },
     {
@@ -527,7 +527,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 3118912,
+      "bytes": 2906884,
       "notes": "Smooth fired clay. Potsherds, bricks and the pottery shards in the spoil."
     },
     {
@@ -606,7 +606,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 1386160,
+      "bytes": 1201396,
       "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched."
     },
     {
@@ -625,7 +625,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 3775460,
+      "bytes": 2954704,
       "notes": "Spoil-heap sand and gravel for the excavated squares."
     },
     {
@@ -644,7 +644,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 3710688,
+      "bytes": 2883724,
       "notes": "Handmade clay blocks. Mudbrick courses for the mastaba footing."
     },
     {
@@ -663,7 +663,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 3105680,
+      "bytes": 2421916,
       "notes": "Pale dressed limestone blocks for casing and paving."
     },
     {
@@ -682,7 +682,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 2474852,
+      "bytes": 1985328,
       "notes": "Sun-bleached planks. Trench shoring, crate repair, scaffold decking."
     },
     {
@@ -701,7 +701,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 4373844,
+      "bytes": 3234224,
       "notes": "Coarse jute canvas. Tent walls, awning, sandbag cloth, sacking."
     },
     {
@@ -720,7 +720,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 4253644,
+      "bytes": 3138144,
       "notes": "Finer hessian weave. Tarpaulins stretched over crates and the trench at night."
     },
     {
@@ -739,7 +739,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 3472556,
+      "bytes": 2468372,
       "notes": "Pitted rusty steel plate. Generator housing, drums, tools."
     },
     {
@@ -855,6 +855,25 @@
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
       "bytes": 213472,
       "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
+    },
+    {
+      "assetId": "env.boulder.desert",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/boulder_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/boulder_01",
+      "creator": "Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 54122,
+      "sizeMeters": [
+        1.27,
+        1,
+        1.83
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/boulder_01_collider.glb",
+      "bytes": 2497800,
+      "notes": "Boulder framing the plateau and the trench edge. Hero rock for the wide shots, so it keeps 512 while the loose sandstone block went to 256."
     }
   ]
 }

@@ -223,7 +223,7 @@
         "resolution": "1k"
       },
       "triangleBudget": 1500,
-      "textureCap": 512,
+      "textureCap": 256,
       "notes": "Cross-pein hammer for crates, pegs and shoring."
     },
     {
@@ -239,7 +239,7 @@
         "resolution": "1k"
       },
       "triangleBudget": 1200,
-      "textureCap": 512,
+      "textureCap": 256,
       "notes": "Wooden mallet. The tool that touches the object, not the trowel."
     },
     {
@@ -303,7 +303,7 @@
         "resolution": "1k"
       },
       "triangleBudget": 2500,
-      "textureCap": 512,
+      "textureCap": 256,
       "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames."
     },
     {
@@ -351,7 +351,7 @@
         "resolution": "1k"
       },
       "triangleBudget": 2500,
-      "textureCap": 512,
+      "textureCap": 256,
       "notes": "Pale ceramic vessel. Site pottery for the register shelf."
     },
     {
@@ -367,7 +367,7 @@
         "resolution": "1k"
       },
       "triangleBudget": 2000,
-      "textureCap": 512,
+      "textureCap": 256,
       "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find."
     },
     {
@@ -399,7 +399,7 @@
         "resolution": "1k"
       },
       "triangleBudget": 6000,
-      "textureCap": 1024,
+      "textureCap": 256,
       "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
     },
     {
@@ -415,7 +415,7 @@
         "resolution": "1k"
       },
       "triangleBudget": 5000,
-      "textureCap": 1024,
+      "textureCap": 512,
       "notes": "Stone-ringed fire pit. The camp's night anchor point."
     },
     {
@@ -697,6 +697,22 @@
       "triangleBudget": 3000,
       "textureCap": 512,
       "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
+    },
+    {
+      "assetId": "env.boulder.desert",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "boulder_01",
+      "licenseRecordId": "BOULDER_01",
+      "runtimePath": "assets/runtime/env/boulder_01.glb",
+      "sourceDir": "assets/source/polyhaven_boulder_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 30000,
+      "textureCap": 512,
+      "notes": "Boulder framing the plateau and the trench edge. Hero rock for the wide shots, so it keeps 512 while the loose sandstone block went to 256."
     }
   ]
 }
