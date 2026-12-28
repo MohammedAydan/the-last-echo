@@ -101,3 +101,67 @@
         opacity: 0.7;
       }
       .recorder-tab.is-active { opacity: 1; border-color: #c9b68f; }
+
+/* The credits panel: plain, readable, and the same content as docs/CREDITS.md. */
+#echo-credits {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 40;
+  font-family: inherit;
+}
+#echo-credits[hidden] {
+  display: none;
+}
+.echo-credits-panel {
+  position: relative;
+  max-inline-size: 720px;
+  max-block-size: 80vh;
+  overflow: auto;
+  padding: 18px 22px 22px;
+  border-radius: 10px;
+  background: rgba(18, 16, 14, 0.96);
+  color: #efe6d6;
+  direction: ltr;
+  text-align: left;
+}
+.echo-credits-panel h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+.echo-credits-panel h3 {
+  margin: 16px 0 4px;
+  font-size: 14px;
+  color: #e8c88a;
+}
+.echo-credits-note {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #b9ad99;
+}
+.echo-credits-body ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.echo-credits-by {
+  color: #cfc3ae;
+}
+.echo-credits-body a {
+  color: #9fc7e8;
+}
+.echo-credits-close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #6b5f4d;
+  background: #2a251f;
+  color: #efe6d6;
+  cursor: pointer;
+}

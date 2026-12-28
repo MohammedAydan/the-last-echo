@@ -1,0 +1,1889 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "assets/manifests/asset-index.json",
+  "counts": {
+    "attribution": 50,
+    "publicDomain": 123,
+    "original": 35
+  },
+  "attribution": [
+    {
+      "assetId": "audio.ambience.bird_dawn_ccby_v1",
+      "name": "amb_birds_dawn_ccby_v1.wav",
+      "kind": "ambience",
+      "creator": "Blender Foundation / Lamoot",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "required — see docs/CREDITS.md"
+    },
+    {
+      "assetId": "audio.ambience.bird_dawn_ccby_v2",
+      "name": "amb_birds_dawn_ccby_v2.wav",
+      "kind": "ambience",
+      "creator": "Blender Foundation / Lamoot",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "required — see docs/CREDITS.md"
+    },
+    {
+      "assetId": "audio.ambience.fire_close_ccby",
+      "name": "amb_fire_loop_ccby.wav",
+      "kind": "ambience",
+      "creator": "qubodup",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "required — see docs/CREDITS.md"
+    },
+    {
+      "assetId": "audio.ambience.wind_desert_ccby",
+      "name": "amb_wind_desert_loop_ccby.wav",
+      "kind": "ambience",
+      "creator": "Jonathan Shaw (InspectorJ) / AntumDeluge",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "required — see docs/CREDITS.md"
+    },
+    {
+      "assetId": "IA_ANUBIS",
+      "name": "anubis.glb",
+      "kind": "prop",
+      "creator": "Internet Archive Thingiverse mirror",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "creditText": "\"Anubis\" by Internet Archive Thingiverse mirror, via Internet Archive (Thingiverse mirror), licensed under CC BY 4.0."
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v1",
+      "name": "canvas_rustle_ccby_v1.wav",
+      "kind": "foley",
+      "creator": "Vinrax",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: three sections cut out, trimmed, mono 32 kHz, peak normalised."
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v2",
+      "name": "canvas_rustle_ccby_v2.wav",
+      "kind": "foley",
+      "creator": "Vinrax",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: three sections cut out, trimmed, mono 32 kHz, peak normalised."
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v3",
+      "name": "canvas_rustle_ccby_v3.wav",
+      "kind": "foley",
+      "creator": "Vinrax",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: three sections cut out, trimmed, mono 32 kHz, peak normalised."
+    },
+    {
+      "assetId": "IA_ISIS_BUST",
+      "name": "isis_bust.glb",
+      "kind": "prop",
+      "creator": "Internet Archive Thingiverse mirror",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "creditText": "\"Isis Bust\" by Internet Archive Thingiverse mirror, via Internet Archive (Thingiverse mirror), licensed under CC BY 4.0."
+    },
+    {
+      "assetId": "audio.music.desert_sanctuary_ccby",
+      "name": "mus_desert_sanctuary_ccby.ogg",
+      "kind": "music",
+      "creator": "Tausdei",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "required — see docs/CREDITS.md"
+    },
+    {
+      "assetId": "audio.music.night_in_the_desert_ccby",
+      "name": "mus_night_in_the_desert_ccby.ogg",
+      "kind": "music",
+      "creator": "Tausdei",
+      "licence": "CC-BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "creditText": "required — see docs/CREDITS.md"
+    },
+    {
+      "assetId": "audio.sfx.pick.stone_ccby_v1",
+      "name": "pick_stone_ccby_v1.wav",
+      "kind": "sfx",
+      "creator": "spookymodem",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "Mining Pick by spookymodem, CC BY 3.0, https://opengameart.org/content/mining-pick. Modified: two hits cut out, trimmed, mono 32 kHz, peak normalised."
+    },
+    {
+      "assetId": "audio.sfx.pick.stone_ccby_v2",
+      "name": "pick_stone_ccby_v2.wav",
+      "kind": "sfx",
+      "creator": "spookymodem",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "Mining Pick by spookymodem, CC BY 3.0, https://opengameart.org/content/mining-pick. Modified: two hits cut out, trimmed, mono 32 kHz, peak normalised."
+    },
+    {
+      "assetId": "prop.relief.false_door_hero",
+      "name": "Relief False Door Hero",
+      "kind": "prop",
+      "creator": "Sketchfab",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.relief.hiero_panel_a",
+      "name": "Relief Hiero Panel A",
+      "kind": "mat",
+      "creator": "Sketchfab",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.relief.hiero_panel_b",
+      "name": "Relief Hiero Panel B",
+      "kind": "mat",
+      "creator": "Sketchfab",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.relief.hiero_panel_c",
+      "name": "Relief Hiero Panel C",
+      "kind": "mat",
+      "creator": "Sketchfab",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.relief.hiero_slab_hero",
+      "name": "Relief Hiero Slab Hero",
+      "kind": "prop",
+      "creator": "Sketchfab",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "SKF_FALSE_DOOR",
+      "name": "relief_false_door.glb",
+      "kind": "prop",
+      "creator": "Minneapolis Institute of Art",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "SKF_HIERO_SLAB",
+      "name": "relief_hiero_slab.glb",
+      "kind": "prop",
+      "creator": "Rijksmuseum van Oudheden (National Museum of Antiquities)",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.sarcophagus.aset_iri_khites",
+      "name": "Sarcophagus Aset Iri Khites",
+      "kind": "prop",
+      "creator": "Sketchfab",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "SKF_ASET_SARCOPHAGUS",
+      "name": "sarcophagus_aset_iri_khites.glb",
+      "kind": "prop",
+      "creator": "Sketchfab contributor",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.statue.anubis",
+      "name": "Statue Anubis",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "creditText": "\"Anubis\" by Internet Archive Thingiverse mirror, via Internet Archive (Thingiverse mirror), licensed under CC BY 4.0."
+    },
+    {
+      "assetId": "prop.statue.isis_bust",
+      "name": "Statue Isis Bust",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "creditText": "\"Isis Bust\" by Internet Archive Thingiverse mirror, via Internet Archive (Thingiverse mirror), licensed under CC BY 4.0."
+    },
+    {
+      "assetId": "prop.statue.ramesses_ii",
+      "name": "Statue Ramesses Ii",
+      "kind": "prop",
+      "creator": "Wikimedia",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "creditText": "Colossal sculpture of Ramesses II (relief) by Dejp3, CC BY 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Colossal_sculpture_of_Ramesses_II.stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "prop.statue.taweret",
+      "name": "Statue Taweret",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "creditText": "\"Taweret\" by Internet Archive Thingiverse mirror, via Internet Archive (Thingiverse mirror), licensed under CC BY 4.0."
+    },
+    {
+      "assetId": "prop.statue.tjairy_hathor",
+      "name": "Statue Tjairy Hathor",
+      "kind": "prop",
+      "creator": "Sketchfab",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "WIKI_RAMESSES_II",
+      "name": "statue_ramesses_ii.glb",
+      "kind": "prop",
+      "creator": "Dejp3",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "creditText": "Colossal sculpture of Ramesses II (relief) by Dejp3, CC BY 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Colossal_sculpture_of_Ramesses_II.stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "SKF_TJAIRY_HATHOR",
+      "name": "statue_tjairy_hathor.glb",
+      "kind": "prop",
+      "creator": "Sketchfab contributor",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "IA_TAWERET",
+      "name": "taweret.glb",
+      "kind": "prop",
+      "creator": "Internet Archive Thingiverse mirror",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "creditText": "\"Taweret\" by Internet Archive Thingiverse mirror, via Internet Archive (Thingiverse mirror), licensed under CC BY 4.0."
+    },
+    {
+      "assetId": "audio.sfx.tent.flap_close_ccby",
+      "name": "tent_flap_close_ccby.wav",
+      "kind": "foley",
+      "creator": "Vinrax",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: sections cut out, trimmed, mono 32 kHz, peak normalised."
+    },
+    {
+      "assetId": "audio.sfx.tent.flap_open_ccby",
+      "name": "tent_flap_open_ccby.wav",
+      "kind": "foley",
+      "creator": "Vinrax",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "creditText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: sections cut out, trimmed, mono 32 kHz, peak normalised."
+    }
+  ],
+  "shareAlike": [
+    {
+      "assetId": "prop.relief.horus",
+      "name": "Relief Horus",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "creditText": "\"Relief Horus\" by Art Institute of Chicago, via Internet Archive (Thingiverse mirror), licensed under CC BY-SA 3.0."
+    },
+    {
+      "assetId": "prop.relief.queen",
+      "name": "Relief Queen",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "creditText": "\"Relief Queen\" by Art Institute of Chicago, via Internet Archive (Thingiverse mirror), licensed under CC BY-SA 3.0."
+    },
+    {
+      "assetId": "IA_RELIEF_HORUS",
+      "name": "relief_horus.glb",
+      "kind": "prop",
+      "creator": "Art Institute of Chicago",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "creditText": "\"Relief Horus\" by Art Institute of Chicago, via Internet Archive (Thingiverse mirror), licensed under CC BY-SA 3.0."
+    },
+    {
+      "assetId": "IA_RELIEF_QUEEN",
+      "name": "relief_queen.glb",
+      "kind": "prop",
+      "creator": "Art Institute of Chicago",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "creditText": "\"Relief Queen\" by Art Institute of Chicago, via Internet Archive (Thingiverse mirror), licensed under CC BY-SA 3.0."
+    },
+    {
+      "assetId": "IA_SPHINX_HATSHEPSUT",
+      "name": "sphinx_hatshepsut.glb",
+      "kind": "prop",
+      "creator": "Internet Archive Thingiverse mirror",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "creditText": "\"Sphinx Hatshepsut\" by Internet Archive Thingiverse mirror, via Internet Archive (Thingiverse mirror), licensed under CC BY-SA 3.0."
+    },
+    {
+      "assetId": "prop.statue.amun_ra",
+      "name": "Statue Amun Ra",
+      "kind": "prop",
+      "creator": "Wikimedia",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Amun-Ra, King of the Gods by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Amun-Ra_King_of_the_Gods,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "prop.statue.hapi_scribe",
+      "name": "Statue Hapi Scribe",
+      "kind": "prop",
+      "creator": "Wikimedia",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Hapi the Scribe by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Hapi_the_Scribe,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "prop.statue.khonsu",
+      "name": "Statue Khonsu",
+      "kind": "prop",
+      "creator": "Wikimedia",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Khonsu by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Khonsu,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "prop.statue.pen_menkh",
+      "name": "Statue Pen Menkh",
+      "kind": "prop",
+      "creator": "Wikimedia",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Pen-Menkh, Governor of Dendara by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Pen-Menkh_the_Governor_of_Dendara,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "prop.statue.ra_horakhty",
+      "name": "Statue Ra Horakhty",
+      "kind": "prop",
+      "creator": "Wikimedia",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Ra-Horakhty by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Ra-Horakhty,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "prop.statue.sphinx_hatshepsut",
+      "name": "Statue Sphinx Hatshepsut",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "creditText": "\"Sphinx Hatshepsut\" by Internet Archive Thingiverse mirror, via Internet Archive (Thingiverse mirror), licensed under CC BY-SA 3.0."
+    },
+    {
+      "assetId": "prop.statue.thutmose_iii",
+      "name": "Statue Thutmose Iii",
+      "kind": "prop",
+      "creator": "Wikimedia",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of King Thutmose III by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_King_Thutmose_III,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "WIKI_AMUN_RA",
+      "name": "statue_amun_ra.glb",
+      "kind": "prop",
+      "creator": "OmarElAtabany",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Amun-Ra, King of the Gods by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Amun-Ra_King_of_the_Gods,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "WIKI_HAPI_SCRIBE",
+      "name": "statue_hapi_scribe.glb",
+      "kind": "prop",
+      "creator": "OmarElAtabany",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Hapi the Scribe by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Hapi_the_Scribe,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "WIKI_KHONSU",
+      "name": "statue_khonsu.glb",
+      "kind": "prop",
+      "creator": "OmarElAtabany",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Khonsu by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Khonsu,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "WIKI_PEN_MENKH",
+      "name": "statue_pen_menkh.glb",
+      "kind": "prop",
+      "creator": "OmarElAtabany",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Pen-Menkh, Governor of Dendara by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Pen-Menkh_the_Governor_of_Dendara,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "WIKI_RA_HORAKHTY",
+      "name": "statue_ra_horakhty.glb",
+      "kind": "prop",
+      "creator": "OmarElAtabany",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of Ra-Horakhty by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_Ra-Horakhty,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    },
+    {
+      "assetId": "WIKI_THUTMOSE_III",
+      "name": "statue_thutmose_iii.glb",
+      "kind": "prop",
+      "creator": "OmarElAtabany",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "creditText": "Statue of King Thutmose III by OmarElAtabany, CC BY-SA 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Statue_of_King_Thutmose_III,_3D_photogrammetry_scan_(STL).stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up."
+    }
+  ],
+  "publicDomain": [
+    {
+      "assetId": "sky.afternoon.aarfontein_dirt_road",
+      "name": "Afternoon Aarfontein Dirt Road",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.afternoon.parched_canal",
+      "name": "Afternoon Parched Canal",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_puresky",
+      "name": "Afternoon Qwantani Late Afternoon Puresky",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "audio.ambience.tunnel_drip_cc0",
+      "name": "Ambience Tunnel Drip Cc0",
+      "kind": "audio",
+      "creator": "opengameart.org",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "audio.ambience.wind_desert_cc0",
+      "name": "Ambience Wind Desert Cc0",
+      "kind": "audio",
+      "creator": "opengameart.org",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.barrel.steel_01",
+      "name": "Barrel Steel 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.barrel.wooden_01",
+      "name": "Barrel Wooden 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.basket.wicker_02",
+      "name": "Basket Wicker 02",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.basket.wicker_03",
+      "name": "Basket Wicker 03",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.bed.iron_01",
+      "name": "Bed Iron 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.board.chalkboard_01",
+      "name": "Board Chalkboard 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.boulder.desert",
+      "name": "Boulder Desert",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.broom.wooden_01",
+      "name": "Broom Wooden 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.bucket.wooden_01",
+      "name": "Bucket Wooden 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.bucket.wooden_02",
+      "name": "Bucket Wooden 02",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.bush.quiver_01",
+      "name": "Bush Quiver 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.can.watering_01",
+      "name": "Can Watering 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.chest.wooden_01",
+      "name": "Chest Wooden 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.compass.brass_01",
+      "name": "Compass Brass 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.crate.military_01",
+      "name": "Crate Military 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.crate.wooden_01",
+      "name": "Crate Wooden 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.crate.wooden_02",
+      "name": "Crate Wooden 02",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.crockery.jug_01",
+      "name": "Crockery Jug 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.dawn.arid_01",
+      "name": "Dawn Arid 01",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.dawn.desert_01",
+      "name": "Dawn Desert 01",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.day.desert_01",
+      "name": "Day Desert 01",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.dusk.aarfontein_dusk",
+      "name": "Dusk Aarfontein Dusk",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.dusk.desolation_01",
+      "name": "Dusk Desolation 01",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.dusk.qwantani_dusk_1_puresky",
+      "name": "Dusk Qwantani Dusk 1 Puresky",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.fabric.canvas_01",
+      "name": "Fabric Canvas 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.fabric.tarp_01",
+      "name": "Fabric Tarp 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.generator.small",
+      "name": "Generator Small",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.ground.dry_crust_01",
+      "name": "Ground Dry Crust 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.jug.metal_01",
+      "name": "Jug Metal 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.ladder.wooden_01",
+      "name": "Ladder Wooden 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.ladder.wooden_03",
+      "name": "Ladder Wooden 03",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.ladder.wooden_04",
+      "name": "Ladder Wooden 04",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.lamp.oil_01",
+      "name": "Lamp Oil 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.lantern.metal_01",
+      "name": "Lantern Metal 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.lantern.wooden_01",
+      "name": "Lantern Wooden 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.limestone.block_01",
+      "name": "Limestone Block 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.morning.kiara_3_morning",
+      "name": "Morning Kiara 3 Morning",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.morning.kloofendal_28d_misty_puresky",
+      "name": "Morning Kloofendal 28d Misty Puresky",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.morning.qwantani_morning_puresky",
+      "name": "Morning Qwantani Morning Puresky",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.mudbrick.wall_01",
+      "name": "Mudbrick Wall 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.noon.harsh_01",
+      "name": "Noon Harsh 01",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.plank.board_01",
+      "name": "Plank Board 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.relief.barley",
+      "name": "Relief Barley",
+      "kind": "prop",
+      "creator": "Met",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.rock.bedrock_face_01",
+      "name": "Rock Bedrock Face 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.boulder_01",
+      "name": "Rock Boulder 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.rock.cliff_side_01",
+      "name": "Rock Cliff Side 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.rock.excavated_soil_wall_01",
+      "name": "Rock Excavated Soil Wall 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.moon_01",
+      "name": "Rock Moon 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.moon_03",
+      "name": "Rock Moon 03",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.moon_04",
+      "name": "Rock Moon 04",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.moon_05",
+      "name": "Rock Moon 05",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.moon_06",
+      "name": "Rock Moon 06",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_02",
+      "name": "Rock Namaqualand Boulder 02",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_03",
+      "name": "Rock Namaqualand Boulder 03",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_04",
+      "name": "Rock Namaqualand Boulder 04",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_05",
+      "name": "Rock Namaqualand Boulder 05",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_06",
+      "name": "Rock Namaqualand Boulder 06",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulders_01",
+      "name": "Rock Namaqualand Boulders 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.namaqualand_cliff_02",
+      "name": "Rock Namaqualand Cliff 02",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.namaqualand_rocks_01",
+      "name": "Rock Namaqualand Rocks 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.namaqualand_stones_01",
+      "name": "Rock Namaqualand Stones 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.rock.quarry_wall_01",
+      "name": "Rock Quarry Wall 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.sand_rocks_small_01",
+      "name": "Rock Sand Rocks Small 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rock.sandstone_01",
+      "name": "Rock Sandstone 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.rocks.sand_cluster",
+      "name": "Rocks Sand Cluster",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.rope.coir_01",
+      "name": "Rope Coir 01",
+      "kind": "mat",
+      "creator": "ambientCG",
+      "licence": "CC0",
+      "licenceUrl": "https://ambientcg.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.sand.desert_01",
+      "name": "Sand Desert 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.sand.excavated_01",
+      "name": "Sand Excavated 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.sand.trampled_01",
+      "name": "Sand Trampled 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.sarcophagus.harkhebit",
+      "name": "Sarcophagus Harkhebit",
+      "kind": "prop",
+      "creator": "Met",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.shoring.pier_01",
+      "name": "Shoring Pier 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.statue.anubis_head",
+      "name": "Statue Anubis Head",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.statue.brooklyn_woman",
+      "name": "Statue Brooklyn Woman",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.statue.horus_falcon",
+      "name": "Statue Horus Falcon",
+      "kind": "prop",
+      "creator": "Met",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.statue.osiris",
+      "name": "Statue Osiris",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.statue.thoth",
+      "name": "Statue Thoth",
+      "kind": "prop",
+      "creator": "Internet Archive",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.statue.yuny_renenutet",
+      "name": "Statue Yuny Renenutet",
+      "kind": "prop",
+      "creator": "Met",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.steel.rusty_01",
+      "name": "Steel Rusty 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.stone.firepit_01",
+      "name": "Stone Firepit 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.stool.folding_01",
+      "name": "Stool Folding 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.stool.wooden_01",
+      "name": "Stool Wooden 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn",
+      "name": "Sunrise Aarfontein Dawn",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.sunrise.aarfontein_dawn_2",
+      "name": "Sunrise Aarfontein Dawn 2",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.sunrise.kiara_1_dawn",
+      "name": "Sunrise Kiara 1 Dawn",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.sunrise.klippad_dawn_2",
+      "name": "Sunrise Klippad Dawn 2",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.sunrise.noga",
+      "name": "Sunrise Noga",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_dawn_puresky",
+      "name": "Sunrise Qwantani Dawn Puresky",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "sky.sunrise.qwantani_sunrise_puresky",
+      "name": "Sunrise Qwantani Sunrise Puresky",
+      "kind": "sky",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.table.field_01",
+      "name": "Table Field 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.temple.dendur",
+      "name": "Temple Dendur",
+      "kind": "env",
+      "creator": "Met",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.terracotta.clay_01",
+      "name": "Terracotta Clay 01",
+      "kind": "mat",
+      "creator": "ambientCG",
+      "licence": "CC0",
+      "licenceUrl": "https://ambientcg.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.terrain.giza_plateau",
+      "name": "Terrain Giza Plateau",
+      "kind": "env",
+      "creator": "www.usgs.gov",
+      "licence": "USGS (public domain) / per delivery",
+      "licenceUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "mat.timber.weathered_01",
+      "name": "Timber Weathered 01",
+      "kind": "mat",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.tool.crowbar_01",
+      "name": "Tool Crowbar 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.tool.hammer_01",
+      "name": "Tool Hammer 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.tool.mallet_01",
+      "name": "Tool Mallet 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.tool.pickaxe_01",
+      "name": "Tool Pickaxe 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.tool.spade_01",
+      "name": "Tool Spade 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.tool.trowel_01",
+      "name": "Tool Trowel 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.bark_debris_01",
+      "name": "Veg Bark Debris 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.cheiridopsis_succulent",
+      "name": "Veg Cheiridopsis Succulent",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.dead_quiver_branch_02",
+      "name": "Veg Dead Quiver Branch 02",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.dead_quiver_trunk",
+      "name": "Veg Dead Quiver Trunk",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.dead_tree_trunk",
+      "name": "Veg Dead Tree Trunk",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.dead_tree_trunk_02",
+      "name": "Veg Dead Tree Trunk 02",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.dry_branches_medium_01",
+      "name": "Veg Dry Branches Medium 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.dry_quiver_leaf",
+      "name": "Veg Dry Quiver Leaf",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.grass_medium_02",
+      "name": "Veg Grass Medium 02",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.othonna_cerarioides",
+      "name": "Veg Othonna Cerarioides",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.root_cluster_01",
+      "name": "Veg Root Cluster 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.root_cluster_02",
+      "name": "Veg Root Cluster 02",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.searsia_lucida",
+      "name": "Veg Searsia Lucida",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.single_root",
+      "name": "Veg Single Root",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.tree_stump_01",
+      "name": "Veg Tree Stump 01",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.tree_stump_02",
+      "name": "Veg Tree Stump 02",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.veg.wild_rooibos_bush",
+      "name": "Veg Wild Rooibos Bush",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "prop.vessel.vase_01",
+      "name": "Vessel Vase 01",
+      "kind": "prop",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    },
+    {
+      "assetId": "env.wood.dead_trunk",
+      "name": "Wood Dead Trunk",
+      "kind": "env",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "creditText": "not-required"
+    }
+  ],
+  "original": [
+    {
+      "assetId": "audio.ambience.camp_v1",
+      "name": "Ambience Camp V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.ambience.generator_v1",
+      "name": "Ambience Generator V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.ambience.room_tone_v1",
+      "name": "Ambience Room Tone V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.ambience.tunnel_v1",
+      "name": "Ambience Tunnel V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.ambience.wind_open_v1",
+      "name": "Ambience Wind Open V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.metal_v1",
+      "name": "Footstep Metal V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.metal_v2",
+      "name": "Footstep Metal V2",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.sand_v1",
+      "name": "Footstep Sand V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.sand_v2",
+      "name": "Footstep Sand V2",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.sand_v3",
+      "name": "Footstep Sand V3",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.stone_v1",
+      "name": "Footstep Stone V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.stone_v2",
+      "name": "Footstep Stone V2",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.stone_v3",
+      "name": "Footstep Stone V3",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.water_v1",
+      "name": "Footstep Water V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.water_v2",
+      "name": "Footstep Water V2",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.wood_v1",
+      "name": "Footstep Wood V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.footstep.wood_v2",
+      "name": "Footstep Wood V2",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.ladder.leaning_01",
+      "name": "Ladder Leaning 01",
+      "kind": "prop",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.pipeline.probe",
+      "name": "Pipeline Probe",
+      "kind": "prop",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.puzzle.gate_v1",
+      "name": "Puzzle Gate V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.puzzle.pulse_v1",
+      "name": "Puzzle Pulse V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.puzzle.strike_clay_v1",
+      "name": "Puzzle Strike Clay V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.puzzle.strike_metal_v1",
+      "name": "Puzzle Strike Metal V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.puzzle.strike_stone_v1",
+      "name": "Puzzle Strike Stone V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.recorder.arm_v1",
+      "name": "Recorder Arm V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.recorder.case",
+      "name": "Recorder Case",
+      "kind": "prop",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.recorder.click_v1",
+      "name": "Recorder Click V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.recorder.click_v2",
+      "name": "Recorder Click V2",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.recorder.filter_v1",
+      "name": "Recorder Filter V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.recorder.play_v1",
+      "name": "Recorder Play V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.sandbag.hessian_01",
+      "name": "Sandbag Hessian 01",
+      "kind": "prop",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.sandbag.hessian_02",
+      "name": "Sandbag Hessian 02",
+      "kind": "prop",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "prop.sandbag.hessian_03",
+      "name": "Sandbag Hessian 03",
+      "kind": "prop",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "env.scaffold.timber_01",
+      "name": "Scaffold Timber 01",
+      "kind": "env",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    },
+    {
+      "assetId": "audio.ui.tick_v1",
+      "name": "Ui Tick V1",
+      "kind": "audio",
+      "creator": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "creditText": ""
+    }
+  ]
+}

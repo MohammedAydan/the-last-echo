@@ -3,6 +3,7 @@
  * this, so the two builds run identical code against the same markup ids.
  */
 import { GameBootError, mountGame } from "./boot.js";
+import { createCreditsPanel } from "./ui/credits-panel.js";
 
 const showError = (title: string, lines: readonly string[]): void => {
   const panel = document.getElementById("echo-error");
@@ -33,7 +34,9 @@ const startHud = (levelId: string, entityCount: number, frameCounter: () => numb
     const fps = ((frames - lastFrames) * 1000) / (now - lastSample);
     lastFrames = frames;
     lastSample = now;
-    hud.textContent = `${levelId} · ${entityCount} entities · ${fps.toFixed(1)} fps`;
+    // The credit line is part of the HUD because CC BY asks for the credit to be
+    // reachable where the work is used, not only in a file beside it.
+    hud.textContent = `${levelId} · ${entityCount} entities · ${fps.toFixed(1)} fps · C: credits`;
   }, 500);
 };
 
@@ -49,7 +52,10 @@ export const startRuntime = (): void => {
   const captureMode = params.has("capture");
   mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
     .then((game) => {
-      if (!captureMode) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);
+      if (!captureMode) {
+        startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);
+        createCreditsPanel();
+      }
       if (game.status.warnings.length > 0) console.warn("level warnings", game.status.warnings);
     })
     .catch((error: unknown) => {
