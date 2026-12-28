@@ -2024,36 +2024,6 @@
       ]
     },
     {
-      "assetId": "prop.sandbag.hessian_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_01.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
-      "triangles": 896,
-      "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment."
-    },
-    {
-      "assetId": "prop.sandbag.hessian_02",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_02.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
-      "triangles": 896,
-      "notes": "Hessian sandbag, 42 cm, for stacking the lower course."
-    },
-    {
-      "assetId": "prop.sandbag.hessian_03",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_03.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
-      "triangles": 896,
-      "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line."
-    },
-    {
       "assetId": "prop.sandbag.pile_scan",
       "kind": "prop",
       "status": "ready",

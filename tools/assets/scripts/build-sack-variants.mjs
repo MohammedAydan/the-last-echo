@@ -22,10 +22,14 @@ const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const UV_SCALE = Number(process.env.UV_SCALE || 6);
 
 const VARIANTS = {
-  inflated: { squash: 0.52, widen: 1.06, neckSag: 0.010, droop: 0.010, bulge: 0.035, roll: 0.05 },
-  compressed: { squash: 0.40, widen: 1.14, neckSag: 0.004, droop: 0.004, bulge: 0.012, roll: -0.03 },
-  slumped: { squash: 0.46, widen: 1.10, neckSag: 0.026, droop: 0.020, bulge: 0.020, roll: 0.09 },
-  flat: { squash: 0.33, widen: 1.20, neckSag: 0.002, droop: 0.002, bulge: 0.006, roll: 0.0 },
+  // settle: how far the sand settles; widen: sideways spread; neckSag: the
+  // tied end droops; droop: the tail flattens; bulge: midriff swell;
+  // roll: sand shifted to one side; dent: a pressed-in hollow; twist: how far
+  // the cross-section rotates along the length; lift: the tail kicks up
+  inflated: { squash: 0.58, widen: 1.02, neckSag: 0.012, droop: 0.006, bulge: 0.045, roll: 0.03, dent: 0.0, twist: 0.05, lift: 0.0 },
+  compressed: { squash: 0.36, widen: 1.22, neckSag: 0.002, droop: 0.002, bulge: 0.008, roll: -0.02, dent: 0.0, twist: -0.04, lift: 0.0 },
+  slumped: { squash: 0.50, widen: 1.06, neckSag: 0.040, droop: 0.030, bulge: 0.018, roll: 0.085, dent: 0.030, twist: 0.22, lift: 0.0 },
+  flat: { squash: 0.30, widen: 1.26, neckSag: 0.000, droop: 0.000, bulge: 0.004, roll: 0.0, dent: 0.014, twist: -0.16, lift: 0.030 },
 };
 
 const doc = await io.read(inPath);
@@ -86,6 +90,20 @@ for (const [name, v] of Object.entries(VARIANTS)) {
     const tighten = 1 - 0.62 * smooth((u - 0.74) / 0.26);
     y *= tighten;
     z *= tighten;
+    // a twist along the length: the cross-section rotates, so the folds spiral
+    const ang = v.twist * (u - 0.5) * 2;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const ty = y * ca - z * sa, tz = y * sa + z * ca;
+    y = ty; z = tz;
+    // a pressed-in hollow, as if something heavy rested on it
+    if (v.dent > 0) {
+      const du = (u - 0.42) / 0.20, dz = (z + halfZ * 0.45) / (halfZ * 0.55);
+      const fall = Math.max(0, 1 - du * du) * Math.max(0, 1 - dz * dz);
+      y -= v.dent * fall;
+      z += Math.sign(z || 1) * v.dent * 0.5 * fall;
+    }
+    // the tail kicks up when the bag is not full at that end
+    y += v.lift * smooth((0.30 - u) / 0.30);
     // sand shifts to one side: the whole bag rolls a little
     z += v.roll * mid;
     // the middle pushes out sideways, the way a filled sack does

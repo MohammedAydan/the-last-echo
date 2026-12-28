@@ -1761,63 +1761,6 @@
       "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
     },
     {
-      "assetId": "prop.sandbag.hessian_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_01.glb",
-      "sourceUrl": "project-original",
-      "creator": "THE LAST ECHO",
-      "licence": "project-original",
-      "licenceUrl": "project-original",
-      "triangles": 896,
-      "sizeMeters": [
-        0.5,
-        0.17,
-        0.29
-      ],
-      "textureCapPixels": 1024,
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
-      "bytes": 440196,
-      "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment."
-    },
-    {
-      "assetId": "prop.sandbag.hessian_02",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_02.glb",
-      "sourceUrl": "project-original",
-      "creator": "THE LAST ECHO",
-      "licence": "project-original",
-      "licenceUrl": "project-original",
-      "triangles": 896,
-      "sizeMeters": [
-        0.42,
-        0.14,
-        0.24
-      ],
-      "textureCapPixels": 1024,
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
-      "bytes": 440228,
-      "notes": "Hessian sandbag, 42 cm, for stacking the lower course."
-    },
-    {
-      "assetId": "prop.sandbag.hessian_03",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_03.glb",
-      "sourceUrl": "project-original",
-      "creator": "THE LAST ECHO",
-      "licence": "project-original",
-      "licenceUrl": "project-original",
-      "triangles": 896,
-      "sizeMeters": [
-        0.58,
-        0.19,
-        0.32
-      ],
-      "textureCapPixels": 1024,
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
-      "bytes": 440228,
-      "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line."
-    },
-    {
       "assetId": "prop.sandbag.pile_scan",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/sandbag_pile_scan_01.glb",
@@ -1828,8 +1771,8 @@
       "triangles": 6000,
       "sizeMeters": [
         0.591,
-        0.48,
-        0.99
+        0.474,
+        0.826
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_pile_scan_01_collider.glb",
@@ -1847,12 +1790,12 @@
       "triangles": 1000,
       "sizeMeters": [
         0.55,
-        0.308,
-        0.396
+        0.317,
+        0.394
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
-      "bytes": 899444,
+      "bytes": 899448,
       "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant."
     },
     {
@@ -1866,8 +1809,8 @@
       "triangles": 1000,
       "sizeMeters": [
         0.55,
-        0.284,
-        0.368
+        0.28,
+        0.382
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
@@ -1885,12 +1828,12 @@
       "triangles": 1000,
       "sizeMeters": [
         0.55,
-        0.3,
-        0.408
+        0.315,
+        0.39
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
-      "bytes": 899444,
+      "bytes": 899448,
       "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped."
     },
     {
@@ -1904,8 +1847,8 @@
       "triangles": 1000,
       "sizeMeters": [
         0.55,
-        0.273,
-        0.37
+        0.312,
+        0.387
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",

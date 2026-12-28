@@ -4,12 +4,12 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 183,
+    "assets": 180,
     "byKind": {
       "audio": 30,
       "env": 41,
       "mat": 19,
-      "prop": 73,
+      "prop": 70,
       "sky": 20
     },
     "attributionRequired": 20
@@ -4197,93 +4197,6 @@
       ]
     },
     {
-      "assetId": "prop.sandbag.hessian_01",
-      "name": "Sandbag Hessian 01",
-      "kind": "prop",
-      "status": "ready",
-      "libraryPath": "assets/runtime/props/sandbag_hessian_01.glb",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
-      "lods": [],
-      "owner": "",
-      "sourceUrl": "",
-      "licence": "project-original",
-      "licenceUrl": "",
-      "attributionRequired": false,
-      "attributionText": "",
-      "triangles": 896,
-      "sizeMeters": [
-        0.5,
-        0.17,
-        0.29
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 1024,
-      "bytes": 440196,
-      "tags": [
-        "prop",
-        "sandbag",
-        "hessian_01"
-      ]
-    },
-    {
-      "assetId": "prop.sandbag.hessian_02",
-      "name": "Sandbag Hessian 02",
-      "kind": "prop",
-      "status": "ready",
-      "libraryPath": "assets/runtime/props/sandbag_hessian_02.glb",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
-      "lods": [],
-      "owner": "",
-      "sourceUrl": "",
-      "licence": "project-original",
-      "licenceUrl": "",
-      "attributionRequired": false,
-      "attributionText": "",
-      "triangles": 896,
-      "sizeMeters": [
-        0.42,
-        0.14,
-        0.24
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 1024,
-      "bytes": 440228,
-      "tags": [
-        "prop",
-        "sandbag",
-        "hessian_02"
-      ]
-    },
-    {
-      "assetId": "prop.sandbag.hessian_03",
-      "name": "Sandbag Hessian 03",
-      "kind": "prop",
-      "status": "ready",
-      "libraryPath": "assets/runtime/props/sandbag_hessian_03.glb",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
-      "lods": [],
-      "owner": "",
-      "sourceUrl": "",
-      "licence": "project-original",
-      "licenceUrl": "",
-      "attributionRequired": false,
-      "attributionText": "",
-      "triangles": 896,
-      "sizeMeters": [
-        0.58,
-        0.19,
-        0.32
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 1024,
-      "bytes": 440228,
-      "tags": [
-        "prop",
-        "sandbag",
-        "hessian_03"
-      ]
-    },
-    {
       "assetId": "prop.sandbag.pile_scan",
       "name": "Sandbag Pile Scan",
       "kind": "prop",
@@ -4306,8 +4219,8 @@
       "triangles": 6000,
       "sizeMeters": [
         0.591,
-        0.48,
-        0.99
+        0.474,
+        0.826
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
@@ -4335,12 +4248,12 @@
       "triangles": 1000,
       "sizeMeters": [
         0.55,
-        0.308,
-        0.396
+        0.317,
+        0.394
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 899444,
+      "bytes": 899448,
       "tags": [
         "prop",
         "sandbag",
@@ -4364,8 +4277,8 @@
       "triangles": 1000,
       "sizeMeters": [
         0.55,
-        0.284,
-        0.368
+        0.28,
+        0.382
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
@@ -4393,12 +4306,12 @@
       "triangles": 1000,
       "sizeMeters": [
         0.55,
-        0.3,
-        0.408
+        0.315,
+        0.39
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 899444,
+      "bytes": 899448,
       "tags": [
         "prop",
         "sandbag",
@@ -4422,8 +4335,8 @@
       "triangles": 1000,
       "sizeMeters": [
         0.55,
-        0.273,
-        0.37
+        0.312,
+        0.387
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,

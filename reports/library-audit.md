@@ -1,6 +1,6 @@
 # Library audit
 
-183 ready assets, 12 with at least one gap.
+180 ready assets, 12 with at least one gap.
 
 | issue | count |
 | --- | --- |

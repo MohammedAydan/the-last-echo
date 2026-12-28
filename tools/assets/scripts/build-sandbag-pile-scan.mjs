@@ -17,12 +17,14 @@ const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 // one entry per bag: which variant file, where it lies, how it is turned
 const LAYOUT = [
-  { v: 0, x: 0.00, y: 0.0, z: -0.285, yaw: 152.5, roll: 0.02, groove: 0.0 },
-  { v: 1, x: 0.01, y: 0.0, z: 0.00, yaw: -8.0, roll: -0.02, groove: 0.0 },
-  { v: 2, x: -0.01, y: 0.0, z: 0.285, yaw: 171.0, roll: 0.01, groove: 0.0 },
-  { v: 3, x: 0.02, y: 0.098, z: -0.145, yaw: 12.0, roll: 0.03, groove: 0.030 },
-  { v: 0, x: -0.02, y: 0.101, z: 0.145, yaw: 196.0, roll: -0.03, groove: 0.030 },
-  { v: 1, x: 0.00, y: 0.196, z: 0.00, yaw: 8.0, roll: 0.02, groove: 0.030 },
+  // clampY: the underside is pressed flat where the bag above rests on it or it
+  // rests on the ground; clampZ: the flank is pressed flat against its neighbour
+  { v: 0, x: 0.00, y: 0.0, z: -0.275, yaw: 152.5, roll: 0.02, groove: 0.0, clampY: 0.0, clampZ: 0.138 },
+  { v: 1, x: 0.01, y: 0.0, z: 0.00, yaw: -8.0, roll: -0.02, groove: 0.0, clampY: 0.0, clampZ: 0.138 },
+  { v: 2, x: -0.01, y: 0.0, z: 0.275, yaw: 171.0, roll: 0.01, groove: 0.0, clampY: 0.0, clampZ: 0.138 },
+  { v: 3, x: 0.02, y: 0.096, z: -0.138, yaw: 12.0, roll: 0.03, groove: 0.030, clampY: 0.012, clampZ: 0.138 },
+  { v: 0, x: -0.02, y: 0.099, z: 0.138, yaw: 196.0, roll: -0.03, groove: 0.030, clampY: 0.012, clampZ: 0.138 },
+  { v: 1, x: 0.00, y: 0.192, z: 0.00, yaw: 8.0, roll: 0.02, groove: 0.030, clampY: 0.012, clampZ: 0.2 },
 ];
 
 const docs = [];
@@ -74,8 +76,14 @@ for (const b of LAYOUT) {
     const ry = y * Math.cos(b.roll) - z * Math.sin(b.roll);
     const rz = y * Math.sin(b.roll) + z * Math.cos(b.roll);
     const wx = x * cy + rz * sy + b.x;
-    const wz = -x * sy + rz * cy + b.z;
-    positions.push(wx, ry + b.y, wz);
+    let wz = -x * sy + rz * cy + b.z;
+    // press the flank flat where it meets its neighbour
+    const dz2 = wz - b.z;
+    if (Math.abs(dz2) > b.clampZ) wz = b.z + Math.sign(dz2) * b.clampZ;
+    // press the underside flat where the bag rests on the ground or the course
+    // below it: a sandbag squashes at its contacts, it does not stay round
+    const wy = Math.max(ry + b.y, b.clampY);
+    positions.push(wx, wy, wz);
     // the normals have to take the same roll and yaw, or a bag turned 180 deg
     // keeps its shading pointing the other way and renders black
     const nx0 = N[i * 3], ny0 = N[i * 3 + 1], nz0 = N[i * 3 + 2];
