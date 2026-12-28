@@ -160,8 +160,9 @@ const MATERIAL_SLOTS = {
   ground: "mat.sand.desert_01",
   cut: "mat.sand.excavated_01",
   // The cut faces are rock, not sand: Giza is a limestone plateau and the walls
-  // of every hole in it are pale worked stone. The quarry face carries the
-  // chisel striations of a worked surface, which is what a dug wall is.
+  // of every hole in it are pale stone. Of the sets in the library this is the
+  // one that reads pale and dry rather than brown; the bedrock face, when it
+  // lands, is the one that belongs here.
   stone: "mat.limestone.block_01",
 } as const;
 

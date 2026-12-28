@@ -126,6 +126,15 @@ describe("level manifest contract", () => {
         "sandbag_slump_0",
         "sandbag_slump_1",
         "sandbag_slump_2",
+        "crate_plain_01",
+        "crate_plain_02",
+        "barrel_01",
+        "crowbar_01",
+        "trowel_01",
+        "hammer_01",
+        "compass_01",
+        "ladder_01",
+        "ladder_02",
       ]);
     }
   });

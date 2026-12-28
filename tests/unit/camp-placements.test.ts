@@ -42,11 +42,20 @@ describe("camp placement plan", () => {
     expect(unnamed.map((placement) => placement.id)).toEqual([]);
   });
 
-  it("keeps every id unique and off the level's own entity ids", () => {
+  it("keeps every id unique", () => {
     const ids = plan().placements.map((placement) => placement.id);
     expect(new Set(ids).size).toBe(ids.length);
-    const existing = new Set(level().entities.map((entity) => entity.id));
-    expect(ids.filter((id) => existing.has(id))).toEqual([]);
+  });
+
+  it("never contradicts the level about a placed prop", () => {
+    // A placement that has already been applied is in both files by design. What
+    // must never happen is the two disagreeing about which asset stands there.
+    const byId = new Map(level().entities.map((entity) => [entity.id, entity]));
+    const wrong = plan().placements
+      .filter((placement) => byId.has(placement.id))
+      .filter((placement) => byId.get(placement.id)?.asset !== placement.asset)
+      .map((placement) => placement.id);
+    expect(wrong).toEqual([]);
   });
 
   it("places every prop inside the world", () => {
