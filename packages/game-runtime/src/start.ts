@@ -43,10 +43,13 @@ export const startRuntime = (): void => {
     throw new Error('the host document must contain <canvas id="echo-canvas">');
   }
 
-  const requestedLevel = new URLSearchParams(window.location.search).get("level");
+  const params = new URLSearchParams(window.location.search);
+  const requestedLevel = params.get("level");
+  // Capture mode is for screenshots: the HUD would be baked into the frame.
+  const captureMode = params.has("capture");
   mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
     .then((game) => {
-      startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);
+      if (!captureMode) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);
       if (game.status.warnings.length > 0) console.warn("level warnings", game.status.warnings);
     })
     .catch((error: unknown) => {

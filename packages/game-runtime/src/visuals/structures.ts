@@ -1,0 +1,398 @@
+/**
+ * The dig and the camp, built from the level's `structures` list.
+ *
+ * Each builder works in local space: x is width, z is depth, y is up, the
+ * footprint is centred on the origin and y = 0 is the ground. The structure's
+ * position, yaw and size come from the manifest, so the layout stays data.
+ */
+import { Color, Entity, type Application } from "playcanvas";
+import type { StructureSpec } from "@echo/shared-contracts";
+import { ball, beam, box, cylinder, type Point } from "./mesh.js";
+import type { MaterialLibrary } from "./materials.js";
+
+export interface StructureContext {
+  readonly app: Application;
+  readonly lib: MaterialLibrary;
+}
+
+const ring = (
+  parent: Entity,
+  name: string,
+  outerW: number,
+  outerD: number,
+  innerW: number,
+  innerD: number,
+  bottom: number,
+  top: number,
+  material: StructureContext["lib"]["sandCutBox"],
+  cast = true,
+): void => {
+  const height = top - bottom;
+  const midY = (bottom + top) / 2;
+  const bandX = (outerW - innerW) / 2;
+  const bandZ = (outerD - innerD) / 2;
+  // Long walls are split into ~2.4 m pieces: a single box would stretch one
+  // texture tile over eighteen metres and read as timber planking.
+  const alongX = Math.max(1, Math.round(outerW / 2.4));
+  const alongZ = Math.max(1, Math.round(innerD / 2.4));
+  for (let index = 0; index < alongX; index += 1) {
+    const width = outerW / alongX;
+    const x = -outerW / 2 + width * (index + 0.5);
+    box(parent, `${name}-n${index}`, [width, height, bandZ], [x, midY, -(outerD + innerD) / 4], material, cast);
+    box(parent, `${name}-s${index}`, [width, height, bandZ], [x, midY, (outerD + innerD) / 4], material, cast);
+  }
+  for (let index = 0; index < alongZ; index += 1) {
+    const depth = innerD / alongZ;
+    const z = -innerD / 2 + depth * (index + 0.5);
+    box(parent, `${name}-e${index}`, [bandX, height, depth], [(outerW + innerW) / 4, midY, z], material, cast);
+    box(parent, `${name}-w${index}`, [bandX, height, depth], [-(outerW + innerW) / 4, midY, z], material, cast);
+  }
+};
+
+const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, depth, d] = spec.size;
+  const ledge = Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
+  const half = depth / 2;
+  const floorW = w - ledge * 4;
+  const floorD = d - ledge * 4;
+
+  box(group, "floor", [floorW, 0.3, floorD], [0, -depth + 0.15, 0], ctx.lib.sandCutBox);
+  ring(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx.lib.sandCutBox);
+  ring(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx.lib.sandCutBox);
+
+  // Timber edge boards along the near rim: the safety rail every open cut has.
+  const boardY = 0.06;
+  box(group, "edge-n", [w, 0.12, 0.18], [0, boardY, -d / 2 + 0.09], ctx.lib.timber);
+  box(group, "edge-e", [0.18, 0.12, d], [w / 2 - 0.09, boardY, 0], ctx.lib.timber);
+
+  // Cut face detail: two exposed limestone blocks and a spoil pile in a corner.
+  box(group, "block-a", [1.1, 0.5, 0.7], [floorW * 0.2, -depth + 0.25, floorD * 0.15], ctx.lib.limestone);
+  box(group, "block-b", [0.8, 0.36, 0.6], [floorW * 0.2 + 0.2, -depth + 0.68, floorD * 0.15 + 0.1], ctx.lib.limestone);
+  ball(group, "spoil", [2.4, 1.1, 2.0], [-floorW * 0.3, -depth + 0.2, -floorD * 0.28], ctx.lib.sandCutBox);
+  return 10;
+};
+
+const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, depth, d] = spec.size;
+  const wall = Math.min(0.55, Math.min(w, d) * 0.18);
+  box(group, "floor", [w - wall * 2, 0.25, d - wall * 2], [0, -depth + 0.12, 0], ctx.lib.sandCutBox);
+  ring(group, "walls", w, d, w - wall * 2, d - wall * 2, -depth, 0, ctx.lib.sandCutBox);
+  return 5;
+};
+
+const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h, d] = spec.size;
+
+  // Timber shoring: the working face of a cut is held up with planks, walings
+  // and props before anyone stands under it.
+  if (spec.variant === "timber") {
+    let shored = 0;
+    const planks = Math.max(2, Math.round(w / 0.3));
+    for (let index = 0; index < planks; index += 1) {
+      const width = w / planks;
+      box(group, `plank-${index}`, [width - 0.02, h, d], [-w / 2 + width * (index + 0.5), h / 2, 0], ctx.lib.timber);
+      shored += 1;
+    }
+    for (const level of [0.22, 0.62]) {
+      box(group, "waling", [w, 0.12, 0.12], [0, h * level, d / 2 + 0.08], ctx.lib.timber);
+      shored += 1;
+    }
+    const props = Math.max(1, Math.round(w / 3.2));
+    for (let index = 0; index < props; index += 1) {
+      const x = -w / 2 + (w * (index + 0.5)) / props;
+      beam(group, "prop", [x, h * 0.86, d / 2 + 0.1], [x, 0.08, d / 2 + 1.3], 0.11, ctx.lib.timber);
+      box(group, "sole", [0.5, 0.08, 0.5], [x, 0.04, d / 2 + 1.25], ctx.lib.timber, false);
+      shored += 2;
+    }
+    return shored;
+  }
+
+  const courses = Math.max(1, Math.round(w / 2.4));
+  for (let index = 0; index < courses; index += 1) {
+    const width = w / courses;
+    box(group, `wall-${index}`, [width, h, d], [-w / 2 + width * (index + 0.5), h / 2, 0], ctx.lib.mudbrick);
+  }
+  box(group, "cap", [w + 0.1, 0.12, d + 0.08], [0, h + 0.06, 0], ctx.lib.limestone);
+  // Courses read as brick, not as a slab: a few proud bricks and one missing.
+  const bricks = Math.max(3, Math.round(w / 1.1));
+  for (let index = 0; index < bricks; index += 1) {
+    const x = -w / 2 + (w * (index + 0.5)) / bricks;
+    const y = 0.35 + (index % 3) * 0.42;
+    box(group, `brick-${index}`, [0.42, 0.18, 0.06], [x, y, d / 2 + 0.03], ctx.lib.mudbrick, false);
+  }
+  box(group, "recess", [0.4, 0.2, 0.1], [-w / 4, h * 0.55, d / 2 - 0.02], ctx.lib.interior, false);
+  return 3 + bricks;
+};
+
+const scaffold = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h, d] = spec.size;
+  const post = 0.16;
+  const halfW = w / 2 - post / 2;
+  const halfD = d / 2 - post / 2;
+  let count = 0;
+
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      box(group, "post", [post, h, post], [sx * halfW, h / 2, sz * halfD], ctx.lib.timber);
+      count += 1;
+    }
+  }
+  box(group, "beam-x-n", [w, 0.14, 0.14], [0, h - 0.07, -halfD], ctx.lib.timber);
+  box(group, "beam-x-s", [w, 0.14, 0.14], [0, h - 0.07, halfD], ctx.lib.timber);
+  box(group, "beam-z-w", [0.14, 0.14, d], [-halfW, h - 0.07, 0], ctx.lib.timber);
+  box(group, "beam-z-e", [0.14, 0.14, d], [halfW, h - 0.07, 0], ctx.lib.timber);
+  box(group, "rail-w", [0.1, 0.1, d], [-halfW, h * 0.55, 0], ctx.lib.timber);
+  box(group, "rail-e", [0.1, 0.1, d], [halfW, h * 0.55, 0], ctx.lib.timber);
+  count += 6;
+
+  beam(group, "brace-n", [-halfW, 0.3, -halfD], [halfW, h * 0.6, -halfD], 0.08, ctx.lib.timber);
+  beam(group, "brace-e", [halfW, 0.3, -halfD], [halfW, h * 0.6, halfD], 0.08, ctx.lib.timber);
+  count += 2;
+
+  const planks = Math.max(3, Math.round(w / 0.36));
+  for (let index = 0; index < planks; index += 1) {
+    const x = -w / 2 + (w * (index + 0.5)) / planks;
+    box(group, "plank", [0.3, 0.05, d * 0.92], [x, h + 0.02, 0], ctx.lib.timber);
+    count += 1;
+  }
+
+  // Hoist over the open cut: drum, rope and a spoil bucket hanging into the pit.
+  const drum = cylinder(group, "drum", 0.16, 0.5, [0, h + 0.24, 0], ctx.lib.steel);
+  drum.setLocalEulerAngles(0, 0, 90);
+  beam(group, "hoist-rope", [0, h + 0.2, 0], [0, 1.1, 0], 0.03, ctx.lib.rope);
+  cylinder(group, "bucket", 0.22, 0.34, [0, 0.92, 0], ctx.lib.steel);
+  beam(group, "bucket-handle", [-0.18, 1.1, 0], [0.18, 1.1, 0], 0.03, ctx.lib.steel);
+  count += 4;
+  return count;
+};
+
+const ladder = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h] = spec.size;
+  const lean = new Entity("lean");
+  lean.setLocalEulerAngles(-9, 0, 0);
+  group.addChild(lean);
+  const rail = 0.07;
+  box(lean, "rail-w", [rail, h, 0.09], [-w / 2, h / 2, 0], ctx.lib.timber);
+  box(lean, "rail-e", [rail, h, 0.09], [w / 2, h / 2, 0], ctx.lib.timber);
+  const rungs = Math.max(3, Math.floor(h / 0.32));
+  for (let index = 1; index <= rungs; index += 1) {
+    box(lean, "rung", [w, 0.055, 0.06], [0, (h * index) / (rungs + 1), 0], ctx.lib.timber);
+  }
+  return 2 + rungs;
+};
+
+const ropeBarrier = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h] = spec.size;
+  const spans = Math.max(1, Math.round(w / 2.4));
+  let count = 0;
+  for (let index = 0; index <= spans; index += 1) {
+    const x = -w / 2 + (w * index) / spans;
+    cylinder(group, "post", 0.055, h, [x, h / 2, 0], ctx.lib.timber);
+    count += 1;
+  }
+  for (const level of [0.92, 0.55]) {
+    const y = h * level;
+    for (let index = 0; index < spans; index += 1) {
+      const x0 = -w / 2 + (w * index) / spans;
+      const x1 = -w / 2 + (w * (index + 1)) / spans;
+      const sag: Point = [(x0 + x1) / 2, y - 0.12, 0];
+      beam(group, "rope-a", [x0, y, 0], sag, 0.028, ctx.lib.rope, false);
+      beam(group, "rope-b", sag, [x1, y, 0], 0.028, ctx.lib.rope, false);
+      count += 2;
+    }
+  }
+  return count;
+};
+
+const stake = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [, h] = spec.size;
+  cylinder(group, "stake", 0.035, h, [0, h / 2, 0], ctx.lib.timber);
+  if (spec.variant === "flag") {
+    box(group, "flag", [0.24, 0.14, 0.02], [0.13, h - 0.1, 0], ctx.lib.accent, false);
+  } else {
+    box(group, "cap", [0.11, 0.16, 0.03], [0, h - 0.08, 0], ctx.lib.accent, false);
+  }
+  return 2;
+};
+
+const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h, d] = spec.size;
+  const eave = h * 0.5;
+  const panel = Math.hypot(d / 2, h - eave);
+  const angle = (Math.atan2(h - eave, d / 2) * 180) / Math.PI;
+  let count = 0;
+
+  box(group, "inside", [w - 0.12, eave + 0.1, d - 0.25], [0, (eave + 0.1) / 2, 0], ctx.lib.interior, false);
+  box(group, "groundsheet", [w - 0.5, 0.02, d - 0.5], [0, 0.02, 0], ctx.lib.tarp, false);
+
+  const north = box(group, "roof-n", [w + 0.1, 0.05, panel], [0, (h + eave) / 2, -d / 4], ctx.lib.canvas);
+  north.setLocalEulerAngles(-angle, 0, 0);
+  const south = box(group, "roof-s", [w + 0.1, 0.05, panel], [0, (h + eave) / 2, d / 4], ctx.lib.canvas);
+  south.setLocalEulerAngles(angle, 0, 0);
+  box(group, "wall-n", [w, eave, 0.04], [0, eave / 2, -d / 2 + 0.02], ctx.lib.canvas);
+  box(group, "wall-s", [w, eave, 0.04], [0, eave / 2, d / 2 - 0.02], ctx.lib.canvas);
+  box(group, "ridge", [w + 0.3, 0.05, 0.05], [0, h + 0.02, 0], ctx.lib.timber);
+  count += 7;
+
+  for (const sx of [-1, 1]) {
+    beam(group, "guy-n", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, -0.7], 0.02, ctx.lib.rope, false);
+    beam(group, "guy-s", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, 0.7], 0.02, ctx.lib.rope, false);
+    count += 2;
+  }
+  return count;
+};
+
+const canopy = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h, d] = spec.size;
+  const post = 0.12;
+  let count = 0;
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      box(group, "post", [post, h, post], [sx * (w / 2 - post), h / 2, sz * (d / 2 - post)], ctx.lib.timber);
+      count += 1;
+    }
+  }
+  box(group, "roof", [w + 0.4, 0.06, d + 0.4], [0, h + 0.03, 0], ctx.lib.canvas);
+  box(group, "valance-n", [w + 0.4, 0.26, 0.03], [0, h - 0.1, -d / 2 - 0.2], ctx.lib.canvas, false);
+  box(group, "valance-s", [w + 0.4, 0.26, 0.03], [0, h - 0.1, d / 2 + 0.2], ctx.lib.canvas, false);
+  box(group, "wall-w", [0.03, h - 0.1, d], [-w / 2 + 0.02, (h - 0.1) / 2, 0], ctx.lib.canvas, false);
+  count += 4;
+  return count;
+};
+
+const crate = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h, d] = spec.size;
+  box(group, "body", [w, h, d], [0, h / 2, 0], ctx.lib.timber);
+  box(group, "rim", [w + 0.03, 0.07, d + 0.03], [0, h - 0.035, 0], ctx.lib.timber);
+  for (const sx of [-1, 1]) {
+    box(group, "batten", [0.07, h, d + 0.02], [sx * (w / 2 - 0.05), h / 2, 0], ctx.lib.timber);
+  }
+  box(group, "stencil", [w * 0.42, 0.13, 0.02], [0, h * 0.6, d / 2 + 0.02], ctx.lib.accent, false);
+  return 5;
+};
+
+const table = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h, d] = spec.size;
+  box(group, "top", [w, 0.07, d], [0, h, 0], ctx.lib.timber);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      box(group, "leg", [0.07, h, 0.07], [sx * (w / 2 - 0.1), h / 2, sz * (d / 2 - 0.1)], ctx.lib.timber);
+    }
+  }
+  box(group, "paper-a", [0.42, 0.01, 0.3], [-w * 0.18, h + 0.04, 0.02], ctx.lib.paper, false);
+  box(group, "paper-b", [0.36, 0.01, 0.26], [-w * 0.12, h + 0.05, 0.04], ctx.lib.paper, false);
+  cylinder(group, "mug", 0.045, 0.1, [w * 0.26, h + 0.08, -0.08], ctx.lib.steel, false);
+  box(group, "case", [0.34, 0.12, 0.24], [w * 0.2, h + 0.09, 0.16], ctx.lib.steel, false);
+  return 9;
+};
+
+const lamp = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [, h] = spec.size;
+  let count = 0;
+  for (let index = 0; index < 3; index += 1) {
+    const angle = (index / 3) * Math.PI * 2;
+    beam(group, "leg", [0, h * 0.3, 0], [Math.cos(angle) * 0.55, 0, Math.sin(angle) * 0.55], 0.045, ctx.lib.steel);
+    count += 1;
+  }
+  cylinder(group, "post", 0.045, h * 0.75, [0, h * 0.65, 0], ctx.lib.steel);
+  box(group, "arm", [0.46, 0.06, 0.06], [0.18, h - 0.04, 0], ctx.lib.steel);
+  box(group, "head", [0.26, 0.18, 0.2], [0.38, h - 0.14, 0], ctx.lib.steel);
+  box(group, "glow", [0.2, 0.1, 0.15], [0.38, h - 0.25, 0], ctx.lib.lamp, false);
+  count += 5;
+
+  if (spec.variant === "lit") {
+    const light = new Entity("lamp-light");
+    light.addComponent("light", {
+      type: "omni",
+      color: new Color(1, 0.8, 0.55),
+      intensity: 1.6,
+      range: 11,
+      castShadows: false,
+    });
+    light.setLocalPosition(0.38, h - 0.3, 0);
+    group.addChild(light);
+    count += 1;
+  }
+  return count;
+};
+
+const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h, d] = spec.size;
+
+  // A sealed doorway: the reason the trench is worth walking into.
+  if (spec.variant === "doorway") {
+    let nodes = 0;
+    box(group, "face", [w * 2.4, h, d], [0, h / 2, 0], ctx.lib.mudbrick);
+    nodes += 1;
+    box(group, "opening", [w * 0.9, h * 0.78, d * 0.5], [0, h * 0.39, d / 2 - d * 0.2], ctx.lib.interior, false);
+    nodes += 1;
+    for (const side of [-1, 1]) {
+      box(group, "jamb", [0.2, h * 0.86, 0.26], [side * w * 0.55, h * 0.43, d / 2], ctx.lib.limestone);
+      nodes += 1;
+    }
+    box(group, "lintel", [w * 1.35, 0.24, 0.28], [0, h * 0.9, d / 2], ctx.lib.limestone);
+    nodes += 1;
+    // Blocking stones, courses offset like real masonry, a couple missing.
+    for (let row = 0; row < 4; row += 1) {
+      const blocks = 3;
+      for (let column = 0; column < blocks; column += 1) {
+        if ((row === 1 && column === 2) || (row === 3 && column === 0)) continue;
+        const width = (w * 0.9) / blocks;
+        const x = -w * 0.45 + width * (column + 0.5) + (row % 2 === 0 ? 0 : width * 0.15);
+        box(group, "blocking", [width - 0.04, h * 0.17, 0.12], [x, h * 0.09 + row * h * 0.19, d / 2 + 0.04], ctx.lib.limestone);
+        nodes += 1;
+      }
+    }
+    box(group, "lamp", [0.16, 0.1, 0.1], [w * 0.5, h * 0.72, d / 2 + 0.16], ctx.lib.lamp, false);
+    nodes += 1;
+    return nodes;
+  }
+
+  box(group, "board", [w, h * 0.6, 0.05], [0, h * 0.62, 0], ctx.lib.canvas);
+  box(group, "stripe", [w, 0.09, 0.06], [0, h * 0.78, 0.01], ctx.lib.accent, false);
+  for (const sx of [-1, 1]) {
+    box(group, "post", [0.07, h * 0.65, 0.07], [sx * (w / 2 - 0.12), h * 0.32, 0], ctx.lib.timber);
+  }
+  box(group, "foot", [w, 0.08, d], [0, 0.04, 0], ctx.lib.timber, false);
+  return 5;
+};
+
+const spoil = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
+  const [w, h, d] = spec.size;
+  ball(group, "heap", [w, h, d], [0, h * 0.32, 0], ctx.lib.sandCutBox);
+  for (let index = 0; index < 5; index += 1) {
+    const angle = (index / 5) * Math.PI * 2;
+    ball(group, "lump", [w * 0.16, h * 0.14, d * 0.16], [Math.cos(angle) * w * 0.32, h * 0.16, Math.sin(angle) * d * 0.32], ctx.lib.sandCutBox, false);
+  }
+  return 6;
+};
+
+const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, group: Entity, spec: StructureSpec) => number>> = {
+  excavation,
+  trench,
+  revetment,
+  scaffold,
+  ladder,
+  rope: ropeBarrier,
+  stake,
+  tent,
+  canopy,
+  crate,
+  table,
+  lamp,
+  sign,
+  spoil,
+};
+
+/** Builds every structure and returns the number of render nodes created. */
+export const buildStructures = (ctx: StructureContext, parent: Entity, structures: readonly StructureSpec[]): number => {
+  let nodes = 0;
+  for (const spec of structures) {
+    const group = new Entity(`structure:${spec.id}`);
+    group.setLocalPosition(spec.position[0], spec.position[1], spec.position[2]);
+    group.setLocalEulerAngles(0, spec.yaw ?? 0, 0);
+    parent.addChild(group);
+    nodes += builders[spec.kind](ctx, group, spec);
+  }
+  return nodes;
+};
