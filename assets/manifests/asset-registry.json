@@ -297,6 +297,15 @@
       "sourcePath": "assets/source/oga_dungeon_ambience/dungeon_ambient_1.ogg",
       "licenseRecordId": "DUNGEON_AMB_01",
       "notes": "OpenGameArt Loopable Dungeon Ambience by JaggedStone, CC0. 20 s loop, mono 32 kHz. Replaces the synthesised tunnel bed as the primary variant."
+    },
+    {
+"assetId": "sky.dawn.desert_01",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/dawn_desert_01.hdr",
+      "licenseRecordId": "PH_HDRI_AARFONTEIN_SUNRISE",
+      "sourcePath": "assets/source/polyhaven_hdri_aarfontein_sunrise/aarfontein_sunrise_2k.hdr",
+      "notes": "Desert dawn, warm low sun with haze over arid ground. The site sky for the dig chapters."
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/assets/src/build-library.ts",
+  "items": [
+    {
+      "assetId": "sky.dawn.desert_01",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/dawn_desert_01.hdr",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_sunrise",
+      "creator": "Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "bytes": 6535425,
+      "notes": "Desert dawn, warm low sun with haze over arid ground. The site sky for the dig chapters."
+    }
+  ]
+}

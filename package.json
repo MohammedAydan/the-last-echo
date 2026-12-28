@@ -33,15 +33,22 @@
     "save:check": "tsx tools/capture/src/save-check.ts",
     "recorder:interact": "tsx tools/capture/src/recorder-interact-check.ts",
     "recorder:shots": "tsx tools/capture/src/recorder-shots.ts",
-    "recorder:deaf": "tsx tools/capture/src/recorder-deaf-check.ts"
+    "recorder:deaf": "tsx tools/capture/src/recorder-deaf-check.ts",
+    "fetch:library": "tsx tools/assets/src/fetch-library.ts",
+    "build:library": "tsx tools/assets/src/build-library.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@types/node": "26.6.12",
     "ajv": "8.21.0",
     "ajv-formats": "3.0.1",
     "gltf-validator": "2.0.0-dev.3.10",
+    "meshoptimizer": "^1.2.0",
     "playwright-core": "1.66.1",
+    "sharp": "^0.35.6",
     "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vitest": "5.1.2"

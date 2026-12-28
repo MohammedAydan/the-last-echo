@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "assetId": "sky.dawn.desert_01",
+      "slug": "aarfontein_sunrise",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_hdri_aarfontein_sunrise",
+      "pageUrl": "https://polyhaven.com/a/aarfontein_sunrise",
+      "creator": "Dario Barresi",
+      "licenseRecordId": "PH_HDRI_AARFONTEIN_SUNRISE",
+      "files": [
+        {
+          "path": "aarfontein_sunrise_2k.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/aarfontein_sunrise_2k.hdr",
+          "bytes": 6535425,
+          "md5": "7f67c70560378fbf573a0bbbc859a16f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T16:51:09.999Z"
+    }
+  ]
+}
