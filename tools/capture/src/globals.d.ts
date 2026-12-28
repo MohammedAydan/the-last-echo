@@ -67,7 +67,8 @@ interface EchoAudioSnapshot {
     readonly occlusion: number;
     readonly atMs: number;
   }[];
-  readonly zones: readonly { readonly id: string; readonly profile: string; readonly weight: number; readonly playing: boolean }[];
+  readonly undecodedAssets: readonly string[];
+  readonly zones: readonly { readonly id: string; readonly profile: string; readonly weight: number; readonly playing: boolean; readonly voices: number }[];
   readonly emitters: number;
   readonly reverbSpace: string;
   readonly reverbsLoaded: readonly string[];
@@ -84,6 +85,7 @@ interface EchoAudioApi {
   stopMusic(options?: { fadeSeconds?: number }): void;
   playEvent(eventId: string, options?: { position?: readonly [number, number, number]; gainDb?: number }): unknown;
   snapshot(): EchoAudioSnapshot;
+  preloadAll(): Promise<readonly string[]>;
   probe(
     requests: readonly {
       assetId: string;

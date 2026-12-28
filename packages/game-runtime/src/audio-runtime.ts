@@ -26,6 +26,8 @@ import {
 } from "@echo/audio-system";
 import {
   DEFAULT_MIX_PROFILES,
+  OFFSET_BED_GAIN_DB,
+  offsetVoicesFor,
   WALK_BED_FADE_SECONDS,
   WALK_BED_HOLD_SECONDS,
   dbToGain,
@@ -35,6 +37,7 @@ import {
 } from "@echo/audio-system";
 import {
   AUDIO_EVENTS,
+  AUDIO_VARIANT_ASSET_IDS,
   audioEventDefinition,
   AUDIO_BUSES,
   type AudioBus,
@@ -61,6 +64,8 @@ export interface ZoneSnapshot {
   readonly profile: string;
   readonly weight: number;
   readonly playing: boolean;
+  /** How many sources the zone is running: a long bed runs two, offset. */
+  readonly voices: number;
 }
 
 export interface AudioSnapshot {
@@ -80,6 +85,8 @@ export interface AudioSnapshot {
   readonly listener: Vec3;
   readonly decodedAssets: number;
   readonly failedAssets: readonly string[];
+  /** Catalog variants that are neither decoded nor failed: not asked for yet. */
+  readonly undecodedAssets: readonly string[];
 }
 
 export interface ProbeRequest {
@@ -108,6 +115,8 @@ export interface AudioRuntime {
   playEvent(eventId: string, options?: PlayOptions): PlayedEvent | null;
   /** Plays a recording (a clip captured from the world) at a position. */
   playRecording(options: { assetId: string; position: Vec3; gainDb: number }): PlayedEvent | null;
+  /** Loads every asset the catalog can play; resolves with the ones that failed. */
+  preloadAll(): Promise<readonly string[]>;
   /** The surface bed under the player while they move, or null when standing still. */
   walkBed(): WalkBedSnapshot | null;
   /** One music voice at a time: a new cue fades the old one out and replaces it. */
@@ -327,12 +336,26 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     }
     const target = ensureContext();
     if (target === null) return null;
+    // Opus ships first and is what almost every browser decodes. A browser that
+    // cannot decode it gets the Vorbis copy of the same file instead, so the
+    // fallback is a second fetch rather than a second code path in the mix.
+    const fallbackUrl = url.endsWith(".webm") ? `${url.slice(0, -5)}.ogg` : null;
     const job = (async (): Promise<AudioBuffer | null> => {
-      try {
-        const response = await fetch(url, { cache: "force-cache" });
-        if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+      const decode = async (candidate: string): Promise<AudioBuffer> => {
+        const response = await fetch(candidate, { cache: "force-cache" });
+        if (!response.ok) throw new Error(`${candidate} answered ${response.status}`);
         const bytes = await response.arrayBuffer();
-        const buffer = await target.decodeAudioData(bytes);
+        return target.decodeAudioData(bytes);
+      };
+      try {
+        let buffer: AudioBuffer;
+        try {
+          buffer = await decode(url);
+        } catch (primary) {
+          if (fallbackUrl === null) throw primary;
+          console.warn(`audio: ${url} did not decode, trying the Vorbis copy`);
+          buffer = await decode(fallbackUrl);
+        }
         buffers.set(assetId, buffer);
         return buffer;
       } catch (error) {
@@ -680,6 +703,13 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       const weight = zoneWeights.get(mix.id) ?? 0;
       const profile = ambienceProfile(mix.profile) ?? AMBIENCE_PROFILES.test_room;
       let voice = zoneVoices.get(mix.id);
+      // A zone whose layers had not decoded yet was left with no sources and
+      // never retried, which is silence that looks like a running zone. Drop it
+      // so the build below happens again with the buffers in hand.
+      if (voice !== undefined && voice.sources.length === 0) {
+        zoneVoices.delete(mix.id);
+        voice = undefined;
+      }
       if (voice === undefined && weight > 0.01) {
         const gain = context.createGain();
         gain.gain.value = 0;
@@ -694,15 +724,19 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
             void loadBuffer(assetId);
             continue;
           }
-          const source = context.createBufferSource();
-          source.buffer = buffer;
-          source.loop = true;
-          const layerGain = context.createGain();
-          layerGain.gain.value = dbToGain(layer.gainDb);
-          source.connect(layerGain);
-          layerGain.connect(gain);
-          source.start();
-          sources.push(source);
+          const voices = offsetVoicesFor(layer.event);
+          for (let voice = 0; voice < voices; voice += 1) {
+            const source = context.createBufferSource();
+            source.buffer = buffer;
+            source.loop = true;
+            const layerGain = context.createGain();
+            layerGain.gain.value = dbToGain(layer.gainDb + (voice === 0 ? 0 : OFFSET_BED_GAIN_DB));
+            source.connect(layerGain);
+            layerGain.connect(gain);
+            // The second copy starts half a loop in, so the two never line up.
+            source.start(0, voice === 0 ? 0 : buffer.duration / 2);
+            sources.push(source);
+          }
         }
         voice = { gain, sources };
         zoneVoices.set(mix.id, voice);
@@ -989,6 +1023,11 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void unlocked;
     },
     playEvent,
+    preloadAll: async () => {
+      const wanted = [...new Set(AUDIO_VARIANT_ASSET_IDS)];
+      await Promise.all(wanted.map((assetId) => loadBuffer(assetId)));
+      return wanted.filter((assetId) => failed.has(assetId));
+    },
     playMusic,
     stopMusic,
     walkBed: () => {
@@ -1017,6 +1056,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
           profile: zone?.profile ?? "unknown",
           weight,
           playing: zoneVoices.has(id),
+          voices: zoneVoices.get(id)?.sources.length ?? 0,
         };
       }),
       emitters: emitterVoices.length,
@@ -1025,6 +1065,9 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       listener: options.listener().position,
       decodedAssets: buffers.size,
       failedAssets: [...failed],
+      undecodedAssets: [...new Set<string>(AUDIO_VARIANT_ASSET_IDS)].filter(
+        (assetId) => !buffers.has(assetId) && !failed.has(assetId),
+      ),
     }),
     probe,
     measureLive,
