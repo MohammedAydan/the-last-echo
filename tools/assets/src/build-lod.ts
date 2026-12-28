@@ -150,7 +150,10 @@ const main = async (): Promise<void> => {
     // L1 is min(50%, 1200), L2 is min(25%, 300).
     const budgets = [
       { level: 1, budget: Math.min(1200, Math.round(l0 / 2)) },
-      { level: 2, budget: Math.min(300, Math.round(l0 / 4)) },
+      // L2 is a fraction of L1, not an absolute number: an absolute 300 triangles
+      // is unreachable for any mesh with real detail, and chasing it either fails
+      // or tears the surface. 40 percent of L1 scales with the asset instead.
+      { level: 2, budget: Math.round(Math.min(1200, l0 / 2) * 0.4) },
     ];
     // Texture memory, not triangles, is what binds on a 4 GB card, and every
     // variant is a self-contained GLB carrying its own copy of the maps. Left

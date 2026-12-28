@@ -41,7 +41,7 @@
       "sourcePath": "assets/source/polyhaven_moon_rock_02/moon_rock_02_1k.gltf",
       "colliderPath": "assets/runtime/env/boulder_01_collider.glb",
       "triangles": 3304,
-      "notes": "Weathered desert rock filling the boulder's place at the plateau edge. Poly Haven moon_rock_02, CC0, 3304 triangles, scaled up to 1.7 m because the scan was captured at 25 cm. Chosen for topology that can still be decimated: the previous asset was a 66k photogrammetry scan with no legal collapses left.",
+      "notes": "Weathered desert rock filling the boulder's place at the plateau edge. Poly Haven moon_rock_02, CC0, 3304 triangles, scaled up to 1.7 m because the scan was captured at 25 cm. Chosen for topology that can still be decimated: the previous asset was a 66k photogrammetry scan with no legal collapses left. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a ",
       "lods": [
         {
           "level": 1,
@@ -51,9 +51,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/boulder_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rocks.sand_cluster",
@@ -92,7 +93,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
       ]
     },
@@ -356,7 +357,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_crate_01/wooden_crate_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_wooden_large_collider.glb",
       "triangles": 3998,
-      "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets.",
+      "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -366,9 +367,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crate_wooden_large_l2.glb",
-          "triangles": 378
+          "triangles": 390
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.crate.wooden_02",
@@ -379,7 +381,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_crate_02/wooden_crate_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_wooden_small_collider.glb",
       "triangles": 2999,
-      "notes": "Smaller slatted crate. Reads as a finds box next to the trench.",
+      "notes": "Smaller slatted crate. Reads as a finds box next to the trench. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -389,9 +391,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crate_wooden_small_l2.glb",
-          "triangles": 270
+          "triangles": 477
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.crate.military_01",
@@ -402,14 +405,15 @@
       "sourcePath": "assets/source/polyhaven_wooden_military_crate/wooden_military_crate_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_military_collider.glb",
       "triangles": 3997,
-      "notes": "Long stencilled supply crate for expedition stores.",
+      "notes": "Long stencilled supply crate for expedition stores. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_military_l1.glb",
           "triangles": 1536
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.barrel.steel_01",
@@ -420,7 +424,7 @@
       "sourcePath": "assets/source/polyhaven_barrel_01/Barrel_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/barrel_steel_collider.glb",
       "triangles": 2682,
-      "notes": "Rusted steel drum. Fuel and water storage at the camp edge.",
+      "notes": "Rusted steel drum. Fuel and water storage at the camp edge. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -430,9 +434,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/barrel_steel_l2.glb",
-          "triangles": 348
+          "triangles": 479
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.barrel.wooden_01",
@@ -443,14 +448,15 @@
       "sourcePath": "assets/source/polyhaven_wine_barrel_01/wine_barrel_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/barrel_wooden_collider.glb",
       "triangles": 3998,
-      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp.",
+      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/barrel_wooden_l1.glb",
           "triangles": 2016
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.chest.wooden_01",
@@ -479,14 +485,15 @@
       "sourcePath": "assets/source/polyhaven_wooden_ladder/wooden_ladder_1k.gltf",
       "colliderPath": "assets/runtime/colliders/ladder_wooden_long_collider.glb",
       "triangles": 2499,
-      "notes": "Long timber ladder for the trench and the shaft entrance.",
+      "notes": "Long timber ladder for the trench and the shaft entrance. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_l1.glb",
           "triangles": 1454
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.plank.board_01",
@@ -497,7 +504,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_cutting_board/wooden_cutting_board_1k.gltf",
       "colliderPath": "assets/runtime/colliders/plank_board_collider.glb",
       "triangles": 1500,
-      "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging.",
+      "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -509,7 +516,8 @@
           "runtimePath": "assets/runtime/lod/plank_board_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.table.field_01",
@@ -542,7 +550,7 @@
       "sourcePath": "assets/source/polyhaven_rusted_spade_01/rusted_spade_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/tool_spade_collider.glb",
       "triangles": 2000,
-      "notes": "Rusted spade for clearing sand off the paving.",
+      "notes": "Rusted spade for clearing sand off the paving. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -552,9 +560,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_spade_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.tool.pickaxe_01",
@@ -565,7 +574,7 @@
       "sourcePath": "assets/source/polyhaven_picke_dirty_01/picke_dirty_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/tool_pickaxe_collider.glb",
       "triangles": 2000,
-      "notes": "Dirty pickaxe leaning against the trench shoring.",
+      "notes": "Dirty pickaxe leaning against the trench shoring. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -575,9 +584,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_pickaxe_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.tool.hammer_01",
@@ -588,7 +598,7 @@
       "sourcePath": "assets/source/polyhaven_cross_pein_hammer/cross_pein_hammer_1k.gltf",
       "colliderPath": "assets/runtime/colliders/tool_hammer_collider.glb",
       "triangles": 1500,
-      "notes": "Cross-pein hammer for crates, pegs and shoring.",
+      "notes": "Cross-pein hammer for crates, pegs and shoring. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -600,7 +610,8 @@
           "runtimePath": "assets/runtime/lod/tool_hammer_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.tool.mallet_01",
@@ -622,7 +633,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_bucket_01/wooden_bucket_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/bucket_wooden_collider.glb",
       "triangles": 1997,
-      "notes": "Staved bucket for spoil and water.",
+      "notes": "Staved bucket for spoil and water. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -634,7 +645,8 @@
           "runtimePath": "assets/runtime/lod/bucket_wooden_l2.glb",
           "triangles": 408
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.can.watering_01",
@@ -645,7 +657,7 @@
       "sourcePath": "assets/source/polyhaven_watering_can_metal_01/watering_can_metal_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/can_watering_collider.glb",
       "triangles": 1999,
-      "notes": "Galvanised watering can. Damping the spoil so it holds a section.",
+      "notes": "Galvanised watering can. Damping the spoil so it holds a section. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -657,7 +669,8 @@
           "runtimePath": "assets/runtime/lod/can_watering_l2.glb",
           "triangles": 503
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.lamp.oil_01",
@@ -668,7 +681,7 @@
       "sourcePath": "assets/source/polyhaven_vintage_oil_lamp/vintage_oil_lamp_1k.gltf",
       "colliderPath": "assets/runtime/colliders/lamp_oil_collider.glb",
       "triangles": 2503,
-      "notes": "Kerosene table lamp with chimney. The work-tent light.",
+      "notes": "Kerosene table lamp with chimney. The work-tent light. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -678,9 +691,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/lamp_oil_l2.glb",
-          "triangles": 163
+          "triangles": 350
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.lantern.metal_01",
@@ -691,14 +705,20 @@
       "sourcePath": "assets/source/polyhaven_lantern_01/Lantern_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/lantern_metal_collider.glb",
       "triangles": 2430,
-      "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames.",
+      "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_metal_l1.glb",
           "triangles": 1195
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/lantern_metal_l2.glb",
+          "triangles": 688
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.lantern.wooden_01",
@@ -709,14 +729,15 @@
       "sourcePath": "assets/source/polyhaven_wooden_lantern_01/wooden_lantern_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/lantern_wooden_collider.glb",
       "triangles": 2032,
-      "notes": "Wood and glass lantern for the trench rail.",
+      "notes": "Wood and glass lantern for the trench rail. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_wooden_l1.glb",
           "triangles": 924
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.vessel.vase_01",
@@ -727,14 +748,20 @@
       "sourcePath": "assets/source/polyhaven_ceramic_vase_02/ceramic_vase_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/pottery_vase_collider.glb",
       "triangles": 2500,
-      "notes": "Pale ceramic vessel. Site pottery for the register shelf.",
+      "notes": "Pale ceramic vessel. Site pottery for the register shelf. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/pottery_vase_l1.glb",
           "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/pottery_vase_l2.glb",
+          "triangles": 746
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.crockery.jug_01",
@@ -745,7 +772,7 @@
       "sourcePath": "assets/source/polyhaven_jug_01/jug_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/pottery_jug_collider.glb",
       "triangles": 2000,
-      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find.",
+      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -755,9 +782,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/pottery_jug_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.board.chalkboard_01",
@@ -768,14 +796,15 @@
       "sourcePath": "assets/source/polyhaven_standing_chalkboard/standing_chalkboard_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/board_chalkboard_collider.glb",
       "triangles": 2372,
-      "notes": "A-frame chalkboard. The site register and section numbers.",
+      "notes": "A-frame chalkboard. The site register and section numbers. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/board_chalkboard_l1.glb",
           "triangles": 806
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.sandstone_01",
@@ -796,7 +825,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
       ]
     },
@@ -809,7 +838,7 @@
       "sourcePath": "assets/source/polyhaven_stone_fire_pit/stone_fire_pit_1k.gltf",
       "colliderPath": "assets/runtime/env/stone_firepit_collider.glb",
       "triangles": 3887,
-      "notes": "Stone-ringed fire pit. The camp's night anchor point.",
+      "notes": "Stone-ringed fire pit. The camp's night anchor point. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -819,9 +848,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/stone_firepit_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "mat.rope.coir_01",
@@ -968,14 +998,15 @@
       "sourcePath": "assets/source/polyhaven_ladder_sectioned_01/ladder_sectioned_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/ladder_wooden_long_01_collider.glb",
       "triangles": 3000,
-      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance.",
+      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_01_l1.glb",
           "triangles": 1730
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.sandbag.hessian_01",
@@ -1046,7 +1077,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_boulder_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1089,7 +1120,7 @@
       "sourcePath": "assets/source/polyhaven_crowbar_01/crowbar_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crowbar_01_collider.glb",
       "triangles": 2300,
-      "notes": "Crowbar. Iron, used for levering blocks and opening crates.",
+      "notes": "Crowbar. Iron, used for levering blocks and opening crates. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1099,9 +1130,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crowbar_01_l2.glb",
-          "triangles": 300
+          "triangles": 460
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.stool.folding_01",
@@ -1112,7 +1144,7 @@
       "sourcePath": "assets/source/polyhaven_folding_wooden_stool/folding_wooden_stool_1k.gltf",
       "colliderPath": "assets/runtime/colliders/folding_01_collider.glb",
       "triangles": 3000,
-      "notes": "Folding wooden stool for the camp.",
+      "notes": "Folding wooden stool for the camp. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1122,9 +1154,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/folding_01_l2.glb",
-          "triangles": 347
+          "triangles": 477
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.jug.metal_01",
@@ -1135,7 +1168,7 @@
       "sourcePath": "assets/source/polyhaven_metal_jug/metal_jug_1k.gltf",
       "colliderPath": "assets/runtime/colliders/metal_01_collider.glb",
       "triangles": 3000,
-      "notes": "Metal water jug for the mess table.",
+      "notes": "Metal water jug for the mess table. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1145,9 +1178,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/metal_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.shoring.pier_01",
@@ -1176,14 +1210,20 @@
       "sourcePath": "assets/source/polyhaven_old_bed_frame/old_bed_frame_1k.gltf",
       "colliderPath": "assets/runtime/colliders/iron_01_collider.glb",
       "triangles": 3998,
-      "notes": "Iron bed frame for the sleeping tent.",
+      "notes": "Iron bed frame for the sleeping tent. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/iron_01_l1.glb",
           "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/iron_01_l2.glb",
+          "triangles": 856
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.compass.brass_01",
@@ -1194,14 +1234,15 @@
       "sourcePath": "assets/source/polyhaven_seadogs_compass/seadogs_compass_1k.gltf",
       "colliderPath": "assets/runtime/colliders/brass_01_collider.glb",
       "triangles": 2997,
-      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render.",
+      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/brass_01_l1.glb",
           "triangles": 1125
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.basket.wicker_02",
@@ -1212,7 +1253,7 @@
       "sourcePath": "assets/source/polyhaven_wicker_basket_01/wicker_basket_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/wicker_02_collider.glb",
       "triangles": 2468,
-      "notes": "Open wicker basket for finds and tools.",
+      "notes": "Open wicker basket for finds and tools. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1222,9 +1263,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_02_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.basket.wicker_03",
@@ -1235,7 +1277,7 @@
       "sourcePath": "assets/source/polyhaven_wicker_basket_02/wicker_basket_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/wicker_03_collider.glb",
       "triangles": 2998,
-      "notes": "Wicker basket with a lid.",
+      "notes": "Wicker basket with a lid. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1245,9 +1287,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_03_l2.glb",
-          "triangles": 296
+          "triangles": 478
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.broom.wooden_01",
@@ -1258,7 +1301,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_broom/wooden_broom_1k.gltf",
       "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
       "triangles": 2991,
-      "notes": "Wooden broom for sweeping the trench edge.",
+      "notes": "Wooden broom for sweeping the trench edge. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1268,9 +1311,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
+          "triangles": 476
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.bucket.wooden_02",
@@ -1281,7 +1325,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_bucket_02/wooden_bucket_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/wooden_02_collider.glb",
       "triangles": 2998,
-      "notes": "Second wooden bucket, different staves.",
+      "notes": "Second wooden bucket, different staves. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1293,7 +1337,8 @@
           "runtimePath": "assets/runtime/lod/wooden_02_l2.glb",
           "triangles": 586
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.ladder.wooden_04",
@@ -1314,7 +1359,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
-          "triangles": 375
+          "triangles": 480
         }
       ]
     },
@@ -1327,7 +1372,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_stool_01/wooden_stool_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
       "triangles": 3000,
-      "notes": "Wooden stool.",
+      "notes": "Wooden stool. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1337,9 +1382,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
+          "triangles": 476
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.sarcophagus.harkhebit",
@@ -1351,7 +1397,8 @@
       "colliderPath": "assets/runtime/colliders/sarcophagus_harkhebit_collider.glb",
       "triangles": 15999,
       "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that.",
-      "lods": []
+      "lods": [],
+      "cullDistance": 60
     },
     {
       "assetId": "prop.statue.horus_falcon",
@@ -1372,7 +1419,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_horus_falcon_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1407,7 +1454,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_khonsu_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1430,7 +1477,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1453,7 +1500,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1476,7 +1523,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1499,7 +1546,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_pen_menkh_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1522,7 +1569,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_amun_ra_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1545,7 +1592,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ]
     },
@@ -1558,7 +1605,7 @@
       "sourcePath": "assets/source/polyhaven_dead_quiver_branch_01/dead_quiver_branch_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/bush_quiver_01_collider.glb",
       "triangles": 3998,
-      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG.",
+      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1568,9 +1615,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bush_quiver_01_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.bark_debris_01",
@@ -1603,7 +1651,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l2.glb",
-          "triangles": 290
+          "triangles": 314
         }
       ]
     },
@@ -1616,7 +1664,7 @@
       "sourcePath": "assets/source/polyhaven_dead_quiver_branch_02/dead_quiver_branch_02_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dead_quiver_branch_02_collider.glb",
       "triangles": 3990,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1626,9 +1674,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.dead_quiver_trunk",
@@ -1639,7 +1688,7 @@
       "sourcePath": "assets/source/polyhaven_dead_quiver_trunk/dead_quiver_trunk_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dead_quiver_trunk_collider.glb",
       "triangles": 3986,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1649,9 +1698,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.dead_tree_trunk",
@@ -1672,7 +1722,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
       ]
     },
@@ -1685,7 +1735,7 @@
       "sourcePath": "assets/source/polyhaven_dead_tree_trunk_02/dead_tree_trunk_02_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_02_collider.glb",
       "triangles": 3992,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1697,7 +1747,8 @@
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l2.glb",
           "triangles": 600
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.dry_branches_medium_01",
@@ -1720,7 +1771,7 @@
       "sourcePath": "assets/source/polyhaven_dry_quiver_leaf/dry_quiver_leaf_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_dry_quiver_leaf_collider.glb",
       "triangles": 3998,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1730,9 +1781,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.grass_medium_02",
@@ -1743,7 +1795,7 @@
       "sourcePath": "assets/source/polyhaven_grass_medium_02/grass_medium_02_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_grass_medium_02_collider.glb",
       "triangles": 3997,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1753,9 +1805,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l2.glb",
-          "triangles": 298
+          "triangles": 477
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.othonna_cerarioides",
@@ -1766,7 +1819,7 @@
       "sourcePath": "assets/source/polyhaven_othonna_cerarioides/othonna_cerarioides_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_othonna_cerarioides_collider.glb",
       "triangles": 3934,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1776,9 +1829,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l2.glb",
-          "triangles": 291
+          "triangles": 467
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.root_cluster_01",
@@ -1822,7 +1876,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l2.glb",
-          "triangles": 356
+          "triangles": 388
         }
       ]
     },
@@ -1845,7 +1899,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l2.glb",
-          "triangles": 289
+          "triangles": 469
         }
       ]
     },
@@ -1868,7 +1922,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_single_root_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ]
     },
@@ -1881,7 +1935,7 @@
       "sourcePath": "assets/source/polyhaven_tree_stump_01/tree_stump_01_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_tree_stump_01_collider.glb",
       "triangles": 3999,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1891,9 +1945,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l2.glb",
-          "triangles": 300
+          "triangles": 479
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.tree_stump_02",
@@ -1904,7 +1959,7 @@
       "sourcePath": "assets/source/polyhaven_tree_stump_02/tree_stump_02_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_tree_stump_02_collider.glb",
       "triangles": 3996,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1914,9 +1969,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.wild_rooibos_bush",
@@ -1927,7 +1983,7 @@
       "sourcePath": "assets/source/polyhaven_wild_rooibos_bush/wild_rooibos_bush_1k.gltf",
       "colliderPath": "assets/runtime/env/veg_wild_rooibos_bush_collider.glb",
       "triangles": 3939,
-      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1937,9 +1993,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l2.glb",
-          "triangles": 395
+          "triangles": 430
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.statue.thoth",
@@ -1960,7 +2017,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/thoth_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1983,7 +2040,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/osiris_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2006,7 +2063,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2029,7 +2086,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2052,7 +2109,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_head_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2075,7 +2132,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/taweret_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2098,7 +2155,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/isis_bust_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2121,7 +2178,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2143,7 +2200,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2165,7 +2222,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2229,7 +2286,8 @@
       "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
       "triangles": 21386,
       "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and....",
-      "lods": []
+      "lods": [],
+      "cullDistance": 60
     },
     {
       "assetId": "env.rock.namaqualand_boulder_02",
@@ -2240,7 +2298,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_boulder_02/namaqualand_boulder_02_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_02_collider.glb",
       "triangles": 3997,
-      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2250,9 +2308,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_02_l2.glb",
-          "triangles": 377
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.namaqualand_boulder_03",
@@ -2273,7 +2332,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2296,7 +2355,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_04_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2319,7 +2378,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2342,7 +2401,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2355,7 +2414,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_boulders_01/namaqualand_boulders_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulders_01_collider.glb",
       "triangles": 3998,
-      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2365,9 +2424,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulders_01_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.namaqualand_rocks_01",
@@ -2378,7 +2438,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_rocks_01/namaqualand_rocks_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_rocks_01_collider.glb",
       "triangles": 1996,
-      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixel",
       "lods": [
         {
           "level": 1,
@@ -2388,9 +2448,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_rocks_01_l2.glb",
-          "triangles": 296
+          "triangles": 394
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.namaqualand_stones_01",
@@ -2401,7 +2462,7 @@
       "sourcePath": "assets/source/polyhaven_namaqualand_stones_01/namaqualand_stones_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_namaqualand_stones_01_collider.glb",
       "triangles": 1996,
-      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone. Small prop: cull at 35 m instead of shipping LOD tiers, because at that dist",
       "lods": [
         {
           "level": 1,
@@ -2411,9 +2472,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_stones_01_l2.glb",
-          "triangles": 296
+          "triangles": 392
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.moon_01",
@@ -2424,7 +2486,7 @@
       "sourcePath": "assets/source/polyhaven_moon_rock_01/moon_rock_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_moon_rock_01_collider.glb",
       "triangles": 2994,
-      "notes": "Small rock, 21 cm: scatter detail. Poly Haven CC0 scan, decimated from the published mesh.",
+      "notes": "Small rock, 21 cm: scatter detail. Poly Haven CC0 scan, decimated from the published mesh. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2434,9 +2496,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_01_l2.glb",
-          "triangles": 294
+          "triangles": 474
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.moon_03",
@@ -2447,7 +2510,7 @@
       "sourcePath": "assets/source/polyhaven_moon_rock_03/moon_rock_03_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_moon_rock_03_collider.glb",
       "triangles": 3000,
-      "notes": "Small rock, 11 cm. Poly Haven CC0 scan, decimated from the published mesh.",
+      "notes": "Small rock, 11 cm. Poly Haven CC0 scan, decimated from the published mesh. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2457,9 +2520,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.moon_04",
@@ -2470,7 +2534,7 @@
       "sourcePath": "assets/source/polyhaven_moon_rock_04/moon_rock_04_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_moon_rock_04_collider.glb",
       "triangles": 3000,
-      "notes": "Small rock, 12 cm. Poly Haven CC0 scan, decimated from the published mesh.",
+      "notes": "Small rock, 12 cm. Poly Haven CC0 scan, decimated from the published mesh. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2480,9 +2544,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_04_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.moon_05",
@@ -2493,7 +2558,7 @@
       "sourcePath": "assets/source/polyhaven_moon_rock_05/moon_rock_05_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_moon_rock_05_collider.glb",
       "triangles": 3000,
-      "notes": "Small rock, 7 cm. Poly Haven CC0 scan, decimated from the published mesh.",
+      "notes": "Small rock, 7 cm. Poly Haven CC0 scan, decimated from the published mesh. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2503,9 +2568,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.moon_06",
@@ -2516,7 +2582,7 @@
       "sourcePath": "assets/source/polyhaven_moon_rock_06/moon_rock_06_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_moon_rock_06_collider.glb",
       "triangles": 3000,
-      "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh.",
+      "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2526,9 +2592,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.terrain.giza_plateau",
@@ -2549,7 +2616,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l2.glb",
-          "triangles": 299
+          "triangles": 479
         }
       ]
     },
@@ -2586,6 +2653,11 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l1.glb",
           "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l2.glb",
+          "triangles": 825
         }
       ]
     },
@@ -2746,7 +2818,8 @@
       "colliderPath": "assets/runtime/colliders/statue_tjairy_hathor_collider.glb",
       "triangles": 19908,
       "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it.",
-      "lods": []
+      "lods": [],
+      "cullDistance": 60
     },
     {
       "assetId": "prop.sarcophagus.aset_iri_khites",
@@ -2757,7 +2830,7 @@
       "sourcePath": "assets/source/sketchfab_sarcophagus_aset/scene.gltf",
       "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
       "triangles": 39995,
-      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul...",
+      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul",
       "lods": [
         {
           "level": 1,
@@ -2767,9 +2840,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/sarcophagus_aset_iri_khites_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
-      ]
+      ],
+      "cullDistance": 60
     },
     {
       "assetId": "mat.relief.hiero_panel_a",

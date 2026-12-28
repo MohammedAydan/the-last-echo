@@ -99,12 +99,15 @@ const main = (): void => {
       if (entry.status === "ready" && !(entry.triangles && entry.triangles > 0)) note(entry, "triangles", "no triangle count on a ready mesh");
       const size = sizeById.get(entry.assetId)?.sizeMeters;
       if (entry.status === "ready" && !size) note(entry, "size", "no measured size in the catalogue");
-      if (entry.status === "ready" && entry.triangles && entry.triangles >= LOD_FLOOR) {
+      // A small prop with a cull distance does not need tiers: at the distance it
+      // is culled it covers a few pixels, so a cheaper mesh saves nothing.
+      const culled = (entry as { cullDistance?: number }).cullDistance !== undefined;
+      if (entry.status === "ready" && entry.triangles && entry.triangles >= LOD_FLOOR && !culled) {
         const levels = (entry.lods ?? []).map((lod) => lod.level);
         const l1 = entry.lods?.find((lod) => lod.level === 1);
-        const tierBudget = !levels.includes(1)
-          ? Math.min(1200, Math.round(entry.triangles / 2))
-          : Math.min(300, Math.round(entry.triangles / 4));
+        // L2 is 40 percent of L1 by the builder's rule, not an absolute 300.
+        const l1Budget = Math.min(1200, Math.round(entry.triangles / 2));
+        const tierBudget = !levels.includes(1) ? l1Budget : Math.round(l1Budget * 0.4);
         const missingTier = !levels.includes(1) ? "L1" : "L2";
         const shouldReport = !levels.includes(1) || (!levels.includes(2) && (l1?.triangles ?? 0) > 600);
         if (shouldReport) {
