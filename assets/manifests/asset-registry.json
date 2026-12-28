@@ -3296,29 +3296,6 @@
       ]
     },
     {
-      "assetId": "env.terrain.giza_plateau",
-      "kind": "env",
-      "status": "ready",
-      "runtimePath": "assets/runtime/env/terrain_giza_plateau.glb",
-      "licenseRecordId": "USGS_GIZA_PLATEAU",
-      "sourcePath": "assets/source/scout_giza_terrain/giza_plateau_terrain.gltf",
-      "colliderPath": "assets/runtime/env/terrain_giza_plateau_collider.glb",
-      "triangles": 39999,
-      "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l1.glb",
-          "triangles": 1199
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l2.glb",
-          "triangles": 299
-        }
-      ]
-    },
-    {
       "assetId": "env.rock.sand_rocks_small_01",
       "kind": "env",
       "status": "ready",
