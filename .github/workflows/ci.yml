@@ -47,6 +47,28 @@ jobs:
       - name: Production web build
         run: pnpm build
 
+      # The capture checks drive the built runtime in a browser: they read
+      # `window.__ECHO_AUDIO__` out of dist/. Run them against a stale build and
+      # they fail with a missing method that exists in the source, which is how
+      # `audio:demand` came to look broken when only dist/ was old.
+      # One browser boot, about fifteen seconds, and it proves the built
+      # runtime still decodes its assets and answers a surface. The rest of the
+      # capture checks wait for main: on a shared runner the interaction and
+      # unlock checks hang on an AudioContext that never starts, and a gate that
+      # hangs is worse than one that is thin.
+      - name: Audio check against the built runtime
+        timeout-minutes: 5
+        run: pnpm audio:check
+
+      - name: The rest of the capture checks (main only)
+        if: github.ref == 'refs/heads/main'
+        timeout-minutes: 20
+        run: |
+          pnpm audio:unlock
+          pnpm recorder:interact
+          pnpm audio:offset
+          pnpm audio:demand
+
       # The desktop bundle is a second build of the same runtime with its own
       # vite config. It shipped without the level and the assets for weeks
       # because nothing checked the built output, so this checks the output.
