@@ -552,7 +552,42 @@
         30,
         80
       ],
-      "profile": "desert_open"
+      "profile": "desert_open",
+      "position": [
+        12.0,
+        6.0,
+        7.0
+      ]
+    },
+    {
+      "id": "camp_mess",
+      "shape": "box",
+      "bounds": [
+        26,
+        8,
+        26
+      ],
+      "profile": "camp_generator",
+      "position": [
+        -6.0,
+        3.0,
+        11.0
+      ]
+    },
+    {
+      "id": "dig_trench_air",
+      "shape": "box",
+      "bounds": [
+        26,
+        10,
+        20
+      ],
+      "profile": "dig_trench",
+      "position": [
+        -2.0,
+        4.0,
+        8.5
+      ]
     }
   ],
   "storyTriggers": [
@@ -727,6 +762,56 @@
         18.0
       ],
       "surface": "sand"
+    }
+  ],
+  "audioEmitters": [
+    {
+      "id": "generator_hum",
+      "event": "audio.ambience.generator",
+      "position": [
+        -6.4,
+        0.9,
+        12.6
+      ],
+      "loop": true,
+      "gainDb": -6,
+      "maxDistance": 26
+    },
+    {
+      "id": "camp_air",
+      "event": "audio.ambience.camp",
+      "position": [
+        -6.0,
+        0.6,
+        11.0
+      ],
+      "loop": true,
+      "gainDb": -9,
+      "maxDistance": 30
+    },
+    {
+      "id": "wind_over_cut",
+      "event": "audio.ambience.wind_open",
+      "position": [
+        12.0,
+        1.6,
+        7.0
+      ],
+      "loop": true,
+      "gainDb": -4,
+      "maxDistance": 70
+    },
+    {
+      "id": "trench_mouth",
+      "event": "audio.ambience.tunnel",
+      "position": [
+        -8.0,
+        0.4,
+        8.5
+      ],
+      "loop": true,
+      "gainDb": -12,
+      "maxDistance": 22
     }
   ]
 }
