@@ -150,7 +150,9 @@ export const buildScene = (
   const mergeChunk = groundCells?.size ?? DEFAULT_GROUND_GRID.size;
   let mergedStructureDraws = 0;
   for (const spec of structures) {
-    if (spec.kind !== "excavation" && spec.kind !== "trench") continue;
+    // A structure that ships as a model is already one mesh, and a displaced
+    // wall arrives that way: welding it would undo work that was done upstream.
+    if (structureInstances.has(spec.id)) continue;
     const group = root.findByName(`structure:${spec.id}`) as Entity | null;
     if (group === null) continue;
     const draws = mergeStaticGroup(app, group, { chunkSize: mergeChunk });
@@ -159,6 +161,7 @@ export const buildScene = (
   void mergedStructureDraws;
 
   const standInMaterials: StandardMaterial[] = [];
+  const propGroups = new Map<string, Entity[]>();
 
   for (const entity of level.entities) {
     const loaded = instances.get(entity.id);
@@ -174,6 +177,16 @@ export const buildScene = (
           renderable.render.receiveShadows = true;
         }
       });
+      // Repeated small props are welded per asset per chunk further down. An
+      // asset that ships its own lighter variants keeps its own entities,
+      // because the level-of-detail switch swaps them one by one.
+      const weldable = entity.interactionId === undefined && (entity.asset.lods?.length ?? 0) === 0;
+      if (weldable) {
+        const bucket = propGroups.get(entity.asset.assetId) ?? [];
+        bucket.push(loaded);
+        propGroups.set(entity.asset.assetId, bucket);
+        continue;
+      }
       root.addChild(loaded);
       continue;
     }
@@ -189,6 +202,20 @@ export const buildScene = (
     node.setPosition(entity.position[0], entity.position[1] + STAND_IN_SIZE / 2, entity.position[2]);
     node.setEulerAngles(0, entity.yaw, 0);
     root.addChild(node);
+  }
+
+  // Eighty-six sandbags are three assets placed many times: welding each asset
+  // into one mesh per chunk turns them into a handful of draws without touching
+  // anything that carries an interaction or its own variants.
+  for (const [assetId, members] of propGroups) {
+    if (members.length < 8) {
+      for (const member of members) root.addChild(member);
+      continue;
+    }
+    const group = new Entity(`props:${assetId}`);
+    root.addChild(group);
+    for (const member of members) group.addChild(member);
+    mergeStaticGroup(app, group, { chunkSize: mergeChunk });
   }
 
   const camera = new Entity("player-camera");
