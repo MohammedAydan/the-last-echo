@@ -270,6 +270,86 @@ const leaningLadder = (height: number, tiltDegrees: number): Mesh => {
   return { positions, uvs, indices };
 };
 
+
+/** A box aligned to an arbitrary axis: the primitive the frame is built from. */
+const pushStrut = (
+  mesh: { positions: number[]; uvs: number[]; indices: number[] },
+  from: Vec3,
+  to: Vec3,
+  width: number,
+  depth: number,
+): void => {
+  const dir: Vec3 = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+  const length = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+  const d: Vec3 = [dir[0] / length, dir[1] / length, dir[2] / length];
+  const helper: Vec3 = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const right: Vec3 = [
+    d[1] * helper[2] - d[2] * helper[1],
+    d[2] * helper[0] - d[0] * helper[2],
+    d[0] * helper[1] - d[1] * helper[0],
+  ];
+  const rl = Math.hypot(right[0], right[1], right[2]) || 1;
+  const r: Vec3 = [right[0] / rl, right[1] / rl, right[2] / rl];
+  const u: Vec3 = [d[1] * r[2] - d[2] * r[1], d[2] * r[0] - d[0] * r[2], d[0] * r[1] - d[1] * r[0]];
+  const half = [length / 2, width / 2, depth / 2];
+  const centre: Vec3 = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2];
+  const base = mesh.positions.length / 3;
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const along = sx * half[0]!;
+        const across = sy * half[1]!;
+        const thick = sz * half[2]!;
+        mesh.positions.push(
+          centre[0]! + d[0]! * along + r[0]! * across + u[0]! * thick,
+          centre[1]! + d[1]! * along + r[1]! * across + u[1]! * thick,
+          centre[2]! + d[2]! * along + r[2]! * across + u[2]! * thick,
+        );
+        mesh.uvs.push(along * 0.55 + across * 0.2, (across + thick) * 0.55);
+      }
+    }
+  }
+  const faces = [
+    0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1,
+    2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3,
+  ];
+  for (const offset of faces) mesh.indices.push(base + offset);
+};
+
+/**
+ * A timber scaffold tower: four posts, three ledger levels, transoms, diagonal
+ * bracing on the long faces and a plank deck at 2.2 m.
+ */
+const scaffoldFrame = (): { mesh: Mesh; size: Vec3 } => {
+  const mesh: Mesh = { positions: [], uvs: [], indices: [] };
+  const halfX = 0.95;
+  const halfZ = 0.62;
+  const height = 3.6;
+  const levels = [1.1, 2.2, 3.4];
+  const post = 0.095;
+
+  for (const x of [-halfX, halfX]) {
+    for (const z of [-halfZ, halfZ]) {
+      pushStrut(mesh, [x, 0, z], [x, height, z], post, post);
+    }
+  }
+  for (const y of levels) {
+    for (const z of [-halfZ, halfZ]) pushStrut(mesh, [-halfX, y, z], [halfX, y, z], 0.075, 0.09);
+    for (const x of [-halfX, halfX]) pushStrut(mesh, [x, y, -halfZ], [x, y, halfZ], 0.075, 0.09);
+  }
+  for (const z of [-halfZ, halfZ]) {
+    pushStrut(mesh, [-halfX, 0.1, z], [halfX, 2.2, z], 0.06, 0.045);
+    pushStrut(mesh, [halfX, 0.1, z], [-halfX, 2.2, z], 0.06, 0.045);
+  }
+  const planks = 7;
+  for (let plank = 0; plank < planks; plank += 1) {
+    const z = -halfZ + 0.09 + (plank * (halfZ * 2 - 0.18)) / (planks - 1);
+    pushStrut(mesh, [-halfX - 0.08, 2.24, z], [halfX + 0.08, 2.24, z], 0.19, 0.045);
+  }
+  pushStrut(mesh, [-halfX - 0.08, 2.36, halfZ], [halfX + 0.08, 2.36, halfZ], 0.12, 0.03);
+  return { mesh, size: [halfX * 2 + 0.16, height, halfZ * 2 + 0.12] };
+};
+
 interface KitItem {
   readonly assetId: string;
   readonly runtimePath: string;
@@ -309,6 +389,14 @@ const main = async (): Promise<void> => {
       notes: "Hessian sandbag, 58 cm, slumped. Breaks the course line.",
     },
     {
+      assetId: "env.scaffold.timber_01",
+      runtimePath: "assets/runtime/env/scaffold_timber_01.glb",
+      mesh: scaffoldFrame().mesh,
+      materialGlb: "assets/runtime/materials/timber_weathered_01.glb",
+      size: scaffoldFrame().size,
+      notes: "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board.",
+    },
+    {
       assetId: "prop.ladder.leaning_01",
       runtimePath: "assets/runtime/props/ladder_leaning_01.glb",
       mesh: leaningLadder(3.5, 8),
@@ -328,9 +416,11 @@ const main = async (): Promise<void> => {
     const images = item.assetId.includes("sandbag") ? cloth : timber;
     const built = await writeGlb(item.runtimePath, item.assetId, item.mesh, images);
     const colliderPath = await writeCollider(item.runtimePath, item.size);
+    const kind = item.assetId.startsWith("env.") ? "env" : "prop";
+    const size = item.size.map((value) => Math.round(value * 100) / 100) as unknown as Vec3;
     const entry = {
       assetId: item.assetId,
-      kind: "prop",
+      kind,
       status: "ready",
       runtimePath: item.runtimePath,
       licenseRecordId: "project-original",
@@ -347,14 +437,14 @@ const main = async (): Promise<void> => {
     }
     const catalogEntry = {
       assetId: item.assetId,
-      kind: "prop",
+      kind,
       runtimePath: item.runtimePath,
       sourceUrl: "project-original",
       creator: "THE LAST ECHO",
       licence: "project-original",
       licenceUrl: "project-original",
       triangles: built.triangles,
-      sizeMeters: item.size,
+      sizeMeters: size,
       textureCapPixels: 1024,
       colliderPath,
       bytes: built.bytes,

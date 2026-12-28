@@ -760,6 +760,16 @@
       "colliderPath": "assets/runtime/colliders/ladder_leaning_01_collider.glb",
       "triangles": 156,
       "notes": "Leaning ladder, 3.5 m, two rails and twelve rungs, tilted 8 degrees in the mesh so it leans into the pit wall."
+    },
+    {
+      "assetId": "env.scaffold.timber_01",
+      "kind": "env",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/scaffold_timber_01.glb",
+      "licenseRecordId": "project-original",
+      "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
+      "triangles": 336,
+      "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
     }
   ]
 }
