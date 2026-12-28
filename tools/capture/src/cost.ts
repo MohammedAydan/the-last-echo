@@ -74,6 +74,12 @@ const main = async (): Promise<void> => {
       { timeout: 180_000 },
     );
 
+    // The frame that goes with the numbers: a report without the picture is
+    // half a report, and a draw-call count that dropped by flattening the scene
+    // is not an improvement.
+    const shotPath = resolve(REPORTS_DIR, argument("shot", "cost.png"));
+    await page.screenshot({ path: shotPath });
+
     const log = (await page.evaluate(() => {
       const scope = window as unknown as { __ECHO_COST_LOG__?: FrameCost[] };
       return scope.__ECHO_COST_LOG__ ?? [];
@@ -110,6 +116,7 @@ const main = async (): Promise<void> => {
     writeFileSync(outPath, `${measured.map((entry) => JSON.stringify(entry)).join("\n")}\n`, "utf8");
     console.log(JSON.stringify(summary, null, 2));
     console.log(`per-frame log: ${outPath}`);
+    console.log(`screenshot: ${shotPath}`);
     if (software) console.log("software renderer: these frame times say nothing about a real GPU");
   } finally {
     await browser.close();
