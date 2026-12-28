@@ -55,7 +55,13 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width: 1280, height: 720 });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1`, { waitUntil: "domcontentloaded" });
+    // A frame budget has to hold from the view that sees the whole site, so
+    // `--camera edge` poses the camera and takes the player runtime out of the
+    // way, since it owns the camera and would overwrite the pose.
+    const cameraArg = process.argv.indexOf("--camera");
+    const camera = cameraArg >= 0 ? process.argv[cameraArg + 1] : undefined;
+    const query = camera === undefined ? "?capture=1" : `?capture=1&player=off&camera=${encodeURIComponent(camera)}`;
+    await page.goto(`${DEFAULT_URL}${query}`, { waitUntil: "domcontentloaded" });
     const bootMs = await waitForReady(page);
     console.log(`boot to ready: ${bootMs} ms`);
     // A probe frame first: the frame after a long load carries the load in its
@@ -105,6 +111,8 @@ const main = async (): Promise<void> => {
     console.log(JSON.stringify(summary, null, 2));
     console.log(`per-frame log: ${outPath}`);
     if (software) console.log("software renderer: these frame times say nothing about a real GPU");
+    await page.screenshot({ path: `${REPORTS_DIR}/cost.png` });
+    console.log(`screenshot: ${REPORTS_DIR}/cost.png`);
   } finally {
     await browser.close();
     server.stop();

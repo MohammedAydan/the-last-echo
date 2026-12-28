@@ -232,12 +232,24 @@ export const buildScene = (
     farClip: Math.max(400, Math.max(bounds.x, bounds.z) * 1.4),
     toneMapping: TONEMAP_ACES,
   });
-  camera.setPosition(
-    level.manifest.spawn.position[0],
-    level.manifest.spawn.position[1],
-    level.manifest.spawn.position[2],
-  );
-  camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
+  // Two cameras matter for a frame budget: the spawn the player starts from, and
+  // the edge of the plateau, where the whole site is in frame. The edge pose is a
+  // measurement preset (`?camera=edge&player=off`), not a second spawn.
+  const cameraPreset = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("camera");
+  if (cameraPreset === "edge") {
+    const eyeX = -120;
+    const eyeZ = 42;
+    const target = level.manifest.structures?.[0]?.position ?? [0, 0, 0];
+    camera.setPosition(eyeX, 11, eyeZ);
+    camera.setEulerAngles(-6, (Math.atan2(target[0] - eyeX, target[2] - eyeZ) * 180) / Math.PI + 180, 0);
+  } else {
+    camera.setPosition(
+      level.manifest.spawn.position[0],
+      level.manifest.spawn.position[1],
+      level.manifest.spawn.position[2],
+    );
+  }
+  if (cameraPreset !== "edge") camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
   root.addChild(camera);
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the
