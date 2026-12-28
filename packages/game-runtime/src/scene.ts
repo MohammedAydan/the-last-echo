@@ -247,7 +247,10 @@ export const buildScene = (
     clearColor: horizonColour(),
     fov: 68,
     nearClip: 0.05,
-    farClip: Math.max(400, Math.max(bounds.x, bounds.z) * 1.4),
+    // The far ground reaches 2 km. A far clip of 1.1 km cut it off and left the
+    // sky filling the gap: the horizon showed the skybox, not the terrain, and
+    // whatever the sky had below its own horizon read as landscape.
+    farClip: Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200),
     toneMapping: TONEMAP_ACES,
   });
   camera.setPosition(
