@@ -257,12 +257,20 @@ const strataRing = (
   // The cap is the ground the cut passes through, not a kerb: it takes the cut
   // sand, which is darker and matte, instead of the pale ground surface that
   // read as a concrete edge around every wall.
-  ring(parent, `${name}-cap`, outerW, outerD, innerW, innerD, top - capHeight, top, ctx.lib.sandCutBox);
+  // The cap stands a centimetre proud of the ground it meets. The plateau's
+  // hole edge and the rim's outer face land on the same line, so the two
+  // surfaces are coplanar: at the grazing angle of a camera at the rim that
+  // hairline opens into a sliver of sky. A centimetre of overlap closes it and
+  // is too small to read as a kerb.
+  const capLift = 0.012;
+  ring(parent, `${name}-cap`, outerW, outerD, innerW, innerD, top - capHeight + capLift, top + capLift, ctx.lib.sandCutBox);
   // A skirt hangs below the rim, just outside the opening. The plateau is
   // terrain now and its surface is not flat, so the rim and the ground meet at
   // a seam that can open by a few centimetres and show the sky through it.
-  // The skirt closes that seam wherever the ground sits.
-  ring(parent, `${name}-skirt`, outerW + 0.12, outerD + 0.12, outerW - 0.28, outerD - 0.28, top - 2.2, top - capHeight, ctx.lib.sandCutBox);
+  // The skirt closes that seam wherever the ground sits: it starts a few
+  // millimetres under the ground plane so it never z-fights with it, and it
+  // reaches half a metre out, past any dip the relief puts at the rim.
+  ring(parent, `${name}-skirt`, outerW + 0.5, outerD + 0.5, outerW - 0.28, outerD - 0.28, top - 2.2, top - 0.004, ctx.lib.sandCutBox);
   const halfW = innerW / 2;
   const halfD = innerD / 2;
   const wallTop = top - capHeight;
