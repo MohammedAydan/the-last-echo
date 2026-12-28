@@ -1434,21 +1434,6 @@
       "yaw": -12
     },
     {
-      "id": "canopy_mess",
-      "kind": "canopy",
-      "position": [
-        -4.0,
-        0,
-        15.0
-      ],
-      "size": [
-        5.2,
-        2.7,
-        4.2
-      ],
-      "yaw": 6
-    },
-    {
       "id": "table_survey",
       "kind": "table",
       "position": [
@@ -1462,36 +1447,6 @@
         0.95
       ],
       "yaw": 12
-    },
-    {
-      "id": "lamp_camp",
-      "kind": "lamp",
-      "position": [
-        -1.2,
-        0,
-        8.6
-      ],
-      "size": [
-        0.3,
-        2.5,
-        0.3
-      ],
-      "variant": "lit"
-    },
-    {
-      "id": "lamp_dig",
-      "kind": "lamp",
-      "position": [
-        -9.6,
-        0,
-        8.0
-      ],
-      "size": [
-        0.3,
-        2.4,
-        0.3
-      ],
-      "variant": "lit"
     },
     {
       "id": "trench_shoring_n",
@@ -1523,36 +1478,6 @@
       ],
       "variant": "doorway",
       "yaw": 90
-    },
-    {
-      "id": "trench_lamp",
-      "kind": "lamp",
-      "position": [
-        -6.4,
-        -2.4,
-        7.6
-      ],
-      "size": [
-        0.3,
-        2.3,
-        0.3
-      ],
-      "variant": "lit"
-    },
-    {
-      "id": "trench_canopy",
-      "kind": "canopy",
-      "position": [
-        1.6,
-        0,
-        8.5
-      ],
-      "size": [
-        3.0,
-        2.2,
-        4.4
-      ],
-      "yaw": 4
     }
   ],
   "audioZones": [
