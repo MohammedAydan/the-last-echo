@@ -20,14 +20,14 @@ const sound = (enter: string, exit?: string): InteractionSound => ({
 });
 
 export const INTERACTION_SOUNDS: Readonly<Record<string, InteractionSound>> = {
-  inspect_recorder_case: sound("audio.foley.crate.open", "audio.foley.crate.close"),
+  inspect_recorder_case: sound("audio.foley.wood.knock", "audio.foley.wood.creak"),
   puzzle_wall_calibration: sound("audio.foley.tools"),
   puzzle_three_vessels: sound("audio.foley.tools"),
-  puzzle_decoy_gate: sound("audio.foley.hatch.open", "audio.foley.hatch.close"),
+  puzzle_decoy_gate: sound("audio.foley.metal.hit", "audio.foley.metal.ring"),
   open_door: sound("audio.foley.door.wood_open", "audio.foley.door.wood_close"),
   open_tent_flap: sound("audio.foley.tent.flap_open", "audio.foley.tent.flap_close"),
-  open_hatch: sound("audio.foley.hatch.open", "audio.foley.hatch.close"),
-  open_crate: sound("audio.foley.crate.open", "audio.foley.crate.close"),
+  open_hatch: sound("audio.foley.metal.hit", "audio.foley.metal.hit"),
+  open_crate: sound("audio.foley.wood.knock", "audio.foley.wood.knock"),
   read_map: sound("audio.foley.map"),
   read_note: sound("audio.foley.paper"),
 };
