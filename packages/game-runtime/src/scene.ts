@@ -92,7 +92,10 @@ export const buildScene = (
     // The engine bakes the skybox into an 8-bit cubemap, so the HDR's brightest
     // values arrive clipped; dimming the skybox is what brings the dawn gradient
     // back into range without touching the lighting.
-    app.scene.skyboxIntensity = intensity * 0.45;
+    // The sky saturates the tone curve at 0.45: a fifth of the frame above 250
+    // of 255. The lead's measurement puts 0.2 at 5.7 percent, and what is left
+    // is the sun disc, which is allowed to be the brightest thing in frame.
+    app.scene.skyboxIntensity = intensity * 0.2;
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
     // sand out and flattens every shadow.
