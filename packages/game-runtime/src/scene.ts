@@ -161,10 +161,13 @@ export const buildScene = (
   materials.floorDirtSecond.blendType = BLEND_NORMAL;
   materials.floorDirtSecond.depthWrite = false;
   materials.floorDirtSecond.update();
-  // The cut faces are stone, and they are lit by the sky for most of the day:
-  // their albedo needs more exposure than the sand's, and less gloss than the
-  // library set ships with.
-  adoptMaps(materials.limestone, materialOverrides.stone, 4.0);
+  // The cut faces are stone, and they are lit by the sky for most of the day.
+  // The exposure trim is arithmetic, not taste: measured on the bedrock frame,
+  // a scan of mean luminance 69 at a trim of 4.0 rendered at 135, so
+  // luminance is about 0.49 x albedo x trim. The sandstone scan arrives at 168,
+  // more than twice as bright, so the same 4.0 clipped it to white at 239. For
+  // a lit face of about 190 this set wants 2.3.
+  adoptMaps(materials.limestone, materialOverrides.stone, 2.3);
   // Cloth, timber, steel and rope are lit by the sky as much as by the sun, so
   // their albedo comes down less than the sand's or a tent goes to silhouette.
   adoptMaps(materials.canvas, materialOverrides.canvas, 0.86);
