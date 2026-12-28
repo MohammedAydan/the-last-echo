@@ -3,7 +3,7 @@ name = "world-tools"
 version = "0.1.0"
 description = "Reserved for phase 7 offline generators; see docs/TECH_ARCHITECTURE.md section 8."
 edition = "2021"
-rust-version = "1.84"
+rust-version = "1.92"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
