@@ -88,9 +88,10 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx);
   strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx);
 
-  // Timber edge boards along the near rim: the safety rail every open cut has.
+  // Timber edge board along the east rim only. The north rim carries the
+  // sandbag revetment instead: a board under that row read as a shelf the bags
+  // were resting on rather than a wall they were stacked against.
   const boardY = 0.06;
-  box(group, "edge-n", [w, 0.12, 0.18], [0, boardY, -d / 2 + 0.09], ctx.lib.timber);
   box(group, "edge-e", [0.18, 0.12, d], [w / 2 - 0.09, boardY, 0], ctx.lib.timber);
 
   // Cut face detail: two exposed limestone blocks and a spoil pile in a corner.

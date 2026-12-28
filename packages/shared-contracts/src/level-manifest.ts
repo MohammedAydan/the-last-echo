@@ -59,6 +59,8 @@ export interface PlacedEntity {
   readonly position: Vec3;
   /** Yaw in degrees, clockwise from +Z. */
   readonly yaw: number;
+  /** Lean about the entity's own X axis, in degrees; absent means upright. */
+  readonly pitch?: number;
   /** Uniform scale on the asset's authored size; defaults to 1. */
   readonly scale?: number;
   readonly interactive: boolean;

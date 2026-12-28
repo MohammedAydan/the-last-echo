@@ -224,6 +224,9 @@ export const buildScene = (
 
   const standInMaterials: StandardMaterial[] = [];
   const propGroups = new Map<string, Entity[]>();
+  // One grade per asset, not per entity: the instances of a container share
+  // materials, so grading the first one already covers the other eighty-five.
+  const graded = new Set<string>();
 
   for (const entity of level.entities) {
     const loaded = instances.get(entity.id);
@@ -242,7 +245,7 @@ export const buildScene = (
       // whatever name the model file happened to have.
       loaded.name = entity.id;
       loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
-      loaded.setEulerAngles(0, entity.yaw, 0);
+      loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw, 0);
       loaded.setLocalScale(scale, scale, scale);
       loaded.forEach((node) => {
         const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
@@ -251,6 +254,22 @@ export const buildScene = (
           renderable.render.receiveShadows = true;
         }
       });
+      // A scan arrives with its own white balance. Where the registry grades it,
+      // the albedo comes down toward the ground it stands on before anything is
+      // drawn, so the bags read as sand rather than foam.
+      const grade = entity.asset.albedoGrade;
+      if (grade !== undefined && !graded.has(entity.asset.assetId)) {
+        graded.add(entity.asset.assetId);
+        loaded.forEach((node) => {
+          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const material = instance.material as StandardMaterial;
+            const base = material.diffuse;
+            material.diffuse = new Color(base.r * grade[0], base.g * grade[1], base.b * grade[2]);
+            material.update();
+          }
+        });
+      }
       // Repeated small props are welded per asset per chunk further down. An
       // asset that ships its own lighter variants keeps its own entities,
       // because the level-of-detail switch swaps them one by one.
