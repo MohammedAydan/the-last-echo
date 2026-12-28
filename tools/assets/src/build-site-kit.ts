@@ -192,50 +192,6 @@ const writeCollider = async (
   return path;
 };
 
-const smoothstep = (edge0: number, edge1: number, x: number): number => {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-};
-
-/**
- * A filled sandbag: a lofted pillow that bulges in the middle, sags where it
- * sits on the ground, and pinches into a tied neck at +X.
- */
-const sandbag = (length: number, height: number, width: number): Mesh => {
-  const SEGMENTS = 28;
-  const RINGS = 16;
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-  for (let ring = 0; ring <= RINGS; ring += 1) {
-    const u = ring / RINGS;
-    const bulge = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u))), 0.42);
-    const neck = 1 - 0.74 * smoothstep(0.78, 1, u);
-    const shoulder = 1 - 0.35 * smoothstep(0, 0.12, u) * 0;
-    const ry = (height / 2) * Math.max(0.12, bulge * neck) * shoulder;
-    const rz = (width / 2) * Math.max(0.12, bulge * neck) * shoulder;
-    for (let segment = 0; segment <= SEGMENTS; segment += 1) {
-      const v = (segment / SEGMENTS) * Math.PI * 2;
-      // Wrinkles: deterministic, small, so the cloth reads as cloth.
-      const wrinkle = 1 + 0.045 * Math.sin(v * 6 + u * 9) + 0.03 * Math.sin(v * 11 - u * 5);
-      const yRaw = Math.sin(v) * ry * wrinkle;
-      // The underside squashes flat where the bag rests on the ground.
-      const y = yRaw < 0 ? yRaw * 0.42 : yRaw;
-      const z = Math.cos(v) * rz * wrinkle;
-      positions.push(length * (u - 0.5), y + height * 0.42, z);
-      uvs.push(u * 2.4, (segment / SEGMENTS) * 1.2);
-    }
-  }
-  for (let ring = 0; ring < RINGS; ring += 1) {
-    for (let segment = 0; segment < SEGMENTS; segment += 1) {
-      const a = ring * (SEGMENTS + 1) + segment;
-      const b = a + SEGMENTS + 1;
-      indices.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  }
-  return { positions, uvs, indices };
-};
-
 /** Two rails, twelve rungs, tilted 8° so it leans into the pit wall. */
 const leaningLadder = (height: number, tiltDegrees: number): Mesh => {
   const positions: number[] = [];
@@ -381,33 +337,6 @@ const main = async (): Promise<void> => {
   const timber = await materialImages("assets/runtime/materials/timber_weathered.glb");
 
   const items: KitItem[] = [
-    {
-      assetId: "prop.sandbag.hessian_01",
-      runtimePath: "assets/runtime/props/sandbag_hessian_01.glb",
-      mesh: sandbag(0.5, 0.17, 0.29),
-      materialGlb: "assets/runtime/materials/fabric_canvas.glb",
-      size: [0.5, 0.17, 0.29],
-      grade: { saturation: 0.8, brightness: 0.55 },
-      notes: "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment.",
-    },
-    {
-      assetId: "prop.sandbag.hessian_02",
-      runtimePath: "assets/runtime/props/sandbag_hessian_02.glb",
-      mesh: sandbag(0.42, 0.14, 0.24),
-      materialGlb: "assets/runtime/materials/fabric_canvas.glb",
-      size: [0.42, 0.14, 0.24],
-      grade: { saturation: 0.8, brightness: 0.55 },
-      notes: "Hessian sandbag, 42 cm, for stacking the lower course.",
-    },
-    {
-      assetId: "prop.sandbag.hessian_03",
-      runtimePath: "assets/runtime/props/sandbag_hessian_03.glb",
-      mesh: sandbag(0.58, 0.19, 0.32),
-      materialGlb: "assets/runtime/materials/fabric_canvas.glb",
-      size: [0.58, 0.19, 0.32],
-      grade: { saturation: 0.8, brightness: 0.55 },
-      notes: "Hessian sandbag, 58 cm, slumped. Breaks the course line.",
-    },
     {
       assetId: "env.scaffold.timber_01",
       runtimePath: "assets/runtime/env/scaffold_timber_01.glb",

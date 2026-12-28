@@ -978,39 +978,6 @@
       ]
     },
     {
-      "assetId": "prop.sandbag.hessian_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_01.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
-      "triangles": 896,
-      "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment.",
-      "shadowCaster": true
-    },
-    {
-      "assetId": "prop.sandbag.hessian_02",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_02.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
-      "triangles": 896,
-      "notes": "Hessian sandbag, 42 cm, for stacking the lower course.",
-      "shadowCaster": true
-    },
-    {
-      "assetId": "prop.sandbag.hessian_03",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_03.glb",
-      "licenseRecordId": "project-original",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
-      "triangles": 896,
-      "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line.",
-      "shadowCaster": true
-    },
-    {
       "assetId": "prop.ladder.leaning_01",
       "kind": "prop",
       "status": "ready",
@@ -4175,6 +4142,130 @@
       "licenseRecordId": "PH_HDRI_AARFONTEIN_SUNRISE",
       "triangles": 0,
       "notes": "The same dawn HDR with everything below the horizon replaced by the row just above it. Drawn as the skybox so the photograph's own fields and shrubs never appear as ground; the unmodified HDR still lights the scene."
+    },
+    {
+      "assetId": "prop.crate.military_02",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/crate_military_02.glb",
+      "licenseRecordId": "PH_OLD_MILITARY_CRATE",
+      "sourcePath": "assets/source/polyhaven_old_military_crate/old_military_crate_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/crate_military_02_collider.glb",
+      "triangles": 3995,
+      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/crate_military_02_l1.glb",
+          "triangles": 1698
+        }
+      ]
+    },
+    {
+      "assetId": "prop.sandbag.pile_scan",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_pile_scan_01.glb",
+      "licenseRecordId": "TEVY_SACK_05",
+      "colliderPath": "assets/runtime/colliders/sandbag_pile_scan_01_collider.glb",
+      "triangles": 6000,
+      "notes": "Six scanned sacks stacked three-two-one, 0.59 x 0.48 x 0.99 m, 8496 tris. One mesh, one material: instance it, do not place six.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/sandbag_pile_scan_01_l1.glb",
+          "triangles": 2030
+        }
+      ]
+    },
+    {
+      "assetId": "prop.sandbag.scan_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_scan_01.glb",
+      "licenseRecordId": "TEVY_SACK_01",
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
+      "triangles": 1000,
+      "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant.",
+      "shadowCaster": true
+    },
+    {
+      "assetId": "prop.sandbag.scan_02",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_scan_02.glb",
+      "licenseRecordId": "TEVY_SACK_02",
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
+      "triangles": 1000,
+      "notes": "Scanned burlap sack, compressed variant: settled 0.40, wider. Bottom course of a stack.",
+      "shadowCaster": true
+    },
+    {
+      "assetId": "prop.sandbag.scan_03",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_scan_03.glb",
+      "licenseRecordId": "TEVY_SACK_03",
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
+      "triangles": 1000,
+      "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped.",
+      "shadowCaster": true
+    },
+    {
+      "assetId": "prop.sandbag.scan_04",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_scan_04.glb",
+      "licenseRecordId": "TEVY_SACK_04",
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",
+      "triangles": 1000,
+      "notes": "Scanned burlap sack, flat variant: settled 0.33. Top course and half-buried bags.",
+      "shadowCaster": true
+    },
+    {
+      "assetId": "prop.table.small_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/table_small.glb",
+      "licenseRecordId": "PH_SMALL_WOODEN_TABLE_01",
+      "sourcePath": "assets/source/polyhaven_small_wooden_table_01/small_wooden_table_01_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/table_small_collider.glb",
+      "triangles": 3399,
+      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/table_small_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/table_small_l2.glb",
+          "triangles": 479
+        }
+      ]
+    },
+    {
+      "assetId": "prop.tent.bell",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/tent_bell.glb",
+      "licenseRecordId": "SKF_BELL_TENT",
+      "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
+      "triangles": 1802,
+      "notes": "Bell tent rebuilt from its photogrammetry scan: the lathe is only a reference surface, 3.0 m wide with a 1.6 m wall, and each vertex is displaced by the scan's own radial deviation so the canvas folds are real. 1,800 triangles.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/tent_bell_l1.glb",
+          "triangles": 895
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/tent_bell_l2.glb",
+          "triangles": 335
+        }
+      ]
     }
   ]
 }

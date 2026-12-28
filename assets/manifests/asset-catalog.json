@@ -2781,6 +2781,158 @@
       "colliderPath": null,
       "bytes": 633912,
       "notes": "Fine dusty disturbed soil for the camp clearing and the rim apron. Authored at a 2.00 m world tile. Graded to the site palette."
+    },
+    {
+      "assetId": "prop.crate.military_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/crate_military_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "creator": "Jack Mavar",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3995,
+      "sizeMeters": [
+        1.82,
+        0.3,
+        0.97
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/crate_military_02_collider.glb",
+      "bytes": 489568,
+      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge."
+    },
+    {
+      "assetId": "prop.sandbag.pile_scan",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sandbag_pile_scan_01.glb",
+      "sourceUrl": "https://tevy.dev/models/tied-burlap-sack",
+      "creator": "tevy.dev",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 6000,
+      "sizeMeters": [
+        0.591,
+        0.474,
+        0.826
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sandbag_pile_scan_01_collider.glb",
+      "bytes": 833956,
+      "notes": "Six scanned sacks stacked three-two-one, 0.59 x 0.47 x 0.83 m, 6000 tris, L1 2568. One mesh, one material: instance it, do not place six. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill."
+    },
+    {
+      "assetId": "prop.sandbag.scan_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sandbag_scan_01.glb",
+      "sourceUrl": "https://tevy.dev/models/tied-burlap-sack",
+      "creator": "tevy.dev",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 1000,
+      "sizeMeters": [
+        0.55,
+        0.317,
+        0.394
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
+      "bytes": 899448,
+      "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base laid on its side for sandbag work. Hero variant. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill."
+    },
+    {
+      "assetId": "prop.sandbag.scan_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sandbag_scan_02.glb",
+      "sourceUrl": "https://tevy.dev/models/tied-burlap-sack",
+      "creator": "tevy.dev",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 1000,
+      "sizeMeters": [
+        0.55,
+        0.28,
+        0.382
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
+      "bytes": 899448,
+      "notes": "Scanned burlap sack, compressed variant: settled 0.36, wider. Bottom course of a stack. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill."
+    },
+    {
+      "assetId": "prop.sandbag.scan_03",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sandbag_scan_03.glb",
+      "sourceUrl": "https://tevy.dev/models/tied-burlap-sack",
+      "creator": "tevy.dev",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 1000,
+      "sizeMeters": [
+        0.55,
+        0.315,
+        0.39
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
+      "bytes": 899448,
+      "notes": "Scanned burlap sack, slumped variant: neck sagging, twisted, a pressed hollow. Reads as a bag that has been dropped. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill."
+    },
+    {
+      "assetId": "prop.sandbag.scan_04",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sandbag_scan_04.glb",
+      "sourceUrl": "https://tevy.dev/models/tied-burlap-sack",
+      "creator": "tevy.dev",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "triangles": 1000,
+      "sizeMeters": [
+        0.55,
+        0.312,
+        0.387
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",
+      "bytes": 899444,
+      "notes": "Scanned burlap sack, flat variant: settled 0.30, tail kicked up. Top course and half-buried bags. Neck: the scan ends in a fan of thin fins, collapsed onto a cone into a small tied stub. A modelled knot was built and rejected (flat cap with crevices); the fix, if it is ever wanted, is a neck built from a clean ring on the body, not from the frill."
+    },
+    {
+      "assetId": "prop.table.small_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/table_small.glb",
+      "sourceUrl": "https://polyhaven.com/a/small_wooden_table_01",
+      "creator": "Ulan Cabanilla",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3399,
+      "sizeMeters": [
+        0.92,
+        0.53,
+        0.44
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/table_small_collider.glb",
+      "bytes": 213136,
+      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
+    },
+    {
+      "assetId": "prop.tent.bell",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/tent_bell.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/bell-tent-6m-with-double-roof-shade-cloth-scan-2120db7c40e64c7c89a720fa688b050b",
+      "creator": "Glamx",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "triangles": 1802,
+      "sizeMeters": [
+        4.662,
+        3.125,
+        4.664
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
+      "bytes": 210508,
+      "notes": "Bell tent rebuilt from its photogrammetry scan: the lathe is only a reference surface, 3.0 m wide with a 1.6 m wall, and each vertex is displaced by the scan's own radial deviation so the canvas folds are real. 1,800 triangles. Size is the footprint with the guy ropes."
     }
   ]
 }
