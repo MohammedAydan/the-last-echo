@@ -10,19 +10,28 @@ import { clone, loadGizaLevel, loadRegistry } from "../helpers/repo.js";
  * malformed structure fails validation instead of building silently wrong
  * geometry in the scene.
  */
-const context = () => ({
-  registry: loadRegistry(),
+const context = (registry = loadRegistry()) => ({
+  registry,
   knownStoryTriggers: knownStoryTriggerIds,
   knownInteractions: createPhase0Interactions().ids(),
 });
 
 type Mutable = Record<string, unknown>;
 
-const issuesFor = (mutate: (manifest: Mutable) => void) => {
+const issuesFor = (mutate: (manifest: Mutable) => void, registry = loadRegistry()) => {
   const manifest = clone(loadGizaLevel()) as Mutable;
   mutate(manifest);
-  const result = loadLevel(manifest, context());
+  const result = loadLevel(manifest, context(registry));
   return result.ok ? [] : result.error;
+};
+
+/** A registry where one asset is pending, so the not-ready path has a case to test. */
+const registryWithPending = (assetId: string) => {
+  const registry = clone(loadRegistry()) as { assets: Mutable[] };
+  const asset = registry.assets.find((entry) => entry["assetId"] === assetId);
+  if (asset === undefined) throw new Error(`no such asset: ${assetId}`);
+  asset["status"] = "pending";
+  return registry as unknown as ReturnType<typeof loadRegistry>;
 };
 
 const structuresOf = (manifest: Mutable): Mutable[] => manifest["structures"] as Mutable[];
@@ -106,9 +115,15 @@ describe("level structures", () => {
   });
 
   it("rejects a structure model that is not ready", () => {
-    const issues = issuesFor((manifest) => {
-      firstStructure(manifest)["model"] = "prop.recorder.case";
-    });
+    // Every shipped asset is ready now, so the pending case is made here rather
+    // than borrowed from the registry: a test that depends on one asset still
+    // being unfinished breaks the day it is finished.
+    const issues = issuesFor(
+      (manifest) => {
+        firstStructure(manifest)["model"] = "prop.generator.small";
+      },
+      registryWithPending("prop.generator.small"),
+    );
     expect(issues.map((entry) => entry.code)).toContain("level.structure_model_not_ready");
   });
 });
