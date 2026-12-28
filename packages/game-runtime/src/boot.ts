@@ -218,11 +218,9 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
   const resolved = resolver.resolve(TERRAIN_ASSET as AssetId, { requireReady: true });
   if (!resolved.ok) return null;
 
-  // The registry keeps the coarse rings as LOD entries on one asset, and every
-  // path in it is already validated against the runtime tree, so the URL is the
-  // path with the same relative prefix the resolver puts on the first ring.
-  const lodPaths = (entry as { lods?: readonly { runtimePath?: string }[] }).lods ?? [];
-  const urls = [resolved.value.url, ...lodPaths.map((lod) => `./${lod.runtimePath ?? ""}`).filter((url) => url !== "./")];
+  // One mesh, one URL. The far ground used to be three rings; they overlapped
+  // and read as pale strips, so the asset is a single variable-density surface.
+  const urls = [resolved.value.url];
 
   const rings: Entity[] = [];
   for (const [index, url] of urls.entries()) {
