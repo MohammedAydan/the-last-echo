@@ -6,7 +6,7 @@
 // seed. Re-running the script reproduces the same textures byte for byte.
 //
 //   node tools/assets/scripts/make-hessian.mjs [outDir] [glbPath]
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import sharp from "sharp";
 import { NodeIO } from "@gltf-transform/core";
@@ -15,9 +15,9 @@ const outDir = process.argv[2] ?? "/tmp/hessian";
 const glbPath = process.argv[3] ?? "assets/runtime/materials/fabric_hessian.glb";
 
 const S = 1024; // texture size
-const PITCH = 8; // px per thread. 1024 / 8 = 128 threads per tile
+const PITCH = 16; // px per thread. 1024 / 16 = 64 threads per tile, 5.5 mm wide
 const THREADS = S / PITCH;
-const TILE_M = 0.25; // one tile covers 25 cm, so a thread is ~1.95 mm wide
+const TILE_M = 0.35; // one tile covers 25 cm, so a thread is ~1.95 mm wide
 const SEED = 1337;
 
 function mulberry32(a) {
@@ -52,13 +52,17 @@ const colBright = new Float32Array(THREADS);
 const rowBright = new Float32Array(THREADS);
 const colThick = new Float32Array(THREADS);
 const rowThick = new Float32Array(THREADS);
+// The per-thread variation has to be periodic in the thread index: random values
+// make the last thread and the first one disagree, and the texture then shows a
+// hard line at every tile edge on the bag.
+const wave = (i, k, phase) => Math.sin((i / THREADS) * Math.PI * 2 * k + phase);
 for (let i = 0; i < THREADS; i += 1) {
-  colOff[i] = (rnd() - 0.5) * 2.6;
-  rowOff[i] = (rnd() - 0.5) * 2.6;
-  colBright[i] = 1 + (rnd() - 0.5) * 0.20;
-  rowBright[i] = 1 + (rnd() - 0.5) * 0.20;
-  colThick[i] = 0.86 + rnd() * 0.28;
-  rowThick[i] = 0.86 + rnd() * 0.28;
+  colOff[i] = 1.1 * wave(i, 3, 0.2) + 0.7 * wave(i, 7, 1.1);
+  rowOff[i] = 1.1 * wave(i, 3, 2.0) + 0.7 * wave(i, 7, 0.3);
+  colBright[i] = 1 + 0.055 * wave(i, 5, 0.4) + 0.03 * wave(i, 11, 2.2);
+  rowBright[i] = 1 + 0.055 * wave(i, 5, 1.9) + 0.03 * wave(i, 11, 0.7);
+  colThick[i] = 0.97 + 0.07 * wave(i, 4, 1.7) + 0.04 * wave(i, 9, 0.1);
+  rowThick[i] = 0.97 + 0.07 * wave(i, 4, 0.6) + 0.04 * wave(i, 9, 2.5);
 }
 
 const height = new Float32Array(S * S);
@@ -84,15 +88,15 @@ for (let y = 0; y < S; y += 1) {
     const i = y * S + x;
     height[i] = h;
     // Slubs and fibre density: two octaves, both periodic.
-    const slub = vnoise((x / S) * 24, (y / S) * 24, 24, 7) * 0.6 + vnoise((x / S) * 64, (y / S) * 64, 64, 11) * 0.4;
-    const gap = 1 - 0.28 * Math.pow(1 - Math.max(warp, weft) / 1.1, 1.5);
-    shade[i] = (0.94 + 0.12 * slub) * gap * (0.97 + 0.06 * hash2(x, y, 3)) * ((ci + ri) % 2 === 0 ? colBright[ci] : rowBright[ri]);
+    const slub = vnoise((x / S) * 24, (y / S) * 24, 24, 7) * 0.10 + vnoise((x / S) * 64, (y / S) * 64, 64, 11) * 0.06;
+    const gap = 1 - 0.13 * Math.pow(1 - Math.max(warp, weft) / 1.1, 1.5);
+    shade[i] = (0.94 + 0.12 * slub) * gap * (0.98 + 0.035 * hash2(x, y, 3)) * ((ci + ri) % 2 === 0 ? colBright[ci] : rowBright[ri]);
   }
 }
 
 // Normal map from the height field (wrapped sampling so the map tiles).
 const normal = Buffer.alloc(S * S * 3);
-const strength = 2.6;
+const strength = 0.85; // at a metre a hessian weave is a soft tone, not a grid
 for (let y = 0; y < S; y += 1) {
   for (let x = 0; x < S; x += 1) {
     const xm = (x - 1 + S) % S, xp = (x + 1) % S;
@@ -150,6 +154,9 @@ const tex = async (path, name) => {
   const bytes = new Uint8Array(await sharp(path).toBuffer());
   return doc.createTexture(name).setImage(bytes).setMimeType("image/png");
 };
+// glTF leaves the sampler filters undefined, and a viewer that honours the
+// omission samples the texture without mipmaps: a 2 mm weave then beats into a
+// coarse plaid instead of averaging to a tone. Ask for trilinear explicitly.
 const mat = doc.createMaterial("mat.fabric.hessian_01")
   .setBaseColorTexture(await tex(albedoPng, "hessian_albedo"))
   .setNormalTexture(await tex(normalPng, "hessian_normal"))
@@ -164,6 +171,36 @@ const seam = doc.createMaterial("mat.fabric.hessian_seam_01")
 doc.createScene("scene");
 mkdirSync(dirname(glbPath), { recursive: true });
 await new NodeIO().write(glbPath, doc);
+
+// gltf-transform 4.5 does not expose sampler filters, so patch the GLB's JSON
+// chunk: without an explicit minFilter a viewer samples with no mipmaps and the
+// 2 mm weave beats into a coarse plaid instead of averaging to a tone.
+function patchSampler(path) {
+  const buf = readFileSync(path);
+  const jsonLen = buf.readUInt32LE(12);
+  const json = JSON.parse(buf.subarray(20, 20 + jsonLen).toString("utf8"));
+  json.samplers = json.samplers ?? [{}];
+  for (const s of json.samplers) {
+    s.minFilter = 9987; // LINEAR_MIPMAP_LINEAR
+    s.magFilter = 9728; // LINEAR
+    s.wrapS = 10497;
+    s.wrapT = 10497;
+  }
+  for (const t of json.textures ?? []) t.sampler = 0;
+  let text = JSON.stringify(json);
+  while (text.length % 4 !== 0) text += " ";
+  const jsonBuf = Buffer.from(text, "utf8");
+  const rest = buf.subarray(20 + jsonLen);
+  const header = Buffer.alloc(12);
+  header.write("glTF", 0, "ascii");
+  header.writeUInt32LE(2, 4);
+  header.writeUInt32LE(12 + 8 + jsonBuf.length + rest.length, 8);
+  const chunk = Buffer.alloc(8);
+  chunk.writeUInt32LE(jsonBuf.length, 0);
+  chunk.write("JSON", 4, "ascii");
+  writeFileSync(path, Buffer.concat([header, chunk, jsonBuf, rest]));
+}
+patchSampler(glbPath);
 writeFileSync(`${outDir}/hessian.json`, JSON.stringify({
   material: mat.getName(),
   seam: seam.getName(),
