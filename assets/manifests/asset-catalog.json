@@ -606,8 +606,8 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": null,
-      "bytes": 1527576,
-      "notes": "Open desert sand. Base colour, normal and packed AO/roughness/metal in one glTF material."
+      "bytes": 1386160,
+      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched."
     },
     {
       "assetId": "mat.sand.excavated_01",
@@ -777,7 +777,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
-      "bytes": 477488,
+      "bytes": 440196,
       "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment."
     },
     {
@@ -796,7 +796,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
-      "bytes": 477516,
+      "bytes": 440228,
       "notes": "Hessian sandbag, 42 cm, for stacking the lower course."
     },
     {
@@ -815,7 +815,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
-      "bytes": 477516,
+      "bytes": 440228,
       "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line."
     },
     {

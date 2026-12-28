@@ -638,7 +638,7 @@
       "licenseRecordId": "PH_TEX_AERIAL_SAND",
       "sourcePath": "assets/source/polyhaven_tex_aerial_sand/aerial_sand_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Open desert sand. Base colour, normal and packed AO/roughness/metal in one glTF material."
+      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched."
     },
     {
       "assetId": "mat.sand.excavated_01",

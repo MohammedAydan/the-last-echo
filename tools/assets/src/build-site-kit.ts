@@ -50,6 +50,18 @@ const materialImages = async (glbPath: string): Promise<MaterialImages> => {
   return { base, normal, orm };
 };
 
+/** Base colour only: the weave's normal map is what keeps it legible up close. */
+const gradeImage = async (
+  bytes: Uint8Array,
+  grade: { readonly saturation?: number; readonly brightness?: number },
+): Promise<Uint8Array> => {
+  const modulate: { saturation?: number; brightness?: number } = {};
+  if (grade.saturation !== undefined) modulate.saturation = grade.saturation;
+  if (grade.brightness !== undefined) modulate.brightness = grade.brightness;
+  const graded = await sharp(Buffer.from(bytes)).modulate(modulate).jpeg({ quality: 92 }).toBuffer();
+  return new Uint8Array(graded);
+};
+
 /** Site kit is small kit: 512 px is plenty and keeps three sandbags from costing 13 MB. */
 const shrink = async (bytes: Uint8Array, cap: number): Promise<Uint8Array> => {
   const metadata = await sharp(Buffer.from(bytes)).metadata();
@@ -78,13 +90,17 @@ const writeGlb = async (
   name: string,
   mesh: Mesh,
   images: MaterialImages,
+  grade?: { readonly saturation?: number; readonly brightness?: number },
 ): Promise<{ triangles: number; bytes: number }> => {
   const document = new Document();
   document.createBuffer();
+  const graded: MaterialImages = grade
+    ? { ...images, base: await gradeImage(images.base, grade) }
+    : images;
   const capped: MaterialImages = {
-    base: await shrink(images.base, 512),
-    normal: await shrink(images.normal, 512),
-    orm: await shrink(images.orm, 512),
+    base: await shrink(graded.base, 512),
+    normal: await shrink(graded.normal, 512),
+    orm: await shrink(graded.orm, 512),
   };
   const material = buildMaterial(document, name, capped);
   const position = document.createAccessor("Position").setType("VEC3").setArray(new Float32Array(mesh.positions));
@@ -357,6 +373,7 @@ interface KitItem {
   readonly materialGlb: string;
   readonly size: Vec3;
   readonly notes: string;
+  readonly grade?: { readonly saturation?: number; readonly brightness?: number };
 }
 
 const main = async (): Promise<void> => {
@@ -370,6 +387,7 @@ const main = async (): Promise<void> => {
       mesh: sandbag(0.5, 0.17, 0.29),
       materialGlb: "assets/runtime/materials/fabric_canvas.glb",
       size: [0.5, 0.17, 0.29],
+      grade: { saturation: 0.8, brightness: 0.55 },
       notes: "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment.",
     },
     {
@@ -378,6 +396,7 @@ const main = async (): Promise<void> => {
       mesh: sandbag(0.42, 0.14, 0.24),
       materialGlb: "assets/runtime/materials/fabric_canvas.glb",
       size: [0.42, 0.14, 0.24],
+      grade: { saturation: 0.8, brightness: 0.55 },
       notes: "Hessian sandbag, 42 cm, for stacking the lower course.",
     },
     {
@@ -386,6 +405,7 @@ const main = async (): Promise<void> => {
       mesh: sandbag(0.58, 0.19, 0.32),
       materialGlb: "assets/runtime/materials/fabric_canvas.glb",
       size: [0.58, 0.19, 0.32],
+      grade: { saturation: 0.8, brightness: 0.55 },
       notes: "Hessian sandbag, 58 cm, slumped. Breaks the course line.",
     },
     {
@@ -414,7 +434,7 @@ const main = async (): Promise<void> => {
 
   for (const item of items) {
     const images = item.assetId.includes("sandbag") ? cloth : timber;
-    const built = await writeGlb(item.runtimePath, item.assetId, item.mesh, images);
+    const built = await writeGlb(item.runtimePath, item.assetId, item.mesh, images, item.grade);
     const colliderPath = await writeCollider(item.runtimePath, item.size);
     const kind = item.assetId.startsWith("env.") ? "env" : "prop";
     const size = item.size.map((value) => Math.round(value * 100) / 100) as unknown as Vec3;
