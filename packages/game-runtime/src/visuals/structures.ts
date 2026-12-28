@@ -171,7 +171,10 @@ const strataRing = (
   ctx: StructureContext,
 ): number => {
   const capHeight = 0.12;
-  ring(parent, `${name}-cap`, outerW, outerD, innerW, innerD, top - capHeight, top, ctx.lib.sandBox);
+  // The cap is the ground the cut passes through, not a kerb: it takes the cut
+  // sand, which is darker and matte, instead of the pale ground surface that
+  // read as a concrete edge around every wall.
+  ring(parent, `${name}-cap`, outerW, outerD, innerW, innerD, top - capHeight, top, ctx.lib.sandCutBox);
   const halfW = innerW / 2;
   const halfD = innerD / 2;
   const wallTop = top - capHeight;
@@ -204,6 +207,7 @@ const pitFloor = (
   const normals: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
+  const colors: number[] = [];
 
   const height = (x: number, z: number): number => {
     const u = x / 5.3;
@@ -245,10 +249,20 @@ const pitFloor = (
       const nz = tz[0] * tx[1] - tz[1] * tx[0];
       const len = Math.hypot(nx, ny, nz) || 1;
       normals.push(nx / len, ny / len, nz / len);
-      // 1.2 m to the texture repeat, in metres rather than in box UVs: the
-      // sand scan carries its grain at that size, and stretched over two metres
-      // it reads as a painted plane.
-      uvs.push((x + w / 2) / 1.2, (z + d / 2) / 1.2);
+      // 0.8 m to the texture repeat, in metres rather than in box UVs: the sand
+      // scan carries its grain at that size, and stretched over two metres it
+      // reads as a painted plane.
+      uvs.push((x + w / 2) / 0.8, (z + d / 2) / 0.8);
+      // One colour across a floor is what makes it read as painted. A dug
+      // surface is patchy: damp clay where the middle is trodden, paler dry
+      // sand where it has been swept, and darker along the barrow ruts.
+      const damp = Math.exp(-((x * x) / (w * w * 0.09) + (z * z) / (d * d * 0.09)));
+      const patch = Math.sin(x * 1.7 + 0.4) * Math.sin(z * 2.3 + 1.1) * 0.5 + 0.5;
+      const swept = Math.sin(x * 0.6 + 2.1) * 0.5 + 0.5;
+      const rut = Math.exp(-(((z - 0.85) / 0.3) ** 2)) + Math.exp(-(((z - 1.25) / 0.3) ** 2));
+      const tone = 1.0 + patch * 0.16 - damp * 0.22 - rut * 0.1 + swept * 0.08;
+      // Slightly warmer in the damp, cooler where it has dried out.
+      colors.push(tone * 1.0, tone * (0.99 - damp * 0.02), tone * (0.95 + damp * 0.03));
     }
   }
   for (let row = 0; row < rows; row += 1) {
@@ -264,9 +278,14 @@ const pitFloor = (
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
+  // Dug earth is matte. A gloss here catches the sky and reads as a varnished
+  // table, which is the loudest thing wrong with a floor lit from above.
+  material.gloss = 0.02;
+  material.specular = new Color(0.02, 0.02, 0.02);
+  material.useMetalness = false;
   material.cull = CULLFACE_NONE;
   material.update();
-  meshEntity(ctx.app, group, "floor-ground", { positions, normals, uvs, indices }, material);
+  meshEntity(ctx.app, group, "floor-ground", { positions, normals, uvs, indices, colors }, material);
   return 1;
 };
 

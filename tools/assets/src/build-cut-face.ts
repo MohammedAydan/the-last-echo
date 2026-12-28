@@ -309,7 +309,10 @@ const main = async (): Promise<void> => {
   const orm = Buffer.alloc(SIZE * SIZE * 3);
   for (let index = 0; index < SIZE * SIZE; index += 1) {
     orm[index * 3] = occlusion[index * 3] ?? 255;
-    orm[index * 3 + 1] = ormRaw[index * 3 + 1] ?? 200;
+    // Roughness floor: the scan's own map leaves patches glossy enough to read
+    // as polished granite. Dug limestone is matte everywhere, so nothing comes
+    // back shinier than 0.78.
+    orm[index * 3 + 1] = Math.max(200, ormRaw[index * 3 + 1] ?? 200);
     orm[index * 3 + 2] = 0;
   }
   const ormJpeg = await sharp(orm, { raw: { width: SIZE, height: SIZE, channels: 3 } }).jpeg({ quality: 92 }).toBuffer();
