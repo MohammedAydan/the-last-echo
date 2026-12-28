@@ -82,6 +82,31 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
 
 const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
+
+  // Timber shoring: the working face of a cut is held up with planks, walings
+  // and props before anyone stands under it.
+  if (spec.variant === "timber") {
+    let shored = 0;
+    const planks = Math.max(2, Math.round(w / 0.3));
+    for (let index = 0; index < planks; index += 1) {
+      const width = w / planks;
+      box(group, `plank-${index}`, [width - 0.02, h, d], [-w / 2 + width * (index + 0.5), h / 2, 0], ctx.lib.timber);
+      shored += 1;
+    }
+    for (const level of [0.22, 0.62]) {
+      box(group, "waling", [w, 0.12, 0.12], [0, h * level, d / 2 + 0.08], ctx.lib.timber);
+      shored += 1;
+    }
+    const props = Math.max(1, Math.round(w / 3.2));
+    for (let index = 0; index < props; index += 1) {
+      const x = -w / 2 + (w * (index + 0.5)) / props;
+      beam(group, "prop", [x, h * 0.86, d / 2 + 0.1], [x, 0.08, d / 2 + 1.3], 0.11, ctx.lib.timber);
+      box(group, "sole", [0.5, 0.08, 0.5], [x, 0.04, d / 2 + 1.25], ctx.lib.timber, false);
+      shored += 2;
+    }
+    return shored;
+  }
+
   const courses = Math.max(1, Math.round(w / 2.4));
   for (let index = 0; index < courses; index += 1) {
     const width = w / courses;
@@ -293,6 +318,36 @@ const lamp = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
 
 const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
+
+  // A sealed doorway: the reason the trench is worth walking into.
+  if (spec.variant === "doorway") {
+    let nodes = 0;
+    box(group, "face", [w * 2.4, h, d], [0, h / 2, 0], ctx.lib.mudbrick);
+    nodes += 1;
+    box(group, "opening", [w * 0.9, h * 0.78, d * 0.5], [0, h * 0.39, d / 2 - d * 0.2], ctx.lib.interior, false);
+    nodes += 1;
+    for (const side of [-1, 1]) {
+      box(group, "jamb", [0.2, h * 0.86, 0.26], [side * w * 0.55, h * 0.43, d / 2], ctx.lib.limestone);
+      nodes += 1;
+    }
+    box(group, "lintel", [w * 1.35, 0.24, 0.28], [0, h * 0.9, d / 2], ctx.lib.limestone);
+    nodes += 1;
+    // Blocking stones, courses offset like real masonry, a couple missing.
+    for (let row = 0; row < 4; row += 1) {
+      const blocks = 3;
+      for (let column = 0; column < blocks; column += 1) {
+        if ((row === 1 && column === 2) || (row === 3 && column === 0)) continue;
+        const width = (w * 0.9) / blocks;
+        const x = -w * 0.45 + width * (column + 0.5) + (row % 2 === 0 ? 0 : width * 0.15);
+        box(group, "blocking", [width - 0.04, h * 0.17, 0.12], [x, h * 0.09 + row * h * 0.19, d / 2 + 0.04], ctx.lib.limestone);
+        nodes += 1;
+      }
+    }
+    box(group, "lamp", [0.16, 0.1, 0.1], [w * 0.5, h * 0.72, d / 2 + 0.16], ctx.lib.lamp, false);
+    nodes += 1;
+    return nodes;
+  }
+
   box(group, "board", [w, h * 0.6, 0.05], [0, h * 0.62, 0], ctx.lib.canvas);
   box(group, "stripe", [w, 0.09, 0.06], [0, h * 0.78, 0.01], ctx.lib.accent, false);
   for (const sx of [-1, 1]) {

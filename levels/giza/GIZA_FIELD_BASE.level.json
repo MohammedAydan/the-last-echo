@@ -156,8 +156,8 @@
       ],
       "size": [
         11,
-        1.8,
-        2.8
+        2.4,
+        3.4
       ]
     },
     {
@@ -190,18 +190,20 @@
       "yaw": 90
     },
     {
-      "id": "trench_revetment_s",
+      "id": "trench_shoring_s",
       "kind": "revetment",
       "position": [
         -2.5,
-        -1.8,
-        9.75
+        -2.4,
+        10.0
       ],
       "size": [
-        7.0,
-        1.5,
-        0.3
-      ]
+        9.0,
+        2.2,
+        0.2
+      ],
+      "variant": "timber",
+      "yaw": 180
     },
     {
       "id": "scaffold_main",
@@ -235,13 +237,13 @@
       "id": "ladder_trench",
       "kind": "ladder",
       "position": [
-        -7.4,
-        -1.8,
+        -7.2,
+        -2.4,
         8.5
       ],
       "size": [
         0.5,
-        2.1,
+        2.7,
         0.2
       ],
       "yaw": 90
@@ -541,6 +543,97 @@
         0.3
       ],
       "variant": "lit"
+    },
+    {
+      "id": "trench_shoring_n",
+      "kind": "revetment",
+      "position": [
+        -2.5,
+        -2.4,
+        7.0
+      ],
+      "size": [
+        9.0,
+        2.2,
+        0.2
+      ],
+      "variant": "timber"
+    },
+    {
+      "id": "trench_doorway",
+      "kind": "sign",
+      "position": [
+        -8.1,
+        -2.4,
+        8.5
+      ],
+      "size": [
+        1.6,
+        2.5,
+        0.45
+      ],
+      "variant": "doorway",
+      "yaw": 90
+    },
+    {
+      "id": "trench_lamp",
+      "kind": "lamp",
+      "position": [
+        -6.4,
+        -2.4,
+        7.6
+      ],
+      "size": [
+        0.3,
+        2.3,
+        0.3
+      ],
+      "variant": "lit"
+    },
+    {
+      "id": "trench_crate",
+      "kind": "crate",
+      "position": [
+        -1.0,
+        -2.4,
+        9.2
+      ],
+      "size": [
+        0.9,
+        0.6,
+        0.55
+      ],
+      "yaw": 12
+    },
+    {
+      "id": "trench_bench",
+      "kind": "crate",
+      "position": [
+        0.6,
+        -2.4,
+        7.8
+      ],
+      "size": [
+        1.1,
+        0.5,
+        0.5
+      ],
+      "yaw": -6
+    },
+    {
+      "id": "trench_canopy",
+      "kind": "canopy",
+      "position": [
+        1.6,
+        0,
+        8.5
+      ],
+      "size": [
+        3.0,
+        2.2,
+        4.4
+      ],
+      "yaw": 4
     }
   ],
   "audioZones": [
@@ -640,42 +733,42 @@
     {
       "id": "trench_n",
       "min": [
-        -8.0,
+        -8.2,
         0,
-        7.0
+        6.65
       ],
       "max": [
         3.0,
         0.8,
-        7.2
+        6.85
       ],
       "surface": "sand"
     },
     {
       "id": "trench_s",
       "min": [
-        -8.0,
+        -8.2,
         0,
-        9.8
+        10.15
       ],
       "max": [
         3.0,
         0.8,
-        10.0
+        10.35
       ],
       "surface": "sand"
     },
     {
       "id": "trench_w",
       "min": [
-        -8.2,
+        -8.4,
         0,
-        7.1
+        6.7
       ],
       "max": [
-        -8.0,
+        -8.2,
         0.8,
-        9.9
+        10.3
       ],
       "surface": "sand"
     },
@@ -812,6 +905,18 @@
       "loop": true,
       "gainDb": -12,
       "maxDistance": 22
+    },
+    {
+      "id": "doorway_draught",
+      "event": "audio.ambience.tunnel",
+      "position": [
+        -8.0,
+        -1.2,
+        8.5
+      ],
+      "loop": true,
+      "gainDb": -14,
+      "maxDistance": 14
     }
   ]
 }

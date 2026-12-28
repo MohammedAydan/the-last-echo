@@ -46,6 +46,9 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "10-pit-low-angle", position: [5, -2.6, 11], lookAt: [14, 2.2, 3], pitch: 5 },
   { name: "11-trench", position: [1, 0, 5.5], lookAt: [-6, -1.2, 8.5] },
   { name: "12-camp-lamp", position: [-4.5, 0, 6.0], lookAt: [-1.2, 1.6, 8.6] },
+  { name: "13-trench-interior", position: [1.2, -2.4, 8.5], lookAt: [-8, -1.2, 8.5] },
+  { name: "14-doorway", position: [-5.2, -2.4, 8.5], lookAt: [-8.2, -0.6, 8.5] },
+  { name: "15-trench-from-rim", position: [-3.0, 0, 4.6], lookAt: [-6.0, -1.8, 8.5] },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
@@ -70,6 +73,13 @@ const main = async (): Promise<void> => {
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);
+    // The recorder panel belongs to the player's UI, not to a place: hide it so
+    // a capture shows the level.
+    await page.evaluate(() => {
+      for (const panel of Array.from(document.querySelectorAll(".recorder-panel"))) {
+        (panel as HTMLElement).style.display = "none";
+      }
+    });
 
     const diagnostics = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];

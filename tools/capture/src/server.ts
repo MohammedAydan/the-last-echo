@@ -3,7 +3,7 @@
  * `pnpm smoke` and `pnpm bench` are single commands.
  */
 import { spawn, type ChildProcess } from "node:child_process";
-import { REPO_ROOT } from "./paths.js";
+import { CAPTURE_PORT, REPO_ROOT } from "./paths.js";
 
 export interface PreviewServer {
   readonly url: string;
@@ -26,7 +26,7 @@ const waitForUrl = async (url: string, timeoutMs: number): Promise<boolean> => {
 
 export const startPreviewServer = async (url: string): Promise<PreviewServer> => {
   const command = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
-  const child: ChildProcess = spawn(command, ["--filter", "@echo/game-runtime", "preview"], {
+  const child: ChildProcess = spawn(command, ["--filter", "@echo/game-runtime", "preview", "--port", String(CAPTURE_PORT)], {
     cwd: REPO_ROOT,
     stdio: "ignore",
     shell: process.platform === "win32",

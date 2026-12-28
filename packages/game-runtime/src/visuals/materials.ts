@@ -31,8 +31,8 @@ const surface = (app: Application, spec: SurfaceSpec): Surface => {
 
 const scale = (base: Rgb, factor: number): Rgb => [base[0] * factor, base[1] * factor, base[2] * factor];
 
-const SAND: Rgb = [178, 165, 143];
-const SAND_DEEP: Rgb = [176, 158, 133];
+const SAND: Rgb = [152, 141, 121];
+const SAND_DEEP: Rgb = [150, 134, 112];
 const MUD: Rgb = [168, 140, 104];
 const STONE: Rgb = [199, 190, 170];
 const TIMBER: Rgb = [134, 116, 92];
