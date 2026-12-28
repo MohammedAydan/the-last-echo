@@ -3,7 +3,7 @@ name = "the-last-echo"
 version = "0.1.0"
 description = "THE LAST ECHO desktop shell"
 edition = "2021"
-rust-version = "1.92"
+rust-version = "1.97"
 
 [lib]
 name = "the_last_echo_lib"
