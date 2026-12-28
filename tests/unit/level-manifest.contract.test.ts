@@ -33,6 +33,15 @@ describe("level manifest contract", () => {
         "trunk_01",
         "trunk_02",
         "trunk_03",
+        "crate_01",
+        "crate_02",
+        "crate_03",
+        "chest_trench_01",
+        "table_field_01",
+        "ladder_pit_lower",
+        "ladder_pit_upper",
+        "ladder_trench_lower",
+        "ladder_trench_upper",
       ]);
     }
   });

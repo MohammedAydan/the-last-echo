@@ -107,7 +107,7 @@ describe("level structures", () => {
 
   it("rejects a structure model that is not ready", () => {
     const issues = issuesFor((manifest) => {
-      firstStructure(manifest)["model"] = "prop.generator.small";
+      firstStructure(manifest)["model"] = "prop.recorder.case";
     });
     expect(issues.map((entry) => entry.code)).toContain("level.structure_model_not_ready");
   });

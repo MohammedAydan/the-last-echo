@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "levelId": "GIZA_FIELD_BASE",
-  "displayName": "غبار فوق الهضبة",
+  "displayName": "\u063a\u0628\u0627\u0631 \u0641\u0648\u0642 \u0627\u0644\u0647\u0636\u0628\u0629",
   "worldBounds": {
     "x": 800,
     "y": 700,
@@ -129,6 +129,105 @@
       "yaw": 75,
       "interactive": false,
       "scale": 1.0
+    },
+    {
+      "id": "crate_01",
+      "asset": "prop.crate.wooden_01",
+      "position": [
+        -3.4,
+        0,
+        7.4
+      ],
+      "yaw": 8,
+      "interactive": false
+    },
+    {
+      "id": "crate_02",
+      "asset": "prop.crate.wooden_02",
+      "position": [
+        -2.4,
+        0,
+        8.1
+      ],
+      "yaw": -14,
+      "interactive": false
+    },
+    {
+      "id": "crate_03",
+      "asset": "prop.crate.military_01",
+      "position": [
+        -3.3,
+        0.35,
+        7.45
+      ],
+      "yaw": 26,
+      "interactive": false
+    },
+    {
+      "id": "chest_trench_01",
+      "asset": "prop.chest.wooden_01",
+      "position": [
+        -1.0,
+        -2.4,
+        9.2
+      ],
+      "yaw": 12,
+      "interactive": false
+    },
+    {
+      "id": "table_field_01",
+      "asset": "prop.table.field_01",
+      "position": [
+        -1.6,
+        0,
+        12.0
+      ],
+      "yaw": 12,
+      "interactive": false
+    },
+    {
+      "id": "ladder_pit_lower",
+      "asset": "prop.ladder.wooden_02",
+      "position": [
+        16.6,
+        -2.8,
+        11.4
+      ],
+      "yaw": 0,
+      "interactive": false
+    },
+    {
+      "id": "ladder_pit_upper",
+      "asset": "prop.ladder.wooden_02",
+      "position": [
+        16.35,
+        -1.15,
+        11.4
+      ],
+      "yaw": 0,
+      "interactive": false
+    },
+    {
+      "id": "ladder_trench_lower",
+      "asset": "prop.ladder.wooden_01",
+      "position": [
+        -7.2,
+        -2.4,
+        8.5
+      ],
+      "yaw": 90,
+      "interactive": false
+    },
+    {
+      "id": "ladder_trench_upper",
+      "asset": "prop.ladder.wooden_01",
+      "position": [
+        -7.2,
+        -1.1,
+        8.5
+      ],
+      "yaw": 90,
+      "interactive": false
     }
   ],
   "structures": [
@@ -218,35 +317,6 @@
         3.6,
         3.2
       ]
-    },
-    {
-      "id": "ladder_pit",
-      "kind": "ladder",
-      "position": [
-        16.6,
-        -2.8,
-        11.4
-      ],
-      "size": [
-        0.6,
-        3.3,
-        0.2
-      ]
-    },
-    {
-      "id": "ladder_trench",
-      "kind": "ladder",
-      "position": [
-        -7.2,
-        -2.4,
-        8.5
-      ],
-      "size": [
-        0.5,
-        2.7,
-        0.2
-      ],
-      "yaw": 90
     },
     {
       "id": "rope_pit_n",
@@ -470,51 +540,6 @@
       "yaw": 12
     },
     {
-      "id": "crate_a",
-      "kind": "crate",
-      "position": [
-        -3.4,
-        0,
-        7.4
-      ],
-      "size": [
-        1.0,
-        0.72,
-        0.72
-      ],
-      "yaw": 8
-    },
-    {
-      "id": "crate_b",
-      "kind": "crate",
-      "position": [
-        -2.4,
-        0,
-        8.1
-      ],
-      "size": [
-        0.8,
-        0.6,
-        0.6
-      ],
-      "yaw": -14
-    },
-    {
-      "id": "crate_c",
-      "kind": "crate",
-      "position": [
-        -3.3,
-        0.72,
-        7.45
-      ],
-      "size": [
-        0.75,
-        0.55,
-        0.55
-      ],
-      "yaw": 26
-    },
-    {
       "id": "lamp_camp",
       "kind": "lamp",
       "position": [
@@ -589,36 +614,6 @@
         0.3
       ],
       "variant": "lit"
-    },
-    {
-      "id": "trench_crate",
-      "kind": "crate",
-      "position": [
-        -1.0,
-        -2.4,
-        9.2
-      ],
-      "size": [
-        0.9,
-        0.6,
-        0.55
-      ],
-      "yaw": 12
-    },
-    {
-      "id": "trench_bench",
-      "kind": "crate",
-      "position": [
-        0.6,
-        -2.4,
-        7.8
-      ],
-      "size": [
-        1.1,
-        0.5,
-        0.5
-      ],
-      "yaw": -6
     },
     {
       "id": "trench_canopy",
