@@ -122,7 +122,7 @@ export const buildScene = (
   // The face keeps more of its albedo than the ground does: it is stone in
   // shadow for most of the day, and the occlusion baked into it already
   // carries the depth.
-  adoptMaps(materials.limestone, materialOverrides.stone, 1.5);
+  adoptMaps(materials.limestone, materialOverrides.stone, 4.0);
   // Cloth, timber, steel and rope are lit by the sky as much as by the sun, so
   // their albedo comes down less than the sand's or a tent goes to silhouette.
   adoptMaps(materials.canvas, materialOverrides.canvas, 0.86);
