@@ -40,6 +40,8 @@ export interface FrameCost {
    * number zone streaming is meant to move.
    */
   readonly residentAssetBytes: number;
+  /** Visible mesh instances per scene group: where the forward draws come from. */
+  readonly drawGroups: Record<string, number>;
   /** How many drawn entities sit at each LOD tier. Tier 0 only until LOD lands. */
   readonly tiers: Readonly<Record<string, number>>;
 }
@@ -98,6 +100,38 @@ const enabledTriangles = (root: {
   return triangles;
 };
 
+/**
+ * Visible mesh instances per group, where a group is the first child under
+ * level-root (ground, structures, the placed props). Each visible instance is
+ * one draw in the forward pass, so this says which part of the scene the draw
+ * calls come from instead of leaving it to a guess.
+ */
+const meshInstancesByGroup = (root: { children?: unknown[] }): Record<string, number> => {
+  const groups: Record<string, number> = {};
+  interface Node {
+    name?: string;
+    enabled?: boolean;
+    children?: Node[];
+    render?: { enabled?: boolean; visible?: boolean; meshInstances?: { visible?: boolean }[] };
+  }
+  const visit = (node: Node, group: string): void => {
+    if (node.enabled === false) return;
+    const name = typeof node.name === "string" ? node.name : "";
+    const nextGroup = group === "" ? (name === "level-root" ? "level-root" : "") : group === "level-root" ? name : group;
+    const render = node.render;
+    if (render !== undefined && render.enabled !== false && render.visible !== false) {
+      for (const instance of render.meshInstances ?? []) {
+        if (instance.visible === false) continue;
+        const key = nextGroup === "" || nextGroup === "level-root" ? "root" : nextGroup;
+        groups[key] = (groups[key] ?? 0) + 1;
+      }
+    }
+    for (const child of node.children ?? []) visit(child, nextGroup);
+  };
+  for (const child of (root.children ?? []) as Node[]) visit(child, "");
+  return groups;
+};
+
 export interface CostProbe {
   /** The frames recorded so far, oldest first. */
   readonly frames: readonly FrameCost[];
@@ -152,6 +186,7 @@ export const attachCostProbe = (app: {
       primitives: enabledTriangles(app.root),
       textureBytes: textureBytes(app),
       residentAssetBytes: fetchedAssetBytes(),
+      drawGroups: meshInstancesByGroup(app.root as { children?: unknown[] }),
       tiers,
     };
     scope.__ECHO_COST__ = cost;
