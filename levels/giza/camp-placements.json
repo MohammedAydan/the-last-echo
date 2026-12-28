@@ -3,33 +3,577 @@
   "level": "giza/GIZA_FIELD_BASE.level.json",
   "note": "The camp as it should be dressed, one entry per prop, with the name the asset library uses and the registry id it will get. `pnpm placement:apply` places every entry whose registry id resolves as ready and leaves the rest alone, so this file is the plan and the level is the result.",
   "placements": [
-    { "id": "lantern_table_01", "library": "Lantern_01", "asset": "prop.lantern.hurricane_01", "position": [-1.15, 0.92, 12.3], "yaw": 24, "scale": 1, "note": "On the survey table, which is where the light for the record cards goes." },
-    { "id": "lantern_tent_a", "library": "Lantern_01", "asset": "prop.lantern.hurricane_01", "position": [-5.85, 0, 9.1], "yaw": 0, "scale": 1, "note": "Hung at the tent door." },
-    { "id": "lantern_trench", "library": "Lantern_01", "asset": "prop.lantern.hurricane_01", "position": [4.4, 0, 8.2], "yaw": 12, "scale": 1, "note": "At the trench shoring, on the rim." },
-    { "id": "crate_period_01", "library": "crate_period", "asset": "prop.crate.period_01", "position": [-3.1, 0, 13.7], "yaw": 21, "scale": 1, "note": "The stencilled period crate, turned so the lettering faces the camp." },
-    { "id": "crate_plain_01", "library": "crate_wooden_01", "asset": "prop.crate.wooden_01", "position": [-4.0, 0, 14.1], "yaw": 48, "scale": 1, "note": "Second crate on the ground, off square." },
-    { "id": "crate_plain_02", "library": "crate_wooden_02", "asset": "prop.crate.wooden_02", "position": [-3.6, 0.42, 13.85], "yaw": 9, "scale": 1, "note": "Stacked on the first, which is how crates end up." },
-    { "id": "barrel_01", "library": "barrel_wooden", "asset": "prop.barrel.wooden_01", "position": [-4.9, 0, 14.5], "yaw": 0, "scale": 1, "note": "Water barrel, upright and clear of the walkway." },
-    { "id": "bucket_01", "library": "bucket", "asset": "prop.bucket.metal_01", "position": [0.7, 0, 11.2], "yaw": 30, "scale": 1, "note": "Dump bucket off the spoil walkway." },
-    { "id": "bucket_02", "library": "bucket", "asset": "prop.bucket.metal_01", "position": [2.5, 0, 9.4], "yaw": 74, "scale": 1, "note": "Second bucket by the cut." },
-    { "id": "basket_01", "library": "basket", "asset": "prop.basket.woven_01", "position": [-1.0, 0, 12.9], "yaw": 18, "scale": 1, "note": "Find basket under the table." },
-    { "id": "basket_02", "library": "basket", "asset": "prop.basket.woven_01", "position": [5.3, 0, 9.8], "yaw": 60, "scale": 1, "note": "Second basket at the trench head." },
-    { "id": "chair_01", "library": "chair", "asset": "prop.chair.folding_01", "position": [-2.6, 0, 11.2], "yaw": 148, "scale": 1, "note": "Faces the table." },
-    { "id": "chair_02", "library": "chair", "asset": "prop.chair.folding_01", "position": [-0.7, 0, 10.8], "yaw": 196, "scale": 1, "note": "The second chair, pulled back." },
-    { "id": "cot_01", "library": "cot_iron", "asset": "prop.cot.iron_01", "position": [-7.2, 0, 10.3], "yaw": 90, "scale": 1, "note": "Inside tent_a, along the ridge." },
-    { "id": "broom_01", "library": "broom", "asset": "prop.broom.bristle_01", "position": [-5.4, 0, 11.6], "yaw": 35, "scale": 1, "note": "Leant by the tent, which is where a broom lives." },
-    { "id": "watercan_01", "library": "water_can", "asset": "prop.watercan.metal_01", "position": [-4.4, 0, 12.4], "yaw": 12, "scale": 1, "note": "Drinking water, next to the barrel." },
-    { "id": "crowbar_01", "library": "crowbar", "asset": "prop.tool.crowbar_01", "position": [6.8, 0, 9.2], "yaw": 112, "scale": 1, "note": "Laid down at the cut, not stood up." },
-    { "id": "axe_01", "library": "axe", "asset": "prop.tool.axe_01", "position": [7.4, 0, 9.6], "yaw": 68, "scale": 1, "note": "Beside the crowbar." },
-    { "id": "trowel_01", "library": "trowel", "asset": "prop.tool.trowel_01", "position": [0.9, 0, 9.9], "yaw": 40, "scale": 1, "note": "Left where it was put down at the rim." },
-    { "id": "prybar_01", "library": "pry_bar", "asset": "prop.tool.prybar_01", "position": [8.2, 0, 8.6], "yaw": 20, "scale": 1, "note": "For lifting the limestone blocks in the pit floor." },
-    { "id": "hammer_01", "library": "hammer", "asset": "prop.tool.hammer_01", "position": [-1.9, 0, 12.2], "yaw": 130, "scale": 1, "note": "On the table end." },
-    { "id": "compass_01", "library": "compass", "asset": "prop.compass.brass_01", "position": [-1.3, 0.9, 11.85], "yaw": 0, "scale": 1, "note": "Open on the survey table: this is a 1926 survey, the compass is the instrument." },
-    { "id": "ladder_01", "library": "ladder", "asset": "prop.ladder.wooden_01", "position": [13.6, 0, 9.0], "yaw": 68, "scale": 1, "note": "Into the pit, on the east edge." },
-    { "id": "ladder_02", "library": "ladder", "asset": "prop.ladder.wooden_01", "position": [10.4, 0, 7.4], "yaw": 40, "scale": 1, "note": "Second ladder at the north edge." },
-    { "id": "stones_spoil_01", "library": "stone_01", "asset": "env.rock.small_01", "position": [20.2, 0, 13.4], "yaw": 15, "scale": 1, "note": "Rubble spilling off the spoil." },
-    { "id": "stones_spoil_02", "library": "stone_01", "asset": "env.rock.small_01", "position": [16.4, 0, 16.1], "yaw": 80, "scale": 1, "note": "Second stone off the spoil." },
-    { "id": "stones_camp_01", "library": "stone_01", "asset": "env.rock.small_01", "position": [-6.2, 0, 6.4], "yaw": 120, "scale": 1, "note": "A stone the camp has been walking round for a week." },
-    { "id": "shoring_01", "library": "modular_wooden_pier", "asset": "prop.shoring.timber_01", "position": [2.6, 0, 6.6], "yaw": 0, "scale": 1, "note": "A 19 m pier cut down to the shoring lengths the trench needs." }
+    {
+      "id": "lantern_table_01",
+      "library": "Lantern_01",
+      "asset": "prop.lantern.hurricane_01",
+      "position": [
+        -1.15,
+        0.92,
+        12.3
+      ],
+      "yaw": 24,
+      "scale": 1,
+      "note": "On the survey table, which is where the light for the record cards goes."
+    },
+    {
+      "id": "lantern_tent_a",
+      "library": "Lantern_01",
+      "asset": "prop.lantern.hurricane_01",
+      "position": [
+        -5.85,
+        0,
+        9.1
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "note": "Hung at the tent door."
+    },
+    {
+      "id": "lantern_trench",
+      "library": "Lantern_01",
+      "asset": "prop.lantern.hurricane_01",
+      "position": [
+        4.4,
+        0,
+        8.2
+      ],
+      "yaw": 12,
+      "scale": 1,
+      "note": "At the trench shoring, on the rim."
+    },
+    {
+      "id": "crate_period_01",
+      "library": "crate_period",
+      "asset": "prop.crate.period_01",
+      "position": [
+        -3.1,
+        0,
+        13.7
+      ],
+      "yaw": 21,
+      "scale": 1,
+      "note": "The stencilled period crate, turned so the lettering faces the camp."
+    },
+    {
+      "id": "crate_plain_01",
+      "library": "crate_wooden_01",
+      "asset": "prop.crate.wooden_01",
+      "position": [
+        -4.0,
+        0,
+        14.1
+      ],
+      "yaw": 48,
+      "scale": 1,
+      "note": "Second crate on the ground, off square."
+    },
+    {
+      "id": "crate_plain_02",
+      "library": "crate_wooden_02",
+      "asset": "prop.crate.wooden_02",
+      "position": [
+        -3.6,
+        0.42,
+        13.85
+      ],
+      "yaw": 9,
+      "scale": 1,
+      "note": "Stacked on the first, which is how crates end up."
+    },
+    {
+      "id": "barrel_01",
+      "library": "barrel_wooden",
+      "asset": "prop.barrel.wooden_01",
+      "position": [
+        -4.9,
+        0,
+        14.5
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "note": "Water barrel, upright and clear of the walkway."
+    },
+    {
+      "id": "bucket_01",
+      "library": "bucket",
+      "asset": "prop.bucket.metal_01",
+      "position": [
+        0.7,
+        0,
+        11.2
+      ],
+      "yaw": 30,
+      "scale": 1,
+      "note": "Dump bucket off the spoil walkway."
+    },
+    {
+      "id": "bucket_02",
+      "library": "bucket",
+      "asset": "prop.bucket.metal_01",
+      "position": [
+        2.5,
+        0,
+        9.4
+      ],
+      "yaw": 74,
+      "scale": 1,
+      "note": "Second bucket by the cut."
+    },
+    {
+      "id": "basket_01",
+      "library": "basket",
+      "asset": "prop.basket.woven_01",
+      "position": [
+        -1.0,
+        0,
+        12.9
+      ],
+      "yaw": 18,
+      "scale": 1,
+      "note": "Find basket under the table."
+    },
+    {
+      "id": "basket_02",
+      "library": "basket",
+      "asset": "prop.basket.woven_01",
+      "position": [
+        5.3,
+        0,
+        9.8
+      ],
+      "yaw": 60,
+      "scale": 1,
+      "note": "Second basket at the trench head."
+    },
+    {
+      "id": "chair_01",
+      "library": "chair",
+      "asset": "prop.chair.folding_01",
+      "position": [
+        -2.6,
+        0,
+        11.2
+      ],
+      "yaw": 148,
+      "scale": 1,
+      "note": "Faces the table."
+    },
+    {
+      "id": "chair_02",
+      "library": "chair",
+      "asset": "prop.chair.folding_01",
+      "position": [
+        -0.7,
+        0,
+        10.8
+      ],
+      "yaw": 196,
+      "scale": 1,
+      "note": "The second chair, pulled back."
+    },
+    {
+      "id": "cot_01",
+      "library": "cot_iron",
+      "asset": "prop.cot.iron_01",
+      "position": [
+        -7.2,
+        0,
+        10.3
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "note": "Inside tent_a, along the ridge."
+    },
+    {
+      "id": "broom_01",
+      "library": "broom",
+      "asset": "prop.broom.bristle_01",
+      "position": [
+        -5.4,
+        0,
+        11.6
+      ],
+      "yaw": 35,
+      "scale": 1,
+      "note": "Leant by the tent, which is where a broom lives."
+    },
+    {
+      "id": "watercan_01",
+      "library": "water_can",
+      "asset": "prop.watercan.metal_01",
+      "position": [
+        -4.4,
+        0,
+        12.4
+      ],
+      "yaw": 12,
+      "scale": 1,
+      "note": "Drinking water, next to the barrel."
+    },
+    {
+      "id": "crowbar_01",
+      "library": "crowbar",
+      "asset": "prop.tool.crowbar_01",
+      "position": [
+        6.8,
+        0,
+        9.2
+      ],
+      "yaw": 112,
+      "scale": 1,
+      "note": "Laid down at the cut, not stood up."
+    },
+    {
+      "id": "axe_01",
+      "library": "axe",
+      "asset": "prop.tool.axe_01",
+      "position": [
+        7.4,
+        0,
+        9.6
+      ],
+      "yaw": 68,
+      "scale": 1,
+      "note": "Beside the crowbar."
+    },
+    {
+      "id": "trowel_01",
+      "library": "trowel",
+      "asset": "prop.tool.trowel_01",
+      "position": [
+        0.9,
+        0,
+        9.9
+      ],
+      "yaw": 40,
+      "scale": 1,
+      "note": "Left where it was put down at the rim."
+    },
+    {
+      "id": "prybar_01",
+      "library": "pry_bar",
+      "asset": "prop.tool.prybar_01",
+      "position": [
+        8.2,
+        0,
+        8.6
+      ],
+      "yaw": 20,
+      "scale": 1,
+      "note": "For lifting the limestone blocks in the pit floor."
+    },
+    {
+      "id": "hammer_01",
+      "library": "hammer",
+      "asset": "prop.tool.hammer_01",
+      "position": [
+        -1.9,
+        0,
+        12.2
+      ],
+      "yaw": 130,
+      "scale": 1,
+      "note": "On the table end."
+    },
+    {
+      "id": "compass_01",
+      "library": "compass",
+      "asset": "prop.compass.brass_01",
+      "position": [
+        -1.3,
+        0.9,
+        11.85
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "note": "Open on the survey table: this is a 1926 survey, the compass is the instrument."
+    },
+    {
+      "id": "ladder_01",
+      "library": "ladder",
+      "asset": "prop.ladder.wooden_01",
+      "position": [
+        13.6,
+        0,
+        9.0
+      ],
+      "yaw": 68,
+      "scale": 1,
+      "note": "Into the pit, on the east edge."
+    },
+    {
+      "id": "ladder_02",
+      "library": "ladder",
+      "asset": "prop.ladder.wooden_01",
+      "position": [
+        10.4,
+        0,
+        7.4
+      ],
+      "yaw": 40,
+      "scale": 1,
+      "note": "Second ladder at the north edge."
+    },
+    {
+      "id": "stones_spoil_01",
+      "library": "stone_01",
+      "asset": "env.rock.small_01",
+      "position": [
+        20.2,
+        0,
+        13.4
+      ],
+      "yaw": 15,
+      "scale": 1,
+      "note": "Rubble spilling off the spoil."
+    },
+    {
+      "id": "stones_spoil_02",
+      "library": "stone_01",
+      "asset": "env.rock.small_01",
+      "position": [
+        16.4,
+        0,
+        16.1
+      ],
+      "yaw": 80,
+      "scale": 1,
+      "note": "Second stone off the spoil."
+    },
+    {
+      "id": "stones_camp_01",
+      "library": "stone_01",
+      "asset": "env.rock.small_01",
+      "position": [
+        -6.2,
+        0,
+        6.4
+      ],
+      "yaw": 120,
+      "scale": 1,
+      "note": "A stone the camp has been walking round for a week."
+    },
+    {
+      "id": "shoring_01",
+      "library": "modular_wooden_pier",
+      "asset": "prop.shoring.timber_01",
+      "position": [
+        2.6,
+        0,
+        6.6
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "note": "A 19 m pier cut down to the shoring lengths the trench needs."
+    },
+    {
+      "id": "ostrakon_01",
+      "library": "Greek ostrakon (tax receipt)",
+      "asset": "prop.artifact.ostrakon_01",
+      "position": [
+        -1.92,
+        0.9,
+        12.05
+      ],
+      "yaw": 18,
+      "scale": 1,
+      "note": "The hero find: real writing, and it sits where the player stops to look."
+    },
+    {
+      "id": "lamp_oil_01",
+      "library": "Oil lamp, frog type",
+      "asset": "prop.artifact.oil_lamp_01",
+      "position": [
+        -1.35,
+        0.9,
+        12.2
+      ],
+      "yaw": 64,
+      "scale": 1,
+      "note": "Survey table, beside the record cards."
+    },
+    {
+      "id": "udjat_01",
+      "library": "Udjat Eye of Ra (faience)",
+      "asset": "prop.artifact.udjat_eye_01",
+      "position": [
+        -2.2,
+        0.9,
+        11.86
+      ],
+      "yaw": 12,
+      "scale": 1,
+      "note": "Faience amulet, lit so it reads from the player's side of the table."
+    },
+    {
+      "id": "udjat_02",
+      "library": "Udjat Eye of Ra (with MTL)",
+      "asset": "prop.artifact.udjat_eye_02",
+      "position": [
+        -1.06,
+        0.9,
+        11.9
+      ],
+      "yaw": -24,
+      "scale": 1,
+      "note": "Second amulet, turned the other way so the pair does not look stamped."
+    },
+    {
+      "id": "isis_01",
+      "library": "Goddess Isis",
+      "asset": "prop.artifact.isis_01",
+      "position": [
+        -1.6,
+        0.9,
+        11.74
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "note": "Bronze figure at the back of the table."
+    },
+    {
+      "id": "rope_coil_01",
+      "library": "Rope Coil - Low Poly Medieval",
+      "asset": "prop.artifact.rope_coil_01",
+      "position": [
+        18.4,
+        0,
+        12.1
+      ],
+      "yaw": 35,
+      "scale": 1,
+      "note": "Spoil side, where rope is dropped."
+    },
+    {
+      "id": "flint_01",
+      "library": "Shoulder point 2",
+      "asset": "prop.artifact.flint_point_01",
+      "position": [
+        17.2,
+        0,
+        13.4
+      ],
+      "yaw": 80,
+      "scale": 1,
+      "note": "Flint point in the spoil: the small find that tells the eye this is a real dig."
+    },
+    {
+      "id": "potsherd_01",
+      "library": "Fragmente eines Kantharos",
+      "asset": "prop.artifact.potsherd_01",
+      "position": [
+        19.4,
+        0,
+        14.1
+      ],
+      "yaw": 140,
+      "scale": 1,
+      "note": "Broken pottery on the spoil."
+    },
+    {
+      "id": "carved_stone_01",
+      "library": "Piece of a Byzantine figurine",
+      "asset": "prop.artifact.carved_fragment_01",
+      "position": [
+        16.5,
+        0,
+        12.6
+      ],
+      "yaw": 55,
+      "scale": 1,
+      "note": "Carved fragment, spoil."
+    },
+    {
+      "id": "adze_01",
+      "library": "Stone adze",
+      "asset": "prop.artifact.adze_01",
+      "position": [
+        -3.05,
+        0.45,
+        13.68
+      ],
+      "yaw": 28,
+      "scale": 1,
+      "note": "Tool box, on the crate lid."
+    },
+    {
+      "id": "bodkin_01",
+      "library": "Bodkin of bonde",
+      "asset": "prop.artifact.bodkin_01",
+      "position": [
+        -2.7,
+        0.45,
+        13.9
+      ],
+      "yaw": -40,
+      "scale": 1,
+      "note": "Bone bodkin, tool box."
+    },
+    {
+      "id": "osiris_01",
+      "library": "God Osiris",
+      "asset": "prop.artifact.osiris_01",
+      "position": [
+        -10.9,
+        1.0,
+        14.0
+      ],
+      "yaw": 12,
+      "scale": 1,
+      "note": "Tent shelf: the bronze figures live where the director sleeps."
+    },
+    {
+      "id": "harpocrates_01",
+      "library": "God Horus (Harpocrates)",
+      "asset": "prop.artifact.harpocrates_01",
+      "position": [
+        -10.6,
+        1.0,
+        14.2
+      ],
+      "yaw": -8,
+      "scale": 1,
+      "note": "Tent shelf."
+    },
+    {
+      "id": "horus_01",
+      "library": "Horus",
+      "asset": "prop.artifact.horus_01",
+      "position": [
+        -10.25,
+        1.0,
+        14.35
+      ],
+      "yaw": 30,
+      "scale": 1,
+      "note": "Tent shelf."
+    },
+    {
+      "id": "thoth_01",
+      "library": "Baboon (Moon God Thoth)",
+      "asset": "prop.artifact.thoth_01",
+      "position": [
+        -9.9,
+        1.0,
+        14.1
+      ],
+      "yaw": -18,
+      "scale": 1,
+      "note": "Tent shelf."
+    },
+    {
+      "id": "amphora_01",
+      "library": "Clay amphora (painted)",
+      "asset": "prop.artifact.amphora_01",
+      "position": [
+        -9.4,
+        0,
+        14.4
+      ],
+      "yaw": 70,
+      "scale": 1,
+      "note": "Amphora on the tent floor, against the wall."
+    }
   ]
 }
