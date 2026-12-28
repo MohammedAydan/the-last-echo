@@ -114,6 +114,12 @@ export interface StructureSpec {
   readonly yaw?: number;
   /** Optional builder hint, e.g. "lit" for a lamp or "flag" for a stake. */
   readonly variant?: string;
+  /**
+   * Registry asset id of a model to build instead of the procedural one, e.g.
+   * "prop.crate.wooden_01". Absent means the builder draws it as it does today,
+   * so every manifest written before models existed still loads unchanged.
+   */
+  readonly model?: string;
 }
 
 /** What the level draws when it has no usable sky texture. */

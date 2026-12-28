@@ -42,6 +42,31 @@ const STEEL: Rgb = [78, 82, 86];
 const ROPE: Rgb = [150, 128, 88];
 const ACCENT: Rgb = [158, 74, 42];
 
+/** Earth layers as they appear in a section: five beds, cut by the pick. */
+const STRATA: readonly Rgb[] = [
+  [146, 132, 110],
+  [163, 142, 116],
+  [124, 112, 96],
+  [176, 158, 132],
+  [138, 126, 108],
+];
+
+/**
+ * A cut face. Horizontal beds give the section its layers; the short diagonal
+ * strokes are pick and trowel marks, so a wall reads as worked ground rather
+ * than as a flat plane of colour.
+ */
+const strataHeight: Sample = (u, v) => {
+  const layers = STRATA.length;
+  const wobble = fbm(u, v, 4, 2, 12.3) * 0.5 + 0.5;
+  const band = (v * layers + wobble * 0.16) % 1;
+  const edge = Math.min(band, 1 - band) * 2;
+  const grain = fbm(u, v, 96, 3, 5.7);
+  const strokes = Math.sin((u * 26 - v * 7) * Math.PI * 2) * 0.5 + 0.5;
+  const tooled = fbm(u * 3, v * 6, 8, 2, 33.1) > 0.54 ? 0.1 : 0;
+  return 0.42 + grain * 0.24 + (1 - edge) * 0.2 + strokes * tooled;
+};
+
 /** Wind-rippled sand: fine grain over broad dunes, ripples running across v. */
 const sandHeight: Sample = (u, v) => {
   const macro = fbm(u, v, 3, 3, 21.3);
@@ -127,6 +152,7 @@ export interface MaterialLibrary {
   readonly sandBox: StandardMaterial;
   readonly sandCut: StandardMaterial;
   readonly sandCutBox: StandardMaterial;
+  readonly strata: StandardMaterial;
   readonly mudbrick: StandardMaterial;
   readonly limestone: StandardMaterial;
   readonly timber: StandardMaterial;
@@ -137,6 +163,8 @@ export interface MaterialLibrary {
   readonly accent: StandardMaterial;
   readonly paper: StandardMaterial;
   readonly interior: StandardMaterial;
+  /** Inside a lit tent: dim warm canvas, not the near-black of a sealed room. */
+  readonly tentInterior: StandardMaterial;
   readonly lamp: StandardMaterial;
   readonly dune: StandardMaterial;
   dispose(): void;
@@ -170,6 +198,31 @@ const makeMaterial = (surfaceMap: Surface | null, options: MaterialOptions): Sta
   return material;
 };
 
+
+/**
+ * Copies a library PBR set's maps onto one of the procedural materials. Only
+ * the maps move: tiling, tint and the geometry that carries them are the
+ * runtime's, because the ground is a slab with real holes cut in it and the
+ * sand is not a quad.
+ */
+export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined): void => {
+  if (source === undefined) return;
+  if (source.diffuseMap !== null) {
+    target.diffuseMap = source.diffuseMap;
+    target.diffuseMapTiling = target.diffuseMapTiling;
+  }
+  if (source.normalMap !== null) target.normalMap = source.normalMap;
+  if (source.glossMap !== null) target.glossMap = source.glossMap;
+  if (source.metalnessMap !== null) target.metalnessMap = source.metalnessMap;
+  if (source.aoMap !== null) target.aoMap = source.aoMap;
+  // An environment atlas lights these surfaces on top of the sun, so the
+  // albedo comes down to keep the grain readable in the middle distance
+  // instead of blowing out to white.
+  target.diffuse = new Color(0.58, 0.57, 0.55);
+  target.useMetalness = true;
+  target.update();
+};
+
 export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const surfaces = {
     sand: surface(app, {
@@ -179,6 +232,15 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
       tint: (height, u, v) => {
         const drift = fbm(u, v, 3, 2, 88.1) * 0.16 + 0.94;
         return scale(SAND, drift * (0.88 + height * 0.24));
+      },
+    }),
+    strata: surface(app, {
+      size: 512,
+      height: strataHeight,
+      normalStrength: 2.2,
+      tint: (height, _u, v) => {
+        const index = Math.min(STRATA.length - 1, Math.floor(v * STRATA.length));
+        return scale(STRATA[index] as Rgb, 0.9 + height * 0.2);
       },
     }),
     sandCut: surface(app, {
@@ -253,6 +315,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const canvas = makeMaterial(surfaces.canvas, { tiling: 2, gloss: 0.12 });
   const tarp = makeMaterial(surfaces.tarp, { tiling: 3, gloss: 0.14 });
   const steel = makeMaterial(surfaces.steel, { tiling: 1, gloss: 0.42, metalness: 0.72 });
+  const strata = makeMaterial(surfaces.strata, { tiling: 1, gloss: 0.1 });
   const rope = makeMaterial(surfaces.rope, { tiling: 1, gloss: 0.14 });
   const accent = makeMaterial(surfaces.accent, { tiling: 1, gloss: 0.36, metalness: 0.2 });
   const paper = makeMaterial(null, { tiling: 1, gloss: 0.2 });
@@ -261,6 +324,9 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const interior = makeMaterial(null, { tiling: 1, gloss: 0.05 });
   interior.diffuse = new Color(0.07, 0.065, 0.06);
   interior.update();
+  const tentInterior = makeMaterial(null, { tiling: 1, gloss: 0.08 });
+  tentInterior.diffuse = new Color(0.34, 0.3, 0.25);
+  tentInterior.update();
   const lamp = makeMaterial(null, { tiling: 1, gloss: 0.4, emissive: [1, 0.82, 0.52] });
   lamp.diffuse = new Color(0.12, 0.11, 0.1);
   lamp.emissiveIntensity = 2.2;
@@ -274,7 +340,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   dune.emissive = new Color(0.74, 0.68, 0.57);
   dune.update();
 
-  const materials = [sand, sandBox, sandCut, sandCutBox, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, lamp, dune];
+  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune];
   const textures = Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal]);
 
   return {
@@ -282,6 +348,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     sandBox,
     sandCut,
     sandCutBox,
+    strata,
     mudbrick,
     limestone,
     timber,
@@ -292,6 +359,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     accent,
     paper,
     interior,
+    tentInterior,
     lamp,
     dune,
     dispose: () => {

@@ -50,7 +50,7 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "10-pit-low-angle", position: [5, -2.6, 11], lookAt: [14, 2.2, 3], pitch: 5 },
   { name: "11-trench", position: [1, 0, 5.5], lookAt: [-6, -1.2, 8.5] },
   { name: "12-camp-lamp", position: [-4.5, 0, 6.0], lookAt: [-1.2, 1.6, 8.6] },
-  { name: "13-trench-interior", position: [-6.0, -2.4, 8.5], lookAt: [2, -1.2, 8.5] },
+  { name: "13-trench-interior", position: [-6.4, -2.4, 8.5], lookAt: [-1.6, -2.3, 8.4] },
   { name: "14-doorway", position: [-5.2, -2.4, 8.5], lookAt: [-8.2, -0.6, 8.5] },
   { name: "15-trench-from-rim", position: [-3.0, 0, 4.6], lookAt: [-6.0, -1.8, 8.5] },
 ];
@@ -149,6 +149,12 @@ const main = async (): Promise<void> => {
     });
     console.error(`light probe: ${JSON.stringify(lightProbe)}`);
     console.error(`shadow diagnostics: ${JSON.stringify(diagnostics)}`);
+    const skyState = await page.evaluate(() => ({ resolve: (window as unknown as Record<string, any>)["__ECHO_SKY_RESOLVE__"], asset: (window as unknown as Record<string, any>)["__ECHO_SKY_ASSET__"], state: (window as unknown as Record<string, any>)["__ECHO_SKY__"] }));
+    const skyApplied = await page.evaluate(() => {
+      const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      return { skybox: engine?.scene?.skybox?.name ?? null, envAtlas: engine?.scene?.envAtlas?.name ?? null };
+    });
+    console.error(`sky state: ${JSON.stringify({ skyState, skyApplied })}`);
 
     const shots: string[] = [];
     const started = Date.now();
@@ -163,6 +169,45 @@ const main = async (): Promise<void> => {
         [viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], yaw, pitch] as const,
       );
       await page.waitForTimeout(600);
+      // An eye inside geometry renders a flat wash of one surface: no depth,
+      // no edges, almost no variance. Measure the frame rather than trust the
+      // coordinates, because a viewpoint can look sane and still be inside a
+      // wall.
+      const frameStats = await page.evaluate(() => {
+        const canvas = document.querySelector("canvas");
+        if (canvas === null) return { error: "no canvas" };
+        const sample = document.createElement("canvas");
+        sample.width = 160;
+        sample.height = 90;
+        const context = sample.getContext("2d");
+        if (context === null) return { error: "no 2d context" };
+        context.drawImage(canvas, 0, 0, sample.width, sample.height);
+        const pixels = context.getImageData(0, 0, sample.width, sample.height).data;
+        const count = sample.width * sample.height;
+        let sum = 0;
+        let sumSquares = 0;
+        let dark = 0;
+        for (let index = 0; index < pixels.length; index += 4) {
+          const red = pixels[index] ?? 0;
+          const green = pixels[index + 1] ?? 0;
+          const blue = pixels[index + 2] ?? 0;
+          const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+          sum += luminance;
+          sumSquares += luminance * luminance;
+          if (luminance < 24) dark += 1;
+        }
+        const mean = sum / count;
+        const variance = Math.max(0, sumSquares / count - mean * mean);
+        // Two failure modes: a flat wash (inside geometry, nothing to see) and
+        // a mostly black frame (eye inside a solid, looking at its inner face,
+        // which still has texture variance and would pass the flatness test).
+        return {
+          mean: Math.round(mean * 10) / 10,
+          stdev: Math.round(Math.sqrt(variance) * 10) / 10,
+          dark: Math.round((dark / count) * 100),
+        };
+      });
+      console.error(`frame stats ${viewpoint.name}: ${JSON.stringify(frameStats)}`);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
       await page.screenshot({ path });
       shots.push(path);

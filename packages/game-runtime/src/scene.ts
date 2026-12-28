@@ -15,6 +15,8 @@ import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
 import { buildStructures } from "./visuals/structures.js";
+import { adoptMaps } from "./visuals/materials.js";
+import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
 export interface SceneEnvironment {
   readonly materials: MaterialLibrary;
@@ -70,20 +72,50 @@ export const buildScene = (
   app: Application,
   level: ResolvedLevel,
   instances: ReadonlyMap<string, Entity> = new Map(),
+  structureInstances: ReadonlyMap<string, Entity> = new Map(),
+  materialOverrides: MaterialOverrides = {},
+  skyTextures: SkyTextures | null = null,
 ): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
 
   const bounds = level.manifest.worldBounds;
   const lighting = buildLighting(app, root);
-  const sky = buildSky(app, root, bounds);
+  // A real HDR sky replaces the procedural dome, and lights the scene as an
+  // environment: that is what gives metal and cloth their reflections and the
+  // ground its soft bounce, which no amount of directional light fakes.
+  const sky = skyTextures === null ? buildSky(app, root, bounds) : null;
+  if (skyTextures !== null) {
+    app.scene.skybox = skyTextures.skybox;
+    app.scene.envAtlas = skyTextures.atlas;
+    const intensity = level.manifest.environment?.skyIntensity ?? 1;
+    // The engine bakes the skybox into an 8-bit cubemap, so the HDR's brightest
+    // values arrive clipped; dimming the skybox is what brings the dawn gradient
+    // back into range without touching the lighting.
+    app.scene.skyboxIntensity = intensity * 0.45;
+    // An environment atlas lights every surface on its own, so the flat ambient
+    // term the procedural sky needed would now be a second sky: it washes the
+    // sand out and flattens every shadow.
+    app.scene.ambientLight = new Color(0.04, 0.042, 0.05);
+  }
   const materials = createMaterialLibrary(app);
+  // A library PBR set replaces the procedural one on the surfaces it belongs
+  // to, while the geometry, the tiling and the cut holes stay exactly as they
+  // are: the ground is slabs with real holes in it, not a mesh.
+  adoptMaps(materials.sand, materialOverrides.ground);
+  adoptMaps(materials.sandBox, materialOverrides.ground);
+  adoptMaps(materials.sandCut, materialOverrides.cut);
+  adoptMaps(materials.sandCutBox, materialOverrides.cut);
+  adoptMaps(materials.strata, materialOverrides.cut);
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);
   buildGround(app, root, bounds, cuts, materials.sand);
-  buildDunes(root, bounds, materials);
-  const structureNodeCount = buildStructures({ app, lib: materials }, root, structures);
+  // The haze dunes exist to hide the join between a procedural gradient and the
+  // ground. With a real sky the horizon is the sky's own, and the unlit dunes
+  // read as white lens shapes lying along it, so they stay out of the scene.
+  if (skyTextures === null) buildDunes(root, bounds, materials);
+  const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
 
   const standInMaterials: StandardMaterial[] = [];
 
@@ -182,7 +214,7 @@ export const buildScene = (
       materials,
       dispose: () => {
         materials.dispose();
-        sky.dispose();
+        sky?.dispose();
         lighting.dispose();
       },
     },
@@ -191,7 +223,7 @@ export const buildScene = (
       if (frame !== null && cameraComponent !== undefined) cameraComponent.framePasses = [];
       frame?.destroy();
       materials.dispose();
-      sky.dispose();
+      sky?.dispose();
       lighting.dispose();
       for (const material of standInMaterials) material.destroy();
     },

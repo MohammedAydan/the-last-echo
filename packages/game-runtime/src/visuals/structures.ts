@@ -5,9 +5,9 @@
  * footprint is centred on the origin and y = 0 is the ground. The structure's
  * position, yaw and size come from the manifest, so the layout stays data.
  */
-import { Color, Entity, type Application } from "playcanvas";
+import { CULLFACE_NONE, Color, Entity, type Application } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
-import { ball, beam, box, cylinder, type Point } from "./mesh.js";
+import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import type { MaterialLibrary } from "./materials.js";
 
 export interface StructureContext {
@@ -49,6 +49,34 @@ const ring = (
   }
 };
 
+/**
+ * A cut face in section: the wall is built as horizontal beds, each receding a
+ * little differently, so the ground shows layers and relief instead of one flat
+ * plane of sand.
+ */
+const strataRing = (
+  parent: Entity,
+  name: string,
+  outerW: number,
+  outerD: number,
+  innerW: number,
+  innerD: number,
+  bottom: number,
+  top: number,
+  ctx: StructureContext,
+): number => {
+  const beds = 5;
+  const height = top - bottom;
+  for (let index = 0; index < beds; index += 1) {
+    const bedBottom = bottom + (height * index) / beds;
+    const bedTop = bottom + (height * (index + 1)) / beds;
+    // The worked face recedes in uneven steps: 0, 3.5, 7 cm and so on.
+    const recess = ((index * 7) % 3) * 0.035;
+    ring(parent, `${name}-bed${index}`, outerW, outerD, innerW + recess * 2, innerD + recess * 2, bedBottom, bedTop, ctx.lib.strata);
+  }
+  return beds;
+};
+
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, depth, d] = spec.size;
   const ledge = Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
@@ -57,8 +85,8 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   const floorD = d - ledge * 4;
 
   box(group, "floor", [floorW, 0.3, floorD], [0, -depth + 0.15, 0], ctx.lib.sandCutBox);
-  ring(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx.lib.sandCutBox);
-  ring(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx.lib.sandCutBox);
+  strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx);
+  strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx);
 
   // Timber edge boards along the near rim: the safety rail every open cut has.
   const boardY = 0.06;
@@ -75,9 +103,43 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
 const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, depth, d] = spec.size;
   const wall = Math.min(0.55, Math.min(w, d) * 0.18);
-  box(group, "floor", [w - wall * 2, 0.25, d - wall * 2], [0, -depth + 0.12, 0], ctx.lib.sandCutBox);
-  ring(group, "walls", w, d, w - wall * 2, d - wall * 2, -depth, 0, ctx.lib.sandCutBox);
-  return 5;
+  const floorW = w - wall * 2;
+  const floorD = d - wall * 2;
+  let count = 0;
+
+  box(group, "floor", [floorW, 0.25, floorD], [0, -depth + 0.12, 0], ctx.lib.sandCutBox);
+  strataRing(group, "walls", w, d, floorW, floorD, -depth, 0, ctx);
+  count += 6;
+
+  // The floor is trodden, not poured: overlapping patches of reworked sand at
+  // slightly different levels, rubble from the last lift, and a plank walkway.
+  const patches: readonly (readonly [number, number, number, number, number])[] = [
+    [-floorW * 0.22, -floorD * 0.18, floorW * 0.44, floorD * 0.52, 0.05],
+    [floorW * 0.24, floorD * 0.1, floorW * 0.38, floorD * 0.44, 0.03],
+    [floorW * 0.02, floorD * 0.34, floorW * 0.32, floorD * 0.22, 0.075],
+    [-floorW * 0.3, floorD * 0.3, floorW * 0.26, floorD * 0.24, 0.02],
+  ];
+  for (const [x, z, patchW, patchD, lift] of patches) {
+    box(group, "trodden", [patchW, 0.09, patchD], [x, -depth + 0.24 + lift, z], ctx.lib.sandCutBox, false);
+    count += 1;
+  }
+  for (let index = 0; index < 8; index += 1) {
+    const across = ((index * 37) % 11) / 11 - 0.5;
+    const along = ((index * 53) % 7) / 7 - 0.5;
+    ball(
+      group,
+      `rubble-${index}`,
+      [0.14 + (index % 3) * 0.05, 0.1, 0.13],
+      [across * floorW * 0.8, -depth + 0.27, along * floorD * 0.7],
+      ctx.lib.sandCutBox,
+      false,
+    );
+    count += 1;
+  }
+  box(group, "walkway", [floorW * 0.7, 0.06, 0.42], [0, -depth + 0.3, floorD * 0.16], ctx.lib.timber);
+  box(group, "walkway-plank", [floorW * 0.4, 0.05, 0.3], [floorW * 0.12, -depth + 0.29, -floorD * 0.2], ctx.lib.timber, false);
+  count += 2;
+  return count;
 };
 
 const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
@@ -215,24 +277,210 @@ const stake = (ctx: StructureContext, group: Entity, spec: StructureSpec): numbe
   return 2;
 };
 
+
+/**
+ * A canvas roof as cloth rather than as two boards. The ridge sags between the
+ * end poles, the panels fall from it to the hem, and a shallow ripple across
+ * the weave keeps the surface from reading as a flat plane under a low sun.
+ *
+ * The cloth is drawn double-sided: a roof is seen from underneath whenever
+ * anyone walks into the tent, and a culled panel leaves a hole in the
+ * silhouette that no amount of lighting hides.
+ */
+const clothRoof = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  h: number,
+  d: number,
+  eave: number,
+): number => {
+  const nx = 16;
+  const nz = 14;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const heightAt = (x: number, z: number): number => {
+    const across = 1 - Math.min(1, Math.abs(x) / (w / 2));
+    const ridge = eave - 0.05 + (h - eave + 0.05) * Math.pow(across, 0.8);
+    // The sag is between the poles at each end, so it is zero at z = +-d/2.
+    const sag = 0.12 * Math.sin((z / d + 0.5) * Math.PI) * (0.35 + across * 0.65);
+    // Three or four large folds rather than a uniform ripple: a ripple reads
+    // as noise at this size, a fold catches the sun and says cloth.
+    const fold =
+      0.085 * Math.cos(x * 2.1 + z * 1.2) * across + 0.05 * Math.cos(z * 1.6 - x * 0.5) * (0.4 + across * 0.6);
+    return ridge - sag + fold;
+  };
+
+  for (let iz = 0; iz <= nz; iz += 1) {
+    const z = -d / 2 + (d * iz) / nz;
+    for (let ix = 0; ix <= nx; ix += 1) {
+      const x = -w / 2 + (w * ix) / nx;
+      positions.push(x, heightAt(x, z), z);
+      uvs.push(ix / nx, iz / nz);
+      const epsilon = 0.05;
+      const dx = heightAt(x + epsilon, z) - heightAt(x - epsilon, z);
+      const dz = heightAt(x, z + epsilon) - heightAt(x, z - epsilon);
+      const length = Math.hypot(dx, 2 * epsilon, dz);
+      normals.push(-dx / length, (2 * epsilon) / length, -dz / length);
+    }
+  }
+  for (let iz = 0; iz < nz; iz += 1) {
+    for (let ix = 0; ix < nx; ix += 1) {
+      const a = iz * (nx + 1) + ix;
+      const b = a + 1;
+      const c = a + nx + 1;
+      const corner = c + 1;
+      indices.push(a, c, b, b, c, corner);
+    }
+  }
+  const cloth = ctx.lib.canvas.clone();
+  cloth.cull = CULLFACE_NONE;
+  cloth.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  return 1;
+};
+
+
+/**
+ * The closed end of a tent: the triangle between the two eave corners and the
+ * ridge, in the same double-sided cloth as the roof. Without it the end of the
+ * tent is a hole showing the dark interior, which reads as a bug rather than as
+ * a tent with its door at the other end.
+ */
+const clothGable = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  h: number,
+  z: number,
+  eave: number,
+): number => {
+  const steps = 10;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  // Rows from the eave up to the ridge, each row narrowing toward the peak.
+  for (let row = 0; row <= steps; row += 1) {
+    const t = row / steps;
+    const halfWidth = (w / 2) * (1 - t);
+    const y = eave - 0.05 + (h - eave + 0.05) * t;
+    for (let column = 0; column <= 1; column += 1) {
+      const x = column === 0 ? -halfWidth : halfWidth;
+      positions.push(x, y, z);
+      normals.push(0, 0, z < 0 ? 1 : -1);
+      uvs.push(column, t);
+    }
+  }
+  for (let row = 0; row < steps; row += 1) {
+    const a = row * 2;
+    const b = a + 1;
+    const c = a + 2;
+    const d = a + 3;
+    indices.push(a, c, b, b, c, d);
+  }
+  const cloth = ctx.lib.canvas.clone();
+  cloth.cull = CULLFACE_NONE;
+  cloth.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  return 1;
+};
+
+
+/**
+ * A side wall as cloth: it sags inward between the poles and hangs heavier at
+ * the hem, which is what separates a canvas wall from a painted panel.
+ */
+const clothWall = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  height: number,
+  z: number,
+): number => {
+  const nx = 14;
+  const ny = 6;
+  const outward = z < 0 ? -1 : 1;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let iy = 0; iy <= ny; iy += 1) {
+    const y = (height * iy) / ny;
+    for (let ix = 0; ix <= nx; ix += 1) {
+      const x = -w / 2 + (w * ix) / nx;
+      const sag = 0.045 * Math.sin((y / height) * Math.PI) * (1 - Math.abs(x) / (w / 2));
+      const fold = 0.018 * Math.cos(x * 2.7 + y * 0.8);
+      positions.push(x, y, z + outward * (sag + fold));
+      normals.push(0, 0, outward);
+      uvs.push(ix / nx, iy / ny);
+    }
+  }
+  for (let iy = 0; iy < ny; iy += 1) {
+    for (let ix = 0; ix < nx; ix += 1) {
+      const a = iy * (nx + 1) + ix;
+      const b = a + 1;
+      const c = a + nx + 1;
+      const corner = c + 1;
+      indices.push(a, c, b, b, c, corner);
+    }
+  }
+  const cloth = ctx.lib.canvas.clone();
+  cloth.cull = CULLFACE_NONE;
+  cloth.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  return 1;
+};
+
 const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
-  const eave = h * 0.5;
-  const panel = Math.hypot(d / 2, h - eave);
-  const angle = (Math.atan2(h - eave, d / 2) * 180) / Math.PI;
+  // A real pitch: the walls stop at 42% of the height so the roof has a
+  // ridge to fall from, rather than a sheet tilted over a tall box.
+  const eave = h * 0.42;
   let count = 0;
 
-  box(group, "inside", [w - 0.12, eave + 0.1, d - 0.25], [0, (eave + 0.1) / 2, 0], ctx.lib.interior, false);
+  // The inside of a tent with its door open is dim, not black: daylight bounces
+  // in through the door and lights the canvas from within. A near-black
+  // interior reads as a hole in the world, which is what a void looks like.
+  box(group, "inside", [w - 0.12, eave + 0.1, d - 0.25], [0, (eave + 0.1) / 2, 0], ctx.lib.tentInterior, false);
+  // Something inside for the eye to find depth on, and a light to make it.
+  box(group, "inside-crate", [0.55, 0.4, 0.45], [w * 0.22, 0.2, -d * 0.2], ctx.lib.timber, false);
+  const tentLight = new Entity("tent-light");
+  tentLight.addComponent("light", {
+    type: "omni",
+    color: new Color(1, 0.86, 0.66),
+    intensity: 0.9,
+    range: 4.2,
+    castShadows: false,
+  });
+  tentLight.setLocalPosition(0, eave * 0.85, 0);
+  group.addChild(tentLight);
   box(group, "groundsheet", [w - 0.5, 0.02, d - 0.5], [0, 0.02, 0], ctx.lib.tarp, false);
 
-  const north = box(group, "roof-n", [w + 0.1, 0.05, panel], [0, (h + eave) / 2, -d / 4], ctx.lib.canvas);
-  north.setLocalEulerAngles(-angle, 0, 0);
-  const south = box(group, "roof-s", [w + 0.1, 0.05, panel], [0, (h + eave) / 2, d / 4], ctx.lib.canvas);
-  south.setLocalEulerAngles(angle, 0, 0);
-  box(group, "wall-n", [w, eave, 0.04], [0, eave / 2, -d / 2 + 0.02], ctx.lib.canvas);
-  box(group, "wall-s", [w, eave, 0.04], [0, eave / 2, d / 2 - 0.02], ctx.lib.canvas);
-  box(group, "ridge", [w + 0.3, 0.05, 0.05], [0, h + 0.02, 0], ctx.lib.timber);
-  count += 7;
+  // Walls reach past the hem so the cloth overlaps them: a sagging roof must
+  // not be able to open a seam against a straight wall.
+  const wallHeight = eave + 0.12;
+  count += clothWall(ctx, group, "wall-n", w, wallHeight, -d / 2 + 0.025);
+  count += clothWall(ctx, group, "wall-s", w, wallHeight, d / 2 - 0.025);
+  // The roof overhangs both gable ends: a real tent does, and it removes the
+  // possibility of a gap between the roof surface and the end wall.
+  count += clothRoof(ctx, group, "roof", w + 0.14, h, d + 0.5, wallHeight);
+  // The far end is closed; the near end stays open as the door.
+  count += clothGable(ctx, group, "gable", w, h, -d / 2 + 0.03, wallHeight);
+  // The ridge rides on a pole at each end, which is what the sag hangs from.
+  for (const sz of [-1, 1]) {
+    beam(group, "ridge-pole", [0, h + 0.04, sz * (d / 2 - 0.1)], [0, 0.02, sz * (d / 2 - 0.1)], 0.035, ctx.lib.timber);
+    count += 1;
+  }
+  box(group, "ridge", [w - 0.1, 0.05, 0.05], [0, h + 0.04, 0], ctx.lib.timber);
+  count += 2;
 
   for (const sx of [-1, 1]) {
     beam(group, "guy-n", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, -0.7], 0.02, ctx.lib.rope, false);
@@ -240,6 +488,59 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
     count += 2;
   }
   return count;
+};
+
+
+/**
+ * A canopy roof: canvas stretched between four posts, sagging in the middle
+ * and dipping between the ties at the edge. A flat slab on posts reads as a
+ * table, which is the one thing a mess canopy must not look like.
+ */
+const canopyRoof = (ctx: StructureContext, parent: Entity, name: string, w: number, h: number, d: number): number => {
+  const nx = 16;
+  const nz = 16;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const heightAt = (x: number, z: number): number => {
+    const nxNorm = (2 * x) / w;
+    const nzNorm = (2 * z) / d;
+    const sag = 0.14 * (1 - nxNorm * nxNorm) * (1 - nzNorm * nzNorm);
+    const fold = 0.03 * Math.cos(x * 1.7 + z * 1.1) * (1 - Math.abs(nxNorm));
+    // The edge dips between the posts rather than running dead straight.
+    const scallop = 0.05 * Math.cos(nxNorm * Math.PI * 1.5) * Math.max(0, Math.abs(nzNorm) - 0.55) * 2;
+    return h + 0.02 - sag - scallop + fold;
+  };
+
+  for (let iz = 0; iz <= nz; iz += 1) {
+    const z = -d / 2 + (d * iz) / nz;
+    for (let ix = 0; ix <= nx; ix += 1) {
+      const x = -w / 2 + (w * ix) / nx;
+      positions.push(x, heightAt(x, z), z);
+      uvs.push(ix / nx, iz / nz);
+      const epsilon = 0.05;
+      const dx = heightAt(x + epsilon, z) - heightAt(x - epsilon, z);
+      const dz = heightAt(x, z + epsilon) - heightAt(x, z - epsilon);
+      const length = Math.hypot(dx, 2 * epsilon, dz);
+      normals.push(-dx / length, (2 * epsilon) / length, -dz / length);
+    }
+  }
+  for (let iz = 0; iz < nz; iz += 1) {
+    for (let ix = 0; ix < nx; ix += 1) {
+      const a = iz * (nx + 1) + ix;
+      const b = a + 1;
+      const c = a + nx + 1;
+      const corner = c + 1;
+      indices.push(a, c, b, b, c, corner);
+    }
+  }
+  const cloth = ctx.lib.canvas.clone();
+  cloth.cull = CULLFACE_NONE;
+  cloth.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  return 1;
 };
 
 const canopy = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
@@ -252,7 +553,7 @@ const canopy = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
       count += 1;
     }
   }
-  box(group, "roof", [w + 0.4, 0.06, d + 0.4], [0, h + 0.03, 0], ctx.lib.canvas);
+  count += canopyRoof(ctx, group, "roof", w + 0.4, h, d + 0.4);
   box(group, "valance-n", [w + 0.4, 0.26, 0.03], [0, h - 0.1, -d / 2 - 0.2], ctx.lib.canvas, false);
   box(group, "valance-s", [w + 0.4, 0.26, 0.03], [0, h - 0.1, d / 2 + 0.2], ctx.lib.canvas, false);
   box(group, "wall-w", [0.03, h - 0.1, d], [-w / 2 + 0.02, (h - 0.1) / 2, 0], ctx.lib.canvas, false);
@@ -385,13 +686,38 @@ const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, g
 };
 
 /** Builds every structure and returns the number of render nodes created. */
-export const buildStructures = (ctx: StructureContext, parent: Entity, structures: readonly StructureSpec[]): number => {
+export const buildStructures = (
+  ctx: StructureContext,
+  parent: Entity,
+  structures: readonly StructureSpec[],
+  models: ReadonlyMap<string, Entity> = new Map(),
+): number => {
   let nodes = 0;
   for (const spec of structures) {
     const group = new Entity(`structure:${spec.id}`);
     group.setLocalPosition(spec.position[0], spec.position[1], spec.position[2]);
     group.setLocalEulerAngles(0, spec.yaw ?? 0, 0);
     parent.addChild(group);
+
+    // A structure that names a model is that model, placed at the structure's
+    // position and yaw. The instance was loaded before the scene was built, so
+    // there is no frame without it. If it is missing here the load failed, and
+    // that already threw with the structure id.
+    const model = models.get(spec.id);
+    if (model !== undefined) {
+      group.addChild(model);
+      model.setLocalPosition(0, 0, 0);
+      model.setLocalEulerAngles(0, 0, 0);
+      model.forEach((node) => {
+        const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
+        if (renderable.render !== undefined) {
+          renderable.render.castShadows = true;
+          renderable.render.receiveShadows = true;
+        }
+      });
+      continue;
+    }
+
     nodes += builders[spec.kind](ctx, group, spec);
   }
   return nodes;

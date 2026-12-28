@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "levelId": "GIZA_FIELD_BASE",
-  "displayName": "غبار فوق الهضبة",
+  "displayName": "\u063a\u0628\u0627\u0631 \u0641\u0648\u0642 \u0627\u0644\u0647\u0636\u0628\u0629",
   "worldBounds": {
     "x": 800,
     "y": 700,
@@ -129,6 +129,688 @@
       "yaw": 75,
       "interactive": false,
       "scale": 1.0
+    },
+    {
+      "id": "crate_01",
+      "asset": "prop.crate.wooden_01",
+      "position": [
+        -3.4,
+        0,
+        7.4
+      ],
+      "yaw": 8,
+      "interactive": false
+    },
+    {
+      "id": "crate_02",
+      "asset": "prop.crate.wooden_02",
+      "position": [
+        -2.4,
+        0,
+        8.1
+      ],
+      "yaw": -14,
+      "interactive": false
+    },
+    {
+      "id": "crate_03",
+      "asset": "prop.crate.military_01",
+      "position": [
+        -3.3,
+        0.35,
+        7.45
+      ],
+      "yaw": 26,
+      "interactive": false
+    },
+    {
+      "id": "chest_trench_01",
+      "asset": "prop.chest.wooden_01",
+      "position": [
+        -1.0,
+        -2.4,
+        9.2
+      ],
+      "yaw": 12,
+      "interactive": false
+    },
+    {
+      "id": "table_field_01",
+      "asset": "prop.table.field_01",
+      "position": [
+        -1.6,
+        0,
+        12.0
+      ],
+      "yaw": 12,
+      "interactive": false
+    },
+    {
+      "id": "ladder_pit",
+      "asset": "prop.ladder.leaning_01",
+      "position": [
+        16.6,
+        -2.8,
+        11.4
+      ],
+      "yaw": 180,
+      "interactive": false
+    },
+    {
+      "id": "ladder_trench",
+      "asset": "prop.ladder.leaning_01",
+      "position": [
+        -7.2,
+        -2.4,
+        8.5
+      ],
+      "yaw": 90,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_0",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        3.2,
+        0.0,
+        1.15
+      ],
+      "yaw": 0,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_1",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        3.82,
+        0.0,
+        1.15
+      ],
+      "yaw": 23,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_2",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        4.44,
+        0.0,
+        1.15
+      ],
+      "yaw": 46,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_3",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        5.06,
+        0.0,
+        1.15
+      ],
+      "yaw": 69,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_4",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        5.68,
+        0.0,
+        1.15
+      ],
+      "yaw": 92,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_5",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        6.3,
+        0.0,
+        1.15
+      ],
+      "yaw": 115,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_6",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        6.92,
+        0.0,
+        1.15
+      ],
+      "yaw": 138,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_7",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        7.54,
+        0.0,
+        1.15
+      ],
+      "yaw": 161,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_8",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        8.16,
+        0.0,
+        1.15
+      ],
+      "yaw": 184,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_9",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        8.78,
+        0.0,
+        1.15
+      ],
+      "yaw": 207,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_10",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        9.4,
+        0.0,
+        1.15
+      ],
+      "yaw": 230,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_11",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        10.02,
+        0.0,
+        1.15
+      ],
+      "yaw": 253,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_12",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        10.64,
+        0.0,
+        1.15
+      ],
+      "yaw": 276,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_13",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        11.26,
+        0.0,
+        1.15
+      ],
+      "yaw": 299,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_14",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        11.88,
+        0.0,
+        1.15
+      ],
+      "yaw": 322,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_15",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        12.5,
+        0.0,
+        1.15
+      ],
+      "yaw": 345,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_16",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        13.12,
+        0.0,
+        1.15
+      ],
+      "yaw": 8,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_17",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        13.74,
+        0.0,
+        1.15
+      ],
+      "yaw": 31,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_18",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        14.36,
+        0.0,
+        1.15
+      ],
+      "yaw": 54,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_19",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        14.98,
+        0.0,
+        1.15
+      ],
+      "yaw": 77,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_20",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        15.6,
+        0.0,
+        1.15
+      ],
+      "yaw": 100,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_21",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        16.22,
+        0.0,
+        1.15
+      ],
+      "yaw": 123,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_22",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        16.84,
+        0.0,
+        1.15
+      ],
+      "yaw": 146,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_23",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        17.46,
+        0.0,
+        1.15
+      ],
+      "yaw": 169,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_24",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        18.08,
+        0.0,
+        1.15
+      ],
+      "yaw": 192,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_25",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        18.7,
+        0.0,
+        1.15
+      ],
+      "yaw": 215,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_26",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        19.32,
+        0.0,
+        1.15
+      ],
+      "yaw": 238,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_27",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        19.94,
+        0.0,
+        1.15
+      ],
+      "yaw": 261,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_28",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        3.51,
+        0.19,
+        1.17
+      ],
+      "yaw": 284,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_29",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        4.13,
+        0.19,
+        1.17
+      ],
+      "yaw": 307,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_30",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        4.75,
+        0.19,
+        1.17
+      ],
+      "yaw": 330,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_31",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        5.37,
+        0.19,
+        1.17
+      ],
+      "yaw": 353,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_32",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        5.99,
+        0.19,
+        1.17
+      ],
+      "yaw": 16,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_33",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        6.61,
+        0.19,
+        1.17
+      ],
+      "yaw": 39,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_34",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        7.23,
+        0.19,
+        1.17
+      ],
+      "yaw": 62,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_35",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        7.85,
+        0.19,
+        1.17
+      ],
+      "yaw": 85,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_36",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        8.47,
+        0.19,
+        1.17
+      ],
+      "yaw": 108,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_37",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        9.09,
+        0.19,
+        1.17
+      ],
+      "yaw": 131,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_38",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        9.71,
+        0.19,
+        1.17
+      ],
+      "yaw": 154,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_39",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        10.33,
+        0.19,
+        1.17
+      ],
+      "yaw": 177,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_40",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        10.95,
+        0.19,
+        1.17
+      ],
+      "yaw": 200,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_41",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        11.57,
+        0.19,
+        1.17
+      ],
+      "yaw": 223,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_42",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        12.19,
+        0.19,
+        1.17
+      ],
+      "yaw": 246,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_43",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        12.81,
+        0.19,
+        1.17
+      ],
+      "yaw": 269,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_44",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        13.43,
+        0.19,
+        1.17
+      ],
+      "yaw": 292,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_45",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        14.05,
+        0.19,
+        1.17
+      ],
+      "yaw": 315,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_46",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        14.67,
+        0.19,
+        1.17
+      ],
+      "yaw": 338,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_47",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        15.29,
+        0.19,
+        1.17
+      ],
+      "yaw": 1,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_48",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        15.91,
+        0.19,
+        1.17
+      ],
+      "yaw": 24,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_49",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        16.53,
+        0.19,
+        1.17
+      ],
+      "yaw": 47,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_50",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        17.15,
+        0.19,
+        1.17
+      ],
+      "yaw": 70,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_51",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        17.77,
+        0.19,
+        1.17
+      ],
+      "yaw": 93,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_52",
+      "asset": "prop.sandbag.hessian_02",
+      "position": [
+        18.39,
+        0.19,
+        1.17
+      ],
+      "yaw": 116,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_53",
+      "asset": "prop.sandbag.hessian_03",
+      "position": [
+        19.01,
+        0.19,
+        1.17
+      ],
+      "yaw": 139,
+      "interactive": false
+    },
+    {
+      "id": "sandbag_54",
+      "asset": "prop.sandbag.hessian_01",
+      "position": [
+        19.63,
+        0.19,
+        1.17
+      ],
+      "yaw": 162,
+      "interactive": false
     }
   ],
   "structures": [
@@ -218,35 +900,6 @@
         3.6,
         3.2
       ]
-    },
-    {
-      "id": "ladder_pit",
-      "kind": "ladder",
-      "position": [
-        16.6,
-        -2.8,
-        11.4
-      ],
-      "size": [
-        0.6,
-        3.3,
-        0.2
-      ]
-    },
-    {
-      "id": "ladder_trench",
-      "kind": "ladder",
-      "position": [
-        -7.2,
-        -2.4,
-        8.5
-      ],
-      "size": [
-        0.5,
-        2.7,
-        0.2
-      ],
-      "yaw": 90
     },
     {
       "id": "rope_pit_n",
@@ -470,51 +1123,6 @@
       "yaw": 12
     },
     {
-      "id": "crate_a",
-      "kind": "crate",
-      "position": [
-        -3.4,
-        0,
-        7.4
-      ],
-      "size": [
-        1.0,
-        0.72,
-        0.72
-      ],
-      "yaw": 8
-    },
-    {
-      "id": "crate_b",
-      "kind": "crate",
-      "position": [
-        -2.4,
-        0,
-        8.1
-      ],
-      "size": [
-        0.8,
-        0.6,
-        0.6
-      ],
-      "yaw": -14
-    },
-    {
-      "id": "crate_c",
-      "kind": "crate",
-      "position": [
-        -3.3,
-        0.72,
-        7.45
-      ],
-      "size": [
-        0.75,
-        0.55,
-        0.55
-      ],
-      "yaw": 26
-    },
-    {
       "id": "lamp_camp",
       "kind": "lamp",
       "position": [
@@ -589,36 +1197,6 @@
         0.3
       ],
       "variant": "lit"
-    },
-    {
-      "id": "trench_crate",
-      "kind": "crate",
-      "position": [
-        -1.0,
-        -2.4,
-        9.2
-      ],
-      "size": [
-        0.9,
-        0.6,
-        0.55
-      ],
-      "yaw": 12
-    },
-    {
-      "id": "trench_bench",
-      "kind": "crate",
-      "position": [
-        0.6,
-        -2.4,
-        7.8
-      ],
-      "size": [
-        1.1,
-        0.5,
-        0.5
-      ],
-      "yaw": -6
     },
     {
       "id": "trench_canopy",
@@ -918,5 +1496,10 @@
       "gainDb": -14,
       "maxDistance": 14
     }
-  ]
+  ],
+  "environment": {
+    "skyAsset": "sky.dawn.desert_01",
+    "skyIntensity": 1,
+    "fallback": "procedural"
+  }
 }
