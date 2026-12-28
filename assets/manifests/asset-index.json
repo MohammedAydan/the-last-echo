@@ -4,13 +4,13 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 177,
+    "assets": 178,
     "byKind": {
       "prop": 68,
       "env": 41,
       "audio": 30,
       "sky": 20,
-      "mat": 18
+      "mat": 19
     },
     "attributionRequired": 20
   },
@@ -5939,6 +5939,35 @@
         "relief",
         "hiero_panel_c",
         "sculpture"
+      ]
+    },
+    {
+      "assetId": "mat.rock.bedrock_face_01",
+      "name": "Rock Bedrock Face 01",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/rock_bedrock_face.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/rock_face_03",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 2349988,
+      "tags": [
+        "mat",
+        "rock",
+        "bedrock_face_01"
       ]
     }
   ]
