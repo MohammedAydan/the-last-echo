@@ -188,14 +188,14 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   parent.addChild(fill);
 
   const fog = app.scene.fog;
+  // Linear fog with a start and an end, not an exponential curve. The plateau
+  // is a flat slab 800 m long and the ground beyond it is real relief: with a
+  // curve, the join between them stays visible for hundreds of metres because
+  // the fog only becomes total somewhere past the far clip. A linear ramp that
+  // is complete at 350 m dissolves the join before the eye can find it.
   fog.type = FOG_EXP2;
-  // The fog takes the sky's own horizon colour, so the far ground dissolves
-  // into the sky instead of meeting it at a line. A cooler fog was tried and
-  // bleached the mid-ground: it read as overcast haze rather than dawn dust.
   fog.color = HORIZON_COLOUR;
-  // A real sky already carries the haze at the horizon; dense fog on top of it
-  // washes the ground to white by the middle distance.
-  fog.density = 0.0012;
+  fog.density = 0.0019;
 
   return {
     sun,

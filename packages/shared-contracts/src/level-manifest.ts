@@ -141,6 +141,12 @@ export interface GroundCellsSpec {
 export interface EnvironmentSpec {
   /** Registry asset id of an equirectangular .hdr sky, or null for none. */
   readonly skyAsset: string | null;
+  /**
+   * The .hdr drawn as the skybox when it is not the one that lights the scene.
+   * An HDR carries the landscape it was shot in below its horizon; drawn as a
+   * skybox that landscape reads as real ground. Absent means skyAsset is drawn.
+   */
+  readonly skyboxAsset?: string | null;
   /** Multiplier on the environment's contribution. Default 1. */
   readonly skyIntensity?: number;
   /** Used when skyAsset is null or its asset is not ready. Default "procedural". */

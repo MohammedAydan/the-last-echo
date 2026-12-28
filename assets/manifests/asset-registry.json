@@ -3787,6 +3787,15 @@
    "licenseRecordId": "PROJECT_ORIGINAL_SCATTER",
    "triangles": 50,
    "notes": "Dry twig, 26 cm, for the camp clearing."
+  },
+  {
+   "assetId": "sky.dawn.desert_01_groundclamp",
+   "kind": "sky",
+   "status": "ready",
+   "runtimePath": "assets/runtime/env/sky/dawn_desert_01_groundclamp.hdr",
+   "licenseRecordId": "PH_HDRI_AARFONTEIN_SUNRISE",
+   "triangles": 0,
+   "notes": "The same dawn HDR with everything below the horizon replaced by the row just above it. Drawn as the skybox so the photograph's own fields and shrubs never appear as ground; the unmodified HDR still lights the scene."
   }
  ]
 }

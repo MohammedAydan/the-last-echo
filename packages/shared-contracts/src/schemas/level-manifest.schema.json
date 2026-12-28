@@ -405,6 +405,14 @@
               }
             }
           }
+        },
+        "skyboxAsset": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:prop|env|char|mat|audio|ui|vfx|anim|sky)(?:\\.[a-z][a-z0-9_]*){2,4}$",
+          "description": "Registry asset id of the equirectangular .hdr drawn as the skybox, when it differs from the one that lights the scene. The HDR a dawn shot was taken in carries its own landscape under the horizon, and that landscape reads as real ground; this is the version with the ground replaced by the horizon band. Absent or null means skyAsset is drawn as the skybox too."
         }
       }
     }

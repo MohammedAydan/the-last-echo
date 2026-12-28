@@ -329,7 +329,29 @@ const loadSkyTextures = async (
   });
   const equirect = asset.resource as Texture | undefined;
   if (equirect === undefined) return null;
-  const skybox = EnvLighting.generateSkyboxCubemap(equirect);
+  // The skybox and the light come from two files on purpose. The HDR was shot
+  // in a landscape and its lower half IS that landscape: drawn as a skybox it
+  // reads as fields and shrubs under the horizon, past the end of the terrain.
+  // The skybox asset has that half replaced by the horizon band; the unmodified
+  // HDR still lights the scene, so the bounce and the reflections are the ones
+  // the shot actually had.
+  let skyboxSource = equirect;
+  const skyboxAsset = environment.skyboxAsset;
+  if (skyboxAsset !== null && skyboxAsset !== undefined && skyboxAsset !== environment.skyAsset) {
+    const skyResolved = resolver.resolve(skyboxAsset as AssetId, { requireReady: true });
+    if (skyResolved.ok) {
+      const skyboxTexture = new Asset(`asset:${skyboxAsset}`, "texture", { url: skyResolved.value.url });
+      await new Promise<void>((resolve, reject) => {
+        skyboxTexture.once("load", () => resolve());
+        skyboxTexture.once("error", (error: unknown) => reject(new GameBootError(`skybox ${skyboxAsset}: ${String(error)}`, [])));
+        app.assets.add(skyboxTexture);
+        app.assets.load(skyboxTexture);
+      });
+      const loaded = skyboxTexture.resource as Texture | undefined;
+      if (loaded !== undefined) skyboxSource = loaded;
+    }
+  }
+  const skybox = EnvLighting.generateSkyboxCubemap(skyboxSource);
   const lighting = EnvLighting.generateLightingSource(equirect);
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
   return { skybox, atlas };
