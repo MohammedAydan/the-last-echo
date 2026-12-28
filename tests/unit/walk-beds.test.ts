@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WALK_BEDS, walkBedFor } from "@echo/audio-system";
+import { OFFSET_BED_EVENTS, OFFSET_BED_GAIN_DB, WALK_BEDS, offsetVoicesFor, walkBedFor } from "@echo/audio-system";
 import { SURFACE_TYPES, audioEventDefinition } from "@echo/shared-contracts";
 import { loadRegistry } from "../helpers/repo.js";
 
@@ -30,5 +30,23 @@ describe("walk beds", () => {
 
   it("leaves surfaces with no recording without a bed instead of inventing one", () => {
     expect(walkBedFor("sand")).toBeUndefined();
+  });
+});
+
+describe("long beds", () => {
+  it("doubles only the three beds that repeat inside a minute", () => {
+    expect([...OFFSET_BED_EVENTS].sort()).toEqual([
+      "audio.ambience.sand_wind",
+      "audio.ambience.wind_open",
+      "audio.ambience.wind_strong",
+    ]);
+    for (const eventId of OFFSET_BED_EVENTS) {
+      const definition = audioEventDefinition(eventId);
+      expect(definition?.loop, `${eventId} must loop to be doubled`).toBe(true);
+      expect(definition?.bus).toBe("ambience");
+      expect(offsetVoicesFor(eventId)).toBe(2);
+    }
+    expect(offsetVoicesFor("audio.ambience.dawn_desert")).toBe(1);
+    expect(OFFSET_BED_GAIN_DB).toBe(-6);
   });
 });
