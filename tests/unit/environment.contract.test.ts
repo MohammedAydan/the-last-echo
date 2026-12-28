@@ -83,6 +83,29 @@ describe("level environment", () => {
     expect(isAssetId("sky.dawn")).toBe(false);
   });
 
+  it("accepts a sky entry and its .hdr runtime path end to end", () => {
+    // The resolver enforces the extension whitelist in code as well as in the
+    // schema, so a sky has to pass both.
+    const registry = clone(loadRegistry()) as unknown as Record<string, unknown>;
+    const assets = registry["assets"] as Record<string, unknown>[];
+    assets.push({
+      assetId: "sky.dawn.desert_01",
+      kind: "sky",
+      status: "ready",
+      runtimePath: "assets/runtime/env/sky/dawn_desert_01.hdr",
+      licenseRecordId: "PH_HDRI_AARFONTEIN_SUNRISE",
+      sourcePath: "assets/source/polyhaven_hdri_aarfontein_sunrise/aarfontein_sunrise_2k.hdr",
+    });
+    const manifest = clone(loadGizaLevel()) as Record<string, unknown>;
+    manifest["environment"] = { skyAsset: "sky.dawn.desert_01", skyIntensity: 1 };
+    const result = loadLevel(manifest, {
+      registry: registry as never,
+      knownStoryTriggers: knownStoryTriggerIds,
+      knownInteractions: createPhase0Interactions().ids(),
+    });
+    expect(result.ok ? [] : result.error).toEqual([]);
+  });
+
   it("accepts a sky entry in the asset registry itself", () => {
     // The registry has its own assetId pattern; a sky id has to pass that one
     // too, or the level can name a sky the registry cannot hold.
