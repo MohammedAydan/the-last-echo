@@ -382,33 +382,6 @@ const main = async (): Promise<void> => {
 
   const items: KitItem[] = [
     {
-      assetId: "prop.sandbag.hessian_01",
-      runtimePath: "assets/runtime/props/sandbag_hessian_01.glb",
-      mesh: sandbag(0.5, 0.17, 0.29),
-      materialGlb: "assets/runtime/materials/fabric_canvas.glb",
-      size: [0.5, 0.17, 0.29],
-      grade: { saturation: 0.8, brightness: 0.55 },
-      notes: "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment.",
-    },
-    {
-      assetId: "prop.sandbag.hessian_02",
-      runtimePath: "assets/runtime/props/sandbag_hessian_02.glb",
-      mesh: sandbag(0.42, 0.14, 0.24),
-      materialGlb: "assets/runtime/materials/fabric_canvas.glb",
-      size: [0.42, 0.14, 0.24],
-      grade: { saturation: 0.8, brightness: 0.55 },
-      notes: "Hessian sandbag, 42 cm, for stacking the lower course.",
-    },
-    {
-      assetId: "prop.sandbag.hessian_03",
-      runtimePath: "assets/runtime/props/sandbag_hessian_03.glb",
-      mesh: sandbag(0.58, 0.19, 0.32),
-      materialGlb: "assets/runtime/materials/fabric_canvas.glb",
-      size: [0.58, 0.19, 0.32],
-      grade: { saturation: 0.8, brightness: 0.55 },
-      notes: "Hessian sandbag, 58 cm, slumped. Breaks the course line.",
-    },
-    {
       assetId: "env.scaffold.timber_01",
       runtimePath: "assets/runtime/env/scaffold_timber_01.glb",
       mesh: scaffoldFrame().mesh,

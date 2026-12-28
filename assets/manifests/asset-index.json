@@ -4,15 +4,15 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 183,
+    "assets": 287,
     "byKind": {
-      "audio": 30,
+      "prop": 70,
       "env": 41,
-      "mat": 19,
-      "prop": 73,
-      "sky": 20
+      "audio": 134,
+      "sky": 20,
+      "mat": 22
     },
-    "attributionRequired": 20
+    "attributionRequired": 36
   },
   "entries": [
     {
@@ -52,12 +52,12 @@
       "libraryPath": "assets/runtime/props/recorder_case.glb",
       "colliderPath": "assets/runtime/colliders/recorder_case_collider.glb",
       "lods": [],
-      "owner": "",
-      "sourceUrl": "",
+      "owner": "github.com",
+      "sourceUrl": "https://github.com/MohammedAydan/the-last-echo/blob/main/tools/assets/src/build-recorder.ts",
       "licence": "project-original",
-      "licenceUrl": "",
+      "licenceUrl": "project-original",
       "attributionRequired": false,
-      "attributionText": "",
+      "attributionText": "not-required",
       "triangles": 856,
       "sizeMeters": [
         0.3,
@@ -114,7 +114,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/boulder_01_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -191,7 +191,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 480
+          "triangles": 298
         }
       ],
       "owner": "Poly Haven",
@@ -1047,7 +1047,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crate_wooden_small_l2.glb",
-          "triangles": 477
+          "triangles": 315
         }
       ],
       "owner": "Poly Haven",
@@ -1082,7 +1082,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_military_l1.glb",
-          "triangles": 1536
+          "triangles": 1610
         }
       ],
       "owner": "Poly Haven",
@@ -1122,7 +1122,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/barrel_steel_l2.glb",
-          "triangles": 479
+          "triangles": 352
         }
       ],
       "owner": "Poly Haven",
@@ -1157,7 +1157,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/barrel_wooden_l1.glb",
-          "triangles": 2016
+          "triangles": 2000
         }
       ],
       "owner": "Poly Haven",
@@ -1192,7 +1192,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/chest_wooden_l1.glb",
-          "triangles": 1952
+          "triangles": 1948
         }
       ],
       "owner": "Poly Haven",
@@ -1227,7 +1227,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_l1.glb",
-          "triangles": 1454
+          "triangles": 1485
         }
       ],
       "owner": "Poly Haven",
@@ -1365,7 +1365,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_spade_l2.glb",
-          "triangles": 400
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -1405,7 +1405,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_pickaxe_l2.glb",
-          "triangles": 400
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -1514,7 +1514,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bucket_wooden_l2.glb",
-          "triangles": 408
+          "triangles": 437
         }
       ],
       "owner": "Poly Haven",
@@ -1554,7 +1554,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/can_watering_l2.glb",
-          "triangles": 503
+          "triangles": 501
         }
       ],
       "owner": "Poly Haven",
@@ -1594,7 +1594,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/lamp_oil_l2.glb",
-          "triangles": 350
+          "triangles": 305
         }
       ],
       "owner": "Poly Haven",
@@ -1630,11 +1630,6 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_metal_l1.glb",
           "triangles": 1195
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/lantern_metal_l2.glb",
-          "triangles": 688
         }
       ],
       "owner": "Poly Haven",
@@ -1669,7 +1664,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_wooden_l1.glb",
-          "triangles": 924
+          "triangles": 1028
         }
       ],
       "owner": "Poly Haven",
@@ -1705,11 +1700,6 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/pottery_vase_l1.glb",
           "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/pottery_vase_l2.glb",
-          "triangles": 746
         }
       ],
       "owner": "Poly Haven",
@@ -1749,7 +1739,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/pottery_jug_l2.glb",
-          "triangles": 400
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -1784,7 +1774,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/board_chalkboard_l1.glb",
-          "triangles": 806
+          "triangles": 1190
         }
       ],
       "owner": "Poly Haven",
@@ -1824,7 +1814,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
-          "triangles": 478
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -1865,7 +1855,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/stone_firepit_l2.glb",
-          "triangles": 478
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -2291,7 +2281,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_01_l1.glb",
-          "triangles": 1730
+          "triangles": 1748
         }
       ],
       "owner": "Poly Haven",
@@ -2313,93 +2303,6 @@
         "prop",
         "ladder",
         "wooden_03"
-      ]
-    },
-    {
-      "assetId": "prop.sandbag.hessian_01",
-      "name": "Sandbag Hessian 01",
-      "kind": "prop",
-      "status": "ready",
-      "libraryPath": "assets/runtime/props/sandbag_hessian_01.glb",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
-      "lods": [],
-      "owner": "",
-      "sourceUrl": "",
-      "licence": "project-original",
-      "licenceUrl": "",
-      "attributionRequired": false,
-      "attributionText": "",
-      "triangles": 896,
-      "sizeMeters": [
-        0.5,
-        0.17,
-        0.29
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 1024,
-      "bytes": 440196,
-      "tags": [
-        "prop",
-        "sandbag",
-        "hessian_01"
-      ]
-    },
-    {
-      "assetId": "prop.sandbag.hessian_02",
-      "name": "Sandbag Hessian 02",
-      "kind": "prop",
-      "status": "ready",
-      "libraryPath": "assets/runtime/props/sandbag_hessian_02.glb",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
-      "lods": [],
-      "owner": "",
-      "sourceUrl": "",
-      "licence": "project-original",
-      "licenceUrl": "",
-      "attributionRequired": false,
-      "attributionText": "",
-      "triangles": 896,
-      "sizeMeters": [
-        0.42,
-        0.14,
-        0.24
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 1024,
-      "bytes": 440228,
-      "tags": [
-        "prop",
-        "sandbag",
-        "hessian_02"
-      ]
-    },
-    {
-      "assetId": "prop.sandbag.hessian_03",
-      "name": "Sandbag Hessian 03",
-      "kind": "prop",
-      "status": "ready",
-      "libraryPath": "assets/runtime/props/sandbag_hessian_03.glb",
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
-      "lods": [],
-      "owner": "",
-      "sourceUrl": "",
-      "licence": "project-original",
-      "licenceUrl": "",
-      "attributionRequired": false,
-      "attributionText": "",
-      "triangles": 896,
-      "sizeMeters": [
-        0.58,
-        0.19,
-        0.32
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 1024,
-      "bytes": 440228,
-      "tags": [
-        "prop",
-        "sandbag",
-        "hessian_03"
       ]
     },
     {
@@ -2462,6 +2365,2531 @@
       ]
     },
     {
+      "assetId": "audio.ambience.distant_horn_v1",
+      "name": "Ambience Distant Horn V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/ambience_distant_horn_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "",
+      "sourceUrl": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "attributionRequired": false,
+      "attributionText": "",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "distant_horn_v1"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.street_night_v1",
+      "name": "Ambience Street Night V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/ambience_street_night_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "",
+      "sourceUrl": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "attributionRequired": false,
+      "attributionText": "",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "street_night_v1"
+      ]
+    },
+    {
+      "assetId": "audio.reverb.corridor_v1",
+      "name": "Reverb Corridor V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/reverb_corridor_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "",
+      "sourceUrl": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "attributionRequired": false,
+      "attributionText": "",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "reverb",
+        "corridor_v1"
+      ]
+    },
+    {
+      "assetId": "audio.reverb.open_air_v1",
+      "name": "Reverb Open Air V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/reverb_open_air_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "",
+      "sourceUrl": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "attributionRequired": false,
+      "attributionText": "",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "reverb",
+        "open_air_v1"
+      ]
+    },
+    {
+      "assetId": "audio.reverb.small_room_v1",
+      "name": "Reverb Small Room V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/reverb_small_room_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "",
+      "sourceUrl": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "attributionRequired": false,
+      "attributionText": "",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "reverb",
+        "small_room_v1"
+      ]
+    },
+    {
+      "assetId": "audio.reverb.tunnel_v1",
+      "name": "Reverb Tunnel V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/reverb_tunnel_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "",
+      "sourceUrl": "",
+      "licence": "project-original",
+      "licenceUrl": "",
+      "attributionRequired": false,
+      "attributionText": "",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "reverb",
+        "tunnel_v1"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.city_hum_cc0",
+      "name": "Ambience City Hum Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/ambience_city_hum_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/high-traffic-road-sounds",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "city_hum_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.birds_dawn_cc0",
+      "name": "Ambience Birds Dawn Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/ambience_birds_dawn_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/ambient-bird-sounds",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "birds_dawn_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.crows_cc0",
+      "name": "Ambience Crows Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/ambience_crows_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/crows-singing",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "crows_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.wind_gust_cc0",
+      "name": "Ambience Wind Gust Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/ambience_wind_gust_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/wind-whoosh-loop",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "wind_gust_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.sand_cc0_v1",
+      "name": "Footstep Sand Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_sand_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "sand_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.sand_cc0_v2",
+      "name": "Footstep Sand Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_sand_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "sand_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.sand_cc0_v3",
+      "name": "Footstep Sand Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_sand_cc0_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "sand_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.stone_cc0_v1",
+      "name": "Footstep Stone Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_stone_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "stone_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.stone_cc0_v2",
+      "name": "Footstep Stone Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_stone_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "stone_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.stone_cc0_v3",
+      "name": "Footstep Stone Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_stone_cc0_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "stone_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.cloth.move_cc0_v1",
+      "name": "Cloth Move Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/cloth_move_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fabric-rustling",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "cloth",
+        "move_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.cloth.move_cc0_v2",
+      "name": "Cloth Move Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/cloth_move_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fabric-rustling",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "cloth",
+        "move_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.cloth.move_cc0_v3",
+      "name": "Cloth Move Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/cloth_move_cc0_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fabric-rustling",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "cloth",
+        "move_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.gear.move_cc0_v1",
+      "name": "Gear Move Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/gear_move_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "gear",
+        "move_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.gear.move_cc0_v2",
+      "name": "Gear Move Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/gear_move_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "gear",
+        "move_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.crow_caw_cc0",
+      "name": "Sfx Crow Caw Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/sfx_crow_caw_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/crow-caw",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "crow_caw_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.music.sting_desert_mystic_cc0",
+      "name": "Music Sting Desert Mystic Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/sting_desert_mystic_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/desertmystic-dynastic-egyptian-theme-cc0",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "sting_desert_mystic_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.wood_cc0_v1",
+      "name": "Footstep Wood Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_wood_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/steps-in-wood-floor",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "wood_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.wood_cc0_v2",
+      "name": "Footstep Wood Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_wood_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/steps-in-wood-floor",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "wood_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.wood_cc0_v3",
+      "name": "Footstep Wood Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_wood_cc0_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/steps-in-wood-floor",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "wood_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.metal_cc0_v1",
+      "name": "Footstep Metal Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_metal_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/metal-footsteps-on-concrete",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "metal_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.metal_cc0_v2",
+      "name": "Footstep Metal Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_metal_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/metal-footsteps-on-concrete",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "metal_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.metal_cc0_v3",
+      "name": "Footstep Metal Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_metal_cc0_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/metal-footsteps-on-concrete",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "metal_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.door.wood_open_cc0",
+      "name": "Sfx Door Wood Open Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/door_wood_open_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/door-open-door-close-set",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "door",
+        "wood_open_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.door.wood_close_cc0",
+      "name": "Sfx Door Wood Close Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/door_wood_close_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/door-open-door-close-set",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "door",
+        "wood_close_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.hatch.metal_open_cc0",
+      "name": "Sfx Hatch Metal Open Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/hatch_metal_open_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/door-open-door-close-set",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "hatch",
+        "metal_open_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.hatch.metal_close_cc0",
+      "name": "Sfx Hatch Metal Close Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/hatch_metal_close_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/door-open-door-close-set",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "hatch",
+        "metal_close_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.hatch.latch_cc0",
+      "name": "Sfx Hatch Latch Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/hatch_latch_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "hatch",
+        "latch_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.dig.sand_cc0",
+      "name": "Sfx Dig Sand Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/dig_sand_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/shovel-sound",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "dig",
+        "sand_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.dig.stone_scrape_cc0_v1",
+      "name": "Sfx Dig Stone Scrape Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/dig_stone_scrape_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/scrapes",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "dig",
+        "stone_scrape_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.dig.stone_scrape_cc0_v2",
+      "name": "Sfx Dig Stone Scrape Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/dig_stone_scrape_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/scrapes",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "dig",
+        "stone_scrape_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.pick.stone_ccby_v1",
+      "name": "Sfx Pick Stone Ccby V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/pick_stone_ccby_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/mining-pick",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "Mining Pick by spookymodem, CC BY 3.0, https://opengameart.org/content/mining-pick. Modified: two hits cut out, trimmed, mono 32 kHz, peak normalised.",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "pick",
+        "stone_ccby_v1"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.pick.stone_ccby_v2",
+      "name": "Sfx Pick Stone Ccby V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/pick_stone_ccby_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/mining-pick",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "Mining Pick by spookymodem, CC BY 3.0, https://opengameart.org/content/mining-pick. Modified: two hits cut out, trimmed, mono 32 kHz, peak normalised.",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "pick",
+        "stone_ccby_v2"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v1",
+      "name": "Sfx Canvas Rustle Ccby V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/canvas_rustle_ccby_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/cloth-swing-sounds",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: three sections cut out, trimmed, mono 32 kHz, peak normalised.",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "canvas",
+        "rustle_ccby_v1"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v2",
+      "name": "Sfx Canvas Rustle Ccby V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/canvas_rustle_ccby_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/cloth-swing-sounds",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: three sections cut out, trimmed, mono 32 kHz, peak normalised.",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "canvas",
+        "rustle_ccby_v2"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v3",
+      "name": "Sfx Canvas Rustle Ccby V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/canvas_rustle_ccby_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/cloth-swing-sounds",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: three sections cut out, trimmed, mono 32 kHz, peak normalised.",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "canvas",
+        "rustle_ccby_v3"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.water_cc0_v1",
+      "name": "Footstep Water Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_water_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "water_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.water_cc0_v2",
+      "name": "Footstep Water Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_water_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "water_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.water_cc0_v3",
+      "name": "Footstep Water Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_water_cc0_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "water_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.mud_cc0_v1",
+      "name": "Footstep Mud Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_mud_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/water-splash-and-sand-footsteps",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "mud_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.mud_cc0_v2",
+      "name": "Footstep Mud Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_mud_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/water-splash-and-sand-footsteps",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "mud_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.mud_cc0_v3",
+      "name": "Footstep Mud Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_mud_cc0_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/water-splash-and-sand-footsteps",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "mud_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.gravel_cc0_v1",
+      "name": "Footstep Gravel Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_gravel_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "gravel_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.gravel_cc0_v2",
+      "name": "Footstep Gravel Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_gravel_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "gravel_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.footstep.gravel_cc0_v3",
+      "name": "Footstep Gravel Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/footstep_gravel_cc0_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "footstep",
+        "gravel_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.tent.flap_open_ccby",
+      "name": "Sfx Tent Flap Open Ccby",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/tent_flap_open_ccby.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/cloth-swing-sounds",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: sections cut out, trimmed, mono 32 kHz, peak normalised.",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "tent",
+        "flap_open_ccby"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.tent.flap_close_ccby",
+      "name": "Sfx Tent Flap Close Ccby",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/tent_flap_close_ccby.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/cloth-swing-sounds",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "Cloth swing sounds by Vinrax, CC BY 3.0, https://opengameart.org/content/cloth-swing-sounds (https://opengameart.org/users/vinrax). Modified: sections cut out, trimmed, mono 32 kHz, peak normalised.",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "tent",
+        "flap_close_ccby"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.crate.open_cc0",
+      "name": "Sfx Crate Open Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/crate_open_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "crate",
+        "open_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.crate.close_cc0",
+      "name": "Sfx Crate Close Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/crate_close_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "crate",
+        "close_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.tools.shift_cc0_v1",
+      "name": "Sfx Tools Shift Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/tools_shift_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "tools",
+        "shift_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.tools.shift_cc0_v2",
+      "name": "Sfx Tools Shift Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/tools_shift_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "tools",
+        "shift_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.tools.shift_cc0_v3",
+      "name": "Sfx Tools Shift Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/tools_shift_cc0_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "tools",
+        "shift_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.map.open_cc0",
+      "name": "Sfx Map Open Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/map_open_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/opening-and-closing-a-map-sounds",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "map",
+        "open_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.map.close_cc0",
+      "name": "Sfx Map Close Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/map_close_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/opening-and-closing-a-map-sounds",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "map",
+        "close_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.paper.rustle_cc0",
+      "name": "Sfx Paper Rustle Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/paper_rustle_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/various-paper-sound-effects",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "paper",
+        "rustle_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.sand.slide_cc0_v1",
+      "name": "Sfx Sand Slide Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/sand_slide_cc0_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "sand",
+        "slide_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.sfx.sand.slide_cc0_v2",
+      "name": "Sfx Sand Slide Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/sand_slide_cc0_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "sfx",
+        "sand",
+        "slide_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.wind_desert_ccby",
+      "name": "Ambience Wind Desert Ccby",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_wind_desert_loop_ccby.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/wind-loop",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "required — see docs/CREDITS.md",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "wind_desert_ccby"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.crickets_night_cc0",
+      "name": "Ambience Crickets Night Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_crickets_night_loop_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "crickets_night_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.fire_close_ccby",
+      "name": "Ambience Fire Close Ccby",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_fire_loop_ccby.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fire-loop",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "required — see docs/CREDITS.md",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "fire_close_ccby"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.fire_camp_cc0",
+      "name": "Ambience Fire Camp Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_fire_camp_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/fireplace-sound-loop",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "fire_camp_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.city_distant_pd",
+      "name": "Ambience City Distant Pd",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_city_distant_loop_pd.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Wikimedia",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunday_in_the_city_street_noise1.ogg",
+      "licence": "Public Domain",
+      "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "city_distant_pd"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.bird_dawn_ccby_v1",
+      "name": "Ambience Bird Dawn Ccby V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_birds_dawn_ccby_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/ambient-bird-cricket-and-frog",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "required — see docs/CREDITS.md",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "bird_dawn_ccby_v1"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.bird_dawn_ccby_v2",
+      "name": "Ambience Bird Dawn Ccby V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_birds_dawn_ccby_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/ambient-bird-cricket-and-frog",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "required — see docs/CREDITS.md",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "bird_dawn_ccby_v2"
+      ]
+    },
+    {
+      "assetId": "audio.music.desert_mystic_1_cc0",
+      "name": "Music Desert Mystic 1 Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_desert_mystic_1_cc0.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/desertmystic-dynastic-egyptian-theme-cc0",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "desert_mystic_1_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.music.desert_mystic_3_cc0",
+      "name": "Music Desert Mystic 3 Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_desert_mystic_3_cc0.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/desertmystic-dynastic-egyptian-theme-cc0",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "desert_mystic_3_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.music.desert_loop_cc0",
+      "name": "Music Desert Loop Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_desert_loop_cc0.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/desert-loop",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "desert_loop_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.music.night_temple_cc0",
+      "name": "Music Night Temple Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_night_temple_cc0.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/night-in-the-temple-of-ham",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "night_temple_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.music.desert_caravan_cc0",
+      "name": "Music Desert Caravan Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_desert_caravan_cc0.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/desert-theme",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "desert_caravan_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.music.desert_sanctuary_ccby",
+      "name": "Music Desert Sanctuary Ccby",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_desert_sanctuary_ccby.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/desert-sanctuary",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "attributionRequired": true,
+      "attributionText": "required — see docs/CREDITS.md",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "desert_sanctuary_ccby"
+      ]
+    },
+    {
+      "assetId": "audio.music.night_in_the_desert_ccby",
+      "name": "Music Night In The Desert Ccby",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_night_in_the_desert_ccby.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/night-in-the-desert",
+      "licence": "CC-BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true,
+      "attributionText": "required — see docs/CREDITS.md",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "night_in_the_desert_ccby"
+      ]
+    },
+    {
+      "assetId": "audio.music.watch_the_sand_cc0",
+      "name": "Music Watch The Sand Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_watch_the_sand_cc0.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/watch-the-sand",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "watch_the_sand_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.music.tension_theme_cc0",
+      "name": "Music Tension Theme Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_tension_theme_cc0.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/tension-theme",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "tension_theme_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.music.tension_aflicao_cc0",
+      "name": "Music Tension Aflicao Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/mus_tension_aflicao_cc0.ogg",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "opengameart.org",
+      "sourceUrl": "https://opengameart.org/content/tension-and-distress",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "music",
+        "tension_aflicao_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.camp_murmur_arabic_cc0",
+      "name": "Ambience Camp Murmur Arabic Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_camp_murmur_arabic_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/sounds_from_palestine/sounds/819223/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "camp_murmur_arabic_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.market_arabic_cc0",
+      "name": "Ambience Market Arabic Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_market_arabic_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/pillonoise/sounds/352921/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "market_arabic_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.stone_hall_cc0",
+      "name": "Ambience Stone Hall Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_stone_hall_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/JW_Audio/sounds/841923/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "stone_hall_cc0"
+      ]
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v1",
+      "name": "Step Rubble Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_rubble_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/martian/sounds/207372/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "rubble_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v2",
+      "name": "Step Rubble Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_rubble_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/martian/sounds/207372/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "rubble_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v3",
+      "name": "Step Rubble Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_rubble_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/martian/sounds/207372/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "rubble_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v4",
+      "name": "Step Rubble Cc0 V4",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_rubble_v4.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/martian/sounds/207372/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "rubble_cc0_v4"
+      ]
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v5",
+      "name": "Step Rubble Cc0 V5",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_rubble_v5.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/martian/sounds/207372/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "rubble_cc0_v5"
+      ]
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v6",
+      "name": "Step Rubble Cc0 V6",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_rubble_v6.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/martian/sounds/207372/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "rubble_cc0_v6"
+      ]
+    },
+    {
+      "assetId": "audio.step.debris_cc0_v1",
+      "name": "Step Debris Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_debris_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/MarStan/sounds/533871/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "debris_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.step.debris_cc0_v2",
+      "name": "Step Debris Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_debris_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/MarStan/sounds/533871/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "debris_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.step.debris_cc0_v3",
+      "name": "Step Debris Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_debris_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/MarStan/sounds/533871/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "debris_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.step.debris_cc0_v4",
+      "name": "Step Debris Cc0 V4",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_debris_v4.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/MarStan/sounds/533871/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "debris_cc0_v4"
+      ]
+    },
+    {
+      "assetId": "audio.step.gravel_cc0_v1",
+      "name": "Step Gravel Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_gravel_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/556002/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "gravel_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.step.gravel_cc0_v2",
+      "name": "Step Gravel Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_gravel_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/556002/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "gravel_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.step.gravel_cc0_v3",
+      "name": "Step Gravel Cc0 V3",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_gravel_v3.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/556002/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "gravel_cc0_v3"
+      ]
+    },
+    {
+      "assetId": "audio.step.gravel_cc0_v4",
+      "name": "Step Gravel Cc0 V4",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_gravel_v4.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/556002/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "gravel_cc0_v4"
+      ]
+    },
+    {
+      "assetId": "audio.step.woodmetal_cc0_v1",
+      "name": "Step Woodmetal Cc0 V1",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_woodmetal_v1.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/loganzsound/sounds/878286/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "woodmetal_cc0_v1"
+      ]
+    },
+    {
+      "assetId": "audio.step.woodmetal_cc0_v2",
+      "name": "Step Woodmetal Cc0 V2",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_woodmetal_v2.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/loganzsound/sounds/878286/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "step",
+        "woodmetal_cc0_v2"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.city_hum_bed_cc0",
+      "name": "Ambience City Hum Bed Cc0",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/amb_city_hum_bed_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/morosopher/sounds/179117/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "city_hum_bed_cc0"
+      ]
+    },
+    {
       "assetId": "env.rock.boulder_01",
       "name": "Rock Boulder 01",
       "kind": "env",
@@ -2477,7 +4905,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_boulder_01_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -2513,7 +4941,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/temple_dendur_l1.glb",
-          "triangles": 1438
+          "triangles": 1470
         }
       ],
       "owner": "Met",
@@ -2584,7 +5012,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crowbar_01_l2.glb",
-          "triangles": 460
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -2624,7 +5052,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/folding_01_l2.glb",
-          "triangles": 477
+          "triangles": 349
         }
       ],
       "owner": "Poly Haven",
@@ -2664,7 +5092,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/metal_01_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -2699,7 +5127,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/pier_01_l1.glb",
-          "triangles": 1170
+          "triangles": 1607
         }
       ],
       "owner": "Poly Haven",
@@ -2735,11 +5163,6 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/iron_01_l1.glb",
           "triangles": 1199
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/iron_01_l2.glb",
-          "triangles": 856
         }
       ],
       "owner": "Poly Haven",
@@ -2774,7 +5197,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/brass_01_l1.glb",
-          "triangles": 1125
+          "triangles": 1263
         }
       ],
       "owner": "Poly Haven",
@@ -2814,7 +5237,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_02_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -2854,7 +5277,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_03_l2.glb",
-          "triangles": 478
+          "triangles": 296
         }
       ],
       "owner": "Poly Haven",
@@ -2894,7 +5317,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 476
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -2934,7 +5357,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_02_l2.glb",
-          "triangles": 586
+          "triangles": 588
         }
       ],
       "owner": "Poly Haven",
@@ -2974,7 +5397,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
-          "triangles": 480
+          "triangles": 373
         }
       ],
       "owner": "Poly Haven",
@@ -3014,7 +5437,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 476
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -3083,7 +5506,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_horus_falcon_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Met",
@@ -3154,7 +5577,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_khonsu_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Wikimedia",
@@ -3195,7 +5618,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Wikimedia",
@@ -3236,7 +5659,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Wikimedia",
@@ -3277,7 +5700,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Wikimedia",
@@ -3318,7 +5741,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_pen_menkh_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Wikimedia",
@@ -3359,7 +5782,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_amun_ra_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Wikimedia",
@@ -3400,7 +5823,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l2.glb",
-          "triangles": 480
+          "triangles": 299
         }
       ],
       "owner": "Wikimedia",
@@ -3441,7 +5864,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bush_quiver_01_l2.glb",
-          "triangles": 480
+          "triangles": 298
         }
       ],
       "owner": "Poly Haven",
@@ -3511,7 +5934,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l2.glb",
-          "triangles": 314
+          "triangles": 351
         }
       ],
       "owner": "Poly Haven",
@@ -3552,7 +5975,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -3593,7 +6016,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -3634,7 +6057,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 480
+          "triangles": 298
         }
       ],
       "owner": "Poly Haven",
@@ -3671,11 +6094,6 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l1.glb",
           "triangles": 1198
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l2.glb",
-          "triangles": 600
         }
       ],
       "owner": "Poly Haven",
@@ -3746,7 +6164,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l2.glb",
-          "triangles": 478
+          "triangles": 298
         }
       ],
       "owner": "Poly Haven",
@@ -3787,7 +6205,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l2.glb",
-          "triangles": 477
+          "triangles": 298
         }
       ],
       "owner": "Poly Haven",
@@ -3828,7 +6246,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l2.glb",
-          "triangles": 467
+          "triangles": 291
         }
       ],
       "owner": "Poly Haven",
@@ -3869,7 +6287,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l2.glb",
-          "triangles": 557
+          "triangles": 561
         }
       ],
       "owner": "Poly Haven",
@@ -3905,12 +6323,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l1.glb",
-          "triangles": 817
+          "triangles": 1203
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l2.glb",
-          "triangles": 388
+          "triangles": 383
         }
       ],
       "owner": "Poly Haven",
@@ -3951,7 +6369,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l2.glb",
-          "triangles": 469
+          "triangles": 289
         }
       ],
       "owner": "Poly Haven",
@@ -3992,7 +6410,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_single_root_l2.glb",
-          "triangles": 480
+          "triangles": 299
         }
       ],
       "owner": "Poly Haven",
@@ -4033,7 +6451,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l2.glb",
-          "triangles": 479
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -4074,7 +6492,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l2.glb",
-          "triangles": 480
+          "triangles": 299
         }
       ],
       "owner": "Poly Haven",
@@ -4110,12 +6528,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l1.glb",
-          "triangles": 1083
+          "triangles": 1211
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l2.glb",
-          "triangles": 430
+          "triangles": 591
         }
       ],
       "owner": "Poly Haven",
@@ -4156,7 +6574,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/thoth_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4197,7 +6615,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/osiris_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4238,7 +6656,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4279,7 +6697,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4320,7 +6738,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_head_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4361,7 +6779,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/taweret_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4402,7 +6820,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/isis_bust_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4443,7 +6861,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4484,7 +6902,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4525,7 +6943,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Internet Archive",
@@ -4741,7 +7159,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_02_l2.glb",
-          "triangles": 480
+          "triangles": 381
         }
       ],
       "owner": "Poly Haven",
@@ -4782,7 +7200,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_03_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -4823,7 +7241,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_04_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -4864,7 +7282,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_05_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -4905,7 +7323,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_06_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -4946,7 +7364,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulders_01_l2.glb",
-          "triangles": 478
+          "triangles": 298
         }
       ],
       "owner": "Poly Haven",
@@ -4987,7 +7405,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_rocks_01_l2.glb",
-          "triangles": 394
+          "triangles": 296
         }
       ],
       "owner": "Poly Haven",
@@ -5028,7 +7446,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_stones_01_l2.glb",
-          "triangles": 392
+          "triangles": 296
         }
       ],
       "owner": "Poly Haven",
@@ -5069,7 +7487,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_01_l2.glb",
-          "triangles": 474
+          "triangles": 294
         }
       ],
       "owner": "Poly Haven",
@@ -5110,7 +7528,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_03_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -5151,7 +7569,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_04_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -5192,7 +7610,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_05_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -5233,7 +7651,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l2.glb",
-          "triangles": 480
+          "triangles": 300
         }
       ],
       "owner": "Poly Haven",
@@ -5274,7 +7692,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l2.glb",
-          "triangles": 479
+          "triangles": 299
         }
       ],
       "owner": "www.usgs.gov",
@@ -5347,11 +7765,6 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l1.glb",
           "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l2.glb",
-          "triangles": 825
         }
       ],
       "owner": "Poly Haven",
@@ -5818,18 +8231,7 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
       "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/sarcophagus_aset_iri_khites_l1.glb",
-          "triangles": 1196
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/sarcophagus_aset_iri_khites_l2.glb",
-          "triangles": 478
-        }
-      ],
+      "lods": [],
       "owner": "Sketchfab",
       "sourceUrl": "https://sketchfab.com/",
       "licence": "per asset (CC0 / CC BY)",
@@ -5849,6 +8251,184 @@
         "prop",
         "sarcophagus",
         "aset_iri_khites"
+      ]
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_a",
+      "name": "Relief Hiero Wall A",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/relief_hiero_wall_a.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "mat",
+        "relief",
+        "hiero_wall_a",
+        "sculpture"
+      ]
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_b",
+      "name": "Relief Hiero Wall B",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/relief_hiero_wall_b.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "mat",
+        "relief",
+        "hiero_wall_b",
+        "sculpture"
+      ]
+    },
+    {
+      "assetId": "mat.relief.hiero_wall_c",
+      "name": "Relief Hiero Wall C",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/relief_hiero_wall_c.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "mat",
+        "relief",
+        "hiero_wall_c",
+        "sculpture"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.rubble_walk_cc0_bed",
+      "name": "Ambience Rubble Walk Cc0 Bed",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_rubble_walk_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/martian/sounds/207372/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "rubble_walk_cc0_bed"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.debris_walk_cc0_bed",
+      "name": "Ambience Debris Walk Cc0 Bed",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_debris_walk_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/MarStan/sounds/533871/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "debris_walk_cc0_bed"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.gravel_walk_cc0_bed",
+      "name": "Ambience Gravel Walk Cc0 Bed",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_gravel_walk_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/556002/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "gravel_walk_cc0_bed"
+      ]
+    },
+    {
+      "assetId": "audio.ambience.wood_metal_cc0_bed",
+      "name": "Ambience Wood Metal Cc0 Bed",
+      "kind": "audio",
+      "status": "ready",
+      "libraryPath": "assets/runtime/audio/step_wood_metal_rubble_cc0.wav",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "freesound.org",
+      "sourceUrl": "https://freesound.org/people/loganzsound/sounds/878286/",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "audio",
+        "ambience",
+        "wood_metal_cc0_bed"
       ]
     },
     {

@@ -630,63 +630,6 @@
       "notes": "The recorder. Leather case 30 x 22 x 9 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
     },
     {
-      "assetId": "prop.sandbag.hessian_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_01.glb",
-      "sourceUrl": "project-original",
-      "creator": "THE LAST ECHO",
-      "licence": "project-original",
-      "licenceUrl": "project-original",
-      "triangles": 896,
-      "sizeMeters": [
-        0.5,
-        0.17,
-        0.29
-      ],
-      "textureCapPixels": 1024,
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
-      "bytes": 440196,
-      "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment."
-    },
-    {
-      "assetId": "prop.sandbag.hessian_02",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_02.glb",
-      "sourceUrl": "project-original",
-      "creator": "THE LAST ECHO",
-      "licence": "project-original",
-      "licenceUrl": "project-original",
-      "triangles": 896,
-      "sizeMeters": [
-        0.42,
-        0.14,
-        0.24
-      ],
-      "textureCapPixels": 1024,
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
-      "bytes": 440228,
-      "notes": "Hessian sandbag, 42 cm, for stacking the lower course."
-    },
-    {
-      "assetId": "prop.sandbag.hessian_03",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/sandbag_hessian_03.glb",
-      "sourceUrl": "project-original",
-      "creator": "THE LAST ECHO",
-      "licence": "project-original",
-      "licenceUrl": "project-original",
-      "triangles": 896,
-      "sizeMeters": [
-        0.58,
-        0.19,
-        0.32
-      ],
-      "textureCapPixels": 1024,
-      "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
-      "bytes": 440228,
-      "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line."
-    },
-    {
       "assetId": "prop.table.field_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/table_field.glb",
