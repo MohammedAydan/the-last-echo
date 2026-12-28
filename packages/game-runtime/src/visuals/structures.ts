@@ -135,7 +135,83 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   box(group, "block-a", [1.1, 0.5, 0.7], [floorW * 0.2, -depth + 0.25, floorD * 0.15], ctx.lib.limestone);
   box(group, "block-b", [0.8, 0.36, 0.6], [floorW * 0.2 + 0.2, -depth + 0.68, floorD * 0.15 + 0.1], ctx.lib.limestone);
   ball(group, "spoil", [2.4, 1.1, 2.0], [-floorW * 0.3, -depth + 0.2, -floorD * 0.28], ctx.lib.sandCutBox);
-  return 10;
+  return 10 + pitInterior(ctx, group, w, d, depth, floorW, floorD, ledge);
+};
+
+/**
+ * What a pit has inside it that a box does not: spoil fallen from the face and
+ * lying along its foot, the floor broken into cracked plates where it dried,
+ * the dark line the spade leaves at the rim, a rim that is not straight, and
+ * pick marks down the face. None of it is a texture: it is small geometry at
+ * the scale of a tool, which is what the eye uses to read the size of a hole.
+ */
+const pitInterior = (
+  ctx: StructureContext,
+  group: Entity,
+  w: number,
+  d: number,
+  depth: number,
+  floorW: number,
+  floorD: number,
+  ledge: number,
+): number => {
+  let count = 0;
+  const floorY = -depth + 0.3;
+  const rimY = 0.02;
+
+  // Spoil along the foot of the face, heaviest where the wall is tallest.
+  for (let index = 0; index < 18; index += 1) {
+    const along = ((index * 61) % 17) / 17 - 0.5;
+    const side = index % 2 === 0 ? -1 : 1;
+    const size = 0.16 + ((index * 29) % 7) / 7 * 0.22;
+    ball(
+      group,
+      `foot-spoil-${index}`,
+      [size, size * 0.55, size * 0.8],
+      [along * floorW * 0.92, floorY + size * 0.18, side * floorD * 0.46],
+      ctx.lib.sandCutBox,
+      false,
+    );
+    count += 1;
+  }
+
+  // The floor dried and cracked into plates that lifted at the edges.
+  for (let index = 0; index < 7; index += 1) {
+    const x = (((index * 43) % 13) / 13 - 0.5) * floorW * 0.8;
+    const z = (((index * 71) % 11) / 11 - 0.5) * floorD * 0.8;
+    const plate = box(group, `floor-plate-${index}`, [0.9 + (index % 3) * 0.4, 0.05, 0.7 + (index % 2) * 0.5], [x, floorY + 0.02, z], ctx.lib.sandCutBox, false);
+    plate.setLocalEulerAngles(0, (index * 37) % 30, 0);
+    count += 1;
+  }
+
+  // The spade line: a dark cut a couple of centimetres wide just inside the rim.
+  const line = ctx.lib.strata.clone();
+  line.diffuse = new Color(0.34, 0.31, 0.28);
+  line.update();
+  box(group, "rim-line-n", [w - ledge, 0.03, 0.07], [0, rimY, -d / 2 + ledge * 0.5], line, false);
+  box(group, "rim-line-s", [w - ledge, 0.03, 0.07], [0, rimY, d / 2 - ledge * 0.5], line, false);
+  box(group, "rim-line-e", [0.07, 0.03, d - ledge], [w / 2 - ledge * 0.5, rimY, 0], line, false);
+  box(group, "rim-line-w", [0.07, 0.03, d - ledge], [-w / 2 + ledge * 0.5, rimY, 0], line, false);
+  count += 4;
+
+  // A rim cut with a spade is not a straight line: spoil sits on it in heaps.
+  for (let index = 0; index < 9; index += 1) {
+    const along = ((index * 47) % 19) / 19 - 0.5;
+    const side = index % 2 === 0 ? -1 : 1;
+    const size = 0.3 + ((index * 13) % 5) / 5 * 0.35;
+    ball(group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox, false);
+    count += 1;
+  }
+
+  // Pick marks down the north face, where the sun rakes across it.
+  for (let index = 0; index < 14; index += 1) {
+    const along = ((index * 53) % 23) / 23 - 0.5;
+    const up = 0.15 + ((index * 31) % 9) / 9 * 0.6;
+    const mark = box(group, `pick-${index}`, [0.035, 0.22 + (index % 3) * 0.1, 0.02], [along * (floorW + ledge), -depth * up, -floorD / 2 - 0.03], ctx.lib.sandCutBox, false);
+    mark.setLocalEulerAngles(0, 0, -12 + (index % 4) * 8);
+    count += 1;
+  }
+  return count;
 };
 
 const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
