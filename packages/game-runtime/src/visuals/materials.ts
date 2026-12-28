@@ -163,6 +163,8 @@ export interface MaterialLibrary {
   readonly accent: StandardMaterial;
   readonly paper: StandardMaterial;
   readonly interior: StandardMaterial;
+  /** Inside a lit tent: dim warm canvas, not the near-black of a sealed room. */
+  readonly tentInterior: StandardMaterial;
   readonly lamp: StandardMaterial;
   readonly dune: StandardMaterial;
   dispose(): void;
@@ -318,6 +320,9 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const interior = makeMaterial(null, { tiling: 1, gloss: 0.05 });
   interior.diffuse = new Color(0.07, 0.065, 0.06);
   interior.update();
+  const tentInterior = makeMaterial(null, { tiling: 1, gloss: 0.08 });
+  tentInterior.diffuse = new Color(0.34, 0.3, 0.25);
+  tentInterior.update();
   const lamp = makeMaterial(null, { tiling: 1, gloss: 0.4, emissive: [1, 0.82, 0.52] });
   lamp.diffuse = new Color(0.12, 0.11, 0.1);
   lamp.emissiveIntensity = 2.2;
@@ -331,7 +336,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   dune.emissive = new Color(0.74, 0.68, 0.57);
   dune.update();
 
-  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, lamp, dune];
+  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune];
   const textures = Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal]);
 
   return {
@@ -350,6 +355,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     accent,
     paper,
     interior,
+    tentInterior,
     lamp,
     dune,
     dispose: () => {

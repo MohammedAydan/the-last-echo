@@ -395,7 +395,22 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   const eave = h * 0.42;
   let count = 0;
 
-  box(group, "inside", [w - 0.12, eave + 0.1, d - 0.25], [0, (eave + 0.1) / 2, 0], ctx.lib.interior, false);
+  // The inside of a tent with its door open is dim, not black: daylight bounces
+  // in through the door and lights the canvas from within. A near-black
+  // interior reads as a hole in the world, which is what a void looks like.
+  box(group, "inside", [w - 0.12, eave + 0.1, d - 0.25], [0, (eave + 0.1) / 2, 0], ctx.lib.tentInterior, false);
+  // Something inside for the eye to find depth on, and a light to make it.
+  box(group, "inside-crate", [0.55, 0.4, 0.45], [w * 0.22, 0.2, -d * 0.2], ctx.lib.timber, false);
+  const tentLight = new Entity("tent-light");
+  tentLight.addComponent("light", {
+    type: "omni",
+    color: new Color(1, 0.86, 0.66),
+    intensity: 0.9,
+    range: 4.2,
+    castShadows: false,
+  });
+  tentLight.setLocalPosition(0, eave * 0.85, 0);
+  group.addChild(tentLight);
   box(group, "groundsheet", [w - 0.5, 0.02, d - 0.5], [0, 0.02, 0], ctx.lib.tarp, false);
 
   // Walls reach past the hem so the cloth overlaps them: a sagging roof must
