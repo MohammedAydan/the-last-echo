@@ -22,7 +22,10 @@ import { createShadowBudget } from "./visuals/shadow-budget.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
+import { installAudioGate } from "./audio-gate.js";
 import type { AssetId } from "@echo/shared-contracts";
+import { decodeHeightField, type HeightField, type TerrainAssets } from "./visuals/terrain.js";
+import type { ScatterPiece } from "./visuals/scatter.js";
 
 export interface AppStatus {
   readonly state: "booting" | "ready" | "error";
@@ -158,7 +161,10 @@ const loadStructureAssets = async (
 
 /** The material quads the library ships: a 1 m plane carrying one PBR set. */
 const MATERIAL_SLOTS = {
-  ground: "mat.sand.desert_01",
+  ground: "mat.ground.sand_ripples_01",
+  apron: "mat.ground.gravel_01",
+  mud: "mat.ground.mud_crust_01",
+  dust: "mat.ground.dusty_soil_01",
   cut: "mat.sand.excavated_01",
 } as const;
 
@@ -194,6 +200,103 @@ const loadMaterialAssets = async (app: Application, registry: AssetRegistry): Pr
   return overrides;
 };
 
+
+/** Far ground: the three rings and the height fields that go with them. */
+const TERRAIN_ASSET = "env.terrain.plateau";
+const TERRAIN_FIELDS = ["env.terrain.collider_fine", "env.terrain.collider_coarse"] as const;
+
+const instantiateContainer = (asset: Asset, label: string): Entity => {
+  const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+  if (typeof container.instantiateRenderEntity !== "function") {
+    throw new GameBootError(`${label} is not a scene container`, []);
+  }
+  return container.instantiateRenderEntity();
+};
+
+const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Promise<TerrainAssets | null> => {
+  const entry = registry.assets.find((candidate) => candidate.assetId === TERRAIN_ASSET);
+  if (entry === undefined || entry.status !== "ready") return null;
+  const resolver = createResolver(registry);
+  const resolved = resolver.resolve(TERRAIN_ASSET as AssetId, { requireReady: true });
+  if (!resolved.ok) return null;
+
+  // One mesh, one URL. The far ground used to be three rings; they overlapped
+  // and read as pale strips, so the asset is a single variable-density surface.
+  const urls = [resolved.value.url];
+
+  const rings: Entity[] = [];
+  for (const [index, url] of urls.entries()) {
+    const asset = new Asset(`asset:terrain-lod${index}`, "container", { url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`terrain ring ${index}: could not load ${url}: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    const ring = instantiateContainer(asset, `terrain ring ${index} (${url})`);
+    ring.name = `terrain-ring-${index}`;
+    rings.push(ring);
+  }
+
+  const fields: (HeightField | null)[] = [];
+  for (const assetId of TERRAIN_FIELDS) {
+    const fieldUrl = resolver.resolve(assetId as AssetId, { requireReady: true });
+    if (!fieldUrl.ok) {
+      fields.push(null);
+      continue;
+    }
+    const asset = new Asset(`asset:${assetId}`, "json", { url: fieldUrl.value.url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`${assetId}: could not load: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    fields.push(decodeHeightField(asset.resource));
+  }
+  return { rings, fields };
+};
+
+/** The 8 scatter pieces, kept as containers so each instance is a fresh clone. */
+const SCATTER_PIECES: readonly { readonly assetId: AssetId; readonly name: string; readonly sizeMetres: number; readonly zone: "rim" | "spoil" | "camp"; readonly count: number }[] = [
+  { assetId: "env.scatter.pebble_01" as AssetId, name: "pebble_01", sizeMetres: 0.038, zone: "rim", count: 900 },
+  { assetId: "env.scatter.pebble_02" as AssetId, name: "pebble_02", sizeMetres: 0.075, zone: "rim", count: 600 },
+  { assetId: "env.scatter.pebble_03" as AssetId, name: "pebble_03", sizeMetres: 0.026, zone: "rim", count: 600 },
+  { assetId: "env.scatter.pebble_04" as AssetId, name: "pebble_04", sizeMetres: 0.102, zone: "rim", count: 300 },
+  { assetId: "env.scatter.shard_01" as AssetId, name: "shard_01", sizeMetres: 0.131, zone: "spoil", count: 140 },
+  { assetId: "env.scatter.shard_02" as AssetId, name: "shard_02", sizeMetres: 0.17, zone: "spoil", count: 80 },
+  { assetId: "env.scatter.twig_01" as AssetId, name: "twig_01", sizeMetres: 0.38, zone: "camp", count: 60 },
+  { assetId: "env.scatter.twig_02" as AssetId, name: "twig_02", sizeMetres: 0.26, zone: "camp", count: 30 },
+];
+
+const loadScatterPieces = async (app: Application, registry: AssetRegistry): Promise<ScatterPiece[]> => {
+  const resolver = createResolver(registry);
+  const pieces: ScatterPiece[] = [];
+  for (const spec of SCATTER_PIECES) {
+    const resolved = resolver.resolve(spec.assetId, { requireReady: true });
+    if (!resolved.ok) continue;
+    const asset = new Asset(`asset:${spec.assetId}`, "container", { url: resolved.value.url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`${spec.assetId}: could not load: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+    const instantiate = container.instantiateRenderEntity;
+    if (typeof instantiate !== "function") {
+      throw new GameBootError(`${spec.assetId}: not a scene container`, []);
+    }
+    pieces.push({
+      name: spec.name,
+      instantiate: () => instantiate.call(container),
+      count: spec.count,
+      sizeMetres: spec.sizeMetres,
+      zone: spec.zone,
+    });
+  }
+  return pieces;
+};
 
 export interface SkyTextures {
   /** Cubemap the skybox draws. */
@@ -295,14 +398,37 @@ const loadSkyTextures = async (
   });
   const equirect = asset.resource as Texture | undefined;
   if (equirect === undefined) return null;
-  // The atlas first: it is a float format and keeps the true radiance, so it
-  // must not see the pre-exposed texture.
+  // The skybox and the light come from two files on purpose. The HDR was shot
+  // in a landscape and its lower half IS that landscape: drawn as a skybox it
+  // reads as fields and shrubs under the horizon, past the end of the terrain.
+  // The skybox asset has that half replaced by the horizon band; the unmodified
+  // HDR still lights the scene, so the bounce and the reflections are the ones
+  // the shot actually had.
+  let skyboxSource = equirect;
+  const skyboxAsset = environment.skyboxAsset;
+  if (skyboxAsset !== null && skyboxAsset !== undefined && skyboxAsset !== environment.skyAsset) {
+    const skyResolved = resolver.resolve(skyboxAsset as AssetId, { requireReady: true });
+    if (skyResolved.ok) {
+      const skyboxTexture = new Asset(`asset:${skyboxAsset}`, "texture", { url: skyResolved.value.url });
+      await new Promise<void>((resolve, reject) => {
+        skyboxTexture.once("load", () => resolve());
+        skyboxTexture.once("error", (error: unknown) => reject(new GameBootError(`skybox ${skyboxAsset}: ${String(error)}`, [])));
+        app.assets.add(skyboxTexture);
+        app.assets.load(skyboxTexture);
+      });
+      const loaded = skyboxTexture.resource as Texture | undefined;
+      if (loaded !== undefined) skyboxSource = loaded;
+    }
+  }
   // Both products come from the pre-exposed texture. The engine scales the
   // environment sample by `skyboxIntensity` too (`processEnvironment` is shared
   // by the skybox and the image-based lighting), so the two have to sit on the
   // same scale or the world is lit 1024 times too hard.
   const pre = preExposedSky(equirect, app.graphicsDevice);
-  const skybox = EnvLighting.generateSkyboxCubemap(pre.texture);
+  // The skybox may be a different file from the one that lights the scene; it
+  // gets the same exposure trim so the two agree on scale.
+  const skyboxPre = skyboxSource === equirect ? pre : preExposedSky(skyboxSource, app.graphicsDevice);
+  const skybox = EnvLighting.generateSkyboxCubemap(skyboxPre.texture);
   const lighting = EnvLighting.generateLightingSource(pre.texture);
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
   return { skybox, atlas, exposure: pre.exposure };
@@ -362,8 +488,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const materialOverrides = await loadMaterialAssets(app, data.value.registry);
   mark("material-assets");
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
-  mark("sky");
-  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures);
+  const terrainAssets = await loadTerrainAssets(app, data.value.registry);
+  const scatterPieces = await loadScatterPieces(app, data.value.registry);
+  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures, terrainAssets, scatterPieces);
   mark("scene-build");
 
   app.on("update", () => {
@@ -466,12 +593,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
       forward: [scene.camera.forward.x, scene.camera.forward.y, scene.camera.forward.z] as const,
     }),
   });
-  options.canvas.addEventListener("click", () => {
-    void audio.unlock();
-  });
-  window.addEventListener("pointerdown", () => {
-    void audio.unlock();
-  });
+  // Any gesture turns the sound on, not only a click on the canvas: a player
+  // who starts with the keyboard must hear the game too.
+  const audioGate = installAudioGate({ app, audio, document });
 
   const recorder =
     player === null
@@ -530,6 +654,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   window.__ECHO_SAVE__ = save;
   window.__ECHO_MUSIC__ = music;
+  window.__ECHO_AUDIO_GATE__ = audioGate;
 
   const bench = installBenchApi({
     app,
@@ -562,6 +687,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     dispose: () => {
       cost.stop();
       recorder?.dispose();
+      audioGate.dispose();
       music.dispose();
       audio.dispose();
       threat?.dispose();

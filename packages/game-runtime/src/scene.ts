@@ -22,7 +22,9 @@ import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, groundRelief, horizonColour, type Cut, type GroundSurface } from "./visuals/site.js";
+import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
+import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
@@ -38,6 +40,10 @@ export interface SceneHandle {
   readonly camera: Entity;
   readonly entityCount: number;
   readonly structureNodeCount: number;
+  /** Far ground beyond worldBounds, null when no terrain was delivered. */
+  readonly terrain: TerrainHandle | null;
+  /** Instanced ground debris for the first 50 m, null when none was delivered. */
+  readonly scatter: ScatterHandle | null;
   readonly environment: SceneEnvironment;
   dispose(): void;
 }
@@ -54,6 +60,21 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 };
 
 const STAND_IN_SIZE = 0.6;
+
+/** The camp clearing, where the ground is trampled and dusty. */
+const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
+
+/** Dried rain pools on the plateau: cracked mud, a few metres across. */
+
+/** A PBR set adopted onto a copy of the procedural sand material. */
+const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: string): GroundSurface => {
+  const material = base.clone();
+  adoptMaps(material, maps);
+  return { kind, material, tileMetres };
+};
+
+const insideCut = (cuts: readonly Cut[], x: number, z: number, margin: number): boolean =>
+  cuts.some((cut) => x > cut.x0 - margin && x < cut.x1 + margin && z > cut.z0 - margin && z < cut.z1 + margin);
 
 const standInMaterial = (colour: Color, emissive: boolean): StandardMaterial => {
   const material = new StandardMaterial();
@@ -85,6 +106,8 @@ export const buildScene = (
   structureInstances: ReadonlyMap<string, Entity> = new Map(),
   materialOverrides: MaterialOverrides = {},
   skyTextures: SkyTextures | null = null,
+  terrainAssets: TerrainAssets | null = null,
+  scatterPieces: readonly ScatterPiece[] = [],
 ): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
@@ -118,7 +141,7 @@ export const buildScene = (
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
     // sand out and flattens every shadow.
-    app.scene.ambientLight = new Color(0.04, 0.042, 0.05);
+    app.scene.ambientLight = new Color(0.072, 0.076, 0.086);
   }
   const materials = createMaterialLibrary(app);
   // A library PBR set replaces the procedural one on the surfaces it belongs
@@ -132,11 +155,50 @@ export const buildScene = (
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);
+
+  // Four ground sets, one per surface the player crosses: wind-rippled sand
+  // over most of the plateau, gravel on the rim apron where the spoil and the
+  // feet are, cracked mud in the dried pools, dusty soil in the camp clearing.
+  // They share one palette, so a change between them reads as a change of
+  // surface rather than a change of colour.
+  const groundSets = {
+    ripples: { kind: "ripples", material: materials.sand, tileMetres: 1.2 },
+    gravel: groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel"),
+    mud: groundSet(materials.sand, materialOverrides.mud, 1.5, "mud"),
+    dust: groundSet(materials.sand, materialOverrides.dust, 2.0, "dust"),
+  } as const;
+  // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
+  // a 38 m by 18 m pool on an 8 m grid, and on a 2 m grid inside its box, still
+  // ends on cell edges, and at a grazing angle a dark flat patch with straight
+  // edges reads as a hole in the ground. A dried pool needs its own mesh with
+  // its own soft edge, not a material swap in the grid.
+  const surfaceAt = (x: number, z: number): GroundSurface => {
+    if (Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]) < 16) return groundSets.dust;
+    if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
+    return groundSets.ripples;
+  };
+
   const groundCells = level.manifest.environment?.groundCells;
-  buildGround(app, root, bounds, cuts, materials.sand, {
+  buildGround(app, root, bounds, cuts, surfaceAt, {
     size: groundCells?.size ?? DEFAULT_GROUND_GRID.size,
     origin: groundCells?.origin ?? DEFAULT_GROUND_GRID.origin,
   });
+
+  // The far ground starts exactly where the plateau ends, so it goes in before
+  // anything is placed on the ground and everything can ask it for a height.
+  const terrain = terrainAssets === null
+    ? null
+    : buildTerrain(root, terrainAssets.rings, terrainAssets.fields, {
+        material: groundSets.ripples.material,
+        tileMetres: groundSets.ripples.tileMetres,
+      });
+  // Everything that stands on the ground asks this, so the relief has to be in
+  // it: a prop placed on the flat plane would float over the ridge or sink into
+  // it by up to 35 cm.
+  const heightAt = (x: number, z: number): number => {
+    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return groundRelief(x, z, cuts, bounds);
+    return terrain === null ? 0 : terrain.heightAt(x, z);
+  };
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
@@ -167,6 +229,14 @@ export const buildScene = (
     const loaded = instances.get(entity.id);
     if (loaded !== undefined) {
       const scale = entity.scale ?? 1;
+      // y comes from the ground, not from the manifest: the plateau is flat at
+      // zero but the far ground is real relief, and a prop placed at y = 0 out
+      // there floats or sinks.
+      loaded.setPosition(
+        entity.position[0],
+        entity.position[1] + heightAt(entity.position[0], entity.position[2]),
+        entity.position[2],
+      );
       // The entity carries the level's id, so per-entity rules (the shadow
       // caster override, for one) can find it by name instead of guessing at
       // whatever name the model file happened to have.
@@ -209,11 +279,18 @@ export const buildScene = (
     const node = new Entity(`standin:${entity.id}`);
     node.addComponent("render", { type: "box", material, castShadows: true, receiveShadows: true });
     node.setLocalScale(STAND_IN_SIZE, STAND_IN_SIZE, STAND_IN_SIZE);
-    node.setPosition(entity.position[0], entity.position[1] + STAND_IN_SIZE / 2, entity.position[2]);
+    node.setPosition(
+      entity.position[0],
+      entity.position[1] + heightAt(entity.position[0], entity.position[2]) + STAND_IN_SIZE / 2,
+      entity.position[2],
+    );
     node.setEulerAngles(0, entity.yaw, 0);
     root.addChild(node);
   }
 
+  const scatter = scatterPieces.length === 0
+    ? null
+    : buildScatter(app, root, scatterPieces, { heightAt, bounds, camp: CAMP_CENTRE });
   // Eighty-six sandbags are three assets placed many times: welding each asset
   // into one mesh per chunk turns them into a handful of draws without touching
   // anything that carries an interaction or its own variants.
@@ -233,7 +310,10 @@ export const buildScene = (
     clearColor: horizonColour(),
     fov: 68,
     nearClip: 0.05,
-    farClip: Math.max(400, Math.max(bounds.x, bounds.z) * 1.4),
+    // The far ground reaches 2 km. A far clip of 1.1 km cut it off and left the
+    // sky filling the gap: the horizon showed the skybox, not the terrain, and
+    // whatever the sky had below its own horizon read as landscape.
+    farClip: Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200),
     toneMapping: TONEMAP_ACES,
   });
   // Two cameras matter for a frame budget: the spawn the player starts from, and
@@ -304,6 +384,8 @@ export const buildScene = (
     camera,
     entityCount: level.entities.length,
     structureNodeCount,
+    terrain,
+    scatter,
     environment: {
       materials,
       dispose: () => {
@@ -313,6 +395,8 @@ export const buildScene = (
       },
     },
     dispose: () => {
+      scatter?.dispose();
+      terrain?.dispose();
       root.destroy();
       if (frame !== null && cameraComponent !== undefined) cameraComponent.framePasses = [];
       frame?.destroy();
