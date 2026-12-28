@@ -248,7 +248,7 @@ impl NativeCore {
         match fs::remove_file(&path) {
             Ok(()) => Ok(()),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-            Err(error) => Err(CoreError::Io(error)),
+            Err(error) => Err(CoreError::Io(error.to_string())),
         }
     }
 
