@@ -99,6 +99,10 @@ export interface AudioRuntime {
   playEvent(eventId: string, options?: PlayOptions): PlayedEvent | null;
   /** Plays a recording (a clip captured from the world) at a position. */
   playRecording(options: { assetId: string; position: Vec3; gainDb: number }): PlayedEvent | null;
+  /** One music voice at a time: a new cue fades the old one out and replaces it. */
+  playMusic(options: PlayMusicOptions): MusicPlayback | null;
+  stopMusic(options?: { fadeSeconds?: number }): void;
+  music(): MusicSnapshot;
   snapshot(): AudioSnapshot;
   /** Renders the same graph offline and measures it. Proof, not a claim. */
   probe(requests: readonly ProbeRequest[]): Promise<readonly ProbeMeasurement[]>;
@@ -106,6 +110,29 @@ export interface AudioRuntime {
   measureLive(milliseconds: number): Promise<{ rms: number; peak: number }>;
   setPreset(preset: DynamicRangePreset): void;
   dispose(): void;
+}
+
+export interface PlayMusicOptions {
+  readonly eventId: string;
+  /** Defaults to the catalog's own loop flag. */
+  readonly loop?: boolean;
+  readonly fadeSeconds?: number;
+}
+
+export interface MusicPlayback {
+  readonly eventId: string;
+  readonly assetId: string;
+  readonly loop: boolean;
+  readonly startedAtMs: number;
+}
+
+export interface MusicSnapshot {
+  readonly eventId: string | null;
+  readonly assetId: string | null;
+  readonly loop: boolean;
+  /** False once a one-shot's buffer has ended; a loop plays until stopped. */
+  readonly playing: boolean;
+  readonly gain: number;
 }
 
 export interface PlayOptions {
@@ -421,6 +448,108 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     };
     record(entry);
     return entry;
+  };
+
+  // ---- music: one voice, faded in and out, never layered ----
+  interface MusicVoice {
+    readonly source: AudioBufferSourceNode;
+    readonly gain: GainNode;
+    readonly eventId: string;
+    readonly assetId: string;
+    readonly loop: boolean;
+    readonly startedAtMs: number;
+    playing: boolean;
+  }
+  let musicVoice: MusicVoice | null = null;
+
+  const fadeOutMusic = (fadeSeconds: number): void => {
+    const voice = musicVoice;
+    musicVoice = null;
+    if (voice === null || context === null) return;
+    const now = context.currentTime;
+    const fade = Math.max(0.02, fadeSeconds);
+    voice.playing = false;
+    try {
+      voice.gain.gain.cancelScheduledValues(now);
+      voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+      voice.gain.gain.linearRampToValueAtTime(0, now + fade);
+      voice.source.stop(now + fade + 0.05);
+    } catch {
+      // the source already ended
+    }
+  };
+
+  const playMusic = ({ eventId, loop, fadeSeconds }: PlayMusicOptions): MusicPlayback | null => {
+    const target = ensureContext();
+    if (target === null || graph === null) return null;
+    const definition = audioEventDefinition(eventId);
+    if (definition === undefined || definition.bus !== "music") return null;
+    const variant = definition.variants[0];
+    if (variant === undefined) return null;
+    const buffer = buffers.get(variant);
+    if (buffer === undefined) {
+      void loadBuffer(variant);
+      return null;
+    }
+    const wantedLoop = loop ?? definition.loop;
+    const existing = musicVoice;
+    if (existing !== null && existing.eventId === eventId && existing.loop === wantedLoop && existing.playing) {
+      return { eventId, assetId: existing.assetId, loop: wantedLoop, startedAtMs: existing.startedAtMs };
+    }
+    fadeOutMusic(fadeSeconds ?? 0.6);
+
+    const gain = target.createGain();
+    const level = dbToGain(definition.gainDb);
+    gain.gain.value = 0;
+    gain.connect(graph.buses.get("music") ?? graph.master);
+    const source = target.createBufferSource();
+    source.buffer = buffer;
+    source.loop = wantedLoop;
+    source.connect(gain);
+    const start = target.currentTime + 0.02;
+    const fade = Math.max(0.02, fadeSeconds ?? 0.6);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + fade);
+    const voice: MusicVoice = {
+      source,
+      gain,
+      eventId,
+      assetId: variant,
+      loop: wantedLoop,
+      startedAtMs: performance.now() - startedAt,
+      playing: true,
+    };
+    source.onended = () => {
+      if (musicVoice === voice) voice.playing = false;
+    };
+    source.start(start);
+    musicVoice = voice;
+    record({
+      eventId,
+      assetId: variant,
+      gain: level,
+      cutoffHz: 20000,
+      distance: 0,
+      occlusion: 0,
+      atMs: voice.startedAtMs,
+    });
+    return { eventId, assetId: variant, loop: wantedLoop, startedAtMs: voice.startedAtMs };
+  };
+
+  const stopMusic = ({ fadeSeconds }: { fadeSeconds?: number } = {}): void => {
+    fadeOutMusic(fadeSeconds ?? 1.2);
+  };
+
+  const musicSnapshot = (): MusicSnapshot => {
+    const voice = musicVoice;
+    if (voice === null) return { eventId: null, assetId: null, loop: false, playing: false, gain: 0 };
+    return {
+      eventId: voice.eventId,
+      assetId: voice.assetId,
+      loop: voice.loop,
+      playing: voice.playing,
+      gain: voice.gain.gain.value,
+    };
   };
 
   // ---- ambience: one looping voice per active zone, crossfaded by weight ----
@@ -768,6 +897,9 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void unlocked;
     },
     playEvent,
+    playMusic,
+    stopMusic,
+    music: musicSnapshot,
     playRecording: ({ assetId, position, gainDb }) => {
       const definition = audioEventDefinition("audio.recorder.play");
       if (definition === undefined) return null;
@@ -812,6 +944,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     },
     dispose: () => {
       app.off("echo:footstep", onFootstep);
+      fadeOutMusic(0.02);
       app.off("update", tick);
       for (const voice of zoneVoices.values()) for (const source of voice.sources) source.stop();
       zoneVoices.clear();

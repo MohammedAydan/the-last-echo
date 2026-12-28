@@ -42,7 +42,8 @@
     "build:recorder": "tsx tools/assets/src/build-recorder.ts",
     "cost": "tsx tools/capture/src/cost.ts",
     "audio:vet": "tsx tools/audio/src/vet-audio.ts",
-    "audio:probe": "tsx tools/capture/src/audio-level-probe.ts"
+    "audio:probe": "tsx tools/capture/src/audio-level-probe.ts",
+    "music:check": "tsx tools/capture/src/music-check.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

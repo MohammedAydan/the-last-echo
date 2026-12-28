@@ -79,6 +79,8 @@ interface EchoAudioSnapshot {
 interface EchoAudioApi {
   readonly ready: boolean;
   unlock(): Promise<void>;
+  music(): { eventId: string | null; assetId: string | null; loop: boolean; playing: boolean; gain: number };
+  stopMusic(options?: { fadeSeconds?: number }): void;
   playEvent(eventId: string, options?: { position?: readonly [number, number, number]; gainDb?: number }): unknown;
   snapshot(): EchoAudioSnapshot;
   probe(
@@ -103,6 +105,21 @@ declare global {
     __ECHO_INTERACTION__?: EchoInteractionApi;
     __ECHO_THREAT__?: EchoThreatApi;
     __ECHO_AUDIO__?: EchoAudioApi;
+  __ECHO_MUSIC__?: {
+    snapshot(): {
+      cue: string | null;
+      name: string | null;
+      loop: boolean;
+      reason: string;
+      playing: boolean;
+      night: boolean;
+      bigBeats: number;
+      trenchHeldSeconds: number;
+      interactions: number;
+    };
+    nightfall(): boolean;
+    bigBeat(): boolean;
+  };
     __ECHO_RECORDER__?: {
       snapshot(): unknown;
       press(): void;
