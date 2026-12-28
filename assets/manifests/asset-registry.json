@@ -2730,6 +2730,28 @@
       "triangles": 40532,
       "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm.",
       "lods": []
+    },
+    {
+      "assetId": "prop.statue.tjairy_hathor",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/statue_tjairy_hathor.glb",
+      "licenseRecordId": "SKF_TJAIRY_HATHOR",
+      "sourcePath": "assets/source/sketchfab_tjairy_734bbbc5/scene.gltf",
+      "colliderPath": "assets/runtime/colliders/statue_tjairy_hathor_collider.glb",
+      "triangles": 19908,
+      "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it."
+    },
+    {
+      "assetId": "prop.sarcophagus.aset_iri_khites",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
+      "licenseRecordId": "SKF_ASET_SARCOPHAGUS",
+      "sourcePath": "assets/source/sketchfab_sarcophagus_aset/scene.gltf",
+      "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
+      "triangles": 39995,
+      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the result must not be treated as a verified size."
     }
   ]
 }

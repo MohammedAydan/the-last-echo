@@ -4,15 +4,15 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 172,
+    "assets": 174,
     "byKind": {
-      "prop": 66,
+      "prop": 68,
       "env": 41,
       "audio": 30,
       "sky": 20,
       "mat": 15
     },
-    "attributionRequired": 15
+    "attributionRequired": 17
   },
   "entries": [
     {
@@ -5754,6 +5754,65 @@
         "relief",
         "hiero_slab_hero",
         "sculpture"
+      ]
+    },
+    {
+      "assetId": "prop.statue.tjairy_hathor",
+      "name": "Statue Tjairy Hathor",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/statue_tjairy_hathor.glb",
+      "colliderPath": "assets/runtime/colliders/statue_tjairy_hathor_collider.glb",
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 19908,
+      "sizeMeters": [
+        0.54,
+        1.3,
+        0.79
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 1970872,
+      "tags": [
+        "prop",
+        "statue",
+        "tjairy_hathor",
+        "sculpture"
+      ]
+    },
+    {
+      "assetId": "prop.sarcophagus.aset_iri_khites",
+      "name": "Sarcophagus Aset Iri Khites",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
+      "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 39995,
+      "sizeMeters": [
+        0.56,
+        2.07,
+        2.26
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 4422800,
+      "tags": [
+        "prop",
+        "sarcophagus",
+        "aset_iri_khites"
       ]
     }
   ]

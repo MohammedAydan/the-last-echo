@@ -4986,6 +4986,108 @@
         }
       ],
       "fetchedAt": "2026-12-28T20:32:00.000Z"
+    },
+    {
+      "assetId": "prop.sarcophagus.aset_iri_khites",
+      "slug": "sketchfab_sarcophagus_aset",
+      "provider": "sketchfab",
+      "sourceDir": "assets/source/sketchfab_sarcophagus_aset",
+      "pageUrl": "https://sketchfab.com/",
+      "creator": "Sketchfab contributor",
+      "licenseRecordId": "SKF_ASET_SARCOPHAGUS",
+      "files": [
+        {
+          "path": "license.txt",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/license.txt",
+          "bytes": 447,
+          "md5": "ea0417350444e5f65ef173b210ff2488"
+        },
+        {
+          "path": "scene.bin",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/scene.bin",
+          "bytes": 8796848,
+          "md5": "26b0ff604f57deca17079a7da6084925"
+        },
+        {
+          "path": "scene.gltf",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/scene.gltf",
+          "bytes": 9570,
+          "md5": "b89cd9e33081bc847328c4154692f12e"
+        },
+        {
+          "path": "textures/kartonaz_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/kartonaz_baseColor.jpeg",
+          "bytes": 3111408,
+          "md5": "52e6e55fb2a9ea086a4d82e649c0aae1"
+        },
+        {
+          "path": "textures/kartonaz_metallicRoughness.png",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/kartonaz_metallicRoughness.png",
+          "bytes": 2013268,
+          "md5": "e77fe2fa7b62f8ed5c6a7c62b08745b2"
+        },
+        {
+          "path": "textures/mumia_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/mumia_baseColor.jpeg",
+          "bytes": 7821763,
+          "md5": "28033b74e27b680ef7d81ea304bbacea"
+        },
+        {
+          "path": "textures/pokrywa_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/pokrywa_baseColor.jpeg",
+          "bytes": 7496433,
+          "md5": "8ba5bcfc01aa1ff51ad82f164de26263"
+        },
+        {
+          "path": "textures/pokrywa_metallicRoughness.png",
+          "url": "delivered:assets/source/sketchfab_sarcophagus_aset/textures/pokrywa_metallicRoughness.png",
+          "bytes": 169285,
+          "md5": "916590666d6ccb40f3ab6017a95bbfd9"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:36:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.tjairy_hathor",
+      "slug": "sketchfab_tjairy_734bbbc5",
+      "provider": "sketchfab",
+      "sourceDir": "assets/source/sketchfab_tjairy_734bbbc5",
+      "pageUrl": "https://sketchfab.com/",
+      "creator": "Sketchfab contributor",
+      "licenseRecordId": "SKF_TJAIRY_HATHOR",
+      "files": [
+        {
+          "path": "license.txt",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/license.txt",
+          "bytes": 397,
+          "md5": "f130c36300f05c1d58a11f86fcad6939"
+        },
+        {
+          "path": "scene.bin",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/scene.bin",
+          "bytes": 6737152,
+          "md5": "f47649623d97c635f91395e45e69e296"
+        },
+        {
+          "path": "scene.gltf",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/scene.gltf",
+          "bytes": 7284,
+          "md5": "94894af680c160f3fbdc9f0944da443b"
+        },
+        {
+          "path": "textures/material_0_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/textures/material_0_baseColor.jpeg",
+          "bytes": 4268665,
+          "md5": "b97dbba58e010cb7499d123a60a6a304"
+        },
+        {
+          "path": "textures/material_0_metallicRoughness.png",
+          "url": "delivered:assets/source/sketchfab_tjairy_734bbbc5/textures/material_0_metallicRoughness.png",
+          "bytes": 5927612,
+          "md5": "38184a62015ce39f7188f47e612a5f7f"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:36:00.000Z"
     }
   ]
 }
