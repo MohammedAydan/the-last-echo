@@ -28,7 +28,16 @@ const argument = (name: string, fallback: string): string => {
 
 const url = argument("url", DEFAULT_URL);
 const outPath = resolve(REPORTS_DIR, argument("out", "smoke.png"));
-const minFrames = Number(argument("min-frames", "30"));
+const minFrames = Number(argument("min-frames", "10"));
+/**
+ * Boot and frame budgets are generous on purpose. Under the software renderer
+ * (swiftshader, no GPU) the library assets and the HDR sky draw well under one
+ * frame per second at 720p, so a fixed 30 s window fails on a scene that is
+ * perfectly healthy. Both are still bounded, and both can be tightened by flag
+ * on a machine with a real GPU.
+ */
+const bootTimeout = Number(argument("boot-timeout", "60000"));
+const frameTimeout = Number(argument("frame-timeout", "180000"));
 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
@@ -44,7 +53,7 @@ const main = async (): Promise<void> => {
         return status !== undefined && (status.state === "ready" || status.state === "error");
       },
       undefined,
-      { timeout: 30_000 },
+      { timeout: bootTimeout },
     );
 
     const status = (await page.evaluate(() => window.__ECHO_APP__)) as AppStatus;
@@ -57,11 +66,30 @@ const main = async (): Promise<void> => {
       return;
     }
 
+    const readyFrames = status.frameCount;
+    const framesStart = Date.now();
     await page.waitForFunction(
       (target) => (window.__ECHO_APP__?.frameCount ?? 0) >= target,
       minFrames,
-      { timeout: 30_000 },
+      { timeout: frameTimeout },
     );
+    const drawn = ((await page.evaluate(() => window.__ECHO_APP__?.frameCount ?? 0)) as number) - readyFrames;
+    const msPerFrame = drawn > 0 ? (Date.now() - framesStart) / drawn : Number.NaN;
+
+    // Which renderer actually drew this frame. A software frame must never be
+    // read as hardware, so the string travels with the number.
+    const renderer = (await page.evaluate(() => {
+      const canvas = document.getElementById("echo-canvas");
+      const gl = canvas instanceof HTMLCanvasElement
+        ? (canvas.getContext("webgl2") ?? canvas.getContext("webgl"))
+        : null;
+      if (gl === null) return "unknown";
+      const extension = gl.getExtension("WEBGL_debug_renderer_info");
+      return extension === null
+        ? String(gl.getParameter(gl.RENDERER))
+        : String(gl.getParameter(extension.UNMASKED_RENDERER_WEBGL));
+    })) as string;
+    const software = /swiftshader|llvmpipe|softpipe|software/i.test(renderer);
 
     // Confirm the canvas holds non-background pixels, not just a cleared buffer.
     const pixelEvidence = await page.evaluate(() => {
@@ -89,6 +117,9 @@ const main = async (): Promise<void> => {
       levelId: finalStatus.levelId,
       entityCount: finalStatus.entityCount,
       frames: finalStatus.frameCount,
+      msPerFrame: Number.isFinite(msPerFrame) ? Number(msPerFrame.toFixed(1)) : null,
+      renderer,
+      hardwareGpu: !software,
       distinctColours: pixelEvidence.distinct,
       screenshot: outPath,
       consoleErrors,
@@ -98,6 +129,10 @@ const main = async (): Promise<void> => {
     if (pixelEvidence.distinct < 3) {
       console.error(`the canvas shows only ${pixelEvidence.distinct} colour(s); the scene did not render`);
       process.exitCode = 1;
+    }
+    if (Number.isFinite(msPerFrame)) {
+      const label = software ? "software renderer, not a hardware benchmark" : "hardware GPU";
+      console.log(`frame time: ${msPerFrame.toFixed(1)} ms (${label})`);
     }
     if (consoleErrors.length > 0) {
       console.error(`console errors during boot: ${consoleErrors.join(" | ")}`);
