@@ -29,6 +29,13 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "licensePage": "https://commons.wikimedia.org/wiki/Commons:Licensing",
       "apiBase": "https://commons.wikimedia.org/w/api.php"
+    },
+    "internetarchive": {
+      "name": "Internet Archive (Thingiverse mirror)",
+      "licenseName": "CC0 1.0 / CC BY 4.0 / CC BY-SA 3.0 (per item)",
+      "licenseUrl": "https://archive.org/about/terms.php",
+      "licensePage": "https://archive.org/details/thingiverse-3152064",
+      "apiBase": "https://archive.org/metadata/"
     }
   },
   "items": [
@@ -1150,6 +1157,598 @@
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
       "notes": "ramesses_ii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.bush.quiver_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "dead_quiver_branch_01",
+      "licenseRecordId": "PH_DEAD_QUIVER_BRANCH_01",
+      "runtimePath": "assets/runtime/props/bush_quiver_01.glb",
+      "sourceDir": "assets/source/polyhaven_dead_quiver_branch_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "alphaFromLuminance": 0.35,
+      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG."
+    },
+    {
+      "assetId": "env.veg.bark_debris_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "bark_debris_01",
+      "licenseRecordId": "PH_BARK_DEBRIS_01",
+      "runtimePath": "assets/runtime/env/veg_bark_debris_01.glb",
+      "sourceDir": "assets/source/polyhaven_bark_debris_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.cheiridopsis_succulent",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "cheiridopsis_succulent",
+      "licenseRecordId": "PH_CHEIRIDOPSIS_SUCCULENT",
+      "runtimePath": "assets/runtime/env/veg_cheiridopsis_succulent.glb",
+      "sourceDir": "assets/source/polyhaven_cheiridopsis_succulent",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "alphaFromLuminance": 0.08
+    },
+    {
+      "assetId": "env.veg.dead_quiver_branch_02",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "dead_quiver_branch_02",
+      "licenseRecordId": "PH_DEAD_QUIVER_BRANCH_02",
+      "runtimePath": "assets/runtime/env/veg_dead_quiver_branch_02.glb",
+      "sourceDir": "assets/source/polyhaven_dead_quiver_branch_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dead_quiver_trunk",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "dead_quiver_trunk",
+      "licenseRecordId": "PH_DEAD_QUIVER_TRUNK",
+      "runtimePath": "assets/runtime/env/veg_dead_quiver_trunk.glb",
+      "sourceDir": "assets/source/polyhaven_dead_quiver_trunk",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dead_tree_trunk",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "dead_tree_trunk",
+      "licenseRecordId": "PH_DEAD_TREE_TRUNK",
+      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk.glb",
+      "sourceDir": "assets/source/polyhaven_dead_tree_trunk",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dead_tree_trunk_02",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "dead_tree_trunk_02",
+      "licenseRecordId": "PH_DEAD_TREE_TRUNK_02",
+      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk_02.glb",
+      "sourceDir": "assets/source/polyhaven_dead_tree_trunk_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dry_branches_medium_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "dry_branches_medium_01",
+      "licenseRecordId": "PH_DRY_BRANCHES_MEDIUM_01",
+      "runtimePath": "assets/runtime/env/veg_dry_branches_medium_01.glb",
+      "sourceDir": "assets/source/polyhaven_dry_branches_medium_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.dry_quiver_leaf",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "dry_quiver_leaf",
+      "licenseRecordId": "PH_DRY_QUIVER_LEAF",
+      "runtimePath": "assets/runtime/env/veg_dry_quiver_leaf.glb",
+      "sourceDir": "assets/source/polyhaven_dry_quiver_leaf",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "alphaFromLuminance": 0.08
+    },
+    {
+      "assetId": "env.veg.grass_medium_02",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "grass_medium_02",
+      "licenseRecordId": "PH_GRASS_MEDIUM_02",
+      "runtimePath": "assets/runtime/env/veg_grass_medium_02.glb",
+      "sourceDir": "assets/source/polyhaven_grass_medium_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "alphaFromLuminance": 0.08
+    },
+    {
+      "assetId": "env.veg.othonna_cerarioides",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "othonna_cerarioides",
+      "licenseRecordId": "PH_OTHONNA_CERARIOIDES",
+      "runtimePath": "assets/runtime/env/veg_othonna_cerarioides.glb",
+      "sourceDir": "assets/source/polyhaven_othonna_cerarioides",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "alphaFromLuminance": 0.08
+    },
+    {
+      "assetId": "env.veg.root_cluster_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "root_cluster_01",
+      "licenseRecordId": "PH_ROOT_CLUSTER_01",
+      "runtimePath": "assets/runtime/env/veg_root_cluster_01.glb",
+      "sourceDir": "assets/source/polyhaven_root_cluster_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.root_cluster_02",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "root_cluster_02",
+      "licenseRecordId": "PH_ROOT_CLUSTER_02",
+      "runtimePath": "assets/runtime/env/veg_root_cluster_02.glb",
+      "sourceDir": "assets/source/polyhaven_root_cluster_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.searsia_burchellii",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "searsia_burchellii",
+      "licenseRecordId": "PH_SEARSIA_BURCHELLII",
+      "runtimePath": "assets/runtime/env/veg_searsia_burchellii.glb",
+      "sourceDir": "assets/source/polyhaven_searsia_burchellii",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "alphaFromLuminance": 0.08
+    },
+    {
+      "assetId": "env.veg.searsia_lucida",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "searsia_lucida",
+      "licenseRecordId": "PH_SEARSIA_LUCIDA",
+      "runtimePath": "assets/runtime/env/veg_searsia_lucida.glb",
+      "sourceDir": "assets/source/polyhaven_searsia_lucida",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "alphaFromLuminance": 0.08
+    },
+    {
+      "assetId": "env.veg.single_root",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "single_root",
+      "licenseRecordId": "PH_SINGLE_ROOT",
+      "runtimePath": "assets/runtime/env/veg_single_root.glb",
+      "sourceDir": "assets/source/polyhaven_single_root",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.tree_stump_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "tree_stump_01",
+      "licenseRecordId": "PH_TREE_STUMP_01",
+      "runtimePath": "assets/runtime/env/veg_tree_stump_01.glb",
+      "sourceDir": "assets/source/polyhaven_tree_stump_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.tree_stump_02",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "tree_stump_02",
+      "licenseRecordId": "PH_TREE_STUMP_02",
+      "runtimePath": "assets/runtime/env/veg_tree_stump_02.glb",
+      "sourceDir": "assets/source/polyhaven_tree_stump_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
+    },
+    {
+      "assetId": "env.veg.wild_rooibos_bush",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "wild_rooibos_bush",
+      "licenseRecordId": "PH_WILD_ROOIBOS_BUSH",
+      "runtimePath": "assets/runtime/env/veg_wild_rooibos_bush.glb",
+      "sourceDir": "assets/source/polyhaven_wild_rooibos_bush",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Desert vegetation, Poly Haven CC0. Leaf cards: the build derives an alpha mask from luminance because the source material is alphaMode BLEND with no alpha in the diffuse.",
+      "alphaFromLuminance": 0.08
+    },
+    {
+      "assetId": "prop.statue.thoth",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "thoth",
+      "licenseRecordId": "IA_THOTH",
+      "runtimePath": "assets/runtime/props/thoth.glb",
+      "sourceDir": "assets/source/ia_thoth",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.osiris",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "osiris",
+      "licenseRecordId": "IA_OSIRIS",
+      "runtimePath": "assets/runtime/props/osiris.glb",
+      "sourceDir": "assets/source/ia_osiris",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.brooklyn_woman",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "brooklyn_woman",
+      "licenseRecordId": "IA_BROOKLYN_WOMAN",
+      "runtimePath": "assets/runtime/props/brooklyn_woman.glb",
+      "sourceDir": "assets/source/ia_brooklyn_woman",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.anubis",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "anubis",
+      "licenseRecordId": "IA_ANUBIS",
+      "runtimePath": "assets/runtime/props/anubis.glb",
+      "sourceDir": "assets/source/ia_anubis",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.anubis_head",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "anubis_head",
+      "licenseRecordId": "IA_ANUBIS_HEAD",
+      "runtimePath": "assets/runtime/props/anubis_head.glb",
+      "sourceDir": "assets/source/ia_anubis_head",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.taweret",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "taweret",
+      "licenseRecordId": "IA_TAWERET",
+      "runtimePath": "assets/runtime/props/taweret.glb",
+      "sourceDir": "assets/source/ia_taweret",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.isis_bust",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "isis_bust",
+      "licenseRecordId": "IA_ISIS_BUST",
+      "runtimePath": "assets/runtime/props/isis_bust.glb",
+      "sourceDir": "assets/source/ia_isis_bust",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.statue.sphinx_hatshepsut",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "sphinx_hatshepsut",
+      "licenseRecordId": "IA_SPHINX_HATSHEPSUT",
+      "runtimePath": "assets/runtime/props/sphinx_hatshepsut.glb",
+      "sourceDir": "assets/source/ia_sphinx_hatshepsut",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.relief.horus",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "relief_horus",
+      "licenseRecordId": "IA_RELIEF_HORUS",
+      "runtimePath": "assets/runtime/props/relief_horus.glb",
+      "sourceDir": "assets/source/ia_relief_horus",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.relief.queen",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "relief_queen",
+      "licenseRecordId": "IA_RELIEF_QUEEN",
+      "runtimePath": "assets/runtime/props/relief_queen.glb",
+      "sourceDir": "assets/source/ia_relief_queen",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "mat.rock.excavated_soil_wall_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "excavated_soil_wall",
+      "licenseRecordId": "PH_TEX_EXCAVATED_SOIL_WALL",
+      "runtimePath": "assets/runtime/materials/rock_excavated_soil_wall.glb",
+      "sourceDir": "assets/source/polyhaven_tex_excavated_soil_wall",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface."
+    },
+    {
+      "assetId": "mat.rock.cliff_side_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "cliff_side",
+      "licenseRecordId": "PH_TEX_CLIFF_SIDE",
+      "runtimePath": "assets/runtime/materials/rock_cliff_side.glb",
+      "sourceDir": "assets/source/polyhaven_tex_cliff_side",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface."
+    },
+    {
+      "assetId": "mat.rock.quarry_wall_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "quarry_wall",
+      "licenseRecordId": "PH_TEX_QUARRY_WALL",
+      "runtimePath": "assets/runtime/materials/rock_quarry_wall.glb",
+      "sourceDir": "assets/source/polyhaven_tex_quarry_wall",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface."
+    },
+    {
+      "assetId": "mat.sand.trampled_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "sand_01",
+      "licenseRecordId": "PH_TEX_SAND_01",
+      "runtimePath": "assets/runtime/materials/sand_trampled.glb",
+      "sourceDir": "assets/source/polyhaven_tex_sand_01",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Sand 01 at a 1.5 m tile: trampled sand-clay for the working surfaces of the dig. Tile size 1.5 m: set UVs so one texture repeat covers 1.5 m on the surface."
+    },
+    {
+      "assetId": "mat.ground.dry_crust_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "dry_ground_01",
+      "licenseRecordId": "PH_TEX_DRY_GROUND_01",
+      "runtimePath": "assets/runtime/materials/ground_dry_crust.glb",
+      "sourceDir": "assets/source/polyhaven_tex_dry_ground_01",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
     }
   ]
 }

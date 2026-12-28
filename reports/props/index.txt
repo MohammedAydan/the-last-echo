@@ -1,4 +1,1 @@
-prop.sandbag.hessian_01 0.5x0.17x0.29 /workspace/repo-fresh/reports/props/prop_sandbag_hessian_01_close.png
-prop.sandbag.hessian_02 0.42x0.14x0.24 /workspace/repo-fresh/reports/props/prop_sandbag_hessian_02_close.png
-prop.sandbag.hessian_03 0.58x0.19x0.32 /workspace/repo-fresh/reports/props/prop_sandbag_hessian_03_close.png
-prop.recorder.case 0.3x0.15x0.22 /workspace/repo-fresh/reports/props/prop_recorder_case.png
+rock_quarry_wall - /workspace/repo-fresh/reports/props/rock_quarry_wall_close.png

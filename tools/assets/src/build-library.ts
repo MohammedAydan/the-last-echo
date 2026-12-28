@@ -97,6 +97,12 @@ interface LibraryItem {
    */
   readonly boxUvTileMeters?: number;
   readonly textureFromAsset?: string;
+  /**
+   * Foliage arrives with alphaMode BLEND and no alpha in the diffuse, so every
+   * leaf card renders as an opaque rectangle. This derives the mask from
+   * luminance and switches the material to MASK, which gives crisp edges.
+   */
+  readonly alphaFromLuminance?: number;
   readonly textureCap?: number;
   readonly notes?: string;
 }
@@ -267,6 +273,33 @@ const boxProjectUvs = (document: Document, tileMeters: number): void => {
       }
       primitive.setAttribute("TEXCOORD_0", document.createAccessor().setType("VEC2").setArray(uv));
     }
+  }
+};
+
+/**
+ * Derives an alpha channel from luminance and writes the base colour as PNG.
+ * Photogrammetry foliage is shot on black, so everything at or below the
+ * threshold is empty space between the leaves.
+ */
+const applyAlphaMask = async (document: Document, threshold: number): Promise<void> => {
+  const seen = new Set<unknown>();
+  for (const material of document.getRoot().listMaterials()) {
+    const texture = material.getBaseColorTexture();
+    const image = texture?.getImage();
+    if (!texture || !image || seen.has(image)) continue;
+    seen.add(image);
+    const { data, info } = await sharp(Buffer.from(image)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const rgba = Buffer.alloc(info.width * info.height * 4);
+    const cut = threshold * 255;
+    for (let i = 0, p = 0; i < data.length; i += info.channels, p += 4) {
+      const r = data[i] ?? 0, g = data[i + 1] ?? 0, b = data[i + 2] ?? 0;
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      rgba[p] = r; rgba[p + 1] = g; rgba[p + 2] = b;
+      rgba[p + 3] = luma >= cut ? 255 : 0;
+    }
+    const encoded = await sharp(rgba, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
+    texture.setImage(new Uint8Array(encoded)).setMimeType("image/png");
+    material.setAlphaMode("MASK").setAlphaCutoff(0.5);
   }
 };
 
@@ -475,6 +508,9 @@ const buildMesh = async (
     );
     triangles = triangleCount(document);
     if (triangles <= budget) break;
+  }
+  if (item.alphaFromLuminance !== undefined) {
+    await applyAlphaMask(document, item.alphaFromLuminance);
   }
   if (item.boxUvTileMeters) {
     boxProjectUvs(document, item.boxUvTileMeters);
