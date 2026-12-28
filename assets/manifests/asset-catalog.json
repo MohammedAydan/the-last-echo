@@ -97,20 +97,20 @@
       "assetId": "prop.barrel.wooden_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/barrel_wooden.glb",
-      "sourceUrl": "https://polyhaven.com/a/wooden_barrels_01",
+      "sourceUrl": "https://polyhaven.com/a/wine_barrel_01",
       "creator": "James Ray Cock",
       "licence": "CC0",
       "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 6170,
+      "triangles": 3998,
       "sizeMeters": [
-        4.44,
-        0.93,
-        3.34
+        0.74,
+        0.87,
+        0.76
       ],
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/barrel_wooden_collider.glb",
-      "bytes": 1014008,
-      "notes": "Cooper-built wooden barrels. Period-correct water and stores."
+      "bytes": 397060,
+      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp."
     },
     {
       "assetId": "prop.chest.wooden_01",
@@ -607,25 +607,6 @@
       "notes": "Arid stone cluster. Breaks up the plateau silhouette."
     },
     {
-      "assetId": "env.deck.timber_01",
-      "kind": "env",
-      "runtimePath": "assets/runtime/env/deck_pier.glb",
-      "sourceUrl": "https://polyhaven.com/a/modular_wooden_pier",
-      "creator": "Rico Cilliers",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 7985,
-      "sizeMeters": [
-        3.09,
-        7.51,
-        19.03
-      ],
-      "textureCapPixels": 1024,
-      "colliderPath": "assets/runtime/env/deck_pier_collider.glb",
-      "bytes": 5549836,
-      "notes": "Modular timber decking. Closest CC0 match for shoring, duckboards and scaffold planking."
-    },
-    {
       "assetId": "env.stone.firepit_01",
       "kind": "env",
       "runtimePath": "assets/runtime/env/stone_firepit.glb",
@@ -893,6 +874,25 @@
       "colliderPath": null,
       "bytes": 3472556,
       "notes": "Pitted rusty steel plate. Generator housing, drums, tools."
+    },
+    {
+      "assetId": "prop.ladder.wooden_03",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/ladder_wooden_long_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/ladder_sectioned_01",
+      "creator": "MP",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.66,
+        2.13,
+        0.18
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/ladder_wooden_long_01_collider.glb",
+      "bytes": 331872,
+      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
     }
   ]
 }

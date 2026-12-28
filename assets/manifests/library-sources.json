@@ -86,17 +86,17 @@
       "assetId": "prop.barrel.wooden_01",
       "kind": "prop",
       "provider": "polyhaven",
-      "slug": "wooden_barrels_01",
-      "licenseRecordId": "PH_WOODEN_BARRELS_01",
+      "slug": "wine_barrel_01",
+      "licenseRecordId": "PH_WINE_BARREL_01",
       "runtimePath": "assets/runtime/props/barrel_wooden.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_barrels_01",
+      "sourceDir": "assets/source/polyhaven_wine_barrel_01",
       "fetch": {
         "type": "model",
         "resolution": "1k"
       },
       "triangleBudget": 4000,
       "textureCap": 512,
-      "notes": "Cooper-built wooden barrels. Period-correct water and stores."
+      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp."
     },
     {
       "assetId": "prop.chest.wooden_01",
@@ -515,22 +515,6 @@
       "notes": "Arid stone cluster. Breaks up the plateau silhouette."
     },
     {
-      "assetId": "env.deck.timber_01",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "modular_wooden_pier",
-      "licenseRecordId": "PH_MODULAR_WOODEN_PIER",
-      "runtimePath": "assets/runtime/env/deck_pier.glb",
-      "sourceDir": "assets/source/polyhaven_modular_wooden_pier",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 8000,
-      "textureCap": 1024,
-      "notes": "Modular timber decking. Closest CC0 match for shoring, duckboards and scaffold planking."
-    },
-    {
       "assetId": "env.stone.firepit_01",
       "kind": "env",
       "provider": "polyhaven",
@@ -805,6 +789,22 @@
         "resolution": "1k"
       },
       "notes": "Late desert light over bare ground. The dusk the horror chapters move into."
+    },
+    {
+      "assetId": "prop.ladder.wooden_03",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "ladder_sectioned_01",
+      "licenseRecordId": "PH_LADDER_SECTIONED_01",
+      "runtimePath": "assets/runtime/props/ladder_wooden_long_01.glb",
+      "sourceDir": "assets/source/polyhaven_ladder_sectioned_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
     }
   ]
 }

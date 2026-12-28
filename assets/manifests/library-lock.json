@@ -62,48 +62,6 @@
       "fetchedAt": "2026-12-28T16:49:19.171Z"
     },
     {
-      "assetId": "env.rock.sandstone_01",
-      "slug": "stone_01",
-      "provider": "polyhaven",
-      "sourceDir": "assets/source/polyhaven_stone_01",
-      "pageUrl": "https://polyhaven.com/a/stone_01",
-      "creator": "Dario Barresi, Rico Cilliers",
-      "licenseRecordId": "PH_STONE_01",
-      "files": [
-        {
-          "path": "stone_01_1k.gltf",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/stone_01/stone_01_1k.gltf",
-          "bytes": 2750,
-          "md5": "3dd857c5c56ce0194869ba53ad003c88"
-        },
-        {
-          "path": "textures/stone_01_arm_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stone_01/stone_01_arm_1k.jpg",
-          "bytes": 846334,
-          "md5": "ab50dacfa41ade6aa3a672935476b320"
-        },
-        {
-          "path": "stone_01.bin",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/stone_01/stone_01.bin",
-          "bytes": 1213536,
-          "md5": "f64c71f0097f1536c030d397b9783078"
-        },
-        {
-          "path": "textures/stone_01_diff_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stone_01/stone_01_diff_1k.jpg",
-          "bytes": 649135,
-          "md5": "9a552588c7f547ae47724fa457d94839"
-        },
-        {
-          "path": "textures/stone_01_nor_gl_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stone_01/stone_01_nor_gl_1k.jpg",
-          "bytes": 1012665,
-          "md5": "600500fc78a5aa5ca2a893c9867f268a"
-        }
-      ],
-      "fetchedAt": "2026-12-28T16:49:18.049Z"
-    },
-    {
       "assetId": "env.rock.cluster_01",
       "slug": "namaqualand_stones_01",
       "provider": "polyhaven",
@@ -144,6 +102,48 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:18.543Z"
+    },
+    {
+      "assetId": "env.rock.sandstone_01",
+      "slug": "stone_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_stone_01",
+      "pageUrl": "https://polyhaven.com/a/stone_01",
+      "creator": "Dario Barresi, Rico Cilliers",
+      "licenseRecordId": "PH_STONE_01",
+      "files": [
+        {
+          "path": "stone_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/stone_01/stone_01_1k.gltf",
+          "bytes": 2750,
+          "md5": "3dd857c5c56ce0194869ba53ad003c88"
+        },
+        {
+          "path": "textures/stone_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stone_01/stone_01_arm_1k.jpg",
+          "bytes": 846334,
+          "md5": "ab50dacfa41ade6aa3a672935476b320"
+        },
+        {
+          "path": "stone_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/stone_01/stone_01.bin",
+          "bytes": 1213536,
+          "md5": "f64c71f0097f1536c030d397b9783078"
+        },
+        {
+          "path": "textures/stone_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stone_01/stone_01_diff_1k.jpg",
+          "bytes": 649135,
+          "md5": "9a552588c7f547ae47724fa457d94839"
+        },
+        {
+          "path": "textures/stone_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stone_01/stone_01_nor_gl_1k.jpg",
+          "bytes": 1012665,
+          "md5": "600500fc78a5aa5ca2a893c9867f268a"
+        }
+      ],
+      "fetchedAt": "2026-12-28T16:49:18.049Z"
     },
     {
       "assetId": "env.stone.firepit_01",
@@ -591,81 +591,45 @@
     },
     {
       "assetId": "prop.barrel.wooden_01",
-      "slug": "wooden_barrels_01",
+      "slug": "wine_barrel_01",
       "provider": "polyhaven",
-      "sourceDir": "assets/source/polyhaven_wooden_barrels_01",
-      "pageUrl": "https://polyhaven.com/a/wooden_barrels_01",
+      "sourceDir": "assets/source/polyhaven_wine_barrel_01",
+      "pageUrl": "https://polyhaven.com/a/wine_barrel_01",
       "creator": "James Ray Cock",
-      "licenseRecordId": "PH_WOODEN_BARRELS_01",
+      "licenseRecordId": "PH_WINE_BARREL_01",
       "files": [
         {
-          "path": "wooden_barrels_01_1k.gltf",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_barrels_01/wooden_barrels_01_1k.gltf",
-          "bytes": 31017,
-          "md5": "1228b95423a5430d74d238284fad724e"
+          "path": "wine_barrel_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wine_barrel_01/wine_barrel_01_1k.gltf",
+          "bytes": 6673,
+          "md5": "5397e6d959dd3ef20d1fc14436d0eb70"
         },
         {
-          "path": "textures/wooden_barrels_01_barrel02_nor_gl_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel02_nor_gl_1k.jpg",
-          "bytes": 555954,
-          "md5": "21e88f8d945b0a3b6861debe9db58a9f"
+          "path": "wine_barrel_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wine_barrel_01/wine_barrel_01.bin",
+          "bytes": 385912,
+          "md5": "84f578460020912056a1e3fbe3ec1b97"
         },
         {
-          "path": "textures/wooden_barrels_01_barrel02_arm_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel02_arm_1k.jpg",
-          "bytes": 848051,
-          "md5": "20a7bccad7bf899a8a4b18c73cd74dc9"
+          "path": "textures/wine_barrel_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_barrel_01/wine_barrel_01_diff_1k.jpg",
+          "bytes": 195980,
+          "md5": "fdea9538acf01a04a61626919a84b3fb"
         },
         {
-          "path": "textures/wooden_barrels_01_barrel01_arm_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel01_arm_1k.jpg",
-          "bytes": 852652,
-          "md5": "19e643936381b9ff0b5d3a17f41f590f"
+          "path": "textures/wine_barrel_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_barrel_01/wine_barrel_01_arm_1k.jpg",
+          "bytes": 172531,
+          "md5": "2f0cc81ac07fdbe8c22927feac722927"
         },
         {
-          "path": "textures/wooden_barrels_01_pieces_nor_gl_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_pieces_nor_gl_1k.jpg",
-          "bytes": 620276,
-          "md5": "1f580f7f8ce6fa21694c6048bad318c4"
-        },
-        {
-          "path": "wooden_barrels_01.bin",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_barrels_01/wooden_barrels_01.bin",
-          "bytes": 1243556,
-          "md5": "6c1dbd45bc5f0b1e726a7343fae0fbdb"
-        },
-        {
-          "path": "textures/wooden_barrels_01_barrel01_nor_gl_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel01_nor_gl_1k.jpg",
-          "bytes": 538634,
-          "md5": "21c030448f574a298f22a7edd2b5e176"
-        },
-        {
-          "path": "textures/wooden_barrels_01_pieces_diff_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_pieces_diff_1k.jpg",
-          "bytes": 672604,
-          "md5": "9469a5822acae4616d98ca5fc2af97d2"
-        },
-        {
-          "path": "textures/wooden_barrels_01_barrel01_diff_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel01_diff_1k.jpg",
-          "bytes": 605063,
-          "md5": "8387b4843c9331f8dd7935a5034d3d38"
-        },
-        {
-          "path": "textures/wooden_barrels_01_barrel02_diff_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_barrel02_diff_1k.jpg",
-          "bytes": 618495,
-          "md5": "5b3f9026ba99f55e3f9397e2e8818945"
-        },
-        {
-          "path": "textures/wooden_barrels_01_pieces_arm_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_barrels_01/wooden_barrels_01_pieces_arm_1k.jpg",
-          "bytes": 904545,
-          "md5": "4dc69d91b60da91029acf8e0706e4b33"
+          "path": "textures/wine_barrel_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_barrel_01/wine_barrel_01_nor_gl_1k.jpg",
+          "bytes": 163587,
+          "md5": "6b3ce558fa74d3760fa0192dfc4564a3"
         }
       ],
-      "fetchedAt": "2026-12-28T16:49:06.260Z"
+      "fetchedAt": "2026-12-28T17:07:35.029Z"
     },
     {
       "assetId": "prop.basket.wicker_01",
@@ -1214,6 +1178,48 @@
       "fetchedAt": "2026-12-28T16:49:07.778Z"
     },
     {
+      "assetId": "prop.ladder.wooden_03",
+      "slug": "ladder_sectioned_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_ladder_sectioned_01",
+      "pageUrl": "https://polyhaven.com/a/ladder_sectioned_01",
+      "creator": "MP",
+      "licenseRecordId": "PH_LADDER_SECTIONED_01",
+      "files": [
+        {
+          "path": "ladder_sectioned_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ladder_sectioned_01/ladder_sectioned_01_1k.gltf",
+          "bytes": 7585,
+          "md5": "32b611a28cddb9bc4e4d1081a93e3f64"
+        },
+        {
+          "path": "textures/ladder_sectioned_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ladder_sectioned_01/ladder_sectioned_01_nor_gl_1k.jpg",
+          "bytes": 342722,
+          "md5": "0213fb2633848d1e47ea924c50d44679"
+        },
+        {
+          "path": "textures/ladder_sectioned_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ladder_sectioned_01/ladder_sectioned_01_diff_1k.jpg",
+          "bytes": 509874,
+          "md5": "998b6a0f9d956f962df3ff404155eac2"
+        },
+        {
+          "path": "ladder_sectioned_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/ladder_sectioned_01/ladder_sectioned_01.bin",
+          "bytes": 914488,
+          "md5": "9e60e756a893539f19495ea497ad825c"
+        },
+        {
+          "path": "textures/ladder_sectioned_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ladder_sectioned_01/ladder_sectioned_01_arm_1k.jpg",
+          "bytes": 797514,
+          "md5": "bacfe7d5a6b96b0153a52cf78dfedf2a"
+        }
+      ],
+      "fetchedAt": "2026-12-28T17:07:36.972Z"
+    },
+    {
       "assetId": "prop.lamp.oil_01",
       "slug": "vintage_oil_lamp",
       "provider": "polyhaven",
@@ -1471,7 +1477,7 @@
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_ceramic_pot",
       "pageUrl": "https://polyhaven.com/a/ceramic_pot",
-      "creator": "Aron \u0141yczek",
+      "creator": "Aron Łyczek",
       "licenseRecordId": "PH_CERAMIC_POT",
       "files": [
         {

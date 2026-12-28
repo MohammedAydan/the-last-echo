@@ -359,11 +359,11 @@
       "kind": "prop",
       "status": "ready",
       "runtimePath": "assets/runtime/props/barrel_wooden.glb",
-      "licenseRecordId": "PH_WOODEN_BARRELS_01",
-      "sourcePath": "assets/source/polyhaven_wooden_barrels_01/wooden_barrels_01_1k.gltf",
+      "licenseRecordId": "PH_WINE_BARREL_01",
+      "sourcePath": "assets/source/polyhaven_wine_barrel_01/wine_barrel_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/barrel_wooden_collider.glb",
-      "triangles": 6170,
-      "notes": "Cooper-built wooden barrels. Period-correct water and stores."
+      "triangles": 3998,
+      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp."
     },
     {
       "assetId": "prop.chest.wooden_01",
@@ -641,17 +641,6 @@
       "notes": "Arid stone cluster. Breaks up the plateau silhouette."
     },
     {
-      "assetId": "env.deck.timber_01",
-      "kind": "env",
-      "status": "ready",
-      "runtimePath": "assets/runtime/env/deck_pier.glb",
-      "licenseRecordId": "PH_MODULAR_WOODEN_PIER",
-      "sourcePath": "assets/source/polyhaven_modular_wooden_pier/modular_wooden_pier_1k.gltf",
-      "colliderPath": "assets/runtime/env/deck_pier_collider.glb",
-      "triangles": 7985,
-      "notes": "Modular timber decking. Closest CC0 match for shoring, duckboards and scaffold planking."
-    },
-    {
       "assetId": "env.stone.firepit_01",
       "kind": "env",
       "status": "ready",
@@ -797,6 +786,17 @@
       "sourcePath": "assets/source/polyhaven_tex_metal_plate/metal_plate_Diffuse_1k.jpg",
       "triangles": 2,
       "notes": "Pitted rusty steel plate. Generator housing, drums, tools."
+    },
+    {
+      "assetId": "prop.ladder.wooden_03",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/ladder_wooden_long_01.glb",
+      "licenseRecordId": "PH_LADDER_SECTIONED_01",
+      "sourcePath": "assets/source/polyhaven_ladder_sectioned_01/ladder_sectioned_01_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/ladder_wooden_long_01_collider.glb",
+      "triangles": 3000,
+      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
     }
   ]
 }
