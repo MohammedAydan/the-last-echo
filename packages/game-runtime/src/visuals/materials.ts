@@ -223,7 +223,7 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   // asset. This is an exposure trim, not a colour: with the maps passed
   // through untouched the sand renders at a median luminance of 173 out of
   // 255 and the grain flattens, so the albedo comes down evenly instead.
-  target.diffuse = new Color(0.8, 0.79, 0.77);
+  target.diffuse = new Color(0.58, 0.57, 0.55);
   target.useMetalness = true;
   target.update();
 };
