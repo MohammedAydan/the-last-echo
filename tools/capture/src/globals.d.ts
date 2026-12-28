@@ -106,6 +106,7 @@ declare global {
     __ECHO_INTERACTION__?: EchoInteractionApi;
     __ECHO_THREAT__?: EchoThreatApi;
     __ECHO_AUDIO__?: EchoAudioApi;
+  __ECHO_AUDIO_GATE__?: { readonly element: HTMLElement; unlocks(): number };
   __ECHO_MUSIC__?: {
     snapshot(): {
       cue: string | null;

@@ -153,6 +153,14 @@ export interface EnvironmentSpec {
   readonly fallback?: SkyFallback;
   /** Ground cell grid. Optional: without it the plateau keeps the 16 m default. */
   readonly groundCells?: GroundCellsSpec;
+  /**
+   * Smallest mesh extent that casts a shadow, in metres. Optional; 0.6 by
+   * default. A level with a different scale of detail sets its own rather than
+   * inheriting a number tuned for one camp.
+   */
+  readonly shadowMinExtent?: number;
+  /** Metres. Beyond this nothing casts. Optional; 45 by default. */
+  readonly shadowDistance?: number;
 }
 
 export interface LevelManifest {

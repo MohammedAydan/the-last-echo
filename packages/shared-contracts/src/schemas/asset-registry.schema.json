@@ -112,6 +112,9 @@
             "type": "number",
             "exclusiveMinimum": 0,
             "description": "Metres beyond which the renderer may stop drawing this asset. Cheaper than a LOD tier for anything small enough that it is a few pixels at distance."
+          },
+          "shadowCaster": {
+            "type": "boolean"
           }
         },
         "allOf": [

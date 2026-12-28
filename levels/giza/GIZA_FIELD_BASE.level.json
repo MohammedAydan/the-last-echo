@@ -1839,7 +1839,7 @@
     }
   ],
   "environment": {
-    "skyAsset": "sky.dawn.desert_01",
+    "skyAsset": "sky.sunrise.qwantani_sunrise_puresky",
     "skyIntensity": 1,
     "fallback": "procedural",
     "groundCells": {
@@ -1849,6 +1849,7 @@
         0
       ]
     },
-    "skyboxAsset": "sky.dawn.desert_01_groundclamp"
+    "skyboxAsset": "sky.dawn.desert_01_groundclamp",
+    "shadowMinExtent": 0.25
   }
 }

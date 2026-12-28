@@ -26,6 +26,7 @@ import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, 
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
+import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -126,13 +127,22 @@ export const buildScene = (
     app.scene.skybox = skyTextures.skybox;
     app.scene.envAtlas = skyTextures.atlas;
     const intensity = level.manifest.environment?.skyIntensity ?? 1;
-    // The engine bakes the skybox into an 8-bit cubemap, so the HDR's brightest
-    // values arrive clipped; dimming the skybox is what brings the dawn gradient
-    // back into range without touching the lighting.
-    // The sky saturates the tone curve at 0.45: a fifth of the frame above 250
-    // of 255. The lead's measurement puts 0.2 at 5.7 percent, and what is left
-    // is the sun disc, which is allowed to be the brightest thing in frame.
-    app.scene.skyboxIntensity = intensity * 0.2;
+    // The skybox was pre-exposed in linear space before the bake, so the
+    // cubemap holds the sky divided by a power of two and nothing was clipped.
+    // Multiplying by that same factor puts the sky back at its true radiance:
+    // the glow keeps its falloff and the sun keeps its own brightness, which is
+    // allowed to be the brightest thing in frame.
+    // The artistic exposure, now applied to unclipped radiance: the same 0.2 the
+    // clipped bake needed for the midtones, but values above 1.0 no longer stop
+    // at the top of the range, so the glow keeps its falloff and the sun keeps
+    // its own brightness instead of becoming a flat white disc.
+    const SKY_EXPOSURE = 0.2;
+    app.scene.skyboxIntensity = intensity * skyTextures.exposure * SKY_EXPOSURE;
+    (globalThis as { __ECHO_SKY__?: unknown }).__ECHO_SKY__ = {
+      exposure: skyTextures.exposure,
+      intensity,
+      skyboxIntensity: app.scene.skyboxIntensity,
+    };
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
     // sand out and flattens every shadow.
@@ -194,7 +204,25 @@ export const buildScene = (
   if (skyTextures === null) buildDunes(root, bounds, materials);
   const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
 
+  // The excavations are authored as hundreds of small boxes and balls: one
+  // draw each. They never move, so each is welded per material inside a spatial
+  // chunk, which keeps frustum culling and leaves room for a coarser variant
+  // later. The chunk size is the level's, not a number baked in here.
+  const mergeChunk = groundCells?.size ?? DEFAULT_GROUND_GRID.size;
+  let mergedStructureDraws = 0;
+  for (const spec of structures) {
+    // A structure that ships as a model is already one mesh, and a displaced
+    // wall arrives that way: welding it would undo work that was done upstream.
+    if (structureInstances.has(spec.id)) continue;
+    const group = root.findByName(`structure:${spec.id}`) as Entity | null;
+    if (group === null) continue;
+    const draws = mergeStaticGroup(app, group, { chunkSize: mergeChunk });
+    if (draws >= 0) mergedStructureDraws += draws;
+  }
+  void mergedStructureDraws;
+
   const standInMaterials: StandardMaterial[] = [];
+  const propGroups = new Map<string, Entity[]>();
 
   for (const entity of level.entities) {
     const loaded = instances.get(entity.id);
@@ -208,6 +236,11 @@ export const buildScene = (
         entity.position[1] + heightAt(entity.position[0], entity.position[2]),
         entity.position[2],
       );
+      // The entity carries the level's id, so per-entity rules (the shadow
+      // caster override, for one) can find it by name instead of guessing at
+      // whatever name the model file happened to have.
+      loaded.name = entity.id;
+      loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
       loaded.setEulerAngles(0, entity.yaw, 0);
       loaded.setLocalScale(scale, scale, scale);
       loaded.forEach((node) => {
@@ -217,6 +250,22 @@ export const buildScene = (
           renderable.render.receiveShadows = true;
         }
       });
+      // Repeated small props are welded per asset per chunk further down. An
+      // asset that ships its own lighter variants keeps its own entities,
+      // because the level-of-detail switch swaps them one by one.
+      // Sandbags stay individual: their own shadow is what makes them read as
+      // bags on the pit lip rather than a painted band, and three draws for the
+      // lot is not worth losing it. Everything else that repeats is welded.
+      const keepOwnShadow = entity.asset.assetId.includes("sandbag");
+      const weldable = entity.interactionId === undefined
+        && (entity.asset.lods?.length ?? 0) === 0
+        && !keepOwnShadow;
+      if (weldable) {
+        const bucket = propGroups.get(entity.asset.assetId) ?? [];
+        bucket.push(loaded);
+        propGroups.set(entity.asset.assetId, bucket);
+        continue;
+      }
       root.addChild(loaded);
       continue;
     }
@@ -241,6 +290,19 @@ export const buildScene = (
   const scatter = scatterPieces.length === 0
     ? null
     : buildScatter(app, root, scatterPieces, { heightAt, bounds, camp: CAMP_CENTRE });
+  // Eighty-six sandbags are three assets placed many times: welding each asset
+  // into one mesh per chunk turns them into a handful of draws without touching
+  // anything that carries an interaction or its own variants.
+  for (const [assetId, members] of propGroups) {
+    if (members.length < 8) {
+      for (const member of members) root.addChild(member);
+      continue;
+    }
+    const group = new Entity(`props:${assetId}`);
+    root.addChild(group);
+    for (const member of members) group.addChild(member);
+    mergeStaticGroup(app, group, { chunkSize: mergeChunk });
+  }
 
   const camera = new Entity("player-camera");
   camera.addComponent("camera", {
@@ -253,12 +315,24 @@ export const buildScene = (
     farClip: Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200),
     toneMapping: TONEMAP_ACES,
   });
-  camera.setPosition(
-    level.manifest.spawn.position[0],
-    level.manifest.spawn.position[1],
-    level.manifest.spawn.position[2],
-  );
-  camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
+  // Two cameras matter for a frame budget: the spawn the player starts from, and
+  // the edge of the plateau, where the whole site is in frame. The edge pose is a
+  // measurement preset (`?camera=edge&player=off`), not a second spawn.
+  const cameraPreset = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("camera");
+  if (cameraPreset === "edge") {
+    const eyeX = -120;
+    const eyeZ = 42;
+    const target = level.manifest.structures?.[0]?.position ?? [0, 0, 0];
+    camera.setPosition(eyeX, 11, eyeZ);
+    camera.setEulerAngles(-6, (Math.atan2(target[0] - eyeX, target[2] - eyeZ) * 180) / Math.PI + 180, 0);
+  } else {
+    camera.setPosition(
+      level.manifest.spawn.position[0],
+      level.manifest.spawn.position[1],
+      level.manifest.spawn.position[2],
+    );
+  }
+  if (cameraPreset !== "edge") camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
   root.addChild(camera);
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the

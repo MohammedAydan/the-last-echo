@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO, type StandardMaterial, type Texture } from "playcanvas";
+import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILTER_NEAREST, FILLMODE_FILL_WINDOW, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -18,9 +18,11 @@ import { createSaveRuntime, SaveLoadError, type SaveRuntime } from "./save-runti
 import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
+import { createShadowBudget } from "./visuals/shadow-budget.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
+import { installAudioGate } from "./audio-gate.js";
 import type { AssetId } from "@echo/shared-contracts";
 import { decodeHeightField, type HeightField, type TerrainAssets } from "./visuals/terrain.js";
 import type { ScatterPiece } from "./visuals/scatter.js";
@@ -301,7 +303,74 @@ export interface SkyTextures {
   readonly skybox: Texture;
   /** Pre-filtered environment atlas the scene lights against. */
   readonly atlas: Texture;
+  /**
+   * Power of two the skybox cubemap was divided by before the bake, so the
+   * scene can multiply it back. 1 means the sky fitted in range as it was.
+   */
+  readonly exposure: number;
 }
+
+/**
+ * The engine bakes the skybox into an 8-bit RGBA cubemap, so every radiance
+ * above 1.0 clips at bake time: the sun arrives as a flat white disc and the
+ * dawn glow loses its falloff. Dimming the sky afterwards, which is what the
+ * scene used to do, cannot bring back values that were already destroyed.
+ *
+ * The HDR is stored as RGBE, where the fourth byte is a shared exponent, so
+ * dividing the whole map by a power of two is a byte operation on that
+ * exponent: nothing is decoded, nothing is re-quantised, and every value keeps
+ * its exact ratio to the others. The factor goes back to the scene as
+ * `skyboxIntensity`, so the sky reaches the frame at its true radiance with the
+ * gradient intact.
+ *
+ * The copy matters: the atlas is built from this texture too, so the original
+ * stays untouched for anything that reads it later.
+ */
+const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number } => {
+  const level = source.lock() as unknown;
+  if (!(level instanceof Uint8Array) || level.length < 4) {
+    source.unlock();
+    return { texture: source, exposure: 1 };
+  }
+  const copy = new Uint8Array(level.length);
+  copy.set(level);
+  source.unlock();
+  let maxExponent = 0;
+  for (let i = 3; i < copy.length; i += 4) {
+    const exponent = copy[i] as number;
+    if (exponent > maxExponent) maxExponent = exponent;
+  }
+  // value = (mantissa / 256) * 2 ** (exponent - 128), so an exponent of 136
+  // puts the largest mantissa just under 1.0. The map is only divided as far as
+  // it must be: every stop of division spends a stop of the 8-bit range, and
+  // dividing by the sun's own 1024 leaves the glow band with a handful of codes
+  // and rings it. Three stops of headroom above 1.0 keep the sun and its
+  // immediate glare and leave the rest of the sky its precision.
+  const HEADROOM_STOPS = 3;
+  const shift = Math.max(0, maxExponent - (136 + HEADROOM_STOPS));
+  if (shift > 0) {
+    for (let i = 3; i < copy.length; i += 4) {
+      const exponent = (copy[i] as number) - shift;
+      copy[i] = exponent > 0 ? exponent : 0;
+    }
+  }
+  const texture = new Texture(device as never, {
+    name: "sky-equirect-pre-exposed",
+    width: source.width,
+    height: source.height,
+    levels: [copy],
+    format: PIXELFORMAT_RGBA8,
+    type: TEXTURETYPE_RGBE,
+    srgb: false,
+    mipmaps: false,
+    addressU: ADDRESS_REPEAT,
+    addressV: ADDRESS_CLAMP_TO_EDGE,
+    minFilter: FILTER_NEAREST,
+    magFilter: FILTER_NEAREST,
+  });
+  texture.upload();
+  return { texture, exposure: 2 ** shift };
+};
 
 /**
  * The level's sky, if it names one. The HDR loads as an equirectangular
@@ -351,10 +420,18 @@ const loadSkyTextures = async (
       if (loaded !== undefined) skyboxSource = loaded;
     }
   }
-  const skybox = EnvLighting.generateSkyboxCubemap(skyboxSource);
-  const lighting = EnvLighting.generateLightingSource(equirect);
+  // Both products come from the pre-exposed texture. The engine scales the
+  // environment sample by `skyboxIntensity` too (`processEnvironment` is shared
+  // by the skybox and the image-based lighting), so the two have to sit on the
+  // same scale or the world is lit 1024 times too hard.
+  const pre = preExposedSky(equirect, app.graphicsDevice);
+  // The skybox may be a different file from the one that lights the scene; it
+  // gets the same exposure trim so the two agree on scale.
+  const skyboxPre = skyboxSource === equirect ? pre : preExposedSky(skyboxSource, app.graphicsDevice);
+  const skybox = EnvLighting.generateSkyboxCubemap(skyboxPre.texture);
+  const lighting = EnvLighting.generateLightingSource(pre.texture);
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
-  return { skybox, atlas };
+  return { skybox, atlas, exposure: pre.exposure };
 };
 
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
@@ -368,6 +445,14 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     glRenderer: null,
   };
   publishStatus(status);
+
+  // Where boot time goes. Each mark is a wall-clock timestamp; the capture
+  // tools read them and report the stages, so "boot is slow" is never a guess.
+  const bootMarks: Array<{ stage: string; atMs: number }> = [];
+  const mark = (stage: string): void => {
+    bootMarks.push({ stage, atMs: Math.round(performance.now()) });
+  };
+  mark("start");
 
   const interactions = createDefaultInteractions();
   const data = await loadRuntimeData({
@@ -395,13 +480,18 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   app.setCanvasResolution(RESOLUTION_AUTO);
   window.addEventListener("resize", () => app.resizeCanvas());
 
+  mark("level-data");
   const instances = await loadEntityAssets(app, data.value.level);
+  mark("entity-assets");
   const structureInstances = await loadStructureAssets(app, data.value.level, data.value.registry);
+  mark("structure-assets");
   const materialOverrides = await loadMaterialAssets(app, data.value.registry);
+  mark("material-assets");
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
   const terrainAssets = await loadTerrainAssets(app, data.value.registry);
   const scatterPieces = await loadScatterPieces(app, data.value.registry);
   const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures, terrainAssets, scatterPieces);
+  mark("scene-build");
 
   app.on("update", () => {
     status.frameCount += 1;
@@ -410,6 +500,38 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // Per-frame cost, recorded from the first frame. Measurement only: it reads
   // engine counters and the browser's resource timing, and draws nothing.
   const cost: CostProbe = attachCostProbe(app);
+
+  // Shadow casters by distance: the probe had 589 of 1,144 draw calls in the
+  // shadow pass, every mesh in the level casting into a map with no resolution
+  // for most of them.
+  // Data-driven, not tuned for this camp: the level says how far shadows reach
+  // and how small a caster may be, and the registry may override either per
+  // asset. A rebuilt scene inherits the mechanism, not the numbers.
+  const overrides = new Map<string, boolean>();
+  for (const entity of data.value.level.entities) {
+    if (entity.asset.shadowCaster !== undefined) overrides.set(entity.id, entity.asset.shadowCaster);
+  }
+  const shadows = createShadowBudget({
+    root: scene.root,
+    camera: scene.camera,
+    distance: data.value.level.manifest.environment?.shadowDistance ?? 45,
+    minExtent: data.value.level.manifest.environment?.shadowMinExtent ?? 0.6,
+    overrides,
+  });
+  // Not per frame: changing casters every frame invalidates the shadow map and
+  // forces it to re-render, which measured worse than leaving every caster on
+  // (1,345 draw calls against 1,144). Not once either: a budget computed at the
+  // spawn point leaves the whole scene without shadows from the edge of the
+  // plateau. It is recomputed when the camera has moved far enough for the
+  // answer to be different, which is a handful of times in a session.
+  shadows.update();
+  let budgetCentre = scene.camera.getPosition().clone();
+  app.on("update", () => {
+    const position = scene.camera.getPosition();
+    if (Math.hypot(position.x - budgetCentre.x, position.z - budgetCentre.z) < 20) return;
+    budgetCentre = position.clone();
+    shadows.update();
+  });
 
   app.start();
 
@@ -420,8 +542,12 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     (window as unknown as Record<string, unknown>)["__ECHO_ENGINE__"] = app;
   }
 
+  // `?player=off` is a measurement switch: the player runtime owns the camera, so
+  // a capture from a pose nobody walks to needs it out of the way. It is off in
+  // play; only a capture tool asks for it.
+  const measurementCamera = new URLSearchParams(window.location.search).get("player") === "off";
   const player =
-    (data.value.level.manifest.colliders ?? []).length > 0
+    !measurementCamera && (data.value.level.manifest.colliders ?? []).length > 0
       ? createPlayerRuntime({
           app,
           canvas: options.canvas,
@@ -467,12 +593,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
       forward: [scene.camera.forward.x, scene.camera.forward.y, scene.camera.forward.z] as const,
     }),
   });
-  options.canvas.addEventListener("click", () => {
-    void audio.unlock();
-  });
-  window.addEventListener("pointerdown", () => {
-    void audio.unlock();
-  });
+  // Any gesture turns the sound on, not only a click on the canvas: a player
+  // who starts with the keyboard must hear the game too.
+  const audioGate = installAudioGate({ app, audio, document });
 
   const recorder =
     player === null
@@ -531,6 +654,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   window.__ECHO_SAVE__ = save;
   window.__ECHO_MUSIC__ = music;
+  window.__ECHO_AUDIO_GATE__ = audioGate;
 
   const bench = installBenchApi({
     app,
@@ -539,6 +663,8 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     entityCount: data.value.level.entities.length,
   });
 
+  mark("ready");
+  (globalThis as { __ECHO_BOOT__?: unknown }).__ECHO_BOOT__ = bootMarks;
   status.state = "ready";
   status.levelId = data.value.level.manifest.levelId;
   status.entityCount = data.value.level.entities.length;
@@ -561,6 +687,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     dispose: () => {
       cost.stop();
       recorder?.dispose();
+      audioGate.dispose();
       music.dispose();
       audio.dispose();
       threat?.dispose();
