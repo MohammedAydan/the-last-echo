@@ -54,10 +54,14 @@ export const startRuntime = (): void => {
     })
     .catch((error: unknown) => {
       if (error instanceof GameBootError) {
-        showError(
-          "The level did not pass validation",
-          error.issues.map((problem) => `${problem.path}: ${problem.message}`),
-        );
+        // A boot error does not always carry contract issues: a failed asset
+        // fetch is a hard error with none, and an empty list under "did not
+        // pass validation" told the player nothing. The message is the report
+        // when there is nothing else to list.
+        const details = error.issues.length > 0
+          ? error.issues.map((problem) => `${problem.path}: ${problem.message}`)
+          : [error.message];
+        showError(error.issues.length > 0 ? "The level did not pass validation" : "The runtime could not load the level", details);
         return;
       }
       showError("The runtime failed to start", [String(error)]);

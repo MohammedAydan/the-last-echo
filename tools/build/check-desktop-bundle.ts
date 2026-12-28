@@ -29,6 +29,12 @@ const argument = (name: string, fallback: string): string => {
  */
 const DIST = resolve(REPO_ROOT, argument("dist", "apps/desktop/dist"));
 const PORT = Number(process.env["ECHO_BUNDLE_PORT"] ?? 4199);
+/**
+ * Serve under a subpath, the way GitHub Pages does. At the root of a dev server
+ * a root-absolute asset URL looks correct, which is exactly how a leading slash
+ * in the resolver reached a published build and 404'd every model there.
+ */
+const PREFIX = "/the-last-echo/";
 
 const MIME: Readonly<Record<string, string>> = {
   ".html": "text/html; charset=utf-8",
@@ -60,7 +66,13 @@ const fail = (message: string): never => {
 const serve = (): Server => {
   const server = createServer((request, response) => {
     const url = (request.url ?? "/").split("?")[0] ?? "/";
-    const relative = url === "/" ? "index.html" : decodeURIComponent(url.replace(/^\/+/, ""));
+    if (!url.startsWith(PREFIX)) {
+      response.statusCode = 404;
+      response.end("outside the site prefix");
+      return;
+    }
+    const within = url.slice(PREFIX.length);
+    const relative = within === "" ? "index.html" : decodeURIComponent(within);
     const candidate = resolve(DIST, relative);
     if (!candidate.startsWith(DIST) || !existsSync(candidate) || !statSync(candidate).isFile()) {
       response.statusCode = 404;
@@ -88,7 +100,7 @@ const main = async (): Promise<void> => {
   page.on("requestfailed", (request) => failedRequests.push(request.url()));
 
   try {
-    await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "domcontentloaded" });
+    await page.goto(`http://127.0.0.1:${PORT}${PREFIX}`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(
       () => {
         const status = window.__ECHO_APP__;

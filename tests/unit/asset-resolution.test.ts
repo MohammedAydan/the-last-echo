@@ -23,7 +23,9 @@ describe("asset id resolution", () => {
     const resolved = resolver.resolve("prop.pipeline.probe" as AssetId);
     expect(resolved.ok).toBe(true);
     if (resolved.ok) {
-      expect(resolved.value.url).toBe("/assets/runtime/test/prop_pipeline_probe.glb");
+      // Relative to the document, not root-absolute: the game is published under
+      // a subpath, and a leading slash sends every fetch to the domain root.
+      expect(resolved.value.url).toBe("./assets/runtime/test/prop_pipeline_probe.glb");
       expect(resolved.value.status).toBe("ready");
     }
   });
