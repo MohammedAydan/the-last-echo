@@ -36,10 +36,9 @@ describe("asset id resolution", () => {
   });
 
   it("refuses a pending asset for a release build", () => {
-    const resolver = new AssetResolver(loadRegistry());
-    // prop.recorder.case is the registry's remaining pending asset; the
-    // generator became a real model, so it can no longer stand in here.
-    const resolved = resolver.resolve("prop.recorder.case" as AssetId, { requireReady: true });
+    // Every shipped asset is ready now, so the pending case is built here.
+    const resolver = new AssetResolver(registryWith("assets/runtime/test/prop_pipeline_probe.glb", "pending"));
+    const resolved = resolver.resolve("prop.generator.small" as AssetId, { requireReady: true });
     expect(resolved.ok).toBe(false);
     if (!resolved.ok) expect(resolved.error.code).toBe("asset.not_ready");
   });
