@@ -1771,6 +1771,32 @@
       "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
     },
     {
+      "assetId": "mat.rock.cut_face_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "rock_2",
+      "licenseRecordId": "PH_TEX_ROCK_2",
+      "runtimePath": "assets/runtime/materials/rock_cut_face.glb",
+      "sourceDir": "assets/source/polyhaven_tex_rock_2",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm",
+          "Displacement"
+        ],
+        "dispResolution": "2k"
+      },
+      "textureCap": 1024,
+      "notes": "Pale limestone bedrock face, 1.5 m tile: the rock a trench is cut into, not a built wall. Source is Poly Haven rock_2, a bare rock face with no bedding or block courses. Tile size 1.5 m: set UVs so one texture repeat covers 1.5 m on the surface. Ships the 2k displacement (height) map: tools/assets/src/build-cut-face.ts bakes the ambient occlusion and the normal map from it and emits the relief the runtime displaces the cut faces with, so geometry, normal and AO all come from one height field.",
+      "colourGrade": {
+        "saturation": 0.8,
+        "brightness": 1.08
+      }
+    },
+    {
       "assetId": "prop.relief.false_door_hero",
       "kind": "prop",
       "provider": "sketchfab",

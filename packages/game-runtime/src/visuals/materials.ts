@@ -205,7 +205,7 @@ const makeMaterial = (surfaceMap: Surface | null, options: MaterialOptions): Sta
  * runtime's, because the ground is a slab with real holes cut in it and the
  * sand is not a quad.
  */
-export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined): void => {
+export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined, trim = 0.58): void => {
   if (source === undefined) return;
   if (source.diffuseMap !== null) {
     target.diffuseMap = source.diffuseMap;
@@ -223,7 +223,7 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   // asset. This is an exposure trim, not a colour: with the maps passed
   // through untouched the sand renders at a median luminance of 173 out of
   // 255 and the grain flattens, so the albedo comes down evenly instead.
-  target.diffuse = new Color(0.58, 0.57, 0.55);
+  target.diffuse = new Color(trim, trim, trim * 0.97);
   target.useMetalness = true;
   target.update();
 };

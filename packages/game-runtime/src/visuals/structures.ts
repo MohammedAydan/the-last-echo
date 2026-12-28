@@ -5,10 +5,11 @@
  * footprint is centred on the origin and y = 0 is the ground. The structure's
  * position, yaw and size come from the manifest, so the layout stays data.
  */
-import { CULLFACE_NONE, Color, Entity, type Application } from "playcanvas";
+import { CULLFACE_NONE, Color, Entity, Vec2, type Application } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import type { MaterialLibrary } from "./materials.js";
+import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
 
 export interface StructureContext {
   readonly app: Application;
@@ -55,13 +56,17 @@ const ring = (
  * plane of sand.
  */
 /**
- * One face of a cut: a single limestone surface with a worked relief.
+ * One face of a cut: the rock the hole was dug into.
  *
- * A cut in the Giza plateau is limestone, pale cream, and it is one surface.
- * Stacking beds gave it hard horizontal edges and the eye read shelves; banding
- * the colour made it a painted cliff. What a real face has is relief: horizontal
- * tool scars where the pick ran, a top edge that crumbles because it was dug by
- * hand, dust gathered at the foot, and a slow lean across the whole face.
+ * The relief is the library scan's own, not noise: the build bakes one height
+ * field from a photographed rock face (tools/assets/src/build-cut-face.ts) and
+ * derives the normal map, the occlusion and this displacement from it, so the
+ * mesh and the shading agree about where the stone is. The face is displaced by
+ * the swell of that field over about twelve centimetres; the gouges and drag
+ * lines are finer than a vertex and arrive through the normal map.
+ *
+ * The top edge crumbles because the last of it was dug by hand, and dust
+ * gathers at the foot where the face meets the floor.
  */
 const cutFace = (
   ctx: StructureContext,
@@ -77,28 +82,28 @@ const cutFace = (
   const dx = to[0] - from[0];
   const dz = to[1] - from[1];
   const length = Math.hypot(dx, dz);
-  const across = Math.max(4, Math.round(length / 0.4));
-  const up = Math.max(6, Math.round(height / 0.22));
+  // Ten centimetres a quad. Finer than that buys nothing: the field is
+  // smoothed over twelve for the mesh, and the rest is the normal map's job.
+  const across = Math.max(8, Math.round(length / 0.1));
+  const up = Math.max(6, Math.round(height / 0.1));
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
 
-  const noise = (t: number, seed: number): number =>
-    Math.sin(t * seed) * 0.5 + Math.sin(t * seed * 2.7 + seed) * 0.3 + Math.sin(t * seed * 6.1 + seed * 1.7) * 0.2;
+  const wander = (t: number): number => Math.sin(t * 3.1) * 0.5 + Math.sin(t * 7.7 + 1.9) * 0.3 + Math.sin(t * 17.3 + 4.1) * 0.2;
 
   const relief = (along: number, y: number): number => {
+    const u = along / CUT_FACE_TILE_METERS;
+    const v = (y - bottom) / CUT_FACE_TILE_METERS;
+    const swell = cutFaceSwell(u, v);
     const fromTop = (top - y) / height;
     const fromBottom = (y - bottom) / height;
-    // Horizontal tool scars, wandering as the picker worked along the face.
-    const scars = Math.sin((y / 0.16) * Math.PI * 2 + noise(along * 0.8, 2.3) * 2.2) * 0.035;
-    // The face is not flat: it leans in and out over a metre or two.
-    const lean = noise(along * 0.35, 1.7) * 0.11;
-    // The top edge crumbles: the last thirty centimetres break away.
-    const crumble = fromTop < 0.26 ? (0.26 - fromTop) * (0.5 + noise(along * 3.1, 5.9)) * 0.42 : 0;
-    // Dust and fallen rock gather at the foot and bury the base of the face.
-    const dust = fromBottom < 0.12 ? (0.12 - fromBottom) * 0.5 : 0;
-    return scars + lean + crumble - dust;
+    // The top twenty centimetres break away: it was dug, not cut.
+    const crumble = fromTop < 0.2 ? (0.2 - fromTop) * (0.4 + wander(along * 1.7) * 0.6) * 0.9 : 0;
+    // Dust and fallen stone gather along the foot.
+    const dust = fromBottom < 0.09 ? (0.09 - fromBottom) * 1.6 : 0;
+    return swell - crumble - dust;
   };
 
   const point = (column: number, row: number): readonly [number, number, number] => {
@@ -125,9 +130,9 @@ const cutFace = (
       const len = Math.hypot(nx, ny, nz) || 1;
       const sign = nx * normal[0] + nz * normal[1] < 0 ? -1 : 1;
       normals.push((nx / len) * sign, (ny / len) * sign, (nz / len) * sign);
-      // UVs in metres over the set's own two metre tile, so the grain lands at
-      // the size the scan was measured at.
-      uvs.push((column / across) * (length / 2), (y - bottom) / 2);
+      // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
+      // size it was measured at and the relief lines up with the normal map.
+      uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
     }
   }
   for (let row = 0; row < up; row += 1) {
@@ -141,7 +146,9 @@ const cutFace = (
   }
 
   const material = ctx.lib.limestone.clone();
-  material.diffuse = new Color(1, 1, 1);
+  material.diffuseMapTiling = new Vec2(1, 1);
+  material.normalMapTiling = new Vec2(1, 1);
+  material.aoMapTiling = new Vec2(1, 1);
   material.cull = CULLFACE_NONE;
   material.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, material);

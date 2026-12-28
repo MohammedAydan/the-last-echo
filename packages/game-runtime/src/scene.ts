@@ -119,7 +119,17 @@ export const buildScene = (
   adoptMaps(materials.sandCut, materialOverrides.cut);
   adoptMaps(materials.sandCutBox, materialOverrides.cut);
   adoptMaps(materials.strata, materialOverrides.cut);
-  adoptMaps(materials.limestone, materialOverrides.stone);
+  // The face keeps more of its albedo than the ground does: it is stone in
+  // shadow for most of the day, and the occlusion baked into it already
+  // carries the depth.
+  adoptMaps(materials.limestone, materialOverrides.stone, 0.88);
+  // Cloth, timber, steel and rope are lit by the sky as much as by the sun, so
+  // their albedo comes down less than the sand's or a tent goes to silhouette.
+  adoptMaps(materials.canvas, materialOverrides.canvas, 0.86);
+  adoptMaps(materials.tarp, materialOverrides.tarp, 0.86);
+  adoptMaps(materials.timber, materialOverrides.timber, 0.84);
+  adoptMaps(materials.steel, materialOverrides.steel, 0.9);
+  adoptMaps(materials.rope, materialOverrides.rope, 0.86);
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);

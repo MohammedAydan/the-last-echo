@@ -160,10 +160,18 @@ const MATERIAL_SLOTS = {
   ground: "mat.sand.desert_01",
   cut: "mat.sand.excavated_01",
   // The cut faces are rock, not sand: Giza is a limestone plateau and the walls
-  // of every hole in it are pale stone. Of the sets in the library this is the
-  // one that reads pale and dry rather than brown; the bedrock face, when it
-  // lands, is the one that belongs here.
-  stone: "mat.limestone.block_01",
+  // of every hole in it are pale stone. This set is a bare rock face with no
+  // bedding and no block courses, and it ships a displacement map the build
+  // bakes the normal, the occlusion and the mesh relief from.
+  stone: "mat.rock.bedrock_face_01",
+  // The camp's own surfaces: sun-bleached planks, jute canvas, hessian, rusty
+  // steel and coir. Procedural maps gave these one flat colour each, which is
+  // what made a tent read as a painted box.
+  timber: "mat.timber.weathered_01",
+  canvas: "mat.fabric.canvas_01",
+  tarp: "mat.fabric.tarp_01",
+  steel: "mat.steel.rusty_01",
+  rope: "mat.rope.coir_01",
 } as const;
 
 export type MaterialOverrides = Partial<Record<keyof typeof MATERIAL_SLOTS, StandardMaterial>>;
