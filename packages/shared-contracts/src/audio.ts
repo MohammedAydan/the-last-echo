@@ -801,6 +801,48 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     maxDistance: 0,
     loop: true,
   },
+  // Walk beds: what a surface sounds like while you are moving over it. The
+  // footstep one-shots play on top; the bed fades out when the steps stop.
+  {
+    id: event("audio.surface.rubble_walk"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.rubble_walk_cc0_bed")],
+    gainDb: -18,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.surface.debris_walk"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.debris_walk_cc0_bed")],
+    gainDb: -18,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.surface.gravel_walk"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.gravel_walk_cc0_bed")],
+    gainDb: -20,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.surface.wood_metal_walk"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.wood_metal_cc0_bed")],
+    gainDb: -18,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
 ];
 
 const INDEX: ReadonlyMap<string, AudioEventDefinition> = new Map(AUDIO_EVENTS.map((entry) => [entry.id, entry]));
