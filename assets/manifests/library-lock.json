@@ -3,45 +3,45 @@
   "items": [
     {
       "assetId": "env.boulder.desert",
-      "slug": "boulder_01",
+      "slug": "moon_rock_02",
       "provider": "polyhaven",
-      "sourceDir": "assets/source/polyhaven_boulder_01",
-      "pageUrl": "https://polyhaven.com/a/boulder_01",
-      "creator": "Rico Cilliers",
-      "licenseRecordId": "BOULDER_01",
+      "sourceDir": "assets/source/polyhaven_moon_rock_02",
+      "pageUrl": "https://polyhaven.com/a/moon_rock_02",
+      "creator": "Rico Cilliers, Greg Zaal, Jenelle van Heerden",
+      "licenseRecordId": "PH_MOON_ROCK_02",
       "files": [
         {
-          "path": "boulder_01_1k.gltf",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/boulder_01/boulder_01_1k.gltf",
-          "bytes": 2773,
-          "md5": "26e2eef4a1f68c9557c65cd375b21d6c"
+          "path": "moon_rock_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/moon_rock_02/moon_rock_02_1k.gltf",
+          "bytes": 2782,
+          "md5": "2237fe252e6a0f4ae26617f749a5c7b6"
         },
         {
-          "path": "textures/boulder_01_arm_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_arm_1k.jpg",
-          "bytes": 659386,
-          "md5": "d632159982cc3121ed3d69b89a122146"
+          "path": "textures/moon_rock_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_02/moon_rock_02_nor_gl_1k.jpg",
+          "bytes": 675121,
+          "md5": "3adf62ed6ca7cd2431f27649dbcb7ad6"
         },
         {
-          "path": "textures/boulder_01_diff_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_diff_1k.jpg",
-          "bytes": 987467,
-          "md5": "25f8a843f13369d56d37f49db05ea8c3"
+          "path": "textures/moon_rock_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_02/moon_rock_02_diff_1k.jpg",
+          "bytes": 394361,
+          "md5": "48a8ec745b864870d38bd69bcf498b8f"
         },
         {
-          "path": "boulder_01.bin",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/boulder_01/boulder_01.bin",
-          "bytes": 2938808,
-          "md5": "27a19fa031d8b4c3a09261f19c444dc5"
+          "path": "textures/moon_rock_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/moon_rock_02/moon_rock_02_arm_1k.jpg",
+          "bytes": 366382,
+          "md5": "a99f416adc4a059b2db7c3aa72e8fe92"
         },
         {
-          "path": "textures/boulder_01_nor_gl_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_nor_gl_1k.jpg",
-          "bytes": 1183552,
-          "md5": "0c4da644d901144b53e4fe2446f3c389"
+          "path": "moon_rock_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/moon_rock_02/moon_rock_02.bin",
+          "bytes": 78928,
+          "md5": "42490de969f582a69518a40e17fe3f53"
         }
       ],
-      "fetchedAt": "2026-12-28T18:27:12.016Z"
+      "fetchedAt": "2026-12-28T18:39:17.394Z"
     },
     {
       "assetId": "env.deck.timber_01",

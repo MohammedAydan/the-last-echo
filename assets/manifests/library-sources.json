@@ -702,17 +702,18 @@
       "assetId": "env.boulder.desert",
       "kind": "env",
       "provider": "polyhaven",
-      "slug": "boulder_01",
-      "licenseRecordId": "BOULDER_01",
+      "slug": "moon_rock_02",
+      "licenseRecordId": "PH_MOON_ROCK_02",
       "runtimePath": "assets/runtime/env/boulder_01.glb",
-      "sourceDir": "assets/source/polyhaven_boulder_01",
+      "sourceDir": "assets/source/polyhaven_moon_rock_02",
       "fetch": {
         "type": "model",
         "resolution": "1k"
       },
-      "triangleBudget": 30000,
+      "triangleBudget": 4000,
       "textureCap": 512,
-      "notes": "Boulder framing the plateau and the trench edge. Hero rock for the wide shots, so it keeps 512 while the loose sandstone block went to 256."
+      "notes": "Weathered desert rock filling the boulder's place at the plateau edge. Poly Haven moon_rock_02, CC0, 3304 triangles, scaled up to 1.7 m because the scan was captured at 25 cm. Chosen for topology that can still be decimated: the previous asset was a 66k photogrammetry scan with no legal collapses left.",
+      "targetSizeMeters": 1.7
     }
   ]
 }
