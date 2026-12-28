@@ -18,7 +18,7 @@
       "kind": "prop",
       "status": "ready",
       "runtimePath": "assets/runtime/props/recorder_case.glb",
-      "licenseRecordId": "PROJECT_ORIGINAL_RECORDER",
+      "licenseRecordId": "project-original",
       "colliderPath": "assets/runtime/colliders/recorder_case_collider.glb",
       "triangles": 856,
       "notes": "The recorder. Leather case 30 x 22 x 9 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
@@ -2223,8 +2223,7 @@
       "sourcePath": "assets/source/sketchfab_false_door/scene.gltf",
       "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
       "triangles": 21386,
-      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call.",
-      "lods": []
+      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and...."
     },
     {
       "assetId": "env.rock.namaqualand_boulder_02",
@@ -2718,6 +2717,17 @@
       "licenseRecordId": "PH_QWANTANI_DUSK_1_PURESKY",
       "sourcePath": "assets/source/polyhaven_qwantani_dusk_1_puresky/qwantani_dusk_1_puresky_1k.hdr",
       "notes": "Qwantani Dusk 1 (Pure Sky), dusk, partly_cloudy, low contrast. Sky only, dusk, very flat (2.0 EV). Dome for after-sunset scenes."
+    },
+    {
+      "assetId": "prop.relief.hiero_slab_hero",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/relief_hiero_slab.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "sourcePath": "assets/source/sketchfab_hiero_relief/scene.gltf",
+      "colliderPath": "assets/runtime/colliders/relief_hiero_slab_collider.glb",
+      "triangles": 40532,
+      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm."
     }
   ]
 }

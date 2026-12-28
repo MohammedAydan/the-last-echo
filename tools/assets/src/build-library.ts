@@ -18,7 +18,7 @@
  */
 import { Document, NodeIO, type Node, type Texture } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { dedup, prune, simplify, weld } from "@gltf-transform/functions";
+import { dedup, join, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
@@ -551,6 +551,12 @@ const buildMesh = async (
     await document.transform(prune());
     triangles = triangleCount(document);
   }
+  // One primitive per surface type, not one per imported part. A museum scan can
+  // arrive as ten meshes sharing a single material, which is ten draw calls for
+  // nothing; joining keeps the UVs and the material assignment intact.
+  const primitivesBefore = document.getRoot().listMeshes().reduce((sum, mesh) => sum + mesh.listPrimitives().length, 0);
+  await document.transform(join({ keepNamed: false }));
+  const primitivesAfter = document.getRoot().listMeshes().reduce((sum, mesh) => sum + mesh.listPrimitives().length, 0);
   await resizeTextures(document, cap);
   if (item.colourGrade) await gradeBaseColour(document, item.colourGrade);
   if (item.textureCapSurface !== undefined) await capNonAlbedo(document, item.textureCapSurface);
@@ -563,7 +569,8 @@ const buildMesh = async (
   mkdirSync(dirname(runtimePath), { recursive: true });
   await io.write(runtimePath, document);
   const gradeNote = item.colourGrade ? `; albedo graded (saturation ${item.colourGrade.saturation ?? 1}, brightness ${item.colourGrade.brightness ?? 1})` : "";
-  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px${gradeNote}; origin rebaked to footprint centre, base at y=0${scaleNote}; repacked as GLB`;
+  const joinNote = primitivesAfter < primitivesBefore ? `; ${primitivesBefore} primitives joined into ${primitivesAfter}` : "";
+  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px${gradeNote}${joinNote}; origin rebaked to footprint centre, base at y=0${scaleNote}; repacked as GLB`;
   return { triangles, size, colliderPath, modifications };
 };
 

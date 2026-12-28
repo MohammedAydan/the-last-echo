@@ -1,1 +1,1 @@
-rock_namaqualand_boulder_04 - /workspace/repo-fresh/reports/props/rock_namaqualand_boulder_04_close.png
+relief_hiero_slab - /workspace/repo-fresh/reports/props/relief_hiero_slab_close.png

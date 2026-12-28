@@ -4,15 +4,15 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 171,
+    "assets": 172,
     "byKind": {
-      "prop": 65,
+      "prop": 66,
       "env": 41,
       "audio": 30,
       "sky": 20,
       "mat": 15
     },
-    "attributionRequired": 14
+    "attributionRequired": 15
   },
   "entries": [
     {
@@ -4691,13 +4691,13 @@
       "attributionText": "not-required",
       "triangles": 21386,
       "sizeMeters": [
-        1.36,
-        1.81,
-        0.14
+        1.16,
+        1.55,
+        0.12
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 1664948,
+      "bytes": 1664248,
       "tags": [
         "prop",
         "relief",
@@ -5724,6 +5724,36 @@
         "sky",
         "dusk",
         "qwantani_dusk_1_puresky"
+      ]
+    },
+    {
+      "assetId": "prop.relief.hiero_slab_hero",
+      "name": "Relief Hiero Slab Hero",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/relief_hiero_slab.glb",
+      "colliderPath": "assets/runtime/colliders/relief_hiero_slab_collider.glb",
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 40532,
+      "sizeMeters": [
+        0.11,
+        0.11,
+        0.04
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1421324,
+      "tags": [
+        "prop",
+        "relief",
+        "hiero_slab_hero",
+        "sculpture"
       ]
     }
   ]

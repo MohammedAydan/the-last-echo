@@ -4950,6 +4950,42 @@
         }
       ],
       "fetchedAt": "2026-12-28T20:27:34.502Z"
+    },
+    {
+      "assetId": "prop.relief.hiero_slab_hero",
+      "slug": "rmo_hiero_relief",
+      "provider": "sketchfab",
+      "sourceDir": "assets/source/sketchfab_hiero_relief",
+      "pageUrl": "https://sketchfab.com/3d-models/oudegyptisch-relief-met-hierogliefen-9de7bb445a764720929219a4b064f70f",
+      "creator": "Rijksmuseum van Oudheden (National Museum of Antiquities)",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "files": [
+        {
+          "path": "license.txt",
+          "url": "delivered:assets/source/sketchfab_hiero_relief/license.txt",
+          "bytes": 419,
+          "md5": "61cc96f1dcb4b09442c5897733e43e86"
+        },
+        {
+          "path": "scene.bin",
+          "url": "delivered:assets/source/sketchfab_hiero_relief/scene.bin",
+          "bytes": 31156392,
+          "md5": "5ebd2a5df993c20a5f2631ff783fa329"
+        },
+        {
+          "path": "scene.gltf",
+          "url": "delivered:assets/source/sketchfab_hiero_relief/scene.gltf",
+          "bytes": 17222,
+          "md5": "32a58de71f71c0f5e70247df4630dd16"
+        },
+        {
+          "path": "textures/material_0_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_hiero_relief/textures/material_0_baseColor.jpeg",
+          "bytes": 4818774,
+          "md5": "1ec11b1547e5e441f23a7e00cb99f526"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:32:00.000Z"
     }
   ]
 }
