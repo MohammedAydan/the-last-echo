@@ -225,6 +225,13 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   // 255 and the grain flattens, so the albedo comes down evenly instead.
   target.diffuse = new Color(0.58, 0.57, 0.55);
   target.useMetalness = true;
+  // Ground maps tile at 1 to 2 m and the plateau is seen at a grazing angle for
+  // hundreds of metres: without anisotropy the normal map aliases into a field
+  // of dark tufts that reads as scrub. Anisotropy is the fix, not a coarser
+  // normal map, because the grain has to survive at 2 m as well.
+  for (const map of [target.diffuseMap, target.normalMap, target.glossMap]) {
+    if (map !== null && map !== undefined) map.anisotropy = 8;
+  }
   target.update();
 };
 
