@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "levelId": "GIZA_FIELD_BASE",
-  "displayName": "غبار فوق الهضبة",
+  "displayName": "\u063a\u0628\u0627\u0631 \u0641\u0648\u0642 \u0627\u0644\u0647\u0636\u0628\u0629",
   "worldBounds": {
     "x": 800,
     "y": 700,
@@ -1260,6 +1260,90 @@
       "yaw": 40,
       "scale": 1,
       "interactive": false
+    },
+    {
+      "id": "bucket_floor_01",
+      "asset": "prop.bucket.wooden_01",
+      "position": [
+        8.4,
+        -2.5,
+        5.1
+      ],
+      "yaw": 22,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "bucket_floor_02",
+      "asset": "prop.bucket.wooden_02",
+      "position": [
+        15.9,
+        -2.5,
+        8.7
+      ],
+      "yaw": -35,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "trowel_floor_01",
+      "asset": "prop.tool.trowel_01",
+      "position": [
+        11.3,
+        -2.5,
+        6.3
+      ],
+      "yaw": 64,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "broom_floor_01",
+      "asset": "prop.broom.wooden_01",
+      "position": [
+        9.7,
+        -2.5,
+        8.9
+      ],
+      "yaw": 118,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "can_floor_01",
+      "asset": "prop.can.watering_01",
+      "position": [
+        16.7,
+        -2.5,
+        5.3
+      ],
+      "yaw": -12,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "basket_floor_01",
+      "asset": "prop.basket.wicker_02",
+      "position": [
+        13.4,
+        -2.5,
+        9.1
+      ],
+      "yaw": 40,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "rod_floor_01",
+      "asset": "prop.plank.board_01",
+      "position": [
+        10.1,
+        -2.5,
+        4.9
+      ],
+      "yaw": 8,
+      "scale": 1,
+      "interactive": false
     }
   ],
   "structures": [
@@ -1340,15 +1424,16 @@
       "id": "scaffold_main",
       "kind": "scaffold",
       "position": [
-        9.5,
+        19.5,
         0,
-        2.6
+        4.0
       ],
       "size": [
         7,
         3.6,
         3.2
-      ]
+      ],
+      "yaw": -12
     },
     {
       "id": "rope_pit_n",

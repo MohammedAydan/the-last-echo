@@ -195,9 +195,7 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   box(group, "edge-n", [w, 0.12, 0.18], [0, boardY, -d / 2 + 0.09], ctx.lib.timber);
   box(group, "edge-e", [0.18, 0.12, d], [w / 2 - 0.09, boardY, 0], ctx.lib.timber);
 
-  // Cut face detail: two exposed limestone blocks and a spoil pile in a corner.
-  box(group, "block-a", [1.1, 0.5, 0.7], [floorW * 0.2, -depth + 0.25, floorD * 0.15], ctx.lib.limestone);
-  box(group, "block-b", [0.8, 0.36, 0.6], [floorW * 0.2 + 0.2, -depth + 0.68, floorD * 0.15 + 0.1], ctx.lib.limestone);
+  // A spoil pile in the corner, where the barrow tips it.
   ball(group, "spoil", [2.4, 1.1, 2.0], [-floorW * 0.3, -depth + 0.2, -floorD * 0.28], ctx.lib.sandCutBox);
   return 10 + pitInterior(ctx, group, w, d, depth, floorW, floorD, ledge);
 };
@@ -395,7 +393,7 @@ const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): n
 
 const scaffold = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
-  const post = 0.16;
+  const post = 0.13;
   const halfW = w / 2 - post / 2;
   const halfD = d / 2 - post / 2;
   let count = 0;
@@ -406,16 +404,18 @@ const scaffold = (ctx: StructureContext, group: Entity, spec: StructureSpec): nu
       count += 1;
     }
   }
-  box(group, "beam-x-n", [w, 0.14, 0.14], [0, h - 0.07, -halfD], ctx.lib.timber);
-  box(group, "beam-x-s", [w, 0.14, 0.14], [0, h - 0.07, halfD], ctx.lib.timber);
-  box(group, "beam-z-w", [0.14, 0.14, d], [-halfW, h - 0.07, 0], ctx.lib.timber);
-  box(group, "beam-z-e", [0.14, 0.14, d], [halfW, h - 0.07, 0], ctx.lib.timber);
-  box(group, "rail-w", [0.1, 0.1, d], [-halfW, h * 0.55, 0], ctx.lib.timber);
-  box(group, "rail-e", [0.1, 0.1, d], [halfW, h * 0.55, 0], ctx.lib.timber);
+  // A temporary frame is built of 10-13 cm stock: anything heavier is a
+  // permanent structure, and it also fills a camera standing beside it.
+  box(group, "beam-x-n", [w, 0.12, 0.12], [0, h - 0.06, -halfD], ctx.lib.timber);
+  box(group, "beam-x-s", [w, 0.12, 0.12], [0, h - 0.06, halfD], ctx.lib.timber);
+  box(group, "beam-z-w", [0.12, 0.12, d], [-halfW, h - 0.06, 0], ctx.lib.timber);
+  box(group, "beam-z-e", [0.12, 0.12, d], [halfW, h - 0.06, 0], ctx.lib.timber);
+  box(group, "rail-w", [0.09, 0.09, d], [-halfW, h * 0.55, 0], ctx.lib.timber);
+  box(group, "rail-e", [0.09, 0.09, d], [halfW, h * 0.55, 0], ctx.lib.timber);
   count += 6;
 
-  beam(group, "brace-n", [-halfW, 0.3, -halfD], [halfW, h * 0.6, -halfD], 0.08, ctx.lib.timber);
-  beam(group, "brace-e", [halfW, 0.3, -halfD], [halfW, h * 0.6, halfD], 0.08, ctx.lib.timber);
+  beam(group, "brace-n", [-halfW, 0.3, -halfD], [halfW, h * 0.6, -halfD], 0.065, ctx.lib.timber);
+  beam(group, "brace-e", [halfW, 0.3, -halfD], [halfW, h * 0.6, halfD], 0.065, ctx.lib.timber);
   count += 2;
 
   const planks = Math.max(3, Math.round(w / 0.36));
