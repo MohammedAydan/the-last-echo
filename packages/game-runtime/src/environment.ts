@@ -20,10 +20,10 @@ const makeCanvas = (width: number, height: number): CanvasRenderingContext2D => 
 const skyTexture = (app: Application): Texture => {
   const context = makeCanvas(4, 256);
   const gradient = context.createLinearGradient(0, 0, 0, 256);
-  gradient.addColorStop(0.0, "#101a2b");
-  gradient.addColorStop(0.45, "#3b4a5e");
-  gradient.addColorStop(0.72, "#b39a75");
-  gradient.addColorStop(1.0, "#d9c19a");
+  gradient.addColorStop(0.0, "#22334d");
+  gradient.addColorStop(0.45, "#5c6b7f");
+  gradient.addColorStop(0.72, "#c2a87f");
+  gradient.addColorStop(1.0, "#e6cfa6");
   context.fillStyle = gradient;
   context.fillRect(0, 0, 4, 256);
   const texture = new Texture(app.graphicsDevice, { width: 4, height: 256, format: PIXELFORMAT_RGBA8, mipmaps: false });
@@ -99,6 +99,7 @@ export const buildEnvironment = (app: Application, bounds: { x: number; z: numbe
   const sky = new Entity("sky");
   const skyMaterial = new StandardMaterial();
   skyMaterial.useLighting = false;
+  skyMaterial.useFog = false;
   skyMaterial.emissive = new Color(1, 1, 1);
   skyMaterial.emissiveMap = skyTexture(app);
   skyMaterial.cull = 0; // draw both sides: the dome is seen from inside
@@ -112,6 +113,7 @@ export const buildEnvironment = (app: Application, bounds: { x: number; z: numbe
   const sun = new Entity("sun-disc");
   const sunMaterial = new StandardMaterial();
   sunMaterial.useLighting = false;
+  sunMaterial.useFog = false;
   sunMaterial.emissive = new Color(1, 0.93, 0.78);
   sunMaterial.update();
   sun.addComponent("render", { type: "sphere", material: sunMaterial });
@@ -123,7 +125,7 @@ export const buildEnvironment = (app: Application, bounds: { x: number; z: numbe
   const groundMaterial = new StandardMaterial();
   groundMaterial.diffuse = new Color(1, 1, 1);
   groundMaterial.diffuseMap = sandTexture(app);
-  groundMaterial.diffuseMapTiling = new Vec2(bounds.x / 8, bounds.z / 8);
+  groundMaterial.diffuseMapTiling = new Vec2(bounds.x / 6, bounds.z / 6);
   groundMaterial.useMetalness = false;
   groundMaterial.gloss = 0.08;
   groundMaterial.update();

@@ -129,6 +129,12 @@
           "interactionId": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "description": "Uniform scale applied to the asset's authored size."
           }
         },
         "if": {

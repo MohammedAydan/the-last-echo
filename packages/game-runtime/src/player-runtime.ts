@@ -13,6 +13,7 @@ import type { InteractionId } from "@echo/shared-contracts";
 
 export interface PlayerRuntime {
   readonly controller: PlayerController;
+  setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
   snapshot(): PlayerSnapshot;
   prompt(): { ar: string; en: string; interactionId: InteractionId } | null;
   dispose(): void;
@@ -129,6 +130,11 @@ export const createPlayerRuntime = (options: {
 
   const api: PlayerRuntime = {
     controller,
+    setView: (position, yawDegrees, pitchDegrees) => {
+      controller.teleport(position, yawDegrees, pitchDegrees);
+      camera.setPosition(position[0], position[1] + 1.7, position[2]);
+      camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
+    },
     snapshot: () => controller.snapshot(),
     prompt: () => {
       const pick = controller.pick();

@@ -35,6 +35,26 @@
       "licenseRecordId": "BOULDER_01",
       "triangles": 29755,
       "notes": "Poly Haven boulder_01, CC0. Simplified to 45% and repacked as GLB by glTF Transform."
+    },
+    {
+      "assetId": "env.rocks.sand_cluster",
+      "kind": "env",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sand_rocks.glb",
+      "sourcePath": "assets/source/polyhaven_sand_rocks/model.gltf",
+      "licenseRecordId": "SAND_ROCKS_01",
+      "triangles": 0,
+      "notes": "Poly Haven sand_rocks_small_01, CC0. Textures resized to 512, simplified to 25%, repacked as GLB."
+    },
+    {
+      "assetId": "env.wood.dead_trunk",
+      "kind": "env",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/dead_trunk.glb",
+      "sourcePath": "assets/source/polyhaven_dead_trunk/model.gltf",
+      "licenseRecordId": "DEAD_TRUNK_01",
+      "triangles": 0,
+      "notes": "Poly Haven dead_tree_trunk, CC0. Textures resized to 512, repacked as GLB."
     }
   ]
 }

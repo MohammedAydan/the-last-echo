@@ -27,6 +27,12 @@ describe("level manifest contract", () => {
         "generator_01",
         "recorder_case_01",
         "boulder_01",
+        "rocks_01",
+        "rocks_02",
+        "rocks_03",
+        "trunk_01",
+        "trunk_02",
+        "trunk_03",
       ]);
     }
   });

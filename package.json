@@ -25,7 +25,8 @@
     "windows:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build/windows-verify.ps1",
     "tauri:build": "pnpm --filter @echo/desktop tauri:build",
     "tauri:dev": "pnpm --filter @echo/desktop tauri:dev",
-    "walk": "tsx tools/capture/src/walk.ts"
+    "walk": "tsx tools/capture/src/walk.ts",
+    "shots": "tsx tools/capture/src/shots.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
