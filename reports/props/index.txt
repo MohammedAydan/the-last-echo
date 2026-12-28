@@ -1,1 +1,1 @@
-tent_bell - /workspace/repo-fresh/reports/props/tent_bell.png
+tent_bell - /workspace/repo-fresh/reports/props/tent_bell_close_yaw200.png

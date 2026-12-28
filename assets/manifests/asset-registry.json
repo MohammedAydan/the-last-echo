@@ -1094,7 +1094,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/boulder_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1117,7 +1117,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_boulder_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1140,7 +1140,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_01_l2.glb",
-          "triangles": 294
+          "triangles": 474
         }
       ]
     },
@@ -1163,7 +1163,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1186,7 +1186,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_04_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1209,7 +1209,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1232,7 +1232,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1255,7 +1255,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_02_l2.glb",
-          "triangles": 381
+          "triangles": 480
         }
       ]
     },
@@ -1278,7 +1278,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1301,7 +1301,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_04_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1324,7 +1324,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1347,7 +1347,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1370,7 +1370,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulders_01_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
       ]
     },
@@ -1389,6 +1389,11 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l1.glb",
           "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l2.glb",
+          "triangles": 825
         }
       ]
     },
@@ -1411,7 +1416,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_rocks_01_l2.glb",
-          "triangles": 296
+          "triangles": 394
         }
       ]
     },
@@ -1434,7 +1439,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_stones_01_l2.glb",
-          "triangles": 296
+          "triangles": 392
         }
       ]
     },
@@ -1475,7 +1480,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
       ]
     },
@@ -1526,7 +1531,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/stone_firepit_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
       ]
     },
@@ -1544,7 +1549,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/temple_dendur_l1.glb",
-          "triangles": 1470
+          "triangles": 1438
         }
       ]
     },
@@ -1567,7 +1572,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l2.glb",
-          "triangles": 299
+          "triangles": 479
         }
       ]
     },
@@ -1602,7 +1607,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l2.glb",
-          "triangles": 351
+          "triangles": 314
         }
       ]
     },
@@ -1625,7 +1630,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1648,7 +1653,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -1671,7 +1676,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
       ]
     },
@@ -1690,6 +1695,11 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l1.glb",
           "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l2.glb",
+          "triangles": 600
         }
       ]
     },
@@ -1724,7 +1734,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
       ]
     },
@@ -1747,7 +1757,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l2.glb",
-          "triangles": 298
+          "triangles": 477
         }
       ]
     },
@@ -1770,7 +1780,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l2.glb",
-          "triangles": 291
+          "triangles": 467
         }
       ]
     },
@@ -1793,7 +1803,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l2.glb",
-          "triangles": 561
+          "triangles": 557
         }
       ]
     },
@@ -1811,12 +1821,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l1.glb",
-          "triangles": 1203
+          "triangles": 817
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l2.glb",
-          "triangles": 383
+          "triangles": 388
         }
       ]
     },
@@ -1839,7 +1849,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l2.glb",
-          "triangles": 289
+          "triangles": 469
         }
       ]
     },
@@ -1862,7 +1872,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_single_root_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ]
     },
@@ -1885,7 +1895,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l2.glb",
-          "triangles": 300
+          "triangles": 479
         }
       ]
     },
@@ -1908,7 +1918,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ]
     },
@@ -1926,7 +1936,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l1.glb",
-          "triangles": 1211
+          "triangles": 1083
         },
         {
           "level": 2,
@@ -2492,7 +2502,14 @@
       "sourcePath": "assets/source/polyhaven_old_military_crate/old_military_crate_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_military_02_collider.glb",
       "triangles": 3995,
-      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge."
+      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/crate_military_02_l1.glb",
+          "triangles": 1698
+        }
+      ]
     },
     {
       "assetId": "prop.crate.wooden_01",
@@ -2816,7 +2833,8 @@
       "sourcePath": "assets/source/sketchfab_hiero_relief/scene.gltf",
       "colliderPath": "assets/runtime/colliders/relief_hiero_slab_collider.glb",
       "triangles": 33265,
-      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm."
+      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm.",
+      "lods": []
     },
     {
       "assetId": "prop.relief.horus",
@@ -2836,7 +2854,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2858,7 +2876,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2875,7 +2893,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/sandbag_pile_scan_01_l1.glb",
-          "triangles": 2568
+          "triangles": 2030
         }
       ]
     },
@@ -2932,7 +2950,19 @@
       "sourcePath": "assets/source/sketchfab_sarcophagus_aset/scene.gltf",
       "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
       "triangles": 39995,
-      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul..."
+      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul...",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/sarcophagus_aset_iri_khites_l1.glb",
+          "triangles": 1196
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/sarcophagus_aset_iri_khites_l2.glb",
+          "triangles": 478
+        }
+      ]
     },
     {
       "assetId": "prop.sarcophagus.harkhebit",
@@ -3007,7 +3037,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -3030,7 +3060,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_head_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -3053,7 +3083,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -3122,7 +3152,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/isis_bust_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -3168,7 +3198,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/osiris_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -3260,7 +3290,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -3283,7 +3313,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/taweret_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -3306,7 +3336,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/thoth_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -3329,7 +3359,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -3342,7 +3372,8 @@
       "sourcePath": "assets/source/sketchfab_tjairy_734bbbc5/scene.gltf",
       "colliderPath": "assets/runtime/colliders/statue_tjairy_hathor_collider.glb",
       "triangles": 19908,
-      "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it."
+      "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it.",
+      "lods": []
     },
     {
       "assetId": "prop.statue.yuny_renenutet",
@@ -3375,7 +3406,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/folding_01_l2.glb",
-          "triangles": 349
+          "triangles": 477
         }
       ]
     },
@@ -3398,7 +3429,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
+          "triangles": 476
         }
       ]
     },
@@ -3422,7 +3453,19 @@
       "sourcePath": "assets/source/polyhaven_small_wooden_table_01/small_wooden_table_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/table_small_collider.glb",
       "triangles": 3399,
-      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
+      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/table_small_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/table_small_l2.glb",
+          "triangles": 479
+        }
+      ]
     },
     {
       "assetId": "prop.tent.bell",
@@ -3431,9 +3474,20 @@
       "runtimePath": "assets/runtime/props/tent_bell.glb",
       "licenseRecordId": "SKF_BELL_TENT",
       "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
-      "triangles": 740,
-      "notes": "Bell tent rebuilt from a photogrammetry scan: the scan's silhouette measured into a 14-band radius profile and lathed back as clean geometry, because the scan's UV atlas is dozens of islands and no decimation of it reads as canvas. 740 triangles, 3.0 m across at its widest, 2.6 m to the ridge, hem 2.82 m; door cut with two flaps, ridge pole, eight guy ropes and pegs out to 3.0 m. Texture is the library's mat.fabric.canvas_01 on a cylindrical projection.",
-      "lods": []
+      "triangles": 1600,
+      "notes": "Bell tent built from its photogrammetry scan rather than decimated from it: the scan's UV atlas is dozens of islands, so no reduced copy of it reads as canvas. The lathe is only a reference surface - 3.0 m wide, a 1.6 m straight wall, then a cone to 2.6 m - and every vertex is displaced by the scan's own radial deviation at the same height and angle, which puts the real folds back into welded geometry. 1,600 triangles, door with two hanging flaps, an inner lining 0.3 m in so the doorway shows canvas instead of a void, ridge pole, eight guy ropes from the eave to pegs 1.0 m out.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/tent_bell_l1.glb",
+          "triangles": 799
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/tent_bell_l2.glb",
+          "triangles": 291
+        }
+      ]
     },
     {
       "assetId": "prop.tool.crowbar_01",
@@ -3454,7 +3508,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crowbar_01_l2.glb",
-          "triangles": 300
+          "triangles": 460
         }
       ]
     },
@@ -3511,7 +3565,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_pickaxe_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
       ]
     },
@@ -3534,7 +3588,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_spade_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
       ]
     },
@@ -3564,6 +3618,11 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/pottery_vase_l1.glb",
           "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/pottery_vase_l2.glb",
+          "triangles": 746
         }
       ]
     },

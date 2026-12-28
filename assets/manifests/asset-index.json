@@ -8030,15 +8030,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
       "attributionRequired": true,
       "attributionText": "Bell tent 6m with double roof shade cloth -scan by Glamx, CC BY 4.0, https://sketchfab.com/3d-models/bell-tent-6m-with-double-roof-shade-cloth-scan-2120db7c40e64c7c89a720fa688b050b. Modified: decimated and rebuilt as a lathe, door, pole, guy ropes and pegs added, texture replaced with a library material.",
-      "triangles": 740,
+      "triangles": 1600,
       "sizeMeters": [
-        5.59,
-        3.126,
-        5.592
+        4.662,
+        3.125,
+        4.664
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 512,
-      "bytes": 103564,
+      "bytes": 205804,
       "tags": [
         "prop",
         "tent",

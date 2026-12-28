@@ -2357,16 +2357,16 @@
       "creator": "Glamx",
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "triangles": 740,
+      "triangles": 1600,
       "sizeMeters": [
-        5.59,
-        3.126,
-        5.592
+        4.662,
+        3.125,
+        4.664
       ],
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
-      "bytes": 103564,
-      "notes": "Bell tent rebuilt from a photogrammetry scan: the scan's silhouette measured into a 14-band radius profile and lathed back as clean geometry, because the scan's UV atlas is dozens of islands and no decimation of it reads as canvas. 740 triangles, 3.0 m across at its widest, 2.6 m to the ridge, hem 2.82 m; door cut with two flaps, ridge pole, eight guy ropes and pegs out to 3.0 m. Texture is the library's mat.fabric.canvas_01 on a cylindrical projection. Size is the full footprint with the guy ropes; the tent itself is 3.0 m across."
+      "bytes": 205804,
+      "notes": "Bell tent built from its photogrammetry scan rather than decimated from it: the scan's UV atlas is dozens of islands, so no reduced copy of it reads as canvas. The lathe is only a reference surface - 3.0 m wide, a 1.6 m straight wall, then a cone to 2.6 m - and every vertex is displaced by the scan's own radial deviation at the same height and angle, which puts the real folds back into welded geometry. 1,600 triangles, door with two hanging flaps, an inner lining 0.3 m in so the doorway shows canvas instead of a void, ridge pole, eight guy ropes from the eave to pegs 1.0 m out. Size is the full footprint with the guy ropes; the tent itself is 3.0 m across."
     },
     {
       "assetId": "prop.tool.crowbar_01",
