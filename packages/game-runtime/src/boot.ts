@@ -4,7 +4,7 @@
  * before the level has passed validation.
  */
 import { Application, Asset, Entity, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO } from "playcanvas";
-import { createInitialStoryState, type ContractIssue } from "@echo/shared-contracts";
+import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
 import { loadRuntimeData, createResolver } from "./level-source.js";
@@ -111,6 +111,45 @@ const loadEntityAssets = async (app: Application, level: ResolvedLevel): Promise
   return instances;
 };
 
+
+/**
+ * Loads a GLB for every structure that names a model, before the scene is
+ * built, so a structure never exists as a collider without a body and nothing
+ * pops in after the first frame. A model that passed validation but fails to
+ * load is a hard error naming the structure: falling back to procedural
+ * geometry would ship a box where a tent belongs and nobody would notice.
+ */
+const loadStructureAssets = async (
+  app: Application,
+  level: ResolvedLevel,
+  registry: AssetRegistry,
+): Promise<Map<string, Entity>> => {
+  const instances = new Map<string, Entity>();
+  const resolver = createResolver(registry);
+  for (const structure of level.manifest.structures ?? []) {
+    if (structure.model === undefined) continue;
+    const resolved = resolver.resolve(structure.model as AssetId, { requireReady: true });
+    if (!resolved.ok) {
+      throw new GameBootError(`structure "${structure.id}": ${resolved.error.message}`, []);
+    }
+    const asset = new Asset(`asset:${structure.model}`, "container", { url: resolved.value.url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) =>
+        reject(new GameBootError(`structure "${structure.id}": could not load ${resolved.value.url}: ${String(error)}`, [])),
+      );
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+    if (typeof container.instantiateRenderEntity !== "function") {
+      throw new GameBootError(`structure "${structure.id}": ${resolved.value.url} is not a scene container`, []);
+    }
+    instances.set(structure.id, container.instantiateRenderEntity());
+  }
+  return instances;
+};
+
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const status: MutableAppStatus = {
     state: "booting",
@@ -150,7 +189,8 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   window.addEventListener("resize", () => app.resizeCanvas());
 
   const instances = await loadEntityAssets(app, data.value.level);
-  const scene = buildScene(app, data.value.level, instances);
+  const structureInstances = await loadStructureAssets(app, data.value.level, data.value.registry);
+  const scene = buildScene(app, data.value.level, instances, structureInstances);
 
   app.on("update", () => {
     status.frameCount += 1;

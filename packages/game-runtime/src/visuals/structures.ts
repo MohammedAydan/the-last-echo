@@ -447,13 +447,38 @@ const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, g
 };
 
 /** Builds every structure and returns the number of render nodes created. */
-export const buildStructures = (ctx: StructureContext, parent: Entity, structures: readonly StructureSpec[]): number => {
+export const buildStructures = (
+  ctx: StructureContext,
+  parent: Entity,
+  structures: readonly StructureSpec[],
+  models: ReadonlyMap<string, Entity> = new Map(),
+): number => {
   let nodes = 0;
   for (const spec of structures) {
     const group = new Entity(`structure:${spec.id}`);
     group.setLocalPosition(spec.position[0], spec.position[1], spec.position[2]);
     group.setLocalEulerAngles(0, spec.yaw ?? 0, 0);
     parent.addChild(group);
+
+    // A structure that names a model is that model, placed at the structure's
+    // position and yaw. The instance was loaded before the scene was built, so
+    // there is no frame without it. If it is missing here the load failed, and
+    // that already threw with the structure id.
+    const model = models.get(spec.id);
+    if (model !== undefined) {
+      group.addChild(model);
+      model.setLocalPosition(0, 0, 0);
+      model.setLocalEulerAngles(0, 0, 0);
+      model.forEach((node) => {
+        const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
+        if (renderable.render !== undefined) {
+          renderable.render.castShadows = true;
+          renderable.render.receiveShadows = true;
+        }
+      });
+      continue;
+    }
+
     nodes += builders[spec.kind](ctx, group, spec);
   }
   return nodes;

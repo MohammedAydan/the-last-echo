@@ -70,6 +70,7 @@ export const buildScene = (
   app: Application,
   level: ResolvedLevel,
   instances: ReadonlyMap<string, Entity> = new Map(),
+  structureInstances: ReadonlyMap<string, Entity> = new Map(),
 ): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
@@ -83,7 +84,7 @@ export const buildScene = (
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);
   buildGround(app, root, bounds, cuts, materials.sand);
   buildDunes(root, bounds, materials);
-  const structureNodeCount = buildStructures({ app, lib: materials }, root, structures);
+  const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
 
   const standInMaterials: StandardMaterial[] = [];
 
