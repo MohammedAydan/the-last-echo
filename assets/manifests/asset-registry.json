@@ -3546,12 +3546,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/tent_safari_l1.glb",
-          "triangles": 1166
+          "triangles": 1165
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tent_safari_l2.glb",
-          "triangles": 467
+          "triangles": 468
         }
       ]
     },

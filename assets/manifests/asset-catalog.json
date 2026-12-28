@@ -2422,7 +2422,7 @@
       ],
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/tent_safari_collider.glb",
-      "bytes": 260492,
+      "bytes": 260508,
       "notes": "The camp's mess tent: 4.8 x 3.2 m, 1.7 m walls, 2.8 m ridge. Built from measurements because no free scan of a complete walled tent exists; the cloth sags 18 cm between the frames and wrinkles where the guys pull."
     },
     {

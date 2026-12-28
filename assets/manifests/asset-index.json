@@ -8185,12 +8185,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/tent_safari_l1.glb",
-          "triangles": 1166
+          "triangles": 1165
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tent_safari_l2.glb",
-          "triangles": 467
+          "triangles": 468
         }
       ],
       "owner": "n",
@@ -8207,7 +8207,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 512,
-      "bytes": 260492,
+      "bytes": 260508,
       "tags": [
         "prop",
         "tent",

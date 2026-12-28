@@ -87,6 +87,16 @@ const merge = (...parts) => {
   return out;
 };
 
+// The canvas profile across the ridge: the plane up to the tangent point, then
+// the cap's arc. Everything that has to meet the roof uses this, so no seam is
+// left open at the gable.
+const roofHeightAt = (z) => {
+  const abs = Math.abs(z);
+  const zT = CAP_R * Math.sin(roofSlope);
+  if (abs <= zT) return CAP_YC + Math.sqrt(Math.max(0, CAP_R * CAP_R - abs * abs));
+  return CAP_YC + CAP_R * Math.cos(roofSlope) - (abs - zT) * Math.tan(roofSlope);
+};
+
 // roof planes: from the eave (with its overhang) up to the ridge
 const roofSlope = Math.atan2(W / 2, RIDGE_H - WALL_H);
 const roofNormal = (side) => [0, Math.cos(roofSlope) * 0, 0].map((_, k) =>
@@ -143,7 +153,7 @@ const gable = (side, withDoor) => sheet({
   nu: 12, nv: 10,
   at: (u, v) => {
     const z = -W / 2 + u * W;
-    const top = WALL_H + (RIDGE_H - WALL_H) * (1 - Math.abs(z) / (W / 2));
+    const top = roofHeightAt(z);
     return [side * L / 2, v * top, z];
   },
   normal: () => [side, 0, 0],
@@ -195,7 +205,11 @@ function doorFlap() {
     for (let i = 0; i <= NU; i += 1) {
       const t = j / NV, s = i / NU;
       const swing = 0.55 * t * t;
-      row.push([L / 2 + 0.02 + swing * 0.25 * s, DOOR_H * (1 - t), z0 - s * 0.78 - swing * 0.3 * s]);
+      // The flap covers the whole opening at the top and is pulled back at the
+      // bottom, so no slot of dark interior shows at the head of the door.
+      const width = 0.9 - 0.55 * t;
+      const head = roofHeightAt(z0 - s * 0.9) - 0.02;
+      row.push([L / 2 + 0.02 + swing * 0.25 * s, head * (1 - t) + 0.02, z0 - s * width - swing * 0.3 * s]);
     }
     P.push(row);
   }
