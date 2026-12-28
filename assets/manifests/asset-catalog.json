@@ -2543,6 +2543,38 @@
       "colliderPath": null,
       "bytes": 952192,
       "notes": "Qwantani Dusk 1 (Pure Sky), dusk, partly_cloudy, low contrast. Sky only, dusk, very flat (2.0 EV). Dome for after-sunset scenes."
+    },
+    {
+      "assetId": "env.rocks.sand_cluster",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 14788,
+      "sizeMeters": [
+        4.626,
+        0.535,
+        3.883
+      ],
+      "bytes": 2968052
+    },
+    {
+      "assetId": "env.wood.dead_trunk",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk.glb",
+      "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk",
+      "creator": "Poly Haven",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        3.051,
+        0.29,
+        0.278
+      ],
+      "bytes": 369996
     }
   ]
 }

@@ -43,7 +43,8 @@
     "cost": "tsx tools/capture/src/cost.ts",
     "build:lod": "tsx tools/assets/src/build-lod.ts",
     "build:index": "tsx tools/assets/src/build-index.ts",
-    "build:wall": "tsx tools/assets/src/build-wall.ts"
+    "build:wall": "tsx tools/assets/src/build-wall.ts",
+    "audit:library": "tsx tools/assets/src/audit-library.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

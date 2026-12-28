@@ -52,12 +52,12 @@
       "libraryPath": "assets/runtime/props/recorder_case.glb",
       "colliderPath": "assets/runtime/colliders/recorder_case_collider.glb",
       "lods": [],
-      "owner": "github.com",
-      "sourceUrl": "https://github.com/MohammedAydan/the-last-echo/blob/main/tools/assets/src/build-recorder.ts",
+      "owner": "",
+      "sourceUrl": "",
       "licence": "project-original",
-      "licenceUrl": "project-original",
+      "licenceUrl": "",
       "attributionRequired": false,
-      "attributionText": "not-required",
+      "attributionText": "",
       "triangles": 856,
       "sizeMeters": [
         0.3,
@@ -144,20 +144,30 @@
       "name": "Rocks Sand Cluster",
       "kind": "env",
       "status": "ready",
-      "libraryPath": "assets/runtime/env/sand_rocks.glb",
-      "colliderPath": null,
-      "lods": [],
+      "libraryPath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
+      "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_sand_rocks_small_01_l1.glb",
+          "triangles": 1199
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
       "licence": "CC0",
       "licenceUrl": "https://polyhaven.com/license",
       "attributionRequired": false,
       "attributionText": "not-required",
-      "triangles": 0,
-      "sizeMeters": null,
-      "sizeNote": "not recorded",
+      "triangles": 14788,
+      "sizeMeters": [
+        4.626,
+        0.535,
+        3.883
+      ],
+      "sizeNote": "measured from the built GLB",
       "textureCapPixels": null,
-      "bytes": null,
+      "bytes": 2968052,
       "tags": [
         "env",
         "rocks",
@@ -170,20 +180,35 @@
       "name": "Wood Dead Trunk",
       "kind": "env",
       "status": "ready",
-      "libraryPath": "assets/runtime/env/dead_trunk.glb",
-      "colliderPath": null,
-      "lods": [],
+      "libraryPath": "assets/runtime/env/veg_dead_tree_trunk.glb",
+      "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
+          "triangles": 298
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk",
       "licence": "CC0",
       "licenceUrl": "https://polyhaven.com/license",
       "attributionRequired": false,
       "attributionText": "not-required",
-      "triangles": 0,
-      "sizeMeters": null,
-      "sizeNote": "not recorded",
+      "triangles": 4000,
+      "sizeMeters": [
+        3.051,
+        0.29,
+        0.278
+      ],
+      "sizeNote": "measured from the built GLB",
       "textureCapPixels": null,
-      "bytes": null,
+      "bytes": 369996,
       "tags": [
         "env",
         "wood",
@@ -4687,7 +4712,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_02_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_02_l1.glb",
+          "triangles": 1197
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_02_l2.glb",
+          "triangles": 381
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_02",
       "licence": "CC0",
@@ -4717,7 +4753,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_03_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_03_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_03_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_03",
       "licence": "CC0",
@@ -4747,7 +4794,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_04_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_04_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_04_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_04",
       "licence": "CC0",
@@ -4777,7 +4835,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_05_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_05_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_05_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_05",
       "licence": "CC0",
@@ -4807,7 +4876,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_06_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_06_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_06_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_06",
       "licence": "CC0",
@@ -4837,7 +4917,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulders_01_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulders_01_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_boulders_01_l2.glb",
+          "triangles": 298
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulders_01",
       "licence": "CC0",
@@ -4867,7 +4958,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_rocks_01_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_rocks_01_l1.glb",
+          "triangles": 996
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_rocks_01_l2.glb",
+          "triangles": 296
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_rocks_01",
       "licence": "CC0",
@@ -4897,7 +4999,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_stones_01.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_stones_01_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_stones_01_l1.glb",
+          "triangles": 994
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_stones_01_l2.glb",
+          "triangles": 296
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_stones_01",
       "licence": "CC0",
@@ -4927,7 +5040,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_01.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_01_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_01_l1.glb",
+          "triangles": 1194
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_01_l2.glb",
+          "triangles": 294
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_01",
       "licence": "CC0",
@@ -4957,7 +5081,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_03.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_03_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_03_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_03_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_03",
       "licence": "CC0",
@@ -4987,7 +5122,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_04.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_04_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_04_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_04_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_04",
       "licence": "CC0",
@@ -5017,7 +5163,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_05.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_05_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_05_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_05_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_05",
       "licence": "CC0",
@@ -5047,7 +5204,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_06.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_06_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_06",
       "licence": "CC0",
@@ -5077,9 +5245,20 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/terrain_giza_plateau.glb",
       "colliderPath": "assets/runtime/env/terrain_giza_plateau_collider.glb",
-      "lods": [],
-      "owner": "",
-      "sourceUrl": "",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l1.glb",
+          "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l2.glb",
+          "triangles": 299
+        }
+      ],
+      "owner": "www.usgs.gov",
+      "sourceUrl": "https://www.usgs.gov/",
       "licence": "USGS (public domain) / per delivery",
       "licenceUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
       "attributionRequired": false,
@@ -5107,7 +5286,13 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
       "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_sand_rocks_small_01_l1.glb",
+          "triangles": 1199
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
       "licence": "CC0",
@@ -5137,7 +5322,13 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_cliff_02_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l1.glb",
+          "triangles": 1200
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_cliff_02",
       "licence": "CC0",
