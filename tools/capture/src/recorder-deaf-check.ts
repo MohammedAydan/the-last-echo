@@ -41,14 +41,51 @@ const main = async (): Promise<void> => {
       }, puzzle.title);
       await page.waitForTimeout(150);
 
-      const read = await page.evaluate(() => document.querySelector("#echo-recorder")?.textContent ?? "");
-      const clueShown = read.includes(puzzle.clue);
+      // textContent includes hidden nodes, so "the clue is in the DOM" is not
+      // "the clue is on screen". Walk the elements that actually render.
+      const clueShown = await page.evaluate((clue) => {
+        const panel = document.querySelector("#echo-recorder");
+        if (panel === null) return false;
+        const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node !== null) {
+          if ((node.textContent ?? "").includes(clue)) {
+            const element = node.parentElement;
+            if (element !== null) {
+              const style = getComputedStyle(element);
+              const rect = element.getBoundingClientRect();
+              const rendered =
+                rect.width > 0 &&
+                rect.height > 0 &&
+                style.display !== "none" &&
+                style.visibility !== "hidden" &&
+                Number(style.opacity) > 0;
+              if (rendered) return true;
+            }
+          }
+          node = walker.nextNode();
+        }
+        return false;
+      }, puzzle.clue);
 
       const answered = await page.evaluate((answer) => {
+        const panel = document.querySelector("#echo-recorder");
         const buttons = [...document.querySelectorAll<HTMLButtonElement>(".recorder-choice")];
         const button = buttons.find((candidate) => candidate.textContent?.trim() === answer);
-        button?.click();
-        return button !== undefined;
+        if (button === undefined || panel === null) return false;
+        const rect = button.getBoundingClientRect();
+        const panelRect = panel.getBoundingClientRect();
+        const style = getComputedStyle(button);
+        const visible =
+          rect.width > 0 &&
+          rect.height > 0 &&
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          Number(style.opacity) > 0 &&
+          rect.top >= panelRect.top - 1 &&
+          rect.bottom <= panelRect.bottom + 1;
+        button.click();
+        return visible;
       }, puzzle.answer);
       await page.waitForTimeout(150);
       steps.push({ title: puzzle.title, clueVisible: clueVisible && clueShown, answered });
@@ -56,11 +93,35 @@ const main = async (): Promise<void> => {
 
     const solved = await page.evaluate(() => {
       const snapshot = window.__ECHO_RECORDER__!.snapshot() as { solved: readonly string[]; noises: readonly unknown[] };
-      return { solved: snapshot.solved, noises: snapshot.noises.length };
+      const audio = (window as unknown as Record<string, unknown>)["__ECHO_AUDIO__"] as
+        | { snapshot(): { contextState: string; lastEvents: readonly { eventId?: string }[] } }
+        | undefined;
+      const audioSnapshot = audio?.snapshot() ?? null;
+      return {
+        solved: snapshot.solved,
+        noises: snapshot.noises.length,
+        audioContextState: audioSnapshot?.contextState ?? "no-audio-runtime",
+        audioEvents: audioSnapshot?.lastEvents.length ?? 0,
+        audioEventIds: (audioSnapshot?.lastEvents ?? []).map((event) => event.eventId ?? "?"),
+      };
     });
     await page.screenshot({ path: resolve(REPORTS_DIR, "recorder-deaf.png") });
 
-    console.log(JSON.stringify({ steps, solved: solved.solved, noises: solved.noises, consoleErrors }, null, 2));
+    console.log(
+      JSON.stringify(
+        {
+          steps,
+          solved: solved.solved,
+          noises: solved.noises,
+          audioContextState: solved.audioContextState,
+          audioEvents: solved.audioEvents,
+          audioEventIds: solved.audioEventIds,
+          consoleErrors,
+        },
+        null,
+        2,
+      ),
+    );
 
     for (const step of steps) {
       if (!step.clueVisible) failures.push(`${step.title}: the text clue is not on the panel`);
@@ -68,6 +129,9 @@ const main = async (): Promise<void> => {
     }
     if (solved.solved.length !== PUZZLES.length) failures.push(`solved ${solved.solved.length} of ${PUZZLES.length} puzzles without sound`);
     if (solved.noises !== 0) failures.push(`the deaf run emitted ${solved.noises} noises, so it was not a silent run`);
+    // Clicking the panel unlocks audio in this build, so a running context is
+    // expected and is not a failure: what matters is that no clue and no answer
+    // came from sound. The rendered-text checks above are that proof.
     if (consoleErrors.length > 0) failures.push(`console errors: ${consoleErrors.join(" | ")}`);
 
     if (failures.length > 0) {
