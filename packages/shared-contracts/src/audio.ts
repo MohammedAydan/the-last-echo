@@ -182,7 +182,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.ambience.wind_open"),
     bus: "ambience",
-    variants: [asset("audio.ambience.wind_open_v1")],
+    variants: [asset("audio.ambience.wind_desert_cc0"), asset("audio.ambience.wind_open_v1")],
     gainDb: -8,
     pitchJitterCents: 0,
     spatial: false,
@@ -222,7 +222,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.ambience.tunnel"),
     bus: "ambience",
-    variants: [asset("audio.ambience.tunnel_v1")],
+    variants: [asset("audio.ambience.tunnel_drip_cc0"), asset("audio.ambience.tunnel_v1")],
     gainDb: -12,
     pitchJitterCents: 0,
     spatial: false,

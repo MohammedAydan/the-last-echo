@@ -63,6 +63,8 @@ const main = async (): Promise<void> => {
           { assetId: "audio.footstep.metal_v1" },
           { assetId: "audio.puzzle.pulse_v1" },
           { assetId: "audio.ambience.wind_open_v1", gainDb: -6 },
+          { assetId: "audio.ambience.wind_desert_cc0", gainDb: -6 },
+          { assetId: "audio.ambience.tunnel_drip_cc0", gainDb: -6 },
           { assetId: "audio.recorder.click_v1" },
         ]);
         const distance = await audio.probe([

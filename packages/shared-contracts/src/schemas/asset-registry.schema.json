@@ -55,7 +55,7 @@
           },
           "sourcePath": {
             "type": "string",
-            "pattern": "^assets/source/[A-Za-z0-9_]+(/[A-Za-z0-9_.-]+)*\\.(glb|gltf|blend|wav|png|jpg|exr|hdr)$"
+            "pattern": "^assets/source/[A-Za-z0-9_]+(/[A-Za-z0-9_.-]+)*\\.(glb|gltf|blend|wav|ogg|mp3|flac|png|jpg|exr|hdr)$"
           },
           "licenseRecordId": {
             "type": "string",

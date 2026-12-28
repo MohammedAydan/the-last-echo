@@ -76,6 +76,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
   const storyEvents: StoryEvent[] = [];
   let lastFeedback = "";
   let activePuzzle = ECHO_PUZZLES[0]?.id ?? "";
+  const strikeOrder: string[] = [];
 
   const storySink = (events: readonly StoryEvent[]): void => {
     storyEvents.push(...events);
@@ -218,6 +219,18 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
     puzzleBox.innerHTML = "";
     const puzzle = ECHO_PUZZLES.find((candidate) => candidate.id === activePuzzle);
     if (puzzle === undefined) return;
+    const tabs = el(doc, "div", "recorder-tabs");
+    for (const candidate of ECHO_PUZZLES) {
+      const tab = el(doc, "button", `recorder-tab${candidate.id === puzzle.id ? " is-active" : ""}`);
+      tab.textContent = `${candidate.titleAr}${puzzleSession.isSolved(candidate.id) ? " ✓" : ""}`;
+      tab.addEventListener("click", () => {
+        activePuzzle = candidate.id;
+        render();
+      });
+      tabs.append(tab);
+    }
+    puzzleBox.append(tabs);
+
     const title = el(doc, "div", "recorder-puzzle-title");
     const solved = puzzleSession.isSolved(puzzle.id);
     title.textContent = `${puzzle.titleAr}${solved ? " ✓" : ""}`;
@@ -379,11 +392,19 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
       window.setTimeout(() => audio.playEvent("audio.puzzle.pulse", { position, gainDb: -9 }), delay * 1000);
       const label = entityId.endsWith("_a") ? "الجدار أ" : entityId.endsWith("_b") ? "الجدار ب" : "الجدار ج";
       lastFeedback = `${label}: نبضة + ارتداد بعد ${puzzle?.reflectionMs ?? 140} مللي`;
-    } else if (entityId === "vessel_table") {
-      for (const [index, event] of ["audio.puzzle.strike.metal", "audio.puzzle.strike.clay", "audio.puzzle.strike.stone"].entries()) {
-        window.setTimeout(() => audio.playEvent(event, { position }), index * 450);
+    } else if (entityId.startsWith("vessel_")) {
+      const material = entityId.replace("vessel_", "");
+      const event = `audio.puzzle.strike.${material}`;
+      audio.playEvent(event, { position });
+      strikeOrder.push(material);
+      const labels: Record<string, string> = { metal: "معدن", clay: "فخار", stone: "حجر" };
+      lastFeedback = `ضربت ${labels[material] ?? material}. الترتيب: ${strikeOrder.map((id) => labels[id] ?? id).join(" ← ")}`;
+      if (strikeOrder.length >= 3) {
+        const order = strikeOrder.slice(-3).join(",");
+        const solved = answer("three_vessels", order);
+        if (!solved) lastFeedback = `الترتيب: ${strikeOrder.slice(-3).map((id) => labels[id] ?? id).join(" ← ")} — مش هو. قارن مع وصف سلمى على الشاشة.`;
+        strikeOrder.length = 0;
       }
-      lastFeedback = "ضربت الأوعية: معدن، فخار، حجر — قارن النغمة مع وصف سلمى.";
     } else if (entityId === "decoy_gate") {
       audio.playEvent("audio.puzzle.gate", { position });
       lastFeedback = "البوابة بتزيق. سجّل صوت وحطه بعيد، أو اتسلل من الجدار الغربي.";

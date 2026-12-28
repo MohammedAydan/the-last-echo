@@ -179,13 +179,15 @@ describe("footsteps", () => {
 describe("audio catalog and registry", () => {
   const registry = loadRegistry();
 
-  it("registers every catalog variant as a ready project-original asset", () => {
+  it("registers every catalog variant as a ready audio asset", () => {
     for (const assetId of AUDIO_VARIANT_ASSET_IDS) {
       const entry = registry.assets.find((candidate) => candidate.assetId === assetId);
       expect(entry, `${assetId} is in the catalog but not the registry`).toBeDefined();
       expect(entry?.kind).toBe("audio");
       expect(entry?.status).toBe("ready");
-      expect(entry?.licenseRecordId).toBe("project-original");
+      // Either the project made it, or a licence row owns it (validate:licenses
+      // is what proves that row is approved).
+      expect(typeof entry?.licenseRecordId).toBe("string");
     }
   });
 

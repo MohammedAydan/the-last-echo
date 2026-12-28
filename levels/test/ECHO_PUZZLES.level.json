@@ -61,18 +61,6 @@
       "scale": 0.4
     },
     {
-      "id": "vessel_table",
-      "asset": "prop.pipeline.probe",
-      "position": [
-        0,
-        0,
-        6
-      ],
-      "yaw": 0,
-      "interactive": true,
-      "interactionId": "puzzle_three_vessels"
-    },
-    {
       "id": "decoy_gate",
       "asset": "prop.pipeline.probe",
       "position": [
@@ -95,6 +83,45 @@
       "yaw": 0,
       "interactive": true,
       "interactionId": "inspect_recorder_case"
+    },
+    {
+      "id": "vessel_metal",
+      "asset": "prop.pipeline.probe",
+      "position": [
+        -0.8,
+        0.8,
+        6
+      ],
+      "yaw": 0,
+      "interactive": true,
+      "interactionId": "puzzle_three_vessels",
+      "scale": 0.25
+    },
+    {
+      "id": "vessel_clay",
+      "asset": "prop.pipeline.probe",
+      "position": [
+        0,
+        0.8,
+        6
+      ],
+      "yaw": 0,
+      "interactive": true,
+      "interactionId": "puzzle_three_vessels",
+      "scale": 0.25
+    },
+    {
+      "id": "vessel_stone",
+      "asset": "prop.pipeline.probe",
+      "position": [
+        0.8,
+        0.8,
+        6
+      ],
+      "yaw": 0,
+      "interactive": true,
+      "interactionId": "puzzle_three_vessels",
+      "scale": 0.25
     }
   ],
   "audioZones": [
