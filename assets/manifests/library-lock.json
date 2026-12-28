@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "items": [
     {
-      "assetId": "env.deck.pier",
+      "assetId": "env.deck.timber_01",
       "slug": "modular_wooden_pier",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_modular_wooden_pier",
@@ -62,7 +62,7 @@
       "fetchedAt": "2026-12-28T16:49:19.171Z"
     },
     {
-      "assetId": "env.rock.sandstone",
+      "assetId": "env.rock.sandstone_01",
       "slug": "stone_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_stone_01",
@@ -104,7 +104,7 @@
       "fetchedAt": "2026-12-28T16:49:18.049Z"
     },
     {
-      "assetId": "env.rocks.cluster",
+      "assetId": "env.rock.cluster_01",
       "slug": "namaqualand_stones_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_stones_01",
@@ -146,7 +146,7 @@
       "fetchedAt": "2026-12-28T16:49:18.543Z"
     },
     {
-      "assetId": "env.stone.firepit",
+      "assetId": "env.stone.firepit_01",
       "slug": "stone_fire_pit",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_stone_fire_pit",
@@ -188,7 +188,7 @@
       "fetchedAt": "2026-12-28T16:49:19.717Z"
     },
     {
-      "assetId": "mat.fabric.canvas",
+      "assetId": "mat.fabric.canvas_01",
       "slug": "hessian_230",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_tex_hessian_230",
@@ -218,7 +218,7 @@
       "fetchedAt": "2026-12-28T16:49:22.384Z"
     },
     {
-      "assetId": "mat.fabric.tarp",
+      "assetId": "mat.fabric.tarp_01",
       "slug": "hessian_380",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_tex_hessian_380",
@@ -248,7 +248,7 @@
       "fetchedAt": "2026-12-28T16:49:22.924Z"
     },
     {
-      "assetId": "mat.limestone.block",
+      "assetId": "mat.limestone.block_01",
       "slug": "white_sandstone_blocks_02",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_tex_white_sandstone_blocks_02",
@@ -278,7 +278,7 @@
       "fetchedAt": "2026-12-28T16:49:21.224Z"
     },
     {
-      "assetId": "mat.mudbrick.wall",
+      "assetId": "mat.mudbrick.wall_01",
       "slug": "clay_block_wall",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_tex_clay_block_wall",
@@ -308,7 +308,7 @@
       "fetchedAt": "2026-12-28T16:49:20.780Z"
     },
     {
-      "assetId": "mat.rope.coir",
+      "assetId": "mat.rope.coir_01",
       "slug": "Rope001",
       "provider": "ambientcg",
       "sourceDir": "assets/source/ambientcg_rope001",
@@ -350,7 +350,7 @@
       "fetchedAt": "2026-12-28T16:49:38.479Z"
     },
     {
-      "assetId": "mat.sand.desert",
+      "assetId": "mat.sand.desert_01",
       "slug": "aerial_sand",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_tex_aerial_sand",
@@ -380,7 +380,7 @@
       "fetchedAt": "2026-12-28T16:49:20.060Z"
     },
     {
-      "assetId": "mat.sand.excavated",
+      "assetId": "mat.sand.excavated_01",
       "slug": "sandy_gravel_02",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_tex_sandy_gravel_02",
@@ -410,7 +410,7 @@
       "fetchedAt": "2026-12-28T16:49:20.416Z"
     },
     {
-      "assetId": "mat.steel.rusty",
+      "assetId": "mat.steel.rusty_01",
       "slug": "metal_plate",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_tex_metal_plate",
@@ -440,7 +440,7 @@
       "fetchedAt": "2026-12-28T16:49:23.297Z"
     },
     {
-      "assetId": "mat.terracotta.clay",
+      "assetId": "mat.terracotta.clay_01",
       "slug": "Clay005",
       "provider": "ambientcg",
       "sourceDir": "assets/source/ambientcg_clay005",
@@ -476,7 +476,7 @@
       "fetchedAt": "2026-12-28T16:49:39.342Z"
     },
     {
-      "assetId": "mat.timber.weathered",
+      "assetId": "mat.timber.weathered_01",
       "slug": "brown_planks_09",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_tex_brown_planks_09",
@@ -506,7 +506,7 @@
       "fetchedAt": "2026-12-28T16:49:21.778Z"
     },
     {
-      "assetId": "prop.bag.sack",
+      "assetId": "prop.bag.sack_01",
       "slug": "cement_bag",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_cement_bag",
@@ -548,7 +548,7 @@
       "fetchedAt": "2026-12-28T16:49:14.434Z"
     },
     {
-      "assetId": "prop.barrel.steel",
+      "assetId": "prop.barrel.steel_01",
       "slug": "Barrel_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_barrel_01",
@@ -590,7 +590,7 @@
       "fetchedAt": "2026-12-28T16:49:05.572Z"
     },
     {
-      "assetId": "prop.barrel.wooden",
+      "assetId": "prop.barrel.wooden_01",
       "slug": "wooden_barrels_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_barrels_01",
@@ -668,7 +668,7 @@
       "fetchedAt": "2026-12-28T16:49:06.260Z"
     },
     {
-      "assetId": "prop.basket.wicker",
+      "assetId": "prop.basket.wicker_01",
       "slug": "wicker_basket_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wicker_basket_01",
@@ -710,7 +710,7 @@
       "fetchedAt": "2026-12-28T16:49:16.250Z"
     },
     {
-      "assetId": "prop.board.chalkboard",
+      "assetId": "prop.board.chalkboard_01",
       "slug": "standing_chalkboard_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_standing_chalkboard",
@@ -770,7 +770,7 @@
       "fetchedAt": "2026-12-28T16:49:40.369Z"
     },
     {
-      "assetId": "prop.bucket.wooden",
+      "assetId": "prop.bucket.wooden_01",
       "slug": "wooden_bucket_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_bucket_01",
@@ -812,7 +812,7 @@
       "fetchedAt": "2026-12-28T16:49:11.438Z"
     },
     {
-      "assetId": "prop.can.watering",
+      "assetId": "prop.can.watering_01",
       "slug": "watering_can_metal_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_watering_can_metal_01",
@@ -854,7 +854,7 @@
       "fetchedAt": "2026-12-28T16:49:11.911Z"
     },
     {
-      "assetId": "prop.case.suitcase",
+      "assetId": "prop.case.suitcase_01",
       "slug": "vintage_suitcase",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_vintage_suitcase",
@@ -914,7 +914,7 @@
       "fetchedAt": "2026-12-28T16:49:17.577Z"
     },
     {
-      "assetId": "prop.chest.wooden",
+      "assetId": "prop.chest.wooden_01",
       "slug": "treasure_chest",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_treasure_chest",
@@ -956,7 +956,7 @@
       "fetchedAt": "2026-12-28T16:49:06.768Z"
     },
     {
-      "assetId": "prop.crate.military",
+      "assetId": "prop.crate.military_01",
       "slug": "wooden_military_crate",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_military_crate",
@@ -998,7 +998,7 @@
       "fetchedAt": "2026-12-28T16:49:02.346Z"
     },
     {
-      "assetId": "prop.crate.wooden_large",
+      "assetId": "prop.crate.wooden_01",
       "slug": "wooden_crate_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_crate_01",
@@ -1040,7 +1040,7 @@
       "fetchedAt": "2026-12-28T16:49:01.827Z"
     },
     {
-      "assetId": "prop.crate.wooden_small",
+      "assetId": "prop.crate.wooden_02",
       "slug": "wooden_crate_02",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_crate_02",
@@ -1130,7 +1130,7 @@
       "fetchedAt": "2026-12-28T16:49:13.957Z"
     },
     {
-      "assetId": "prop.ladder.wooden_long",
+      "assetId": "prop.ladder.wooden_01",
       "slug": "wooden_ladder",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_ladder",
@@ -1172,7 +1172,7 @@
       "fetchedAt": "2026-12-28T16:49:07.295Z"
     },
     {
-      "assetId": "prop.ladder.wooden_short",
+      "assetId": "prop.ladder.wooden_02",
       "slug": "wooden_ladder_02",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_ladder_02",
@@ -1214,7 +1214,7 @@
       "fetchedAt": "2026-12-28T16:49:07.778Z"
     },
     {
-      "assetId": "prop.lamp.oil",
+      "assetId": "prop.lamp.oil_01",
       "slug": "vintage_oil_lamp",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_vintage_oil_lamp",
@@ -1280,7 +1280,7 @@
       "fetchedAt": "2026-12-28T16:49:12.446Z"
     },
     {
-      "assetId": "prop.lantern.metal",
+      "assetId": "prop.lantern.metal_01",
       "slug": "Lantern_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_lantern_01",
@@ -1322,7 +1322,7 @@
       "fetchedAt": "2026-12-28T16:49:12.892Z"
     },
     {
-      "assetId": "prop.lantern.wooden",
+      "assetId": "prop.lantern.wooden_01",
       "slug": "wooden_lantern_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_lantern_01",
@@ -1382,7 +1382,7 @@
       "fetchedAt": "2026-12-28T16:49:13.459Z"
     },
     {
-      "assetId": "prop.plank.board",
+      "assetId": "prop.plank.board_01",
       "slug": "wooden_cutting_board",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_cutting_board",
@@ -1424,7 +1424,7 @@
       "fetchedAt": "2026-12-28T16:49:08.278Z"
     },
     {
-      "assetId": "prop.pottery.jug",
+      "assetId": "prop.pottery.jug_01",
       "slug": "jug_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_jug_01",
@@ -1466,7 +1466,7 @@
       "fetchedAt": "2026-12-28T16:49:15.779Z"
     },
     {
-      "assetId": "prop.pottery.pot",
+      "assetId": "prop.pottery.pot_01",
       "slug": "ceramic_pot",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_ceramic_pot",
@@ -1508,7 +1508,7 @@
       "fetchedAt": "2026-12-28T16:49:14.893Z"
     },
     {
-      "assetId": "prop.pottery.vase",
+      "assetId": "prop.pottery.vase_01",
       "slug": "ceramic_vase_02",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_ceramic_vase_02",
@@ -1550,7 +1550,7 @@
       "fetchedAt": "2026-12-28T16:49:15.338Z"
     },
     {
-      "assetId": "prop.table.field",
+      "assetId": "prop.table.field_01",
       "slug": "wooden_table_02",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_table_02",
@@ -1592,7 +1592,7 @@
       "fetchedAt": "2026-12-28T16:49:08.723Z"
     },
     {
-      "assetId": "prop.tool.hammer",
+      "assetId": "prop.tool.hammer_01",
       "slug": "cross_pein_hammer",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_cross_pein_hammer",
@@ -1634,7 +1634,7 @@
       "fetchedAt": "2026-12-28T16:49:10.399Z"
     },
     {
-      "assetId": "prop.tool.mallet",
+      "assetId": "prop.tool.mallet_01",
       "slug": "wooden_hammer_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_wooden_hammer_01",
@@ -1676,7 +1676,7 @@
       "fetchedAt": "2026-12-28T16:49:10.928Z"
     },
     {
-      "assetId": "prop.tool.pickaxe",
+      "assetId": "prop.tool.pickaxe_01",
       "slug": "picke_dirty_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_picke_dirty_01",
@@ -1718,7 +1718,7 @@
       "fetchedAt": "2026-12-28T16:49:10.081Z"
     },
     {
-      "assetId": "prop.tool.spade",
+      "assetId": "prop.tool.spade_01",
       "slug": "rusted_spade_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_rusted_spade_01",
@@ -1760,7 +1760,7 @@
       "fetchedAt": "2026-12-28T16:49:09.761Z"
     },
     {
-      "assetId": "prop.tool.trowel",
+      "assetId": "prop.tool.trowel_01",
       "slug": "trowel_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_trowel_01",
@@ -1802,7 +1802,7 @@
       "fetchedAt": "2026-12-28T16:49:09.278Z"
     },
     {
-      "assetId": "prop.tray.finds",
+      "assetId": "prop.tray.finds_01",
       "slug": "seeding_tray_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_seeding_tray_01",
@@ -1844,7 +1844,7 @@
       "fetchedAt": "2026-12-28T16:49:17.004Z"
     },
     {
-      "assetId": "sky.dawn.arid",
+      "assetId": "sky.dawn.arid_01",
       "slug": "klippad_dawn_1",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_hdri_klippad_dawn_1",
@@ -1880,7 +1880,7 @@
       "fetchedAt": "2026-12-28T16:51:09.999Z"
     },
     {
-      "assetId": "sky.day.desert",
+      "assetId": "sky.day.desert_01",
       "slug": "goegap",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_hdri_goegap",
@@ -1898,7 +1898,7 @@
       "fetchedAt": "2026-12-28T16:49:27.721Z"
     },
     {
-      "assetId": "sky.dusk.desolation",
+      "assetId": "sky.dusk.desolation_01",
       "slug": "valley_of_desolation",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_hdri_valley_of_desolation",
@@ -1916,7 +1916,7 @@
       "fetchedAt": "2026-12-28T16:49:28.878Z"
     },
     {
-      "assetId": "sky.noon.harsh",
+      "assetId": "sky.noon.harsh_01",
       "slug": "aarfontein_pan",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_hdri_aarfontein_pan",

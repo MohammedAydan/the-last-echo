@@ -28,7 +28,7 @@ interface Provider {
 }
 
 interface FetchSpec {
-  readonly type: "model" | "texture" | "hdri" | "ambientcg-material";
+  readonly type: "model" | "texture" | "hdri" | "ambientcg-material" | "ambientcg-hdri";
   readonly resolution: string;
   readonly maps?: readonly string[];
 }

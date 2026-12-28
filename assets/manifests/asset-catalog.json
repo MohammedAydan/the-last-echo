@@ -13,11 +13,12 @@
       "triangles": null,
       "sizeMeters": null,
       "textureCapPixels": null,
+      "colliderPath": null,
       "bytes": 6535425,
       "notes": "Desert dawn, warm low sun with haze over arid ground. The site sky for the dig chapters."
     },
     {
-      "assetId": "prop.crate.wooden_large",
+      "assetId": "prop.crate.wooden_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/crate_wooden_large.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
@@ -31,11 +32,12 @@
         0.41
       ],
       "textureCapPixels": 512,
-      "bytes": 332768,
+      "colliderPath": "assets/runtime/colliders/crate_wooden_large_collider.glb",
+      "bytes": 332948,
       "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets."
     },
     {
-      "assetId": "prop.crate.wooden_small",
+      "assetId": "prop.crate.wooden_02",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/crate_wooden_small.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_crate_02",
@@ -49,11 +51,12 @@
         1.17
       ],
       "textureCapPixels": 512,
-      "bytes": 313568,
+      "colliderPath": "assets/runtime/colliders/crate_wooden_small_collider.glb",
+      "bytes": 313628,
       "notes": "Smaller slatted crate. Reads as a finds box next to the trench."
     },
     {
-      "assetId": "prop.crate.military",
+      "assetId": "prop.crate.military_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/crate_military.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_military_crate",
@@ -67,11 +70,12 @@
         0.52
       ],
       "textureCapPixels": 512,
-      "bytes": 404680,
+      "colliderPath": "assets/runtime/colliders/crate_military_collider.glb",
+      "bytes": 404684,
       "notes": "Long stencilled supply crate for expedition stores."
     },
     {
-      "assetId": "prop.barrel.steel",
+      "assetId": "prop.barrel.steel_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/barrel_steel.glb",
       "sourceUrl": "https://polyhaven.com/a/Barrel_01",
@@ -85,11 +89,12 @@
         0.56
       ],
       "textureCapPixels": 512,
-      "bytes": 317152,
+      "colliderPath": "assets/runtime/colliders/barrel_steel_collider.glb",
+      "bytes": 317236,
       "notes": "Rusted steel drum. Fuel and water storage at the camp edge."
     },
     {
-      "assetId": "prop.barrel.wooden",
+      "assetId": "prop.barrel.wooden_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/barrel_wooden.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_barrels_01",
@@ -103,11 +108,12 @@
         3.34
       ],
       "textureCapPixels": 512,
-      "bytes": 1013884,
+      "colliderPath": "assets/runtime/colliders/barrel_wooden_collider.glb",
+      "bytes": 1014008,
       "notes": "Cooper-built wooden barrels. Period-correct water and stores."
     },
     {
-      "assetId": "prop.chest.wooden",
+      "assetId": "prop.chest.wooden_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/chest_wooden.glb",
       "sourceUrl": "https://polyhaven.com/a/treasure_chest",
@@ -121,11 +127,12 @@
         0.52
       ],
       "textureCapPixels": 512,
-      "bytes": 469404,
+      "colliderPath": "assets/runtime/colliders/chest_wooden_collider.glb",
+      "bytes": 469464,
       "notes": "Iron-banded chest used as the finds lock-up."
     },
     {
-      "assetId": "prop.ladder.wooden_long",
+      "assetId": "prop.ladder.wooden_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/ladder_wooden_long.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_ladder",
@@ -139,11 +146,12 @@
         0.5
       ],
       "textureCapPixels": 512,
-      "bytes": 352144,
+      "colliderPath": "assets/runtime/colliders/ladder_wooden_long_collider.glb",
+      "bytes": 352220,
       "notes": "Long timber ladder for the trench and the shaft entrance."
     },
     {
-      "assetId": "prop.ladder.wooden_short",
+      "assetId": "prop.ladder.wooden_02",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/ladder_wooden_short.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_ladder_02",
@@ -157,11 +165,12 @@
         0.62
       ],
       "textureCapPixels": 512,
-      "bytes": 297564,
+      "colliderPath": "assets/runtime/colliders/ladder_wooden_short_collider.glb",
+      "bytes": 297644,
       "notes": "Shorter ladder for the step-down into the excavated square."
     },
     {
-      "assetId": "prop.plank.board",
+      "assetId": "prop.plank.board_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/plank_board.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_cutting_board",
@@ -175,11 +184,12 @@
         0.25
       ],
       "textureCapPixels": 512,
-      "bytes": 209848,
+      "colliderPath": "assets/runtime/colliders/plank_board_collider.glb",
+      "bytes": 209936,
       "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging."
     },
     {
-      "assetId": "prop.table.field",
+      "assetId": "prop.table.field_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/table_field.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_table_02",
@@ -193,11 +203,12 @@
         0.71
       ],
       "textureCapPixels": 512,
-      "bytes": 186644,
+      "colliderPath": "assets/runtime/colliders/table_field_collider.glb",
+      "bytes": 186704,
       "notes": "Heavy trestle table. The registration and finds table in the work tent."
     },
     {
-      "assetId": "prop.tool.trowel",
+      "assetId": "prop.tool.trowel_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/tool_trowel.glb",
       "sourceUrl": "https://polyhaven.com/a/trowel_01",
@@ -211,11 +222,12 @@
         0.35
       ],
       "textureCapPixels": 512,
-      "bytes": 233500,
+      "colliderPath": "assets/runtime/colliders/tool_trowel_collider.glb",
+      "bytes": 233580,
       "notes": "Worn pointing trowel. The dig's signature hand tool."
     },
     {
-      "assetId": "prop.tool.spade",
+      "assetId": "prop.tool.spade_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/tool_spade.glb",
       "sourceUrl": "https://polyhaven.com/a/rusted_spade_01",
@@ -229,11 +241,12 @@
         0.05
       ],
       "textureCapPixels": 512,
-      "bytes": 272488,
+      "colliderPath": "assets/runtime/colliders/tool_spade_collider.glb",
+      "bytes": 272568,
       "notes": "Rusted spade for clearing sand off the paving."
     },
     {
-      "assetId": "prop.tool.pickaxe",
+      "assetId": "prop.tool.pickaxe_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/tool_pickaxe.glb",
       "sourceUrl": "https://polyhaven.com/a/picke_dirty_01",
@@ -247,11 +260,12 @@
         0.07
       ],
       "textureCapPixels": 512,
-      "bytes": 275692,
+      "colliderPath": "assets/runtime/colliders/tool_pickaxe_collider.glb",
+      "bytes": 275772,
       "notes": "Dirty pickaxe leaning against the trench shoring."
     },
     {
-      "assetId": "prop.tool.hammer",
+      "assetId": "prop.tool.hammer_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/tool_hammer.glb",
       "sourceUrl": "https://polyhaven.com/a/cross_pein_hammer",
@@ -265,11 +279,12 @@
         0.02
       ],
       "textureCapPixels": 512,
-      "bytes": 215220,
+      "colliderPath": "assets/runtime/colliders/tool_hammer_collider.glb",
+      "bytes": 215300,
       "notes": "Cross-pein hammer for crates, pegs and shoring."
     },
     {
-      "assetId": "prop.tool.mallet",
+      "assetId": "prop.tool.mallet_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/tool_mallet.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_hammer_01",
@@ -283,11 +298,12 @@
         0.02
       ],
       "textureCapPixels": 512,
-      "bytes": 219860,
+      "colliderPath": "assets/runtime/colliders/tool_mallet_collider.glb",
+      "bytes": 219920,
       "notes": "Wooden mallet. The tool that touches the object, not the trowel."
     },
     {
-      "assetId": "prop.bucket.wooden",
+      "assetId": "prop.bucket.wooden_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/bucket_wooden.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_bucket_01",
@@ -301,11 +317,12 @@
         0.34
       ],
       "textureCapPixels": 512,
-      "bytes": 299664,
+      "colliderPath": "assets/runtime/colliders/bucket_wooden_collider.glb",
+      "bytes": 299704,
       "notes": "Staved bucket for spoil and water."
     },
     {
-      "assetId": "prop.can.watering",
+      "assetId": "prop.can.watering_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/can_watering.glb",
       "sourceUrl": "https://polyhaven.com/a/watering_can_metal_01",
@@ -319,11 +336,12 @@
         0.45
       ],
       "textureCapPixels": 512,
-      "bytes": 334464,
+      "colliderPath": "assets/runtime/colliders/can_watering_collider.glb",
+      "bytes": 334528,
       "notes": "Galvanised watering can. Damping the spoil so it holds a section."
     },
     {
-      "assetId": "prop.lamp.oil",
+      "assetId": "prop.lamp.oil_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/lamp_oil.glb",
       "sourceUrl": "https://polyhaven.com/a/vintage_oil_lamp",
@@ -337,11 +355,12 @@
         0.22
       ],
       "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/lamp_oil_collider.glb",
       "bytes": 315032,
       "notes": "Kerosene table lamp with chimney. The work-tent light."
     },
     {
-      "assetId": "prop.lantern.metal",
+      "assetId": "prop.lantern.metal_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/lantern_metal.glb",
       "sourceUrl": "https://polyhaven.com/a/Lantern_01",
@@ -355,11 +374,12 @@
         0.1
       ],
       "textureCapPixels": 512,
-      "bytes": 292984,
+      "colliderPath": "assets/runtime/colliders/lantern_metal_collider.glb",
+      "bytes": 293152,
       "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames."
     },
     {
-      "assetId": "prop.lantern.wooden",
+      "assetId": "prop.lantern.wooden_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/lantern_wooden.glb",
       "sourceUrl": "https://polyhaven.com/a/wooden_lantern_01",
@@ -373,7 +393,8 @@
         0.23
       ],
       "textureCapPixels": 512,
-      "bytes": 425336,
+      "colliderPath": "assets/runtime/colliders/lantern_wooden_collider.glb",
+      "bytes": 425376,
       "notes": "Wood and glass lantern for the trench rail."
     },
     {
@@ -391,11 +412,12 @@
         0.54
       ],
       "textureCapPixels": 512,
-      "bytes": 543192,
+      "colliderPath": "assets/runtime/colliders/generator_small_collider.glb",
+      "bytes": 543272,
       "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
     },
     {
-      "assetId": "prop.bag.sack",
+      "assetId": "prop.bag.sack_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/bag_sack.glb",
       "sourceUrl": "https://polyhaven.com/a/cement_bag",
@@ -409,11 +431,12 @@
         0.7
       ],
       "textureCapPixels": 512,
-      "bytes": 150400,
+      "colliderPath": "assets/runtime/colliders/bag_sack_collider.glb",
+      "bytes": 150488,
       "notes": "Paper cement sack. Closest CC0 stand-in for a filled sandbag; pair with mat.fabric.canvas for hessian."
     },
     {
-      "assetId": "prop.pottery.pot",
+      "assetId": "prop.pottery.pot_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/pottery_pot.glb",
       "sourceUrl": "https://polyhaven.com/a/ceramic_pot",
@@ -427,11 +450,12 @@
         0.5
       ],
       "textureCapPixels": 512,
-      "bytes": 241300,
+      "colliderPath": "assets/runtime/colliders/pottery_pot_collider.glb",
+      "bytes": 241384,
       "notes": "Unglazed ceramic pot. Site pottery for the finds table."
     },
     {
-      "assetId": "prop.pottery.vase",
+      "assetId": "prop.pottery.vase_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/pottery_vase.glb",
       "sourceUrl": "https://polyhaven.com/a/ceramic_vase_02",
@@ -445,11 +469,12 @@
         0.22
       ],
       "textureCapPixels": 512,
-      "bytes": 243444,
+      "colliderPath": "assets/runtime/colliders/pottery_vase_collider.glb",
+      "bytes": 243528,
       "notes": "Tall ceramic vessel for the register shelf."
     },
     {
-      "assetId": "prop.pottery.jug",
+      "assetId": "prop.pottery.jug_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/pottery_jug.glb",
       "sourceUrl": "https://polyhaven.com/a/jug_01",
@@ -463,11 +488,12 @@
         0.17
       ],
       "textureCapPixels": 512,
-      "bytes": 137716,
+      "colliderPath": "assets/runtime/colliders/pottery_jug_collider.glb",
+      "bytes": 137776,
       "notes": "Water jug with a handle. Camp utility, not a find."
     },
     {
-      "assetId": "prop.basket.wicker",
+      "assetId": "prop.basket.wicker_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/basket_wicker.glb",
       "sourceUrl": "https://polyhaven.com/a/wicker_basket_01",
@@ -481,11 +507,12 @@
         0.29
       ],
       "textureCapPixels": 512,
-      "bytes": 322268,
+      "colliderPath": "assets/runtime/colliders/basket_wicker_collider.glb",
+      "bytes": 322352,
       "notes": "Wicker basket for carrying potsherds out of the square."
     },
     {
-      "assetId": "prop.board.chalkboard",
+      "assetId": "prop.board.chalkboard_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/board_chalkboard.glb",
       "sourceUrl": "https://polyhaven.com/a/standing_chalkboard_01",
@@ -499,11 +526,12 @@
         0.76
       ],
       "textureCapPixels": 512,
-      "bytes": 322016,
+      "colliderPath": "assets/runtime/colliders/board_chalkboard_collider.glb",
+      "bytes": 322100,
       "notes": "A-frame chalkboard. The site register and section numbers."
     },
     {
-      "assetId": "prop.tray.finds",
+      "assetId": "prop.tray.finds_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/tray_finds.glb",
       "sourceUrl": "https://polyhaven.com/a/seeding_tray_01",
@@ -517,11 +545,12 @@
         0.22
       ],
       "textureCapPixels": 512,
-      "bytes": 264448,
+      "colliderPath": "assets/runtime/colliders/tray_finds_collider.glb",
+      "bytes": 264536,
       "notes": "Shallow tray. Finds sorting tray on the field table."
     },
     {
-      "assetId": "prop.case.suitcase",
+      "assetId": "prop.case.suitcase_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/case_suitcase.glb",
       "sourceUrl": "https://polyhaven.com/a/vintage_suitcase",
@@ -535,65 +564,69 @@
         0.23
       ],
       "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/case_suitcase_collider.glb",
       "bytes": 421876,
       "notes": "Leather suitcase. Expedition luggage in the sleeping tent."
     },
     {
-      "assetId": "env.rock.sandstone",
+      "assetId": "env.rock.sandstone_01",
       "kind": "env",
       "runtimePath": "assets/runtime/env/rock_sandstone.glb",
       "sourceUrl": "https://polyhaven.com/a/stone_01",
       "creator": "Dario Barresi, Rico Cilliers",
       "licence": "CC0",
       "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 33312,
+      "triangles": 5998,
       "sizeMeters": [
         0.15,
         0.07,
         0.09
       ],
       "textureCapPixels": 1024,
-      "bytes": 3273676,
+      "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
+      "bytes": 2654956,
       "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
     },
     {
-      "assetId": "env.rocks.cluster",
+      "assetId": "env.rock.cluster_01",
       "kind": "env",
       "runtimePath": "assets/runtime/env/rocks_cluster.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_stones_01",
       "creator": "Greg Zaal, Jenelle van Heerden",
       "licence": "CC0",
       "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 63796,
+      "triangles": 7992,
       "sizeMeters": [
         1.02,
         0.08,
         0.11
       ],
       "textureCapPixels": 1024,
-      "bytes": 4010340,
+      "colliderPath": "assets/runtime/env/rocks_cluster_collider.glb",
+      "bytes": 2749336,
       "notes": "Arid stone cluster. Breaks up the plateau silhouette."
     },
     {
-      "assetId": "env.deck.pier",
+      "assetId": "env.deck.timber_01",
       "kind": "env",
       "runtimePath": "assets/runtime/env/deck_pier.glb",
       "sourceUrl": "https://polyhaven.com/a/modular_wooden_pier",
       "creator": "Rico Cilliers",
       "licence": "CC0",
       "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 28205,
+      "triangles": 7985,
       "sizeMeters": [
-        3.1,
+        3.09,
         7.51,
         19.03
       ],
       "textureCapPixels": 1024,
-      "bytes": 6184640,
+      "colliderPath": "assets/runtime/env/deck_pier_collider.glb",
+      "bytes": 5549836,
       "notes": "Modular timber decking. Closest CC0 match for shoring, duckboards and scaffold planking."
     },
     {
-      "assetId": "env.stone.firepit",
+      "assetId": "env.stone.firepit_01",
       "kind": "env",
       "runtimePath": "assets/runtime/env/stone_firepit.glb",
       "sourceUrl": "https://polyhaven.com/a/stone_fire_pit",
@@ -607,11 +640,12 @@
         1.43
       ],
       "textureCapPixels": 1024,
-      "bytes": 2534916,
+      "colliderPath": "assets/runtime/env/stone_firepit_collider.glb",
+      "bytes": 2534996,
       "notes": "Stone-ringed fire pit. The camp's night anchor point."
     },
     {
-      "assetId": "mat.rope.coir",
+      "assetId": "mat.rope.coir_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/rope_coir.glb",
       "sourceUrl": "https://ambientcg.com/a/Rope001",
@@ -625,11 +659,12 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 1633228,
+      "colliderPath": null,
+      "bytes": 1633240,
       "notes": "Coir rope. Guy lines, hoist lines and the trench rail."
     },
     {
-      "assetId": "mat.terracotta.clay",
+      "assetId": "mat.terracotta.clay_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/terracotta_clay.glb",
       "sourceUrl": "https://ambientcg.com/a/Clay005",
@@ -643,11 +678,12 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 3118900,
+      "colliderPath": null,
+      "bytes": 3118912,
       "notes": "Smooth fired clay. Potsherds, bricks and the pottery shards in the spoil."
     },
     {
-      "assetId": "sky.dawn.arid",
+      "assetId": "sky.dawn.arid_01",
       "kind": "sky",
       "runtimePath": "assets/runtime/env/sky/dawn_arid.hdr",
       "sourceUrl": "https://polyhaven.com/a/klippad_dawn_1",
@@ -657,11 +693,12 @@
       "triangles": null,
       "sizeMeters": null,
       "textureCapPixels": null,
+      "colliderPath": null,
       "bytes": 6332463,
       "notes": "Arid dawn sky for image-based lighting. Low sun, cold sand, warm haze."
     },
     {
-      "assetId": "sky.day.desert",
+      "assetId": "sky.day.desert_01",
       "kind": "sky",
       "runtimePath": "assets/runtime/env/sky/day_desert.hdr",
       "sourceUrl": "https://polyhaven.com/a/goegap",
@@ -671,11 +708,12 @@
       "triangles": null,
       "sizeMeters": null,
       "textureCapPixels": null,
+      "colliderPath": null,
       "bytes": 5445362,
       "notes": "Clear desert day sky. Hard sun, pale horizon dust."
     },
     {
-      "assetId": "sky.noon.harsh",
+      "assetId": "sky.noon.harsh_01",
       "kind": "sky",
       "runtimePath": "assets/runtime/env/sky/noon_harsh.hdr",
       "sourceUrl": "https://polyhaven.com/a/aarfontein_pan",
@@ -685,11 +723,12 @@
       "triangles": null,
       "sizeMeters": null,
       "textureCapPixels": null,
+      "colliderPath": null,
       "bytes": 1530066,
       "notes": "High white sun over an arid pan. Bleached, shadowless noon."
     },
     {
-      "assetId": "sky.dusk.desolation",
+      "assetId": "sky.dusk.desolation_01",
       "kind": "sky",
       "runtimePath": "assets/runtime/env/sky/dusk_desolation.hdr",
       "sourceUrl": "https://polyhaven.com/a/valley_of_desolation",
@@ -699,11 +738,12 @@
       "triangles": null,
       "sizeMeters": null,
       "textureCapPixels": null,
+      "colliderPath": null,
       "bytes": 1481806,
       "notes": "Late desert light over bare ground. The dusk the horror chapters move into."
     },
     {
-      "assetId": "mat.sand.desert",
+      "assetId": "mat.sand.desert_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/sand_desert.glb",
       "sourceUrl": "https://polyhaven.com/a/aerial_sand",
@@ -717,11 +757,12 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 1527564,
+      "colliderPath": null,
+      "bytes": 1527576,
       "notes": "Open desert sand. Base colour, normal and packed AO/roughness/metal in one glTF material."
     },
     {
-      "assetId": "mat.sand.excavated",
+      "assetId": "mat.sand.excavated_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/sand_excavated.glb",
       "sourceUrl": "https://polyhaven.com/a/sandy_gravel_02",
@@ -735,11 +776,12 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 3775448,
+      "colliderPath": null,
+      "bytes": 3775460,
       "notes": "Spoil-heap sand and gravel for the excavated squares."
     },
     {
-      "assetId": "mat.mudbrick.wall",
+      "assetId": "mat.mudbrick.wall_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/mudbrick_wall.glb",
       "sourceUrl": "https://polyhaven.com/a/clay_block_wall",
@@ -753,11 +795,12 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 3710676,
+      "colliderPath": null,
+      "bytes": 3710688,
       "notes": "Handmade clay blocks. Mudbrick courses for the mastaba footing."
     },
     {
-      "assetId": "mat.limestone.block",
+      "assetId": "mat.limestone.block_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/limestone_block.glb",
       "sourceUrl": "https://polyhaven.com/a/white_sandstone_blocks_02",
@@ -771,11 +814,12 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 3105668,
+      "colliderPath": null,
+      "bytes": 3105680,
       "notes": "Pale dressed limestone blocks for casing and paving."
     },
     {
-      "assetId": "mat.timber.weathered",
+      "assetId": "mat.timber.weathered_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/timber_weathered.glb",
       "sourceUrl": "https://polyhaven.com/a/brown_planks_09",
@@ -789,11 +833,12 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 2474840,
+      "colliderPath": null,
+      "bytes": 2474852,
       "notes": "Sun-bleached planks. Trench shoring, crate repair, scaffold decking."
     },
     {
-      "assetId": "mat.fabric.canvas",
+      "assetId": "mat.fabric.canvas_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/fabric_canvas.glb",
       "sourceUrl": "https://polyhaven.com/a/hessian_230",
@@ -807,11 +852,12 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 4373832,
+      "colliderPath": null,
+      "bytes": 4373844,
       "notes": "Coarse jute canvas. Tent walls, awning, sandbag cloth, sacking."
     },
     {
-      "assetId": "mat.fabric.tarp",
+      "assetId": "mat.fabric.tarp_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/fabric_tarp.glb",
       "sourceUrl": "https://polyhaven.com/a/hessian_380",
@@ -825,11 +871,12 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 4253632,
+      "colliderPath": null,
+      "bytes": 4253644,
       "notes": "Finer hessian weave. Tarpaulins stretched over crates and the trench at night."
     },
     {
-      "assetId": "mat.steel.rusty",
+      "assetId": "mat.steel.rusty_01",
       "kind": "mat",
       "runtimePath": "assets/runtime/materials/steel_rusty.glb",
       "sourceUrl": "https://polyhaven.com/a/metal_plate",
@@ -843,7 +890,8 @@
         1
       ],
       "textureCapPixels": 1024,
-      "bytes": 3472544,
+      "colliderPath": null,
+      "bytes": 3472556,
       "notes": "Pitted rusty steel plate. Generator housing, drums, tools."
     }
   ]

@@ -19,7 +19,7 @@
   },
   "items": [
     {
-      "assetId": "prop.crate.wooden_large",
+      "assetId": "prop.crate.wooden_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_crate_01",
@@ -35,7 +35,7 @@
       "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets."
     },
     {
-      "assetId": "prop.crate.wooden_small",
+      "assetId": "prop.crate.wooden_02",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_crate_02",
@@ -51,7 +51,7 @@
       "notes": "Smaller slatted crate. Reads as a finds box next to the trench."
     },
     {
-      "assetId": "prop.crate.military",
+      "assetId": "prop.crate.military_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_military_crate",
@@ -67,7 +67,7 @@
       "notes": "Long stencilled supply crate for expedition stores."
     },
     {
-      "assetId": "prop.barrel.steel",
+      "assetId": "prop.barrel.steel_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "Barrel_01",
@@ -83,7 +83,7 @@
       "notes": "Rusted steel drum. Fuel and water storage at the camp edge."
     },
     {
-      "assetId": "prop.barrel.wooden",
+      "assetId": "prop.barrel.wooden_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_barrels_01",
@@ -99,7 +99,7 @@
       "notes": "Cooper-built wooden barrels. Period-correct water and stores."
     },
     {
-      "assetId": "prop.chest.wooden",
+      "assetId": "prop.chest.wooden_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "treasure_chest",
@@ -115,7 +115,7 @@
       "notes": "Iron-banded chest used as the finds lock-up."
     },
     {
-      "assetId": "prop.ladder.wooden_long",
+      "assetId": "prop.ladder.wooden_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_ladder",
@@ -131,7 +131,7 @@
       "notes": "Long timber ladder for the trench and the shaft entrance."
     },
     {
-      "assetId": "prop.ladder.wooden_short",
+      "assetId": "prop.ladder.wooden_02",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_ladder_02",
@@ -147,7 +147,7 @@
       "notes": "Shorter ladder for the step-down into the excavated square."
     },
     {
-      "assetId": "prop.plank.board",
+      "assetId": "prop.plank.board_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_cutting_board",
@@ -163,7 +163,7 @@
       "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging."
     },
     {
-      "assetId": "prop.table.field",
+      "assetId": "prop.table.field_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_table_02",
@@ -179,7 +179,7 @@
       "notes": "Heavy trestle table. The registration and finds table in the work tent."
     },
     {
-      "assetId": "prop.tool.trowel",
+      "assetId": "prop.tool.trowel_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "trowel_01",
@@ -195,7 +195,7 @@
       "notes": "Worn pointing trowel. The dig's signature hand tool."
     },
     {
-      "assetId": "prop.tool.spade",
+      "assetId": "prop.tool.spade_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "rusted_spade_01",
@@ -211,7 +211,7 @@
       "notes": "Rusted spade for clearing sand off the paving."
     },
     {
-      "assetId": "prop.tool.pickaxe",
+      "assetId": "prop.tool.pickaxe_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "picke_dirty_01",
@@ -227,7 +227,7 @@
       "notes": "Dirty pickaxe leaning against the trench shoring."
     },
     {
-      "assetId": "prop.tool.hammer",
+      "assetId": "prop.tool.hammer_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "cross_pein_hammer",
@@ -243,7 +243,7 @@
       "notes": "Cross-pein hammer for crates, pegs and shoring."
     },
     {
-      "assetId": "prop.tool.mallet",
+      "assetId": "prop.tool.mallet_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_hammer_01",
@@ -259,7 +259,7 @@
       "notes": "Wooden mallet. The tool that touches the object, not the trowel."
     },
     {
-      "assetId": "prop.bucket.wooden",
+      "assetId": "prop.bucket.wooden_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_bucket_01",
@@ -275,7 +275,7 @@
       "notes": "Staved bucket for spoil and water."
     },
     {
-      "assetId": "prop.can.watering",
+      "assetId": "prop.can.watering_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "watering_can_metal_01",
@@ -291,7 +291,7 @@
       "notes": "Galvanised watering can. Damping the spoil so it holds a section."
     },
     {
-      "assetId": "prop.lamp.oil",
+      "assetId": "prop.lamp.oil_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "vintage_oil_lamp",
@@ -307,7 +307,7 @@
       "notes": "Kerosene table lamp with chimney. The work-tent light."
     },
     {
-      "assetId": "prop.lantern.metal",
+      "assetId": "prop.lantern.metal_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "Lantern_01",
@@ -323,7 +323,7 @@
       "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames."
     },
     {
-      "assetId": "prop.lantern.wooden",
+      "assetId": "prop.lantern.wooden_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wooden_lantern_01",
@@ -355,7 +355,7 @@
       "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
     },
     {
-      "assetId": "prop.bag.sack",
+      "assetId": "prop.bag.sack_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "cement_bag",
@@ -371,7 +371,7 @@
       "notes": "Paper cement sack. Closest CC0 stand-in for a filled sandbag; pair with mat.fabric.canvas for hessian."
     },
     {
-      "assetId": "prop.pottery.pot",
+      "assetId": "prop.pottery.pot_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "ceramic_pot",
@@ -387,7 +387,7 @@
       "notes": "Unglazed ceramic pot. Site pottery for the finds table."
     },
     {
-      "assetId": "prop.pottery.vase",
+      "assetId": "prop.pottery.vase_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "ceramic_vase_02",
@@ -403,7 +403,7 @@
       "notes": "Tall ceramic vessel for the register shelf."
     },
     {
-      "assetId": "prop.pottery.jug",
+      "assetId": "prop.pottery.jug_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "jug_01",
@@ -419,7 +419,7 @@
       "notes": "Water jug with a handle. Camp utility, not a find."
     },
     {
-      "assetId": "prop.basket.wicker",
+      "assetId": "prop.basket.wicker_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "wicker_basket_01",
@@ -435,7 +435,7 @@
       "notes": "Wicker basket for carrying potsherds out of the square."
     },
     {
-      "assetId": "prop.board.chalkboard",
+      "assetId": "prop.board.chalkboard_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "standing_chalkboard_01",
@@ -451,7 +451,7 @@
       "notes": "A-frame chalkboard. The site register and section numbers."
     },
     {
-      "assetId": "prop.tray.finds",
+      "assetId": "prop.tray.finds_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "seeding_tray_01",
@@ -467,7 +467,7 @@
       "notes": "Shallow tray. Finds sorting tray on the field table."
     },
     {
-      "assetId": "prop.case.suitcase",
+      "assetId": "prop.case.suitcase_01",
       "kind": "prop",
       "provider": "polyhaven",
       "slug": "vintage_suitcase",
@@ -483,7 +483,7 @@
       "notes": "Leather suitcase. Expedition luggage in the sleeping tent."
     },
     {
-      "assetId": "env.rock.sandstone",
+      "assetId": "env.rock.sandstone_01",
       "kind": "env",
       "provider": "polyhaven",
       "slug": "stone_01",
@@ -499,7 +499,7 @@
       "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
     },
     {
-      "assetId": "env.rocks.cluster",
+      "assetId": "env.rock.cluster_01",
       "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_stones_01",
@@ -515,7 +515,7 @@
       "notes": "Arid stone cluster. Breaks up the plateau silhouette."
     },
     {
-      "assetId": "env.deck.pier",
+      "assetId": "env.deck.timber_01",
       "kind": "env",
       "provider": "polyhaven",
       "slug": "modular_wooden_pier",
@@ -531,7 +531,7 @@
       "notes": "Modular timber decking. Closest CC0 match for shoring, duckboards and scaffold planking."
     },
     {
-      "assetId": "env.stone.firepit",
+      "assetId": "env.stone.firepit_01",
       "kind": "env",
       "provider": "polyhaven",
       "slug": "stone_fire_pit",
@@ -547,7 +547,7 @@
       "notes": "Stone-ringed fire pit. The camp's night anchor point."
     },
     {
-      "assetId": "mat.sand.desert",
+      "assetId": "mat.sand.desert_01",
       "kind": "mat",
       "provider": "polyhaven",
       "slug": "aerial_sand",
@@ -567,7 +567,7 @@
       "notes": "Open desert sand. Base colour, normal and packed AO/roughness/metal in one glTF material."
     },
     {
-      "assetId": "mat.sand.excavated",
+      "assetId": "mat.sand.excavated_01",
       "kind": "mat",
       "provider": "polyhaven",
       "slug": "sandy_gravel_02",
@@ -587,7 +587,7 @@
       "notes": "Spoil-heap sand and gravel for the excavated squares."
     },
     {
-      "assetId": "mat.mudbrick.wall",
+      "assetId": "mat.mudbrick.wall_01",
       "kind": "mat",
       "provider": "polyhaven",
       "slug": "clay_block_wall",
@@ -607,7 +607,7 @@
       "notes": "Handmade clay blocks. Mudbrick courses for the mastaba footing."
     },
     {
-      "assetId": "mat.limestone.block",
+      "assetId": "mat.limestone.block_01",
       "kind": "mat",
       "provider": "polyhaven",
       "slug": "white_sandstone_blocks_02",
@@ -627,7 +627,7 @@
       "notes": "Pale dressed limestone blocks for casing and paving."
     },
     {
-      "assetId": "mat.timber.weathered",
+      "assetId": "mat.timber.weathered_01",
       "kind": "mat",
       "provider": "polyhaven",
       "slug": "brown_planks_09",
@@ -647,7 +647,7 @@
       "notes": "Sun-bleached planks. Trench shoring, crate repair, scaffold decking."
     },
     {
-      "assetId": "mat.fabric.canvas",
+      "assetId": "mat.fabric.canvas_01",
       "kind": "mat",
       "provider": "polyhaven",
       "slug": "hessian_230",
@@ -667,7 +667,7 @@
       "notes": "Coarse jute canvas. Tent walls, awning, sandbag cloth, sacking."
     },
     {
-      "assetId": "mat.fabric.tarp",
+      "assetId": "mat.fabric.tarp_01",
       "kind": "mat",
       "provider": "polyhaven",
       "slug": "hessian_380",
@@ -687,7 +687,7 @@
       "notes": "Finer hessian weave. Tarpaulins stretched over crates and the trench at night."
     },
     {
-      "assetId": "mat.steel.rusty",
+      "assetId": "mat.steel.rusty_01",
       "kind": "mat",
       "provider": "polyhaven",
       "slug": "metal_plate",
@@ -707,7 +707,7 @@
       "notes": "Pitted rusty steel plate. Generator housing, drums, tools."
     },
     {
-      "assetId": "mat.rope.coir",
+      "assetId": "mat.rope.coir_01",
       "kind": "mat",
       "provider": "ambientcg",
       "slug": "Rope001",
@@ -722,7 +722,7 @@
       "notes": "Coir rope. Guy lines, hoist lines and the trench rail."
     },
     {
-      "assetId": "mat.terracotta.clay",
+      "assetId": "mat.terracotta.clay_01",
       "kind": "mat",
       "provider": "ambientcg",
       "slug": "Clay005",
@@ -737,7 +737,7 @@
       "notes": "Smooth fired clay. Potsherds, bricks and the pottery shards in the spoil."
     },
     {
-      "assetId": "sky.dawn.arid",
+      "assetId": "sky.dawn.arid_01",
       "kind": "sky",
       "provider": "polyhaven",
       "slug": "klippad_dawn_1",
@@ -751,7 +751,7 @@
       "notes": "Arid dawn sky for image-based lighting. Low sun, cold sand, warm haze."
     },
     {
-      "assetId": "sky.day.desert",
+      "assetId": "sky.day.desert_01",
       "kind": "sky",
       "provider": "polyhaven",
       "slug": "goegap",
@@ -765,7 +765,7 @@
       "notes": "Clear desert day sky. Hard sun, pale horizon dust."
     },
     {
-      "assetId": "sky.noon.harsh",
+      "assetId": "sky.noon.harsh_01",
       "kind": "sky",
       "provider": "polyhaven",
       "slug": "aarfontein_pan",
@@ -793,7 +793,7 @@
       "notes": "Desert dawn, warm low sun with haze over arid ground. The site sky for the dig chapters."
     },
     {
-      "assetId": "sky.dusk.desolation",
+      "assetId": "sky.dusk.desolation_01",
       "kind": "sky",
       "provider": "polyhaven",
       "slug": "valley_of_desolation",

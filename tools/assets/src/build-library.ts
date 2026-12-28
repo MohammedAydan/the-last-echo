@@ -92,6 +92,7 @@ interface LockEntry {
 
 interface RegistryEntry {
   assetId: string;
+  colliderPath?: string;
   kind: string;
   status: string;
   runtimePath: string;
@@ -117,6 +118,7 @@ interface CatalogEntry {
   readonly triangles: number | null;
   readonly sizeMeters: readonly [number, number, number] | null;
   readonly textureCapPixels: number | null;
+  readonly colliderPath: string | null;
   readonly bytes: number;
   readonly notes: string;
 }
@@ -160,7 +162,7 @@ const multiply = (matrix: readonly number[], point: readonly [number, number, nu
 ];
 
 /** World-space bounding box in metres, measured from the POSITION accessors. */
-const boundsMeters = (document: Document): [number, number, number] | null => {
+const boundsWorld = (document: Document): { min: [number, number, number]; max: [number, number, number] } | null => {
   let min: [number, number, number] = [Infinity, Infinity, Infinity];
   let max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
   let seen = false;
@@ -191,11 +193,92 @@ const boundsMeters = (document: Document): [number, number, number] | null => {
     if (!node.getParentNode()) visit(node);
   }
   if (!seen) return null;
-  const round = (value: number): number => Math.round(value * 100) / 100;
-  return [round(max[0] - min[0]), round(max[1] - min[1]), round(max[2] - min[2])];
+  return { min, max };
 };
 
-const buildMesh = async (item: LibraryItem, entry: LockEntry): Promise<{ triangles: number; size: readonly [number, number, number] | null; modifications: string }> => {
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+const sizeOf = (box: { min: [number, number, number]; max: [number, number, number] }): [number, number, number] => [
+  round2(box.max[0] - box.min[0]),
+  round2(box.max[1] - box.min[1]),
+  round2(box.max[2] - box.min[2]),
+];
+
+/**
+ * Scene-agent contract: the origin sits at the centre of the footprint on the
+ * ground, so the base of the model is y = 0. Source files keep their own origin.
+ */
+const bakeOrigin = (
+  document: Document,
+  box: { min: [number, number, number]; max: [number, number, number] },
+): void => {
+  const cx = (box.min[0] + box.max[0]) / 2;
+  const cz = (box.min[2] + box.max[2]) / 2;
+  const shift: [number, number, number] = [-cx, -box.min[1], -cz];
+  for (const node of document.getRoot().listNodes()) {
+    if (node.getParentNode()) continue;
+    const current = node.getTranslation();
+    node.setTranslation([current[0] + shift[0], current[1] + shift[1], current[2] + shift[2]]);
+  }
+};
+
+/** Axis-aligned box collider, base on y = 0, centred on the footprint. */
+const writeCollider = async (
+  item: LibraryItem,
+  size: readonly [number, number, number],
+): Promise<string | null> => {
+  const [width, height, depth] = size;
+  if (width <= 0 || height <= 0 || depth <= 0) return null;
+  const document = new Document();
+  document.createBuffer();
+  const x = width / 2;
+  const z = depth / 2;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  const faces: readonly [readonly [number, number, number][], readonly [number, number, number]][] = [
+    [[[-x, 0, -z], [x, 0, -z], [x, height, -z], [-x, height, -z]], [0, 0, -1]],
+    [[[x, 0, z], [-x, 0, z], [-x, height, z], [x, height, z]], [0, 0, 1]],
+    [[[-x, 0, z], [-x, 0, -z], [-x, height, -z], [-x, height, z]], [-1, 0, 0]],
+    [[[x, 0, -z], [x, 0, z], [x, height, z], [x, height, -z]], [1, 0, 0]],
+    [[[-x, height, -z], [x, height, -z], [x, height, z], [-x, height, z]], [0, 1, 0]],
+    [[[-x, 0, z], [x, 0, z], [x, 0, -z], [-x, 0, -z]], [0, -1, 0]],
+  ];
+  for (const [corners, normal] of faces) {
+    const base = positions.length / 3;
+    for (const corner of corners) {
+      positions.push(corner[0], corner[1], corner[2]);
+      normals.push(normal[0], normal[1], normal[2]);
+    }
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const position = document.createAccessor("Position").setType("VEC3").setArray(new Float32Array(positions));
+  const normal = document.createAccessor("Normal").setType("VEC3").setArray(new Float32Array(normals));
+  const index = document.createAccessor("Indices").setType("SCALAR").setArray(new Uint16Array(indices));
+  const primitive = document
+    .createPrimitive()
+    .setAttribute("POSITION", position)
+    .setAttribute("NORMAL", normal)
+    .setIndices(index);
+  const mesh = document.createMesh(`${item.assetId}_collider`).addPrimitive(primitive);
+  document
+    .createScene("collider")
+    .addChild(document.createNode(`${item.assetId}_collider`).setMesh(mesh));
+  const runtime = item.runtimePath.replace(/\.glb$/, "_collider.glb").replace("/props/", "/colliders/");
+  const destination = resolve(REPO_ROOT, runtime);
+  mkdirSync(dirname(destination), { recursive: true });
+  await io.write(destination, document);
+  return runtime;
+};
+
+const buildMesh = async (
+  item: LibraryItem,
+  entry: LockEntry,
+): Promise<{
+  triangles: number;
+  size: readonly [number, number, number] | null;
+  colliderPath: string | null;
+  modifications: string;
+}> => {
   const gltf = entry.files.find((file) => file.path.endsWith(".gltf"));
   if (!gltf) throw new Error(`${item.assetId}: no .gltf in the lock`);
   const sourcePath = resolve(REPO_ROOT, item.sourceDir, gltf.path);
@@ -218,12 +301,15 @@ const buildMesh = async (item: LibraryItem, entry: LockEntry): Promise<{ triangl
     if (triangles <= budget) break;
   }
   await resizeTextures(document, cap);
-  const size = boundsMeters(document);
+  const box = boundsWorld(document);
+  if (box) bakeOrigin(document, box);
+  const size = box ? sizeOf(box) : null;
+  const colliderPath = size ? await writeCollider(item, size) : null;
   const runtimePath = resolve(REPO_ROOT, item.runtimePath);
   mkdirSync(dirname(runtimePath), { recursive: true });
   await io.write(runtimePath, document);
-  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px; repacked as GLB`;
-  return { triangles, size, modifications };
+  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px; origin rebaked to footprint centre, base at y=0; repacked as GLB`;
+  return { triangles, size, colliderPath, modifications };
 };
 
 const loadJpeg = (path: string): Buffer => readFileSync(path);
@@ -401,6 +487,7 @@ const main = async (): Promise<void> => {
     try {
       let triangles: number | null = null;
       let size: readonly [number, number, number] | null = null;
+      let colliderPath: string | null = null;
       let modifications: string;
       let sourcePath: string | undefined;
 
@@ -408,6 +495,7 @@ const main = async (): Promise<void> => {
         const result = await buildMesh(item, entry);
         triangles = result.triangles;
         size = result.size;
+        colliderPath = result.colliderPath;
         modifications = result.modifications;
         const gltf = entry.files.find((file) => file.path.endsWith(".gltf"));
         sourcePath = gltf ? `${item.sourceDir}/${gltf.path}` : undefined;
@@ -445,6 +533,7 @@ const main = async (): Promise<void> => {
         runtimePath: item.runtimePath,
         licenseRecordId: item.licenseRecordId,
         ...(sourcePath ? { sourcePath } : {}),
+        ...(colliderPath ? { colliderPath } : {}),
         ...(triangles !== null ? { triangles } : {}),
         ...(item.notes ? { notes: item.notes } : {}),
       };
@@ -492,6 +581,7 @@ const main = async (): Promise<void> => {
         triangles,
         sizeMeters: size,
         textureCapPixels: item.textureCap ?? null,
+        colliderPath,
         bytes: runtimeBytes,
         notes: item.notes ?? "",
       });

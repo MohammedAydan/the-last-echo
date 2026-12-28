@@ -9,3 +9,8 @@ reports/*.png
 .env
 .env.*
 !.env.example
+
+# Downloaded CC0 sources are not committed: `pnpm fetch:library` reproduces
+# every file from assets/manifests/library-lock.json (md5 per file).
+/assets/source/ambientcg_*/
+/assets/source/polyhaven_*/
