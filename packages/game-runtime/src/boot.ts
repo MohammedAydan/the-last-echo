@@ -320,6 +320,14 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   };
   publishStatus(status);
 
+  // Where boot time goes. Each mark is a wall-clock timestamp; the capture
+  // tools read them and report the stages, so "boot is slow" is never a guess.
+  const bootMarks: Array<{ stage: string; atMs: number }> = [];
+  const mark = (stage: string): void => {
+    bootMarks.push({ stage, atMs: Math.round(performance.now()) });
+  };
+  mark("start");
+
   const interactions = createDefaultInteractions();
   const data = await loadRuntimeData({
     levelFile: options.levelFile ?? "giza/GIZA_FIELD_BASE.level.json",
@@ -346,11 +354,17 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   app.setCanvasResolution(RESOLUTION_AUTO);
   window.addEventListener("resize", () => app.resizeCanvas());
 
+  mark("level-data");
   const instances = await loadEntityAssets(app, data.value.level);
+  mark("entity-assets");
   const structureInstances = await loadStructureAssets(app, data.value.level, data.value.registry);
+  mark("structure-assets");
   const materialOverrides = await loadMaterialAssets(app, data.value.registry);
+  mark("material-assets");
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
+  mark("sky");
   const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures);
+  mark("scene-build");
 
   app.on("update", () => {
     status.frameCount += 1;
@@ -511,6 +525,8 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     entityCount: data.value.level.entities.length,
   });
 
+  mark("ready");
+  (globalThis as { __ECHO_BOOT__?: unknown }).__ECHO_BOOT__ = bootMarks;
   status.state = "ready";
   status.levelId = data.value.level.manifest.levelId;
   status.entityCount = data.value.level.entities.length;
