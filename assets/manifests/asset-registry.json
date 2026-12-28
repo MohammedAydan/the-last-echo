@@ -92,7 +92,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
       ]
     },
@@ -356,7 +356,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_crate_01/wooden_crate_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_wooden_large_collider.glb",
       "triangles": 3998,
-      "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets.",
+      "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -368,7 +368,8 @@
           "runtimePath": "assets/runtime/lod/crate_wooden_large_l2.glb",
           "triangles": 390
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.crate.wooden_02",
@@ -379,7 +380,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_crate_02/wooden_crate_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_wooden_small_collider.glb",
       "triangles": 2999,
-      "notes": "Smaller slatted crate. Reads as a finds box next to the trench.",
+      "notes": "Smaller slatted crate. Reads as a finds box next to the trench. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -389,9 +390,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crate_wooden_small_l2.glb",
-          "triangles": 315
+          "triangles": 477
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.crate.military_01",
@@ -402,14 +404,15 @@
       "sourcePath": "assets/source/polyhaven_wooden_military_crate/wooden_military_crate_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_military_collider.glb",
       "triangles": 3997,
-      "notes": "Long stencilled supply crate for expedition stores.",
+      "notes": "Long stencilled supply crate for expedition stores. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_military_l1.glb",
-          "triangles": 1610
+          "triangles": 1536
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.barrel.steel_01",
@@ -420,7 +423,7 @@
       "sourcePath": "assets/source/polyhaven_barrel_01/Barrel_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/barrel_steel_collider.glb",
       "triangles": 2682,
-      "notes": "Rusted steel drum. Fuel and water storage at the camp edge.",
+      "notes": "Rusted steel drum. Fuel and water storage at the camp edge. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -430,9 +433,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/barrel_steel_l2.glb",
-          "triangles": 352
+          "triangles": 479
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.barrel.wooden_01",
@@ -443,14 +447,15 @@
       "sourcePath": "assets/source/polyhaven_wine_barrel_01/wine_barrel_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/barrel_wooden_collider.glb",
       "triangles": 3998,
-      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp.",
+      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/barrel_wooden_l1.glb",
-          "triangles": 2000
+          "triangles": 2016
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.chest.wooden_01",
@@ -466,7 +471,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/chest_wooden_l1.glb",
-          "triangles": 1948
+          "triangles": 1952
         }
       ]
     },
@@ -479,14 +484,15 @@
       "sourcePath": "assets/source/polyhaven_wooden_ladder/wooden_ladder_1k.gltf",
       "colliderPath": "assets/runtime/colliders/ladder_wooden_long_collider.glb",
       "triangles": 2499,
-      "notes": "Long timber ladder for the trench and the shaft entrance.",
+      "notes": "Long timber ladder for the trench and the shaft entrance. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_l1.glb",
-          "triangles": 1485
+          "triangles": 1454
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.plank.board_01",
@@ -497,7 +503,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_cutting_board/wooden_cutting_board_1k.gltf",
       "colliderPath": "assets/runtime/colliders/plank_board_collider.glb",
       "triangles": 1500,
-      "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging.",
+      "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -509,7 +515,8 @@
           "runtimePath": "assets/runtime/lod/plank_board_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.table.field_01",
@@ -622,7 +629,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_bucket_01/wooden_bucket_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/bucket_wooden_collider.glb",
       "triangles": 1997,
-      "notes": "Staved bucket for spoil and water.",
+      "notes": "Staved bucket for spoil and water. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -632,9 +639,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bucket_wooden_l2.glb",
-          "triangles": 437
+          "triangles": 408
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.can.watering_01",
@@ -645,7 +653,7 @@
       "sourcePath": "assets/source/polyhaven_watering_can_metal_01/watering_can_metal_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/can_watering_collider.glb",
       "triangles": 1999,
-      "notes": "Galvanised watering can. Damping the spoil so it holds a section.",
+      "notes": "Galvanised watering can. Damping the spoil so it holds a section. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -655,9 +663,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/can_watering_l2.glb",
-          "triangles": 501
+          "triangles": 503
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.lamp.oil_01",
@@ -668,7 +677,7 @@
       "sourcePath": "assets/source/polyhaven_vintage_oil_lamp/vintage_oil_lamp_1k.gltf",
       "colliderPath": "assets/runtime/colliders/lamp_oil_collider.glb",
       "triangles": 2503,
-      "notes": "Kerosene table lamp with chimney. The work-tent light.",
+      "notes": "Kerosene table lamp with chimney. The work-tent light. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -678,9 +687,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/lamp_oil_l2.glb",
-          "triangles": 305
+          "triangles": 350
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.lantern.metal_01",
@@ -691,14 +701,20 @@
       "sourcePath": "assets/source/polyhaven_lantern_01/Lantern_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/lantern_metal_collider.glb",
       "triangles": 2430,
-      "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames.",
+      "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_metal_l1.glb",
           "triangles": 1195
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/lantern_metal_l2.glb",
+          "triangles": 688
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.lantern.wooden_01",
@@ -709,14 +725,15 @@
       "sourcePath": "assets/source/polyhaven_wooden_lantern_01/wooden_lantern_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/lantern_wooden_collider.glb",
       "triangles": 2032,
-      "notes": "Wood and glass lantern for the trench rail.",
+      "notes": "Wood and glass lantern for the trench rail. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_wooden_l1.glb",
-          "triangles": 1028
+          "triangles": 924
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.vessel.vase_01",
@@ -745,7 +762,7 @@
       "sourcePath": "assets/source/polyhaven_jug_01/jug_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/pottery_jug_collider.glb",
       "triangles": 2000,
-      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find.",
+      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -755,9 +772,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/pottery_jug_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.board.chalkboard_01",
@@ -768,14 +786,15 @@
       "sourcePath": "assets/source/polyhaven_standing_chalkboard/standing_chalkboard_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/board_chalkboard_collider.glb",
       "triangles": 2372,
-      "notes": "A-frame chalkboard. The site register and section numbers.",
+      "notes": "A-frame chalkboard. The site register and section numbers. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/board_chalkboard_l1.glb",
-          "triangles": 1190
+          "triangles": 806
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.rock.sandstone_01",
@@ -968,14 +987,15 @@
       "sourcePath": "assets/source/polyhaven_ladder_sectioned_01/ladder_sectioned_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/ladder_wooden_long_01_collider.glb",
       "triangles": 3000,
-      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance.",
+      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_01_l1.glb",
-          "triangles": 1748
+          "triangles": 1730
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.ladder.leaning_01",
@@ -1905,7 +1925,7 @@
       "sourcePath": "assets/source/polyhaven_metal_jug/metal_jug_1k.gltf",
       "colliderPath": "assets/runtime/colliders/metal_01_collider.glb",
       "triangles": 3000,
-      "notes": "Metal water jug for the mess table.",
+      "notes": "Metal water jug for the mess table. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1915,9 +1935,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/metal_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.shoring.pier_01",
@@ -1933,7 +1954,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/pier_01_l1.glb",
-          "triangles": 1607
+          "triangles": 1170
         }
       ]
     },
@@ -1946,14 +1967,20 @@
       "sourcePath": "assets/source/polyhaven_old_bed_frame/old_bed_frame_1k.gltf",
       "colliderPath": "assets/runtime/colliders/iron_01_collider.glb",
       "triangles": 3998,
-      "notes": "Iron bed frame for the sleeping tent.",
+      "notes": "Iron bed frame for the sleeping tent. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/iron_01_l1.glb",
           "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/iron_01_l2.glb",
+          "triangles": 856
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.compass.brass_01",
@@ -1964,14 +1991,15 @@
       "sourcePath": "assets/source/polyhaven_seadogs_compass/seadogs_compass_1k.gltf",
       "colliderPath": "assets/runtime/colliders/brass_01_collider.glb",
       "triangles": 2997,
-      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render.",
+      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/brass_01_l1.glb",
-          "triangles": 1263
+          "triangles": 1125
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.basket.wicker_02",
@@ -1982,7 +2010,7 @@
       "sourcePath": "assets/source/polyhaven_wicker_basket_01/wicker_basket_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/wicker_02_collider.glb",
       "triangles": 2468,
-      "notes": "Open wicker basket for finds and tools.",
+      "notes": "Open wicker basket for finds and tools. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -1992,9 +2020,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_02_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.basket.wicker_03",
@@ -2005,7 +2034,7 @@
       "sourcePath": "assets/source/polyhaven_wicker_basket_02/wicker_basket_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/wicker_03_collider.glb",
       "triangles": 2998,
-      "notes": "Wicker basket with a lid.",
+      "notes": "Wicker basket with a lid. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2015,9 +2044,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_03_l2.glb",
-          "triangles": 296
+          "triangles": 478
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.broom.wooden_01",
@@ -2028,7 +2058,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_broom/wooden_broom_1k.gltf",
       "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
       "triangles": 2991,
-      "notes": "Wooden broom for sweeping the trench edge.",
+      "notes": "Wooden broom for sweeping the trench edge. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2038,9 +2068,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
+          "triangles": 476
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.bucket.wooden_02",
@@ -2051,7 +2082,7 @@
       "sourcePath": "assets/source/polyhaven_wooden_bucket_02/wooden_bucket_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/wooden_02_collider.glb",
       "triangles": 2998,
-      "notes": "Second wooden bucket, different staves.",
+      "notes": "Second wooden bucket, different staves. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2061,9 +2092,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_02_l2.glb",
-          "triangles": 588
+          "triangles": 586
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "prop.ladder.wooden_04",
@@ -2084,7 +2116,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
-          "triangles": 373
+          "triangles": 480
         }
       ]
     },
@@ -2121,7 +2153,8 @@
       "colliderPath": "assets/runtime/colliders/sarcophagus_harkhebit_collider.glb",
       "triangles": 15999,
       "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that.",
-      "lods": []
+      "lods": [],
+      "cullDistance": 60
     },
     {
       "assetId": "prop.statue.horus_falcon",
@@ -2142,7 +2175,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_horus_falcon_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2177,7 +2210,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_khonsu_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2200,7 +2233,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2223,7 +2256,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2269,7 +2302,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_pen_menkh_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2292,7 +2325,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_amun_ra_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ]
     },
@@ -2315,7 +2348,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ]
     },
@@ -2328,7 +2361,7 @@
       "sourcePath": "assets/source/polyhaven_dead_quiver_branch_01/dead_quiver_branch_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/bush_quiver_01_collider.glb",
       "triangles": 3998,
-      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG.",
+      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
       "lods": [
         {
           "level": 1,
@@ -2338,9 +2371,10 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bush_quiver_01_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
       "assetId": "env.veg.bark_debris_01",
@@ -2702,78 +2736,236 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l2.glb",
-          "triangles": 591
+          "triangles": 430
         }
-      ]
+      ],
+      "cullDistance": 35
     },
     {
-      "assetId": "prop.statue.thoth",
+      "assetId": "mat.ground.dry_crust_01",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/ground_dry_crust.glb",
+      "licenseRecordId": "PH_TEX_DRY_GROUND_01",
+      "sourcePath": "assets/source/polyhaven_tex_dry_ground_01/dry_ground_01_Diffuse_1k.jpg",
+      "triangles": 2,
+      "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
+    },
+    {
+      "assetId": "mat.relief.hiero_panel_a",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_a.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "triangles": 2,
+      "notes": "Inscribed panel from the RMO relief, the whole inscribed slab: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
+    },
+    {
+      "assetId": "mat.relief.hiero_panel_b",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_b.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "triangles": 2,
+      "notes": "Inscribed panel from the RMO relief, the owl glyph: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
+    },
+    {
+      "assetId": "mat.relief.hiero_panel_c",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/relief_hiero_panel_c.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "triangles": 2,
+      "notes": "Inscribed panel from the RMO relief, the glyph below the owl: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
+    },
+    {
+      "assetId": "mat.rock.bedrock_face_01",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/rock_bedrock_face.glb",
+      "licenseRecordId": "PH_TEX_ROCK_FACE_03",
+      "sourcePath": "assets/source/polyhaven_tex_rock_face_03/rock_face_03_Diffuse_1k.jpg",
+      "triangles": 2,
+      "notes": "Limestone bedrock face, 2.7 m tile: pale, rough, not thin-bedded, so a dig wall reads as rock instead of timber. Poly Haven rock_face_03, CC0. Ships its height map for the displaced wall builder."
+    },
+    {
+      "assetId": "mat.rock.cliff_side_01",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/rock_cliff_side.glb",
+      "licenseRecordId": "PH_TEX_CLIFF_SIDE",
+      "sourcePath": "assets/source/polyhaven_tex_cliff_side/cliff_side_Diffuse_1k.jpg",
+      "triangles": 2,
+      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface."
+    },
+    {
+      "assetId": "mat.rock.excavated_soil_wall_01",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/rock_excavated_soil_wall.glb",
+      "licenseRecordId": "PH_TEX_EXCAVATED_SOIL_WALL",
+      "sourcePath": "assets/source/polyhaven_tex_excavated_soil_wall/excavated_soil_wall_Diffuse_1k.jpg",
+      "triangles": 2,
+      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface."
+    },
+    {
+      "assetId": "mat.rock.quarry_wall_01",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/rock_quarry_wall.glb",
+      "licenseRecordId": "PH_TEX_QUARRY_WALL",
+      "sourcePath": "assets/source/polyhaven_tex_quarry_wall/quarry_wall_Diffuse_1k.jpg",
+      "triangles": 2,
+      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface."
+    },
+    {
+      "assetId": "mat.sand.trampled_01",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/sand_trampled.glb",
+      "licenseRecordId": "PH_TEX_SAND_01",
+      "sourcePath": "assets/source/polyhaven_tex_sand_01/sand_01_Diffuse_1k.jpg",
+      "triangles": 2,
+      "notes": "Sand 01 at a 1.5 m tile: trampled sand-clay for the working surfaces of the dig. Tile size 1.5 m: set UVs so one texture repeat covers 1.5 m on the surface."
+    },
+    {
+      "assetId": "prop.relief.false_door_hero",
       "kind": "prop",
       "status": "ready",
-      "runtimePath": "assets/runtime/props/thoth.glb",
-      "licenseRecordId": "IA_THOTH",
-      "sourcePath": "assets/source/ia_thoth/thoth.gltf",
-      "colliderPath": "assets/runtime/colliders/thoth_collider.glb",
+      "runtimePath": "assets/runtime/props/relief_false_door.glb",
+      "licenseRecordId": "SKF_FALSE_DOOR",
+      "sourcePath": "assets/source/sketchfab_false_door/scene.gltf",
+      "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
+      "triangles": 21386,
+      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and....",
+      "lods": []
+    },
+    {
+      "assetId": "prop.relief.hiero_slab_hero",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/relief_hiero_slab.glb",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "sourcePath": "assets/source/sketchfab_hiero_relief/scene.gltf",
+      "colliderPath": "assets/runtime/colliders/relief_hiero_slab_collider.glb",
+      "triangles": 33265,
+      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm."
+    },
+    {
+      "assetId": "prop.relief.horus",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/relief_horus.glb",
+      "licenseRecordId": "IA_RELIEF_HORUS",
+      "sourcePath": "assets/source/ia_relief_horus/relief_horus.gltf",
       "triangles": 8000,
-      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies t...",
+      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile a...",
       "lods": [
         {
           "level": 1,
-          "runtimePath": "assets/runtime/lod/thoth_l1.glb",
+          "runtimePath": "assets/runtime/lod/relief_horus_l1.glb",
           "triangles": 1200
         },
         {
           "level": 2,
-          "runtimePath": "assets/runtime/lod/thoth_l2.glb",
+          "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
           "triangles": 300
         }
       ]
     },
     {
-      "assetId": "prop.statue.osiris",
+      "assetId": "prop.relief.queen",
       "kind": "prop",
       "status": "ready",
-      "runtimePath": "assets/runtime/props/osiris.glb",
-      "licenseRecordId": "IA_OSIRIS",
-      "sourcePath": "assets/source/ia_osiris/osiris.gltf",
-      "colliderPath": "assets/runtime/colliders/osiris_collider.glb",
-      "triangles": 7998,
-      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies...",
+      "runtimePath": "assets/runtime/props/relief_queen.glb",
+      "licenseRecordId": "IA_RELIEF_QUEEN",
+      "sourcePath": "assets/source/ia_relief_queen/relief_queen.gltf",
+      "triangles": 7996,
+      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile a...",
       "lods": [
         {
           "level": 1,
-          "runtimePath": "assets/runtime/lod/osiris_l1.glb",
-          "triangles": 1200
+          "runtimePath": "assets/runtime/lod/relief_queen_l1.glb",
+          "triangles": 1198
         },
         {
           "level": 2,
-          "runtimePath": "assets/runtime/lod/osiris_l2.glb",
+          "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
           "triangles": 300
         }
       ]
     },
     {
-      "assetId": "prop.statue.brooklyn_woman",
+      "assetId": "prop.sandbag.pile_scan",
       "kind": "prop",
       "status": "ready",
-      "runtimePath": "assets/runtime/props/brooklyn_woman.glb",
-      "licenseRecordId": "IA_BROOKLYN_WOMAN",
-      "sourcePath": "assets/source/ia_brooklyn_woman/brooklyn_woman.gltf",
-      "colliderPath": "assets/runtime/colliders/brooklyn_woman_collider.glb",
-      "triangles": 8000,
-      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and...",
+      "runtimePath": "assets/runtime/props/sandbag_pile_scan_01.glb",
+      "licenseRecordId": "TEVY_SACK_05",
+      "colliderPath": "assets/runtime/colliders/sandbag_pile_scan_01_collider.glb",
+      "triangles": 6000,
+      "notes": "Six scanned sacks stacked three-two-one, 0.59 x 0.48 x 0.99 m, 8496 tris. One mesh, one material: instance it, do not place six.",
       "lods": [
         {
           "level": 1,
-          "runtimePath": "assets/runtime/lod/brooklyn_woman_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
-          "triangles": 300
+          "runtimePath": "assets/runtime/lod/sandbag_pile_scan_01_l1.glb",
+          "triangles": 2568
         }
       ]
+    },
+    {
+      "assetId": "prop.sandbag.scan_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_scan_01.glb",
+      "licenseRecordId": "TEVY_SACK_01",
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
+      "triangles": 1000,
+      "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant.",
+      "shadowCaster": true
+    },
+    {
+      "assetId": "prop.sandbag.scan_02",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_scan_02.glb",
+      "licenseRecordId": "TEVY_SACK_02",
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
+      "triangles": 1000,
+      "notes": "Scanned burlap sack, compressed variant: settled 0.40, wider. Bottom course of a stack.",
+      "shadowCaster": true
+    },
+    {
+      "assetId": "prop.sandbag.scan_03",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_scan_03.glb",
+      "licenseRecordId": "TEVY_SACK_03",
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
+      "triangles": 1000,
+      "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped.",
+      "shadowCaster": true
+    },
+    {
+      "assetId": "prop.sandbag.scan_04",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_scan_04.glb",
+      "licenseRecordId": "TEVY_SACK_04",
+      "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",
+      "triangles": 1000,
+      "notes": "Scanned burlap sack, flat variant: settled 0.33. Top course and half-buried bags.",
+      "shadowCaster": true
+    },
+    {
+      "assetId": "prop.sarcophagus.aset_iri_khites",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
+      "licenseRecordId": "SKF_ASET_SARCOPHAGUS",
+      "sourcePath": "assets/source/sketchfab_sarcophagus_aset/scene.gltf",
+      "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
+      "triangles": 39995,
+      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul..."
     },
     {
       "assetId": "prop.statue.anubis",
@@ -2822,24 +3014,24 @@
       ]
     },
     {
-      "assetId": "prop.statue.taweret",
+      "assetId": "prop.statue.brooklyn_woman",
       "kind": "prop",
       "status": "ready",
-      "runtimePath": "assets/runtime/props/taweret.glb",
-      "licenseRecordId": "IA_TAWERET",
-      "sourcePath": "assets/source/ia_taweret/taweret.gltf",
-      "colliderPath": "assets/runtime/colliders/taweret_collider.glb",
-      "triangles": 7984,
-      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and appli...",
+      "runtimePath": "assets/runtime/props/brooklyn_woman.glb",
+      "licenseRecordId": "IA_BROOKLYN_WOMAN",
+      "sourcePath": "assets/source/ia_brooklyn_woman/brooklyn_woman.gltf",
+      "colliderPath": "assets/runtime/colliders/brooklyn_woman_collider.glb",
+      "triangles": 8000,
+      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and...",
       "lods": [
         {
           "level": 1,
-          "runtimePath": "assets/runtime/lod/taweret_l1.glb",
-          "triangles": 1198
+          "runtimePath": "assets/runtime/lod/brooklyn_woman_l1.glb",
+          "triangles": 1200
         },
         {
           "level": 2,
-          "runtimePath": "assets/runtime/lod/taweret_l2.glb",
+          "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
           "triangles": 300
         }
       ]
@@ -2868,6 +3060,29 @@
       ]
     },
     {
+      "assetId": "prop.statue.osiris",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/osiris.glb",
+      "licenseRecordId": "IA_OSIRIS",
+      "sourcePath": "assets/source/ia_osiris/osiris.gltf",
+      "colliderPath": "assets/runtime/colliders/osiris_collider.glb",
+      "triangles": 7998,
+      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies...",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/osiris_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/osiris_l2.glb",
+          "triangles": 300
+        }
+      ]
+    },
+    {
       "assetId": "prop.statue.sphinx_hatshepsut",
       "kind": "prop",
       "status": "ready",
@@ -2891,110 +3106,50 @@
       ]
     },
     {
-      "assetId": "prop.relief.horus",
+      "assetId": "prop.statue.taweret",
       "kind": "prop",
       "status": "ready",
-      "runtimePath": "assets/runtime/props/relief_horus.glb",
-      "licenseRecordId": "IA_RELIEF_HORUS",
-      "sourcePath": "assets/source/ia_relief_horus/relief_horus.gltf",
-      "triangles": 8000,
-      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile a...",
+      "runtimePath": "assets/runtime/props/taweret.glb",
+      "licenseRecordId": "IA_TAWERET",
+      "sourcePath": "assets/source/ia_taweret/taweret.gltf",
+      "colliderPath": "assets/runtime/colliders/taweret_collider.glb",
+      "triangles": 7984,
+      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and appli...",
       "lods": [
         {
           "level": 1,
-          "runtimePath": "assets/runtime/lod/relief_horus_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
-          "triangles": 300
-        }
-      ]
-    },
-    {
-      "assetId": "prop.relief.queen",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/relief_queen.glb",
-      "licenseRecordId": "IA_RELIEF_QUEEN",
-      "sourcePath": "assets/source/ia_relief_queen/relief_queen.gltf",
-      "triangles": 7996,
-      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile a...",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/relief_queen_l1.glb",
+          "runtimePath": "assets/runtime/lod/taweret_l1.glb",
           "triangles": 1198
         },
         {
           "level": 2,
-          "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
+          "runtimePath": "assets/runtime/lod/taweret_l2.glb",
           "triangles": 300
         }
       ]
     },
     {
-      "assetId": "mat.rock.excavated_soil_wall_01",
-      "kind": "mat",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/rock_excavated_soil_wall.glb",
-      "licenseRecordId": "PH_TEX_EXCAVATED_SOIL_WALL",
-      "sourcePath": "assets/source/polyhaven_tex_excavated_soil_wall/excavated_soil_wall_Diffuse_1k.jpg",
-      "triangles": 2,
-      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface."
-    },
-    {
-      "assetId": "mat.rock.cliff_side_01",
-      "kind": "mat",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/rock_cliff_side.glb",
-      "licenseRecordId": "PH_TEX_CLIFF_SIDE",
-      "sourcePath": "assets/source/polyhaven_tex_cliff_side/cliff_side_Diffuse_1k.jpg",
-      "triangles": 2,
-      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface."
-    },
-    {
-      "assetId": "mat.rock.quarry_wall_01",
-      "kind": "mat",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/rock_quarry_wall.glb",
-      "licenseRecordId": "PH_TEX_QUARRY_WALL",
-      "sourcePath": "assets/source/polyhaven_tex_quarry_wall/quarry_wall_Diffuse_1k.jpg",
-      "triangles": 2,
-      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface."
-    },
-    {
-      "assetId": "mat.sand.trampled_01",
-      "kind": "mat",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/sand_trampled.glb",
-      "licenseRecordId": "PH_TEX_SAND_01",
-      "sourcePath": "assets/source/polyhaven_tex_sand_01/sand_01_Diffuse_1k.jpg",
-      "triangles": 2,
-      "notes": "Sand 01 at a 1.5 m tile: trampled sand-clay for the working surfaces of the dig. Tile size 1.5 m: set UVs so one texture repeat covers 1.5 m on the surface."
-    },
-    {
-      "assetId": "mat.ground.dry_crust_01",
-      "kind": "mat",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/ground_dry_crust.glb",
-      "licenseRecordId": "PH_TEX_DRY_GROUND_01",
-      "sourcePath": "assets/source/polyhaven_tex_dry_ground_01/dry_ground_01_Diffuse_1k.jpg",
-      "triangles": 2,
-      "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
-    },
-    {
-      "assetId": "prop.relief.false_door_hero",
+      "assetId": "prop.statue.thoth",
       "kind": "prop",
       "status": "ready",
-      "runtimePath": "assets/runtime/props/relief_false_door.glb",
-      "licenseRecordId": "SKF_FALSE_DOOR",
-      "sourcePath": "assets/source/sketchfab_false_door/scene.gltf",
-      "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
-      "triangles": 21386,
-      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and....",
-      "lods": []
+      "runtimePath": "assets/runtime/props/thoth.glb",
+      "licenseRecordId": "IA_THOTH",
+      "sourcePath": "assets/source/ia_thoth/thoth.gltf",
+      "colliderPath": "assets/runtime/colliders/thoth_collider.glb",
+      "triangles": 8000,
+      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies t...",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/thoth_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/thoth_l2.glb",
+          "triangles": 300
+        }
+      ]
     },
     {
       "assetId": "env.rock.namaqualand_boulder_02",
@@ -3490,17 +3645,6 @@
       "notes": "Qwantani Dusk 1 (Pure Sky), dusk, partly_cloudy, low contrast. Sky only, dusk, very flat (2.0 EV). Dome for after-sunset scenes."
     },
     {
-      "assetId": "prop.relief.hiero_slab_hero",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/relief_hiero_slab.glb",
-      "licenseRecordId": "SKF_HIERO_SLAB",
-      "sourcePath": "assets/source/sketchfab_hiero_relief/scene.gltf",
-      "colliderPath": "assets/runtime/colliders/relief_hiero_slab_collider.glb",
-      "triangles": 33265,
-      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm."
-    },
-    {
       "assetId": "prop.statue.tjairy_hathor",
       "kind": "prop",
       "status": "ready",
@@ -3510,17 +3654,6 @@
       "colliderPath": "assets/runtime/colliders/statue_tjairy_hathor_collider.glb",
       "triangles": 19908,
       "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it."
-    },
-    {
-      "assetId": "prop.sarcophagus.aset_iri_khites",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
-      "licenseRecordId": "SKF_ASET_SARCOPHAGUS",
-      "sourcePath": "assets/source/sketchfab_sarcophagus_aset/scene.gltf",
-      "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
-      "triangles": 39995,
-      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul..."
     },
     {
       "assetId": "mat.relief.hiero_wall_a",
@@ -3580,104 +3713,6 @@
       "runtimePath": "assets/runtime/audio/step_wood_metal_rubble_cc0.wav",
       "licenseRecordId": "audio.ambience.wood_metal_cc0_bed",
       "notes": "loganzsound, CC0. 14.4 s one-shot, 32k mono, peak -1.0. Walk loop, not a one-shot."
-    },
-    {
-      "assetId": "mat.relief.hiero_panel_a",
-      "kind": "mat",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/relief_hiero_panel_a.glb",
-      "licenseRecordId": "SKF_HIERO_SLAB",
-      "triangles": 2,
-      "notes": "Inscribed panel from the RMO relief, the whole inscribed slab: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
-    },
-    {
-      "assetId": "mat.relief.hiero_panel_b",
-      "kind": "mat",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/relief_hiero_panel_b.glb",
-      "licenseRecordId": "SKF_HIERO_SLAB",
-      "triangles": 2,
-      "notes": "Inscribed panel from the RMO relief, the owl glyph: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
-    },
-    {
-      "assetId": "mat.relief.hiero_panel_c",
-      "kind": "mat",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/relief_hiero_panel_c.glb",
-      "licenseRecordId": "SKF_HIERO_SLAB",
-      "triangles": 2,
-      "notes": "Inscribed panel from the RMO relief, the glyph below the owl: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
-    },
-    {
-      "assetId": "mat.rock.bedrock_face_01",
-      "kind": "mat",
-      "status": "ready",
-      "runtimePath": "assets/runtime/materials/rock_bedrock_face.glb",
-      "licenseRecordId": "PH_TEX_ROCK_FACE_03",
-      "sourcePath": "assets/source/polyhaven_tex_rock_face_03/rock_face_03_Diffuse_1k.jpg",
-      "triangles": 2,
-      "notes": "Limestone bedrock face, 2.7 m tile: pale, rough, not thin-bedded, so a dig wall reads as rock instead of timber. Poly Haven rock_face_03, CC0. Ships its height map for the displaced wall builder."
-    },
-    {
-      "assetId": "prop.sandbag.pile_scan",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_pile_scan_01.glb",
-      "licenseRecordId": "TEVY_SACK_05",
-      "colliderPath": "assets/runtime/colliders/sandbag_pile_scan_01_collider.glb",
-      "triangles": 6000,
-      "notes": "Six scanned sacks stacked three-two-one, 0.59 x 0.48 x 0.99 m, 8496 tris. One mesh, one material: instance it, do not place six.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/sandbag_pile_scan_01_l1.glb",
-          "triangles": 2568
-        }
-      ]
-    },
-    {
-      "assetId": "prop.sandbag.scan_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_scan_01.glb",
-      "licenseRecordId": "TEVY_SACK_01",
-      "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
-      "triangles": 1000,
-      "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant.",
-      "shadowCaster": true
-    },
-    {
-      "assetId": "prop.sandbag.scan_02",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_scan_02.glb",
-      "licenseRecordId": "TEVY_SACK_02",
-      "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
-      "triangles": 1000,
-      "notes": "Scanned burlap sack, compressed variant: settled 0.40, wider. Bottom course of a stack.",
-      "shadowCaster": true
-    },
-    {
-      "assetId": "prop.sandbag.scan_03",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_scan_03.glb",
-      "licenseRecordId": "TEVY_SACK_03",
-      "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
-      "triangles": 1000,
-      "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped.",
-      "shadowCaster": true
-    },
-    {
-      "assetId": "prop.sandbag.scan_04",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/sandbag_scan_04.glb",
-      "licenseRecordId": "TEVY_SACK_04",
-      "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",
-      "triangles": 1000,
-      "notes": "Scanned burlap sack, flat variant: settled 0.33. Top course and half-buried bags.",
-      "shadowCaster": true
     }
   ]
 }
