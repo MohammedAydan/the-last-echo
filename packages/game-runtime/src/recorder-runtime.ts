@@ -346,12 +346,13 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
   window.addEventListener("keyup", onKeyUp);
 
   // E on a station: pulse it, strike it, or inspect the gate.
-  const nearestStation = (): { id: InteractionId; entityId: string } | null => {
+  const nearestStation = (wanted?: InteractionId): { id: InteractionId; entityId: string } | null => {
     const snapshot = player.snapshot();
     const eye: Vec3 = [snapshot.position[0], snapshot.position[1] + 1.6, snapshot.position[2]];
     let best: { distance: number; id: InteractionId; entityId: string } | null = null;
     for (const entity of level.entities) {
       if (!entity.interactive || entity.interactionId === undefined) continue;
+      if (wanted !== undefined && entity.interactionId !== wanted) continue;
       const distance = Math.hypot(entity.position[0] - eye[0], entity.position[1] - eye[1], entity.position[2] - eye[2]);
       if (distance > 4.5) continue;
       if (best === null || distance < best.distance) {
@@ -387,20 +388,15 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
   };
 
   setRecorderInteractionHost({
-    handle: async (): Promise<InteractionResult> => {
-      const station = nearestStation();
+    handle: async (id: InteractionId): Promise<InteractionResult> => {
+      // The interaction runtime owns the E key; this only decides what the
+      // station that was looked at actually does.
+      const station = nearestStation(id);
       if (station !== null) interactWith(station.entityId);
       return { kind: "handled", events: [] };
     },
   });
 
-  const onInteractKey = (event: KeyboardEvent): void => {
-    if (event.code !== "KeyE" || event.repeat) return;
-    const station = nearestStation();
-    if (station !== null) interactWith(station.entityId);
-    void audio;
-  };
-  window.addEventListener("keydown", onInteractKey);
 
   const tick = (dt: number): void => {
     recorder.tick(dt, captureSample());
@@ -434,7 +430,6 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
       options.app.off("update", tick);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("keydown", onInteractKey);
       setRecorderInteractionHost(null);
       panel.remove();
     },

@@ -181,6 +181,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
           playerPosition: () => player.snapshot().position,
         });
 
+  // The recorder and any later station write story events through this hook.
+  if (interaction !== null) window.__ECHO_STORY__ = interaction.story;
+
   const resolver = createResolver(data.value.registry);
   const audio = createAudioRuntime({
     app,
