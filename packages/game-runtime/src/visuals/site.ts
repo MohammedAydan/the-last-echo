@@ -266,7 +266,7 @@ export interface GroundSurface {
   readonly tileMetres: number;
 }
 
-export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID): Entity => {
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
   for (const cut of cuts) {
@@ -283,6 +283,19 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
   const [originX, originZ] = grid.origin;
   for (let x = Math.max(-bounds.x / 2, originX - 160); x < Math.min(bounds.x / 2, originX + 160); x += cell) xs.add(Math.round(x * 100) / 100);
   for (let z = Math.max(-bounds.z / 2, originZ - 60); z < Math.min(bounds.z / 2, originZ + 60); z += cell) zs.add(Math.round(z * 100) / 100);
+  // A surface that is chosen per cell can only follow a curved outline as
+  // closely as the grid allows. A dry pool is 38 m by 18 m on an 8 m grid, so
+  // it quantises to a rectangle with hard edges and reads as a hole. The cells
+  // over a pool are cut finer, and only there: the pool outline then follows
+  // its own ellipse to within two metres instead of eight.
+  for (const [poolX, poolZ, radiusX, radiusZ] of regions) {
+    for (let x = poolX - radiusX; x <= poolX + radiusX; x += regionStep) {
+      if (x > -bounds.x / 2 && x < bounds.x / 2) xs.add(Math.round(x * 100) / 100);
+    }
+    for (let z = poolZ - radiusZ; z <= poolZ + radiusZ; z += regionStep) {
+      if (z > -bounds.z / 2 && z < bounds.z / 2) zs.add(Math.round(z * 100) / 100);
+    }
+  }
 
   const xList = [...xs].sort((a, b) => a - b);
   const zList = [...zs].sort((a, b) => a - b);
@@ -307,11 +320,13 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       const slab = surface.material.clone();
       slab.diffuseMapTiling = new Vec2(width / tile, depth / tile);
       slab.normalMapTiling = new Vec2(width / tile, depth / tile);
-      // Every slab samples from a different corner of the texture. Shared
-      // tiling repeats the same grain in a grid, which reads as a pattern from
-      // a few metres away; the hash keeps the world identical on every load.
-      const offsetX = ((ix * 37 + iz * 11) % 7) / 7;
-      const offsetZ = ((ix * 13 + iz * 29) % 5) / 5;
+      // One texture space for the whole plateau, not one per slab. Each slab
+      // used to pick its own corner of the map, which broke the grain at every
+      // cell edge: a straight line with a jump of scale across it. The offset
+      // is now the slab's own world position in tiles, so the map is continuous
+      // across the join however the cells are cut.
+      const offsetX = ((x0 / tile) % 1 + 1) % 1;
+      const offsetZ = ((z0 / tile) % 1 + 1) % 1;
       slab.diffuseMapOffset = new Vec2(offsetX, offsetZ);
       slab.normalMapOffset = new Vec2(offsetX, offsetZ);
       // A second sample of the same map, rotated 90 degrees and 2.7x larger.
@@ -322,6 +337,7 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
         slab.diffuseDetailMapTiling = new Vec2(width / (tile * 2.7), depth / (tile * 2.7));
         slab.diffuseDetailMapRotation = 90;
         slab.diffuseDetailMode = "overlay";
+        slab.diffuseDetailMapOffset = new Vec2(((x0 / (tile * 2.7)) % 1 + 1) % 1, ((z0 / (tile * 2.7)) % 1 + 1) % 1);
       }
       // Large-scale variation, one value per slab. It stays inside a few percent
       // on purpose: a stronger tint turns every slab edge into a visible line,

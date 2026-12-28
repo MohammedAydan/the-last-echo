@@ -187,7 +187,7 @@ export const buildScene = (
   buildGround(app, root, bounds, cuts, surfaceAt, {
     size: groundCells?.size ?? DEFAULT_GROUND_GRID.size,
     origin: groundCells?.origin ?? DEFAULT_GROUND_GRID.origin,
-  });
+  }, DRY_POOLS);
 
   // The far ground starts exactly where the plateau ends, so it goes in before
   // anything is placed on the ground and everything can ask it for a height.
