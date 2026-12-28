@@ -13,7 +13,7 @@
  * merged mesh cannot be swapped per object. Chunked, the far half of the pit
  * still drops out of the frame when the camera turns away from it.
  */
-import { Entity, Geometry, Mesh, MeshInstance, type Application, type Material } from "playcanvas";
+import { Entity, Geometry, Mat4, Mesh, MeshInstance, type Application, type Material } from "playcanvas";
 
 export interface StaticMergeOptions {
   /** Metres. Pieces whose centres fall in the same cell merge together. */
@@ -39,6 +39,16 @@ const CHUNK_KEY = (x: number, z: number, size: number): string =>
  * Returns the number of draws the group now costs, or -1 if it was left alone.
  */
 export const mergeStaticGroup = (app: Application, group: Entity, options: StaticMergeOptions): number => {
+  // The pieces were parented and positioned a moment ago, and their world
+  // matrices are only correct once the hierarchy has been walked: reading a
+  // stale matrix here would weld every piece to the origin.
+  group.syncHierarchy();
+  // The merged mesh is a child of this group, so its vertices have to be in the
+  // group's own space: world coordinates here would be transformed a second
+  // time by the group's own position, and every welded piece would land
+  // somewhere else in the scene.
+  const toGroup = group.getWorldTransform().clone().invert();
+
   const buckets = new Map<string, Bucket>();
   const consumed: Entity[] = [];
 
@@ -79,7 +89,7 @@ export const mergeStaticGroup = (app: Application, group: Entity, options: Stati
     mesh.getIndices(indices);
     if (positions.length === 0 || indices.length === 0) return;
 
-    const world = entity.getWorldTransform();
+    const world = new Mat4().mul2(toGroup, entity.getWorldTransform());
     const m = world.data as ArrayLike<number>;
     const at = (index: number): number => m[index] ?? 0;
     const base = bucket.positions.length / 3;
