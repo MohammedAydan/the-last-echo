@@ -7,6 +7,7 @@ describe("audio vet licence gate", () => {
       "CC0",
       "CC0 1.0",
       "CC-BY-3.0",
+      "CC-BY 3.0",
       "CC BY 3.0",
       "CC-BY-4.0",
       "CC BY 4.0",
