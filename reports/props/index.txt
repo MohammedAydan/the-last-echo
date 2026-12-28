@@ -1,1 +1,1 @@
-_rope - /workspace/repo-fresh/reports/props/_rope.png
+rope_coil_01 - /workspace/repo-fresh/reports/props/rope_coil_01_close.png

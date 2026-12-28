@@ -42,3 +42,22 @@ A photogrammetry scan carries its detail in the baked albedo, not in the
 geometry. Swapping its material for a flat tiling material removes the baked
 occlusion and the object stops reading: check a scan with its own texture before
 judging it.
+
+## Scan normals: drop them
+
+A photogrammetry scan ships per-vertex normals that disagree from triangle to
+triangle, because every vertex was estimated from a different set of photos.
+On a decimated mesh those disagreements turn into a light/dark patchwork: one
+triangle lit, its neighbour dark, no relation to the shape. It looks like a
+broken texture and it is not one.
+
+`process-scan.mjs` therefore strips the normal attribute from every primitive.
+The surface then takes its normals from the material's normal map (or from the
+mesh's own face normals when the material has none), which is smooth and
+consistent. Do not put the scan's normals back to "keep detail" - the detail
+that survives decimation is in the albedo, not in the normals.
+
+The same pass replaces the scan's fragmented UV atlas with a planar or
+cylindrical projection (`canvas-uv.mjs`, `finalize-scan.mjs`): a decimated scan
+keeps only a scatter of the atlas islands, so the original UVs sample the wrong
+part of the texture.

@@ -1210,6 +1210,25 @@
       "notes": "Wicker basket with a lid."
     },
     {
+      "assetId": "prop.basket.woven_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/basket_woven.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/old-rusty-bucket-ae38b190d00843beabb31b6033383a73",
+      "creator": "matousekfoto",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "triangles": 1836,
+      "sizeMeters": [
+        0.275,
+        0.354,
+        0.279
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/basket_woven_collider.glb",
+      "bytes": 77884,
+      "notes": "Woven basket for carrying spoil out of the trench, built from the old rusty bucket scan: its silhouette is right and its surface reads as woven, which is what an Egyptian dig actually used. 1,836 triangles."
+    },
+    {
       "assetId": "prop.bed.iron_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/iron_01.glb",
@@ -1778,6 +1797,25 @@
       "colliderPath": null,
       "bytes": 367176,
       "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+    },
+    {
+      "assetId": "prop.rope.coil_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/rope_coil_01.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/ball-of-rope-879d66b3d3df4fa28b3fe92f5493261f",
+      "creator": "ptira",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "triangles": 1662,
+      "sizeMeters": [
+        0.41,
+        0.354,
+        0.375
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/rope_coil_01_collider.glb",
+      "bytes": 410508,
+      "notes": "Coil of rope for the camp: guy-line stock, and the thing a dig leaves by every tent. 1,662 triangles from the scan's silhouette with a library coir material on a cylindrical projection."
     },
     {
       "assetId": "prop.sandbag.pile_scan",
@@ -2367,6 +2405,25 @@
       "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
       "bytes": 210508,
       "notes": "Bell tent rebuilt from its photogrammetry scan: the lathe is only a reference surface, 3.0 m wide with a 1.6 m wall, and each vertex is displaced by the scan's own radial deviation so the canvas folds are real. 1,800 triangles. Size is the footprint with the guy ropes."
+    },
+    {
+      "assetId": "prop.tent.safari",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/tent_safari.glb",
+      "sourceUrl": "",
+      "creator": "THE LAST ECHO asset pipeline",
+      "licence": "project-owned",
+      "licenceUrl": "",
+      "triangles": 3472,
+      "sizeMeters": [
+        8.043,
+        2.961,
+        6.445
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/tent_safari_collider.glb",
+      "bytes": 252968,
+      "notes": "The camp's mess tent: 4.8 x 3.2 m, 1.7 m walls, 2.8 m ridge. Built from measurements because no free scan of a complete walled tent exists; the cloth sags 18 cm between the frames and wrinkles where the guys pull."
     },
     {
       "assetId": "prop.tool.crowbar_01",

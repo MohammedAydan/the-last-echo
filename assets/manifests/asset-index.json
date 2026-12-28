@@ -4,15 +4,15 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 290,
+    "assets": 293,
     "byKind": {
       "audio": 134,
       "env": 41,
       "mat": 22,
-      "prop": 73,
+      "prop": 76,
       "sky": 20
     },
-    "attributionRequired": 37
+    "attributionRequired": 40
   },
   "entries": [
     {
@@ -5811,6 +5811,35 @@
       ]
     },
     {
+      "assetId": "prop.basket.woven_01",
+      "name": "Basket Woven 01",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/basket_woven.glb",
+      "colliderPath": "assets/runtime/colliders/basket_woven_collider.glb",
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/old-rusty-bucket-ae38b190d00843beabb31b6033383a73",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true,
+      "attributionText": "Old rusty bucket by matousekfoto, CC BY 4.0, https://sketchfab.com/3d-models/old-rusty-bucket-ae38b190d00843beabb31b6033383a73. Modified: decimated, re-projected UVs, material replaced, normals dropped.",
+      "triangles": 1836,
+      "sizeMeters": [
+        0.275,
+        0.354,
+        0.279
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 512,
+      "bytes": 77884,
+      "tags": [
+        "prop",
+        "basket",
+        "woven_01"
+      ]
+    },
+    {
       "assetId": "prop.bed.iron_01",
       "name": "Bed Iron 01",
       "kind": "prop",
@@ -6932,6 +6961,35 @@
         "relief",
         "queen",
         "sculpture"
+      ]
+    },
+    {
+      "assetId": "prop.rope.coil_01",
+      "name": "Rope Coil 01",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/rope_coil_01.glb",
+      "colliderPath": "assets/runtime/colliders/rope_coil_01_collider.glb",
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/ball-of-rope-879d66b3d3df4fa28b3fe92f5493261f",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true,
+      "attributionText": "Ball of rope by ptira, CC BY 4.0, https://sketchfab.com/3d-models/ball-of-rope-879d66b3d3df4fa28b3fe92f5493261f. Modified: decimated, re-projected UVs, material replaced, normals dropped.",
+      "triangles": 1662,
+      "sizeMeters": [
+        0.41,
+        0.354,
+        0.375
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 512,
+      "bytes": 410508,
+      "tags": [
+        "prop",
+        "rope",
+        "coil_01"
       ]
     },
     {
@@ -8092,6 +8150,35 @@
         "prop",
         "tent",
         "bell"
+      ]
+    },
+    {
+      "assetId": "prop.tent.safari",
+      "name": "Tent Safari",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/tent_safari.glb",
+      "colliderPath": "assets/runtime/colliders/tent_safari_collider.glb",
+      "lods": [],
+      "owner": "n",
+      "sourceUrl": "n/a",
+      "licence": "project-owned",
+      "licenceUrl": "n/a",
+      "attributionRequired": true,
+      "attributionText": "Original geometry, project-owned. No third-party asset used.",
+      "triangles": 3472,
+      "sizeMeters": [
+        8.043,
+        2.961,
+        6.445
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 512,
+      "bytes": 252968,
+      "tags": [
+        "prop",
+        "tent",
+        "safari"
       ]
     },
     {

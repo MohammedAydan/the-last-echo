@@ -2275,6 +2275,28 @@
       "cullDistance": 35
     },
     {
+      "assetId": "prop.basket.woven_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/basket_woven.glb",
+      "licenseRecordId": "SKF_WOVEN_BASKET",
+      "colliderPath": "assets/runtime/colliders/basket_woven_collider.glb",
+      "triangles": 1836,
+      "notes": "Woven basket for carrying spoil out of the trench, built from the old rusty bucket scan: its silhouette is right and its surface reads as woven, which is what an Egyptian dig actually used. 1,836 triangles.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/basket_woven_l1.glb",
+          "triangles": 840
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/basket_woven_l2.glb",
+          "triangles": 354
+        }
+      ]
+    },
+    {
       "assetId": "prop.bed.iron_01",
       "kind": "prop",
       "status": "ready",
@@ -2881,6 +2903,28 @@
       ]
     },
     {
+      "assetId": "prop.rope.coil_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/rope_coil_01.glb",
+      "licenseRecordId": "SKF_ROPE_COIL",
+      "colliderPath": "assets/runtime/colliders/rope_coil_01_collider.glb",
+      "triangles": 1662,
+      "notes": "Coil of rope for the camp: guy-line stock, and the thing a dig leaves by every tent. 1,662 triangles from the scan's silhouette with a library coir material on a cylindrical projection.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rope_coil_01_l1.glb",
+          "triangles": 824
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rope_coil_01_l2.glb",
+          "triangles": 328
+        }
+      ]
+    },
+    {
       "assetId": "prop.sandbag.pile_scan",
       "kind": "prop",
       "status": "ready",
@@ -3480,12 +3524,34 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/tent_bell_l1.glb",
-          "triangles": 895
+          "triangles": 901
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tent_bell_l2.glb",
           "triangles": 335
+        }
+      ]
+    },
+    {
+      "assetId": "prop.tent.safari",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/tent_safari.glb",
+      "licenseRecordId": "TLE_ORIGINAL_SAFARI_TENT",
+      "colliderPath": "assets/runtime/colliders/tent_safari_collider.glb",
+      "triangles": 3472,
+      "notes": "The camp's mess tent: 4.8 x 3.2 m, 1.7 m walls, 2.8 m ridge. Built from measurements because no free scan of a complete walled tent exists; the cloth sags 18 cm between the frames and wrinkles where the guys pull.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/tent_safari_l1.glb",
+          "triangles": 1173
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/tent_safari_l2.glb",
+          "triangles": 466
         }
       ]
     },
