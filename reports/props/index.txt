@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 sandbag_pile_scan_01 - /workspace/repo-fresh/reports/props/sandbag_pile_scan_01.png
+=======
+sandbag_slumped - /workspace/repo-fresh/reports/props/sandbag_slumped_close.png
+>>>>>>> origin/main

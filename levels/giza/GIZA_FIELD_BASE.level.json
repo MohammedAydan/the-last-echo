@@ -1661,7 +1661,7 @@
         0.8,
         6.85
       ],
-      "surface": "sand"
+      "surface": "rubble"
     },
     {
       "id": "trench_s",
@@ -1675,7 +1675,7 @@
         0.8,
         10.35
       ],
-      "surface": "sand"
+      "surface": "rubble"
     },
     {
       "id": "trench_w",
@@ -1689,7 +1689,7 @@
         0.8,
         10.3
       ],
-      "surface": "sand"
+      "surface": "rubble"
     },
     {
       "id": "tent_a_body",
@@ -1773,7 +1773,7 @@
         1.6,
         18.0
       ],
-      "surface": "sand"
+      "surface": "rubble"
     }
   ],
   "audioEmitters": [
@@ -1839,7 +1839,7 @@
     }
   ],
   "environment": {
-    "skyAsset": "sky.dawn.desert_01",
+    "skyAsset": "sky.sunrise.qwantani_sunrise_puresky",
     "skyIntensity": 1,
     "fallback": "procedural",
     "groundCells": {
@@ -1848,6 +1848,7 @@
         0,
         0
       ]
-    }
+    },
+    "shadowMinExtent": 0.25
   }
 }

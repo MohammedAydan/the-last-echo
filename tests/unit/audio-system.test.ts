@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  reverbAssetId,
+  reverbSendDb,
+  reverbSendGain,
+  reverbSpec,
   airCutoffHz,
   ambienceProfile,
   distanceGain,
@@ -22,6 +26,7 @@ import {
 import {
   AMBIENCE_PROFILE_IDS,
   AUDIO_EVENTS,
+  SURFACE_TYPES,
   AUDIO_VARIANT_ASSET_IDS,
   audioEventDefinition,
   isAmbienceProfileId,
@@ -29,6 +34,8 @@ import {
   type AudioZoneId,
   type Vec3,
 } from "@echo/shared-contracts";
+import { INTERACTION_SOUNDS, SURFACES, soundsForInteraction } from "@echo/gameplay";
+import { AMBIENCE_PROFILES } from "@echo/audio-system";
 import { loadRegistry } from "../helpers/repo.js";
 
 const zone = (overrides: Partial<AudioZone> = {}): AudioZone => ({
@@ -204,5 +211,116 @@ describe("audio catalog and registry", () => {
       expect(definition.gainDb).toBeLessThanOrEqual(0);
       if (definition.spatial) expect(definition.maxDistance).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("reverb spaces", () => {
+  it("gives every space a longer tail the more enclosed it is", () => {
+    const tails = ["open_air", "small_room", "corridor", "tunnel"].map((space) => reverbSpec(space as never).decaySeconds);
+    for (let index = 1; index < tails.length; index += 1) {
+      expect(tails[index]!).toBeGreaterThan(tails[index - 1]!);
+    }
+    expect(reverbSpec("open_air").wetDb).toBeLessThan(reverbSpec("tunnel").wetDb);
+  });
+
+  it("sends more into the room as the sound gets farther away", () => {
+    expect(reverbSendDb("tunnel", 20)).toBeGreaterThan(reverbSendDb("tunnel", 0));
+    expect(reverbSendGain("tunnel", 0)).toBeLessThan(1);
+    expect(reverbSendGain("tunnel", 200)).toBeLessThanOrEqual(1);
+  });
+
+  it("names an impulse response asset for every space", () => {
+    for (const space of ["open_air", "small_room", "corridor", "tunnel"] as const) {
+      expect(reverbAssetId(space)).toBe(`audio.reverb.${space}_v1`);
+    }
+  });
+
+  it("puts every ambience profile in a space", () => {
+    for (const id of AMBIENCE_PROFILE_IDS) {
+      const profile = ambienceProfile(id);
+      expect(profile?.reverb, `${id} has no reverb space`).toBeDefined();
+    }
+    expect(ambienceProfile("street_night")?.layers.some((layer) => layer.event === "audio.ambience.city_hum")).toBe(true);
+  });
+});
+
+describe("licensed audio leads the mix", () => {
+  it("plays the licensed footstep takes before the synthesised ones", () => {
+    for (const surface of ["sand", "stone"] as const) {
+      const definition = audioEventDefinition(`audio.step.${surface}`)!;
+      expect(definition.variants[0]).toContain("_cc0_");
+      expect(definition.variants.some((variant) => !variant.includes("_cc0_"))).toBe(true);
+    }
+  });
+
+  it("keeps music on the music bus, non-spatial and loop only where the file loops", () => {
+    const music = AUDIO_EVENTS.filter((definition) => definition.bus === "music");
+    // The sting plus the licensed cue library (batch 4). The bible forbids
+    // constant music, so cues are triggered, never layered into a bed profile.
+    expect(music.map((definition) => definition.id)).toContain("audio.music.sting");
+    for (const definition of music) {
+      expect(definition.spatial, `${definition.id} must not be positional`).toBe(false);
+      expect(definition.maxDistance).toBe(0);
+    }
+    const loops = music.filter((definition) => definition.loop).map((definition) => definition.id);
+    expect(loops.sort()).toEqual(["audio.music.desert_loop", "audio.music.watch_the_sand"]);
+    for (const profile of Object.values(AMBIENCE_PROFILES)) {
+      for (const layer of profile.layers) {
+        expect(
+          audioEventDefinition(layer.event)?.bus,
+          `${profile.id} must not layer music (${layer.event})`,
+        ).not.toBe("music");
+      }
+    }
+  });
+});
+
+describe("bed balance", () => {
+  it("keeps every layer inside a window where it is heard but never leads the profile", () => {
+    for (const profile of Object.values(AMBIENCE_PROFILES)) {
+      const gains = profile.layers.map((layer) => layer.gainDb);
+      const lead = Math.max(...gains);
+      for (const layer of profile.layers) {
+        // A layer more than 26 dB under the lead bed is silent in practice, and
+        // a layer above the lead means the profile is named for the wrong thing.
+        expect(layer.gainDb, `${profile.id}/${layer.event} is buried`).toBeGreaterThanOrEqual(lead - 26);
+        expect(layer.gainDb, `${profile.id}/${layer.event} leads the profile`).toBeLessThanOrEqual(lead);
+      }
+    }
+  });
+});
+
+describe("surfaces", () => {
+  it("has one footstep event for every surface a collider can declare", () => {
+    for (const surface of SURFACE_TYPES) {
+      expect(SURFACES).toContain(surface);
+      const definition = audioEventDefinition(`audio.step.${surface}`);
+      expect(definition, `no audio.step.${surface} in the catalog`).toBeDefined();
+      expect(definition?.variants.length ?? 0).toBeGreaterThan(0);
+    }
+    expect([...SURFACES].sort()).toEqual([...SURFACE_TYPES].sort());
+  });
+
+  it("plays a licensed take first on every surface that has one", () => {
+    for (const surface of ["sand", "stone", "wood", "metal", "water", "gravel", "mud"] as const) {
+      const definition = audioEventDefinition(`audio.step.${surface}`)!;
+      expect(definition.variants[0], `${surface} does not lead with a licensed take`).toContain("_cc0_");
+    }
+  });
+});
+
+describe("interaction sounds", () => {
+  it("names a catalog event for every interaction that makes a sound", () => {
+    const entries = Object.entries(INTERACTION_SOUNDS);
+    expect(entries.length).toBeGreaterThan(4);
+    for (const [interactionId, sound] of entries) {
+      expect(audioEventDefinition(sound.enter), `${interactionId} enter`).toBeDefined();
+      if (sound.exit !== undefined) expect(audioEventDefinition(sound.exit), `${interactionId} exit`).toBeDefined();
+    }
+  });
+
+  it("has no sound for an interaction it does not know", () => {
+    expect(soundsForInteraction("not_an_interaction")).toBeUndefined();
+    expect(soundsForInteraction("open_door")?.enter).toBe("audio.foley.door.wood_open");
   });
 });

@@ -17,7 +17,7 @@ interface AppStatus {
   readonly frameCount: number;
   readonly issues: readonly { readonly path: string; readonly code: string; readonly message: string }[];
 }
-import { launch } from "./browser.js";
+import { launch, waitForReady } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
 
@@ -47,11 +47,9 @@ const main = async (): Promise<void> => {
   try {
     await page.goto(url.includes("?") ? `${url}&capture=1` : `${url}?capture=1`, { waitUntil: "domcontentloaded" });
 
+    await waitForReady(page);
     await page.waitForFunction(
-      () => {
-        const status = window.__ECHO_APP__;
-        return status !== undefined && (status.state === "ready" || status.state === "error");
-      },
+      () => window.__ECHO_APP__ !== undefined,
       undefined,
       { timeout: bootTimeout },
     );

@@ -33,6 +33,41 @@ const LAUNCH_ARGS = [
   "--disable-backgrounding-occluded-windows",
 ];
 
+/**
+ * How long a capture waits for the app to reach `ready`.
+ *
+ * Boot under the software renderer is not just slow, it moves: the same build
+ * took 53.8 s on one run and did not finish inside 90 s on another, and the
+ * upload of 148 MB of textures is the bulk of it. A fixed short wait turns that
+ * into a mystery timeout in whichever tool ran second, so the wait is generous
+ * and reports how long it actually took.
+ */
+export const BOOT_TIMEOUT_MS = 240_000;
+
+/** Waits for the app to reach ready or error, and says how long it took. */
+export const waitForReady = async (page: Page, timeout = BOOT_TIMEOUT_MS): Promise<number> => {
+  const startedAt = Date.now();
+  try {
+    await page.waitForFunction(
+      () => {
+        const status = window.__ECHO_APP__;
+        return status !== undefined && (status.state === "ready" || status.state === "error");
+      },
+      undefined,
+      { timeout },
+    );
+  } catch (error) {
+    const state = await page.evaluate(() => window.__ECHO_APP__?.state ?? "absent").catch(() => "unreadable");
+    const elapsed = Date.now() - startedAt;
+    throw new Error(
+      `the app did not reach ready in ${elapsed} ms (state: ${String(state)}). ` +
+        `Boot is texture upload bound under the software renderer; check the console errors before raising the wait. ` +
+        `Cause: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  return Date.now() - startedAt;
+};
+
 export interface LaunchedBrowser {
   readonly browser: Browser;
   readonly context: BrowserContext;

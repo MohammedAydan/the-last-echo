@@ -10,3 +10,6 @@ export * from "./spatial.js";
 export * from "./zones.js";
 export * from "./profiles.js";
 export * from "./footsteps.js";
+export * from "./reverb.js";
+export * from "./music-cues.js";
+export * from "./walk-beds.js";

@@ -260,6 +260,75 @@ const tunnelBed = (seed: number, sampleRate: number, seconds: number): Float32Ar
 
 const mono = (samples: Float32Array): Float32Array[] => [samples];
 
+/**
+ * Impulse response for a convolver: a burst of noise whose tail decays
+ * exponentially and dulls as it goes, with silence in front for the pre-delay.
+ * Not a measured room, but it has the two things the ear needs: a tail length
+ * and a damping curve, and both are ours.
+ */
+const impulseResponse = (options: {
+  readonly seed: number;
+  readonly sampleRate: number;
+  readonly decaySeconds: number;
+  readonly predelayMs: number;
+  readonly dampingHz: number;
+}): Float32Array[] => {
+  const channels: Float32Array[] = [];
+  const frames = Math.floor(options.decaySeconds * options.sampleRate);
+  const predelayFrames = Math.floor((options.predelayMs / 1000) * options.sampleRate);
+  for (let channel = 0; channel < 2; channel += 1) {
+    const noise = makeNoise(options.seed + channel * 7919);
+    const lowpass = onePoleLowpass(options.dampingHz, options.sampleRate);
+    const out = new Float32Array(predelayFrames + frames);
+    for (let index = 0; index < frames; index += 1) {
+      const t = index / options.sampleRate;
+      const envelope = Math.exp((-6.9 * t) / options.decaySeconds);
+      out[predelayFrames + index] = lowpass(noise()) * envelope;
+    }
+    normalise(out, 0.6);
+    channels.push(out);
+  }
+  return channels;
+};
+
+/** A street at night: traffic two blocks away, air, and nothing close. */
+const streetBed = (seed: number, sampleRate: number, seconds: number): Float32Array[] => {
+  const channels: Float32Array[] = [];
+  for (let channel = 0; channel < 2; channel += 1) {
+    const noise = makeNoise(seed + channel * 449);
+    const rumble = onePoleLowpass(220, sampleRate);
+    const air = onePoleLowpass(5200, sampleRate);
+    const swell = onePoleLowpass(0.09, sampleRate);
+    const raw = render({
+      seconds: seconds + 0.5,
+      sampleRate,
+      render: (t) => {
+        const traffic = rumble(noise()) * (0.55 + 0.45 * Math.sin(2 * Math.PI * 0.031 * t + channel * 1.7));
+        const breath = air(noise()) * 0.25 * swell(1);
+        return traffic + breath;
+      },
+    });
+    normalise(raw, 0.6);
+    channels.push(foldLoop(raw, sampleRate));
+  }
+  return channels;
+};
+
+const distantHorn = (sampleRate: number, seconds: number): Float32Array => {
+  const out = render({
+    seconds,
+    sampleRate,
+    render: (t) => {
+      const env = attackDecay(t, 0.05, 0.45);
+      const tone = Math.sin(2 * Math.PI * 392 * t) * 0.5 + Math.sin(2 * Math.PI * 466 * t) * 0.35;
+      const distance = onePoleLowpass(900, sampleRate);
+      return distance(tone) * env * 0.8;
+    },
+  });
+  normalise(out, 0.5);
+  return out;
+};
+
 const main = (): void => {
   const out: { name: string; channels: Float32Array[]; sampleRate: number }[] = [];
 
@@ -406,6 +475,30 @@ const main = (): void => {
     }
   }
   out.push({ name: "ambience_camp_v1.wav", channels: camp, sampleRate: 16000 });
+
+  // Street and reverb impulses.
+  out.push({ name: "ambience_street_night_v1.wav", channels: streetBed(9501, 16000, 8), sampleRate: 16000 });
+  out.push({ name: "ambience_distant_horn_v1.wav", channels: mono(distantHorn(32000, 1.6)), sampleRate: 32000 });
+  out.push({
+    name: "reverb_open_air_v1.wav",
+    channels: impulseResponse({ seed: 9601, sampleRate: 32000, decaySeconds: 0.7, predelayMs: 12, dampingHz: 6000 }),
+    sampleRate: 32000,
+  });
+  out.push({
+    name: "reverb_small_room_v1.wav",
+    channels: impulseResponse({ seed: 9701, sampleRate: 32000, decaySeconds: 1.1, predelayMs: 8, dampingHz: 4200 }),
+    sampleRate: 32000,
+  });
+  out.push({
+    name: "reverb_corridor_v1.wav",
+    channels: impulseResponse({ seed: 9801, sampleRate: 32000, decaySeconds: 2.1, predelayMs: 18, dampingHz: 3200 }),
+    sampleRate: 32000,
+  });
+  out.push({
+    name: "reverb_tunnel_v1.wav",
+    channels: impulseResponse({ seed: 9901, sampleRate: 32000, decaySeconds: 3.2, predelayMs: 26, dampingHz: 2400 }),
+    sampleRate: 32000,
+  });
 
   out.push({
     name: "ui_tick_v1.wav",
