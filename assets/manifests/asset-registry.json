@@ -720,6 +720,46 @@
       "colliderPath": "assets/runtime/colliders/ladder_wooden_long_01_collider.glb",
       "triangles": 3000,
       "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
+    },
+    {
+      "assetId": "prop.sandbag.hessian_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_hessian_01.glb",
+      "licenseRecordId": "project-original",
+      "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
+      "triangles": 896,
+      "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment."
+    },
+    {
+      "assetId": "prop.sandbag.hessian_02",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_hessian_02.glb",
+      "licenseRecordId": "project-original",
+      "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
+      "triangles": 896,
+      "notes": "Hessian sandbag, 42 cm, for stacking the lower course."
+    },
+    {
+      "assetId": "prop.sandbag.hessian_03",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/sandbag_hessian_03.glb",
+      "licenseRecordId": "project-original",
+      "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
+      "triangles": 896,
+      "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line."
+    },
+    {
+      "assetId": "prop.ladder.leaning_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/ladder_leaning_01.glb",
+      "licenseRecordId": "project-original",
+      "colliderPath": "assets/runtime/colliders/ladder_leaning_01_collider.glb",
+      "triangles": 156,
+      "notes": "Leaning ladder, 3.5 m, two rails and twelve rungs, tilted 8 degrees in the mesh so it leans into the pit wall."
     }
   ]
 }
