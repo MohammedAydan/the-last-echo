@@ -1,0 +1,11 @@
+{
+  "name": "@echo/gameplay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Player, interaction and threat systems. Phase 0 ships the interaction contract only.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -b" },
+  "dependencies": { "@echo/shared-contracts": "workspace:*" },
+  "devDependencies": { "typescript": "7.1.2" }
+}

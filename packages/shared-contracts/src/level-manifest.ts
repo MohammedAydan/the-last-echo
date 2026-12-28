@@ -1,0 +1,61 @@
+/**
+ * Level manifest contract (plan section 5.4: "level design as data").
+ *
+ * The JSON Schema in ./schemas/level-manifest.schema.json is the normative
+ * definition. The interfaces below mirror it for TypeScript consumers; the two
+ * are kept in step by tests/unit/level-manifest.contract.test.ts, which asserts
+ * that a manifest typed here validates against the schema.
+ */
+import type { AssetId, AudioZoneId, EntityId, InteractionId, LevelId, StoryTriggerId } from "./ids.js";
+
+export const LEVEL_MANIFEST_SCHEMA_VERSION = 1 as const;
+
+export type Vec3 = readonly [x: number, y: number, z: number];
+
+export interface WorldBounds {
+  /** Size of the playable area in metres, on each axis. */
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+export interface SpawnPoint {
+  readonly position: Vec3;
+  /** Yaw in degrees, clockwise from +Z. */
+  readonly rotationY: number;
+}
+
+export type AudioZoneShape = "box" | "sphere";
+
+export interface AudioZone {
+  readonly id: AudioZoneId;
+  readonly shape: AudioZoneShape;
+  /** Box: [width, height, depth] in metres. Sphere: [diameter, diameter, diameter]. */
+  readonly bounds: Vec3;
+  readonly profile: string;
+}
+
+export interface PlacedEntity {
+  readonly id: EntityId;
+  readonly asset: AssetId;
+  readonly position: Vec3;
+  /** Yaw in degrees, clockwise from +Z. */
+  readonly yaw: number;
+  readonly interactive: boolean;
+  /** Required when interactive is true; resolves against the interaction registry. */
+  readonly interactionId?: InteractionId;
+}
+
+export interface LevelManifest {
+  readonly schemaVersion: typeof LEVEL_MANIFEST_SCHEMA_VERSION;
+  readonly levelId: LevelId;
+  readonly displayName: string;
+  readonly worldBounds: WorldBounds;
+  readonly environmentProfile: string;
+  readonly lightingProfile: string;
+  readonly assetPack: readonly string[];
+  readonly spawn: SpawnPoint;
+  readonly entities: readonly PlacedEntity[];
+  readonly audioZones: readonly AudioZone[];
+  readonly storyTriggers: readonly StoryTriggerId[];
+}

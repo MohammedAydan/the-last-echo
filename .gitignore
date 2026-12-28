@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.types/
+target/
+reports/*.json
+reports/*.png
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example

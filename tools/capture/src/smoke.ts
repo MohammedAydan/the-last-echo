@@ -1,0 +1,112 @@
+/**
+ * Smoke test: proves the runtime actually boots and draws.
+ *
+ * A passing unit test proves data contracts; this proves the engine started,
+ * a level loaded, frames were produced and pixels reached the canvas. The
+ * screenshot is the evidence.
+ *
+ * Run: pnpm smoke [-- --url http://127.0.0.1:4173/]
+ */
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+/** Mirrors AppStatus in packages/game-runtime/src/boot.ts; the tool must not import the renderer. */
+interface AppStatus {
+  readonly state: "booting" | "ready" | "error";
+  readonly levelId: string | null;
+  readonly entityCount: number;
+  readonly frameCount: number;
+  readonly issues: readonly { readonly path: string; readonly code: string; readonly message: string }[];
+}
+import { launch } from "./browser.js";
+import { startPreviewServer } from "./server.js";
+import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
+
+const argument = (name: string, fallback: string): string => {
+  const index = process.argv.indexOf(`--${name}`);
+  return index >= 0 && process.argv[index + 1] !== undefined ? (process.argv[index + 1] as string) : fallback;
+};
+
+const url = argument("url", DEFAULT_URL);
+const outPath = resolve(REPORTS_DIR, argument("out", "smoke.png"));
+const minFrames = Number(argument("min-frames", "30"));
+
+const main = async (): Promise<void> => {
+  mkdirSync(REPORTS_DIR, { recursive: true });
+  const server = url === DEFAULT_URL ? await startPreviewServer(url) : null;
+  const { browser, page, consoleErrors } = await launch({ width: 1280, height: 720 });
+
+  try {
+    await page.goto(url.includes("?") ? `${url}&capture=1` : `${url}?capture=1`, { waitUntil: "domcontentloaded" });
+
+    await page.waitForFunction(
+      () => {
+        const status = window.__ECHO_APP__;
+        return status !== undefined && (status.state === "ready" || status.state === "error");
+      },
+      undefined,
+      { timeout: 30_000 },
+    );
+
+    const status = (await page.evaluate(() => window.__ECHO_APP__)) as AppStatus;
+
+    if (status.state !== "ready") {
+      console.error("boot failed:");
+      for (const problem of status.issues) console.error(`  ${problem.path} [${problem.code}] ${problem.message}`);
+      console.error(`console errors: ${consoleErrors.join(" | ") || "none"}`);
+      process.exitCode = 1;
+      return;
+    }
+
+    await page.waitForFunction(
+      (target) => (window.__ECHO_APP__?.frameCount ?? 0) >= target,
+      minFrames,
+      { timeout: 30_000 },
+    );
+
+    // Confirm the canvas holds non-background pixels, not just a cleared buffer.
+    const pixelEvidence = await page.evaluate(() => {
+      const canvas = document.getElementById("echo-canvas");
+      if (!(canvas instanceof HTMLCanvasElement)) return { sampled: 0, distinct: 0 };
+      const probe = document.createElement("canvas");
+      probe.width = 64;
+      probe.height = 64;
+      const context = probe.getContext("2d");
+      if (context === null) return { sampled: 0, distinct: 0 };
+      context.drawImage(canvas, 0, 0, 64, 64);
+      const data = context.getImageData(0, 0, 64, 64).data;
+      const colours = new Set<string>();
+      for (let index = 0; index < data.length; index += 4) {
+        colours.add(`${data[index]},${data[index + 1]},${data[index + 2]}`);
+      }
+      return { sampled: 64 * 64, distinct: colours.size };
+    });
+
+    await page.screenshot({ path: outPath });
+
+    const finalStatus = (await page.evaluate(() => window.__ECHO_APP__)) as AppStatus;
+    const summary = {
+      state: finalStatus.state,
+      levelId: finalStatus.levelId,
+      entityCount: finalStatus.entityCount,
+      frames: finalStatus.frameCount,
+      distinctColours: pixelEvidence.distinct,
+      screenshot: outPath,
+      consoleErrors,
+    };
+    console.log(JSON.stringify(summary, null, 2));
+
+    if (pixelEvidence.distinct < 3) {
+      console.error(`the canvas shows only ${pixelEvidence.distinct} colour(s); the scene did not render`);
+      process.exitCode = 1;
+    }
+    if (consoleErrors.length > 0) {
+      console.error(`console errors during boot: ${consoleErrors.join(" | ")}`);
+      process.exitCode = 1;
+    }
+  } finally {
+    await browser.close();
+    server?.stop();
+  }
+};
+
+await main();

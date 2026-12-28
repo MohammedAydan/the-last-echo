@@ -1,0 +1,24 @@
+{
+  "name": "@echo/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tauri 2 shell. Loads the same runtime bundle as the browser dev build.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
+    "build": "vite build",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@echo/game-runtime": "workspace:*",
+    "@tauri-apps/api": "2.13.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

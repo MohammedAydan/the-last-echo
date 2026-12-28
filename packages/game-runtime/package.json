@@ -1,0 +1,31 @@
+{
+  "name": "@echo/game-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PlayCanvas + TypeScript runtime: boots the engine, loads a validated level manifest, builds the scene.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./boot": "./src/boot.ts",
+    "./start": "./src/start.ts",
+    "./hud.css": "./src/hud.css"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@echo/gameplay": "workspace:*",
+    "@echo/level-loader": "workspace:*",
+    "@echo/narrative": "workspace:*",
+    "@echo/shared-contracts": "workspace:*",
+    "@echo/ui": "workspace:*",
+    "playcanvas": "2.25.0"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

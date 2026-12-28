@@ -1,0 +1,2 @@
+asset_id,filename,asset_type,source_name,source_url,creator,license_name,license_url,download_date,proof_file,modifications,attribution_text,commercial_ok,redistribution_notes,reviewer,status
+TEMPLATE_ONLY,example.glb,example,source-name,https://example.com,creator-name,license-name,https://example.com/license,YYYY-MM-DD,proof/TEMPLATE_ONLY.png,describe-changes,required-credit,unknown,notes,reviewer-name,pending

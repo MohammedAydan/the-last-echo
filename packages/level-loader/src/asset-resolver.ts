@@ -1,0 +1,104 @@
+/**
+ * Asset ID resolution: registry lookup, path safety, duplicate detection.
+ *
+ * AGENTS.md: "Do not accept arbitrary absolute paths from the frontend" and
+ * "Every runtime asset must have a manifest entry". Both rules are enforced
+ * here, on data, before anything reaches the renderer or the Rust host.
+ */
+import { err, issue, ok, type AssetId, type AssetRegistry, type AssetRegistryEntry, type ContractIssue, type Result } from "@echo/shared-contracts";
+
+export interface ResolvedAsset {
+  readonly assetId: AssetId;
+  readonly kind: AssetRegistryEntry["kind"];
+  readonly status: AssetRegistryEntry["status"];
+  /** URL the runtime fetches, relative to the served asset root. */
+  readonly url: string;
+  readonly triangles?: number;
+}
+
+export interface ResolveOptions {
+  /** Builds and release checks set this; dev tooling can resolve pending assets to report on them. */
+  readonly requireReady?: boolean;
+}
+
+const RUNTIME_PATH = /^assets\/runtime\/[a-z0-9_]+(?:\/[a-z0-9_]+)*\.(?:glb|ktx2|ogg|wav|json)$/;
+
+/**
+ * Rejects traversal, absolute paths, backslashes and anything outside
+ * assets/runtime/. Returns the URL to fetch.
+ */
+export const toRuntimeUrl = (path: string): Result<string, ContractIssue> => {
+  if (path.includes("..")) {
+    return err(issue("runtimePath", "path.traversal", `runtime path "${path}" must not contain ".."`));
+  }
+  if (path.includes("\\")) {
+    return err(issue("runtimePath", "path.separator", `runtime path "${path}" must use forward slashes`));
+  }
+  if (path.startsWith("/")) {
+    return err(issue("runtimePath", "path.absolute", `runtime path "${path}" must be relative to the repository root`));
+  }
+  if (!RUNTIME_PATH.test(path)) {
+    return err(issue("runtimePath", "path.not_runtime", `runtime path "${path}" must live under assets/runtime/ with an allowed extension`));
+  }
+  return ok(`/${path}`);
+};
+
+export interface AssetIndex {
+  readonly entries: ReadonlyMap<string, AssetRegistryEntry>;
+  readonly duplicateIds: readonly string[];
+}
+
+export const buildAssetIndex = (registry: AssetRegistry): AssetIndex => {
+  const entries = new Map<string, AssetRegistryEntry>();
+  const duplicates: string[] = [];
+  for (const entry of registry.assets) {
+    if (entries.has(entry.assetId)) {
+      duplicates.push(entry.assetId);
+      continue;
+    }
+    entries.set(entry.assetId, entry);
+  }
+  return { entries, duplicateIds: duplicates };
+};
+
+export class AssetResolver {
+  private readonly index: AssetIndex;
+
+  constructor(registry: AssetRegistry) {
+    this.index = buildAssetIndex(registry);
+  }
+
+  get duplicates(): readonly string[] {
+    return this.index.duplicateIds;
+  }
+
+  get size(): number {
+    return this.index.entries.size;
+  }
+
+  /** Registry entries in a stable order, for tooling and validation reports. */
+  list(): readonly AssetRegistryEntry[] {
+    return [...this.index.entries.values()];
+  }
+
+  resolve(assetId: AssetId, options: ResolveOptions = {}): Result<ResolvedAsset, ContractIssue> {
+    const entry = this.index.entries.get(assetId);
+    if (entry === undefined) {
+      return err(issue("asset", "asset.unknown", `asset "${assetId}" is not registered in the asset registry`));
+    }
+    if (options.requireReady === true && entry.status !== "ready") {
+      return err(issue("asset", "asset.not_ready", `asset "${assetId}" is ${entry.status}; a shipping build needs status "ready"`));
+    }
+    const url = toRuntimeUrl(entry.runtimePath);
+    if (!url.ok) return url;
+
+    const resolved: ResolvedAsset = {
+      assetId: entry.assetId,
+      kind: entry.kind,
+      status: entry.status,
+      url: url.value,
+      ...(entry.triangles === undefined ? {} : { triangles: entry.triangles }),
+    };
+    return ok(resolved);
+  }
+}

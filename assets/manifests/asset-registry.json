@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "assetId": "prop.generator.small",
+      "kind": "prop",
+      "status": "pending",
+      "runtimePath": "assets/runtime/props/generator_small.glb",
+      "licenseRecordId": "pending-review",
+      "notes": "Field generator for the Giza survey camp. Asset research has not started; the level places it as a stand-in volume."
+    },
+    {
+      "assetId": "prop.recorder.case",
+      "kind": "prop",
+      "status": "pending",
+      "runtimePath": "assets/runtime/props/recorder_case.glb",
+      "licenseRecordId": "pending-review",
+      "notes": "Custom hero asset (plan section 4.6). To be modelled in Blender, not licensed."
+    },
+    {
+      "assetId": "prop.pipeline.probe",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/test/prop_pipeline_probe.glb",
+      "licenseRecordId": "project-original",
+      "triangles": 12,
+      "notes": "Generated cube that proves the asset pipeline: generation, glTF validation, registry lookup, runtime load."
+    }
+  ]
+}
