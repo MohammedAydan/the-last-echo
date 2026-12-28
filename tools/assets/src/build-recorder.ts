@@ -109,39 +109,52 @@ interface MaterialImages {
   readonly orm: Uint8Array;
 }
 
+interface LeatherOptions {
+  readonly size: number;
+  /** Base hide colour, linear-ish 0..1. */
+  readonly colour: readonly [number, number, number];
+  /** How much rubbed-through scuffing the hide carries. */
+  readonly scuff: number;
+  /** Roughness of the untouched hide; scuffs polish it down. */
+  readonly roughness: number;
+  readonly seed: number;
+}
+
 /**
- * A worn leather hide, generated rather than borrowed: fine irregular creases
- * in the normal, a mottled mid-brown base with lighter scuffing where a hand
- * and a strap rub, and a roughness that follows the creases.
+ * Leather, generated rather than borrowed. A hide is a fine pebble grain over
+ * broad soft folds, not long streaks: the grain is high-frequency fbm and the
+ * folds are low-frequency ridged noise at low amplitude, so the surface reads
+ * as skin at arm's length instead of as varnished wood. Scuffing lifts the
+ * colour and drops the roughness where something rubs.
  */
-const leatherMaterial = async (size: number): Promise<MaterialImages> => {
-  const creases = ridged(size, 40, 4, 3);
-  const grain = fbm(size, 160, 2, 11);
-  const mottle = fbm(size, 6, 3, 29);
-  const scuffs = ridged(size, 9, 2, 71);
+const leatherMaterial = async (options: LeatherOptions): Promise<MaterialImages> => {
+  const { size, colour, scuff: scuffAmount, roughness, seed } = options;
+  const folds = ridged(size, 12, 3, seed + 3);
+  const pebble = fbm(size, 220, 2, seed + 11);
+  const pores = fbm(size, 420, 1, seed + 23);
+  const mottle = fbm(size, 9, 3, seed + 29);
+  const scuffs = ridged(size, 9, 2, seed + 71);
 
   const height = new Float32Array(size * size);
   for (let index = 0; index < height.length; index += 1) {
-    height[index] = (creases[index] ?? 0.5) * 0.65 + (grain[index] ?? 0.5) * 0.35;
+    height[index] =
+      (folds[index] ?? 0.5) * 0.4 + (pebble[index] ?? 0.5) * 0.45 + (pores[index] ?? 0.5) * 0.15;
   }
 
   const base = Buffer.alloc(size * size * 3);
   const orm = Buffer.alloc(size * size * 3);
   for (let index = 0; index < size * size; index += 1) {
-    const crease = height[index] ?? 0.5;
-    const shade = 0.55 + (mottle[index] ?? 0.5) * 0.35 + (grain[index] ?? 0.5) * 0.1;
-    const scuff = Math.max(0, ((scuffs[index] ?? 0.5) - 0.72) / 0.28) * 0.5;
-    // Dark brown leather, lightened where it has been rubbed.
-    const r = (0.24 + crease * 0.06) * shade + scuff * 0.32;
-    const g = (0.16 + crease * 0.04) * shade + scuff * 0.26;
-    const b = (0.11 + crease * 0.03) * shade + scuff * 0.2;
-    base[index * 3] = Math.round(Math.min(1, r) * 255);
-    base[index * 3 + 1] = Math.round(Math.min(1, g) * 255);
-    base[index * 3 + 2] = Math.round(Math.min(1, b) * 255);
-    // Roughness rises in the creases, falls on the rubbed patches.
-    const roughness = Math.min(1, Math.max(0, 0.72 + (1 - crease) * 0.18 - scuff * 0.3));
+    const relief = height[index] ?? 0.5;
+    const shade = 0.88 + ((mottle[index] ?? 0.5) - 0.5) * 0.24 + ((pebble[index] ?? 0.5) - 0.5) * 0.22;
+    const scuff = Math.max(0, ((scuffs[index] ?? 0.5) - 0.74) / 0.26) * scuffAmount;
+    const lift = 1 + (relief - 0.5) * 0.22;
+    base[index * 3] = Math.round(Math.min(1, colour[0] * shade * lift + scuff * 0.3) * 255);
+    base[index * 3 + 1] = Math.round(Math.min(1, colour[1] * shade * lift + scuff * 0.25) * 255);
+    base[index * 3 + 2] = Math.round(Math.min(1, colour[2] * shade * lift + scuff * 0.2) * 255);
+    // Crevices hold dirt and stay matte; rubbed patches are smoother.
+    const value = Math.min(1, Math.max(0.2, roughness + (0.5 - relief) * 0.2 - scuff * 0.35));
     orm[index * 3] = 255;
-    orm[index * 3 + 1] = Math.round(roughness * 255);
+    orm[index * 3 + 1] = Math.round(value * 255);
     orm[index * 3 + 2] = 0;
   }
 
@@ -151,7 +164,7 @@ const leatherMaterial = async (size: number): Promise<MaterialImages> => {
   };
   return {
     base: await encode(base, 3),
-    normal: await encode(normalFromHeight(height, size, 2.6), 3),
+    normal: await encode(normalFromHeight(height, size, 1.7), 3),
     orm: await encode(orm, 3),
   };
 };
@@ -280,45 +293,53 @@ const TOP_Y = 0.092;
  * third of the front face with depth behind it, and a handle on pins that has
  * been carried.
  */
-const recorder = (): { leather: Mesh; brass: Mesh; dark: Mesh } => {
+const recorder = (): {
+  leather: Mesh;
+  leatherWorn: Mesh;
+  brass: Mesh;
+  brassWorn: Mesh;
+  dark: Mesh;
+} => {
   const leather = mesh();
+  const leatherWorn = mesh();
   const brass = mesh();
+  const brassWorn = mesh();
   const dark = mesh();
 
-  // Base: inset 2 mm all round so the lid reads as a lid.
-  box(leather, [0, LID_Y / 2, 0], [HALF_X * 2 - 0.004, LID_Y, HALF_Z * 2 - 0.004]);
-  // Lid: full size plus a 1.5 mm lip that overhangs the base. The lid is built
-  // as a core plus a front plate with a hole in it, so the grille can actually
-  // be recessed instead of buried inside a solid box.
+  // Base, inset 2 mm all round so the lid reads as a lid that comes off.
+  box(leather, [0, LID_Y / 2, 0], [HALF_X * 2 - 0.0024, LID_Y, HALF_Z * 2 - 0.0024]);
   const lidHeight = TOP_Y - LID_Y - 0.002;
   const lidMidY = LID_Y + 0.001 + lidHeight / 2;
-  const lidZFront = HALF_Z + 0.0015;
+  const lidZFront = HALF_Z + 0.0012;
   const plateThickness = 0.007;
+  // Lid: full size plus a lip that overhangs the base. The front is a separate
+  // plate so the grille can be an opening with something behind it.
   box(leather, [0, lidMidY, -(plateThickness / 2)], [HALF_X * 2 + 0.003, lidHeight, (lidZFront - plateThickness) * 2]);
-  // Parting gap: a dark shadow line all the way round.
-  box(dark, [0, LID_Y, 0], [HALF_X * 2 - 0.001, 0.002, HALF_Z * 2 - 0.001]);
+  // Parting line: a dark shadow line all the way round, under the lid lip.
+  box(dark, [0, LID_Y, 0], [HALF_X * 2 - 0.001, 0.0014, HALF_Z * 2 - 0.001]);
 
   // Corner caps: two plates per corner, flush with the faces they cover, so
-  // they wrap the corner instead of sticking out past it.
+  // they wrap the corner instead of sticking out past it. The front pair is
+  // the worn brass — that is where a hand takes hold of the case.
   const capLength = 0.035;
   const capThickness = 0.0025;
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
+      const target = sz > 0 ? brassWorn : brass;
       const x = sx * HALF_X;
       const z = sz * HALF_Z;
       for (const [y0, y1] of [[0.001, LID_Y - 0.002], [LID_Y + 0.004, TOP_Y - 0.002]] as const) {
         const height = y1 - y0;
         const midY = y0 + height / 2;
-        // Plate on the long face (thin in Z), reaching back from the corner.
-        box(brass, [x - sx * (capLength / 2), midY, z - sz * capThickness / 2], [capLength, height, capThickness]);
-        // Plate on the short face (thin in X).
-        box(brass, [x - sx * capThickness / 2, midY, z - sz * (capLength / 2)], [capThickness, height, capLength]);
+        box(target, [x - sx * (capLength / 2), midY, z - (sz * capThickness) / 2], [capLength, height, capThickness]);
+        box(target, [x - sx * (capThickness / 2), midY, z - (sz * capLength) / 2], [capThickness, height, capLength]);
       }
     }
   }
 
-  // Speaker grille: a real inset panel across a third of the front face, with
-  // a dark cavity behind it and brass framing the opening.
+  // Speaker grille: an opening a third of the front face wide, a dark cavity
+  // twelve millimetres behind it, and brass bars standing in front of that
+  // cavity, so the grille has depth instead of being a painted panel.
   const grilleWidth = 0.2;
   const grilleHeight = 0.04;
   const grilleCentreX = -0.035;
@@ -329,77 +350,77 @@ const recorder = (): { leather: Mesh; brass: Mesh; dark: Mesh } => {
   const grilleBottom = grilleCentreY - grilleHeight / 2;
   const grilleTop = grilleCentreY + grilleHeight / 2;
   const plateMid = faceZ - plateThickness / 2;
-  const lidLeft = -HALF_X - 0.0015;
-  const lidRight = HALF_X + 0.0015;
+  const lidLeft = -HALF_X - 0.0012;
+  const lidRight = HALF_X + 0.0012;
   const lidBottom = LID_Y + 0.001;
   const lidTop = LID_Y + 0.001 + lidHeight;
   box(leather, [(lidLeft + grilleLeft) / 2, lidMidY, plateMid], [grilleLeft - lidLeft, lidHeight, plateThickness]);
   box(leather, [(grilleRight + lidRight) / 2, lidMidY, plateMid], [lidRight - grilleRight, lidHeight, plateThickness]);
   box(leather, [grilleCentreX, (grilleBottom + lidBottom) / 2, plateMid], [grilleWidth, grilleBottom - lidBottom, plateThickness]);
   box(leather, [grilleCentreX, (grilleTop + lidTop) / 2, plateMid], [grilleWidth, lidTop - grilleTop, plateThickness]);
-  box(dark, [grilleCentreX, grilleCentreY, faceZ - plateThickness - 0.009], [grilleWidth, grilleHeight, 0.02]);
-  for (let slot = 0; slot < 5; slot += 1) {
-    const y = grilleBottom + 0.004 + slot * 0.0075;
-    box(brass, [grilleCentreX, y, faceZ - plateThickness - 0.004], [grilleWidth - 0.008, 0.004, 0.005]);
+  // Cavity, well behind the bars.
+  box(dark, [grilleCentreX, grilleCentreY, faceZ - plateThickness - 0.022], [grilleWidth, grilleHeight, 0.02]);
+  // Bars: six of them, standing in front of the cavity and behind the face.
+  for (let slot = 0; slot < 6; slot += 1) {
+    const y = grilleBottom + 0.0032 + slot * 0.0067;
+    box(brass, [grilleCentreX, y, faceZ - plateThickness - 0.003], [grilleWidth - 0.002, 0.0035, 0.005]);
   }
-  // Brass frame around the opening, proud of the leather by a millimetre.
+  // One bezel around the opening, standing a millimetre and a half proud of the
+  // leather and overlapping it, so it is a fitted frame rather than a decal.
   for (const [cx, cy, sx, sy] of [
-    [grilleCentreX, grilleTop + 0.0025, grilleWidth + 0.008, 0.005],
-    [grilleCentreX, grilleBottom - 0.0025, grilleWidth + 0.008, 0.005],
-    [grilleLeft - 0.0025, grilleCentreY, 0.005, grilleHeight + 0.01],
-    [grilleRight + 0.0025, grilleCentreY, 0.005, grilleHeight + 0.01],
+    [grilleCentreX, grilleTop + 0.003, grilleWidth + 0.012, 0.006],
+    [grilleCentreX, grilleBottom - 0.003, grilleWidth + 0.012, 0.006],
+    [grilleLeft - 0.003, grilleCentreY, 0.006, grilleHeight + 0.012],
+    [grilleRight + 0.003, grilleCentreY, 0.006, grilleHeight + 0.012],
   ] as const) {
-    box(brass, [cx, cy, faceZ - 0.002], [sx, sy, 0.004]);
-  }
-  // Frame around the opening.
-  for (const [dx, dy, sx, sy] of [
-    [0, grilleHeight / 2 + 0.0025, grilleWidth + 0.006, 0.005],
-    [0, -grilleHeight / 2 - 0.0025, grilleWidth + 0.006, 0.005],
-    [grilleWidth / 2 + 0.0025, 0, 0.005, grilleHeight + 0.011],
-    [-grilleWidth / 2 - 0.0025, 0, 0.005, grilleHeight + 0.011],
-  ] as const) {
-    box(brass, [grilleCentreX + dx, grilleCentreY + dy, faceZ - 0.001], [sx, sy, 0.004]);
+    box(brass, [cx, cy, faceZ - 0.0015], [sx, sy, 0.006]);
   }
 
-  // Dial on the lid, brass bezel with a dark face and a needle.
-  const dial: Vec3 = [0.075, TOP_Y, 0];
-  cylinder(brass, [dial[0], dial[1] - 0.001, dial[2]], 0.033, 0.007, 20);
-  cylinder(dark, [dial[0], dial[1] + 0.006, dial[2]], 0.026, 0.002, 20);
-  box(brass, [dial[0], dial[1] + 0.0095, dial[2]], [0.036, 0.002, 0.0035]);
+  // Dial on the lid: brass bezel, dark face, needle. Kept clear of the handle
+  // and of the front edge.
+  const dial: Vec3 = [0.098, TOP_Y, -0.015];
+  cylinder(brass, [dial[0], dial[1] - 0.001, dial[2]], 0.03, 0.007, 20);
+  cylinder(dark, [dial[0], dial[1] + 0.006, dial[2]], 0.024, 0.002, 20);
+  box(brass, [dial[0] + 0.007, dial[1] + 0.0092, dial[2]], [0.022, 0.0018, 0.0025]);
+  box(brassWorn, [dial[0], dial[1] + 0.0105, dial[2]], [0.008, 0.002, 0.008]);
 
-  // Latch on the front face, on the parting line.
+  // Latch on the front face, straddling the parting line, with a worn lever.
   box(brass, [0.1, LID_Y, faceZ - 0.001], [0.045, 0.028, 0.005]);
-  box(brass, [0.1, LID_Y - 0.014, faceZ + 0.001], [0.022, 0.01, 0.007]);
+  box(brassWorn, [0.1, LID_Y - 0.014, faceZ + 0.001], [0.022, 0.01, 0.007]);
 
-  // Hinges on the back face.
+  // Hinges on the back face: a leaf on the base, a leaf on the lid, and a
+  // knuckle standing proud between them, so they read as hinges from behind.
   for (const x of [-0.085, 0.085]) {
-    box(brass, [x, LID_Y, -HALF_Z - 0.0015], [0.04, 0.022, 0.005]);
+    const backZ = -HALF_Z - 0.0012;
+    box(brass, [x, LID_Y - 0.014, backZ - 0.001], [0.044, 0.026, 0.004]);
+    box(brass, [x, LID_Y + 0.016, backZ - 0.001], [0.044, 0.026, 0.004]);
+    box(brassWorn, [x, LID_Y + 0.001, backZ - 0.003], [0.014, 0.03, 0.01]);
   }
 
-  // Handle: two mounts with pins, strap lying at an angle as if carried.
-  const mountX = 0.062;
-  for (const sx of [-1, 1]) {
-    box(brass, [sx * mountX, TOP_Y + 0.004, 0], [0.024, 0.008, 0.022]);
-    cylinder(brass, [sx * mountX, TOP_Y + 0.008, 0], 0.005, 0.016, 8);
+  // Handle: mounts across the lid, a pin block on each, and a worn leather
+  // strap looping over both, leaning slightly as a carried handle does.
+  const mountZ = 0.072;
+  for (const sz of [-1, 1]) {
+    box(brass, [0, TOP_Y + 0.0035, sz * mountZ], [0.034, 0.007, 0.022]);
+    box(brassWorn, [0, TOP_Y + 0.0105, sz * mountZ], [0.03, 0.006, 0.009]);
   }
-  const tilt = 0.22; // radians: the strap leans to one side, as a carried handle does
-  const arc: readonly [number, number][] = [
-    [-mountX, 0.01], [-mountX + 0.012, 0.036], [0, 0.05], [mountX - 0.012, 0.036], [mountX, 0.01],
+  // The strap passes outside the pin blocks and hangs down their outer faces,
+  // so it reads as looped over the pins rather than glued on top of them.
+  const strapZ = mountZ + 0.0065;
+  const strapAt = (t: number): Vec3 => [
+    0.012 * Math.sin(Math.PI * t),
+    TOP_Y + 0.013 + Math.sin(Math.PI * t) * 0.042,
+    strapZ * Math.cos(Math.PI * t),
   ];
-  for (let index = 0; index < arc.length - 1; index += 1) {
-    const [x0, y0] = arc[index]!;
-    const [x1, y1] = arc[index + 1]!;
-    const lift = (x: number): number => Math.sin(tilt) * x;
-    strut(
-      leather,
-      [x0, TOP_Y + y0 + lift(x0), lift(x0) * 0.35],
-      [x1, TOP_Y + y1 + lift(x1), lift(x1) * 0.35],
-      0.028,
-      0.007,
-    );
+  const strapSegments = 8;
+  for (let segment = 0; segment < strapSegments; segment += 1) {
+    strut(leatherWorn, strapAt(segment / strapSegments), strapAt((segment + 1) / strapSegments), 0.034, 0.008);
+  }
+  for (const sz of [-1, 1]) {
+    strut(leatherWorn, [0, TOP_Y + 0.002, sz * strapZ], [0, TOP_Y + 0.0135, sz * strapZ], 0.008, 0.034);
   }
 
-  return { leather, brass, dark };
+  return { leather, leatherWorn, brass, brassWorn, dark };
 };
 
 /* ------------------------------------------------------------------- write */
@@ -421,12 +442,15 @@ const writeGlb = async (
       if (!maps) throw new Error(`${name}: no images for ${part.material}`);
       const texture = (label: string, bytes: Uint8Array) =>
         document.createTexture(`${part.material}_${label}`).setImage(bytes).setMimeType("image/jpeg");
+      // One ORM texture serves occlusion and metallic-roughness. Building two
+      // copies of the same image makes the renderer decode and keep it twice.
+      const orm = texture("orm", maps.orm);
       material = document
         .createMaterial(part.material)
         .setBaseColorTexture(texture("base", maps.base))
         .setNormalTexture(texture("normal", maps.normal))
-        .setMetallicRoughnessTexture(texture("orm", maps.orm))
-        .setOcclusionTexture(texture("orm", maps.orm))
+        .setMetallicRoughnessTexture(orm)
+        .setOcclusionTexture(orm)
         .setMetallicFactor(1)
         .setRoughnessFactor(1);
       materials.set(part.material, material);
@@ -494,17 +518,11 @@ const writeCollider = async (runtimePath: string, size: Vec3): Promise<string> =
 /* -------------------------------------------------------------------- main */
 
 const main = async (): Promise<void> => {
-  const leatherMaps = await leatherMaterial(512);
-  const brassMaps: MaterialImages = {
-    base: leatherMaps.base,
-    normal: leatherMaps.normal,
-    orm: leatherMaps.orm,
-  };
-  void brassMaps;
-
   const images = new Map<string, MaterialImages>([
-    ["leather", leatherMaps],
+    ["leather", await leatherMaterial({ size: 512, colour: [0.215, 0.152, 0.108], scuff: 0.3, roughness: 0.84, seed: 1 })],
+    ["leatherWorn", await leatherMaterial({ size: 512, colour: [0.31, 0.222, 0.152], scuff: 1, roughness: 0.62, seed: 7 })],
     ["brass", await brassMaterial()],
+    ["brassWorn", await brassMaterial(1)],
     ["dark", await darkMaterial()],
   ]);
 
@@ -512,7 +530,9 @@ const main = async (): Promise<void> => {
   const size: Vec3 = [HALF_X * 2 + 0.004, TOP_Y + 0.06, HALF_Z * 2 + 0.004];
   const built = await writeGlb("assets/runtime/props/recorder_case.glb", "prop.recorder.case", [
     { mesh: parts.leather, material: "leather" },
+    { mesh: parts.leatherWorn, material: "leatherWorn" },
     { mesh: parts.brass, material: "brass" },
+    { mesh: parts.brassWorn, material: "brassWorn" },
     { mesh: parts.dark, material: "dark" },
   ], images);
   const colliderPath = await writeCollider("assets/runtime/props/recorder_case.glb", size);
@@ -601,8 +621,8 @@ const main = async (): Promise<void> => {
   writeFileSync(CSV_PATH, `${filtered.join("\n")}\n`);
 };
 
-/** Aged brass: warm, mottled, with polish where hands go. */
-const brassMaterial = async (): Promise<MaterialImages> => {
+/** Aged brass: warm, mottled, with polish where hands go. `wear` 0..1. */
+const brassMaterial = async (wear = 0): Promise<MaterialImages> => {
   const size = 512;
   const mottle = fbm(size, 8, 3, 101);
   const grain = fbm(size, 90, 2, 131);
@@ -611,12 +631,12 @@ const brassMaterial = async (): Promise<MaterialImages> => {
   const orm = Buffer.alloc(size * size * 3);
   for (let index = 0; index < size * size; index += 1) {
     const shade = 0.55 + (mottle[index] ?? 0.5) * 0.35 + (grain[index] ?? 0.5) * 0.1;
-    const shine = Math.max(0, ((polish[index] ?? 0.5) - 0.6) / 0.4) * 0.35;
+    const shine = Math.max(0, ((polish[index] ?? 0.5) - 0.6) / 0.4) * (0.35 + wear * 0.45);
     base[index * 3] = Math.round(Math.min(1, (0.52 + shine) * shade) * 255);
     base[index * 3 + 1] = Math.round(Math.min(1, (0.38 + shine * 0.9) * shade) * 255);
     base[index * 3 + 2] = Math.round(Math.min(1, (0.16 + shine * 0.6) * shade) * 255);
     orm[index * 3] = 255;
-    orm[index * 3 + 1] = Math.round(Math.min(1, Math.max(0.25, 0.55 - shine * 0.3)) * 255);
+    orm[index * 3 + 1] = Math.round(Math.min(1, Math.max(0.22, 0.55 - shine * 0.3 - wear * 0.1)) * 255);
     orm[index * 3 + 2] = Math.round((0.75 + (grain[index] ?? 0.5) * 0.2) * 255);
   }
   const encode = async (pixels: Buffer): Promise<Uint8Array> => {

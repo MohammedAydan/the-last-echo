@@ -19,7 +19,7 @@
       "runtimePath": "assets/runtime/props/recorder_case.glb",
       "licenseRecordId": "PROJECT_ORIGINAL_RECORDER",
       "colliderPath": "assets/runtime/colliders/recorder_case_collider.glb",
-      "triangles": 800,
+      "triangles": 856,
       "notes": "The recorder. Leather case 30 x 22 x 9 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
     },
     {
