@@ -1,1 +1,1 @@
-bedrock_wall - /workspace/repo-fresh/reports/props/bedrock_wall_close.png
+sandbag_slumped - /workspace/repo-fresh/reports/props/sandbag_slumped_close.png
