@@ -2414,15 +2414,15 @@
       "creator": "THE LAST ECHO asset pipeline",
       "licence": "project-owned",
       "licenceUrl": "",
-      "triangles": 3472,
+      "triangles": 3784,
       "sizeMeters": [
         8.043,
-        2.961,
+        3.061,
         6.445
       ],
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/tent_safari_collider.glb",
-      "bytes": 252968,
+      "bytes": 260492,
       "notes": "The camp's mess tent: 4.8 x 3.2 m, 1.7 m walls, 2.8 m ridge. Built from measurements because no free scan of a complete walled tent exists; the cloth sags 18 cm between the frames and wrinkles where the guys pull."
     },
     {

@@ -4089,7 +4089,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_sandstone.glb",
       "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_sandstone_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
+          "triangles": 478
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/stone_01",
       "licence": "CC0",
@@ -8188,15 +8199,15 @@
       "licenceUrl": "n/a",
       "attributionRequired": true,
       "attributionText": "Original geometry, project-owned. No third-party asset used.",
-      "triangles": 3472,
+      "triangles": 3784,
       "sizeMeters": [
         8.043,
-        2.961,
+        3.061,
         6.445
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 512,
-      "bytes": 252968,
+      "bytes": 260492,
       "tags": [
         "prop",
         "tent",

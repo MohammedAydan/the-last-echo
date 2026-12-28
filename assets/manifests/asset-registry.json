@@ -1470,7 +1470,19 @@
       "sourcePath": "assets/source/polyhaven_stone_01/stone_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
       "triangles": 5998,
-      "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
+      "notes": "Loose sandstone block. Dressing for the trench edge and the plateau.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_sandstone_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
+          "triangles": 478
+        }
+      ]
     },
     {
       "assetId": "env.rocks.sand_cluster",
@@ -3528,7 +3540,7 @@
       "runtimePath": "assets/runtime/props/tent_safari.glb",
       "licenseRecordId": "TLE_ORIGINAL_SAFARI_TENT",
       "colliderPath": "assets/runtime/colliders/tent_safari_collider.glb",
-      "triangles": 3472,
+      "triangles": 3784,
       "notes": "The camp's mess tent: 4.8 x 3.2 m, 1.7 m walls, 2.8 m ridge. Built from measurements because no free scan of a complete walled tent exists; the cloth sags 18 cm between the frames and wrinkles where the guys pull.",
       "lods": [
         {

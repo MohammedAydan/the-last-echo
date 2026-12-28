@@ -1,1 +1,1 @@
-m_dirt - /workspace/repo-fresh/reports/props/m_dirt_close.png
+tent_safari - /workspace/repo-fresh/reports/props/tent_safari_close_yaw90.png
