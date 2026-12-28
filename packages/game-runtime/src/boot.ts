@@ -159,6 +159,11 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   app.start();
 
   status.glRenderer = captureEnvironment(app, options.canvas).glRenderer;
+  // Capture mode exposes the engine so a capture tool can inspect what the
+  // renderer actually did (shadow map state, draw counts) instead of guessing.
+  if (captureMode) {
+    (window as unknown as Record<string, unknown>)["__ECHO_ENGINE__"] = app;
+  }
 
   const player =
     (data.value.level.manifest.colliders ?? []).length > 0

@@ -31,10 +31,22 @@ const ring = (
   const midY = (bottom + top) / 2;
   const bandX = (outerW - innerW) / 2;
   const bandZ = (outerD - innerD) / 2;
-  box(parent, `${name}-n`, [outerW, height, bandZ], [0, midY, -(outerD + innerD) / 4], material, cast);
-  box(parent, `${name}-s`, [outerW, height, bandZ], [0, midY, (outerD + innerD) / 4], material, cast);
-  box(parent, `${name}-e`, [bandX, height, innerD], [(outerW + innerW) / 4, midY, 0], material, cast);
-  box(parent, `${name}-w`, [bandX, height, innerD], [-(outerW + innerW) / 4, midY, 0], material, cast);
+  // Long walls are split into ~2.4 m pieces: a single box would stretch one
+  // texture tile over eighteen metres and read as timber planking.
+  const alongX = Math.max(1, Math.round(outerW / 2.4));
+  const alongZ = Math.max(1, Math.round(innerD / 2.4));
+  for (let index = 0; index < alongX; index += 1) {
+    const width = outerW / alongX;
+    const x = -outerW / 2 + width * (index + 0.5);
+    box(parent, `${name}-n${index}`, [width, height, bandZ], [x, midY, -(outerD + innerD) / 4], material, cast);
+    box(parent, `${name}-s${index}`, [width, height, bandZ], [x, midY, (outerD + innerD) / 4], material, cast);
+  }
+  for (let index = 0; index < alongZ; index += 1) {
+    const depth = innerD / alongZ;
+    const z = -innerD / 2 + depth * (index + 0.5);
+    box(parent, `${name}-e${index}`, [bandX, height, depth], [(outerW + innerW) / 4, midY, z], material, cast);
+    box(parent, `${name}-w${index}`, [bandX, height, depth], [-(outerW + innerW) / 4, midY, z], material, cast);
+  }
 };
 
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
@@ -70,7 +82,11 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
 
 const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
-  box(group, "wall", [w, h, d], [0, h / 2, 0], ctx.lib.mudbrick);
+  const courses = Math.max(1, Math.round(w / 2.4));
+  for (let index = 0; index < courses; index += 1) {
+    const width = w / courses;
+    box(group, `wall-${index}`, [width, h, d], [-w / 2 + width * (index + 0.5), h / 2, 0], ctx.lib.mudbrick);
+  }
   box(group, "cap", [w + 0.1, 0.12, d + 0.08], [0, h + 0.06, 0], ctx.lib.limestone);
   // Courses read as brick, not as a slab: a few proud bricks and one missing.
   const bricks = Math.max(3, Math.round(w / 1.1));

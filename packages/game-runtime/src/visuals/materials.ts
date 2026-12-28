@@ -31,11 +31,11 @@ const surface = (app: Application, spec: SurfaceSpec): Surface => {
 
 const scale = (base: Rgb, factor: number): Rgb => [base[0] * factor, base[1] * factor, base[2] * factor];
 
-const SAND: Rgb = [201, 181, 145];
-const SAND_DEEP: Rgb = [168, 145, 110];
-const MUD: Rgb = [158, 128, 92];
+const SAND: Rgb = [222, 203, 170];
+const SAND_DEEP: Rgb = [186, 162, 128];
+const MUD: Rgb = [168, 140, 104];
 const STONE: Rgb = [199, 190, 170];
-const TIMBER: Rgb = [108, 94, 76];
+const TIMBER: Rgb = [134, 116, 92];
 const CANVAS: Rgb = [206, 196, 174];
 const TARP: Rgb = [74, 78, 66];
 const STEEL: Rgb = [78, 82, 86];
@@ -44,11 +44,13 @@ const ACCENT: Rgb = [158, 74, 42];
 
 /** Wind-rippled sand: fine grain over broad dunes, ripples running across v. */
 const sandHeight: Sample = (u, v) => {
-  const macro = fbm(u, v, 4, 3, 21.3);
+  const macro = fbm(u, v, 3, 3, 21.3);
   const grain = fbm(u, v, 128, 3, 3.1);
-  const warp = fbm(u, v, 7, 2, 9.7);
-  const ripple = Math.sin((v * 26 + warp * 3.2) * Math.PI * 2) * 0.5 + 0.5;
-  return macro * 0.5 + grain * 0.28 + ripple * 0.22;
+  const warp = fbm(u, v, 6, 2, 9.7);
+  // Wind ripples run broad and shallow: at 4 m per tile this is a 30-50 cm
+  // wavelength, which is what sand does. Tight ripples read as wood grain.
+  const ripple = Math.sin((v * 9 + warp * 2.6) * Math.PI * 2) * 0.5 + 0.5;
+  return macro * 0.58 + grain * 0.32 + ripple * 0.1;
 };
 
 /** Excavated sand: coarser, clumpier, less ripple, darker. */
@@ -173,18 +175,18 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     sand: surface(app, {
       size: 512,
       height: sandHeight,
-      normalStrength: 2.2,
+      normalStrength: 1.0,
       tint: (height, u, v) => {
-        const drift = fbm(u, v, 3, 2, 88.1) * 0.16 + 0.9;
+        const drift = fbm(u, v, 3, 2, 88.1) * 0.16 + 0.94;
         return scale(SAND, drift * (0.88 + height * 0.24));
       },
     }),
     sandCut: surface(app, {
       size: 256,
       height: sandCutHeight,
-      normalStrength: 2.8,
+      normalStrength: 1.5,
       tint: (height, u, v) => {
-        const damp = fbm(u, v, 4, 2, 44.9) * 0.2 + 0.86;
+        const damp = fbm(u, v, 4, 2, 44.9) * 0.2 + 0.9;
         return scale(SAND_DEEP, damp * (0.84 + height * 0.26));
       },
     }),
@@ -204,7 +206,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
       size: 256,
       height: timberHeight,
       normalStrength: 1.6,
-      tint: (height) => scale(TIMBER, 0.72 + height * 0.5),
+      tint: (height) => scale(TIMBER, 0.82 + height * 0.34),
     }),
     canvas: surface(app, {
       size: 256,
@@ -263,8 +265,10 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   lamp.diffuse = new Color(0.12, 0.11, 0.1);
   lamp.emissiveIntensity = 2.2;
   lamp.update();
+  // Distant dunes sit in the haze, so they are tinted to the horizon colour
+  // rather than to sunlit sand: that is what removes the bright band.
   const dune = makeMaterial(surfaces.sand, { tiling: 3, gloss: 0.06 });
-  dune.diffuse = new Color(0.92, 0.86, 0.74);
+  dune.diffuse = new Color(0.83, 0.78, 0.68);
   dune.update();
 
   const materials = [sand, sandBox, sandCut, sandCutBox, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, lamp, dune];

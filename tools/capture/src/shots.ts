@@ -71,6 +71,29 @@ const main = async (): Promise<void> => {
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);
 
+    const diagnostics = await page.evaluate(() => {
+      const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      if (engine === undefined) return { error: "engine not exposed" };
+      const lightComponent = engine.root.findByName("sun-light")?.light;
+      const cameraComponent = engine.root.findByName("player-camera")?.camera;
+      const light = lightComponent?.light;
+      const data = light?.getRenderData?.(cameraComponent?.camera, 0);
+      return {
+        castShadows: light?.castShadows ?? null,
+        shadowType: light?.shadowType ?? null,
+        shadowResolution: light?.shadowResolution ?? null,
+        shadowDistance: light?.shadowDistance ?? null,
+        shadowBias: light?.shadowBias ?? null,
+        hasShadowMap: data?.shadowMap !== undefined && data?.shadowMap !== null,
+        dataKeys: data === undefined ? [] : Object.keys(data),
+        layers: engine.scene?.layers?.layerList?.map((layer: { name: string; enabled?: boolean }) => layer.name) ?? [],
+        cameraLayers: cameraComponent?.camera?.layers ?? null,
+        lightLayers: lightComponent?.layers ?? null,
+        visibleCasters: Array.isArray(data?.visibleCasters) ? data.visibleCasters.length : null,
+      };
+    });
+    console.error(`shadow diagnostics: ${JSON.stringify(diagnostics)}`);
+
     const shots: string[] = [];
     const started = Date.now();
     for (const [index, viewpoint] of VIEWPOINTS.entries()) {

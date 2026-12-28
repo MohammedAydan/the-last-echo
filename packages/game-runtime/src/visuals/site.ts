@@ -22,13 +22,15 @@ export const sunDirection = (): readonly [number, number, number] => {
 };
 
 /** Vertical dawn ramp: dusty blue overhead, pale sand at the horizon. */
+// v = 0.5 is the horizon on the dome. The stop there is exactly the fog
+// colour, which is what stops the sky and the ground meeting in a hard band.
 const SKY_STOPS: readonly (readonly [number, readonly [number, number, number]])[] = [
-  [0.0, [49, 71, 96]],
-  [0.3, [111, 131, 151]],
-  [0.55, [163, 169, 166]],
-  [0.72, [211, 195, 166]],
-  [0.86, [230, 211, 178]],
-  [1.0, [217, 198, 165]],
+  [0.0, [44, 66, 92]],
+  [0.24, [96, 118, 141]],
+  [0.4, [150, 160, 160]],
+  [0.5, [212, 194, 163]],
+  [0.6, [214, 197, 168]],
+  [1.0, [212, 194, 163]],
 ];
 
 const skyPixels = (size: number): Uint8ClampedArray => {
@@ -97,14 +99,14 @@ export const buildSky = (app: Application, parent: Entity, bounds: { x: number; 
   sunMaterial.update();
   const sun = new Entity("sun-disc");
   sun.addComponent("render", { type: "sphere", material: sunMaterial });
-  sun.setLocalScale(radius * 0.03, radius * 0.03, radius * 0.03);
+  sun.setLocalScale(radius * 0.005, radius * 0.005, radius * 0.005);
   sun.setLocalPosition(direction[0] * distance, direction[1] * distance, direction[2] * distance);
   parent.addChild(sun);
 
   // Additive shells give the glow a soft falloff without a post pass.
   const glowMaterials: StandardMaterial[] = [];
   const glows: Entity[] = [];
-  for (const [scale, opacity] of [[0.09, 0.12], [0.16, 0.07], [0.26, 0.04]] as const) {
+  for (const [scale, opacity] of [[0.014, 0.05], [0.03, 0.03], [0.06, 0.015]] as const) {
     const material = new StandardMaterial();
     material.useLighting = false;
     material.useFog = false;
@@ -142,7 +144,7 @@ export interface LightingHandle {
 
 /** One shadow-casting sun, one cool sky fill, and filmic tone mapping. */
 export const buildLighting = (app: Application, parent: Entity, bounds: { x: number; z: number }): LightingHandle => {
-  app.scene.ambientLight = new Color(0.34, 0.38, 0.46);
+  app.scene.ambientLight = new Color(0.3, 0.34, 0.42);
 
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
@@ -152,8 +154,11 @@ export const buildLighting = (app: Application, parent: Entity, bounds: { x: num
     castShadows: true,
     shadowDistance: Math.min(90, Math.max(bounds.x, bounds.z) * 0.16),
     shadowResolution: 2048,
-    shadowBias: 0.02,
-    normalOffsetBias: 0.04,
+    // shadowBias is in normalised depth, so it scales with the shadow camera's
+    // depth range: 0.06 over a 150 m range is nine metres of bias and erases
+    // every shadow. Keep it small and lean on the normal offset instead.
+    shadowBias: 0.0015,
+    normalOffsetBias: 0.03,
   });
   sun.setEulerAngles(-SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
   sun.setLocalPosition(0, 40, 0);
@@ -172,7 +177,7 @@ export const buildLighting = (app: Application, parent: Entity, bounds: { x: num
   const fog = app.scene.fog;
   fog.type = FOG_EXP2;
   fog.color = HORIZON_COLOUR;
-  fog.density = 0.0032;
+  fog.density = 0.0055;
 
   return {
     sun,
