@@ -2857,6 +2857,63 @@
       "colliderPath": null,
       "bytes": 1033946,
       "notes": "Qwantani Sunrise (Pure Sky), sunrise, clear, low contrast. Sky only, sun 2 deg up. Dome and IBL for sunrise."
+    },
+    {
+      "assetId": "mat.ground.dirt_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/ground_dirt_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/brown_mud_dry",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 2048,
+      "colliderPath": null,
+      "bytes": 6264512,
+      "notes": "Dry compacted earth with small gravel, the floor of the excavation. Tiles at 2 m so the grain still reads at a metre; the second entry is the same scan turned 90 degrees to break the repeat."
+    },
+    {
+      "assetId": "mat.ground.dirt_02",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/ground_dirt_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/brown_mud_dry",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 2048,
+      "colliderPath": null,
+      "bytes": 6264512,
+      "notes": "The dirt floor's second layer: the same scan turned 90 degrees, so the two passes never line up and the tiling stops reading as a grid."
+    },
+    {
+      "assetId": "mat.stone.sandstone_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/stone_sandstone.glb",
+      "sourceUrl": "https://polyhaven.com/a/sandstone_cracks",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 2048,
+      "colliderPath": null,
+      "bytes": 5515736,
+      "notes": "Bedded sandstone for the cut faces of the trench: horizontal layers, uniform beige grain, no veins. Layers run with the horizon, so the UVs are rotated 90 degrees."
     }
   ]
 }

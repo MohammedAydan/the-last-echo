@@ -1470,19 +1470,7 @@
       "sourcePath": "assets/source/polyhaven_stone_01/stone_01_1k.gltf",
       "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
       "triangles": 5998,
-      "notes": "Loose sandstone block. Dressing for the trench edge and the plateau.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/rock_sandstone_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
-          "triangles": 478
-        }
-      ]
+      "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
     },
     {
       "assetId": "env.rocks.sand_cluster",
@@ -3546,12 +3534,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/tent_safari_l1.glb",
-          "triangles": 1173
+          "triangles": 1166
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tent_safari_l2.glb",
-          "triangles": 466
+          "triangles": 467
         }
       ]
     },
@@ -3871,6 +3859,36 @@
       "licenseRecordId": "PH_QWANTANI_SUNRISE_PURESKY",
       "sourcePath": "assets/source/polyhaven_qwantani_sunrise_puresky/qwantani_sunrise_puresky_1k.hdr",
       "notes": "Qwantani Sunrise (Pure Sky), sunrise, clear, low contrast. Sky only, sun 2 deg up. Dome and IBL for sunrise."
+    },
+    {
+      "assetId": "mat.ground.dirt_01",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/ground_dirt_01.glb",
+      "licenseRecordId": "PH_TEX_BROWN_MUD_DRY",
+      "sourcePath": "assets/source/polyhaven_tex_brown_mud_dry/brown_mud_dry_Diffuse_4k.jpg",
+      "triangles": 2,
+      "notes": "Dry compacted earth with small gravel, the floor of the excavation. Tiles at 2 m so the grain still reads at a metre; the second entry is the same scan turned 90 degrees to break the repeat."
+    },
+    {
+      "assetId": "mat.ground.dirt_02",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/ground_dirt_02.glb",
+      "licenseRecordId": "PH_TEX_BROWN_MUD_DRY",
+      "sourcePath": "assets/source/polyhaven_tex_brown_mud_dry/brown_mud_dry_Diffuse_4k.jpg",
+      "triangles": 2,
+      "notes": "The dirt floor's second layer: the same scan turned 90 degrees, so the two passes never line up and the tiling stops reading as a grid."
+    },
+    {
+      "assetId": "mat.stone.sandstone_01",
+      "kind": "mat",
+      "status": "ready",
+      "runtimePath": "assets/runtime/materials/stone_sandstone.glb",
+      "licenseRecordId": "PH_TEX_SANDSTONE_CRACKS",
+      "sourcePath": "assets/source/polyhaven_tex_sandstone_cracks/sandstone_cracks_Diffuse_4k.jpg",
+      "triangles": 2,
+      "notes": "Bedded sandstone for the cut faces of the trench: horizontal layers, uniform beige grain, no veins. Layers run with the horizon, so the UVs are rotated 90 degrees."
     }
   ]
 }

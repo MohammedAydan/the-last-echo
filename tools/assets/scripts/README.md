@@ -61,3 +61,11 @@ The same pass replaces the scan's fragmented UV atlas with a planar or
 cylindrical projection (`canvas-uv.mjs`, `finalize-scan.mjs`): a decimated scan
 keeps only a scatter of the atlas islands, so the original UVs sample the wrong
 part of the texture.
+
+## The prop sheet needs `size == tile`
+
+`tools/capture/src/prop-sheet.ts` loads a candidate GLB and frames it. A
+candidate built with a UV repeat other than 1 (patch size different from the
+tile it shows) fails to load and the capture comes back as an empty ground
+plane, which reads exactly like a missing texture. Build the patch with
+`size === tile` and set the real tiling in the level.

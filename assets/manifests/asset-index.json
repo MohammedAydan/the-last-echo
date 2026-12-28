@@ -4,11 +4,11 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 293,
+    "assets": 296,
     "byKind": {
       "audio": 134,
       "env": 41,
-      "mat": 22,
+      "mat": 25,
       "prop": 76,
       "sky": 20
     },
@@ -4089,18 +4089,7 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_sandstone.glb",
       "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/rock_sandstone_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
-          "triangles": 478
-        }
-      ],
+      "lods": [],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/stone_01",
       "licence": "CC0",
@@ -5817,7 +5806,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/basket_woven.glb",
       "colliderPath": "assets/runtime/colliders/basket_woven_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/basket_woven_l1.glb",
+          "triangles": 840
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/basket_woven_l2.glb",
+          "triangles": 354
+        }
+      ],
       "owner": "Sketchfab",
       "sourceUrl": "https://sketchfab.com/3d-models/old-rusty-bucket-ae38b190d00843beabb31b6033383a73",
       "licence": "CC BY 4.0",
@@ -6970,7 +6970,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/rope_coil_01.glb",
       "colliderPath": "assets/runtime/colliders/rope_coil_01_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rope_coil_01_l1.glb",
+          "triangles": 824
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rope_coil_01_l2.glb",
+          "triangles": 328
+        }
+      ],
       "owner": "Sketchfab",
       "sourceUrl": "https://sketchfab.com/3d-models/ball-of-rope-879d66b3d3df4fa28b3fe92f5493261f",
       "licence": "CC BY 4.0",
@@ -8123,7 +8134,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/tent_bell_l1.glb",
-          "triangles": 895
+          "triangles": 901
         },
         {
           "level": 2,
@@ -8159,7 +8170,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/tent_safari.glb",
       "colliderPath": "assets/runtime/colliders/tent_safari_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/tent_safari_l1.glb",
+          "triangles": 1166
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/tent_safari_l2.glb",
+          "triangles": 467
+        }
+      ],
       "owner": "n",
       "sourceUrl": "n/a",
       "licence": "project-owned",
@@ -8937,6 +8959,93 @@
         "sky",
         "sunrise",
         "qwantani_sunrise_puresky"
+      ]
+    },
+    {
+      "assetId": "mat.ground.dirt_01",
+      "name": "Ground Dirt 01",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/ground_dirt_01.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/brown_mud_dry",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 6264512,
+      "tags": [
+        "mat",
+        "ground",
+        "dirt_01"
+      ]
+    },
+    {
+      "assetId": "mat.ground.dirt_02",
+      "name": "Ground Dirt 02",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/ground_dirt_02.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/brown_mud_dry",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 6264512,
+      "tags": [
+        "mat",
+        "ground",
+        "dirt_02"
+      ]
+    },
+    {
+      "assetId": "mat.stone.sandstone_01",
+      "name": "Stone Sandstone 01",
+      "kind": "mat",
+      "status": "ready",
+      "libraryPath": "assets/runtime/materials/stone_sandstone.glb",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/sandstone_cracks",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 2048,
+      "bytes": 5515736,
+      "tags": [
+        "mat",
+        "stone",
+        "sandstone_01"
       ]
     }
   ]

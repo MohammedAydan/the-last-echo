@@ -32,17 +32,16 @@ const mesh = doc.createMesh('tent_safari');
 
 const canvasTex = doc.createTexture('canvas').setMimeType('image/jpeg').setImage(new Uint8Array(texImage));
 const canvasMat = doc.createMaterial('mat.fabric.canvas_01')
-  .setBaseColorFactor([1, 1, 1, 1]).setRoughnessFactor(0.95).setMetallicFactor(0).setDoubleSided(true)
+  .setBaseColorFactor([0.88, 0.86, 0.82, 1]).setRoughnessFactor(0.95).setMetallicFactor(0).setDoubleSided(true)
   .setBaseColorTexture(canvasTex);
 const liningMat = doc.createMaterial('mat.fabric.canvas_lining')
-  .setBaseColorFactor([0.58, 0.52, 0.43, 1]).setRoughnessFactor(0.98).setMetallicFactor(0).setDoubleSided(true)
-  .setEmissiveFactor([0.24, 0.21, 0.17])
+  .setBaseColorFactor([0.40, 0.36, 0.30, 1]).setRoughnessFactor(0.98).setMetallicFactor(0).setDoubleSided(true)
   .setBaseColorTexture(doc.createTexture('canvas_lining').setMimeType('image/jpeg').setImage(new Uint8Array(texImage)));
 const woodMat = doc.createMaterial('mat.wood.pole').setBaseColorFactor([0.30, 0.20, 0.12, 1]).setRoughnessFactor(0.85).setMetallicFactor(0);
 const ropeMat = doc.createMaterial('mat.rope.hemp').setBaseColorFactor([0.34, 0.35, 0.37, 1]).setRoughnessFactor(0.95).setMetallicFactor(0);
 
 // --- a cloth panel: a grid displaced along its own normal ---------------------
-function sheet({ nu, nv, at, normal, sag = 0, wrinkle = 0, uvScale = 1, skip = null }) {
+function sheet({ nu, nv, at, normal, sag = 0, wrinkle = 0, uvScale = 1, skip = null, sagPhase = 0 }) {
   const out = { pos: [], uv: [], idx: [] };
   const P = [];
   for (let j = 0; j <= nv; j += 1) {
@@ -53,7 +52,9 @@ function sheet({ nu, nv, at, normal, sag = 0, wrinkle = 0, uvScale = 1, skip = n
       const n = normal(u, v);
       // sag: the cloth drops between its supports, deepest in the middle of a
       // panel; wrinkle: the pull lines running back from the ridge and the guys
-      const drop = sag * Math.sin(Math.PI * v) * Math.sin(Math.PI * u)
+      // The depth varies along the span, so no two bays sag the same amount:
+      // uniform sag reads as a moulded shell, not as cloth under tension.
+      const drop = sag * (1 + 0.38 * Math.sin(2.2 * u + sagPhase)) * Math.sin(Math.PI * v) * Math.sin(Math.PI * u)
         + wrinkle * Math.sin(6.3 * u + 1.1 * v) * Math.sin(4.7 * v) * Math.sin(Math.PI * u) * Math.sin(Math.PI * v);
       row.push([p[0] + n[0] * drop, p[1] + n[1] * drop, p[2] + n[2] * drop]);
     }
@@ -90,17 +91,44 @@ const merge = (...parts) => {
 const roofSlope = Math.atan2(W / 2, RIDGE_H - WALL_H);
 const roofNormal = (side) => [0, Math.cos(roofSlope) * 0, 0].map((_, k) =>
   k === 1 ? Math.cos(roofSlope) : k === 2 ? side * Math.sin(roofSlope) : 0);
+// The ridge is a pole under cloth, not a crease: the roof planes stop at a
+// tangent point and a 4.5 cm arc carries the canvas over the top.
+const CAP_R = 0.045;
+const CAP_YC = RIDGE_H - CAP_R / Math.cos(roofSlope);
 const roof = (side) => sheet({
   nu: 26, nv: 12,
   at: (u, v) => {
     const x = -L / 2 + u * L;
-    const z = side * (W / 2 + EAVE_OVER) * (1 - v);
-    const y = WALL_H - (EAVE_OVER * Math.tan(roofSlope)) + v * (RIDGE_H - WALL_H + EAVE_OVER * Math.tan(roofSlope));
-    return [x, y, z];
+    const zE = side * (W / 2 + EAVE_OVER);
+    const yE = WALL_H - EAVE_OVER * Math.tan(roofSlope);
+    const zT = side * CAP_R * Math.sin(roofSlope);
+    const yT = CAP_YC + CAP_R * Math.cos(roofSlope);
+    return [x, yE + (yT - yE) * v, zE + (zT - zE) * v];
   },
   normal: () => roofNormal(side),
-  sag: 0.18, wrinkle: 0.04, uvScale: 1.0,
+  sag: 0.2, wrinkle: 0.045, uvScale: 1.0, sagPhase: side > 0 ? 0 : 2.1,
 });
+
+// The cap itself: a shallow arc of canvas over the ridge pole, so the silhouette
+// at the top is round instead of a knife edge.
+const ridgeCap = () => {
+  const out = { pos: [], uv: [], idx: [] };
+  const NU = 26, NA = 6;
+  for (let i = 0; i <= NU; i += 1) {
+    const x = -L / 2 + (i / NU) * L;
+    for (let a = 0; a <= NA; a += 1) {
+      const ang = -roofSlope + (2 * roofSlope * a) / NA;
+      const hollow = -0.01 * Math.sin(Math.PI * (a / NA));
+      out.pos.push(x, CAP_YC + (CAP_R + hollow) * Math.cos(ang), (CAP_R + hollow) * Math.sin(ang));
+      out.uv.push((i / NU) * L, a / NA);
+    }
+  }
+  const at2 = (i, a) => i * (NA + 1) + a;
+  for (let i = 0; i < NU; i += 1) for (let a = 0; a < NA; a += 1) {
+    out.idx.push(at2(i, a), at2(i + 1, a), at2(i + 1, a + 1), at2(i, a), at2(i + 1, a + 1), at2(i, a + 1));
+  }
+  return out;
+};
 
 // walls: vertical, sagging between the corner posts
 const wall = (side) => sheet({
@@ -167,7 +195,7 @@ function doorFlap() {
     for (let i = 0; i <= NU; i += 1) {
       const t = j / NV, s = i / NU;
       const swing = 0.55 * t * t;
-      row.push([L / 2 + 0.02 + swing * 0.25 * s, DOOR_H * (1 - t), z0 - s * 0.62 - swing * 0.35 * s]);
+      row.push([L / 2 + 0.02 + swing * 0.25 * s, DOOR_H * (1 - t), z0 - s * 0.78 - swing * 0.3 * s]);
     }
     P.push(row);
   }
@@ -237,7 +265,7 @@ function part(list, material) {
 }
 
 let tris = 0;
-tris += part(merge(roof(-1), roof(1), wall(-1), wall(1), gable(-1, false), gable(1, true)), canvasMat);
+tris += part(merge(roof(-1), roof(1), ridgeCap(), wall(-1), wall(1), gable(-1, false), gable(1, true)), canvasMat);
 tris += part(lining(), liningMat);
 tris += part(doorFlap(), canvasMat);
 tris += part(wood, woodMat);

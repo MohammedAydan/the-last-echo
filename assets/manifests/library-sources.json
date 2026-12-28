@@ -54,686 +54,6 @@
   },
   "items": [
     {
-      "assetId": "prop.crate.wooden_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_crate_01",
-      "licenseRecordId": "PH_WOODEN_CRATE_01",
-      "runtimePath": "assets/runtime/props/crate_wooden_large.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_crate_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 512,
-      "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets."
-    },
-    {
-      "assetId": "prop.crate.wooden_02",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_crate_02",
-      "licenseRecordId": "PH_WOODEN_CRATE_02",
-      "runtimePath": "assets/runtime/props/crate_wooden_small.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_crate_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Smaller slatted crate. Reads as a finds box next to the trench."
-    },
-    {
-      "assetId": "prop.crate.military_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_military_crate",
-      "licenseRecordId": "PH_WOODEN_MILITARY_CRATE",
-      "runtimePath": "assets/runtime/props/crate_military.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_military_crate",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 512,
-      "notes": "Long stencilled supply crate for expedition stores."
-    },
-    {
-      "assetId": "prop.barrel.steel_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "Barrel_01",
-      "licenseRecordId": "PH_BARREL_01",
-      "runtimePath": "assets/runtime/props/barrel_steel.glb",
-      "sourceDir": "assets/source/polyhaven_barrel_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Rusted steel drum. Fuel and water storage at the camp edge."
-    },
-    {
-      "assetId": "prop.barrel.wooden_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wine_barrel_01",
-      "licenseRecordId": "PH_WINE_BARREL_01",
-      "runtimePath": "assets/runtime/props/barrel_wooden.glb",
-      "sourceDir": "assets/source/polyhaven_wine_barrel_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 512,
-      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp."
-    },
-    {
-      "assetId": "prop.chest.wooden_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "treasure_chest",
-      "licenseRecordId": "PH_TREASURE_CHEST",
-      "runtimePath": "assets/runtime/props/chest_wooden.glb",
-      "sourceDir": "assets/source/polyhaven_treasure_chest",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 512,
-      "notes": "Iron-banded chest used as the finds lock-up."
-    },
-    {
-      "assetId": "prop.ladder.wooden_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_ladder",
-      "licenseRecordId": "PH_WOODEN_LADDER",
-      "runtimePath": "assets/runtime/props/ladder_wooden_long.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_ladder",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2500,
-      "textureCap": 512,
-      "notes": "Long timber ladder for the trench and the shaft entrance."
-    },
-    {
-      "assetId": "prop.plank.board_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_cutting_board",
-      "licenseRecordId": "PH_WOODEN_CUTTING_BOARD",
-      "runtimePath": "assets/runtime/props/plank_board.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_cutting_board",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 1500,
-      "textureCap": 512,
-      "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging."
-    },
-    {
-      "assetId": "prop.table.field_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_table_02",
-      "licenseRecordId": "PH_WOODEN_TABLE_02",
-      "runtimePath": "assets/runtime/props/table_field.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_table_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Heavy trestle table. The registration and finds table in the work tent."
-    },
-    {
-      "assetId": "prop.tool.trowel_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "trowel_01",
-      "licenseRecordId": "PH_TROWEL_01",
-      "runtimePath": "assets/runtime/props/tool_trowel.glb",
-      "sourceDir": "assets/source/polyhaven_trowel_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 1500,
-      "textureCap": 512,
-      "notes": "Worn pointing trowel. The dig's signature hand tool."
-    },
-    {
-      "assetId": "prop.tool.spade_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "rusted_spade_01",
-      "licenseRecordId": "PH_RUSTED_SPADE_01",
-      "runtimePath": "assets/runtime/props/tool_spade.glb",
-      "sourceDir": "assets/source/polyhaven_rusted_spade_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2000,
-      "textureCap": 512,
-      "notes": "Rusted spade for clearing sand off the paving."
-    },
-    {
-      "assetId": "prop.tool.pickaxe_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "picke_dirty_01",
-      "licenseRecordId": "PH_PICKE_DIRTY_01",
-      "runtimePath": "assets/runtime/props/tool_pickaxe.glb",
-      "sourceDir": "assets/source/polyhaven_picke_dirty_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2000,
-      "textureCap": 512,
-      "notes": "Dirty pickaxe leaning against the trench shoring."
-    },
-    {
-      "assetId": "prop.tool.hammer_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "cross_pein_hammer",
-      "licenseRecordId": "PH_CROSS_PEIN_HAMMER",
-      "runtimePath": "assets/runtime/props/tool_hammer.glb",
-      "sourceDir": "assets/source/polyhaven_cross_pein_hammer",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 1500,
-      "textureCap": 256,
-      "notes": "Cross-pein hammer for crates, pegs and shoring."
-    },
-    {
-      "assetId": "prop.tool.mallet_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_hammer_01",
-      "licenseRecordId": "PH_WOODEN_HAMMER_01",
-      "runtimePath": "assets/runtime/props/tool_mallet.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_hammer_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 1200,
-      "textureCap": 256,
-      "notes": "Wooden mallet. The tool that touches the object, not the trowel."
-    },
-    {
-      "assetId": "prop.bucket.wooden_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_bucket_01",
-      "licenseRecordId": "PH_WOODEN_BUCKET_01",
-      "runtimePath": "assets/runtime/props/bucket_wooden.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_bucket_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2000,
-      "textureCap": 512,
-      "notes": "Staved bucket for spoil and water."
-    },
-    {
-      "assetId": "prop.can.watering_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "watering_can_metal_01",
-      "licenseRecordId": "PH_WATERING_CAN_METAL_01",
-      "runtimePath": "assets/runtime/props/can_watering.glb",
-      "sourceDir": "assets/source/polyhaven_watering_can_metal_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2000,
-      "textureCap": 512,
-      "notes": "Galvanised watering can. Damping the spoil so it holds a section."
-    },
-    {
-      "assetId": "prop.lamp.oil_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "vintage_oil_lamp",
-      "licenseRecordId": "PH_VINTAGE_OIL_LAMP",
-      "runtimePath": "assets/runtime/props/lamp_oil.glb",
-      "sourceDir": "assets/source/polyhaven_vintage_oil_lamp",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2500,
-      "textureCap": 512,
-      "notes": "Kerosene table lamp with chimney. The work-tent light."
-    },
-    {
-      "assetId": "prop.lantern.metal_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "Lantern_01",
-      "licenseRecordId": "PH_LANTERN_01",
-      "runtimePath": "assets/runtime/props/lantern_metal.glb",
-      "sourceDir": "assets/source/polyhaven_lantern_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2500,
-      "textureCap": 256,
-      "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames."
-    },
-    {
-      "assetId": "prop.lantern.wooden_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_lantern_01",
-      "licenseRecordId": "PH_WOODEN_LANTERN_01",
-      "runtimePath": "assets/runtime/props/lantern_wooden.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_lantern_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2000,
-      "textureCap": 512,
-      "notes": "Wood and glass lantern for the trench rail."
-    },
-    {
-      "assetId": "prop.generator.small",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "portable_generator",
-      "licenseRecordId": "PH_PORTABLE_GENERATOR",
-      "runtimePath": "assets/runtime/props/generator_small.glb",
-      "sourceDir": "assets/source/polyhaven_portable_generator",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 512,
-      "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
-    },
-    {
-      "assetId": "prop.vessel.vase_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "ceramic_vase_02",
-      "licenseRecordId": "PH_CERAMIC_VASE_02",
-      "runtimePath": "assets/runtime/props/pottery_vase.glb",
-      "sourceDir": "assets/source/polyhaven_ceramic_vase_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2500,
-      "textureCap": 256,
-      "notes": "Pale ceramic vessel. Site pottery for the register shelf."
-    },
-    {
-      "assetId": "prop.crockery.jug_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "jug_01",
-      "licenseRecordId": "PH_JUG_01",
-      "runtimePath": "assets/runtime/props/pottery_jug.glb",
-      "sourceDir": "assets/source/polyhaven_jug_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2000,
-      "textureCap": 256,
-      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find."
-    },
-    {
-      "assetId": "prop.board.chalkboard_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "standing_chalkboard_01",
-      "licenseRecordId": "PH_STANDING_CHALKBOARD",
-      "runtimePath": "assets/runtime/props/board_chalkboard.glb",
-      "sourceDir": "assets/source/polyhaven_standing_chalkboard",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2500,
-      "textureCap": 512,
-      "notes": "A-frame chalkboard. The site register and section numbers."
-    },
-    {
-      "assetId": "env.rock.sandstone_01",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "stone_01",
-      "licenseRecordId": "PH_STONE_01",
-      "runtimePath": "assets/runtime/env/rock_sandstone.glb",
-      "sourceDir": "assets/source/polyhaven_stone_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 6000,
-      "textureCap": 256,
-      "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
-    },
-    {
-      "assetId": "env.stone.firepit_01",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "stone_fire_pit",
-      "licenseRecordId": "PH_STONE_FIRE_PIT",
-      "runtimePath": "assets/runtime/env/stone_firepit.glb",
-      "sourceDir": "assets/source/polyhaven_stone_fire_pit",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 5000,
-      "textureCap": 512,
-      "notes": "Stone-ringed fire pit. The camp's night anchor point."
-    },
-    {
-      "assetId": "mat.sand.desert_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "aerial_sand",
-      "licenseRecordId": "PH_TEX_AERIAL_SAND",
-      "runtimePath": "assets/runtime/materials/sand_desert.glb",
-      "sourceDir": "assets/source/polyhaven_tex_aerial_sand",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "mat.sand.excavated_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "sandy_gravel_02",
-      "licenseRecordId": "PH_TEX_SANDY_GRAVEL_02",
-      "runtimePath": "assets/runtime/materials/sand_excavated.glb",
-      "sourceDir": "assets/source/polyhaven_tex_sandy_gravel_02",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Spoil-heap sand and gravel for the excavated squares."
-    },
-    {
-      "assetId": "mat.mudbrick.wall_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "clay_block_wall",
-      "licenseRecordId": "PH_TEX_CLAY_BLOCK_WALL",
-      "runtimePath": "assets/runtime/materials/mudbrick_wall.glb",
-      "sourceDir": "assets/source/polyhaven_tex_clay_block_wall",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Handmade clay blocks. Mudbrick courses for the mastaba footing."
-    },
-    {
-      "assetId": "mat.limestone.block_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "white_sandstone_blocks_02",
-      "licenseRecordId": "PH_TEX_WHITE_SANDSTONE_BLOCKS_02",
-      "runtimePath": "assets/runtime/materials/limestone_block.glb",
-      "sourceDir": "assets/source/polyhaven_tex_white_sandstone_blocks_02",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Pale dressed limestone blocks for casing and paving."
-    },
-    {
-      "assetId": "mat.timber.weathered_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "brown_planks_09",
-      "licenseRecordId": "PH_TEX_BROWN_PLANKS_09",
-      "runtimePath": "assets/runtime/materials/timber_weathered.glb",
-      "sourceDir": "assets/source/polyhaven_tex_brown_planks_09",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Sun-bleached planks. Trench shoring, crate repair, scaffold decking."
-    },
-    {
-      "assetId": "mat.fabric.canvas_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "hessian_230",
-      "licenseRecordId": "PH_TEX_HESSIAN_230",
-      "runtimePath": "assets/runtime/materials/fabric_canvas.glb",
-      "sourceDir": "assets/source/polyhaven_tex_hessian_230",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Coarse jute canvas. Tent walls, awning, sandbag cloth, sacking."
-    },
-    {
-      "assetId": "mat.fabric.tarp_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "hessian_380",
-      "licenseRecordId": "PH_TEX_HESSIAN_380",
-      "runtimePath": "assets/runtime/materials/fabric_tarp.glb",
-      "sourceDir": "assets/source/polyhaven_tex_hessian_380",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Finer hessian weave. Tarpaulins stretched over crates and the trench at night."
-    },
-    {
-      "assetId": "mat.steel.rusty_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "metal_plate",
-      "licenseRecordId": "PH_TEX_METAL_PLATE",
-      "runtimePath": "assets/runtime/materials/steel_rusty.glb",
-      "sourceDir": "assets/source/polyhaven_tex_metal_plate",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Pitted rusty steel plate. Generator housing, drums, tools."
-    },
-    {
-      "assetId": "mat.rope.coir_01",
-      "kind": "mat",
-      "provider": "ambientcg",
-      "slug": "Rope001",
-      "licenseRecordId": "ACG_ROPE001",
-      "runtimePath": "assets/runtime/materials/rope_coir.glb",
-      "sourceDir": "assets/source/ambientcg_rope001",
-      "fetch": {
-        "type": "ambientcg-material",
-        "resolution": "1K"
-      },
-      "textureCap": 1024,
-      "notes": "Coir rope. Guy lines, hoist lines and the trench rail."
-    },
-    {
-      "assetId": "mat.terracotta.clay_01",
-      "kind": "mat",
-      "provider": "ambientcg",
-      "slug": "Clay005",
-      "licenseRecordId": "ACG_CLAY005",
-      "runtimePath": "assets/runtime/materials/terracotta_clay.glb",
-      "sourceDir": "assets/source/ambientcg_clay005",
-      "fetch": {
-        "type": "ambientcg-material",
-        "resolution": "1K"
-      },
-      "textureCap": 1024,
-      "notes": "Smooth fired clay. Potsherds, bricks and the pottery shards in the spoil."
-    },
-    {
-      "assetId": "sky.dawn.arid_01",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "klippad_dawn_1",
-      "licenseRecordId": "PH_HDRI_KLIPPAD_DAWN_1",
-      "runtimePath": "assets/runtime/env/sky/dawn_arid.hdr",
-      "sourceDir": "assets/source/polyhaven_hdri_klippad_dawn_1",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "2k"
-      },
-      "notes": "Arid dawn sky for image-based lighting. Low sun, cold sand, warm haze."
-    },
-    {
-      "assetId": "sky.day.desert_01",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "goegap",
-      "licenseRecordId": "PH_HDRI_GOEGAP",
-      "runtimePath": "assets/runtime/env/sky/day_desert.hdr",
-      "sourceDir": "assets/source/polyhaven_hdri_goegap",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "2k"
-      },
-      "notes": "Clear desert day sky. Hard sun, pale horizon dust."
-    },
-    {
-      "assetId": "sky.noon.harsh_01",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "aarfontein_pan",
-      "licenseRecordId": "PH_HDRI_AARFONTEIN_PAN",
-      "runtimePath": "assets/runtime/env/sky/noon_harsh.hdr",
-      "sourceDir": "assets/source/polyhaven_hdri_aarfontein_pan",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "High white sun over an arid pan. Bleached, shadowless noon."
-    },
-    {
-      "assetId": "sky.dawn.desert_01",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "aarfontein_sunrise",
-      "licenseRecordId": "PH_HDRI_AARFONTEIN_SUNRISE",
-      "runtimePath": "assets/runtime/env/sky/dawn_desert_01.hdr",
-      "sourceDir": "assets/source/polyhaven_hdri_aarfontein_sunrise",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "2k"
-      },
-      "notes": "Desert dawn, warm low sun with haze over arid ground. The site sky for the dig chapters."
-    },
-    {
-      "assetId": "sky.dusk.desolation_01",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "valley_of_desolation",
-      "licenseRecordId": "PH_HDRI_VALLEY_OF_DESOLATION",
-      "runtimePath": "assets/runtime/env/sky/dusk_desolation.hdr",
-      "sourceDir": "assets/source/polyhaven_hdri_valley_of_desolation",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Late desert light over bare ground. The dusk the horror chapters move into."
-    },
-    {
-      "assetId": "prop.ladder.wooden_03",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "ladder_sectioned_01",
-      "licenseRecordId": "PH_LADDER_SECTIONED_01",
-      "runtimePath": "assets/runtime/props/ladder_wooden_long_01.glb",
-      "sourceDir": "assets/source/polyhaven_ladder_sectioned_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
-    },
-    {
       "assetId": "env.boulder.desert",
       "kind": "env",
       "provider": "polyhaven",
@@ -769,196 +89,344 @@
       "roughnessFloor": 0.82
     },
     {
-      "assetId": "prop.tool.crowbar_01",
-      "kind": "prop",
+      "assetId": "env.rock.coast_land_03",
+      "kind": "env",
       "provider": "polyhaven",
-      "slug": "crowbar_01",
-      "licenseRecordId": "PH_CROWBAR_01",
-      "runtimePath": "assets/runtime/props/crowbar_01.glb",
-      "sourceDir": "assets/source/polyhaven_crowbar_01",
+      "slug": "coast_land_rocks_03",
+      "licenseRecordId": "PH_COAST_LAND_ROCKS_03",
+      "runtimePath": "assets/runtime/env/rock_coast_land_rocks_03.glb",
+      "sourceDir": "assets/source/polyhaven_coast_land_rocks_03",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 12000,
+      "textureCap": 1024,
+      "notes": "Second variant of the same bench, 9.0 x 5.6 m. Keep both and rotate them to break repetition. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.coast_land_04",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "coast_land_rocks_04",
+      "licenseRecordId": "PH_COAST_LAND_ROCKS_04",
+      "runtimePath": "assets/runtime/env/rock_coast_land_rocks_04.glb",
+      "sourceDir": "assets/source/polyhaven_coast_land_rocks_04",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 12000,
+      "textureCap": 1024,
+      "notes": "Wide low outcrop, 10.0 x 11.5 m, for the plateau surface. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.moon_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "moon_rock_01",
+      "licenseRecordId": "PH_MOON_ROCK_01",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_01.glb",
+      "sourceDir": "assets/source/polyhaven_moon_rock_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 1024,
+      "notes": "Small rock, 21 cm: scatter detail. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.moon_03",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "moon_rock_03",
+      "licenseRecordId": "PH_MOON_ROCK_03",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_03.glb",
+      "sourceDir": "assets/source/polyhaven_moon_rock_03",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 1024,
+      "notes": "Small rock, 11 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.moon_04",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "moon_rock_04",
+      "licenseRecordId": "PH_MOON_ROCK_04",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_04.glb",
+      "sourceDir": "assets/source/polyhaven_moon_rock_04",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 1024,
+      "notes": "Small rock, 12 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.moon_05",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "moon_rock_05",
+      "licenseRecordId": "PH_MOON_ROCK_05",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_05.glb",
+      "sourceDir": "assets/source/polyhaven_moon_rock_05",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 1024,
+      "notes": "Small rock, 7 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.moon_06",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "moon_rock_06",
+      "licenseRecordId": "PH_MOON_ROCK_06",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_06.glb",
+      "sourceDir": "assets/source/polyhaven_moon_rock_06",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 1024,
+      "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_02",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "namaqualand_boulder_02",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_02",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_02",
       "fetch": {
         "type": "model",
         "resolution": "1k"
       },
       "triangleBudget": 4000,
-      "textureCap": 512,
-      "notes": "Crowbar. Iron, used for levering blocks and opening crates."
+      "textureCap": 1024,
+      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
-      "assetId": "prop.stool.folding_01",
-      "kind": "prop",
+      "assetId": "env.rock.namaqualand_boulder_03",
+      "kind": "env",
       "provider": "polyhaven",
-      "slug": "folding_wooden_stool",
-      "licenseRecordId": "PH_FOLDING_WOODEN_STOOL",
-      "runtimePath": "assets/runtime/props/folding_01.glb",
-      "sourceDir": "assets/source/polyhaven_folding_wooden_stool",
+      "slug": "namaqualand_boulder_03",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_03",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_03",
       "fetch": {
         "type": "model",
         "resolution": "1k"
       },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Folding wooden stool for the camp."
+      "triangleBudget": 4000,
+      "textureCap": 1024,
+      "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
-      "assetId": "prop.jug.metal_01",
-      "kind": "prop",
+      "assetId": "env.rock.namaqualand_boulder_04",
+      "kind": "env",
       "provider": "polyhaven",
-      "slug": "metal_jug",
-      "licenseRecordId": "PH_METAL_JUG",
-      "runtimePath": "assets/runtime/props/metal_01.glb",
-      "sourceDir": "assets/source/polyhaven_metal_jug",
+      "slug": "namaqualand_boulder_04",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_04",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_04",
       "fetch": {
         "type": "model",
         "resolution": "1k"
       },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Metal water jug for the mess table."
+      "triangleBudget": 4000,
+      "textureCap": 1024,
+      "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
     },
     {
-      "assetId": "prop.shoring.pier_01",
-      "kind": "prop",
+      "assetId": "env.rock.namaqualand_boulder_05",
+      "kind": "env",
       "provider": "polyhaven",
-      "slug": "modular_wooden_pier",
-      "licenseRecordId": "PH_MODULAR_WOODEN_PIER",
-      "runtimePath": "assets/runtime/props/pier_01.glb",
-      "sourceDir": "assets/source/polyhaven_modular_wooden_pier",
+      "slug": "namaqualand_boulder_05",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_05",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_05",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 1024,
+      "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulder_06",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "namaqualand_boulder_06",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_06",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_06",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 1024,
+      "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
+    },
+    {
+      "assetId": "env.rock.namaqualand_boulders_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "namaqualand_boulders_01",
+      "licenseRecordId": "PH_NAMAQUALAND_BOULDERS_01",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
+      "sourceDir": "assets/source/polyhaven_namaqualand_boulders_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 1024,
+      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
+    },
+    {
+      "assetId": "env.rock.namaqualand_cliff_02",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "namaqualand_cliff_02",
+      "licenseRecordId": "PH_NAMAQUALAND_CLIFF_02",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
+      "sourceDir": "assets/source/polyhaven_namaqualand_cliff_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 12000,
+      "textureCap": 2048,
+      "notes": "Cliff face, 20.2 x 6.6 x 7.2 m: the plateau edge. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
+    },
+    {
+      "assetId": "env.rock.namaqualand_rocks_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "namaqualand_rocks_01",
+      "licenseRecordId": "PH_NAMAQUALAND_ROCKS_01",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
+      "sourceDir": "assets/source/polyhaven_namaqualand_rocks_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2000,
+      "textureCap": 1024,
+      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
+    },
+    {
+      "assetId": "env.rock.namaqualand_stones_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "namaqualand_stones_01",
+      "licenseRecordId": "PH_NAMAQUALAND_STONES_01",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_stones_01.glb",
+      "sourceDir": "assets/source/polyhaven_namaqualand_stones_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2000,
+      "textureCap": 1024,
+      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
+    },
+    {
+      "assetId": "env.rock.sand_rocks_small_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "sand_rocks_small_01",
+      "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
+      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
+      "sourceDir": "assets/source/polyhaven_sand_rocks_small_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 12000,
+      "textureCap": 2048,
+      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "env.rock.sandstone_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "stone_01",
+      "licenseRecordId": "PH_STONE_01",
+      "runtimePath": "assets/runtime/env/rock_sandstone.glb",
+      "sourceDir": "assets/source/polyhaven_stone_01",
       "fetch": {
         "type": "model",
         "resolution": "1k"
       },
       "triangleBudget": 6000,
-      "textureCap": 512,
-      "notes": "Modular timber pier, 19 m of posts and planks. Source for shoring and scaffold pieces; capped hard because the source is 84780 triangles."
+      "textureCap": 256,
+      "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
     },
     {
-      "assetId": "prop.bed.iron_01",
-      "kind": "prop",
+      "assetId": "env.stone.firepit_01",
+      "kind": "env",
       "provider": "polyhaven",
-      "slug": "old_bed_frame",
-      "licenseRecordId": "PH_OLD_BED_FRAME",
-      "runtimePath": "assets/runtime/props/iron_01.glb",
-      "sourceDir": "assets/source/polyhaven_old_bed_frame",
+      "slug": "stone_fire_pit",
+      "licenseRecordId": "PH_STONE_FIRE_PIT",
+      "runtimePath": "assets/runtime/env/stone_firepit.glb",
+      "sourceDir": "assets/source/polyhaven_stone_fire_pit",
       "fetch": {
         "type": "model",
         "resolution": "1k"
       },
-      "triangleBudget": 4000,
+      "triangleBudget": 5000,
       "textureCap": 512,
-      "notes": "Iron bed frame for the sleeping tent."
-    },
-    {
-      "assetId": "prop.compass.brass_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "seadogs_compass",
-      "licenseRecordId": "PH_SEADOGS_COMPASS",
-      "runtimePath": "assets/runtime/props/brass_01.glb",
-      "sourceDir": "assets/source/polyhaven_seadogs_compass",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render."
-    },
-    {
-      "assetId": "prop.basket.wicker_02",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wicker_basket_01",
-      "licenseRecordId": "PH_WICKER_BASKET_01",
-      "runtimePath": "assets/runtime/props/wicker_02.glb",
-      "sourceDir": "assets/source/polyhaven_wicker_basket_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Open wicker basket for finds and tools."
-    },
-    {
-      "assetId": "prop.basket.wicker_03",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wicker_basket_02",
-      "licenseRecordId": "PH_WICKER_BASKET_02",
-      "runtimePath": "assets/runtime/props/wicker_03.glb",
-      "sourceDir": "assets/source/polyhaven_wicker_basket_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Wicker basket with a lid."
-    },
-    {
-      "assetId": "prop.broom.wooden_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_broom",
-      "licenseRecordId": "PH_WOODEN_BROOM",
-      "runtimePath": "assets/runtime/props/wooden_01.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_broom",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Wooden broom for sweeping the trench edge."
-    },
-    {
-      "assetId": "prop.bucket.wooden_02",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_bucket_02",
-      "licenseRecordId": "PH_WOODEN_BUCKET_02",
-      "runtimePath": "assets/runtime/props/wooden_02.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_bucket_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Second wooden bucket, different staves."
-    },
-    {
-      "assetId": "prop.ladder.wooden_04",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_ladder_02",
-      "licenseRecordId": "PH_WOODEN_LADDER_02",
-      "runtimePath": "assets/runtime/props/wooden_04.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_ladder_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 512,
-      "notes": "Second wooden ladder, shorter than the 3.5 m one."
-    },
-    {
-      "assetId": "prop.stool.wooden_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "wooden_stool_01",
-      "licenseRecordId": "PH_WOODEN_STOOL_01",
-      "runtimePath": "assets/runtime/props/wooden_01.glb",
-      "sourceDir": "assets/source/polyhaven_wooden_stool_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 512,
-      "notes": "Wooden stool."
+      "notes": "Stone-ringed fire pit. The camp's night anchor point."
     },
     {
       "assetId": "env.temple.dendur",
@@ -983,211 +451,20 @@
       "textureCapSurface": 1024
     },
     {
-      "assetId": "prop.statue.yuny_renenutet",
-      "kind": "prop",
-      "provider": "met",
-      "slug": "544740",
-      "licenseRecordId": "MET_YUNY",
-      "runtimePath": "assets/runtime/props/statue_yuny_renenutet.glb",
-      "sourceDir": "assets/source/met_yuny2",
+      "assetId": "env.terrain.giza_plateau",
+      "kind": "env",
+      "provider": "scout",
+      "slug": "giza_plateau_terrain",
+      "licenseRecordId": "USGS_GIZA_PLATEAU",
+      "runtimePath": "assets/runtime/env/terrain_giza_plateau.glb",
+      "sourceDir": "assets/source/scout_giza_terrain",
       "fetch": {
         "type": "model",
         "resolution": "delivered"
       },
-      "triangleBudget": 5000,
+      "triangleBudget": 40000,
       "textureCap": 1024,
-      "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures."
-    },
-    {
-      "assetId": "prop.sarcophagus.harkhebit",
-      "kind": "prop",
-      "provider": "met",
-      "slug": "548211",
-      "licenseRecordId": "MET_HARKHEBIT",
-      "runtimePath": "assets/runtime/props/sarcophagus_harkhebit.glb",
-      "sourceDir": "assets/source/met_sarcophagus",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 16000,
-      "textureCap": 1024,
-      "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that."
-    },
-    {
-      "assetId": "prop.statue.horus_falcon",
-      "kind": "prop",
-      "provider": "met",
-      "slug": "544887",
-      "licenseRecordId": "MET_HORUS",
-      "runtimePath": "assets/runtime/props/statue_horus_falcon.glb",
-      "sourceDir": "assets/source/met_horus",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 15000,
-      "textureCap": 1024,
-      "notes": "Horus falcon, Met object 544887, photogrammetry."
-    },
-    {
-      "assetId": "prop.relief.barley",
-      "kind": "prop",
-      "provider": "met",
-      "slug": "544065",
-      "licenseRecordId": "MET_BARLEY",
-      "runtimePath": "assets/runtime/props/relief_barley.glb",
-      "sourceDir": "assets/source/met_barley",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 15000,
-      "textureCap": 1024,
-      "notes": "Ripe barley relief, Met object 544065, photogrammetry."
-    },
-    {
-      "assetId": "prop.statue.khonsu",
-      "kind": "prop",
-      "provider": "wikimedia",
-      "slug": "khonsu",
-      "licenseRecordId": "WIKI_KHONSU",
-      "runtimePath": "assets/runtime/props/statue_khonsu.glb",
-      "sourceDir": "assets/source/wikimedia_khonsu",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "khonsu, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
-    },
-    {
-      "assetId": "prop.statue.ra_horakhty",
-      "kind": "prop",
-      "provider": "wikimedia",
-      "slug": "ra_horakhty",
-      "licenseRecordId": "WIKI_RA_HORAKHTY",
-      "runtimePath": "assets/runtime/props/statue_ra_horakhty.glb",
-      "sourceDir": "assets/source/wikimedia_ra_horakhty",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "ra_horakhty, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
-    },
-    {
-      "assetId": "prop.statue.hapi_scribe",
-      "kind": "prop",
-      "provider": "wikimedia",
-      "slug": "hapi_scribe",
-      "licenseRecordId": "WIKI_HAPI_SCRIBE",
-      "runtimePath": "assets/runtime/props/statue_hapi_scribe.glb",
-      "sourceDir": "assets/source/wikimedia_hapi_scribe",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "hapi_scribe, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
-    },
-    {
-      "assetId": "prop.statue.thutmose_iii",
-      "kind": "prop",
-      "provider": "wikimedia",
-      "slug": "thutmose_iii",
-      "licenseRecordId": "WIKI_THUTMOSE_III",
-      "runtimePath": "assets/runtime/props/statue_thutmose_iii.glb",
-      "sourceDir": "assets/source/wikimedia_thutmose_iii",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "thutmose_iii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
-    },
-    {
-      "assetId": "prop.statue.pen_menkh",
-      "kind": "prop",
-      "provider": "wikimedia",
-      "slug": "pen_menkh",
-      "licenseRecordId": "WIKI_PEN_MENKH",
-      "runtimePath": "assets/runtime/props/statue_pen_menkh.glb",
-      "sourceDir": "assets/source/wikimedia_pen_menkh",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "pen_menkh, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
-    },
-    {
-      "assetId": "prop.statue.amun_ra",
-      "kind": "prop",
-      "provider": "wikimedia",
-      "slug": "amun_ra",
-      "licenseRecordId": "WIKI_AMUN_RA",
-      "runtimePath": "assets/runtime/props/statue_amun_ra.glb",
-      "sourceDir": "assets/source/wikimedia_amun_ra",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "amun_ra, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
-    },
-    {
-      "assetId": "prop.statue.ramesses_ii",
-      "kind": "prop",
-      "provider": "wikimedia",
-      "slug": "ramesses_ii",
-      "licenseRecordId": "WIKI_RAMESSES_II",
-      "runtimePath": "assets/runtime/props/statue_ramesses_ii.glb",
-      "sourceDir": "assets/source/wikimedia_ramesses_ii",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "ramesses_ii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
-    },
-    {
-      "assetId": "prop.bush.quiver_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "dead_quiver_branch_01",
-      "licenseRecordId": "PH_DEAD_QUIVER_BRANCH_01",
-      "runtimePath": "assets/runtime/props/bush_quiver_01.glb",
-      "sourceDir": "assets/source/polyhaven_dead_quiver_branch_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 512,
-      "alphaFromLuminance": 0.35,
-      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG."
+      "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned."
     },
     {
       "assetId": "env.veg.bark_debris_01",
@@ -1485,148 +762,874 @@
       "alphaFromLuminance": 0.08
     },
     {
-      "assetId": "prop.statue.thoth",
-      "kind": "prop",
-      "provider": "internetarchive",
-      "slug": "thoth",
-      "licenseRecordId": "IA_THOTH",
-      "runtimePath": "assets/runtime/props/thoth.glb",
-      "sourceDir": "assets/source/ia_thoth",
+      "assetId": "mat.fabric.canvas_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "hessian_230",
+      "licenseRecordId": "PH_TEX_HESSIAN_230",
+      "runtimePath": "assets/runtime/materials/fabric_canvas.glb",
+      "sourceDir": "assets/source/polyhaven_tex_hessian_230",
       "fetch": {
-        "type": "model",
-        "resolution": "delivered"
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
       },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies t..."
+      "textureCap": 1024,
+      "notes": "Coarse jute canvas. Tent walls, awning, sandbag cloth, sacking."
     },
     {
-      "assetId": "prop.statue.osiris",
-      "kind": "prop",
-      "provider": "internetarchive",
-      "slug": "osiris",
-      "licenseRecordId": "IA_OSIRIS",
-      "runtimePath": "assets/runtime/props/osiris.glb",
-      "sourceDir": "assets/source/ia_osiris",
+      "assetId": "mat.fabric.tarp_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "hessian_380",
+      "licenseRecordId": "PH_TEX_HESSIAN_380",
+      "runtimePath": "assets/runtime/materials/fabric_tarp.glb",
+      "sourceDir": "assets/source/polyhaven_tex_hessian_380",
       "fetch": {
-        "type": "model",
-        "resolution": "delivered"
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
       },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies..."
+      "textureCap": 1024,
+      "notes": "Finer hessian weave. Tarpaulins stretched over crates and the trench at night."
     },
     {
-      "assetId": "prop.statue.brooklyn_woman",
-      "kind": "prop",
-      "provider": "internetarchive",
-      "slug": "brooklyn_woman",
-      "licenseRecordId": "IA_BROOKLYN_WOMAN",
-      "runtimePath": "assets/runtime/props/brooklyn_woman.glb",
-      "sourceDir": "assets/source/ia_brooklyn_woman",
+      "assetId": "mat.ground.dirt_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "brown_mud_dry",
+      "licenseRecordId": "PH_TEX_BROWN_MUD_DRY",
+      "runtimePath": "assets/runtime/materials/ground_dirt_01.glb",
+      "sourceDir": "assets/source/polyhaven_tex_brown_mud_dry",
       "fetch": {
-        "type": "model",
-        "resolution": "delivered"
+        "type": "texture",
+        "resolution": "4k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
       },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and..."
+      "textureCap": 2048,
+      "notes": "Dry compacted earth with small gravel, the floor of the excavation. Tiles at 2 m so the grain still reads at a metre; the second entry is the same scan turned 90 degrees to break the repeat."
     },
     {
-      "assetId": "prop.statue.anubis",
-      "kind": "prop",
-      "provider": "internetarchive",
-      "slug": "anubis",
-      "licenseRecordId": "IA_ANUBIS",
-      "runtimePath": "assets/runtime/props/anubis.glb",
-      "sourceDir": "assets/source/ia_anubis",
+      "assetId": "mat.ground.dirt_02",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "brown_mud_dry",
+      "licenseRecordId": "PH_TEX_BROWN_MUD_DRY",
+      "runtimePath": "assets/runtime/materials/ground_dirt_02.glb",
+      "sourceDir": "assets/source/polyhaven_tex_brown_mud_dry",
       "fetch": {
-        "type": "model",
-        "resolution": "delivered"
+        "type": "texture",
+        "resolution": "4k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
       },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applie..."
+      "textureCap": 2048,
+      "uvRotate": 90,
+      "notes": "The dirt floor's second layer: the same scan turned 90 degrees, so the two passes never line up and the tiling stops reading as a grid."
     },
     {
-      "assetId": "prop.statue.anubis_head",
-      "kind": "prop",
-      "provider": "internetarchive",
-      "slug": "anubis_head",
-      "licenseRecordId": "IA_ANUBIS_HEAD",
-      "runtimePath": "assets/runtime/props/anubis_head.glb",
-      "sourceDir": "assets/source/ia_anubis_head",
+      "assetId": "mat.ground.dry_crust_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "dry_ground_01",
+      "licenseRecordId": "PH_TEX_DRY_GROUND_01",
+      "runtimePath": "assets/runtime/materials/ground_dry_crust.glb",
+      "sourceDir": "assets/source/polyhaven_tex_dry_ground_01",
       "fetch": {
-        "type": "model",
-        "resolution": "delivered"
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
       },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and app..."
+      "textureCap": 1024,
+      "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
     },
     {
-      "assetId": "prop.statue.taweret",
-      "kind": "prop",
-      "provider": "internetarchive",
-      "slug": "taweret",
-      "licenseRecordId": "IA_TAWERET",
-      "runtimePath": "assets/runtime/props/taweret.glb",
-      "sourceDir": "assets/source/ia_taweret",
+      "assetId": "mat.limestone.block_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "white_sandstone_blocks_02",
+      "licenseRecordId": "PH_TEX_WHITE_SANDSTONE_BLOCKS_02",
+      "runtimePath": "assets/runtime/materials/limestone_block.glb",
+      "sourceDir": "assets/source/polyhaven_tex_white_sandstone_blocks_02",
       "fetch": {
-        "type": "model",
-        "resolution": "delivered"
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
       },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and appli..."
+      "textureCap": 1024,
+      "notes": "Pale dressed limestone blocks for casing and paving."
     },
     {
-      "assetId": "prop.statue.isis_bust",
-      "kind": "prop",
-      "provider": "internetarchive",
-      "slug": "isis_bust",
-      "licenseRecordId": "IA_ISIS_BUST",
-      "runtimePath": "assets/runtime/props/isis_bust.glb",
-      "sourceDir": "assets/source/ia_isis_bust",
+      "assetId": "mat.mudbrick.wall_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "clay_block_wall",
+      "licenseRecordId": "PH_TEX_CLAY_BLOCK_WALL",
+      "runtimePath": "assets/runtime/materials/mudbrick_wall.glb",
+      "sourceDir": "assets/source/polyhaven_tex_clay_block_wall",
       "fetch": {
-        "type": "model",
-        "resolution": "delivered"
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
       },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and app..."
+      "textureCap": 1024,
+      "notes": "Handmade clay blocks. Mudbrick courses for the mastaba footing."
     },
     {
-      "assetId": "prop.statue.sphinx_hatshepsut",
+      "assetId": "mat.rock.bedrock_face_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "rock_face_03",
+      "licenseRecordId": "PH_TEX_ROCK_FACE_03",
+      "runtimePath": "assets/runtime/materials/rock_bedrock_face.glb",
+      "sourceDir": "assets/source/polyhaven_tex_rock_face_03",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm",
+          "Displacement"
+        ]
+      },
+      "textureCap": 2048,
+      "notes": "Limestone bedrock face, 2.7 m tile: pale, rough, not thin-bedded, so a dig wall reads as rock instead of timber. Poly Haven rock_face_03, CC0. Ships its height map for the displaced wall builder.",
+      "colourGrade": {
+        "saturation": 0.55,
+        "brightness": 1.12
+      }
+    },
+    {
+      "assetId": "mat.rock.cliff_side_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "cliff_side",
+      "licenseRecordId": "PH_TEX_CLIFF_SIDE",
+      "runtimePath": "assets/runtime/materials/rock_cliff_side.glb",
+      "sourceDir": "assets/source/polyhaven_tex_cliff_side",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm",
+          "Displacement"
+        ],
+        "dispResolution": "2k"
+      },
+      "textureCap": 1024,
+      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface. Ships the 2k displacement (height) map as well: the standard material cannot displace, so the height map is there for a parallax/height shader on the game side."
+    },
+    {
+      "assetId": "mat.rock.excavated_soil_wall_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "excavated_soil_wall",
+      "licenseRecordId": "PH_TEX_EXCAVATED_SOIL_WALL",
+      "runtimePath": "assets/runtime/materials/rock_excavated_soil_wall.glb",
+      "sourceDir": "assets/source/polyhaven_tex_excavated_soil_wall",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm",
+          "Displacement"
+        ],
+        "dispResolution": "2k"
+      },
+      "textureCap": 1024,
+      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface. Ships the 2k displacement (height) map as well: the standard material cannot displace, so the height map is there for a parallax/height shader on the game side."
+    },
+    {
+      "assetId": "mat.rock.quarry_wall_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "quarry_wall",
+      "licenseRecordId": "PH_TEX_QUARRY_WALL",
+      "runtimePath": "assets/runtime/materials/rock_quarry_wall.glb",
+      "sourceDir": "assets/source/polyhaven_tex_quarry_wall",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm",
+          "Displacement"
+        ],
+        "dispResolution": "2k"
+      },
+      "textureCap": 1024,
+      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface. Ships the 2k displacement (height) map as well: the standard material cannot displace, so the height map is there for a parallax/height shader on the game side."
+    },
+    {
+      "assetId": "mat.rope.coir_01",
+      "kind": "mat",
+      "provider": "ambientcg",
+      "slug": "Rope001",
+      "licenseRecordId": "ACG_ROPE001",
+      "runtimePath": "assets/runtime/materials/rope_coir.glb",
+      "sourceDir": "assets/source/ambientcg_rope001",
+      "fetch": {
+        "type": "ambientcg-material",
+        "resolution": "1K"
+      },
+      "textureCap": 1024,
+      "notes": "Coir rope. Guy lines, hoist lines and the trench rail."
+    },
+    {
+      "assetId": "mat.sand.desert_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "aerial_sand",
+      "licenseRecordId": "PH_TEX_AERIAL_SAND",
+      "runtimePath": "assets/runtime/materials/sand_desert.glb",
+      "sourceDir": "assets/source/polyhaven_tex_aerial_sand",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched.",
+      "colourGrade": {
+        "saturation": 0.5,
+        "brightness": 1.08
+      }
+    },
+    {
+      "assetId": "mat.sand.excavated_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "sandy_gravel_02",
+      "licenseRecordId": "PH_TEX_SANDY_GRAVEL_02",
+      "runtimePath": "assets/runtime/materials/sand_excavated.glb",
+      "sourceDir": "assets/source/polyhaven_tex_sandy_gravel_02",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Spoil-heap sand and gravel for the excavated squares."
+    },
+    {
+      "assetId": "mat.sand.trampled_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "sand_01",
+      "licenseRecordId": "PH_TEX_SAND_01",
+      "runtimePath": "assets/runtime/materials/sand_trampled.glb",
+      "sourceDir": "assets/source/polyhaven_tex_sand_01",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Sand 01 at a 1.5 m tile: trampled sand-clay for the working surfaces of the dig. Tile size 1.5 m: set UVs so one texture repeat covers 1.5 m on the surface."
+    },
+    {
+      "assetId": "mat.steel.rusty_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "metal_plate",
+      "licenseRecordId": "PH_TEX_METAL_PLATE",
+      "runtimePath": "assets/runtime/materials/steel_rusty.glb",
+      "sourceDir": "assets/source/polyhaven_tex_metal_plate",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Pitted rusty steel plate. Generator housing, drums, tools."
+    },
+    {
+      "assetId": "mat.stone.sandstone_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "sandstone_cracks",
+      "licenseRecordId": "PH_TEX_SANDSTONE_CRACKS",
+      "runtimePath": "assets/runtime/materials/stone_sandstone.glb",
+      "sourceDir": "assets/source/polyhaven_tex_sandstone_cracks",
+      "fetch": {
+        "type": "texture",
+        "resolution": "4k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 2048,
+      "uvRotate": 90,
+      "notes": "Bedded sandstone for the cut faces of the trench: horizontal layers, uniform beige grain, no veins. Layers run with the horizon, so the UVs are rotated 90 degrees."
+    },
+    {
+      "assetId": "mat.terracotta.clay_01",
+      "kind": "mat",
+      "provider": "ambientcg",
+      "slug": "Clay005",
+      "licenseRecordId": "ACG_CLAY005",
+      "runtimePath": "assets/runtime/materials/terracotta_clay.glb",
+      "sourceDir": "assets/source/ambientcg_clay005",
+      "fetch": {
+        "type": "ambientcg-material",
+        "resolution": "1K"
+      },
+      "textureCap": 1024,
+      "notes": "Smooth fired clay. Potsherds, bricks and the pottery shards in the spoil."
+    },
+    {
+      "assetId": "mat.timber.weathered_01",
+      "kind": "mat",
+      "provider": "polyhaven",
+      "slug": "brown_planks_09",
+      "licenseRecordId": "PH_TEX_BROWN_PLANKS_09",
+      "runtimePath": "assets/runtime/materials/timber_weathered.glb",
+      "sourceDir": "assets/source/polyhaven_tex_brown_planks_09",
+      "fetch": {
+        "type": "texture",
+        "resolution": "1k",
+        "maps": [
+          "Diffuse",
+          "nor_gl",
+          "arm"
+        ]
+      },
+      "textureCap": 1024,
+      "notes": "Sun-bleached planks. Trench shoring, crate repair, scaffold decking."
+    },
+    {
+      "assetId": "prop.barrel.steel_01",
       "kind": "prop",
-      "provider": "internetarchive",
-      "slug": "sphinx_hatshepsut",
-      "licenseRecordId": "IA_SPHINX_HATSHEPSUT",
-      "runtimePath": "assets/runtime/props/sphinx_hatshepsut.glb",
-      "sourceDir": "assets/source/ia_sphinx_hatshepsut",
+      "provider": "polyhaven",
+      "slug": "Barrel_01",
+      "licenseRecordId": "PH_BARREL_01",
+      "runtimePath": "assets/runtime/props/barrel_steel.glb",
+      "sourceDir": "assets/source/polyhaven_barrel_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Rusted steel drum. Fuel and water storage at the camp edge."
+    },
+    {
+      "assetId": "prop.barrel.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wine_barrel_01",
+      "licenseRecordId": "PH_WINE_BARREL_01",
+      "runtimePath": "assets/runtime/props/barrel_wooden.glb",
+      "sourceDir": "assets/source/polyhaven_wine_barrel_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp."
+    },
+    {
+      "assetId": "prop.basket.wicker_02",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wicker_basket_01",
+      "licenseRecordId": "PH_WICKER_BASKET_01",
+      "runtimePath": "assets/runtime/props/wicker_02.glb",
+      "sourceDir": "assets/source/polyhaven_wicker_basket_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Open wicker basket for finds and tools."
+    },
+    {
+      "assetId": "prop.basket.wicker_03",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wicker_basket_02",
+      "licenseRecordId": "PH_WICKER_BASKET_02",
+      "runtimePath": "assets/runtime/props/wicker_03.glb",
+      "sourceDir": "assets/source/polyhaven_wicker_basket_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Wicker basket with a lid."
+    },
+    {
+      "assetId": "prop.bed.iron_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "old_bed_frame",
+      "licenseRecordId": "PH_OLD_BED_FRAME",
+      "runtimePath": "assets/runtime/props/iron_01.glb",
+      "sourceDir": "assets/source/polyhaven_old_bed_frame",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Iron bed frame for the sleeping tent."
+    },
+    {
+      "assetId": "prop.board.chalkboard_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "standing_chalkboard_01",
+      "licenseRecordId": "PH_STANDING_CHALKBOARD",
+      "runtimePath": "assets/runtime/props/board_chalkboard.glb",
+      "sourceDir": "assets/source/polyhaven_standing_chalkboard",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2500,
+      "textureCap": 512,
+      "notes": "A-frame chalkboard. The site register and section numbers."
+    },
+    {
+      "assetId": "prop.broom.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_broom",
+      "licenseRecordId": "PH_WOODEN_BROOM",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_broom",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Wooden broom for sweeping the trench edge."
+    },
+    {
+      "assetId": "prop.bucket.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_bucket_01",
+      "licenseRecordId": "PH_WOODEN_BUCKET_01",
+      "runtimePath": "assets/runtime/props/bucket_wooden.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_bucket_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2000,
+      "textureCap": 512,
+      "notes": "Staved bucket for spoil and water."
+    },
+    {
+      "assetId": "prop.bucket.wooden_02",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_bucket_02",
+      "licenseRecordId": "PH_WOODEN_BUCKET_02",
+      "runtimePath": "assets/runtime/props/wooden_02.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_bucket_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Second wooden bucket, different staves."
+    },
+    {
+      "assetId": "prop.bush.quiver_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "dead_quiver_branch_01",
+      "licenseRecordId": "PH_DEAD_QUIVER_BRANCH_01",
+      "runtimePath": "assets/runtime/props/bush_quiver_01.glb",
+      "sourceDir": "assets/source/polyhaven_dead_quiver_branch_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "alphaFromLuminance": 0.35,
+      "notes": "Test asset for the foliage alpha step. Poly Haven foliage materials are alphaMode BLEND with no alpha in the diffuse JPEG."
+    },
+    {
+      "assetId": "prop.can.watering_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "watering_can_metal_01",
+      "licenseRecordId": "PH_WATERING_CAN_METAL_01",
+      "runtimePath": "assets/runtime/props/can_watering.glb",
+      "sourceDir": "assets/source/polyhaven_watering_can_metal_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2000,
+      "textureCap": 512,
+      "notes": "Galvanised watering can. Damping the spoil so it holds a section."
+    },
+    {
+      "assetId": "prop.chest.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "treasure_chest",
+      "licenseRecordId": "PH_TREASURE_CHEST",
+      "runtimePath": "assets/runtime/props/chest_wooden.glb",
+      "sourceDir": "assets/source/polyhaven_treasure_chest",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Iron-banded chest used as the finds lock-up."
+    },
+    {
+      "assetId": "prop.compass.brass_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "seadogs_compass",
+      "licenseRecordId": "PH_SEADOGS_COMPASS",
+      "runtimePath": "assets/runtime/props/brass_01.glb",
+      "sourceDir": "assets/source/polyhaven_seadogs_compass",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Brass compass. The one polished metal in the set; check the roughness on the render."
+    },
+    {
+      "assetId": "prop.crate.military_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_military_crate",
+      "licenseRecordId": "PH_WOODEN_MILITARY_CRATE",
+      "runtimePath": "assets/runtime/props/crate_military.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_military_crate",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Long stencilled supply crate for expedition stores."
+    },
+    {
+      "assetId": "prop.crate.military_02",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "old_military_crate",
+      "licenseRecordId": "PH_OLD_MILITARY_CRATE",
+      "runtimePath": "assets/runtime/props/crate_military_02.glb",
+      "sourceDir": "assets/source/polyhaven_old_military_crate",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge."
+    },
+    {
+      "assetId": "prop.crate.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_crate_01",
+      "licenseRecordId": "PH_WOODEN_CRATE_01",
+      "runtimePath": "assets/runtime/props/crate_wooden_large.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_crate_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets."
+    },
+    {
+      "assetId": "prop.crate.wooden_02",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_crate_02",
+      "licenseRecordId": "PH_WOODEN_CRATE_02",
+      "runtimePath": "assets/runtime/props/crate_wooden_small.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_crate_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Smaller slatted crate. Reads as a finds box next to the trench."
+    },
+    {
+      "assetId": "prop.crockery.jug_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "jug_01",
+      "licenseRecordId": "PH_JUG_01",
+      "runtimePath": "assets/runtime/props/pottery_jug.glb",
+      "sourceDir": "assets/source/polyhaven_jug_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2000,
+      "textureCap": 256,
+      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find."
+    },
+    {
+      "assetId": "prop.generator.small",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "portable_generator",
+      "licenseRecordId": "PH_PORTABLE_GENERATOR",
+      "runtimePath": "assets/runtime/props/generator_small.glb",
+      "sourceDir": "assets/source/polyhaven_portable_generator",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
+    },
+    {
+      "assetId": "prop.jug.metal_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "metal_jug",
+      "licenseRecordId": "PH_METAL_JUG",
+      "runtimePath": "assets/runtime/props/metal_01.glb",
+      "sourceDir": "assets/source/polyhaven_metal_jug",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Metal water jug for the mess table."
+    },
+    {
+      "assetId": "prop.ladder.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_ladder",
+      "licenseRecordId": "PH_WOODEN_LADDER",
+      "runtimePath": "assets/runtime/props/ladder_wooden_long.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_ladder",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2500,
+      "textureCap": 512,
+      "notes": "Long timber ladder for the trench and the shaft entrance."
+    },
+    {
+      "assetId": "prop.ladder.wooden_03",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "ladder_sectioned_01",
+      "licenseRecordId": "PH_LADDER_SECTIONED_01",
+      "runtimePath": "assets/runtime/props/ladder_wooden_long_01.glb",
+      "sourceDir": "assets/source/polyhaven_ladder_sectioned_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
+    },
+    {
+      "assetId": "prop.ladder.wooden_04",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_ladder_02",
+      "licenseRecordId": "PH_WOODEN_LADDER_02",
+      "runtimePath": "assets/runtime/props/wooden_04.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_ladder_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Second wooden ladder, shorter than the 3.5 m one."
+    },
+    {
+      "assetId": "prop.lamp.oil_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "vintage_oil_lamp",
+      "licenseRecordId": "PH_VINTAGE_OIL_LAMP",
+      "runtimePath": "assets/runtime/props/lamp_oil.glb",
+      "sourceDir": "assets/source/polyhaven_vintage_oil_lamp",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2500,
+      "textureCap": 512,
+      "notes": "Kerosene table lamp with chimney. The work-tent light."
+    },
+    {
+      "assetId": "prop.lantern.metal_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "Lantern_01",
+      "licenseRecordId": "PH_LANTERN_01",
+      "runtimePath": "assets/runtime/props/lantern_metal.glb",
+      "sourceDir": "assets/source/polyhaven_lantern_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2500,
+      "textureCap": 256,
+      "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames."
+    },
+    {
+      "assetId": "prop.lantern.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_lantern_01",
+      "licenseRecordId": "PH_WOODEN_LANTERN_01",
+      "runtimePath": "assets/runtime/props/lantern_wooden.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_lantern_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2000,
+      "textureCap": 512,
+      "notes": "Wood and glass lantern for the trench rail."
+    },
+    {
+      "assetId": "prop.plank.board_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_cutting_board",
+      "licenseRecordId": "PH_WOODEN_CUTTING_BOARD",
+      "runtimePath": "assets/runtime/props/plank_board.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_cutting_board",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 1500,
+      "textureCap": 512,
+      "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging."
+    },
+    {
+      "assetId": "prop.relief.barley",
+      "kind": "prop",
+      "provider": "met",
+      "slug": "544065",
+      "licenseRecordId": "MET_BARLEY",
+      "runtimePath": "assets/runtime/props/relief_barley.glb",
+      "sourceDir": "assets/source/met_barley",
       "fetch": {
         "type": "model",
         "resolution": "delivered"
       },
-      "triangleBudget": 8000,
-      "textureCap": 512,
-      "boxUvTileMeters": 2,
-      "textureFromAsset": "mat.limestone.block_01",
-      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m t..."
+      "triangleBudget": 15000,
+      "textureCap": 1024,
+      "notes": "Ripe barley relief, Met object 544065, photogrammetry."
+    },
+    {
+      "assetId": "prop.relief.false_door_hero",
+      "kind": "prop",
+      "provider": "sketchfab",
+      "slug": "egyptian_false_door",
+      "licenseRecordId": "SKF_FALSE_DOOR",
+      "runtimePath": "assets/runtime/props/relief_false_door.glb",
+      "sourceDir": "assets/source/sketchfab_false_door",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 20000,
+      "textureCap": 1024,
+      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and....",
+      "targetSizeMeters": 1.549
+    },
+    {
+      "assetId": "prop.relief.hiero_slab_hero",
+      "kind": "prop",
+      "provider": "sketchfab",
+      "slug": "rmo_hiero_relief",
+      "licenseRecordId": "SKF_HIERO_SLAB",
+      "runtimePath": "assets/runtime/props/relief_hiero_slab.glb",
+      "sourceDir": "assets/source/sketchfab_hiero_relief",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 30193,
+      "textureCap": 1024,
+      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm.",
+      "targetSizeMeters": 0.11
     },
     {
       "assetId": "prop.relief.horus",
@@ -1665,451 +1668,799 @@
       "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile a..."
     },
     {
-      "assetId": "mat.rock.excavated_soil_wall_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "excavated_soil_wall",
-      "licenseRecordId": "PH_TEX_EXCAVATED_SOIL_WALL",
-      "runtimePath": "assets/runtime/materials/rock_excavated_soil_wall.glb",
-      "sourceDir": "assets/source/polyhaven_tex_excavated_soil_wall",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm",
-          "Displacement"
-        ],
-        "dispResolution": "2k"
-      },
-      "textureCap": 1024,
-      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface. Ships the 2k displacement (height) map as well: the standard material cannot displace, so the height map is there for a parallax/height shader on the game side."
-    },
-    {
-      "assetId": "mat.rock.cliff_side_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "cliff_side",
-      "licenseRecordId": "PH_TEX_CLIFF_SIDE",
-      "runtimePath": "assets/runtime/materials/rock_cliff_side.glb",
-      "sourceDir": "assets/source/polyhaven_tex_cliff_side",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm",
-          "Displacement"
-        ],
-        "dispResolution": "2k"
-      },
-      "textureCap": 1024,
-      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface. Ships the 2k displacement (height) map as well: the standard material cannot displace, so the height map is there for a parallax/height shader on the game side."
-    },
-    {
-      "assetId": "mat.rock.quarry_wall_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "quarry_wall",
-      "licenseRecordId": "PH_TEX_QUARRY_WALL",
-      "runtimePath": "assets/runtime/materials/rock_quarry_wall.glb",
-      "sourceDir": "assets/source/polyhaven_tex_quarry_wall",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm",
-          "Displacement"
-        ],
-        "dispResolution": "2k"
-      },
-      "textureCap": 1024,
-      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface. Ships the 2k displacement (height) map as well: the standard material cannot displace, so the height map is there for a parallax/height shader on the game side."
-    },
-    {
-      "assetId": "mat.sand.trampled_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "sand_01",
-      "licenseRecordId": "PH_TEX_SAND_01",
-      "runtimePath": "assets/runtime/materials/sand_trampled.glb",
-      "sourceDir": "assets/source/polyhaven_tex_sand_01",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Sand 01 at a 1.5 m tile: trampled sand-clay for the working surfaces of the dig. Tile size 1.5 m: set UVs so one texture repeat covers 1.5 m on the surface."
-    },
-    {
-      "assetId": "mat.ground.dry_crust_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "dry_ground_01",
-      "licenseRecordId": "PH_TEX_DRY_GROUND_01",
-      "runtimePath": "assets/runtime/materials/ground_dry_crust.glb",
-      "sourceDir": "assets/source/polyhaven_tex_dry_ground_01",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm"
-        ]
-      },
-      "textureCap": 1024,
-      "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
-    },
-    {
-      "assetId": "prop.relief.false_door_hero",
+      "assetId": "prop.sarcophagus.aset_iri_khites",
       "kind": "prop",
       "provider": "sketchfab",
-      "slug": "egyptian_false_door",
-      "licenseRecordId": "SKF_FALSE_DOOR",
-      "runtimePath": "assets/runtime/props/relief_false_door.glb",
-      "sourceDir": "assets/source/sketchfab_false_door",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 20000,
-      "textureCap": 1024,
-      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and....",
-      "targetSizeMeters": 1.549
-    },
-    {
-      "assetId": "env.rock.sand_rocks_small_01",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "sand_rocks_small_01",
-      "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
-      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
-      "sourceDir": "assets/source/polyhaven_sand_rocks_small_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 12000,
-      "textureCap": 2048,
-      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
-      "assetId": "env.rock.coast_land_03",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "coast_land_rocks_03",
-      "licenseRecordId": "PH_COAST_LAND_ROCKS_03",
-      "runtimePath": "assets/runtime/env/rock_coast_land_rocks_03.glb",
-      "sourceDir": "assets/source/polyhaven_coast_land_rocks_03",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 12000,
-      "textureCap": 1024,
-      "notes": "Second variant of the same bench, 9.0 x 5.6 m. Keep both and rotate them to break repetition. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
-      "assetId": "env.rock.coast_land_04",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "coast_land_rocks_04",
-      "licenseRecordId": "PH_COAST_LAND_ROCKS_04",
-      "runtimePath": "assets/runtime/env/rock_coast_land_rocks_04.glb",
-      "sourceDir": "assets/source/polyhaven_coast_land_rocks_04",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 12000,
-      "textureCap": 1024,
-      "notes": "Wide low outcrop, 10.0 x 11.5 m, for the plateau surface. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
-      "assetId": "env.rock.namaqualand_cliff_02",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_cliff_02",
-      "licenseRecordId": "PH_NAMAQUALAND_CLIFF_02",
-      "runtimePath": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_cliff_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 12000,
-      "textureCap": 2048,
-      "notes": "Cliff face, 20.2 x 6.6 x 7.2 m: the plateau edge. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "env.rock.namaqualand_boulder_02",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_boulder_02",
-      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_02",
-      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_02",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 1024,
-      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "env.rock.namaqualand_boulder_03",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_boulder_03",
-      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_03",
-      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_03",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 1024,
-      "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "env.rock.namaqualand_boulder_04",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_boulder_04",
-      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_04",
-      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_04",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 1024,
-      "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "env.rock.namaqualand_boulder_05",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_boulder_05",
-      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_05",
-      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_05",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 1024,
-      "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "env.rock.namaqualand_boulder_06",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_boulder_06",
-      "licenseRecordId": "PH_NAMAQUALAND_BOULDER_06",
-      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_boulder_06",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 1024,
-      "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "env.rock.namaqualand_boulders_01",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_boulders_01",
-      "licenseRecordId": "PH_NAMAQUALAND_BOULDERS_01",
-      "runtimePath": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_boulders_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 1024,
-      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "env.rock.namaqualand_rocks_01",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_rocks_01",
-      "licenseRecordId": "PH_NAMAQUALAND_ROCKS_01",
-      "runtimePath": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_rocks_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2000,
-      "textureCap": 1024,
-      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "env.rock.namaqualand_stones_01",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "namaqualand_stones_01",
-      "licenseRecordId": "PH_NAMAQUALAND_STONES_01",
-      "runtimePath": "assets/runtime/env/rock_namaqualand_stones_01.glb",
-      "sourceDir": "assets/source/polyhaven_namaqualand_stones_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 2000,
-      "textureCap": 1024,
-      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone.",
-      "colourGrade": {
-        "saturation": 0.5,
-        "brightness": 1.08
-      }
-    },
-    {
-      "assetId": "env.rock.moon_01",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "moon_rock_01",
-      "licenseRecordId": "PH_MOON_ROCK_01",
-      "runtimePath": "assets/runtime/env/rock_moon_rock_01.glb",
-      "sourceDir": "assets/source/polyhaven_moon_rock_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 1024,
-      "notes": "Small rock, 21 cm: scatter detail. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
-      "assetId": "env.rock.moon_03",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "moon_rock_03",
-      "licenseRecordId": "PH_MOON_ROCK_03",
-      "runtimePath": "assets/runtime/env/rock_moon_rock_03.glb",
-      "sourceDir": "assets/source/polyhaven_moon_rock_03",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 1024,
-      "notes": "Small rock, 11 cm. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
-      "assetId": "env.rock.moon_04",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "moon_rock_04",
-      "licenseRecordId": "PH_MOON_ROCK_04",
-      "runtimePath": "assets/runtime/env/rock_moon_rock_04.glb",
-      "sourceDir": "assets/source/polyhaven_moon_rock_04",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 1024,
-      "notes": "Small rock, 12 cm. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
-      "assetId": "env.rock.moon_05",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "moon_rock_05",
-      "licenseRecordId": "PH_MOON_ROCK_05",
-      "runtimePath": "assets/runtime/env/rock_moon_rock_05.glb",
-      "sourceDir": "assets/source/polyhaven_moon_rock_05",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 1024,
-      "notes": "Small rock, 7 cm. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
-      "assetId": "env.rock.moon_06",
-      "kind": "env",
-      "provider": "polyhaven",
-      "slug": "moon_rock_06",
-      "licenseRecordId": "PH_MOON_ROCK_06",
-      "runtimePath": "assets/runtime/env/rock_moon_rock_06.glb",
-      "sourceDir": "assets/source/polyhaven_moon_rock_06",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3000,
-      "textureCap": 1024,
-      "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
-      "assetId": "env.terrain.giza_plateau",
-      "kind": "env",
-      "provider": "scout",
-      "slug": "giza_plateau_terrain",
-      "licenseRecordId": "USGS_GIZA_PLATEAU",
-      "runtimePath": "assets/runtime/env/terrain_giza_plateau.glb",
-      "sourceDir": "assets/source/scout_giza_terrain",
+      "slug": "sketchfab_sarcophagus_aset",
+      "licenseRecordId": "SKF_ASET_SARCOPHAGUS",
+      "runtimePath": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
+      "sourceDir": "assets/source/sketchfab_sarcophagus_aset",
       "fetch": {
         "type": "model",
         "resolution": "delivered"
       },
       "triangleBudget": 40000,
+      "textureCap": 2048,
+      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the result must not be treated as a verified size.",
+      "targetSizeMeters": 2.264
+    },
+    {
+      "assetId": "prop.sarcophagus.harkhebit",
+      "kind": "prop",
+      "provider": "met",
+      "slug": "548211",
+      "licenseRecordId": "MET_HARKHEBIT",
+      "runtimePath": "assets/runtime/props/sarcophagus_harkhebit.glb",
+      "sourceDir": "assets/source/met_sarcophagus",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 16000,
       "textureCap": 1024,
-      "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned."
+      "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that."
+    },
+    {
+      "assetId": "prop.shoring.pier_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "modular_wooden_pier",
+      "licenseRecordId": "PH_MODULAR_WOODEN_PIER",
+      "runtimePath": "assets/runtime/props/pier_01.glb",
+      "sourceDir": "assets/source/polyhaven_modular_wooden_pier",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 6000,
+      "textureCap": 512,
+      "notes": "Modular timber pier, 19 m of posts and planks. Source for shoring and scaffold pieces; capped hard because the source is 84780 triangles."
+    },
+    {
+      "assetId": "prop.statue.amun_ra",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "amun_ra",
+      "licenseRecordId": "WIKI_AMUN_RA",
+      "runtimePath": "assets/runtime/props/statue_amun_ra.glb",
+      "sourceDir": "assets/source/wikimedia_amun_ra",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "amun_ra, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.anubis",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "anubis",
+      "licenseRecordId": "IA_ANUBIS",
+      "runtimePath": "assets/runtime/props/anubis.glb",
+      "sourceDir": "assets/source/ia_anubis",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applie..."
+    },
+    {
+      "assetId": "prop.statue.anubis_head",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "anubis_head",
+      "licenseRecordId": "IA_ANUBIS_HEAD",
+      "runtimePath": "assets/runtime/props/anubis_head.glb",
+      "sourceDir": "assets/source/ia_anubis_head",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and app..."
+    },
+    {
+      "assetId": "prop.statue.brooklyn_woman",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "brooklyn_woman",
+      "licenseRecordId": "IA_BROOKLYN_WOMAN",
+      "runtimePath": "assets/runtime/props/brooklyn_woman.glb",
+      "sourceDir": "assets/source/ia_brooklyn_woman",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and..."
+    },
+    {
+      "assetId": "prop.statue.hapi_scribe",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "hapi_scribe",
+      "licenseRecordId": "WIKI_HAPI_SCRIBE",
+      "runtimePath": "assets/runtime/props/statue_hapi_scribe.glb",
+      "sourceDir": "assets/source/wikimedia_hapi_scribe",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "hapi_scribe, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.horus_falcon",
+      "kind": "prop",
+      "provider": "met",
+      "slug": "544887",
+      "licenseRecordId": "MET_HORUS",
+      "runtimePath": "assets/runtime/props/statue_horus_falcon.glb",
+      "sourceDir": "assets/source/met_horus",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 15000,
+      "textureCap": 1024,
+      "notes": "Horus falcon, Met object 544887, photogrammetry."
+    },
+    {
+      "assetId": "prop.statue.isis_bust",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "isis_bust",
+      "licenseRecordId": "IA_ISIS_BUST",
+      "runtimePath": "assets/runtime/props/isis_bust.glb",
+      "sourceDir": "assets/source/ia_isis_bust",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and app..."
+    },
+    {
+      "assetId": "prop.statue.khonsu",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "khonsu",
+      "licenseRecordId": "WIKI_KHONSU",
+      "runtimePath": "assets/runtime/props/statue_khonsu.glb",
+      "sourceDir": "assets/source/wikimedia_khonsu",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "khonsu, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.osiris",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "osiris",
+      "licenseRecordId": "IA_OSIRIS",
+      "runtimePath": "assets/runtime/props/osiris.glb",
+      "sourceDir": "assets/source/ia_osiris",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies..."
+    },
+    {
+      "assetId": "prop.statue.pen_menkh",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "pen_menkh",
+      "licenseRecordId": "WIKI_PEN_MENKH",
+      "runtimePath": "assets/runtime/props/statue_pen_menkh.glb",
+      "sourceDir": "assets/source/wikimedia_pen_menkh",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "pen_menkh, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.ra_horakhty",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "ra_horakhty",
+      "licenseRecordId": "WIKI_RA_HORAKHTY",
+      "runtimePath": "assets/runtime/props/statue_ra_horakhty.glb",
+      "sourceDir": "assets/source/wikimedia_ra_horakhty",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "ra_horakhty, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.ramesses_ii",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "ramesses_ii",
+      "licenseRecordId": "WIKI_RAMESSES_II",
+      "runtimePath": "assets/runtime/props/statue_ramesses_ii.glb",
+      "sourceDir": "assets/source/wikimedia_ramesses_ii",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "ramesses_ii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.sphinx_hatshepsut",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "sphinx_hatshepsut",
+      "licenseRecordId": "IA_SPHINX_HATSHEPSUT",
+      "runtimePath": "assets/runtime/props/sphinx_hatshepsut.glb",
+      "sourceDir": "assets/source/ia_sphinx_hatshepsut",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m t..."
+    },
+    {
+      "assetId": "prop.statue.taweret",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "taweret",
+      "licenseRecordId": "IA_TAWERET",
+      "runtimePath": "assets/runtime/props/taweret.glb",
+      "sourceDir": "assets/source/ia_taweret",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and appli..."
+    },
+    {
+      "assetId": "prop.statue.thoth",
+      "kind": "prop",
+      "provider": "internetarchive",
+      "slug": "thoth",
+      "licenseRecordId": "IA_THOTH",
+      "runtimePath": "assets/runtime/props/thoth.glb",
+      "sourceDir": "assets/source/ia_thoth",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies t..."
+    },
+    {
+      "assetId": "prop.statue.thutmose_iii",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "thutmose_iii",
+      "licenseRecordId": "WIKI_THUTMOSE_III",
+      "runtimePath": "assets/runtime/props/statue_thutmose_iii.glb",
+      "sourceDir": "assets/source/wikimedia_thutmose_iii",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "thutmose_iii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.tjairy_hathor",
+      "kind": "prop",
+      "provider": "sketchfab",
+      "slug": "sketchfab_tjairy_734bbbc5",
+      "licenseRecordId": "SKF_TJAIRY_HATHOR",
+      "runtimePath": "assets/runtime/props/statue_tjairy_hathor.glb",
+      "sourceDir": "assets/source/sketchfab_tjairy_734bbbc5",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 20000,
+      "textureCap": 2048,
+      "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it."
+    },
+    {
+      "assetId": "prop.statue.yuny_renenutet",
+      "kind": "prop",
+      "provider": "met",
+      "slug": "544740",
+      "licenseRecordId": "MET_YUNY",
+      "runtimePath": "assets/runtime/props/statue_yuny_renenutet.glb",
+      "sourceDir": "assets/source/met_yuny2",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 5000,
+      "textureCap": 1024,
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures."
+    },
+    {
+      "assetId": "prop.stool.folding_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "folding_wooden_stool",
+      "licenseRecordId": "PH_FOLDING_WOODEN_STOOL",
+      "runtimePath": "assets/runtime/props/folding_01.glb",
+      "sourceDir": "assets/source/polyhaven_folding_wooden_stool",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Folding wooden stool for the camp."
+    },
+    {
+      "assetId": "prop.stool.wooden_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_stool_01",
+      "licenseRecordId": "PH_WOODEN_STOOL_01",
+      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_stool_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Wooden stool."
+    },
+    {
+      "assetId": "prop.table.field_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_table_02",
+      "licenseRecordId": "PH_WOODEN_TABLE_02",
+      "runtimePath": "assets/runtime/props/table_field.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_table_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3000,
+      "textureCap": 512,
+      "notes": "Heavy trestle table. The registration and finds table in the work tent."
+    },
+    {
+      "assetId": "prop.table.small_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "small_wooden_table_01",
+      "licenseRecordId": "PH_SMALL_WOODEN_TABLE_01",
+      "runtimePath": "assets/runtime/props/table_small.glb",
+      "sourceDir": "assets/source/polyhaven_small_wooden_table_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3400,
+      "textureCap": 512,
+      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
+    },
+    {
+      "assetId": "prop.tool.crowbar_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "crowbar_01",
+      "licenseRecordId": "PH_CROWBAR_01",
+      "runtimePath": "assets/runtime/props/crowbar_01.glb",
+      "sourceDir": "assets/source/polyhaven_crowbar_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Crowbar. Iron, used for levering blocks and opening crates."
+    },
+    {
+      "assetId": "prop.tool.hammer_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "cross_pein_hammer",
+      "licenseRecordId": "PH_CROSS_PEIN_HAMMER",
+      "runtimePath": "assets/runtime/props/tool_hammer.glb",
+      "sourceDir": "assets/source/polyhaven_cross_pein_hammer",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 1500,
+      "textureCap": 256,
+      "notes": "Cross-pein hammer for crates, pegs and shoring."
+    },
+    {
+      "assetId": "prop.tool.mallet_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "wooden_hammer_01",
+      "licenseRecordId": "PH_WOODEN_HAMMER_01",
+      "runtimePath": "assets/runtime/props/tool_mallet.glb",
+      "sourceDir": "assets/source/polyhaven_wooden_hammer_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 1200,
+      "textureCap": 256,
+      "notes": "Wooden mallet. The tool that touches the object, not the trowel."
+    },
+    {
+      "assetId": "prop.tool.pickaxe_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "picke_dirty_01",
+      "licenseRecordId": "PH_PICKE_DIRTY_01",
+      "runtimePath": "assets/runtime/props/tool_pickaxe.glb",
+      "sourceDir": "assets/source/polyhaven_picke_dirty_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2000,
+      "textureCap": 512,
+      "notes": "Dirty pickaxe leaning against the trench shoring."
+    },
+    {
+      "assetId": "prop.tool.spade_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "rusted_spade_01",
+      "licenseRecordId": "PH_RUSTED_SPADE_01",
+      "runtimePath": "assets/runtime/props/tool_spade.glb",
+      "sourceDir": "assets/source/polyhaven_rusted_spade_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2000,
+      "textureCap": 512,
+      "notes": "Rusted spade for clearing sand off the paving."
+    },
+    {
+      "assetId": "prop.tool.trowel_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "trowel_01",
+      "licenseRecordId": "PH_TROWEL_01",
+      "runtimePath": "assets/runtime/props/tool_trowel.glb",
+      "sourceDir": "assets/source/polyhaven_trowel_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 1500,
+      "textureCap": 512,
+      "notes": "Worn pointing trowel. The dig's signature hand tool."
+    },
+    {
+      "assetId": "prop.vessel.vase_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "ceramic_vase_02",
+      "licenseRecordId": "PH_CERAMIC_VASE_02",
+      "runtimePath": "assets/runtime/props/pottery_vase.glb",
+      "sourceDir": "assets/source/polyhaven_ceramic_vase_02",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 2500,
+      "textureCap": 256,
+      "notes": "Pale ceramic vessel. Site pottery for the register shelf."
+    },
+    {
+      "assetId": "sky.afternoon.aarfontein_dirt_road",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "aarfontein_dirt_road",
+      "licenseRecordId": "PH_AARFONTEIN_DIRT_ROAD",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dirt_road.hdr",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dirt_road",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Aarfontein Dirt Road, afternoon, clear, high contrast. Late morning over a dirt track, strong bounce from pale sand (5.7 EV)."
+    },
+    {
+      "assetId": "sky.afternoon.parched_canal",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "parched_canal",
+      "licenseRecordId": "PH_PARCHED_CANAL",
+      "runtimePath": "assets/runtime/env/sky/parched_canal.hdr",
+      "sourceDir": "assets/source/polyhaven_parched_canal",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Parched Canal, afternoon, partly_cloudy, high contrast. "
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_puresky",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "qwantani_late_afternoon_puresky",
+      "licenseRecordId": "PH_QWANTANI_LATE_AFTERNOON_PURESKY",
+      "runtimePath": "assets/runtime/env/sky/qwantani_late_afternoon_puresky.hdr",
+      "sourceDir": "assets/source/polyhaven_qwantani_late_afternoon_puresky",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Qwantani Late Afternoon (Pure Sky), afternoon, clear, high contrast. Sky only, late afternoon."
+    },
+    {
+      "assetId": "sky.dawn.arid_01",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "klippad_dawn_1",
+      "licenseRecordId": "PH_HDRI_KLIPPAD_DAWN_1",
+      "runtimePath": "assets/runtime/env/sky/dawn_arid.hdr",
+      "sourceDir": "assets/source/polyhaven_hdri_klippad_dawn_1",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "2k"
+      },
+      "notes": "Arid dawn sky for image-based lighting. Low sun, cold sand, warm haze."
+    },
+    {
+      "assetId": "sky.dawn.desert_01",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "aarfontein_sunrise",
+      "licenseRecordId": "PH_HDRI_AARFONTEIN_SUNRISE",
+      "runtimePath": "assets/runtime/env/sky/dawn_desert_01.hdr",
+      "sourceDir": "assets/source/polyhaven_hdri_aarfontein_sunrise",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "2k"
+      },
+      "notes": "Desert dawn, warm low sun with haze over arid ground. The site sky for the dig chapters."
+    },
+    {
+      "assetId": "sky.day.desert_01",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "goegap",
+      "licenseRecordId": "PH_HDRI_GOEGAP",
+      "runtimePath": "assets/runtime/env/sky/day_desert.hdr",
+      "sourceDir": "assets/source/polyhaven_hdri_goegap",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "2k"
+      },
+      "notes": "Clear desert day sky. Hard sun, pale horizon dust."
+    },
+    {
+      "assetId": "sky.dusk.aarfontein_dusk",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "aarfontein_dusk",
+      "licenseRecordId": "PH_AARFONTEIN_DUSK",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_dusk.hdr",
+      "sourceDir": "assets/source/polyhaven_aarfontein_dusk",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Aarfontein Dusk, dusk, overcast, low contrast. Overcast dusk, flat and cool (2.6 EV): sun gone, sky still lit."
+    },
+    {
+      "assetId": "sky.dusk.desolation_01",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "valley_of_desolation",
+      "licenseRecordId": "PH_HDRI_VALLEY_OF_DESOLATION",
+      "runtimePath": "assets/runtime/env/sky/dusk_desolation.hdr",
+      "sourceDir": "assets/source/polyhaven_hdri_valley_of_desolation",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Late desert light over bare ground. The dusk the horror chapters move into."
+    },
+    {
+      "assetId": "sky.dusk.qwantani_dusk_1_puresky",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "qwantani_dusk_1_puresky",
+      "licenseRecordId": "PH_QWANTANI_DUSK_1_PURESKY",
+      "runtimePath": "assets/runtime/env/sky/qwantani_dusk_1_puresky.hdr",
+      "sourceDir": "assets/source/polyhaven_qwantani_dusk_1_puresky",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Qwantani Dusk 1 (Pure Sky), dusk, partly_cloudy, low contrast. Sky only, dusk, very flat (2.0 EV). Dome for after-sunset scenes."
+    },
+    {
+      "assetId": "sky.midday.aarfontein_broken_dam",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "aarfontein_broken_dam",
+      "licenseRecordId": "PH_AARFONTEIN_BROKEN_DAM",
+      "runtimePath": "assets/runtime/env/sky/aarfontein_broken_dam.hdr",
+      "sourceDir": "assets/source/polyhaven_aarfontein_broken_dam",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Aarfontein Broken Dam, midday, clear, high contrast. Midday over a cracked lakebed, bleached pale ground bounce (#95816e). Use to light sand from below at noon."
+    },
+    {
+      "assetId": "sky.midday.kiara_5_noon",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "kiara_5_noon",
+      "licenseRecordId": "PH_KIARA_5_NOON",
+      "runtimePath": "assets/runtime/env/sky/kiara_5_noon.hdr",
+      "sourceDir": "assets/source/polyhaven_kiara_5_noon",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Kiara 5 Noon, midday, clear, high contrast. Deep blue noon over arid rock, sun 51 deg. The hardest noon light in the set."
+    },
+    {
+      "assetId": "sky.midday.kloofendal_43d_clear_puresky",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "kloofendal_43d_clear_puresky",
+      "licenseRecordId": "PH_KLOOFENDAL_43D_CLEAR_PURESKY",
+      "runtimePath": "assets/runtime/env/sky/kloofendal_43d_clear_puresky.hdr",
+      "sourceDir": "assets/source/polyhaven_kloofendal_43d_clear_puresky",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Kloofendal 43d Clear (Pure Sky), midday, clear, high contrast. Sky only, noon, thin high cloud. Alternative noon dome with a cleaner horizon."
+    },
+    {
+      "assetId": "sky.midday.quarry_02",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "quarry_02",
+      "licenseRecordId": "PH_QUARRY_02",
+      "runtimePath": "assets/runtime/env/sky/quarry_02.hdr",
+      "sourceDir": "assets/source/polyhaven_quarry_02",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Quarry 02, midday, partly_cloudy, high contrast. Mine dump and quarry at noon: the closest surface analogue to excavated spoil and rubble."
+    },
+    {
+      "assetId": "sky.midday.qwantani_noon_puresky",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "qwantani_noon_puresky",
+      "licenseRecordId": "PH_QWANTANI_NOON_PURESKY",
+      "runtimePath": "assets/runtime/env/sky/qwantani_noon_puresky.hdr",
+      "sourceDir": "assets/source/polyhaven_qwantani_noon_puresky",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Qwantani Noon (Pure Sky), midday, clear, high contrast. Sky only, clear noon. The clean noon dome."
+    },
+    {
+      "assetId": "sky.morning.kiara_3_morning",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "kiara_3_morning",
+      "licenseRecordId": "PH_KIARA_3_MORNING",
+      "runtimePath": "assets/runtime/env/sky/kiara_3_morning.hdr",
+      "sourceDir": "assets/source/polyhaven_kiara_3_morning",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Kiara 3 Morning, morning, partly_cloudy, high contrast. Arid valley, sun 21 deg, partly cloudy: a 9-10 am dig."
+    },
+    {
+      "assetId": "sky.morning.kloofendal_28d_misty_puresky",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "kloofendal_28d_misty_puresky",
+      "licenseRecordId": "PH_KLOOFENDAL_28D_MISTY_PURESKY",
+      "runtimePath": "assets/runtime/env/sky/kloofendal_28d_misty_puresky.hdr",
+      "sourceDir": "assets/source/polyhaven_kloofendal_28d_misty_puresky",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Kloofendal 28d Misty (Pure Sky), morning, fog, medium contrast. "
+    },
+    {
+      "assetId": "sky.morning.qwantani_morning_puresky",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "qwantani_morning_puresky",
+      "licenseRecordId": "PH_QWANTANI_MORNING_PURESKY",
+      "runtimePath": "assets/runtime/env/sky/qwantani_morning_puresky.hdr",
+      "sourceDir": "assets/source/polyhaven_qwantani_morning_puresky",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "Qwantani Morning (Pure Sky), morning, clear, high contrast. Sky only, clear morning. Mid-morning dome."
+    },
+    {
+      "assetId": "sky.noon.harsh_01",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "aarfontein_pan",
+      "licenseRecordId": "PH_HDRI_AARFONTEIN_PAN",
+      "runtimePath": "assets/runtime/env/sky/noon_harsh.hdr",
+      "sourceDir": "assets/source/polyhaven_hdri_aarfontein_pan",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "notes": "High white sun over an arid pan. Bleached, shadowless noon."
     },
     {
       "assetId": "sky.sunrise.aarfontein_dawn",
@@ -2210,174 +2561,6 @@
       "notes": "Qwantani Sunrise (Pure Sky), sunrise, clear, low contrast. Sky only, sun 2 deg up. Dome and IBL for sunrise."
     },
     {
-      "assetId": "sky.morning.kiara_3_morning",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "kiara_3_morning",
-      "licenseRecordId": "PH_KIARA_3_MORNING",
-      "runtimePath": "assets/runtime/env/sky/kiara_3_morning.hdr",
-      "sourceDir": "assets/source/polyhaven_kiara_3_morning",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Kiara 3 Morning, morning, partly_cloudy, high contrast. Arid valley, sun 21 deg, partly cloudy: a 9-10 am dig."
-    },
-    {
-      "assetId": "sky.morning.kloofendal_28d_misty_puresky",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "kloofendal_28d_misty_puresky",
-      "licenseRecordId": "PH_KLOOFENDAL_28D_MISTY_PURESKY",
-      "runtimePath": "assets/runtime/env/sky/kloofendal_28d_misty_puresky.hdr",
-      "sourceDir": "assets/source/polyhaven_kloofendal_28d_misty_puresky",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Kloofendal 28d Misty (Pure Sky), morning, fog, medium contrast. "
-    },
-    {
-      "assetId": "sky.morning.qwantani_morning_puresky",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "qwantani_morning_puresky",
-      "licenseRecordId": "PH_QWANTANI_MORNING_PURESKY",
-      "runtimePath": "assets/runtime/env/sky/qwantani_morning_puresky.hdr",
-      "sourceDir": "assets/source/polyhaven_qwantani_morning_puresky",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Qwantani Morning (Pure Sky), morning, clear, high contrast. Sky only, clear morning. Mid-morning dome."
-    },
-    {
-      "assetId": "sky.midday.aarfontein_broken_dam",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "aarfontein_broken_dam",
-      "licenseRecordId": "PH_AARFONTEIN_BROKEN_DAM",
-      "runtimePath": "assets/runtime/env/sky/aarfontein_broken_dam.hdr",
-      "sourceDir": "assets/source/polyhaven_aarfontein_broken_dam",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Aarfontein Broken Dam, midday, clear, high contrast. Midday over a cracked lakebed, bleached pale ground bounce (#95816e). Use to light sand from below at noon."
-    },
-    {
-      "assetId": "sky.midday.kiara_5_noon",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "kiara_5_noon",
-      "licenseRecordId": "PH_KIARA_5_NOON",
-      "runtimePath": "assets/runtime/env/sky/kiara_5_noon.hdr",
-      "sourceDir": "assets/source/polyhaven_kiara_5_noon",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Kiara 5 Noon, midday, clear, high contrast. Deep blue noon over arid rock, sun 51 deg. The hardest noon light in the set."
-    },
-    {
-      "assetId": "sky.midday.kloofendal_43d_clear_puresky",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "kloofendal_43d_clear_puresky",
-      "licenseRecordId": "PH_KLOOFENDAL_43D_CLEAR_PURESKY",
-      "runtimePath": "assets/runtime/env/sky/kloofendal_43d_clear_puresky.hdr",
-      "sourceDir": "assets/source/polyhaven_kloofendal_43d_clear_puresky",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Kloofendal 43d Clear (Pure Sky), midday, clear, high contrast. Sky only, noon, thin high cloud. Alternative noon dome with a cleaner horizon."
-    },
-    {
-      "assetId": "sky.midday.quarry_02",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "quarry_02",
-      "licenseRecordId": "PH_QUARRY_02",
-      "runtimePath": "assets/runtime/env/sky/quarry_02.hdr",
-      "sourceDir": "assets/source/polyhaven_quarry_02",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Quarry 02, midday, partly_cloudy, high contrast. Mine dump and quarry at noon: the closest surface analogue to excavated spoil and rubble."
-    },
-    {
-      "assetId": "sky.midday.qwantani_noon_puresky",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "qwantani_noon_puresky",
-      "licenseRecordId": "PH_QWANTANI_NOON_PURESKY",
-      "runtimePath": "assets/runtime/env/sky/qwantani_noon_puresky.hdr",
-      "sourceDir": "assets/source/polyhaven_qwantani_noon_puresky",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Qwantani Noon (Pure Sky), midday, clear, high contrast. Sky only, clear noon. The clean noon dome."
-    },
-    {
-      "assetId": "sky.afternoon.aarfontein_dirt_road",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "aarfontein_dirt_road",
-      "licenseRecordId": "PH_AARFONTEIN_DIRT_ROAD",
-      "runtimePath": "assets/runtime/env/sky/aarfontein_dirt_road.hdr",
-      "sourceDir": "assets/source/polyhaven_aarfontein_dirt_road",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Aarfontein Dirt Road, afternoon, clear, high contrast. Late morning over a dirt track, strong bounce from pale sand (5.7 EV)."
-    },
-    {
-      "assetId": "sky.afternoon.parched_canal",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "parched_canal",
-      "licenseRecordId": "PH_PARCHED_CANAL",
-      "runtimePath": "assets/runtime/env/sky/parched_canal.hdr",
-      "sourceDir": "assets/source/polyhaven_parched_canal",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Parched Canal, afternoon, partly_cloudy, high contrast. "
-    },
-    {
-      "assetId": "sky.afternoon.qwantani_late_afternoon_puresky",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "qwantani_late_afternoon_puresky",
-      "licenseRecordId": "PH_QWANTANI_LATE_AFTERNOON_PURESKY",
-      "runtimePath": "assets/runtime/env/sky/qwantani_late_afternoon_puresky.hdr",
-      "sourceDir": "assets/source/polyhaven_qwantani_late_afternoon_puresky",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Qwantani Late Afternoon (Pure Sky), afternoon, clear, high contrast. Sky only, late afternoon."
-    },
-    {
-      "assetId": "sky.dusk.aarfontein_dusk",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "aarfontein_dusk",
-      "licenseRecordId": "PH_AARFONTEIN_DUSK",
-      "runtimePath": "assets/runtime/env/sky/aarfontein_dusk.hdr",
-      "sourceDir": "assets/source/polyhaven_aarfontein_dusk",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Aarfontein Dusk, dusk, overcast, low contrast. Overcast dusk, flat and cool (2.6 EV): sun gone, sky still lit."
-    },
-    {
       "assetId": "sky.sunset.camdeboo_road",
       "kind": "sky",
       "provider": "polyhaven",
@@ -2420,20 +2603,6 @@
       "notes": "Kourion Stadium, sunset, clear, medium contrast. Sunset over ancient stone ruins, sun 1 deg up: limestone under low sun."
     },
     {
-      "assetId": "sky.dusk.qwantani_dusk_1_puresky",
-      "kind": "sky",
-      "provider": "polyhaven",
-      "slug": "qwantani_dusk_1_puresky",
-      "licenseRecordId": "PH_QWANTANI_DUSK_1_PURESKY",
-      "runtimePath": "assets/runtime/env/sky/qwantani_dusk_1_puresky.hdr",
-      "sourceDir": "assets/source/polyhaven_qwantani_dusk_1_puresky",
-      "fetch": {
-        "type": "hdri",
-        "resolution": "1k"
-      },
-      "notes": "Qwantani Dusk 1 (Pure Sky), dusk, partly_cloudy, low contrast. Sky only, dusk, very flat (2.0 EV). Dome for after-sunset scenes."
-    },
-    {
       "assetId": "sky.sunset.the_lost_city",
       "kind": "sky",
       "provider": "polyhaven",
@@ -2446,113 +2615,6 @@
         "resolution": "1k"
       },
       "notes": "The Lost City, sunset, partly_cloudy, high contrast. Sunset over rocky outcrops and ruin-like forms: warm rim light on stone. Direct reference for the temple at dusk."
-    },
-    {
-      "assetId": "prop.relief.hiero_slab_hero",
-      "kind": "prop",
-      "provider": "sketchfab",
-      "slug": "rmo_hiero_relief",
-      "licenseRecordId": "SKF_HIERO_SLAB",
-      "runtimePath": "assets/runtime/props/relief_hiero_slab.glb",
-      "sourceDir": "assets/source/sketchfab_hiero_relief",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 30193,
-      "textureCap": 1024,
-      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm.",
-      "targetSizeMeters": 0.11
-    },
-    {
-      "assetId": "prop.sarcophagus.aset_iri_khites",
-      "kind": "prop",
-      "provider": "sketchfab",
-      "slug": "sketchfab_sarcophagus_aset",
-      "licenseRecordId": "SKF_ASET_SARCOPHAGUS",
-      "runtimePath": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
-      "sourceDir": "assets/source/sketchfab_sarcophagus_aset",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 40000,
-      "textureCap": 2048,
-      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the result must not be treated as a verified size.",
-      "targetSizeMeters": 2.264
-    },
-    {
-      "assetId": "prop.statue.tjairy_hathor",
-      "kind": "prop",
-      "provider": "sketchfab",
-      "slug": "sketchfab_tjairy_734bbbc5",
-      "licenseRecordId": "SKF_TJAIRY_HATHOR",
-      "runtimePath": "assets/runtime/props/statue_tjairy_hathor.glb",
-      "sourceDir": "assets/source/sketchfab_tjairy_734bbbc5",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 20000,
-      "textureCap": 2048,
-      "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it."
-    },
-    {
-      "assetId": "mat.rock.bedrock_face_01",
-      "kind": "mat",
-      "provider": "polyhaven",
-      "slug": "rock_face_03",
-      "licenseRecordId": "PH_TEX_ROCK_FACE_03",
-      "runtimePath": "assets/runtime/materials/rock_bedrock_face.glb",
-      "sourceDir": "assets/source/polyhaven_tex_rock_face_03",
-      "fetch": {
-        "type": "texture",
-        "resolution": "1k",
-        "maps": [
-          "Diffuse",
-          "nor_gl",
-          "arm",
-          "Displacement"
-        ]
-      },
-      "textureCap": 2048,
-      "notes": "Limestone bedrock face, 2.7 m tile: pale, rough, not thin-bedded, so a dig wall reads as rock instead of timber. Poly Haven rock_face_03, CC0. Ships its height map for the displaced wall builder.",
-      "colourGrade": {
-        "saturation": 0.55,
-        "brightness": 1.12
-      }
-    },
-    {
-      "assetId": "prop.crate.military_02",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "old_military_crate",
-      "licenseRecordId": "PH_OLD_MILITARY_CRATE",
-      "runtimePath": "assets/runtime/props/crate_military_02.glb",
-      "sourceDir": "assets/source/polyhaven_old_military_crate",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 4000,
-      "textureCap": 512,
-      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge."
-    },
-    {
-      "assetId": "prop.table.small_01",
-      "kind": "prop",
-      "provider": "polyhaven",
-      "slug": "small_wooden_table_01",
-      "licenseRecordId": "PH_SMALL_WOODEN_TABLE_01",
-      "runtimePath": "assets/runtime/props/table_small.glb",
-      "sourceDir": "assets/source/polyhaven_small_wooden_table_01",
-      "fetch": {
-        "type": "model",
-        "resolution": "1k"
-      },
-      "triangleBudget": 3400,
-      "textureCap": 512,
-      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
     }
   ]
 }
