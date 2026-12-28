@@ -162,7 +162,7 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     color: new Color(1, 0.94, 0.88),
     // With an environment atlas lighting the scene, the sun is no longer the
     // only source: it is the key, not the whole exposure.
-    intensity: 0.78,
+    intensity: 1.05,
     castShadows: true,
     shadowDistance: 32,
     shadowResolution: 2048,
