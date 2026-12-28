@@ -1,1 +1,1 @@
-sandbag_slumped - /workspace/repo-fresh/reports/props/sandbag_slumped_close.png
+sandbag_pile_scan_01_l1 - /workspace/repo-fresh/reports/props/sandbag_pile_scan_01_l1_close.png

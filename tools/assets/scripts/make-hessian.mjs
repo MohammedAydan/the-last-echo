@@ -136,7 +136,9 @@ const BASE = [201, 181, 143];
 for (let i = 0; i < S * S; i += 1) {
   // stains: large, soft blotches that keep the cloth from reading as one flat tone
   const px = i % S, py2 = Math.floor(i / S);
-  const stain = 0.90 + 0.16 * vnoise((px / S) * 6, (py2 / S) * 6, 6, 21);
+  // Keep the stains faint: a strong low-frequency term makes the tile edge
+  // visible as a plaid grid once the UVs repeat across a 0.55 m sack.
+  const stain = 0.965 + 0.055 * vnoise((px / S) * 9, (py2 / S) * 9, 9, 21);
   const s = shade[i] * stain;
   const o = i * 3;
   albedo[o] = Math.min(255, Math.round(BASE[0] * s));

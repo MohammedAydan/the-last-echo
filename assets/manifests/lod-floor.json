@@ -37,6 +37,11 @@
     "env.rock.sand_rocks_small_01": 1009,
     "env.rock.namaqualand_cliff_02": 825,
     "prop.statue.tjairy_hathor": 8985,
-    "prop.sarcophagus.aset_iri_khites": 202
+    "prop.sarcophagus.aset_iri_khites": 202,
+    "prop.sandbag.pile_scan": 2046,
+    "prop.sandbag.scan_01": 344,
+    "prop.sandbag.scan_02": 342,
+    "prop.sandbag.scan_03": 338,
+    "prop.sandbag.scan_04": 338
   }
 }
