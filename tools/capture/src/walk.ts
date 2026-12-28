@@ -42,6 +42,15 @@ const main = async (): Promise<void> => {
     await page.waitForTimeout(500);
     const standing = await page.evaluate(() => window.__ECHO_PLAYER__!.snapshot());
 
+    // Interaction: stand in front of the recorder case and press E.
+    await page.evaluate(() => window.__ECHO_PLAYER__!.setView([0, 0, -2.6], 0, -8));
+    await page.waitForTimeout(500);
+    const promptBefore = await page.evaluate(() => window.__ECHO_INTERACTION__?.prompt() ?? null);
+    const evidenceBefore = await page.evaluate(() => window.__ECHO_INTERACTION__?.state()["evidence_mahmoud"] ?? null);
+    await page.keyboard.press("KeyE");
+    await page.waitForTimeout(400);
+    const evidenceAfter = await page.evaluate(() => window.__ECHO_INTERACTION__?.state()["evidence_mahmoud"] ?? null);
+
     await page.screenshot({ path: outPath });
 
     const travelled = Math.hypot(
@@ -59,6 +68,9 @@ const main = async (): Promise<void> => {
       eyeCrouched: Number(crouched.eye[1].toFixed(2)),
       stanceWhileCrouched: crouched.stance,
       stanceAfterRelease: standing.stance,
+      promptShown: promptBefore?.interactionId ?? null,
+      evidenceBefore,
+      evidenceAfter,
       consoleErrors,
       screenshot: outPath,
     };
@@ -69,6 +81,10 @@ const main = async (): Promise<void> => {
     if (!summary.neverPastWall) failures.push(`walked through the wall to z=${afterWalk.position[2]}`);
     if (crouched.eye[1] >= start.eye[1] - 0.2) failures.push("crouch did not lower the eye");
     if (standing.stance !== "stand") failures.push("did not stand back up");
+    if (summary.promptShown !== "inspect_recorder_case") failures.push("no prompt when facing the recorder case");
+    if (!(typeof evidenceAfter === "number" && typeof evidenceBefore === "number" && evidenceAfter > evidenceBefore)) {
+      failures.push("pressing E did not advance the story state");
+    }
     if (consoleErrors.length > 0) failures.push(`console errors: ${consoleErrors.join(" | ")}`);
     if (failures.length > 0) {
       for (const failure of failures) console.error(`FAIL ${failure}`);

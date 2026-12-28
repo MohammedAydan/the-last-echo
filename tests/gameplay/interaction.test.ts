@@ -25,6 +25,6 @@ describe("interaction registry", () => {
     const interactable = registry.get("inspect_recorder_case");
     expect(interactable).toBeDefined();
     const result = await interactable!.interact({ levelId: "GIZA_FIELD_BASE", storyFlags: {}, inventory: [] });
-    expect(result).toEqual({ kind: "handled", events: ["prologue_tape_played"] });
+    expect(result).toEqual({ kind: "handled", events: [{ type: "evidence_mahmoud.add", amount: 1 }] });
   });
 });
