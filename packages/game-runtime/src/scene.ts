@@ -22,7 +22,7 @@ import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut, type GroundSurface } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, groundRelief, horizonColour, type Cut, type GroundSurface } from "./visuals/site.js";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
@@ -64,17 +64,12 @@ const STAND_IN_SIZE = 0.6;
 const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
 
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
-const DRY_POOLS: readonly (readonly [number, number, number, number])[] = [
-  [58, 28, 15, 8],
-  [-96, -34, 19, 9],
-  [148, 24, 12, 7],
-];
 
 /** A PBR set adopted onto a copy of the procedural sand material. */
-const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number): GroundSurface => {
+const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: string): GroundSurface => {
   const material = base.clone();
   adoptMaps(material, maps);
-  return { material, tileMetres };
+  return { kind, material, tileMetres };
 };
 
 const insideCut = (cuts: readonly Cut[], x: number, z: number, margin: number): boolean =>
@@ -157,17 +152,17 @@ export const buildScene = (
   // They share one palette, so a change between them reads as a change of
   // surface rather than a change of colour.
   const groundSets = {
-    ripples: { material: materials.sand, tileMetres: 1.2 },
-    gravel: groundSet(materials.sand, materialOverrides.apron, 1.0),
-    mud: groundSet(materials.sand, materialOverrides.mud, 1.5),
-    dust: groundSet(materials.sand, materialOverrides.dust, 2.0),
+    ripples: { kind: "ripples", material: materials.sand, tileMetres: 1.2 },
+    gravel: groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel"),
+    mud: groundSet(materials.sand, materialOverrides.mud, 1.5, "mud"),
+    dust: groundSet(materials.sand, materialOverrides.dust, 2.0, "dust"),
   } as const;
+  // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
+  // a 38 m by 18 m pool on an 8 m grid, and on a 2 m grid inside its box, still
+  // ends on cell edges, and at a grazing angle a dark flat patch with straight
+  // edges reads as a hole in the ground. A dried pool needs its own mesh with
+  // its own soft edge, not a material swap in the grid.
   const surfaceAt = (x: number, z: number): GroundSurface => {
-    for (const [poolX, poolZ, radiusX, radiusZ] of DRY_POOLS) {
-      const dx = (x - poolX) / radiusX;
-      const dz = (z - poolZ) / radiusZ;
-      if (dx * dx + dz * dz < 1) return groundSets.mud;
-    }
     if (Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]) < 16) return groundSets.dust;
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
     return groundSets.ripples;
@@ -177,7 +172,7 @@ export const buildScene = (
   buildGround(app, root, bounds, cuts, surfaceAt, {
     size: groundCells?.size ?? DEFAULT_GROUND_GRID.size,
     origin: groundCells?.origin ?? DEFAULT_GROUND_GRID.origin,
-  }, DRY_POOLS);
+  });
 
   // The far ground starts exactly where the plateau ends, so it goes in before
   // anything is placed on the ground and everything can ask it for a height.
@@ -187,7 +182,13 @@ export const buildScene = (
         material: groundSets.ripples.material,
         tileMetres: groundSets.ripples.tileMetres,
       });
-  const heightAt = (x: number, z: number): number => (terrain === null ? 0 : terrain.heightAt(x, z));
+  // Everything that stands on the ground asks this, so the relief has to be in
+  // it: a prop placed on the flat plane would float over the ridge or sink into
+  // it by up to 35 cm.
+  const heightAt = (x: number, z: number): number => {
+    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return groundRelief(x, z, cuts, bounds);
+    return terrain === null ? 0 : terrain.heightAt(x, z);
+  };
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.

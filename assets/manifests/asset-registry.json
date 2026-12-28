@@ -3795,7 +3795,7 @@
    "runtimePath": "assets/runtime/env/sky/dawn_desert_01_groundclamp.hdr",
    "licenseRecordId": "PH_HDRI_AARFONTEIN_SUNRISE",
    "triangles": 0,
-   "notes": "The same dawn HDR with everything below the horizon replaced by the row just above it. Drawn as the skybox so the photograph's own fields and shrubs never appear as ground; the unmodified HDR still lights the scene."
+   "notes": "The same dawn HDR with everything below the horizon replaced by the row just above it, the horizon half desaturated toward its own luminance, and resized to 1024x512. Drawn as the skybox so the photograph's own fields and shrubs never appear as ground; the unmodified HDR still lights the scene. Half resolution is 2.1 MB instead of 8.4 MB on the boot path, and past the cubemap conversion and the fog the difference does not read."
   }
  ]
 }
