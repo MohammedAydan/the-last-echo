@@ -66,6 +66,7 @@ interface LibraryItem {
   readonly runtimePath: string;
   readonly sourceDir: string;
   readonly fetch: { readonly type: string; readonly resolution: string; readonly maps?: readonly string[] };
+  readonly colourGrade?: { readonly saturation?: number; readonly brightness?: number };
   readonly triangleBudget?: number;
   readonly textureCap?: number;
   readonly notes?: string;
@@ -124,6 +125,27 @@ interface CatalogEntry {
 }
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+
+/** Grade the base colour only: normal and roughness maps must stay untouched. */
+const gradeAlbedo = async (
+  images: { readonly albedo: string; readonly normal: string; readonly orm: string },
+  grade: { readonly saturation?: number; readonly brightness?: number } | undefined,
+): Promise<{ albedo: Uint8Array; normal: Uint8Array; orm: Uint8Array }> => {
+  const read = async (file: string): Promise<Uint8Array> => new Uint8Array(readFileSync(file));
+  if (!grade) {
+    return { albedo: await read(images.albedo), normal: await read(images.normal), orm: await read(images.orm) };
+  }
+  let pipeline = sharp(readFileSync(images.albedo));
+  const modulate: { saturation?: number; brightness?: number } = {};
+  if (grade.saturation !== undefined) modulate.saturation = grade.saturation;
+  if (grade.brightness !== undefined) modulate.brightness = grade.brightness;
+  pipeline = pipeline.modulate(modulate);
+  return {
+    albedo: new Uint8Array(await pipeline.jpeg({ quality: 92 }).toBuffer()),
+    normal: await read(images.normal),
+    orm: await read(images.orm),
+  };
+};
 
 /** Caps every embedded texture at `cap` pixels, re-encoding to JPEG. */
 const resizeTextures = async (document: Document, cap: number): Promise<void> => {
@@ -312,8 +334,6 @@ const buildMesh = async (
   return { triangles, size, colliderPath, modifications };
 };
 
-const loadJpeg = (path: string): Buffer => readFileSync(path);
-
 const findFile = (entry: LockEntry, pattern: RegExp): string => {
   const found = entry.files.find((file) => pattern.test(basename(file.path)));
   if (!found) throw new Error(`${entry.assetId}: no file matching ${String(pattern)}`);
@@ -343,17 +363,23 @@ const buildMaterialGlb = async (
     .setArray(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]));
   const indices = document.createAccessor("Indices").setType("SCALAR").setArray(new Uint16Array([0, 1, 2, 0, 2, 3]));
 
-  const texture = (name: string, file: string) => {
-    const bytes = loadJpeg(resolve(REPO_ROOT, item.sourceDir, file));
-    return document.createTexture(name).setImage(bytes).setMimeType("image/jpeg");
-  };
+  const graded = await gradeAlbedo(
+    {
+      albedo: resolve(REPO_ROOT, item.sourceDir, images.albedo),
+      normal: resolve(REPO_ROOT, item.sourceDir, images.normal),
+      orm: resolve(REPO_ROOT, item.sourceDir, images.orm),
+    },
+    item.colourGrade,
+  );
+  const texture = (name: string, bytes: Uint8Array) =>
+    document.createTexture(name).setImage(bytes).setMimeType("image/jpeg");
 
   const material = document
     .createMaterial(item.assetId)
-    .setBaseColorTexture(texture("albedo", images.albedo))
-    .setNormalTexture(texture("normal", images.normal))
-    .setMetallicRoughnessTexture(texture("orm", images.orm))
-    .setOcclusionTexture(texture("orm", images.orm))
+    .setBaseColorTexture(texture("albedo", graded.albedo))
+    .setNormalTexture(texture("normal", graded.normal))
+    .setMetallicRoughnessTexture(texture("orm", graded.orm))
+    .setOcclusionTexture(texture("orm", graded.orm))
     .setMetallicFactor(1)
     .setRoughnessFactor(1)
     .setDoubleSided(true);
@@ -375,7 +401,7 @@ const buildMaterialGlb = async (
   return {
     triangles: triangleCount(document),
     size: [1, 0, 1],
-    modifications: `material rebuilt as a 1 m quad with base colour, normal and packed occlusion/roughness/metal; textures capped at ${cap}px`,
+    modifications: `material rebuilt as a 1 m quad with base colour, normal and packed occlusion/roughness/metal; textures capped at ${cap}px${item.colourGrade ? `; albedo graded (saturation ${item.colourGrade.saturation ?? 1}, brightness ${item.colourGrade.brightness ?? 1})` : ""}`,
   };
 };
 

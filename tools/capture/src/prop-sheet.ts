@@ -170,7 +170,7 @@ const main = async (): Promise<void> => {
   const only = process.argv.find((argument) => argument.startsWith("--only="))?.slice("--only=".length);
   const close = process.argv.includes("--close");
   const items = catalog.items
-    .filter((item) => item.kind === "prop" || item.kind === "env")
+    .filter((item) => item.kind === "prop" || item.kind === "env" || item.kind === "mat")
     .filter((item) => !only || item.assetId.includes(only))
     .filter((item) => existsSync(resolve(REPO_ROOT, item.runtimePath)))
     .sort((a, b) => a.assetId.localeCompare(b.assetId));
