@@ -3962,7 +3962,7 @@
       "fetchedAt": "2026-12-28T16:49:15.338Z"
     },
     {
-      "assetId": "rock.moon_01",
+      "assetId": "env.rock.moon_01",
       "slug": "moon_rock_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_moon_rock_01",
@@ -4004,7 +4004,7 @@
       "fetchedAt": "2026-12-28T20:23:36.367Z"
     },
     {
-      "assetId": "rock.moon_03",
+      "assetId": "env.rock.moon_03",
       "slug": "moon_rock_03",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_moon_rock_03",
@@ -4046,7 +4046,7 @@
       "fetchedAt": "2026-12-28T20:23:37.136Z"
     },
     {
-      "assetId": "rock.moon_04",
+      "assetId": "env.rock.moon_04",
       "slug": "moon_rock_04",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_moon_rock_04",
@@ -4088,7 +4088,7 @@
       "fetchedAt": "2026-12-28T20:23:38.131Z"
     },
     {
-      "assetId": "rock.moon_05",
+      "assetId": "env.rock.moon_05",
       "slug": "moon_rock_05",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_moon_rock_05",
@@ -4130,7 +4130,7 @@
       "fetchedAt": "2026-12-28T20:23:38.876Z"
     },
     {
-      "assetId": "rock.moon_06",
+      "assetId": "env.rock.moon_06",
       "slug": "moon_rock_06",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_moon_rock_06",
@@ -4172,7 +4172,7 @@
       "fetchedAt": "2026-12-28T20:23:39.720Z"
     },
     {
-      "assetId": "rock.namaqualand_boulder_02",
+      "assetId": "env.rock.namaqualand_boulder_02",
       "slug": "namaqualand_boulder_02",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_boulder_02",
@@ -4214,7 +4214,7 @@
       "fetchedAt": "2026-12-28T20:26:50.634Z"
     },
     {
-      "assetId": "rock.namaqualand_boulder_03",
+      "assetId": "env.rock.namaqualand_boulder_03",
       "slug": "namaqualand_boulder_03",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_boulder_03",
@@ -4256,7 +4256,7 @@
       "fetchedAt": "2026-12-28T20:26:51.444Z"
     },
     {
-      "assetId": "rock.namaqualand_boulder_04",
+      "assetId": "env.rock.namaqualand_boulder_04",
       "slug": "namaqualand_boulder_04",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_boulder_04",
@@ -4298,7 +4298,7 @@
       "fetchedAt": "2026-12-28T20:26:52.211Z"
     },
     {
-      "assetId": "rock.namaqualand_boulder_05",
+      "assetId": "env.rock.namaqualand_boulder_05",
       "slug": "namaqualand_boulder_05",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_boulder_05",
@@ -4340,7 +4340,7 @@
       "fetchedAt": "2026-12-28T20:26:52.969Z"
     },
     {
-      "assetId": "rock.namaqualand_boulder_06",
+      "assetId": "env.rock.namaqualand_boulder_06",
       "slug": "namaqualand_boulder_06",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_boulder_06",
@@ -4382,7 +4382,7 @@
       "fetchedAt": "2026-12-28T20:26:53.715Z"
     },
     {
-      "assetId": "rock.namaqualand_boulders_01",
+      "assetId": "env.rock.namaqualand_boulders_01",
       "slug": "namaqualand_boulders_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_boulders_01",
@@ -4424,7 +4424,7 @@
       "fetchedAt": "2026-12-28T20:26:54.463Z"
     },
     {
-      "assetId": "rock.namaqualand_cliff_02",
+      "assetId": "env.rock.namaqualand_cliff_02",
       "slug": "namaqualand_cliff_02",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_cliff_02",
@@ -4466,7 +4466,7 @@
       "fetchedAt": "2026-12-28T20:26:56.836Z"
     },
     {
-      "assetId": "rock.namaqualand_rocks_01",
+      "assetId": "env.rock.namaqualand_rocks_01",
       "slug": "namaqualand_rocks_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_rocks_01",
@@ -4508,7 +4508,7 @@
       "fetchedAt": "2026-12-28T20:26:55.261Z"
     },
     {
-      "assetId": "rock.namaqualand_stones_01",
+      "assetId": "env.rock.namaqualand_stones_01",
       "slug": "namaqualand_stones_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_namaqualand_stones_01",
@@ -4550,7 +4550,7 @@
       "fetchedAt": "2026-12-28T20:26:56.045Z"
     },
     {
-      "assetId": "rock.sand_rocks_small_01",
+      "assetId": "env.rock.sand_rocks_small_01",
       "slug": "sand_rocks_small_01",
       "provider": "polyhaven",
       "sourceDir": "assets/source/polyhaven_sand_rocks_small_01",

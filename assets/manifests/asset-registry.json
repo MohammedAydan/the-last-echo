@@ -1924,7 +1924,7 @@
       "sourcePath": "assets/source/ia_thoth/thoth.gltf",
       "colliderPath": "assets/runtime/colliders/thoth_collider.glb",
       "triangles": 8000,
-      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies t...",
       "lods": [
         {
           "level": 1,
@@ -1947,7 +1947,7 @@
       "sourcePath": "assets/source/ia_osiris/osiris.gltf",
       "colliderPath": "assets/runtime/colliders/osiris_collider.glb",
       "triangles": 7998,
-      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies...",
       "lods": [
         {
           "level": 1,
@@ -1970,7 +1970,7 @@
       "sourcePath": "assets/source/ia_brooklyn_woman/brooklyn_woman.gltf",
       "colliderPath": "assets/runtime/colliders/brooklyn_woman_collider.glb",
       "triangles": 8000,
-      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and...",
       "lods": [
         {
           "level": 1,
@@ -1993,7 +1993,7 @@
       "sourcePath": "assets/source/ia_anubis/anubis.gltf",
       "colliderPath": "assets/runtime/colliders/anubis_collider.glb",
       "triangles": 7998,
-      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applie...",
       "lods": [
         {
           "level": 1,
@@ -2016,7 +2016,7 @@
       "sourcePath": "assets/source/ia_anubis_head/anubis_head.gltf",
       "colliderPath": "assets/runtime/colliders/anubis_head_collider.glb",
       "triangles": 8000,
-      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and app...",
       "lods": [
         {
           "level": 1,
@@ -2039,7 +2039,7 @@
       "sourcePath": "assets/source/ia_taweret/taweret.gltf",
       "colliderPath": "assets/runtime/colliders/taweret_collider.glb",
       "triangles": 7984,
-      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and appli...",
       "lods": [
         {
           "level": 1,
@@ -2062,7 +2062,7 @@
       "sourcePath": "assets/source/ia_isis_bust/isis_bust.gltf",
       "colliderPath": "assets/runtime/colliders/isis_bust_collider.glb",
       "triangles": 8000,
-      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and app...",
       "lods": [
         {
           "level": 1,
@@ -2085,7 +2085,7 @@
       "sourcePath": "assets/source/ia_sphinx_hatshepsut/sphinx_hatshepsut.gltf",
       "colliderPath": "assets/runtime/colliders/sphinx_hatshepsut_collider.glb",
       "triangles": 8000,
-      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m t...",
       "lods": [
         {
           "level": 1,
@@ -2107,7 +2107,7 @@
       "licenseRecordId": "IA_RELIEF_HORUS",
       "sourcePath": "assets/source/ia_relief_horus/relief_horus.gltf",
       "triangles": 8000,
-      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile a...",
       "lods": [
         {
           "level": 1,
@@ -2129,7 +2129,7 @@
       "licenseRecordId": "IA_RELIEF_QUEEN",
       "sourcePath": "assets/source/ia_relief_queen/relief_queen.gltf",
       "triangles": 7996,
-      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material.",
+      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile a...",
       "lods": [
         {
           "level": 1,
@@ -2206,8 +2206,8 @@
       "lods": []
     },
     {
-      "assetId": "rock.namaqualand_boulder_02",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_02",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_02",
@@ -2217,8 +2217,8 @@
       "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulder_03",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_03",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_03",
@@ -2228,8 +2228,8 @@
       "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulder_04",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_04",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_04",
@@ -2239,8 +2239,8 @@
       "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulder_05",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_05",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_05",
@@ -2250,8 +2250,8 @@
       "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulder_06",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_06",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_06",
@@ -2261,8 +2261,8 @@
       "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulders_01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulders_01",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDERS_01",
@@ -2272,8 +2272,8 @@
       "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_rocks_01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_rocks_01",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
       "licenseRecordId": "PH_NAMAQUALAND_ROCKS_01",
@@ -2283,8 +2283,8 @@
       "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_stones_01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_stones_01",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_namaqualand_stones_01.glb",
       "licenseRecordId": "PH_NAMAQUALAND_STONES_01",
@@ -2294,8 +2294,8 @@
       "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.moon_01",
-      "kind": "rock",
+      "assetId": "env.rock.moon_01",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_moon_rock_01.glb",
       "licenseRecordId": "PH_MOON_ROCK_01",
@@ -2305,8 +2305,8 @@
       "notes": "Small rock, 21 cm: scatter detail. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_03",
-      "kind": "rock",
+      "assetId": "env.rock.moon_03",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_moon_rock_03.glb",
       "licenseRecordId": "PH_MOON_ROCK_03",
@@ -2316,8 +2316,8 @@
       "notes": "Small rock, 11 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_04",
-      "kind": "rock",
+      "assetId": "env.rock.moon_04",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_moon_rock_04.glb",
       "licenseRecordId": "PH_MOON_ROCK_04",
@@ -2327,8 +2327,8 @@
       "notes": "Small rock, 12 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_05",
-      "kind": "rock",
+      "assetId": "env.rock.moon_05",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_moon_rock_05.glb",
       "licenseRecordId": "PH_MOON_ROCK_05",
@@ -2338,8 +2338,8 @@
       "notes": "Small rock, 7 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_06",
-      "kind": "rock",
+      "assetId": "env.rock.moon_06",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_moon_rock_06.glb",
       "licenseRecordId": "PH_MOON_ROCK_06",
@@ -2360,8 +2360,8 @@
       "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned."
     },
     {
-      "assetId": "rock.sand_rocks_small_01",
-      "kind": "rock",
+      "assetId": "env.rock.sand_rocks_small_01",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
       "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
@@ -2371,8 +2371,8 @@
       "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.namaqualand_cliff_02",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_cliff_02",
+      "kind": "env",
       "status": "ready",
       "runtimePath": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
       "licenseRecordId": "PH_NAMAQUALAND_CLIFF_02",

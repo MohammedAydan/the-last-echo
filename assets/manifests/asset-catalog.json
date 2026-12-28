@@ -2016,8 +2016,8 @@
       "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call."
     },
     {
-      "assetId": "rock.namaqualand_boulder_02",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_02",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_02",
       "creator": "Greg Zaal, Rico Cilliers",
@@ -2035,8 +2035,8 @@
       "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulder_03",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_03",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_03",
       "creator": "Jenelle van Heerden, Dario Barresi",
@@ -2054,8 +2054,8 @@
       "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulder_04",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_04",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_04",
       "creator": "Jenelle van Heerden",
@@ -2073,8 +2073,8 @@
       "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulder_05",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_05",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_05",
       "creator": "Jenelle van Heerden, Dario Barresi",
@@ -2092,8 +2092,8 @@
       "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulder_06",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_06",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_06",
       "creator": "Greg Zaal, Jenelle van Heerden",
@@ -2111,8 +2111,8 @@
       "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_boulders_01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulders_01",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_boulders_01",
       "creator": "Greg Zaal, Jenelle van Heerden",
@@ -2130,8 +2130,8 @@
       "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_rocks_01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_rocks_01",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_rocks_01",
       "creator": "Greg Zaal, Jenelle van Heerden",
@@ -2149,8 +2149,8 @@
       "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.namaqualand_stones_01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_stones_01",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_namaqualand_stones_01.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_stones_01",
       "creator": "Greg Zaal, Jenelle van Heerden",
@@ -2168,8 +2168,8 @@
       "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "rock.moon_01",
-      "kind": "rock",
+      "assetId": "env.rock.moon_01",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_moon_rock_01.glb",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_01",
       "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden, Dario Barresi",
@@ -2187,8 +2187,8 @@
       "notes": "Small rock, 21 cm: scatter detail. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_03",
-      "kind": "rock",
+      "assetId": "env.rock.moon_03",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_moon_rock_03.glb",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_03",
       "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
@@ -2206,8 +2206,8 @@
       "notes": "Small rock, 11 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_04",
-      "kind": "rock",
+      "assetId": "env.rock.moon_04",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_moon_rock_04.glb",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_04",
       "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
@@ -2225,8 +2225,8 @@
       "notes": "Small rock, 12 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_05",
-      "kind": "rock",
+      "assetId": "env.rock.moon_05",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_moon_rock_05.glb",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_05",
       "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
@@ -2244,8 +2244,8 @@
       "notes": "Small rock, 7 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_06",
-      "kind": "rock",
+      "assetId": "env.rock.moon_06",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_moon_rock_06.glb",
       "sourceUrl": "https://polyhaven.com/a/moon_rock_06",
       "creator": "Greg Zaal, Jenelle van Heerden, Rico Cilliers",
@@ -2282,8 +2282,8 @@
       "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned."
     },
     {
-      "assetId": "rock.sand_rocks_small_01",
-      "kind": "rock",
+      "assetId": "env.rock.sand_rocks_small_01",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
       "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
       "creator": "Rob Tuytel, Rico Cilliers",
@@ -2301,8 +2301,8 @@
       "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.namaqualand_cliff_02",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_cliff_02",
+      "kind": "env",
       "runtimePath": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
       "sourceUrl": "https://polyhaven.com/a/namaqualand_cliff_02",
       "creator": "Dario Barresi, Rico Cilliers",

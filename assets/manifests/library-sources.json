@@ -1500,7 +1500,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "thoth, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies t..."
     },
     {
       "assetId": "prop.statue.osiris",
@@ -1518,7 +1518,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "osiris, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies..."
     },
     {
       "assetId": "prop.statue.brooklyn_woman",
@@ -1536,7 +1536,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "brooklyn_woman, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and..."
     },
     {
       "assetId": "prop.statue.anubis",
@@ -1554,7 +1554,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "anubis, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applie..."
     },
     {
       "assetId": "prop.statue.anubis_head",
@@ -1572,7 +1572,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "anubis_head, Internet Archive (Thingiverse mirror of a museum scan), CC0 1.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and app..."
     },
     {
       "assetId": "prop.statue.taweret",
@@ -1590,7 +1590,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "taweret, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and appli..."
     },
     {
       "assetId": "prop.statue.isis_bust",
@@ -1608,7 +1608,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "isis_bust, Internet Archive (Thingiverse mirror of a museum scan), CC BY 4.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and app..."
     },
     {
       "assetId": "prop.statue.sphinx_hatshepsut",
@@ -1626,7 +1626,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "sphinx_hatshepsut, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m t..."
     },
     {
       "assetId": "prop.relief.horus",
@@ -1644,7 +1644,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "relief_horus, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile a..."
     },
     {
       "assetId": "prop.relief.queen",
@@ -1662,7 +1662,7 @@
       "textureCap": 512,
       "boxUvTileMeters": 2,
       "textureFromAsset": "mat.limestone.block_01",
-      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile and applies the library limestone material."
+      "notes": "relief_queen, Internet Archive (Thingiverse mirror of a museum scan), CC BY-SA 3.0. Print model: the file carries no real-world scale, only proportions, and the delivered GLB is scaled 0.001 from millimetre STL units. sizeMeters is therefore the replica scale, not the object: real dimensions must come from the museum catalogue record. Geometry only, so the build box-projects UVs at a 2 m tile a..."
     },
     {
       "assetId": "mat.rock.excavated_soil_wall_01",
@@ -1784,11 +1784,11 @@
       },
       "triangleBudget": 20000,
       "textureCap": 1024,
-      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and no LOD variant (the mesh has no legal collapses), so the scene may place at most two copies."
+      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and..."
     },
     {
-      "assetId": "rock.sand_rocks_small_01",
-      "kind": "rock",
+      "assetId": "env.rock.sand_rocks_small_01",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "sand_rocks_small_01",
       "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
@@ -1803,8 +1803,8 @@
       "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.coast_land_03",
-      "kind": "rock",
+      "assetId": "env.rock.coast_land_03",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "coast_land_rocks_03",
       "licenseRecordId": "PH_COAST_LAND_ROCKS_03",
@@ -1819,8 +1819,8 @@
       "notes": "Second variant of the same bench, 9.0 x 5.6 m. Keep both and rotate them to break repetition. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.coast_land_04",
-      "kind": "rock",
+      "assetId": "env.rock.coast_land_04",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "coast_land_rocks_04",
       "licenseRecordId": "PH_COAST_LAND_ROCKS_04",
@@ -1835,8 +1835,8 @@
       "notes": "Wide low outcrop, 10.0 x 11.5 m, for the plateau surface. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.namaqualand_cliff_02",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_cliff_02",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_cliff_02",
       "licenseRecordId": "PH_NAMAQUALAND_CLIFF_02",
@@ -1855,8 +1855,8 @@
       }
     },
     {
-      "assetId": "rock.namaqualand_boulder_02",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_02",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_boulder_02",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_02",
@@ -1875,8 +1875,8 @@
       }
     },
     {
-      "assetId": "rock.namaqualand_boulder_03",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_03",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_boulder_03",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_03",
@@ -1895,8 +1895,8 @@
       }
     },
     {
-      "assetId": "rock.namaqualand_boulder_04",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_04",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_boulder_04",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_04",
@@ -1915,8 +1915,8 @@
       }
     },
     {
-      "assetId": "rock.namaqualand_boulder_05",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_05",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_boulder_05",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_05",
@@ -1935,8 +1935,8 @@
       }
     },
     {
-      "assetId": "rock.namaqualand_boulder_06",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_06",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_boulder_06",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDER_06",
@@ -1955,8 +1955,8 @@
       }
     },
     {
-      "assetId": "rock.namaqualand_boulders_01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulders_01",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_boulders_01",
       "licenseRecordId": "PH_NAMAQUALAND_BOULDERS_01",
@@ -1975,8 +1975,8 @@
       }
     },
     {
-      "assetId": "rock.namaqualand_rocks_01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_rocks_01",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_rocks_01",
       "licenseRecordId": "PH_NAMAQUALAND_ROCKS_01",
@@ -1995,8 +1995,8 @@
       }
     },
     {
-      "assetId": "rock.namaqualand_stones_01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_stones_01",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "namaqualand_stones_01",
       "licenseRecordId": "PH_NAMAQUALAND_STONES_01",
@@ -2015,8 +2015,8 @@
       }
     },
     {
-      "assetId": "rock.moon_01",
-      "kind": "rock",
+      "assetId": "env.rock.moon_01",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "moon_rock_01",
       "licenseRecordId": "PH_MOON_ROCK_01",
@@ -2031,8 +2031,8 @@
       "notes": "Small rock, 21 cm: scatter detail. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_03",
-      "kind": "rock",
+      "assetId": "env.rock.moon_03",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "moon_rock_03",
       "licenseRecordId": "PH_MOON_ROCK_03",
@@ -2047,8 +2047,8 @@
       "notes": "Small rock, 11 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_04",
-      "kind": "rock",
+      "assetId": "env.rock.moon_04",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "moon_rock_04",
       "licenseRecordId": "PH_MOON_ROCK_04",
@@ -2063,8 +2063,8 @@
       "notes": "Small rock, 12 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_05",
-      "kind": "rock",
+      "assetId": "env.rock.moon_05",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "moon_rock_05",
       "licenseRecordId": "PH_MOON_ROCK_05",
@@ -2079,8 +2079,8 @@
       "notes": "Small rock, 7 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "rock.moon_06",
-      "kind": "rock",
+      "assetId": "env.rock.moon_06",
+      "kind": "env",
       "provider": "polyhaven",
       "slug": "moon_rock_06",
       "licenseRecordId": "PH_MOON_ROCK_06",

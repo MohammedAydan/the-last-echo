@@ -7,11 +7,10 @@
     "assets": 171,
     "byKind": {
       "prop": 65,
-      "env": 26,
+      "env": 41,
       "audio": 30,
       "sky": 20,
-      "mat": 15,
-      "rock": 15
+      "mat": 15
     },
     "attributionRequired": 14
   },
@@ -4682,9 +4681,9 @@
       ]
     },
     {
-      "assetId": "rock.namaqualand_boulder_02",
-      "name": "Namaqualand Boulder 02",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_02",
+      "name": "Rock Namaqualand Boulder 02",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_02_collider.glb",
@@ -4705,14 +4704,16 @@
       "textureCapPixels": 1024,
       "bytes": 2416456,
       "tags": [
+        "env",
         "rock",
-        "namaqualand_boulder_02"
+        "namaqualand_boulder_02",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.namaqualand_boulder_03",
-      "name": "Namaqualand Boulder 03",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_03",
+      "name": "Rock Namaqualand Boulder 03",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_03_collider.glb",
@@ -4733,14 +4734,16 @@
       "textureCapPixels": 1024,
       "bytes": 1947180,
       "tags": [
+        "env",
         "rock",
-        "namaqualand_boulder_03"
+        "namaqualand_boulder_03",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.namaqualand_boulder_04",
-      "name": "Namaqualand Boulder 04",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_04",
+      "name": "Rock Namaqualand Boulder 04",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_04_collider.glb",
@@ -4761,14 +4764,16 @@
       "textureCapPixels": 1024,
       "bytes": 1999196,
       "tags": [
+        "env",
         "rock",
-        "namaqualand_boulder_04"
+        "namaqualand_boulder_04",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.namaqualand_boulder_05",
-      "name": "Namaqualand Boulder 05",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_05",
+      "name": "Rock Namaqualand Boulder 05",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_05_collider.glb",
@@ -4789,14 +4794,16 @@
       "textureCapPixels": 1024,
       "bytes": 2308908,
       "tags": [
+        "env",
         "rock",
-        "namaqualand_boulder_05"
+        "namaqualand_boulder_05",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.namaqualand_boulder_06",
-      "name": "Namaqualand Boulder 06",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulder_06",
+      "name": "Rock Namaqualand Boulder 06",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_06_collider.glb",
@@ -4817,14 +4824,16 @@
       "textureCapPixels": 1024,
       "bytes": 2356160,
       "tags": [
+        "env",
         "rock",
-        "namaqualand_boulder_06"
+        "namaqualand_boulder_06",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.namaqualand_boulders_01",
-      "name": "Namaqualand Boulders 01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_boulders_01",
+      "name": "Rock Namaqualand Boulders 01",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_boulders_01_collider.glb",
@@ -4845,14 +4854,16 @@
       "textureCapPixels": 1024,
       "bytes": 2336300,
       "tags": [
+        "env",
         "rock",
-        "namaqualand_boulders_01"
+        "namaqualand_boulders_01",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.namaqualand_rocks_01",
-      "name": "Namaqualand Rocks 01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_rocks_01",
+      "name": "Rock Namaqualand Rocks 01",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_rocks_01_collider.glb",
@@ -4873,14 +4884,16 @@
       "textureCapPixels": 1024,
       "bytes": 2401184,
       "tags": [
+        "env",
         "rock",
-        "namaqualand_rocks_01"
+        "namaqualand_rocks_01",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.namaqualand_stones_01",
-      "name": "Namaqualand Stones 01",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_stones_01",
+      "name": "Rock Namaqualand Stones 01",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_stones_01.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_stones_01_collider.glb",
@@ -4901,14 +4914,16 @@
       "textureCapPixels": 1024,
       "bytes": 2167692,
       "tags": [
+        "env",
         "rock",
-        "namaqualand_stones_01"
+        "namaqualand_stones_01",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.moon_01",
-      "name": "Moon 01",
-      "kind": "rock",
+      "assetId": "env.rock.moon_01",
+      "name": "Rock Moon 01",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_01.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_01_collider.glb",
@@ -4929,14 +4944,16 @@
       "textureCapPixels": 1024,
       "bytes": 1340796,
       "tags": [
+        "env",
         "rock",
-        "moon_01"
+        "moon_01",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.moon_03",
-      "name": "Moon 03",
-      "kind": "rock",
+      "assetId": "env.rock.moon_03",
+      "name": "Rock Moon 03",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_03.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_03_collider.glb",
@@ -4957,14 +4974,16 @@
       "textureCapPixels": 1024,
       "bytes": 1409544,
       "tags": [
+        "env",
         "rock",
-        "moon_03"
+        "moon_03",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.moon_04",
-      "name": "Moon 04",
-      "kind": "rock",
+      "assetId": "env.rock.moon_04",
+      "name": "Rock Moon 04",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_04.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_04_collider.glb",
@@ -4985,14 +5004,16 @@
       "textureCapPixels": 1024,
       "bytes": 1427868,
       "tags": [
+        "env",
         "rock",
-        "moon_04"
+        "moon_04",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.moon_05",
-      "name": "Moon 05",
-      "kind": "rock",
+      "assetId": "env.rock.moon_05",
+      "name": "Rock Moon 05",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_05.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_05_collider.glb",
@@ -5013,14 +5034,16 @@
       "textureCapPixels": 1024,
       "bytes": 1376184,
       "tags": [
+        "env",
         "rock",
-        "moon_05"
+        "moon_05",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.moon_06",
-      "name": "Moon 06",
-      "kind": "rock",
+      "assetId": "env.rock.moon_06",
+      "name": "Rock Moon 06",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_moon_rock_06.glb",
       "colliderPath": "assets/runtime/env/rock_moon_rock_06_collider.glb",
@@ -5041,8 +5064,10 @@
       "textureCapPixels": 1024,
       "bytes": 1391224,
       "tags": [
+        "env",
         "rock",
-        "moon_06"
+        "moon_06",
+        "environment"
       ]
     },
     {
@@ -5076,9 +5101,9 @@
       ]
     },
     {
-      "assetId": "rock.sand_rocks_small_01",
-      "name": "Sand Rocks Small 01",
-      "kind": "rock",
+      "assetId": "env.rock.sand_rocks_small_01",
+      "name": "Rock Sand Rocks Small 01",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
       "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
@@ -5099,14 +5124,16 @@
       "textureCapPixels": 2048,
       "bytes": 2968052,
       "tags": [
+        "env",
         "rock",
-        "sand_rocks_small_01"
+        "sand_rocks_small_01",
+        "environment"
       ]
     },
     {
-      "assetId": "rock.namaqualand_cliff_02",
-      "name": "Namaqualand Cliff 02",
-      "kind": "rock",
+      "assetId": "env.rock.namaqualand_cliff_02",
+      "name": "Rock Namaqualand Cliff 02",
+      "kind": "env",
       "status": "ready",
       "libraryPath": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
       "colliderPath": "assets/runtime/env/rock_namaqualand_cliff_02_collider.glb",
@@ -5127,8 +5154,10 @@
       "textureCapPixels": 2048,
       "bytes": 2560188,
       "tags": [
+        "env",
         "rock",
-        "namaqualand_cliff_02"
+        "namaqualand_cliff_02",
+        "environment"
       ]
     },
     {
