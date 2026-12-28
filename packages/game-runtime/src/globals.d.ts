@@ -63,5 +63,20 @@ declare global {
     /** The story store (phase-1/interaction). Optional: the recorder works without it. */
     __ECHO_STORY__?: { applyAll(events: readonly StoryEvent[]): readonly unknown[] };
     __ECHO_SAVE__?: EchoSaveApi;
+    __ECHO_MUSIC__?: {
+      snapshot(): {
+        cue: string | null;
+        name: string | null;
+        loop: boolean;
+        reason: string;
+        playing: boolean;
+        night: boolean;
+        bigBeats: number;
+        trenchHeldSeconds: number;
+        interactions: number;
+      };
+      nightfall(): boolean;
+      bigBeat(): boolean;
+    };
   }
 }

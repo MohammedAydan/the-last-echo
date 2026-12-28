@@ -21,6 +21,7 @@ interface ProbeMeasurement {
   readonly frames: number;
   readonly peak: number;
   readonly rms: number;
+  readonly tailRms: number;
 }
 
 const main = async (): Promise<void> => {
@@ -55,6 +56,7 @@ const main = async (): Promise<void> => {
           single: readonly ProbeMeasurement[];
           distance: readonly ProbeMeasurement[];
           occlusion: readonly ProbeMeasurement[];
+          reverb: readonly ProbeMeasurement[];
         }> => {
         const audio = window.__ECHO_AUDIO__!;
         const single = await audio.probe([
@@ -65,6 +67,20 @@ const main = async (): Promise<void> => {
           { assetId: "audio.ambience.wind_open_v1", gainDb: -6 },
           { assetId: "audio.ambience.wind_desert_cc0", gainDb: -6 },
           { assetId: "audio.ambience.tunnel_drip_cc0", gainDb: -6 },
+          { assetId: "audio.ambience.street_night_v1", gainDb: -6 },
+          { assetId: "audio.ambience.city_hum_cc0", gainDb: -6 },
+          { assetId: "audio.ambience.birds_dawn_cc0", gainDb: -6 },
+          { assetId: "audio.cloth.move_cc0_v1", gainDb: -6 },
+          { assetId: "audio.music.sting_desert_mystic_cc0", gainDb: -6 },
+          { assetId: "audio.sfx.door.wood_open_cc0", gainDb: -6 },
+          { assetId: "audio.sfx.hatch.metal_close_cc0", gainDb: -6 },
+          { assetId: "audio.sfx.pick.stone_ccby_v1", gainDb: -6 },
+          { assetId: "audio.sfx.canvas.rustle_ccby_v1", gainDb: -6 },
+          { assetId: "audio.footstep.wood_cc0_v1", gainDb: -6 },
+          { assetId: "audio.footstep.gravel_cc0_v1", gainDb: -6 },
+          { assetId: "audio.footstep.mud_cc0_v1", gainDb: -6 },
+          { assetId: "audio.sfx.tent.flap_open_ccby", gainDb: -6 },
+          { assetId: "audio.sfx.sand.slide_cc0_v1", gainDb: -6 },
           { assetId: "audio.recorder.click_v1" },
         ]);
         const distance = await audio.probe([
@@ -75,7 +91,12 @@ const main = async (): Promise<void> => {
           { assetId: "audio.puzzle.pulse_v1", distanceMetres: 6, gainDb: -3, occlusion: 0 },
           { assetId: "audio.puzzle.pulse_v1", distanceMetres: 6, gainDb: -3, occlusion: 0.9 },
         ]);
-        return { single, distance, occlusion };
+        // A short click, so anything after 0.35 s is the room answering.
+        const reverb = await audio.probe([
+          { assetId: "audio.recorder.click_v1", gainDb: 0 },
+          { assetId: "audio.recorder.click_v1", gainDb: 0, reverb: "tunnel" },
+        ]);
+        return { single, distance, occlusion, reverb };
       },
     );
 
@@ -128,6 +149,10 @@ const main = async (): Promise<void> => {
       distanceFar: Number((probes.distance[1]?.rms ?? 0).toFixed(4)),
       occlusionClear: Number((probes.occlusion[0]?.rms ?? 0).toFixed(4)),
       occlusionBehindWall: Number((probes.occlusion[1]?.rms ?? 0).toFixed(4)),
+      dryTail: Number((probes.reverb[0]?.tailRms ?? 0).toFixed(5)),
+      tunnelTail: Number((probes.reverb[1]?.tailRms ?? 0).toFixed(5)),
+      reverbSpace: state.reverbSpace,
+      reverbsLoaded: state.reverbsLoaded,
       liveContextState: live.contextState,
       liveClockAdvanced: Number(live.clockAdvanced.toFixed(2)),
       liveRms: Number(live.rms.toFixed(5)),
@@ -148,6 +173,12 @@ const main = async (): Promise<void> => {
     const clear = probes.occlusion[0]?.rms ?? 0;
     const walled = probes.occlusion[1]?.rms ?? 0;
     if (!(clear > walled * 1.2)) failures.push(`occlusion: clear ${clear.toFixed(4)} is not louder than behind a wall ${walled.toFixed(4)}`);
+    const dryTail = probes.reverb[0]?.tailRms ?? 0;
+    const tunnelTail = probes.reverb[1]?.tailRms ?? 0;
+    if (!(tunnelTail > Math.max(0.0005, dryTail * 3))) {
+      failures.push(`reverb tail: tunnel ${tunnelTail.toFixed(5)} is not clearly above dry ${dryTail.toFixed(5)}`);
+    }
+    if (!state.reverbsLoaded.includes("small_room")) failures.push(`small_room reverb never loaded: ${state.reverbsLoaded.join(",")}`);
     if (live.after - live.before < 3) failures.push(`live graph played ${live.after - live.before} of 3 events`);
     if (live.contextState !== "running") failures.push(`AudioContext is ${live.contextState}, not running`);
     if (live.clockAdvanced <= 0.1) failures.push(`AudioContext clock advanced ${live.clockAdvanced.toFixed(2)} s`);

@@ -16,6 +16,9 @@ import {
   occlusionCutoffHz,
   occlusionGain,
   occludersBetween,
+  reverbAssetId,
+  reverbSendGain,
+  reverbSpec,
   smoothWeight,
   stepPlayback,
   zoneMix,
@@ -30,6 +33,7 @@ import {
   type AudioEventDefinition,
   type Vec3,
 } from "@echo/shared-contracts";
+import type { ReverbSpaceId } from "@echo/shared-contracts";
 import type { FootstepEvent } from "@echo/gameplay";
 import type { ResolvedLevel } from "@echo/level-loader";
 
@@ -62,6 +66,8 @@ export interface AudioSnapshot {
   readonly lastEvents: readonly PlayedEvent[];
   readonly zones: readonly ZoneSnapshot[];
   readonly emitters: number;
+  readonly reverbSpace: string;
+  readonly reverbsLoaded: readonly string[];
   readonly listener: Vec3;
   readonly decodedAssets: number;
   readonly failedAssets: readonly string[];
@@ -73,6 +79,8 @@ export interface ProbeRequest {
   readonly distanceMetres?: number;
   readonly occlusion?: number;
   readonly gainDb?: number;
+  /** Render through this space's impulse response, to prove the tail exists. */
+  readonly reverb?: ReverbSpaceId;
 }
 
 export interface ProbeMeasurement {
@@ -80,6 +88,8 @@ export interface ProbeMeasurement {
   readonly frames: number;
   readonly peak: number;
   readonly rms: number;
+  /** RMS after the direct sound has ended: the room's answer. */
+  readonly tailRms: number;
 }
 
 export interface AudioRuntime {
@@ -89,6 +99,10 @@ export interface AudioRuntime {
   playEvent(eventId: string, options?: PlayOptions): PlayedEvent | null;
   /** Plays a recording (a clip captured from the world) at a position. */
   playRecording(options: { assetId: string; position: Vec3; gainDb: number }): PlayedEvent | null;
+  /** One music voice at a time: a new cue fades the old one out and replaces it. */
+  playMusic(options: PlayMusicOptions): MusicPlayback | null;
+  stopMusic(options?: { fadeSeconds?: number }): void;
+  music(): MusicSnapshot;
   snapshot(): AudioSnapshot;
   /** Renders the same graph offline and measures it. Proof, not a claim. */
   probe(requests: readonly ProbeRequest[]): Promise<readonly ProbeMeasurement[]>;
@@ -96,6 +110,29 @@ export interface AudioRuntime {
   measureLive(milliseconds: number): Promise<{ rms: number; peak: number }>;
   setPreset(preset: DynamicRangePreset): void;
   dispose(): void;
+}
+
+export interface PlayMusicOptions {
+  readonly eventId: string;
+  /** Defaults to the catalog's own loop flag. */
+  readonly loop?: boolean;
+  readonly fadeSeconds?: number;
+}
+
+export interface MusicPlayback {
+  readonly eventId: string;
+  readonly assetId: string;
+  readonly loop: boolean;
+  readonly startedAtMs: number;
+}
+
+export interface MusicSnapshot {
+  readonly eventId: string | null;
+  readonly assetId: string | null;
+  readonly loop: boolean;
+  /** False once a one-shot's buffer has ended; a loop plays until stopped. */
+  readonly playing: boolean;
+  readonly gain: number;
 }
 
 export interface PlayOptions {
@@ -125,16 +162,34 @@ interface Graph {
   readonly buses: Map<AudioBus, GainNode>;
 }
 
+interface ReverbReturn {
+  readonly convolver: ConvolverNode;
+  readonly gain: GainNode;
+}
+
 const buildGraph = (context: BaseAudioContext, profile: MixProfile): Graph => {
   const master = context.createGain();
   master.gain.value = 1;
+
+  // Two cheap filters on the master do most of the work of making a mix sound
+  // recorded rather than assembled: the sub-rumble that eats headroom, and the
+  // top end that makes synthesised beds hiss.
+  const rumbleCut = context.createBiquadFilter();
+  rumbleCut.type = "highpass";
+  rumbleCut.frequency.value = 32;
+  const airCut = context.createBiquadFilter();
+  airCut.type = "lowpass";
+  airCut.frequency.value = 16000;
+  master.connect(rumbleCut);
+  rumbleCut.connect(airCut);
+
   const limiter = context.createDynamicsCompressor();
   limiter.threshold.value = profile.limiterCeilingDb;
   limiter.knee.value = 0;
   limiter.ratio.value = 20;
   limiter.attack.value = 0.003;
   limiter.release.value = 0.12;
-  master.connect(limiter);
+  airCut.connect(limiter);
   limiter.connect(context.destination);
 
   const buses = new Map<AudioBus, GainNode>();
@@ -142,7 +197,20 @@ const buildGraph = (context: BaseAudioContext, profile: MixProfile): Graph => {
     const gain = context.createGain();
     const entry = profile.gains.find((candidate) => candidate.bus === bus);
     gain.gain.value = entry?.gain ?? 0.8;
-    gain.connect(master);
+    // A gentle compressor on the two busy buses glues many short sounds into
+    // one bed instead of a pile of separate hits.
+    if (bus === "sfx" || bus === "ambience") {
+      const glue = context.createDynamicsCompressor();
+      glue.threshold.value = -18;
+      glue.knee.value = 12;
+      glue.ratio.value = 3;
+      glue.attack.value = 0.006;
+      glue.release.value = 0.25;
+      gain.connect(glue);
+      glue.connect(master);
+    } else {
+      gain.connect(master);
+    }
     buses.set(bus, gain);
   }
   return { context, master, limiter, buses };
@@ -182,6 +250,29 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
   const live = new Set<AudioBufferSourceNode>();
   let eventsPlayed = 0;
   const startedAt = performance.now();
+
+  const reverbs = new Map<ReverbSpaceId, ReverbReturn>();
+  let currentSpace: ReverbSpaceId = "open_air";
+
+  /** Builds the return for a space, loading its impulse response once. */
+  const ensureReverb = (target: Graph, space: ReverbSpaceId): ReverbReturn | null => {
+    const existing = reverbs.get(space);
+    if (existing !== undefined) return existing;
+    const buffer = buffers.get(reverbAssetId(space));
+    if (buffer === undefined) {
+      void loadBuffer(reverbAssetId(space));
+      return null;
+    }
+    const convolver = target.context.createConvolver();
+    convolver.buffer = buffer;
+    const gain = target.context.createGain();
+    gain.gain.value = dbToGain(reverbSpec(space).wetDb);
+    convolver.connect(gain);
+    gain.connect(target.master);
+    const created: ReverbReturn = { convolver, gain };
+    reverbs.set(space, created);
+    return created;
+  };
 
   const zoneWeights = new Map<string, number>();
   const zoneVoices = new Map<string, { gain: GainNode; sources: AudioBufferSourceNode[] }>();
@@ -285,6 +376,17 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     gainNode.connect(filter);
     tail.connect(target.buses.get(definition.bus) ?? target.master);
 
+    // A send into the space's reverb, after the occlusion filter so a wall
+    // muffles both the direct sound and what it feeds the room.
+    const space = currentSpace;
+    const send = target.context.createGain();
+    send.gain.value = reverbSendGain(space, distance);
+    const reverb = ensureReverb(target, space);
+    if (reverb !== null) {
+      filter.connect(send);
+      send.connect(reverb.convolver);
+    }
+
     source.start(contextNow);
     live.add(source);
     source.onended = () => {
@@ -292,6 +394,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       source.disconnect();
       gainNode.disconnect();
       filter.disconnect();
+      send.disconnect();
     };
     return { gain, cutoffHz, distance, occlusion };
   };
@@ -347,11 +450,122 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     return entry;
   };
 
+  // ---- music: one voice, faded in and out, never layered ----
+  interface MusicVoice {
+    readonly source: AudioBufferSourceNode;
+    readonly gain: GainNode;
+    readonly eventId: string;
+    readonly assetId: string;
+    readonly loop: boolean;
+    readonly startedAtMs: number;
+    playing: boolean;
+  }
+  let musicVoice: MusicVoice | null = null;
+
+  const fadeOutMusic = (fadeSeconds: number): void => {
+    const voice = musicVoice;
+    musicVoice = null;
+    if (voice === null || context === null) return;
+    const now = context.currentTime;
+    const fade = Math.max(0.02, fadeSeconds);
+    voice.playing = false;
+    try {
+      voice.gain.gain.cancelScheduledValues(now);
+      voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+      voice.gain.gain.linearRampToValueAtTime(0, now + fade);
+      voice.source.stop(now + fade + 0.05);
+    } catch {
+      // the source already ended
+    }
+  };
+
+  const playMusic = ({ eventId, loop, fadeSeconds }: PlayMusicOptions): MusicPlayback | null => {
+    const target = ensureContext();
+    if (target === null || graph === null) return null;
+    const definition = audioEventDefinition(eventId);
+    if (definition === undefined || definition.bus !== "music") return null;
+    const variant = definition.variants[0];
+    if (variant === undefined) return null;
+    const buffer = buffers.get(variant);
+    if (buffer === undefined) {
+      void loadBuffer(variant);
+      return null;
+    }
+    const wantedLoop = loop ?? definition.loop;
+    const existing = musicVoice;
+    if (existing !== null && existing.eventId === eventId && existing.loop === wantedLoop && existing.playing) {
+      return { eventId, assetId: existing.assetId, loop: wantedLoop, startedAtMs: existing.startedAtMs };
+    }
+    fadeOutMusic(fadeSeconds ?? 0.6);
+
+    const gain = target.createGain();
+    const level = dbToGain(definition.gainDb);
+    gain.gain.value = 0;
+    gain.connect(graph.buses.get("music") ?? graph.master);
+    const source = target.createBufferSource();
+    source.buffer = buffer;
+    source.loop = wantedLoop;
+    source.connect(gain);
+    const start = target.currentTime + 0.02;
+    const fade = Math.max(0.02, fadeSeconds ?? 0.6);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + fade);
+    const voice: MusicVoice = {
+      source,
+      gain,
+      eventId,
+      assetId: variant,
+      loop: wantedLoop,
+      startedAtMs: performance.now() - startedAt,
+      playing: true,
+    };
+    source.onended = () => {
+      if (musicVoice === voice) voice.playing = false;
+    };
+    source.start(start);
+    musicVoice = voice;
+    record({
+      eventId,
+      assetId: variant,
+      gain: level,
+      cutoffHz: 20000,
+      distance: 0,
+      occlusion: 0,
+      atMs: voice.startedAtMs,
+    });
+    return { eventId, assetId: variant, loop: wantedLoop, startedAtMs: voice.startedAtMs };
+  };
+
+  const stopMusic = ({ fadeSeconds }: { fadeSeconds?: number } = {}): void => {
+    fadeOutMusic(fadeSeconds ?? 1.2);
+  };
+
+  const musicSnapshot = (): MusicSnapshot => {
+    const voice = musicVoice;
+    if (voice === null) return { eventId: null, assetId: null, loop: false, playing: false, gain: 0 };
+    return {
+      eventId: voice.eventId,
+      assetId: voice.assetId,
+      loop: voice.loop,
+      playing: voice.playing,
+      gain: voice.gain.gain.value,
+    };
+  };
+
   // ---- ambience: one looping voice per active zone, crossfaded by weight ----
   const updateZones = (deltaSeconds: number): void => {
     if (graph === null || context === null) return;
     const listener = options.listener().position;
     const mixes = zoneMix(level.manifest.audioZones, listener);
+    const dominant = mixes[0];
+    if (dominant !== undefined) {
+      const profile = ambienceProfile(dominant.profile);
+      if (profile !== undefined) {
+        currentSpace = profile.reverb;
+        // Build the return before the first sound needs it, not during it.
+        ensureReverb(graph, currentSpace);
+      }
+    }
     const active = new Set<string>(mixes.map((mix) => mix.id));
 
     for (const mix of mixes) {
@@ -408,7 +622,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
         zoneVoices.set(mix.id, voice);
       }
       if (voice !== undefined) {
-        const target = weight * 0.9;
+        const target = weight * 0.9 * dbToGain(profile.trimDb);
         voice.gain.gain.setTargetAtTime(target, context.currentTime, 0.25);
       }
     }
@@ -545,6 +759,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       const assetId = audioEventDefinition(emitter.event)?.variants[0];
       if (assetId !== undefined) wanted.add(assetId);
     }
+    for (const space of ["open_air", "small_room", "corridor", "tunnel"] as const) wanted.add(reverbAssetId(space));
     // The catalog is small (28 short files), so decode all of it once: a
     // recorder click or a puzzle pulse must never be the sound that misses
     // because nobody preloaded it.
@@ -562,7 +777,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     for (const request of requests) {
       const url = options.assetUrl(request.assetId);
       if (url === null) {
-        results.push({ assetId: request.assetId, frames: 0, peak: 0, rms: 0 });
+        results.push({ assetId: request.assetId, frames: 0, peak: 0, rms: 0, tailRms: 0 });
         continue;
       }
       const offline = new OfflineAudioContext(1, OUTPUT_SAMPLE_RATE, OUTPUT_SAMPLE_RATE);
@@ -598,6 +813,23 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
         filter.connect(panner);
         panner.connect(offlineGraph.buses.get("sfx") ?? offlineGraph.master);
       }
+      if (request.reverb !== undefined) {
+        const irUrl = options.assetUrl(reverbAssetId(request.reverb));
+        if (irUrl !== null) {
+          const irResponse = await fetch(irUrl, { cache: "force-cache" });
+          const irBuffer = await offline.decodeAudioData(await irResponse.arrayBuffer());
+          const convolver = offline.createConvolver();
+          convolver.buffer = irBuffer;
+          const returnGain = offline.createGain();
+          returnGain.gain.value = dbToGain(reverbSpec(request.reverb).wetDb);
+          const send = offline.createGain();
+          send.gain.value = reverbSendGain(request.reverb, distance ?? 0);
+          filter.connect(send);
+          send.connect(convolver);
+          convolver.connect(returnGain);
+          returnGain.connect(offlineGraph.master);
+        }
+      }
       source.start(0);
       const rendered = await offline.startRendering();
       const data = rendered.getChannelData(0);
@@ -608,11 +840,21 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
         if (magnitude > peak) peak = magnitude;
         sum += sample * sample;
       }
+      // Everything after 0.35 s is the room, not the sound.
+      const tailStart = Math.floor(0.35 * OUTPUT_SAMPLE_RATE);
+      let tailSum = 0;
+      let tailCount = 0;
+      for (let index = tailStart; index < data.length; index += 1) {
+        const sample = data[index] as number;
+        tailSum += sample * sample;
+        tailCount += 1;
+      }
       results.push({
         assetId: request.assetId,
         frames: data.length,
         peak,
         rms: Math.sqrt(sum / Math.max(1, data.length)),
+        tailRms: Math.sqrt(tailSum / Math.max(1, tailCount)),
       });
     }
     return results;
@@ -655,6 +897,9 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void unlocked;
     },
     playEvent,
+    playMusic,
+    stopMusic,
+    music: musicSnapshot,
     playRecording: ({ assetId, position, gainDb }) => {
       const definition = audioEventDefinition("audio.recorder.play");
       if (definition === undefined) return null;
@@ -678,6 +923,8 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
         };
       }),
       emitters: emitterVoices.length,
+      reverbSpace: currentSpace,
+      reverbsLoaded: [...reverbs.keys()],
       listener: options.listener().position,
       decodedAssets: buffers.size,
       failedAssets: [...failed],
@@ -697,6 +944,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     },
     dispose: () => {
       app.off("echo:footstep", onFootstep);
+      fadeOutMusic(0.02);
       app.off("update", tick);
       for (const voice of zoneVoices.values()) for (const source of voice.sources) source.stop();
       zoneVoices.clear();

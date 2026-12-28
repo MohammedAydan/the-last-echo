@@ -20,6 +20,7 @@ import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
+import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
 import type { AssetId } from "@echo/shared-contracts";
 
 export interface AppStatus {
@@ -74,6 +75,7 @@ export interface GameHandle {
   readonly threat: ThreatRuntime | null;
   readonly audio: AudioRuntime;
   readonly recorder: RecorderRuntime | null;
+  readonly music: MusicRuntime;
   readonly save: SaveRuntime;
   readonly level: ResolvedLevel;
   readonly scene: SceneHandle;
@@ -356,6 +358,10 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
           player,
         });
 
+  // Music is one voice, directed by the beats the player causes. Nothing here
+  // layers a cue under a cue; the level theme is the only thing left running.
+  const music = createMusicRuntime({ app, audio });
+
   const startedAt = performance.now();
   const save = createSaveRuntime({
     levelId: data.value.level.manifest.levelId,
@@ -398,6 +404,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   }
 
   window.__ECHO_SAVE__ = save;
+  window.__ECHO_MUSIC__ = music;
 
   const bench = installBenchApi({
     app,
@@ -417,6 +424,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     interaction,
     threat,
     audio,
+    music,
     recorder,
     save,
     level: data.value.level,
@@ -427,6 +435,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     dispose: () => {
       cost.stop();
       recorder?.dispose();
+      music.dispose();
       audio.dispose();
       threat?.dispose();
       app.destroy();

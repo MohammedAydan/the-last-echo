@@ -81,6 +81,11 @@ const main = async (): Promise<void> => {
     const wallPulses = await page.evaluate(
       () => window.__ECHO_AUDIO__!.snapshot().lastEvents.filter((event) => event.eventId === "audio.puzzle.pulse").length,
     );
+    const wallSounds = await page.evaluate(() =>
+      window.__ECHO_AUDIO__!.snapshot().lastEvents
+        .filter((event) => event.eventId.startsWith("audio.foley."))
+        .map((event) => event.eventId),
+    );
     await page.screenshot({ path: resolve(REPORTS_DIR, "recorder-station.png") });
 
     // 2. The vessel table.
@@ -103,6 +108,7 @@ const main = async (): Promise<void> => {
       wallFeedbackBefore: before.lastFeedback,
       wallFeedbackAfter: afterWall.lastFeedback,
       wallPulses,
+      wallSounds,
       vesselPrompt,
       vesselFeedbackAfter: afterVessels.lastFeedback,
       consoleErrors,
@@ -112,6 +118,9 @@ const main = async (): Promise<void> => {
     if (wallPrompt !== "puzzle_wall_calibration") failures.push(`wall prompt was ${String(wallPrompt)}`);
     if (!afterWall.lastFeedback.includes("الجدار")) failures.push("pressing E at the wall changed nothing");
     if (wallPulses < 1) failures.push("the wall pulse never reached the audio system");
+    if (!wallSounds.includes("audio.foley.tools")) {
+      failures.push(`the interaction sound did not fire: ${wallSounds.join(",") || "none"}`);
+    }
     if (vesselPrompt !== "puzzle_three_vessels") failures.push(`vessel prompt was ${String(vesselPrompt)}`);
     if (!afterVessels.lastFeedback.includes("ضربت")) failures.push("pressing E at a vessel changed nothing");
     if (consoleErrors.length > 0) failures.push(`console errors: ${consoleErrors.join(" | ")}`);

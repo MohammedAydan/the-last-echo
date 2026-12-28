@@ -773,6 +773,806 @@
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
       "triangles": 336,
       "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
+    },
+    {
+      "assetId": "audio.ambience.distant_horn_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_distant_horn_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.ambience.street_night_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_street_night_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.reverb.corridor_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/reverb_corridor_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.reverb.open_air_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/reverb_open_air_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.reverb.small_room_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/reverb_small_room_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.reverb.tunnel_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/reverb_tunnel_v1.wav",
+      "licenseRecordId": "project-original",
+      "notes": "Synthesised by tools/audio/src/generate-audio.ts. Project original, deterministic."
+    },
+    {
+      "assetId": "audio.ambience.city_hum_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_city_hum_cc0.wav",
+      "licenseRecordId": "audio.ambience.city_hum_cc0",
+      "notes": "High traffic road sounds by IgnasD, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.ambience.birds_dawn_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_birds_dawn_cc0.wav",
+      "licenseRecordId": "audio.ambience.birds_dawn_cc0",
+      "notes": "Ambient Bird Sounds by isaiah658, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.ambience.crows_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_crows_cc0.wav",
+      "licenseRecordId": "audio.ambience.crows_cc0",
+      "notes": "Crows singing by IgnasD, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.ambience.wind_gust_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/ambience_wind_gust_cc0.wav",
+      "licenseRecordId": "audio.ambience.wind_gust_cc0",
+      "notes": "wind whoosh loop by SketchMan3, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.sand_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_sand_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.sand_cc0_v1",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.sand_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_sand_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.sand_cc0_v2",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.sand_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_sand_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.sand_cc0_v3",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.stone_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_stone_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.stone_cc0_v1",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.stone_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_stone_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.stone_cc0_v2",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.stone_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_stone_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.stone_cc0_v3",
+      "notes": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (uploaded by qubodup), CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.cloth.move_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/cloth_move_cc0_v1.wav",
+      "licenseRecordId": "audio.cloth.move_cc0_v1",
+      "notes": "Fabric Rustling by Iochi Glaucus, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.cloth.move_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/cloth_move_cc0_v2.wav",
+      "licenseRecordId": "audio.cloth.move_cc0_v2",
+      "notes": "Fabric Rustling by Iochi Glaucus, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.cloth.move_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/cloth_move_cc0_v3.wav",
+      "licenseRecordId": "audio.cloth.move_cc0_v3",
+      "notes": "Fabric Rustling by Iochi Glaucus, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.gear.move_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/gear_move_cc0_v1.wav",
+      "licenseRecordId": "audio.gear.move_cc0_v1",
+      "notes": "Footsteps Leather, Cloth, Armor by HaelDB, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.gear.move_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/gear_move_cc0_v2.wav",
+      "licenseRecordId": "audio.gear.move_cc0_v2",
+      "notes": "Footsteps Leather, Cloth, Armor by HaelDB, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.sfx.crow_caw_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/sfx_crow_caw_cc0.wav",
+      "licenseRecordId": "audio.sfx.crow_caw_cc0",
+      "notes": "Crow caw by zeroisnotnull, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.music.sting_desert_mystic_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/sting_desert_mystic_cc0.wav",
+      "licenseRecordId": "audio.music.sting_desert_mystic_cc0",
+      "notes": "Desert_mystic (dynastic Egyptian theme) CC0 by PolygonDan, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.wood_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_wood_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.wood_cc0_v1",
+      "notes": "Steps in wood floor by mikeask, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.wood_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_wood_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.wood_cc0_v2",
+      "notes": "Steps in wood floor by mikeask, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.wood_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_wood_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.wood_cc0_v3",
+      "notes": "Steps in wood floor by mikeask, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.metal_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_metal_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.metal_cc0_v1",
+      "notes": "Metal footsteps on concrete by Thimras, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.metal_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_metal_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.metal_cc0_v2",
+      "notes": "Metal footsteps on concrete by Thimras, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.metal_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_metal_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.metal_cc0_v3",
+      "notes": "Metal footsteps on concrete by Thimras, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.door.wood_open_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/door_wood_open_cc0.wav",
+      "licenseRecordId": "audio.sfx.door.wood_open_cc0",
+      "notes": "Door Open, Door Close Set by qubodup, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.door.wood_close_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/door_wood_close_cc0.wav",
+      "licenseRecordId": "audio.sfx.door.wood_close_cc0",
+      "notes": "Door Open, Door Close Set by qubodup, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.hatch.metal_open_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/hatch_metal_open_cc0.wav",
+      "licenseRecordId": "audio.sfx.hatch.metal_open_cc0",
+      "notes": "Door Open, Door Close Set by qubodup, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.hatch.metal_close_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/hatch_metal_close_cc0.wav",
+      "licenseRecordId": "audio.sfx.hatch.metal_close_cc0",
+      "notes": "Door Open, Door Close Set by qubodup, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.hatch.latch_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/hatch_latch_cc0.wav",
+      "licenseRecordId": "audio.sfx.hatch.latch_cc0",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.dig.sand_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/dig_sand_cc0.wav",
+      "licenseRecordId": "audio.sfx.dig.sand_cc0",
+      "notes": "Shovel Sound by themightyglider, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.dig.stone_scrape_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/dig_stone_scrape_cc0_v1.wav",
+      "licenseRecordId": "audio.sfx.dig.stone_scrape_cc0_v1",
+      "notes": "Scrapes by AntumDeluge, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.dig.stone_scrape_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/dig_stone_scrape_cc0_v2.wav",
+      "licenseRecordId": "audio.sfx.dig.stone_scrape_cc0_v2",
+      "notes": "Scrapes by AntumDeluge, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.pick.stone_ccby_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/pick_stone_ccby_v1.wav",
+      "licenseRecordId": "audio.sfx.pick.stone_ccby_v1",
+      "notes": "Mining Pick by spookymodem, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.pick.stone_ccby_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/pick_stone_ccby_v2.wav",
+      "licenseRecordId": "audio.sfx.pick.stone_ccby_v2",
+      "notes": "Mining Pick by spookymodem, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/canvas_rustle_ccby_v1.wav",
+      "licenseRecordId": "audio.sfx.canvas.rustle_ccby_v1",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/canvas_rustle_ccby_v2.wav",
+      "licenseRecordId": "audio.sfx.canvas.rustle_ccby_v2",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/canvas_rustle_ccby_v3.wav",
+      "licenseRecordId": "audio.sfx.canvas.rustle_ccby_v3",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.water_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_water_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.water_cc0_v1",
+      "notes": "40 CC0 water / splash / slime SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.water_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_water_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.water_cc0_v2",
+      "notes": "40 CC0 water / splash / slime SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.water_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_water_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.water_cc0_v3",
+      "notes": "40 CC0 water / splash / slime SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.mud_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_mud_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.mud_cc0_v1",
+      "notes": "Water Splash and sand footsteps by Peludo, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.mud_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_mud_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.mud_cc0_v2",
+      "notes": "Water Splash and sand footsteps by Peludo, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.mud_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_mud_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.mud_cc0_v3",
+      "notes": "Water Splash and sand footsteps by Peludo, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.gravel_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_gravel_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.gravel_cc0_v1",
+      "notes": "Different steps on wood, stone, leaves, gravel and mud by TinyWorlds, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.gravel_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_gravel_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.gravel_cc0_v2",
+      "notes": "Different steps on wood, stone, leaves, gravel and mud by TinyWorlds, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.gravel_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_gravel_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.gravel_cc0_v3",
+      "notes": "Different steps on wood, stone, leaves, gravel and mud by TinyWorlds, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tent.flap_open_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tent_flap_open_ccby.wav",
+      "licenseRecordId": "audio.sfx.tent.flap_open_ccby",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tent.flap_close_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tent_flap_close_ccby.wav",
+      "licenseRecordId": "audio.sfx.tent.flap_close_ccby",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.crate.open_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/crate_open_cc0.wav",
+      "licenseRecordId": "audio.sfx.crate.open_cc0",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.crate.close_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/crate_close_cc0.wav",
+      "licenseRecordId": "audio.sfx.crate.close_cc0",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tools.shift_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tools_shift_cc0_v1.wav",
+      "licenseRecordId": "audio.sfx.tools.shift_cc0_v1",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tools.shift_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tools_shift_cc0_v2.wav",
+      "licenseRecordId": "audio.sfx.tools.shift_cc0_v2",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tools.shift_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tools_shift_cc0_v3.wav",
+      "licenseRecordId": "audio.sfx.tools.shift_cc0_v3",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.map.open_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/map_open_cc0.wav",
+      "licenseRecordId": "audio.sfx.map.open_cc0",
+      "notes": "Opening and Closing a Map Sounds by Spring Spring, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.map.close_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/map_close_cc0.wav",
+      "licenseRecordId": "audio.sfx.map.close_cc0",
+      "notes": "Opening and Closing a Map Sounds by Spring Spring, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.paper.rustle_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/paper_rustle_cc0.wav",
+      "licenseRecordId": "audio.sfx.paper.rustle_cc0",
+      "notes": "Various Paper Sound Effects by Luckius, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.sand.slide_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/sand_slide_cc0_v1.wav",
+      "licenseRecordId": "audio.sfx.sand.slide_cc0_v1",
+      "notes": "75 CC0 breaking / falling / hit sfx by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.sand.slide_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/sand_slide_cc0_v2.wav",
+      "licenseRecordId": "audio.sfx.sand.slide_cc0_v2",
+      "notes": "75 CC0 breaking / falling / hit sfx by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.ambience.wind_desert_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_wind_desert_loop_ccby.wav",
+      "licenseRecordId": "audio.ambience.wind_desert_ccby",
+      "notes": "OpenGameArt by Jonathan Shaw (InspectorJ) / AntumDeluge, CC-BY 3.0. 46.9 s loop, 32k mono, RMS -26.0, peak -12.4."
+    },
+    {
+      "assetId": "audio.ambience.crickets_night_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_crickets_night_loop_cc0.wav",
+      "licenseRecordId": "audio.ambience.crickets_night_cc0",
+      "notes": "OpenGameArt by Ted Kerr (Wolfgang_), CC0. 10.5 s loop, 32k mono, RMS -28.0, peak -12.8."
+    },
+    {
+      "assetId": "audio.ambience.fire_close_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_fire_loop_ccby.wav",
+      "licenseRecordId": "audio.ambience.fire_close_ccby",
+      "notes": "OpenGameArt by qubodup, CC-BY 3.0. 4.0 s loop, 32k mono, RMS -26.0, peak -14.5."
+    },
+    {
+      "assetId": "audio.ambience.fire_camp_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_fire_camp_cc0.wav",
+      "licenseRecordId": "audio.ambience.fire_camp_cc0",
+      "notes": "OpenGameArt by PagDev, CC0. 27.8 s loop, 32k mono, RMS -26.0, peak -3.1."
+    },
+    {
+      "assetId": "audio.ambience.city_distant_pd",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_city_distant_loop_pd.wav",
+      "licenseRecordId": "audio.ambience.city_distant_pd",
+      "notes": "pdsounds / Wikimedia Commons by cori, Public Domain. 60.5 s loop, 32k mono, RMS -30.0, peak -10.7; faint gulls."
+    },
+    {
+      "assetId": "audio.ambience.bird_dawn_ccby_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_birds_dawn_ccby_v1.wav",
+      "licenseRecordId": "audio.ambience.bird_dawn_ccby_v1",
+      "notes": "OpenGameArt by Blender Foundation / Lamoot, CC-BY 3.0. 2.1 s one-shot, 32k mono."
+    },
+    {
+      "assetId": "audio.ambience.bird_dawn_ccby_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_birds_dawn_ccby_v2.wav",
+      "licenseRecordId": "audio.ambience.bird_dawn_ccby_v2",
+      "notes": "OpenGameArt by Blender Foundation / Lamoot, CC-BY 3.0. 3.0 s one-shot, 32k mono."
+    },
+    {
+      "assetId": "audio.music.desert_mystic_1_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_desert_mystic_1_cc0.ogg",
+      "licenseRecordId": "audio.music.desert_mystic_1_cc0",
+      "notes": "OpenGameArt by PolygonDan, CC0. 40.1 s one-shot, 32k mono, RMS -18.0; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.music.desert_mystic_3_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_desert_mystic_3_cc0.ogg",
+      "licenseRecordId": "audio.music.desert_mystic_3_cc0",
+      "notes": "OpenGameArt by PolygonDan, CC0. 56.1 s one-shot, 32k mono, RMS -18.0; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.music.desert_loop_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_desert_loop_cc0.ogg",
+      "licenseRecordId": "audio.music.desert_loop_cc0",
+      "notes": "OpenGameArt by iamoneabe, CC0. 62.5 s loop, 32k mono, RMS -19.2, peak -1.0; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.music.night_temple_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_night_temple_cc0.ogg",
+      "licenseRecordId": "audio.music.night_temple_cc0",
+      "notes": "OpenGameArt by zq, CC0. 53.3 s one-shot, 32k mono, RMS -18.0; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.music.desert_caravan_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_desert_caravan_cc0.ogg",
+      "licenseRecordId": "audio.music.desert_caravan_cc0",
+      "notes": "OpenGameArt by yd, CC0. 95.4 s one-shot, 32k mono, RMS -18.0; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.music.desert_sanctuary_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_desert_sanctuary_ccby.ogg",
+      "licenseRecordId": "audio.music.desert_sanctuary_ccby",
+      "notes": "OpenGameArt by Tausdei, CC-BY 3.0. 183.4 s one-shot, 32k mono, RMS -18.1; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.music.night_in_the_desert_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_night_in_the_desert_ccby.ogg",
+      "licenseRecordId": "audio.music.night_in_the_desert_ccby",
+      "notes": "OpenGameArt by Tausdei, CC-BY 4.0. 182.0 s one-shot, 32k mono, RMS -18.0; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.music.watch_the_sand_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_watch_the_sand_cc0.ogg",
+      "licenseRecordId": "audio.music.watch_the_sand_cc0",
+      "notes": "OpenGameArt by SpringySpringo, CC0. 83.9 s loop, 32k mono, RMS -18.5, peak -1.0; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.music.tension_theme_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_tension_theme_cc0.ogg",
+      "licenseRecordId": "audio.music.tension_theme_cc0",
+      "notes": "OpenGameArt by Umplix, CC0. 43.0 s one-shot, 32k mono, RMS -20.0; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.music.tension_aflicao_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/mus_tension_aflicao_cc0.ogg",
+      "licenseRecordId": "audio.music.tension_aflicao_cc0",
+      "notes": "OpenGameArt by allen yatsura, CC0. 74.8 s one-shot, 32k mono, RMS -20.0; source 22.05 kHz; encoded to ogg vorbis q5 to keep the public repo small."
+    },
+    {
+      "assetId": "audio.ambience.camp_murmur_arabic_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_camp_murmur_arabic_cc0.wav",
+      "licenseRecordId": "audio.ambience.camp_murmur_arabic_cc0",
+      "notes": "sounds_from_palestine, CC0. 60.0 s loop, 32k mono, RMS -28.0, peak -5.6."
+    },
+    {
+      "assetId": "audio.ambience.market_arabic_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_market_arabic_cc0.wav",
+      "licenseRecordId": "audio.ambience.market_arabic_cc0",
+      "notes": "pillonoise, CC0. 67.9 s loop, 32k mono, RMS -28.0, peak -5.8."
+    },
+    {
+      "assetId": "audio.ambience.stone_hall_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_stone_hall_cc0.wav",
+      "licenseRecordId": "audio.ambience.stone_hall_cc0",
+      "notes": "JW_Audio, CC0. 70.0 s loop, 32k mono, RMS -30.0, peak -9.3."
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_rubble_v1.wav",
+      "licenseRecordId": "audio.step.rubble_cc0_v1",
+      "notes": "martian, CC0. 0.45 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_rubble_v2.wav",
+      "licenseRecordId": "audio.step.rubble_cc0_v2",
+      "notes": "martian, CC0. 0.45 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_rubble_v3.wav",
+      "licenseRecordId": "audio.step.rubble_cc0_v3",
+      "notes": "martian, CC0. 0.45 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v4",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_rubble_v4.wav",
+      "licenseRecordId": "audio.step.rubble_cc0_v4",
+      "notes": "martian, CC0. 0.45 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v5",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_rubble_v5.wav",
+      "licenseRecordId": "audio.step.rubble_cc0_v5",
+      "notes": "martian, CC0. 0.45 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.rubble_cc0_v6",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_rubble_v6.wav",
+      "licenseRecordId": "audio.step.rubble_cc0_v6",
+      "notes": "martian, CC0. 0.45 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.debris_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_debris_v1.wav",
+      "licenseRecordId": "audio.step.debris_cc0_v1",
+      "notes": "MarStan, CC0. 0.43 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.debris_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_debris_v2.wav",
+      "licenseRecordId": "audio.step.debris_cc0_v2",
+      "notes": "MarStan, CC0. 0.43 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.debris_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_debris_v3.wav",
+      "licenseRecordId": "audio.step.debris_cc0_v3",
+      "notes": "MarStan, CC0. 0.43 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.debris_cc0_v4",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_debris_v4.wav",
+      "licenseRecordId": "audio.step.debris_cc0_v4",
+      "notes": "MarStan, CC0. 0.43 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.gravel_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_gravel_v1.wav",
+      "licenseRecordId": "audio.step.gravel_cc0_v1",
+      "notes": "Nox_Sound, CC0. 0.37 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.gravel_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_gravel_v2.wav",
+      "licenseRecordId": "audio.step.gravel_cc0_v2",
+      "notes": "Nox_Sound, CC0. 0.37 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.gravel_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_gravel_v3.wav",
+      "licenseRecordId": "audio.step.gravel_cc0_v3",
+      "notes": "Nox_Sound, CC0. 0.37 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.gravel_cc0_v4",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_gravel_v4.wav",
+      "licenseRecordId": "audio.step.gravel_cc0_v4",
+      "notes": "Nox_Sound, CC0. 0.37 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.woodmetal_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_woodmetal_v1.wav",
+      "licenseRecordId": "audio.step.woodmetal_cc0_v1",
+      "notes": "loganzsound, CC0. 0.41-0.43 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.step.woodmetal_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_woodmetal_v2.wav",
+      "licenseRecordId": "audio.step.woodmetal_cc0_v2",
+      "notes": "loganzsound, CC0. 0.41-0.43 s one-shot, 32k mono, peak -3.0."
+    },
+    {
+      "assetId": "audio.ambience.city_hum_bed_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_city_hum_bed_cc0.wav",
+      "licenseRecordId": "audio.ambience.city_hum_bed_cc0",
+      "notes": "City hum by morosopher, CC0. 90 s loop, 32 kHz mono, RMS -30, stable within 1 dB; no gulls, no speech."
     }
   ]
 }
