@@ -199,19 +199,25 @@ const buildMesh = async (item: LibraryItem, entry: LockEntry): Promise<{ triangl
   const gltf = entry.files.find((file) => file.path.endsWith(".gltf"));
   if (!gltf) throw new Error(`${item.assetId}: no .gltf in the lock`);
   const sourcePath = resolve(REPO_ROOT, item.sourceDir, gltf.path);
-  const document = await io.read(sourcePath);
-  const before = triangleCount(document);
+  const first = await io.read(sourcePath);
+  const before = triangleCount(first);
   const budget = item.triangleBudget ?? before;
   const cap = item.textureCap ?? 1024;
-  const ratio = before > budget ? Math.max(0.05, budget / before) : 1;
-  await document.transform(
-    weld(),
-    simplify({ simplifier: MeshoptSimplifier, ratio, error: 0.001 }),
-    dedup(),
-    prune(),
-  );
+  const ratio = before > budget ? Math.max(0.02, budget / before) : 1;
+  let document = first;
+  let triangles = before;
+  for (const error of [0.001, 0.005, 0.02, 0.06]) {
+    document = await io.read(sourcePath);
+    await document.transform(
+      weld(),
+      simplify({ simplifier: MeshoptSimplifier, ratio, error }),
+      dedup(),
+      prune(),
+    );
+    triangles = triangleCount(document);
+    if (triangles <= budget) break;
+  }
   await resizeTextures(document, cap);
-  const triangles = triangleCount(document);
   const size = boundsMeters(document);
   const runtimePath = resolve(REPO_ROOT, item.runtimePath);
   mkdirSync(dirname(runtimePath), { recursive: true });
@@ -407,14 +413,14 @@ const main = async (): Promise<void> => {
         sourcePath = gltf ? `${item.sourceDir}/${gltf.path}` : undefined;
       } else if (item.fetch.type === "texture") {
         const result = await buildMaterialGlb(item, {
-          albedo: findFile(entry, /_Diffuse\.jpg$/i),
-          normal: findFile(entry, /_nor_gl\.jpg$/i),
-          orm: findFile(entry, /_arm\.jpg$/i),
+          albedo: findFile(entry, /_Diffuse_1k\.jpg$/i),
+          normal: findFile(entry, /_nor_gl_1k\.jpg$/i),
+          orm: findFile(entry, /_arm_1k\.jpg$/i),
         });
         triangles = result.triangles;
         size = result.size;
         modifications = result.modifications;
-        sourcePath = `${item.sourceDir}/${findFile(entry, /_Diffuse\.jpg$/i)}`;
+        sourcePath = `${item.sourceDir}/${findFile(entry, /_Diffuse_1k\.jpg$/i)}`;
       } else if (item.fetch.type === "ambientcg-material") {
         const images = await packAmbientCg(item, entry);
         const result = await buildMaterialGlb(item, images);

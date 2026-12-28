@@ -144,7 +144,7 @@ const fetchPolyHavenHdri = async (item: LibraryItem, dir: string): Promise<Fetch
   return [{ path: name, url: entry.url as string, bytes: bytes.byteLength, md5: md5(bytes) }];
 };
 
-const fetchAmbientCgMaterial = async (item: LibraryItem, dir: string): Promise<FetchedFile[]> => {
+const fetchAmbientCg = async (item: LibraryItem, dir: string, keep: RegExp): Promise<FetchedFile[]> => {
   const response = await fetch(
     `https://ambientcg.com/api/v2/full_json?id=${encodeURIComponent(item.slug)}&include=downloadData`,
   );
@@ -158,14 +158,22 @@ const fetchAmbientCgMaterial = async (item: LibraryItem, dir: string): Promise<F
   );
   if (!wanted) throw new Error(`ambientCG ${item.slug}: no ${item.fetch.resolution} zip`);
   const zipName = basename(new URL(wanted.downloadLink as string).pathname);
-  const zipBytes = await download(wanted.downloadLink as string, resolve(dir, zipName));
-  execFileSync("unzip", ["-o", "-q", resolve(dir, zipName), "-d", dir]);
+  await download(wanted.downloadLink as string, resolve(dir, zipName));
+  execFileSync("unzip", ["-o", "-q", "-j", resolve(dir, zipName), "-d", dir]);
   rmSync(resolve(dir, zipName));
   // ambientCG ships engine scaffolding (blend, mtlx, usdc, previews, DX normals,
   // displacement). The pipeline needs the five maps glTF can actually carry.
-  const kept = /_(Color|NormalGL|Roughness|AmbientOcclusion|Metalness)\.(jpg|png)$/i;
   for (const name of readdirSync(dir)) {
-    if (!kept.test(name)) rmSync(resolve(dir, name), { force: true, recursive: true });
+    if (!keep.test(name)) rmSync(resolve(dir, name), { force: true, recursive: true });
+  }
+  // ambientCG publishes skies as EXR only. This engine build has no EXR
+  // parser, so derive the Radiance HDR the runtime loads and keep the EXR
+  // beside it as the untouched source.
+  if (keep.source.includes("hdr") && !readdirSync(dir).some((name) => name.toLowerCase().endsWith(".hdr"))) {
+    const exr = readdirSync(dir).find((name) => name.toLowerCase().endsWith(".exr"));
+    if (!exr) throw new Error(`${item.slug}: neither .hdr nor .exr in the archive`);
+    const hdrName = exr.replace(/\.exr$/i, ".hdr");
+    execFileSync("magick", [resolve(dir, exr), "-define", "hdr:exposure=1", resolve(dir, hdrName)]);
   }
   const files: FetchedFile[] = [];
   for (const name of readdirSync(dir)) {
@@ -173,7 +181,6 @@ const fetchAmbientCgMaterial = async (item: LibraryItem, dir: string): Promise<F
     const bytes = readFileSync(resolve(dir, name));
     files.push({ path: name, url: `${wanted.downloadLink as string}#${name}`, bytes: bytes.byteLength, md5: md5(bytes) });
   }
-  files.push({ path: zipName, url: wanted.downloadLink as string, bytes: zipBytes.byteLength, md5: md5(zipBytes) });
   return files;
 };
 
@@ -246,7 +253,11 @@ const main = async (): Promise<void> => {
         pageUrl = `https://polyhaven.com/a/${item.slug}`;
         creator = creators(await polyHavenInfo(item.slug));
       } else {
-        files = await fetchAmbientCgMaterial(item, dir);
+        const keep =
+          item.fetch.type === "ambientcg-hdri"
+            ? /(\.hdr|\.exr)$/i
+            : /_(Color|NormalGL|Roughness|AmbientOcclusion|Metalness)\.(jpg|png)$/i;
+        files = await fetchAmbientCg(item, dir, keep);
         pageUrl = `https://ambientcg.com/a/${item.slug}`;
         creator = "ambientCG";
       }
