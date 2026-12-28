@@ -48,11 +48,8 @@
     "build:index": "tsx tools/assets/src/build-index.ts",
     "build:wall": "tsx tools/assets/src/build-wall.ts",
     "audit:library": "tsx tools/assets/src/audit-library.ts",
-"walk:check": "tsx tools/capture/src/walk-bed-check.ts",
-"build:lod": "tsx tools/assets/src/build-lod.ts",
-    "build:index": "tsx tools/assets/src/build-index.ts",
-    "build:wall": "tsx tools/assets/src/build-wall.ts",
-    "audit:library": "tsx tools/assets/src/audit-library.ts"
+    "walk:check": "tsx tools/capture/src/walk-bed-check.ts",
+    "credits:build": "tsx tools/assets/src/build-credits.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
