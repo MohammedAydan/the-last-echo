@@ -46,18 +46,26 @@ jobs:
       - name: Production web build
         run: pnpm build
 
-      # Camera 03 is the pit edge: the frame the design is judged from.
-      - name: Capture camera 03
-        run: pnpm shots -- --from 3 --to 3 2>&1 | tee reports/capture-03.txt
+      # Each viewpoint is one browser session: the harness boots the level,
+      # poses the camera, screenshots, and moves on. They run in one job so the
+      # artifact holds the whole set and the user sees the pit, the camp and the
+      # tents in one message rather than three.
+      - name: Capture the viewpoints
+        run: |
+          set -eu
+          for view in 3 6 7; do
+            pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
+          done
 
       # A capture that produced no file is a failed capture, whatever the exit
       # code said. Assert on the artefacts, not on the process.
       - name: Assert the frames exist
         run: |
           set -eu
-          frame=reports/giza-03-pit-edge.png
-          if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
-          echo "$frame: $(wc -c < "$frame") bytes"
+          for frame in reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png; do
+            if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
+            echo "$frame: $(wc -c < "$frame") bytes"
+          done
 
       - name: Upload the frames
         uses: actions/upload-artifact@v4
