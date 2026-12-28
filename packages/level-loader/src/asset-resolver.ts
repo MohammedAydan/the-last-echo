@@ -13,6 +13,10 @@ export interface ResolvedAsset {
   readonly status: AssetRegistryEntry["status"];
   /** URL the runtime fetches, relative to the served asset root. */
   readonly url: string;
+  /** Whether this asset casts a shadow, when the registry says so explicitly. */
+  readonly shadowCaster?: boolean;
+  /** Lighter copies of the same asset, resolved to fetchable URLs. */
+  readonly lods?: readonly { readonly level: number; readonly url: string; readonly triangles?: number }[];
   readonly triangles?: number;
 }
 
@@ -23,7 +27,7 @@ export interface ResolveOptions {
 
 // .hdr is an equirectangular sky; the engine reads it as RGBE for image-based
 // lighting. .exr is deliberately absent: PlayCanvas 2.25 has no EXR parser.
-const RUNTIME_PATH = /^assets\/runtime\/[a-z0-9_]+(?:\/[a-z0-9_]+)*\.(?:glb|ktx2|hdr|ogg|wav|json)$/;
+const RUNTIME_PATH = /^assets\/runtime\/[a-z0-9_]+(?:\/[a-z0-9_]+)*\.(?:glb|ktx2|hdr|ogg|wav|webm|json)$/;
 
 /**
  * Rejects traversal, absolute paths, backslashes and anything outside
@@ -103,6 +107,7 @@ export class AssetResolver {
       status: entry.status,
       url: url.value,
       ...(entry.triangles === undefined ? {} : { triangles: entry.triangles }),
+      ...(entry.shadowCaster === undefined ? {} : { shadowCaster: entry.shadowCaster }),
     };
     return ok(resolved);
   }

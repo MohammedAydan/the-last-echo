@@ -1,9 +1,10 @@
 name: Render
 
 # Frames are captured here rather than on a laptop or in a sandbox because the
-# renderer needs memory: a software-rendered frame of this level does not fit
-# next to the build in 2 GB, and the screenshot is where it dies. A CI runner
-# has the room, and a frame that came from CI is a frame anyone can reproduce.
+# renderer needs memory: a software-rendered 1600x900 frame of this level does
+# not fit beside the build in 2 GB, and the screenshot is exactly where the
+# renderer process dies. The runner has the room, and a frame that came from CI
+# is one anyone can reproduce.
 
 on:
   workflow_dispatch:
@@ -45,21 +46,32 @@ jobs:
       - name: Production web build
         run: pnpm build
 
-      # Camera 03 is the pit edge: the frame the design is judged from.
-      - name: Capture camera 03
-        run: pnpm shots -- --from 3 --to 3 --width 1600 --height 900 2>&1 | tee reports/capture-03.txt
+      # Each viewpoint is one browser session: the harness boots the level,
+      # poses the camera, screenshots, and moves on. They run in one job so the
+      # artifact holds the whole set and the user sees the pit, the camp and the
+      # tents in one message rather than three.
+      - name: Capture the viewpoints
+        run: |
+          set -eu
+          for view in 3 6 7; do
+            pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
+          done
 
-      # Camera 16 looks at the same face from inside the pit; 17 looks at it
-      # from the rim, which is where a person stands to judge the relief.
+      # The cut faces, close up: 19 from inside the pit, 20 from the rim, which
+      # is where a person actually stands to judge the relief.
       - name: Capture the wall close up
-        run: pnpm shots -- --from 16 --to 17 --width 1600 --height 900 2>&1 | tee reports/capture-16-17.txt
+        run: |
+          set -eu
+          for view in 19 20; do
+            pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
+          done
 
       # A capture that produced no file is a failed capture, whatever the exit
-      # code said. Assert on the artefacts.
+      # code said. Assert on the artefacts, not on the process.
       - name: Assert the frames exist
         run: |
           set -eu
-          for frame in reports/giza-03-pit-edge.png reports/giza-16-wall-close.png reports/giza-17-wall-from-rim.png; do
+          for frame in reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done

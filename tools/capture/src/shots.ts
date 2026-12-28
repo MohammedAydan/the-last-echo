@@ -94,13 +94,19 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "13-trench-interior", position: [-6.4, -2.4, 8.5], lookAt: [-1.6, -2.3, 8.4] },
   { name: "14-doorway", position: [-5.2, -2.4, 8.5], lookAt: [-8.2, -0.6, 8.5] },
   { name: "15-trench-from-rim", position: [-3.0, 0, 4.6], lookAt: [-6.0, -1.8, 8.5] },
+  // The far ground. These three exist to check the rings, the ground materials
+  // and the scatter: the rim camera the lead asked for, the same camera turned
+  // away from the pit onto the terrain, and an eye at 1.7 m on the ground.
+  { name: "16-rim-camera", position: [-120, 11, 42], lookAt: [40, 0, -20] },
+  { name: "17-far-ground", position: [-120, 11, 42], lookAt: [-420, 6, 42] },
+  { name: "18-ground-detail", position: [-150, 0, 30], lookAt: [-156, -0.4, 24], pitch: -22 },
   // Three metres off the north face, at the height of a person standing on the
   // floor: close enough to judge the relief rather than the composition.
-  { name: "16-wall-close", position: [12, -2.5, 3.4], lookAt: [12, -2.0, 1.0], pitch: -14 },
+  { name: "19-wall-close", position: [12, -2.5, 3.4], lookAt: [12, -2.0, 1.0], pitch: -14 },
   // The same face seen from outside the pit, at the rim: this is where a person
   // actually stands to look at a cut, and the eye height is the rim's, not a
   // guessed pit-floor height.
-  { name: "17-wall-from-rim", position: [9.6, 0, -0.2], lookAt: [11.8, -1.7, 3.0], pitch: -24 },
+  { name: "20-wall-from-rim", position: [9.6, 0, -0.2], lookAt: [11.8, -1.7, 3.0], pitch: -24 },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {

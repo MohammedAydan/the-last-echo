@@ -23,3 +23,21 @@ export const WALK_BED_FADE_SECONDS = 0.35;
 export const WALK_BED_HOLD_SECONDS = 0.7;
 
 export const walkBedFor = (surface: SurfaceType): AudioEventId | undefined => WALK_BEDS[surface];
+
+/**
+ * Long beds that get a second voice half a loop later.
+ *
+ * A 23-29 s loop is audible as a repeat for anyone who stands still for a
+ * minute. A second copy of the same bed, started at the halfway point and 6 dB
+ * down, turns that repeat into a texture without adding a file.
+ */
+export const OFFSET_BED_EVENTS: ReadonlySet<string> = new Set([
+  "audio.ambience.wind_open",
+  "audio.ambience.wind_strong",
+  "audio.ambience.sand_wind",
+]);
+
+/** How far down the second copy sits, in dB. */
+export const OFFSET_BED_GAIN_DB = -6;
+
+export const offsetVoicesFor = (eventId: string): number => (OFFSET_BED_EVENTS.has(eventId) ? 2 : 1);

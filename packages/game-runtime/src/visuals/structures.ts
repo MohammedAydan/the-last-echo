@@ -312,7 +312,7 @@ const pitFloor = (
   for (let index = 0; index < positions.length; index += 3) {
     lifted.push(positions[index] ?? 0, (positions[index + 1] ?? 0) + 0.002, positions[index + 2] ?? 0);
   }
-  meshEntity(ctx.app, group, "floor-ground-second", { positions: lifted, normals, uvs: rotated, indices }, ctx.lib.groundSecond);
+  meshEntity(ctx.app, group, "floor-ground-second", { positions: lifted, normals, uvs: rotated, indices }, ctx.lib.floorDirtSecond);
   return 1;
 };
 

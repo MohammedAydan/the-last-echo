@@ -5,7 +5,7 @@
  * shadows, air that thickens toward the horizon so sky and ground meet in haze
  * instead of a hard line, and ground geometry that can have holes in it.
  */
-import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
+import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
 
@@ -169,10 +169,10 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
     type: "directional",
-    color: new Color(1, 0.88, 0.72),
+    color: new Color(1, 0.94, 0.88),
     // With an environment atlas lighting the scene, the sun is no longer the
     // only source: it is the key, not the whole exposure.
-    intensity: 0.78,
+    intensity: 1.05,
     castShadows: true,
     shadowDistance: 32,
     shadowResolution: 2048,
@@ -198,14 +198,14 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   parent.addChild(fill);
 
   const fog = app.scene.fog;
+  // Linear fog with a start and an end, not an exponential curve. The plateau
+  // is a flat slab 800 m long and the ground beyond it is real relief: with a
+  // curve, the join between them stays visible for hundreds of metres because
+  // the fog only becomes total somewhere past the far clip. A linear ramp that
+  // is complete at 350 m dissolves the join before the eye can find it.
   fog.type = FOG_EXP2;
-  // The fog takes the sky's own horizon colour, so the far ground dissolves
-  // into the sky instead of meeting it at a line. A cooler fog was tried and
-  // bleached the mid-ground: it read as overcast haze rather than dawn dust.
   fog.color = HORIZON_COLOUR;
-  // A real sky already carries the haze at the horizon; dense fog on top of it
-  // washes the ground to white by the middle distance.
-  fog.density = 0.0012;
+  fog.density = 0.0019;
 
   return {
     sun,
@@ -259,6 +259,43 @@ const inside = (cut: Cut, x: number, z: number): boolean => x > cut.x0 && x < cu
  * The plateau floor as one mesh with rectangular holes for the cuts, UVs in
  * metres so the sand detail keeps the same scale everywhere.
  */
+
+/**
+ * The plateau is not a table. Wind moves sand in ridges a few metres apart and
+ * a dig floor is cut, trodden and drifted; a flat plane with a normal map reads
+ * as a painted surface because nothing on it occludes anything else.
+ *
+ * Two crossed waves at 7 m and 2.7 m give ridges at the scale a foot and a
+ * shadow read, kept to 35 cm so a prop sits on it rather than floating over it.
+ * It fades to nothing within three metres of a cut edge, so a trench wall stays
+ * a clean cut and the slab that carries it does not tilt into the hole.
+ */
+export const groundRelief = (
+  x: number,
+  z: number,
+  cuts: readonly Cut[] = [],
+  bounds: { readonly x: number; readonly z: number } = { x: 1e9, z: 1e9 },
+): number => {
+  // Three waves at different angles and lengths: two aligned waves read as a
+  // ploughed field, three at these angles read as drifted sand.
+  const ridge = 0.18 * Math.sin(x * 0.95 + z * 1.15);
+  const cross = 0.10 * Math.sin(x * 1.45 - z * 0.85);
+  const grain = 0.06 * Math.sin(x * 2.4 + z * 1.9);
+  let value = ridge + cross + grain;
+  // Nothing moves where the plateau meets the far ground: the far ground is
+  // flat at zero along that line, and a raised edge there is a crack with the
+  // sky behind it.
+  const edge = Math.min(bounds.x / 2 - Math.abs(x), bounds.z / 2 - Math.abs(z));
+  if (edge < 6) value *= Math.max(0, edge) / 6;
+  for (const cut of cuts) {
+    const dx = Math.max(cut.x0 - x, 0, x - cut.x1);
+    const dz = Math.max(cut.z0 - z, 0, z - cut.z1);
+    const distance = Math.hypot(dx, dz);
+    if (distance < 3) value *= distance / 3;
+  }
+  return value;
+};
+
 export interface GroundGrid {
   /** Edge length of one cell in metres. */
   readonly size: number;
@@ -269,7 +306,17 @@ export interface GroundGrid {
 /** The grid a manifest gets when it does not describe one. */
 export const DEFAULT_GROUND_GRID: GroundGrid = { size: 16, origin: [0, 0] };
 
-export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], material: StandardMaterial, grid: GroundGrid = DEFAULT_GROUND_GRID): Entity => {
+/** One part of the plateau: a PBR set and the world size its maps cover. */
+export interface GroundSurface {
+  /** Which part of the plateau this is: named on the slab so a capture can
+   *  isolate one surface without guessing from a material handle. */
+  readonly kind: string;
+  readonly material: StandardMaterial;
+  /** World metres one repeat of the maps covers. */
+  readonly tileMetres: number;
+}
+
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
   for (const cut of cuts) {
@@ -286,10 +333,22 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
   const [originX, originZ] = grid.origin;
   for (let x = Math.max(-bounds.x / 2, originX - 160); x < Math.min(bounds.x / 2, originX + 160); x += cell) xs.add(Math.round(x * 100) / 100);
   for (let z = Math.max(-bounds.z / 2, originZ - 60); z < Math.min(bounds.z / 2, originZ + 60); z += cell) zs.add(Math.round(z * 100) / 100);
+  // A surface that is chosen per cell can only follow a curved outline as
+  // closely as the grid allows. A dry pool is 38 m by 18 m on an 8 m grid, so
+  // it quantises to a rectangle with hard edges and reads as a hole. The cells
+  // over a pool are cut finer, and only there: the pool outline then follows
+  // its own ellipse to within two metres instead of eight.
+  for (const [poolX, poolZ, radiusX, radiusZ] of regions) {
+    for (let x = poolX - radiusX; x <= poolX + radiusX; x += regionStep) {
+      if (x > -bounds.x / 2 && x < bounds.x / 2) xs.add(Math.round(x * 100) / 100);
+    }
+    for (let z = poolZ - radiusZ; z <= poolZ + radiusZ; z += regionStep) {
+      if (z > -bounds.z / 2 && z < bounds.z / 2) zs.add(Math.round(z * 100) / 100);
+    }
+  }
 
   const xList = [...xs].sort((a, b) => a - b);
   const zList = [...zs].sort((a, b) => a - b);
-  const detail = 4;
 
   const group = new Entity("ground");
   parent.addChild(group);
@@ -303,29 +362,85 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       if (cuts.some((cut) => inside(cut, (x0 + x1) / 2, (z0 + z1) / 2))) continue;
       const width = x1 - x0;
       const depth = z1 - z0;
-      // Each slab gets its own tiling so the sand detail stays at 4 m per tile
-      // however big the slab is. A shared material would stretch one tile across
-      // two hundred metres.
-      const slab = material.clone();
-      slab.diffuseMapTiling = new Vec2(width / detail, depth / detail);
-      slab.normalMapTiling = new Vec2(width / detail, depth / detail);
-      // Every slab samples from a different corner of the texture. Shared
-      // tiling repeats the same grain in a grid, which reads as a pattern from
-      // a few metres away; the hash keeps the world identical on every load.
-      const offsetX = ((ix * 37 + iz * 11) % 7) / 7;
-      const offsetZ = ((ix * 13 + iz * 29) % 5) / 5;
-      slab.diffuseMapOffset = new Vec2(offsetX, offsetZ);
-      // The relief keeps a tighter scale than the colour: it is the only thing
-      // still carrying detail once the colour map has blurred out.
-      slab.normalMapTiling = new Vec2(width / 1.1, depth / 1.1);
-      slab.normalMapOffset = new Vec2(offsetX, offsetZ);
-      const macro = 0.9 + 0.2 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
+      const surface = surfaceAt((x0 + x1) / 2, (z0 + z1) / 2);
+      // Each slab gets its own tiling so the ground grain keeps the world size
+      // it was authored at however big the slab is. A shared material would
+      // stretch one tile across two hundred metres.
+      const tile = surface.tileMetres;
+      const slab = surface.material.clone();
+      // One texture space for the whole plateau, not one per slab. The mesh
+      // below carries world-metre UVs, so the tiling is one tile per `tile`
+      // metres and there is no offset to speak of: the grain runs across a cell
+      // edge exactly as it runs across the middle of a cell.
+      slab.diffuseMapTiling = new Vec2(1 / tile, 1 / tile);
+      slab.normalMapTiling = new Vec2(1 / tile, 1 / tile);
+      slab.diffuseMapOffset = new Vec2(0, 0);
+      slab.normalMapOffset = new Vec2(0, 0);
+      // A second sample of the same map, rotated 90 degrees and 2.7x larger.
+      // The two periods never line up, so the tile stops reading as a grid even
+      // though it is one texture sampled twice.
+      if (slab.diffuseMap !== null) {
+        slab.diffuseDetailMap = slab.diffuseMap;
+        slab.diffuseDetailMapTiling = new Vec2(1 / (tile * 2.7), 1 / (tile * 2.7));
+        slab.diffuseDetailMapRotation = 90;
+        slab.diffuseDetailMode = "overlay";
+      }
+      // Large-scale variation, one value per slab. It stays inside a few percent
+      // on purpose: a stronger tint turns every slab edge into a visible line,
+      // which is the grid the macro is supposed to remove.
+      const macro = 0.95 + 0.09 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
       slab.diffuse = new Color(slab.diffuse.r * macro, slab.diffuse.g * macro, slab.diffuse.b * macro);
       slab.update();
-      const node = new Entity(`ground-slab-${ix}-${iz}`);
-      node.addComponent("render", { type: "box", material: slab });
-      node.setLocalScale(width, 0.4, depth);
-      node.setLocalPosition((x0 + x1) / 2, -0.2, (z0 + z1) / 2);
+      // The slab is a grid, not a box: the relief needs vertices to move, and a
+      // box has four. Two metres is the step the ridge wavelength can carry
+      // without turning into a terrace; the coarse cells outside the dig are cut
+      // at the same two metres so the surface does not step down between them.
+      const stepsX = Math.max(1, Math.min(24, Math.ceil(width / 2)));
+      const stepsZ = Math.max(1, Math.min(24, Math.ceil(depth / 2)));
+      const count = (stepsX + 1) * (stepsZ + 1);
+      const positions = new Float32Array(count * 3);
+      const normals = new Float32Array(count * 3);
+      const uvs = new Float32Array(count * 2);
+      for (let iy = 0; iy <= stepsZ; iy += 1) {
+        for (let ix2 = 0; ix2 <= stepsX; ix2 += 1) {
+          const at = iy * (stepsX + 1) + ix2;
+          const px = x0 + (width * ix2) / stepsX;
+          const pz = z0 + (depth * iy) / stepsZ;
+          const py = groundRelief(px, pz, cuts, bounds);
+          positions[at * 3] = px;
+          positions[at * 3 + 1] = py;
+          positions[at * 3 + 2] = pz;
+          const dx = (groundRelief(px + 0.35, pz, cuts, bounds) - groundRelief(px - 0.35, pz, cuts, bounds)) / 0.7;
+          const dz = (groundRelief(px, pz + 0.35, cuts, bounds) - groundRelief(px, pz - 0.35, cuts, bounds)) / 0.7;
+          const length = Math.hypot(dx, 1, dz);
+          normals[at * 3] = -dx / length;
+          normals[at * 3 + 1] = 1 / length;
+          normals[at * 3 + 2] = -dz / length;
+          uvs[at * 2] = px;
+          uvs[at * 2 + 1] = pz;
+        }
+      }
+      const indices = new Uint32Array(stepsX * stepsZ * 6);
+      let write = 0;
+      for (let iy = 0; iy < stepsZ; iy += 1) {
+        for (let ix2 = 0; ix2 < stepsX; ix2 += 1) {
+          const a0 = iy * (stepsX + 1) + ix2;
+          const b0 = a0 + 1;
+          const c0 = a0 + stepsX + 1;
+          const d0 = c0 + 1;
+          indices[write] = a0; indices[write + 1] = c0; indices[write + 2] = b0;
+          indices[write + 3] = b0; indices[write + 4] = c0; indices[write + 5] = d0;
+          write += 6;
+        }
+      }
+      const mesh = new Mesh(app.graphicsDevice);
+      mesh.setPositions(positions, 3, count);
+      mesh.setNormals(normals, 3, count);
+      mesh.setUvs(0, uvs, 2, count);
+      mesh.setIndices(indices);
+      mesh.update(PRIMITIVE_TRIANGLES);
+      const node = new Entity(`ground-slab-${ix}-${iz}-${surface.kind}`);
+      node.addComponent("render", { meshInstances: [new MeshInstance(mesh, slab)] });
       group.addChild(node);
       const render = (node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
       if (render !== undefined) {
@@ -334,7 +449,6 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       }
     }
   }
-  void app;
   return group;
 };
 

@@ -50,7 +50,10 @@
     "audit:library": "tsx tools/assets/src/audit-library.ts",
     "walk:check": "tsx tools/capture/src/walk-bed-check.ts",
     "placement:apply": "tsx tools/placement/src/apply.ts",
-    "build:cut-face": "tsx tools/assets/src/build-cut-face.ts"
+    "build:cut-face": "tsx tools/assets/src/build-cut-face.ts",
+    "audio:offset": "tsx tools/capture/src/bed-offset-check.ts",
+    "audio:demand": "tsx tools/capture/src/audio-demand-check.ts",
+    "audio:unlock": "tsx tools/capture/src/audio-unlock-check.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

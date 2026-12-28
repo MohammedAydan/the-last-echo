@@ -120,3 +120,25 @@ SRTM terrain data courtesy of the U.S. Geological Survey.
 
 =======
 >>>>>>> refs/remotes/origin/perf/lod-tiers
+
+## Audio — CC BY 3.0 (field recordings)
+
+### walking the parabolic dune on a beach
+
+- Author: david m
+- Source: https://archive.org/details/aporee_46968_53355 (radio aporee)
+- Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+- Used in: `audio.footstep.sand_walk_ccby_v1`, `audio.footstep.sand_walk_ccby_v2`,
+  `audio.footstep.sand_walk_ccby_v3`, `audio.footstep.sand_run_ccby_v1`,
+  `audio.footstep.sand_run_ccby_v2`, `audio.footstep.sand_run_ccby_v3`,
+  `audio.footstep.sand_stop_ccby` (event `audio.step.sand`)
+- Changes: individual footsteps cut from the walk, mono 32 kHz, peak normalised.
+
+### Walking on pebbles
+
+- Author: Vincent Duseigne
+- Source: https://archive.org/details/aporee_38574_44087 (radio aporee)
+- Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+- Used in: `audio.footstep.gravel_ccby_v1`, `audio.footstep.gravel_ccby_v2`,
+  `audio.footstep.gravel_ccby_v3` (event `audio.step.gravel`)
+- Changes: three steps cut, mono 32 kHz, peak normalised.
