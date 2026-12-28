@@ -1,0 +1,860 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/assets/src/build-library.ts",
+  "items": [
+    {
+      "assetId": "sky.dawn.desert_01",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/dawn_desert_01.hdr",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_sunrise",
+      "creator": "Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 6535425,
+      "notes": "Desert dawn, warm low sun with haze over arid ground. The site sky for the dig chapters."
+    },
+    {
+      "assetId": "prop.crate.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/crate_wooden_large.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
+      "creator": "James Ray Cock",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3998,
+      "sizeMeters": [
+        0.83,
+        0.35,
+        0.41
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/crate_wooden_large_collider.glb",
+      "bytes": 332948,
+      "notes": "Pack crate for the survey camp. Weathered planks, iron corner brackets."
+    },
+    {
+      "assetId": "prop.crate.wooden_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/crate_wooden_small.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_crate_02",
+      "creator": "James Ray Cock, Jurita Burger",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2999,
+      "sizeMeters": [
+        0.53,
+        0.46,
+        1.17
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/crate_wooden_small_collider.glb",
+      "bytes": 313628,
+      "notes": "Smaller slatted crate. Reads as a finds box next to the trench."
+    },
+    {
+      "assetId": "prop.crate.military_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/crate_military.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_military_crate",
+      "creator": "Prabhjinder Singh",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3997,
+      "sizeMeters": [
+        1.24,
+        0.46,
+        0.52
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/crate_military_collider.glb",
+      "bytes": 404684,
+      "notes": "Long stencilled supply crate for expedition stores."
+    },
+    {
+      "assetId": "prop.barrel.steel_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/barrel_steel.glb",
+      "sourceUrl": "https://polyhaven.com/a/Barrel_01",
+      "creator": "Jorge Camacho",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2682,
+      "sizeMeters": [
+        0.56,
+        0.88,
+        0.56
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/barrel_steel_collider.glb",
+      "bytes": 317236,
+      "notes": "Rusted steel drum. Fuel and water storage at the camp edge."
+    },
+    {
+      "assetId": "prop.barrel.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/barrel_wooden.glb",
+      "sourceUrl": "https://polyhaven.com/a/wine_barrel_01",
+      "creator": "James Ray Cock",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3998,
+      "sizeMeters": [
+        0.74,
+        0.87,
+        0.76
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/barrel_wooden_collider.glb",
+      "bytes": 397060,
+      "notes": "Single oak wine barrel, coopered staves and iron hoops. Water and stores at the camp."
+    },
+    {
+      "assetId": "prop.chest.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/chest_wooden.glb",
+      "sourceUrl": "https://polyhaven.com/a/treasure_chest",
+      "creator": "Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4098,
+      "sizeMeters": [
+        0.95,
+        0.62,
+        0.52
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/chest_wooden_collider.glb",
+      "bytes": 469464,
+      "notes": "Iron-banded chest used as the finds lock-up."
+    },
+    {
+      "assetId": "prop.ladder.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/ladder_wooden_long.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_ladder",
+      "creator": "Miroslav Turura",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2499,
+      "sizeMeters": [
+        0.96,
+        1.33,
+        0.5
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/ladder_wooden_long_collider.glb",
+      "bytes": 352220,
+      "notes": "Long timber ladder for the trench and the shaft entrance."
+    },
+    {
+      "assetId": "prop.plank.board_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/plank_board.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_cutting_board",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1500,
+      "sizeMeters": [
+        0.45,
+        0.04,
+        0.25
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/plank_board_collider.glb",
+      "bytes": 209936,
+      "notes": "Loose weathered plank. Scatter for duckboards, shelf tops and staging."
+    },
+    {
+      "assetId": "prop.table.field_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/table_field.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_table_02",
+      "creator": "Serhii Khromov",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 196,
+      "sizeMeters": [
+        1.13,
+        0.8,
+        0.71
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/table_field_collider.glb",
+      "bytes": 186704,
+      "notes": "Heavy trestle table. The registration and finds table in the work tent."
+    },
+    {
+      "assetId": "prop.tool.trowel_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/tool_trowel.glb",
+      "sourceUrl": "https://polyhaven.com/a/trowel_01",
+      "creator": "Satyaki Mandal",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1499,
+      "sizeMeters": [
+        0.1,
+        0.1,
+        0.35
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/tool_trowel_collider.glb",
+      "bytes": 233580,
+      "notes": "Worn pointing trowel. The dig's signature hand tool."
+    },
+    {
+      "assetId": "prop.tool.spade_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/tool_spade.glb",
+      "sourceUrl": "https://polyhaven.com/a/rusted_spade_01",
+      "creator": "Blemonade",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2000,
+      "sizeMeters": [
+        0.17,
+        1.1,
+        0.05
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/tool_spade_collider.glb",
+      "bytes": 272568,
+      "notes": "Rusted spade for clearing sand off the paving."
+    },
+    {
+      "assetId": "prop.tool.pickaxe_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/tool_pickaxe.glb",
+      "sourceUrl": "https://polyhaven.com/a/picke_dirty_01",
+      "creator": "Dennis Halbeck",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2000,
+      "sizeMeters": [
+        0.55,
+        1.12,
+        0.07
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/tool_pickaxe_collider.glb",
+      "bytes": 275772,
+      "notes": "Dirty pickaxe leaning against the trench shoring."
+    },
+    {
+      "assetId": "prop.tool.hammer_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/tool_hammer.glb",
+      "sourceUrl": "https://polyhaven.com/a/cross_pein_hammer",
+      "creator": "Tics",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1500,
+      "sizeMeters": [
+        0.1,
+        0.3,
+        0.02
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/tool_hammer_collider.glb",
+      "bytes": 215300,
+      "notes": "Cross-pein hammer for crates, pegs and shoring."
+    },
+    {
+      "assetId": "prop.tool.mallet_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/tool_mallet.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_hammer_01",
+      "creator": "James Ray Cock",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1199,
+      "sizeMeters": [
+        0.11,
+        0.28,
+        0.02
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/tool_mallet_collider.glb",
+      "bytes": 219920,
+      "notes": "Wooden mallet. The tool that touches the object, not the trowel."
+    },
+    {
+      "assetId": "prop.bucket.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/bucket_wooden.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_bucket_01",
+      "creator": "James Ray Cock",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1997,
+      "sizeMeters": [
+        0.37,
+        0.55,
+        0.34
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/bucket_wooden_collider.glb",
+      "bytes": 299704,
+      "notes": "Staved bucket for spoil and water."
+    },
+    {
+      "assetId": "prop.can.watering_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/can_watering.glb",
+      "sourceUrl": "https://polyhaven.com/a/watering_can_metal_01",
+      "creator": "Charles Nderitu",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1999,
+      "sizeMeters": [
+        0.19,
+        0.2,
+        0.45
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/can_watering_collider.glb",
+      "bytes": 334528,
+      "notes": "Galvanised watering can. Damping the spoil so it holds a section."
+    },
+    {
+      "assetId": "prop.lamp.oil_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/lamp_oil.glb",
+      "sourceUrl": "https://polyhaven.com/a/vintage_oil_lamp",
+      "creator": "Monsta3D",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2503,
+      "sizeMeters": [
+        0.22,
+        0.8,
+        0.22
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/lamp_oil_collider.glb",
+      "bytes": 315032,
+      "notes": "Kerosene table lamp with chimney. The work-tent light."
+    },
+    {
+      "assetId": "prop.lantern.metal_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/lantern_metal.glb",
+      "sourceUrl": "https://polyhaven.com/a/Lantern_01",
+      "creator": "Rajil Jose Macatangay",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2430,
+      "sizeMeters": [
+        0.12,
+        0.29,
+        0.1
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/lantern_metal_collider.glb",
+      "bytes": 293152,
+      "notes": "Hanging hurricane lantern. Hooks onto shoring and tent frames."
+    },
+    {
+      "assetId": "prop.lantern.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/lantern_wooden.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_lantern_01",
+      "creator": "James Ray Cock",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2032,
+      "sizeMeters": [
+        0.22,
+        0.53,
+        0.23
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/lantern_wooden_collider.glb",
+      "bytes": 425376,
+      "notes": "Wood and glass lantern for the trench rail."
+    },
+    {
+      "assetId": "prop.generator.small",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/generator_small.glb",
+      "sourceUrl": "https://polyhaven.com/a/portable_generator",
+      "creator": "James Ray Cock",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4106,
+      "sizeMeters": [
+        0.81,
+        0.57,
+        0.54
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/generator_small_collider.glb",
+      "bytes": 543272,
+      "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
+    },
+    {
+      "assetId": "prop.vessel.vase_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/pottery_vase.glb",
+      "sourceUrl": "https://polyhaven.com/a/ceramic_vase_02",
+      "creator": "James Ray Cock",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2500,
+      "sizeMeters": [
+        0.22,
+        0.31,
+        0.22
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/pottery_vase_collider.glb",
+      "bytes": 243528,
+      "notes": "Pale ceramic vessel. Site pottery for the register shelf."
+    },
+    {
+      "assetId": "prop.crockery.jug_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/pottery_jug.glb",
+      "sourceUrl": "https://polyhaven.com/a/jug_01",
+      "creator": "Kuutti Siitonen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2000,
+      "sizeMeters": [
+        0.27,
+        0.21,
+        0.17
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/pottery_jug_collider.glb",
+      "bytes": 137776,
+      "notes": "White glazed jug with a floral band. Camp crockery on the mess table, not a find."
+    },
+    {
+      "assetId": "prop.board.chalkboard_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/board_chalkboard.glb",
+      "sourceUrl": "https://polyhaven.com/a/standing_chalkboard_01",
+      "creator": "ParzivalCG",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2372,
+      "sizeMeters": [
+        0.92,
+        1.51,
+        0.76
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/board_chalkboard_collider.glb",
+      "bytes": 322100,
+      "notes": "A-frame chalkboard. The site register and section numbers."
+    },
+    {
+      "assetId": "env.rock.sandstone_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_sandstone.glb",
+      "sourceUrl": "https://polyhaven.com/a/stone_01",
+      "creator": "Dario Barresi, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 5998,
+      "sizeMeters": [
+        0.15,
+        0.07,
+        0.09
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_sandstone_collider.glb",
+      "bytes": 2654956,
+      "notes": "Loose sandstone block. Dressing for the trench edge and the plateau."
+    },
+    {
+      "assetId": "env.stone.firepit_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/stone_firepit.glb",
+      "sourceUrl": "https://polyhaven.com/a/stone_fire_pit",
+      "creator": "Sebastian Platen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3887,
+      "sizeMeters": [
+        1.45,
+        0.39,
+        1.43
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/stone_firepit_collider.glb",
+      "bytes": 2534996,
+      "notes": "Stone-ringed fire pit. The camp's night anchor point."
+    },
+    {
+      "assetId": "mat.rope.coir_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/rope_coir.glb",
+      "sourceUrl": "https://ambientcg.com/a/Rope001",
+      "creator": "ambientCG",
+      "licence": "CC0",
+      "licenceUrl": "https://ambientcg.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 1633240,
+      "notes": "Coir rope. Guy lines, hoist lines and the trench rail."
+    },
+    {
+      "assetId": "mat.terracotta.clay_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/terracotta_clay.glb",
+      "sourceUrl": "https://ambientcg.com/a/Clay005",
+      "creator": "ambientCG",
+      "licence": "CC0",
+      "licenceUrl": "https://ambientcg.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 3118912,
+      "notes": "Smooth fired clay. Potsherds, bricks and the pottery shards in the spoil."
+    },
+    {
+      "assetId": "sky.dawn.arid_01",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/dawn_arid.hdr",
+      "sourceUrl": "https://polyhaven.com/a/klippad_dawn_1",
+      "creator": "Greg Zaal",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 6332463,
+      "notes": "Arid dawn sky for image-based lighting. Low sun, cold sand, warm haze."
+    },
+    {
+      "assetId": "sky.day.desert_01",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/day_desert.hdr",
+      "sourceUrl": "https://polyhaven.com/a/goegap",
+      "creator": "Greg Zaal",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 5445362,
+      "notes": "Clear desert day sky. Hard sun, pale horizon dust."
+    },
+    {
+      "assetId": "sky.noon.harsh_01",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/noon_harsh.hdr",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_pan",
+      "creator": "Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1530066,
+      "notes": "High white sun over an arid pan. Bleached, shadowless noon."
+    },
+    {
+      "assetId": "sky.dusk.desolation_01",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/dusk_desolation.hdr",
+      "sourceUrl": "https://polyhaven.com/a/valley_of_desolation",
+      "creator": "Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1481806,
+      "notes": "Late desert light over bare ground. The dusk the horror chapters move into."
+    },
+    {
+      "assetId": "mat.sand.desert_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/sand_desert.glb",
+      "sourceUrl": "https://polyhaven.com/a/aerial_sand",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 1527576,
+      "notes": "Open desert sand. Base colour, normal and packed AO/roughness/metal in one glTF material."
+    },
+    {
+      "assetId": "mat.sand.excavated_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/sand_excavated.glb",
+      "sourceUrl": "https://polyhaven.com/a/sandy_gravel_02",
+      "creator": "Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 3775460,
+      "notes": "Spoil-heap sand and gravel for the excavated squares."
+    },
+    {
+      "assetId": "mat.mudbrick.wall_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/mudbrick_wall.glb",
+      "sourceUrl": "https://polyhaven.com/a/clay_block_wall",
+      "creator": "Amal Kumar",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 3710688,
+      "notes": "Handmade clay blocks. Mudbrick courses for the mastaba footing."
+    },
+    {
+      "assetId": "mat.limestone.block_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/limestone_block.glb",
+      "sourceUrl": "https://polyhaven.com/a/white_sandstone_blocks_02",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 3105680,
+      "notes": "Pale dressed limestone blocks for casing and paving."
+    },
+    {
+      "assetId": "mat.timber.weathered_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/timber_weathered.glb",
+      "sourceUrl": "https://polyhaven.com/a/brown_planks_09",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 2474852,
+      "notes": "Sun-bleached planks. Trench shoring, crate repair, scaffold decking."
+    },
+    {
+      "assetId": "mat.fabric.canvas_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/fabric_canvas.glb",
+      "sourceUrl": "https://polyhaven.com/a/hessian_230",
+      "creator": "colormass, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 4373844,
+      "notes": "Coarse jute canvas. Tent walls, awning, sandbag cloth, sacking."
+    },
+    {
+      "assetId": "mat.fabric.tarp_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/fabric_tarp.glb",
+      "sourceUrl": "https://polyhaven.com/a/hessian_380",
+      "creator": "colormass, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 4253644,
+      "notes": "Finer hessian weave. Tarpaulins stretched over crates and the trench at night."
+    },
+    {
+      "assetId": "mat.steel.rusty_01",
+      "kind": "mat",
+      "runtimePath": "assets/runtime/materials/steel_rusty.glb",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate",
+      "creator": "Rob Tuytel",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2,
+      "sizeMeters": [
+        1,
+        0,
+        1
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": null,
+      "bytes": 3472556,
+      "notes": "Pitted rusty steel plate. Generator housing, drums, tools."
+    },
+    {
+      "assetId": "prop.ladder.wooden_03",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/ladder_wooden_long_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/ladder_sectioned_01",
+      "creator": "MP",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.66,
+        2.13,
+        0.18
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/ladder_wooden_long_01_collider.glb",
+      "bytes": 331872,
+      "notes": "Long sectioned ladder for the 3.3 m pit wall and the shaft entrance."
+    },
+    {
+      "assetId": "prop.sandbag.hessian_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sandbag_hessian_01.glb",
+      "sourceUrl": "project-original",
+      "creator": "THE LAST ECHO",
+      "licence": "project-original",
+      "licenceUrl": "project-original",
+      "triangles": 896,
+      "sizeMeters": [
+        0.5,
+        0.17,
+        0.29
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
+      "bytes": 477488,
+      "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment."
+    },
+    {
+      "assetId": "prop.sandbag.hessian_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sandbag_hessian_02.glb",
+      "sourceUrl": "project-original",
+      "creator": "THE LAST ECHO",
+      "licence": "project-original",
+      "licenceUrl": "project-original",
+      "triangles": 896,
+      "sizeMeters": [
+        0.42,
+        0.14,
+        0.24
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
+      "bytes": 477516,
+      "notes": "Hessian sandbag, 42 cm, for stacking the lower course."
+    },
+    {
+      "assetId": "prop.sandbag.hessian_03",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/sandbag_hessian_03.glb",
+      "sourceUrl": "project-original",
+      "creator": "THE LAST ECHO",
+      "licence": "project-original",
+      "licenceUrl": "project-original",
+      "triangles": 896,
+      "sizeMeters": [
+        0.58,
+        0.19,
+        0.32
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
+      "bytes": 477516,
+      "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line."
+    },
+    {
+      "assetId": "prop.ladder.leaning_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/ladder_leaning_01.glb",
+      "sourceUrl": "project-original",
+      "creator": "THE LAST ECHO",
+      "licence": "project-original",
+      "licenceUrl": "project-original",
+      "triangles": 156,
+      "sizeMeters": [
+        0.48,
+        3.47,
+        0.5
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/ladder_leaning_01_collider.glb",
+      "bytes": 207476,
+      "notes": "Leaning ladder, 3.5 m, two rails and twelve rungs, tilted 8 degrees in the mesh so it leans into the pit wall."
+    },
+    {
+      "assetId": "env.scaffold.timber_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/scaffold_timber_01.glb",
+      "sourceUrl": "project-original",
+      "creator": "THE LAST ECHO",
+      "licence": "project-original",
+      "licenceUrl": "project-original",
+      "triangles": 336,
+      "sizeMeters": [
+        2.06,
+        3.6,
+        1.36
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
+      "bytes": 213472,
+      "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
+    }
+  ]
+}

@@ -144,7 +144,7 @@ describe("asset registry triangle counts", () => {
 
   it("keeps a pending asset exempt", () => {
     const data = registry();
-    const pending = find(data, "prop.generator.small");
+    const pending = find(data, "prop.recorder.case");
     expect(pending["status"]).toBe("pending");
     expect(pending["triangles"]).toBeUndefined();
     expect(validateAgainstSchema("assetRegistry", data)).toEqual([]);

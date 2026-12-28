@@ -37,7 +37,9 @@ describe("asset id resolution", () => {
 
   it("refuses a pending asset for a release build", () => {
     const resolver = new AssetResolver(loadRegistry());
-    const resolved = resolver.resolve("prop.generator.small" as AssetId, { requireReady: true });
+    // prop.recorder.case is the registry's remaining pending asset; the
+    // generator became a real model, so it can no longer stand in here.
+    const resolved = resolver.resolve("prop.recorder.case" as AssetId, { requireReady: true });
     expect(resolved.ok).toBe(false);
     if (!resolved.ok) expect(resolved.error.code).toBe("asset.not_ready");
   });

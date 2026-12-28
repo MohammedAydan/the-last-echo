@@ -89,15 +89,16 @@ describe("level environment", () => {
     const registry = clone(loadRegistry()) as unknown as Record<string, unknown>;
     const assets = registry["assets"] as Record<string, unknown>[];
     assets.push({
-      assetId: "sky.dawn.desert_01",
+      // A probe id: the test must not depend on which skies the registry ships.
+      assetId: "sky.dawn.contract_probe",
       kind: "sky",
       status: "ready",
-      runtimePath: "assets/runtime/env/sky/dawn_desert_01.hdr",
-      licenseRecordId: "PH_HDRI_AARFONTEIN_SUNRISE",
-      sourcePath: "assets/source/polyhaven_hdri_aarfontein_sunrise/aarfontein_sunrise_2k.hdr",
+      runtimePath: "assets/runtime/env/sky/contract_probe.hdr",
+      licenseRecordId: "PROBE",
+      sourcePath: "assets/source/probe/contract_probe.hdr",
     });
     const manifest = clone(loadGizaLevel()) as Record<string, unknown>;
-    manifest["environment"] = { skyAsset: "sky.dawn.desert_01", skyIntensity: 1 };
+    manifest["environment"] = { skyAsset: "sky.dawn.contract_probe", skyIntensity: 1 };
     const result = loadLevel(manifest, {
       registry: registry as never,
       knownStoryTriggers: knownStoryTriggerIds,

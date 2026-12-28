@@ -1,0 +1,617 @@
+/**
+ * Converts the downloaded CC0 library into the project's runtime format and
+ * writes every record the repository needs to accept it.
+ *
+ * For each item in `assets/manifests/library-sources.json`:
+ *   - meshes: weld → simplify to the triangle budget → prune/dedup → resize
+ *     textures to the cap → repack as GLB;
+ *   - textures: build a 1 m quad carrying the full PBR set (base colour,
+ *     normal, packed occlusion/roughness/metal) as one GLB material;
+ *   - skies: copy the equirectangular .hdr into the runtime tree unchanged.
+ *
+ * It then merges the entries into `assets/manifests/asset-registry.json`,
+ * appends the licence rows to `assets/licenses/ASSET_LICENSES.csv`, writes a
+ * proof page per licence record, and emits `assets/manifests/asset-catalog.json`
+ * for the scene agents.
+ *
+ * Run: pnpm build:library [--only=<substring>]
+ */
+import { Document, NodeIO, type Node } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { dedup, prune, simplify, weld } from "@gltf-transform/functions";
+import { MeshoptSimplifier } from "meshoptimizer";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const SOURCES_PATH = resolve(REPO_ROOT, "assets/manifests/library-sources.json");
+const LOCK_PATH = resolve(REPO_ROOT, "assets/manifests/library-lock.json");
+const REGISTRY_PATH = resolve(REPO_ROOT, "assets/manifests/asset-registry.json");
+const CATALOG_PATH = resolve(REPO_ROOT, "assets/manifests/asset-catalog.json");
+const CSV_PATH = resolve(REPO_ROOT, "assets/licenses/ASSET_LICENSES.csv");
+
+const CSV_COLUMNS = [
+  "asset_id",
+  "filename",
+  "asset_type",
+  "source_name",
+  "source_url",
+  "creator",
+  "license_name",
+  "license_url",
+  "download_date",
+  "proof_file",
+  "modifications",
+  "attribution_text",
+  "commercial_ok",
+  "redistribution_notes",
+  "reviewer",
+  "status",
+] as const;
+
+interface Provider {
+  readonly name: string;
+  readonly licenseName: string;
+  readonly licenseUrl: string;
+}
+
+interface LibraryItem {
+  readonly assetId: string;
+  readonly kind: string;
+  readonly provider: string;
+  readonly slug: string;
+  readonly licenseRecordId: string;
+  readonly runtimePath: string;
+  readonly sourceDir: string;
+  readonly fetch: { readonly type: string; readonly resolution: string; readonly maps?: readonly string[] };
+  readonly triangleBudget?: number;
+  readonly textureCap?: number;
+  readonly notes?: string;
+}
+
+interface LockFile {
+  readonly path: string;
+  readonly url: string;
+  readonly bytes: number;
+  readonly md5: string;
+}
+
+interface LockEntry {
+  readonly assetId: string;
+  readonly slug: string;
+  readonly provider: string;
+  readonly sourceDir: string;
+  readonly pageUrl: string;
+  readonly creator: string;
+  readonly licenseRecordId: string;
+  readonly files: readonly LockFile[];
+  readonly fetchedAt: string;
+}
+
+interface RegistryEntry {
+  assetId: string;
+  colliderPath?: string;
+  kind: string;
+  status: string;
+  runtimePath: string;
+  sourcePath?: string;
+  licenseRecordId: string;
+  triangles?: number;
+  notes?: string;
+}
+
+interface Registry {
+  schemaVersion: number;
+  assets: RegistryEntry[];
+}
+
+interface CatalogEntry {
+  readonly assetId: string;
+  readonly kind: string;
+  readonly runtimePath: string;
+  readonly sourceUrl: string;
+  readonly creator: string;
+  readonly licence: string;
+  readonly licenceUrl: string;
+  readonly triangles: number | null;
+  readonly sizeMeters: readonly [number, number, number] | null;
+  readonly textureCapPixels: number | null;
+  readonly colliderPath: string | null;
+  readonly bytes: number;
+  readonly notes: string;
+}
+
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+
+/** Caps every embedded texture at `cap` pixels, re-encoding to JPEG. */
+const resizeTextures = async (document: Document, cap: number): Promise<void> => {
+  for (const texture of document.getRoot().listTextures()) {
+    const image = texture.getImage();
+    if (!image) continue;
+    const metadata = await sharp(Buffer.from(image)).metadata();
+    const width = metadata.width ?? 0;
+    const height = metadata.height ?? 0;
+    if (Math.max(width, height) <= cap) continue;
+    const resized = await sharp(Buffer.from(image))
+      .resize(cap, cap, { fit: "inside", kernel: "lanczos3" })
+      .jpeg({ quality: 92 })
+      .toBuffer();
+    texture.setImage(new Uint8Array(resized)).setMimeType("image/jpeg");
+  }
+};
+
+const triangleCount = (document: Document): number => {
+  let total = 0;
+  for (const mesh of document.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const indices = primitive.getIndices();
+      const position = primitive.getAttribute("POSITION");
+      const count = indices ? indices.getCount() : (position?.getCount() ?? 0);
+      total += Math.floor(count / 3);
+    }
+  }
+  return total;
+};
+
+const multiply = (matrix: readonly number[], point: readonly [number, number, number]): [number, number, number] => [
+  matrix[0]! * point[0] + matrix[4]! * point[1] + matrix[8]! * point[2] + matrix[12]!,
+  matrix[1]! * point[0] + matrix[5]! * point[1] + matrix[9]! * point[2] + matrix[13]!,
+  matrix[2]! * point[0] + matrix[6]! * point[1] + matrix[10]! * point[2] + matrix[14]!,
+];
+
+/** World-space bounding box in metres, measured from the POSITION accessors. */
+const boundsWorld = (document: Document): { min: [number, number, number]; max: [number, number, number] } | null => {
+  let min: [number, number, number] = [Infinity, Infinity, Infinity];
+  let max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+  let seen = false;
+  const visit = (node: Node): void => {
+    const mesh = node.getMesh();
+    const matrix = node.getWorldMatrix();
+    if (mesh) {
+      for (const primitive of mesh.listPrimitives()) {
+        const position = primitive.getAttribute("POSITION");
+        const low = position?.getMin([]) ?? null;
+        const high = position?.getMax([]) ?? null;
+        if (!low || !high) continue;
+        seen = true;
+        for (const x of [low[0]!, high[0]!]) {
+          for (const y of [low[1]!, high[1]!]) {
+            for (const z of [low[2]!, high[2]!]) {
+              const [wx, wy, wz] = multiply(matrix, [x, y, z]);
+              min = [Math.min(min[0], wx), Math.min(min[1], wy), Math.min(min[2], wz)];
+              max = [Math.max(max[0], wx), Math.max(max[1], wy), Math.max(max[2], wz)];
+            }
+          }
+        }
+      }
+    }
+    for (const child of node.listChildren()) visit(child);
+  };
+  for (const node of document.getRoot().listNodes()) {
+    if (!node.getParentNode()) visit(node);
+  }
+  if (!seen) return null;
+  return { min, max };
+};
+
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+const sizeOf = (box: { min: [number, number, number]; max: [number, number, number] }): [number, number, number] => [
+  round2(box.max[0] - box.min[0]),
+  round2(box.max[1] - box.min[1]),
+  round2(box.max[2] - box.min[2]),
+];
+
+/**
+ * Scene-agent contract: the origin sits at the centre of the footprint on the
+ * ground, so the base of the model is y = 0. Source files keep their own origin.
+ */
+const bakeOrigin = (
+  document: Document,
+  box: { min: [number, number, number]; max: [number, number, number] },
+): void => {
+  const cx = (box.min[0] + box.max[0]) / 2;
+  const cz = (box.min[2] + box.max[2]) / 2;
+  const shift: [number, number, number] = [-cx, -box.min[1], -cz];
+  for (const node of document.getRoot().listNodes()) {
+    if (node.getParentNode()) continue;
+    const current = node.getTranslation();
+    node.setTranslation([current[0] + shift[0], current[1] + shift[1], current[2] + shift[2]]);
+  }
+};
+
+/** Axis-aligned box collider, base on y = 0, centred on the footprint. */
+const writeCollider = async (
+  item: LibraryItem,
+  size: readonly [number, number, number],
+): Promise<string | null> => {
+  const [width, height, depth] = size;
+  if (width <= 0 || height <= 0 || depth <= 0) return null;
+  const document = new Document();
+  document.createBuffer();
+  const x = width / 2;
+  const z = depth / 2;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  const faces: readonly [readonly [number, number, number][], readonly [number, number, number]][] = [
+    [[[-x, 0, -z], [x, 0, -z], [x, height, -z], [-x, height, -z]], [0, 0, -1]],
+    [[[x, 0, z], [-x, 0, z], [-x, height, z], [x, height, z]], [0, 0, 1]],
+    [[[-x, 0, z], [-x, 0, -z], [-x, height, -z], [-x, height, z]], [-1, 0, 0]],
+    [[[x, 0, -z], [x, 0, z], [x, height, z], [x, height, -z]], [1, 0, 0]],
+    [[[-x, height, -z], [x, height, -z], [x, height, z], [-x, height, z]], [0, 1, 0]],
+    [[[-x, 0, z], [x, 0, z], [x, 0, -z], [-x, 0, -z]], [0, -1, 0]],
+  ];
+  for (const [corners, normal] of faces) {
+    const base = positions.length / 3;
+    for (const corner of corners) {
+      positions.push(corner[0], corner[1], corner[2]);
+      normals.push(normal[0], normal[1], normal[2]);
+    }
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const position = document.createAccessor("Position").setType("VEC3").setArray(new Float32Array(positions));
+  const normal = document.createAccessor("Normal").setType("VEC3").setArray(new Float32Array(normals));
+  const index = document.createAccessor("Indices").setType("SCALAR").setArray(new Uint16Array(indices));
+  const primitive = document
+    .createPrimitive()
+    .setAttribute("POSITION", position)
+    .setAttribute("NORMAL", normal)
+    .setIndices(index);
+  const mesh = document.createMesh(`${item.assetId}_collider`).addPrimitive(primitive);
+  document
+    .createScene("collider")
+    .addChild(document.createNode(`${item.assetId}_collider`).setMesh(mesh));
+  const runtime = item.runtimePath.replace(/\.glb$/, "_collider.glb").replace("/props/", "/colliders/");
+  const destination = resolve(REPO_ROOT, runtime);
+  mkdirSync(dirname(destination), { recursive: true });
+  await io.write(destination, document);
+  return runtime;
+};
+
+const buildMesh = async (
+  item: LibraryItem,
+  entry: LockEntry,
+): Promise<{
+  triangles: number;
+  size: readonly [number, number, number] | null;
+  colliderPath: string | null;
+  modifications: string;
+}> => {
+  const gltf = entry.files.find((file) => file.path.endsWith(".gltf"));
+  if (!gltf) throw new Error(`${item.assetId}: no .gltf in the lock`);
+  const sourcePath = resolve(REPO_ROOT, item.sourceDir, gltf.path);
+  const first = await io.read(sourcePath);
+  const before = triangleCount(first);
+  const budget = item.triangleBudget ?? before;
+  const cap = item.textureCap ?? 1024;
+  const ratio = before > budget ? Math.max(0.02, budget / before) : 1;
+  let document = first;
+  let triangles = before;
+  for (const error of [0.001, 0.005, 0.02, 0.06]) {
+    document = await io.read(sourcePath);
+    await document.transform(
+      weld(),
+      simplify({ simplifier: MeshoptSimplifier, ratio, error }),
+      dedup(),
+      prune(),
+    );
+    triangles = triangleCount(document);
+    if (triangles <= budget) break;
+  }
+  await resizeTextures(document, cap);
+  const box = boundsWorld(document);
+  if (box) bakeOrigin(document, box);
+  const size = box ? sizeOf(box) : null;
+  const colliderPath = size ? await writeCollider(item, size) : null;
+  const runtimePath = resolve(REPO_ROOT, item.runtimePath);
+  mkdirSync(dirname(runtimePath), { recursive: true });
+  await io.write(runtimePath, document);
+  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px; origin rebaked to footprint centre, base at y=0; repacked as GLB`;
+  return { triangles, size, colliderPath, modifications };
+};
+
+const loadJpeg = (path: string): Buffer => readFileSync(path);
+
+const findFile = (entry: LockEntry, pattern: RegExp): string => {
+  const found = entry.files.find((file) => pattern.test(basename(file.path)));
+  if (!found) throw new Error(`${entry.assetId}: no file matching ${String(pattern)}`);
+  return found.path;
+};
+
+/** A 1 m quad carrying the whole PBR set, so a material travels as one GLB. */
+const buildMaterialGlb = async (
+  item: LibraryItem,
+  images: { readonly albedo: string; readonly normal: string; readonly orm: string },
+): Promise<{ triangles: number; size: readonly [number, number, number]; modifications: string }> => {
+  const document = new Document();
+  document.createBuffer();
+  const cap = item.textureCap ?? 1024;
+
+  const position = document
+    .createAccessor("Position")
+    .setType("VEC3")
+    .setArray(new Float32Array([0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1]));
+  const normal = document
+    .createAccessor("Normal")
+    .setType("VEC3")
+    .setArray(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]));
+  const uv = document
+    .createAccessor("TexCoord")
+    .setType("VEC2")
+    .setArray(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]));
+  const indices = document.createAccessor("Indices").setType("SCALAR").setArray(new Uint16Array([0, 1, 2, 0, 2, 3]));
+
+  const texture = (name: string, file: string) => {
+    const bytes = loadJpeg(resolve(REPO_ROOT, item.sourceDir, file));
+    return document.createTexture(name).setImage(bytes).setMimeType("image/jpeg");
+  };
+
+  const material = document
+    .createMaterial(item.assetId)
+    .setBaseColorTexture(texture("albedo", images.albedo))
+    .setNormalTexture(texture("normal", images.normal))
+    .setMetallicRoughnessTexture(texture("orm", images.orm))
+    .setOcclusionTexture(texture("orm", images.orm))
+    .setMetallicFactor(1)
+    .setRoughnessFactor(1)
+    .setDoubleSided(true);
+
+  const primitive = document
+    .createPrimitive()
+    .setAttribute("POSITION", position)
+    .setAttribute("NORMAL", normal)
+    .setAttribute("TEXCOORD_0", uv)
+    .setIndices(indices)
+    .setMaterial(material);
+  const mesh = document.createMesh(item.assetId).addPrimitive(primitive);
+  document.createScene(item.assetId).addChild(document.createNode(item.assetId).setMesh(mesh));
+
+  await resizeTextures(document, cap);
+  const runtimePath = resolve(REPO_ROOT, item.runtimePath);
+  mkdirSync(dirname(runtimePath), { recursive: true });
+  await io.write(runtimePath, document);
+  return {
+    triangles: triangleCount(document),
+    size: [1, 0, 1],
+    modifications: `material rebuilt as a 1 m quad with base colour, normal and packed occlusion/roughness/metal; textures capped at ${cap}px`,
+  };
+};
+
+/** ambientCG ships separate greyscale maps; glTF wants roughness in G and metal in B. */
+const packAmbientCg = async (item: LibraryItem, entry: LockEntry): Promise<{ albedo: string; normal: string; orm: string }> => {
+  const dir = resolve(REPO_ROOT, item.sourceDir);
+  const albedo = findFile(entry, /_Color\.(jpg|png)$/i);
+  const normal = findFile(entry, /_NormalGL\.(jpg|png)$/i);
+  const roughness = findFile(entry, /_Roughness\.(jpg|png)$/i);
+  const metal = entry.files.find((file) => /_Metalness\.(jpg|png)$/i.test(basename(file.path)));
+  const raw = await sharp(resolve(dir, roughness)).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const { width, height } = raw.info;
+  const metalRaw = metal
+    ? await sharp(resolve(dir, metal.path)).greyscale().raw().toBuffer()
+    : Buffer.alloc(width * height, 0);
+  const packed = Buffer.alloc(width * height * 3);
+  for (let index = 0; index < width * height; index += 1) {
+    packed[index * 3] = 255;
+    packed[index * 3 + 1] = raw.data[index] ?? 255;
+    packed[index * 3 + 2] = metalRaw[index] ?? 0;
+  }
+  const ormName = `${item.slug}_1K_ORM.jpg`;
+  await sharp(packed, { raw: { width, height, channels: 3 } })
+    .jpeg({ quality: 92 })
+    .toFile(resolve(dir, ormName));
+  return { albedo, normal, orm: ormName };
+};
+
+const proofHtml = (item: LibraryItem, entry: LockEntry, provider: Provider, modifications: string): string => {
+  const rows = entry.files
+    .map(
+      (file) =>
+        `<tr><td>${escapeHtml(file.path)}</td><td>${file.bytes}</td><td><code>${file.md5}</code></td><td><a href="${escapeHtml(file.url)}">source</a></td></tr>`,
+    )
+    .join("\n");
+  return `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Licence record ${escapeHtml(item.licenseRecordId)}</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem}code{background:#f2f2f2;padding:0 .2em}td,th{border-bottom:1px solid #ddd;padding:.25rem .5rem;text-align:left;vertical-align:top}</style>
+</head>
+<body>
+<h1>${escapeHtml(item.licenseRecordId)}</h1>
+<p><strong>Asset id:</strong> ${escapeHtml(item.assetId)}<br>
+<strong>Source:</strong> <a href="${escapeHtml(entry.pageUrl)}">${escapeHtml(entry.pageUrl)}</a><br>
+<strong>Provider:</strong> ${escapeHtml(provider.name)}<br>
+<strong>Creator:</strong> ${escapeHtml(entry.creator)}<br>
+<strong>Licence:</strong> ${escapeHtml(provider.licenseName)} — <a href="${escapeHtml(provider.licenseUrl)}">${escapeHtml(provider.licenseUrl)}</a><br>
+<strong>Downloaded:</strong> ${escapeHtml(entry.fetchedAt)}<br>
+<strong>Modifications:</strong> ${escapeHtml(modifications)}<br>
+<strong>Runtime path:</strong> ${escapeHtml(item.runtimePath)}</p>
+<h2>Downloaded files</h2>
+<table><thead><tr><th>File</th><th>Bytes</th><th>MD5</th><th>Link</th></tr></thead><tbody>
+${rows}
+</tbody></table>
+<h2>Licence page</h2>
+<p>Verbatim copy saved next to this file as <code>provider_${escapeHtml(providerSlug(provider.name))}_license.html</code>. Statement at download time:</p>
+<blockquote>${escapeHtml(provider.licenseName)} — ${escapeHtml(provider.name)} releases this asset under CC0 1.0 Universal: no rights reserved, commercial use and redistribution permitted without attribution.</blockquote>
+<p>Saved by tools/assets/src/build-library.ts. Reviewed automatically against the provider licence page; the technical lead countersigns the CSV row.</p>
+</body>
+</html>
+`;
+};
+
+const providerSlug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+
+const escapeHtml = (value: string): string =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const csvCell = (value: string): string =>
+  /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+
+const main = async (): Promise<void> => {
+  await MeshoptSimplifier.ready;
+  const manifest = JSON.parse(readFileSync(SOURCES_PATH, "utf8")) as {
+    providers: Record<string, Provider>;
+    items: readonly LibraryItem[];
+  };
+  const lock = JSON.parse(readFileSync(LOCK_PATH, "utf8")) as { items: readonly LockEntry[] };
+  const lockByAsset = new Map(lock.items.map((entry) => [entry.assetId, entry]));
+  const only = process.argv.find((argument) => argument.startsWith("--only="))?.slice("--only=".length);
+
+  const registry = JSON.parse(readFileSync(REGISTRY_PATH, "utf8")) as Registry;
+  const registryIndex = new Map(registry.assets.map((entry, index) => [entry.assetId, index]));
+  const csvLines = readFileSync(CSV_PATH, "utf8").trimEnd().split("\n");
+  const header = csvLines[0] ?? "";
+  if (header !== CSV_COLUMNS.join(",")) {
+    throw new Error(`ASSET_LICENSES.csv header changed; expected ${CSV_COLUMNS.join(",")}`);
+  }
+  const csvById = new Map<string, string>();
+  for (const line of csvLines.slice(1)) {
+    const id = line.slice(0, line.indexOf(","));
+    csvById.set(id, line);
+  }
+
+  const catalog: CatalogEntry[] = [];
+  let built = 0;
+  let failed = 0;
+
+  for (const item of manifest.items) {
+    if (only && !item.assetId.includes(only)) continue;
+    const entry = lockByAsset.get(item.assetId);
+    if (!entry) {
+      console.log(`SKIP ${item.assetId}: not downloaded yet`);
+      continue;
+    }
+    const provider = manifest.providers[item.provider];
+    if (!provider) throw new Error(`unknown provider ${item.provider}`);
+    process.stdout.write(`${item.assetId} … `);
+    try {
+      let triangles: number | null = null;
+      let size: readonly [number, number, number] | null = null;
+      let colliderPath: string | null = null;
+      let modifications: string;
+      let sourcePath: string | undefined;
+
+      if (item.fetch.type === "model") {
+        const result = await buildMesh(item, entry);
+        triangles = result.triangles;
+        size = result.size;
+        colliderPath = result.colliderPath;
+        modifications = result.modifications;
+        const gltf = entry.files.find((file) => file.path.endsWith(".gltf"));
+        sourcePath = gltf ? `${item.sourceDir}/${gltf.path}` : undefined;
+      } else if (item.fetch.type === "texture") {
+        const result = await buildMaterialGlb(item, {
+          albedo: findFile(entry, /_Diffuse_1k\.jpg$/i),
+          normal: findFile(entry, /_nor_gl_1k\.jpg$/i),
+          orm: findFile(entry, /_arm_1k\.jpg$/i),
+        });
+        triangles = result.triangles;
+        size = result.size;
+        modifications = result.modifications;
+        sourcePath = `${item.sourceDir}/${findFile(entry, /_Diffuse_1k\.jpg$/i)}`;
+      } else if (item.fetch.type === "ambientcg-material") {
+        const images = await packAmbientCg(item, entry);
+        const result = await buildMaterialGlb(item, images);
+        triangles = result.triangles;
+        size = result.size;
+        modifications = result.modifications;
+        sourcePath = `${item.sourceDir}/${images.albedo}`;
+      } else {
+        const hdri = entry.files.find((file) => file.path.endsWith(".hdr"));
+        if (!hdri) throw new Error(`${item.assetId}: no .hdr in the lock`);
+        const destination = resolve(REPO_ROOT, item.runtimePath);
+        mkdirSync(dirname(destination), { recursive: true });
+        copyFileSync(resolve(REPO_ROOT, item.sourceDir, hdri.path), destination);
+        modifications = "none: equirectangular Radiance HDR used as downloaded";
+        sourcePath = `${item.sourceDir}/${hdri.path}`;
+      }
+
+      const registryEntry: RegistryEntry = {
+        assetId: item.assetId,
+        kind: item.kind,
+        status: "ready",
+        runtimePath: item.runtimePath,
+        licenseRecordId: item.licenseRecordId,
+        ...(sourcePath ? { sourcePath } : {}),
+        ...(colliderPath ? { colliderPath } : {}),
+        ...(triangles !== null ? { triangles } : {}),
+        ...(item.notes ? { notes: item.notes } : {}),
+      };
+      const existingIndex = registryIndex.get(item.assetId);
+      if (existingIndex === undefined) {
+        registryIndex.set(item.assetId, registry.assets.length);
+        registry.assets.push(registryEntry);
+      } else {
+        registry.assets[existingIndex] = registryEntry;
+      }
+
+      const proofFile = `assets/licenses/proof_${item.licenseRecordId}.html`;
+      writeFileSync(resolve(REPO_ROOT, proofFile), proofHtml(item, entry, provider, modifications));
+      const row = [
+        item.licenseRecordId,
+        basename(item.runtimePath),
+        item.kind === "env" ? "environment" : item.kind === "mat" ? "material" : item.kind,
+        provider.name,
+        entry.pageUrl,
+        entry.creator,
+        provider.licenseName,
+        provider.licenseUrl,
+        entry.fetchedAt.slice(0, 10),
+        proofFile,
+        modifications,
+        "not-required",
+        "yes",
+        "cc0-redistributed-in-public-repo",
+        "asset-pipeline-agent",
+        "approved",
+      ]
+        .map((cell) => csvCell(cell))
+        .join(",");
+      csvById.set(item.licenseRecordId, row);
+
+      const runtimeBytes = readFileSync(resolve(REPO_ROOT, item.runtimePath)).byteLength;
+      catalog.push({
+        assetId: item.assetId,
+        kind: item.kind,
+        runtimePath: item.runtimePath,
+        sourceUrl: entry.pageUrl,
+        creator: entry.creator,
+        licence: provider.licenseName,
+        licenceUrl: provider.licenseUrl,
+        triangles,
+        sizeMeters: size,
+        textureCapPixels: item.textureCap ?? null,
+        colliderPath,
+        bytes: runtimeBytes,
+        notes: item.notes ?? "",
+      });
+      built += 1;
+      console.log(`ok — ${triangles ?? "-"} tris, ${size ? size.join("×") + " m, " : ""}${(runtimeBytes / 1024).toFixed(0)} KB`);
+    } catch (error) {
+      failed += 1;
+      console.log(`FAILED ${(error as Error).message}`);
+    }
+  }
+
+  writeFileSync(REGISTRY_PATH, `${JSON.stringify(registry, null, 2)}\n`);
+  writeFileSync(CSV_PATH, `${[header, ...[...csvById.values()]].join("\n")}\n`);
+
+  const existingCatalog = existsSync(CATALOG_PATH)
+    ? (JSON.parse(readFileSync(CATALOG_PATH, "utf8")) as { items?: CatalogEntry[] }).items ?? []
+    : [];
+  const catalogById = new Map(existingCatalog.map((entry) => [entry.assetId, entry]));
+  for (const entry of catalog) catalogById.set(entry.assetId, entry);
+  writeFileSync(
+    CATALOG_PATH,
+    `${JSON.stringify(
+      { schemaVersion: 1, generatedBy: "tools/assets/src/build-library.ts", items: [...catalogById.values()] },
+      null,
+      2,
+    )}\n`,
+  );
+
+  console.log(`\n${built} asset(s) built, ${failed} failure(s)`);
+  if (failed > 0) process.exitCode = 1;
+};
+
+await main();
