@@ -13,3 +13,32 @@ material is metalness-workflow and needs an environment).
 material's height map, and keeps the material's textures. That is the only way
 the current engine can show relief on a wall: the standard material has no
 displacement and no parallax, so a flat quad can never read as cut earth.
+
+## Getting a scan out of Sketchfab
+
+A Sketchfab download needs the account's session cookie, so a plain `curl` on the
+archive URL returns 401 and there is no download directory to copy from. Two
+steps do it:
+
+1. In a browser signed in to Sketchfab, fetch the model's download endpoint from
+   the model page itself, so the cookie comes along, and read the signed URL out
+   of the JSON it returns:
+
+   ```js
+   const r = await fetch("/i/models/<uid>/download", { credentials: "include" });
+   const j = await r.json();   // j.latest.glb[*].url
+   ```
+
+   That answers with `/i/archives/latest?archiveType=glb&model=<uid>&textureMaxResolution=1024`
+   style links; fetching one of those returns `{ url, size }` where `url` is a
+   signed S3 link.
+
+2. `curl` that S3 URL anywhere. It carries its own signature, so no cookie is
+   needed: `curl -o out.glb "$url"`.
+
+`textureMaxResolution=1024` gives the ~1 MB GLB rather than the 15 MB 4k one.
+
+A photogrammetry scan carries its detail in the baked albedo, not in the
+geometry. Swapping its material for a flat tiling material removes the baked
+occlusion and the object stops reading: check a scan with its own texture before
+judging it.
