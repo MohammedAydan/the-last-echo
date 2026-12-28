@@ -43,6 +43,8 @@ export interface AssetRegistryEntry {
    * that would only cost a draw call, or true for a small thing that must read.
    */
   readonly shadowCaster?: boolean;
+  /** Per-channel albedo multiplier applied at load; absent leaves the texture alone. */
+  readonly albedoGrade?: readonly [number, number, number];
 }
 
 export interface AssetRegistry {

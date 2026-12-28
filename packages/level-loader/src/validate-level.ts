@@ -35,6 +35,8 @@ export interface ResolvedEntity {
   readonly asset: ResolvedAsset;
   readonly position: readonly [number, number, number];
   readonly yaw: number;
+  /** Lean about the entity's own X axis, in degrees; absent means upright. */
+  readonly pitch?: number;
   readonly scale: number;
   readonly interactive: boolean;
   readonly interactionId?: string;
@@ -251,6 +253,7 @@ export const resolveLevel = (
       asset: resolved.value,
       position: entity.position,
       yaw: entity.yaw,
+      ...(entity.pitch === undefined ? {} : { pitch: entity.pitch }),
       scale: entity.scale ?? 1,
       interactive: entity.interactive,
       ...(entity.interactionId === undefined ? {} : { interactionId: entity.interactionId }),

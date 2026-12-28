@@ -3296,29 +3296,6 @@
       ]
     },
     {
-      "assetId": "env.terrain.giza_plateau",
-      "kind": "env",
-      "status": "ready",
-      "runtimePath": "assets/runtime/env/terrain_giza_plateau.glb",
-      "licenseRecordId": "USGS_GIZA_PLATEAU",
-      "sourcePath": "assets/source/scout_giza_terrain/giza_plateau_terrain.gltf",
-      "colliderPath": "assets/runtime/env/terrain_giza_plateau_collider.glb",
-      "triangles": 39999,
-      "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l1.glb",
-          "triangles": 1199
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/terrain_giza_plateau_l2.glb",
-          "triangles": 299
-        }
-      ]
-    },
-    {
       "assetId": "env.rock.sand_rocks_small_01",
       "kind": "env",
       "status": "ready",
@@ -4176,6 +4153,11 @@
           "runtimePath": "assets/runtime/lod/sandbag_pile_scan_01_l1.glb",
           "triangles": 2030
         }
+      ],
+      "albedoGrade": [
+        0.62,
+        0.55,
+        0.48
       ]
     },
     {
@@ -4187,7 +4169,12 @@
       "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
       "triangles": 1000,
       "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant.",
-      "shadowCaster": true
+      "shadowCaster": true,
+      "albedoGrade": [
+        0.62,
+        0.55,
+        0.48
+      ]
     },
     {
       "assetId": "prop.sandbag.scan_02",
@@ -4198,7 +4185,12 @@
       "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
       "triangles": 1000,
       "notes": "Scanned burlap sack, compressed variant: settled 0.40, wider. Bottom course of a stack.",
-      "shadowCaster": true
+      "shadowCaster": true,
+      "albedoGrade": [
+        0.62,
+        0.55,
+        0.48
+      ]
     },
     {
       "assetId": "prop.sandbag.scan_03",
@@ -4209,7 +4201,12 @@
       "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
       "triangles": 1000,
       "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped.",
-      "shadowCaster": true
+      "shadowCaster": true,
+      "albedoGrade": [
+        0.62,
+        0.55,
+        0.48
+      ]
     },
     {
       "assetId": "prop.sandbag.scan_04",
@@ -4220,7 +4217,12 @@
       "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",
       "triangles": 1000,
       "notes": "Scanned burlap sack, flat variant: settled 0.33. Top course and half-buried bags.",
-      "shadowCaster": true
+      "shadowCaster": true,
+      "albedoGrade": [
+        0.62,
+        0.55,
+        0.48
+      ]
     },
     {
       "assetId": "prop.table.small_01",

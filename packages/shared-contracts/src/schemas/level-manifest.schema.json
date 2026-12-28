@@ -123,6 +123,12 @@
             "minimum": -360,
             "maximum": 360
           },
+          "pitch": {
+            "type": "number",
+            "minimum": -45,
+            "maximum": 45,
+            "description": "Lean about the entity's own X axis, in degrees. Negative tips the top toward -Z. A stacked bag leans into its neighbour instead of standing to attention."
+          },
           "interactive": {
             "type": "boolean"
           },

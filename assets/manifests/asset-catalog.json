@@ -2263,25 +2263,6 @@
       "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "env.terrain.giza_plateau",
-      "kind": "env",
-      "runtimePath": "assets/runtime/env/terrain_giza_plateau.glb",
-      "sourceUrl": "",
-      "creator": "USGS elevation data, masked by the terrain scout",
-      "licence": "USGS (public domain) / per delivery",
-      "licenceUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
-      "triangles": 39999,
-      "sizeMeters": [
-        4000,
-        109.01,
-        4000
-      ],
-      "textureCapPixels": 1024,
-      "colliderPath": "assets/runtime/env/terrain_giza_plateau_collider.glb",
-      "bytes": 727952,
-      "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned."
-    },
-    {
       "assetId": "env.rock.sand_rocks_small_01",
       "kind": "env",
       "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
