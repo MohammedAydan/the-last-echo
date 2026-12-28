@@ -24,6 +24,7 @@ import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
 import { buildStructures } from "./visuals/structures.js";
+import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -141,6 +142,21 @@ export const buildScene = (
   // read as white lens shapes lying along it, so they stay out of the scene.
   if (skyTextures === null) buildDunes(root, bounds, materials);
   const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
+
+  // The excavations are authored as hundreds of small boxes and balls: one
+  // draw each. They never move, so each is welded per material inside a spatial
+  // chunk, which keeps frustum culling and leaves room for a coarser variant
+  // later. The chunk size is the level's, not a number baked in here.
+  const mergeChunk = groundCells?.size ?? DEFAULT_GROUND_GRID.size;
+  let mergedStructureDraws = 0;
+  for (const spec of structures) {
+    if (spec.kind !== "excavation" && spec.kind !== "trench") continue;
+    const group = root.findByName(`structure:${spec.id}`) as Entity | null;
+    if (group === null) continue;
+    const draws = mergeStaticGroup(app, group, { chunkSize: mergeChunk });
+    if (draws >= 0) mergedStructureDraws += draws;
+  }
+  void mergedStructureDraws;
 
   const standInMaterials: StandardMaterial[] = [];
 
