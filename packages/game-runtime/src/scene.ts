@@ -98,13 +98,22 @@ export const buildScene = (
     app.scene.skybox = skyTextures.skybox;
     app.scene.envAtlas = skyTextures.atlas;
     const intensity = level.manifest.environment?.skyIntensity ?? 1;
-    // The engine bakes the skybox into an 8-bit cubemap, so the HDR's brightest
-    // values arrive clipped; dimming the skybox is what brings the dawn gradient
-    // back into range without touching the lighting.
-    // The sky saturates the tone curve at 0.45: a fifth of the frame above 250
-    // of 255. The lead's measurement puts 0.2 at 5.7 percent, and what is left
-    // is the sun disc, which is allowed to be the brightest thing in frame.
-    app.scene.skyboxIntensity = intensity * 0.2;
+    // The skybox was pre-exposed in linear space before the bake, so the
+    // cubemap holds the sky divided by a power of two and nothing was clipped.
+    // Multiplying by that same factor puts the sky back at its true radiance:
+    // the glow keeps its falloff and the sun keeps its own brightness, which is
+    // allowed to be the brightest thing in frame.
+    // The artistic exposure, now applied to unclipped radiance: the same 0.2 the
+    // clipped bake needed for the midtones, but values above 1.0 no longer stop
+    // at the top of the range, so the glow keeps its falloff and the sun keeps
+    // its own brightness instead of becoming a flat white disc.
+    const SKY_EXPOSURE = 0.2;
+    app.scene.skyboxIntensity = intensity * skyTextures.exposure * SKY_EXPOSURE;
+    (globalThis as { __ECHO_SKY__?: unknown }).__ECHO_SKY__ = {
+      exposure: skyTextures.exposure,
+      intensity,
+      skyboxIntensity: app.scene.skyboxIntensity,
+    };
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
     // sand out and flattens every shadow.

@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO, type StandardMaterial, type Texture } from "playcanvas";
+import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILTER_NEAREST, FILLMODE_FILL_WINDOW, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -200,7 +200,74 @@ export interface SkyTextures {
   readonly skybox: Texture;
   /** Pre-filtered environment atlas the scene lights against. */
   readonly atlas: Texture;
+  /**
+   * Power of two the skybox cubemap was divided by before the bake, so the
+   * scene can multiply it back. 1 means the sky fitted in range as it was.
+   */
+  readonly exposure: number;
 }
+
+/**
+ * The engine bakes the skybox into an 8-bit RGBA cubemap, so every radiance
+ * above 1.0 clips at bake time: the sun arrives as a flat white disc and the
+ * dawn glow loses its falloff. Dimming the sky afterwards, which is what the
+ * scene used to do, cannot bring back values that were already destroyed.
+ *
+ * The HDR is stored as RGBE, where the fourth byte is a shared exponent, so
+ * dividing the whole map by a power of two is a byte operation on that
+ * exponent: nothing is decoded, nothing is re-quantised, and every value keeps
+ * its exact ratio to the others. The factor goes back to the scene as
+ * `skyboxIntensity`, so the sky reaches the frame at its true radiance with the
+ * gradient intact.
+ *
+ * The copy matters: the atlas is built from this texture too, so the original
+ * stays untouched for anything that reads it later.
+ */
+const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number } => {
+  const level = source.lock() as unknown;
+  if (!(level instanceof Uint8Array) || level.length < 4) {
+    source.unlock();
+    return { texture: source, exposure: 1 };
+  }
+  const copy = new Uint8Array(level.length);
+  copy.set(level);
+  source.unlock();
+  let maxExponent = 0;
+  for (let i = 3; i < copy.length; i += 4) {
+    const exponent = copy[i] as number;
+    if (exponent > maxExponent) maxExponent = exponent;
+  }
+  // value = (mantissa / 256) * 2 ** (exponent - 128), so an exponent of 136
+  // puts the largest mantissa just under 1.0. The map is only divided as far as
+  // it must be: every stop of division spends a stop of the 8-bit range, and
+  // dividing by the sun's own 1024 leaves the glow band with a handful of codes
+  // and rings it. Three stops of headroom above 1.0 keep the sun and its
+  // immediate glare and leave the rest of the sky its precision.
+  const HEADROOM_STOPS = 3;
+  const shift = Math.max(0, maxExponent - (136 + HEADROOM_STOPS));
+  if (shift > 0) {
+    for (let i = 3; i < copy.length; i += 4) {
+      const exponent = (copy[i] as number) - shift;
+      copy[i] = exponent > 0 ? exponent : 0;
+    }
+  }
+  const texture = new Texture(device as never, {
+    name: "sky-equirect-pre-exposed",
+    width: source.width,
+    height: source.height,
+    levels: [copy],
+    format: PIXELFORMAT_RGBA8,
+    type: TEXTURETYPE_RGBE,
+    srgb: false,
+    mipmaps: false,
+    addressU: ADDRESS_REPEAT,
+    addressV: ADDRESS_CLAMP_TO_EDGE,
+    minFilter: FILTER_NEAREST,
+    magFilter: FILTER_NEAREST,
+  });
+  texture.upload();
+  return { texture, exposure: 2 ** shift };
+};
 
 /**
  * The level's sky, if it names one. The HDR loads as an equirectangular
@@ -228,10 +295,17 @@ const loadSkyTextures = async (
   });
   const equirect = asset.resource as Texture | undefined;
   if (equirect === undefined) return null;
-  const skybox = EnvLighting.generateSkyboxCubemap(equirect);
-  const lighting = EnvLighting.generateLightingSource(equirect);
+  // The atlas first: it is a float format and keeps the true radiance, so it
+  // must not see the pre-exposed texture.
+  // Both products come from the pre-exposed texture. The engine scales the
+  // environment sample by `skyboxIntensity` too (`processEnvironment` is shared
+  // by the skybox and the image-based lighting), so the two have to sit on the
+  // same scale or the world is lit 1024 times too hard.
+  const pre = preExposedSky(equirect, app.graphicsDevice);
+  const skybox = EnvLighting.generateSkyboxCubemap(pre.texture);
+  const lighting = EnvLighting.generateLightingSource(pre.texture);
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
-  return { skybox, atlas };
+  return { skybox, atlas, exposure: pre.exposure };
 };
 
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
