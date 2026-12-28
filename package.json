@@ -39,7 +39,8 @@
     "props:sheet": "tsx tools/capture/src/prop-sheet.ts",
     "build:site-kit": "tsx tools/assets/src/build-site-kit.ts",
     "check:desktop-bundle": "tsx tools/build/check-desktop-bundle.ts",
-    "build:recorder": "tsx tools/assets/src/build-recorder.ts"
+    "build:recorder": "tsx tools/assets/src/build-recorder.ts",
+    "cost": "tsx tools/capture/src/cost.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
