@@ -49,6 +49,34 @@ const ring = (
   }
 };
 
+/**
+ * A cut face in section: the wall is built as horizontal beds, each receding a
+ * little differently, so the ground shows layers and relief instead of one flat
+ * plane of sand.
+ */
+const strataRing = (
+  parent: Entity,
+  name: string,
+  outerW: number,
+  outerD: number,
+  innerW: number,
+  innerD: number,
+  bottom: number,
+  top: number,
+  ctx: StructureContext,
+): number => {
+  const beds = 5;
+  const height = top - bottom;
+  for (let index = 0; index < beds; index += 1) {
+    const bedBottom = bottom + (height * index) / beds;
+    const bedTop = bottom + (height * (index + 1)) / beds;
+    // The worked face recedes in uneven steps: 0, 3.5, 7 cm and so on.
+    const recess = ((index * 7) % 3) * 0.035;
+    ring(parent, `${name}-bed${index}`, outerW, outerD, innerW + recess * 2, innerD + recess * 2, bedBottom, bedTop, ctx.lib.strata);
+  }
+  return beds;
+};
+
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, depth, d] = spec.size;
   const ledge = Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
@@ -57,8 +85,8 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   const floorD = d - ledge * 4;
 
   box(group, "floor", [floorW, 0.3, floorD], [0, -depth + 0.15, 0], ctx.lib.sandCutBox);
-  ring(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx.lib.sandCutBox);
-  ring(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx.lib.sandCutBox);
+  strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx);
+  strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx);
 
   // Timber edge boards along the near rim: the safety rail every open cut has.
   const boardY = 0.06;
@@ -75,9 +103,43 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
 const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, depth, d] = spec.size;
   const wall = Math.min(0.55, Math.min(w, d) * 0.18);
-  box(group, "floor", [w - wall * 2, 0.25, d - wall * 2], [0, -depth + 0.12, 0], ctx.lib.sandCutBox);
-  ring(group, "walls", w, d, w - wall * 2, d - wall * 2, -depth, 0, ctx.lib.sandCutBox);
-  return 5;
+  const floorW = w - wall * 2;
+  const floorD = d - wall * 2;
+  let count = 0;
+
+  box(group, "floor", [floorW, 0.25, floorD], [0, -depth + 0.12, 0], ctx.lib.sandCutBox);
+  strataRing(group, "walls", w, d, floorW, floorD, -depth, 0, ctx);
+  count += 6;
+
+  // The floor is trodden, not poured: overlapping patches of reworked sand at
+  // slightly different levels, rubble from the last lift, and a plank walkway.
+  const patches: readonly (readonly [number, number, number, number, number])[] = [
+    [-floorW * 0.22, -floorD * 0.18, floorW * 0.44, floorD * 0.52, 0.05],
+    [floorW * 0.24, floorD * 0.1, floorW * 0.38, floorD * 0.44, 0.03],
+    [floorW * 0.02, floorD * 0.34, floorW * 0.32, floorD * 0.22, 0.075],
+    [-floorW * 0.3, floorD * 0.3, floorW * 0.26, floorD * 0.24, 0.02],
+  ];
+  for (const [x, z, patchW, patchD, lift] of patches) {
+    box(group, "trodden", [patchW, 0.09, patchD], [x, -depth + 0.24 + lift, z], ctx.lib.sandCutBox, false);
+    count += 1;
+  }
+  for (let index = 0; index < 8; index += 1) {
+    const across = ((index * 37) % 11) / 11 - 0.5;
+    const along = ((index * 53) % 7) / 7 - 0.5;
+    ball(
+      group,
+      `rubble-${index}`,
+      [0.14 + (index % 3) * 0.05, 0.1, 0.13],
+      [across * floorW * 0.8, -depth + 0.27, along * floorD * 0.7],
+      ctx.lib.sandCutBox,
+      false,
+    );
+    count += 1;
+  }
+  box(group, "walkway", [floorW * 0.7, 0.06, 0.42], [0, -depth + 0.3, floorD * 0.16], ctx.lib.timber);
+  box(group, "walkway-plank", [floorW * 0.4, 0.05, 0.3], [floorW * 0.12, -depth + 0.29, -floorD * 0.2], ctx.lib.timber, false);
+  count += 2;
+  return count;
 };
 
 const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
