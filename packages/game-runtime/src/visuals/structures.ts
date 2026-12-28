@@ -65,13 +65,15 @@ const ring = (
  * material alone cannot give that: the scan is one patch of one bed.
  */
 const STRATA_BANDS: readonly { readonly thickness: number; readonly tint: number }[] = [
-  { thickness: 0.19, tint: 0.84 },
-  { thickness: 0.07, tint: 0.58 },
-  { thickness: 0.14, tint: 1.04 },
-  { thickness: 0.05, tint: 0.66 },
-  { thickness: 0.22, tint: 1.12 },
-  { thickness: 0.11, tint: 0.78 },
-  { thickness: 0.22, tint: 1.0 },
+  { thickness: 0.13, tint: 0.92 },
+  { thickness: 0.08, tint: 0.80 },
+  { thickness: 0.11, tint: 1.0 },
+  { thickness: 0.07, tint: 0.86 },
+  { thickness: 0.14, tint: 0.95 },
+  { thickness: 0.09, tint: 0.78 },
+  { thickness: 0.12, tint: 1.02 },
+  { thickness: 0.10, tint: 0.9 },
+  { thickness: 0.16, tint: 0.97 },
 ];
 
 /** Which bed a height falls in, and how close it is to that bed's edge. */
@@ -142,8 +144,11 @@ const cutFace = (
     // it, and the seam between them is a groove the sun rakes across. Without
     // this the beds are a colour change on a flat wall, which reads as paint.
     const band = strataBand(fromBottom);
-    const bedStep = (band.tint - 1) * 0.06;
-    const seam = band.edge < 0.06 ? (0.06 - band.edge) * 0.9 : 0;
+    const bedStep = (band.tint - 1) * 0.05;
+    // A joint between two beds is a shadowed groove a centimetre and a half
+    // deep, not a slot. At five centimetres it went black, and a black line
+    // across a wall reads as a drawn line.
+    const seam = band.edge < 0.04 ? (0.04 - band.edge) * 0.38 : 0;
     // Corners of a dug hole are not square: the edges spall where the face
     // turns, so the last half metre at each end falls away.
     const t = length === 0 ? 0 : along / length;
@@ -198,9 +203,16 @@ const cutFace = (
       // is the one thing that separates a rock surface from a wet one.
       const dust = Math.max(0, normalY);
       const band = strataBand((y - bottom) / height);
-      const tint = (1 + dust * 0.3) * band.tint;
+      // Within one bed the stone is not flat: grain, patches and hairline
+      // cracks move it a few per cent either way.
+      const along = (column / across) * length;
+      const grain = Math.sin(along * 3.1 + y * 7.3) * 0.03 + Math.sin(along * 11.7 - y * 3.9) * 0.02;
+      // The joint is shaded, not black: at a sixth of the bed's own brightness
+      // it reads as a recess instead of a hole.
+      const joint = band.edge < 0.02 ? 0.72 + band.edge * 14 : 1;
+      const tint = (1 + dust * 0.12) * band.tint * (1 + grain) * joint;
       // The dark beds are cooler: a chert band is grey-black, not brown-black.
-      const cool = band.tint < 0.7 ? 0.96 : 1;
+      const cool = band.tint < 0.85 ? 0.97 : 1;
       colors.push(tint * cool, tint * 0.99, tint * (0.95 / cool));
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
