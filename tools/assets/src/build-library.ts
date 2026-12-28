@@ -68,6 +68,12 @@ interface LibraryItem {
   readonly fetch: { readonly type: string; readonly resolution: string; readonly maps?: readonly string[] };
   readonly colourGrade?: { readonly saturation?: number; readonly brightness?: number };
   readonly triangleBudget?: number;
+  /**
+   * Longest side the asset should have in metres. Small scans arrive at the
+   * size they were captured at, which is not always the size the level places
+   * them at; this scales the mesh rather than leaving a silent mismatch.
+   */
+  readonly targetSizeMeters?: number;
   readonly textureCap?: number;
   readonly notes?: string;
 }
@@ -184,6 +190,18 @@ const multiply = (matrix: readonly number[], point: readonly [number, number, nu
 ];
 
 /** World-space bounding box in metres, measured from the POSITION accessors. */
+/** Uniformly scales every mesh in place, accessor bounds included. */
+const scaleMeshes = (document: Document, factor: number): void => {
+  for (const mesh of document.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const position = primitive.getAttribute("POSITION");
+      const array = position?.getArray();
+      if (!position || !array) continue;
+      for (let index = 0; index < array.length; index += 1) array[index] = (array[index] ?? 0) * factor;
+    }
+  }
+};
+
 const boundsWorld = (document: Document): { min: [number, number, number]; max: [number, number, number] } | null => {
   let min: [number, number, number] = [Infinity, Infinity, Infinity];
   let max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
@@ -309,6 +327,7 @@ const buildMesh = async (
   const budget = item.triangleBudget ?? before;
   const cap = item.textureCap ?? 1024;
   const ratio = before > budget ? Math.max(0.02, budget / before) : 1;
+  let scaleNote = "";
   let document = first;
   let triangles = before;
   for (const error of [0.001, 0.005, 0.02, 0.06]) {
@@ -322,6 +341,24 @@ const buildMesh = async (
     triangles = triangleCount(document);
     if (triangles <= budget) break;
   }
+  if (item.targetSizeMeters) {
+    const raw = boundsWorld(document);
+    const longest = raw ? Math.max(...sizeOf(raw)) : 0;
+    if (longest > 0) {
+      const factor = item.targetSizeMeters / longest;
+      scaleMeshes(document, factor);
+      scaleNote = `; scaled x${factor.toFixed(2)} to ${item.targetSizeMeters} m longest side (source ${longest.toFixed(2)} m)`;
+    }
+  }
+  // A budget nobody checks is a wish. Anything that misses it by more than
+  // double is a mesh that did not simplify at all — usually a scan whose
+  // topology has run out of legal collapses — and it fails the build here
+  // rather than arriving in a level at four times the intended cost.
+  if (triangles > budget * 2) {
+    throw new Error(
+      `${item.assetId}: ${triangles} triangles against a budget of ${budget} (over twice the budget). The mesh did not simplify; replace the source or raise the budget deliberately.`,
+    );
+  }
   await resizeTextures(document, cap);
   const box = boundsWorld(document);
   if (box) bakeOrigin(document, box);
@@ -330,7 +367,7 @@ const buildMesh = async (
   const runtimePath = resolve(REPO_ROOT, item.runtimePath);
   mkdirSync(dirname(runtimePath), { recursive: true });
   await io.write(runtimePath, document);
-  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px; origin rebaked to footprint centre, base at y=0; repacked as GLB`;
+  const modifications = `gltf-transform weld+simplify ${before}->${triangles} tris (budget ${budget}); textures capped at ${cap}px; origin rebaked to footprint centre, base at y=0${scaleNote}; repacked as GLB`;
   return { triangles, size, colliderPath, modifications };
 };
 
