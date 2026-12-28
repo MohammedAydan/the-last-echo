@@ -279,6 +279,28 @@ const reliefGrid = (heights: Float32Array): number[] => {
   return out;
 };
 
+/** Compress an image's contrast around its own mean, per channel. */
+const halveContrast = async (image: Buffer): Promise<Buffer> => {
+  const { data, info } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const count = info.width * info.height;
+  const sums = [0, 0, 0];
+  for (let index = 0; index < count; index += 1) {
+    for (let channel = 0; channel < 3; channel += 1) {
+      sums[channel] = (sums[channel] ?? 0) + (data[index * info.channels + channel] ?? 0);
+    }
+  }
+  const means = sums.map((sum) => sum / count);
+  const out = Buffer.alloc(count * 3);
+  for (let index = 0; index < count; index += 1) {
+    for (let channel = 0; channel < 3; channel += 1) {
+      const mean = means[channel] ?? 128;
+      const value = mean + ((data[index * info.channels + channel] ?? 0) - mean) * 0.5;
+      out[index * 3 + channel] = Math.round(Math.min(255, Math.max(0, value)));
+    }
+  }
+  return sharp(out, { raw: { width: info.width, height: info.height, channels: 3 } }).jpeg({ quality: 92 }).toBuffer();
+};
+
 const main = async (): Promise<void> => {
   const io = new NodeIO();
   const document = await io.read(MATERIAL_PATH);
@@ -317,8 +339,15 @@ const main = async (): Promise<void> => {
   }
   const ormJpeg = await sharp(orm, { raw: { width: SIZE, height: SIZE, channels: 3 } }).jpeg({ quality: 92 }).toBuffer();
 
-  // The albedo is the library build's, already graded by the lead to the
-  // plateau's stone: only the normal and the occlusion are rebuilt here.
+  // The albedo is the library build's, already graded to the plateau's stone.
+  // Its mineral veins arrive at photographic contrast, which on a wall this
+  // size reads as marble; half the contrast around its own mean keeps the
+  // streaks and loses the polish.
+  const albedoImage = albedo.getImage();
+  if (albedoImage !== null) {
+    const softened = await halveContrast(Buffer.from(albedoImage));
+    albedo.setImage(new Uint8Array(softened)).setMimeType("image/jpeg");
+  }
   material.getNormalTexture()?.setImage(new Uint8Array(normals)).setMimeType("image/jpeg");
   ormTexture.setImage(new Uint8Array(ormJpeg)).setMimeType("image/jpeg");
   await io.write(MATERIAL_PATH, document);

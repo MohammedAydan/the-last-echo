@@ -253,16 +253,19 @@ const pitFloor = (
       // scan carries its grain at that size, and stretched over two metres it
       // reads as a painted plane.
       uvs.push((x + w / 2) / 0.8, (z + d / 2) / 0.8);
-      // One colour across a floor is what makes it read as painted. A dug
-      // surface is patchy: damp clay where the middle is trodden, paler dry
-      // sand where it has been swept, and darker along the barrow ruts.
+      // One colour across a floor is what makes it read as painted, and hard
+      // patches make it read as boards. The tone is a sum of long waves, two to
+      // four metres, that overlap without edges: damp clay where the middle is
+      // trodden, paler where it has dried and been swept.
+      const wave =
+        Math.sin(x * 1.63 + 0.4) * Math.cos(z * 1.91 + 1.1) * 0.5 +
+        Math.sin(x * 1.07 - z * 0.83 + 2.3) * 0.3 +
+        Math.sin(x * 2.41 + z * 1.37 + 0.7) * 0.2;
       const damp = Math.exp(-((x * x) / (w * w * 0.09) + (z * z) / (d * d * 0.09)));
-      const patch = Math.sin(x * 1.7 + 0.4) * Math.sin(z * 2.3 + 1.1) * 0.5 + 0.5;
-      const swept = Math.sin(x * 0.6 + 2.1) * 0.5 + 0.5;
-      const rut = Math.exp(-(((z - 0.85) / 0.3) ** 2)) + Math.exp(-(((z - 1.25) / 0.3) ** 2));
-      const tone = 1.0 + patch * 0.16 - damp * 0.22 - rut * 0.1 + swept * 0.08;
+      const rut = Math.exp(-(((z - 0.85) / 0.45) ** 2)) + Math.exp(-(((z - 1.25) / 0.45) ** 2));
+      const tone = 1.0 + wave * 0.1 - damp * 0.16 - rut * 0.05;
       // Slightly warmer in the damp, cooler where it has dried out.
-      colors.push(tone * 1.0, tone * (0.99 - damp * 0.02), tone * (0.95 + damp * 0.03));
+      colors.push(tone, tone * (0.995 - damp * 0.015), tone * (0.97 + damp * 0.02));
     }
   }
   for (let row = 0; row < rows; row += 1) {
@@ -331,6 +334,37 @@ const pitInterior = (
   let count = 0;
   const floorY = -depth + 0.3;
   const rimY = 0.02;
+
+  // Clods: the lumps a pick leaves when it comes out of clay. Five to fifteen
+  // centimetres across, scattered where the floor was last worked, because a
+  // floor with no lumps in it is a floor that was swept, not dug.
+  for (let index = 0; index < 64; index += 1) {
+    const across = ((index * 37) % 23) / 23 - 0.5;
+    const deep = ((index * 53) % 19) / 19 - 0.5;
+    const size = 0.05 + ((index * 17) % 11) / 11 * 0.1;
+    ball(
+      group,
+      `clod-${index}`,
+      [size, size * 0.55, size * 0.8],
+      [across * floorW * 0.94, floorY + size * 0.16, deep * floorD * 0.94],
+      ctx.lib.sandCutBox,
+      false,
+    );
+    count += 1;
+  }
+
+  // Where the digging stopped: the last of the spoil sits in heaps on the
+  // floor, tipped short of the ramp. A floor with no spoil on it is a floor
+  // nobody has been working, whatever else is standing on it.
+  const heaps = [
+    { x: -floorW * 0.36, z: -floorD * 0.3, w: 2.6, h: 0.62, d: 1.8 },
+    { x: floorW * 0.3, z: -floorD * 0.34, w: 1.9, h: 0.44, d: 1.4 },
+    { x: floorW * 0.12, z: floorD * 0.3, w: 1.4, h: 0.3, d: 1.1 },
+  ];
+  for (const [index, heap] of heaps.entries()) {
+    ball(group, `spoil-heap-${index}`, [heap.w, heap.h, heap.d], [heap.x, floorY + heap.h * 0.22, heap.z], ctx.lib.sandCutBox);
+    count += 1;
+  }
 
   // Spoil along the foot of the face, heaviest where the wall is tallest.
   for (let index = 0; index < 18; index += 1) {
