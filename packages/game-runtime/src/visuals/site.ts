@@ -11,7 +11,7 @@ import { meshEntity, type MeshData } from "./mesh.js";
 import type { MaterialLibrary } from "./materials.js";
 
 export const SUN_AZIMUTH_DEG = 14;
-export const SUN_ELEVATION_DEG = 18;
+export const SUN_ELEVATION_DEG = 22;
 export const HORIZON_COLOUR = new Color(0.83, 0.76, 0.64);
 
 /** Unit vector from the site toward the sun. */
@@ -144,13 +144,13 @@ export interface LightingHandle {
 
 /** One shadow-casting sun, one cool sky fill, and filmic tone mapping. */
 export const buildLighting = (app: Application, parent: Entity, bounds: { x: number; z: number }): LightingHandle => {
-  app.scene.ambientLight = new Color(0.3, 0.34, 0.42);
+  app.scene.ambientLight = new Color(0.17, 0.19, 0.24);
 
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
     type: "directional",
     color: new Color(1, 0.88, 0.72),
-    intensity: 2.4,
+    intensity: 2.7,
     castShadows: true,
     shadowDistance: Math.min(90, Math.max(bounds.x, bounds.z) * 0.16),
     shadowResolution: 2048,
@@ -167,8 +167,8 @@ export const buildLighting = (app: Application, parent: Entity, bounds: { x: num
   const fill = new Entity("sky-fill");
   fill.addComponent("light", {
     type: "directional",
-    color: new Color(0.5, 0.62, 0.82),
-    intensity: 0.45,
+    color: new Color(0.52, 0.63, 0.82),
+    intensity: 0.3,
     castShadows: false,
   });
   fill.setEulerAngles(-38, SUN_AZIMUTH_DEG + 165, 0);
