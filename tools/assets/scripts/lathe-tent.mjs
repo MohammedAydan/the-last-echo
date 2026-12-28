@@ -81,30 +81,48 @@ const deviation = (y, x, z) => {
 };
 
 // --- the surface -------------------------------------------------------------
-const SEG = 32, RINGS = 18;
+// Rings are placed explicitly so one of them sits exactly on the eave: the cone
+// then starts from the wall's own top ring and converges to a point, which is
+// what stops the eave reading as a hat brim.
+const SEG = 32;
+const WALL_RINGS = 8, CONE_RINGS = 10;
 const pos = [], uv = [], idx = [];
-const P = (x, y, z) => { pos.push(x, y, z); };
-const UVp = (x, y) => { uv.push(((Math.atan2(z_ref, x) + Math.PI) / (2 * Math.PI)) * 8, (y / H) * 5); };
-let z_ref = 0;
-const ringStart = [];
-for (let r = 0; r <= RINGS; r += 1) {
-  const y = (r / RINGS) * H * 0.995;
-  ringStart.push(pos.length / 3);
+const ringStart = [], ringY = [];
+const UV_ACROSS = 4, UV_UP = 2.5;
+for (let r = 0; r <= WALL_RINGS; r += 1) {
+  const y = (r / WALL_RINGS) * WALL_H;
+  ringY.push(y); ringStart.push(pos.length / 3);
   for (let s = 0; s < SEG; s += 1) {
     const a = (s / SEG) * Math.PI * 2;
     const cx = Math.cos(a), cz = Math.sin(a);
     const base = radiusAt(y);
     const rad = Math.max(0.02, base + deviation(y, cx * base, cz * base));
-    P(cx * rad, y, cz * rad);
-    uv.push((s / SEG) * 8, (y / H) * 5);
+    pos.push(cx * rad, y, cz * rad);
+    uv.push((s / SEG) * UV_ACROSS, (y / H) * UV_UP);
   }
 }
-const cellRadius = (r, s) => {
-  const v = (ringStart[r] + s) * 3;
-  return Math.hypot(pos[v], pos[v + 2]);
-};
+// the eave ring, per segment: the cone is welded to exactly these radii
+const eaveIdx = ringStart[WALL_RINGS];
+const eaveR = [];
+for (let s = 0; s < SEG; s += 1) {
+  const v = (eaveIdx + s) * 3;
+  eaveR.push(Math.hypot(pos[v], pos[v + 2]));
+}
+const coneTop = 0.97;
+for (let c = 1; c <= CONE_RINGS; c += 1) {
+  const t = 0.04 + ((c - 1) / (CONE_RINGS - 1)) * (coneTop - 0.04);
+  const y = WALL_H + t * (H - WALL_H);
+  ringY.push(y); ringStart.push(pos.length / 3);
+  for (let s = 0; s < SEG; s += 1) {
+    const a = (s / SEG) * Math.PI * 2;
+    const rad = Math.max(0.01, eaveR[s] * (1 - t));
+    pos.push(Math.cos(a) * rad, y, Math.sin(a) * rad);
+    uv.push((s / SEG) * UV_ACROSS, (y / H) * UV_UP);
+  }
+}
+const RINGS = ringStart.length - 1;
 for (let r = 0; r < RINGS; r += 1) {
-  const yMid = ((r + 0.5) / RINGS) * H;
+  const yMid = (ringY[r] + ringY[r + 1]) / 2;
   for (let s = 0; s < SEG; s += 1) {
     const s2 = (s + 1) % SEG;
     const aMid = ((s + 0.5) / SEG) * Math.PI * 2;
@@ -115,8 +133,9 @@ for (let r = 0; r < RINGS; r += 1) {
     idx.push(a0, b0, b1, a0, b1, a1);
   }
 }
+// a single apex point, so the ridge is pointed and the pole leaves from one place
 const apex = pos.length / 3;
-P(0, H, 0); uv.push(0.5, 5);
+pos.push(0, H, 0); uv.push(0.5, UV_UP);
 for (let s = 0; s < SEG; s += 1) idx.push(ringStart[RINGS] + s, apex, ringStart[RINGS] + (s + 1) % SEG);
 const body = { pos: pos.slice(), uv: uv.slice(), idx: idx.slice() };
 
@@ -213,8 +232,17 @@ const rope = { pos: [], uv: [], idx: [] };
 const PEG_R = R + PEG_OUT;
 for (let i = 0; i < 8; i += 1) {
   const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-  const eaveR = radiusAt(WALL_H) + deviation(WALL_H, Math.cos(a) * R, Math.sin(a) * R) + 0.01;
-  tube(rope, [Math.cos(a) * eaveR, WALL_H, Math.sin(a) * eaveR], [Math.cos(a) * PEG_R, 0.02, Math.sin(a) * PEG_R], 0.016, 4);
+  const eaveRv = radiusAt(WALL_H) + deviation(WALL_H, Math.cos(a) * R, Math.sin(a) * R) + 0.01;
+  // three segments with a little slack in the middle: a guy rope is not a stick
+  const p0 = [Math.cos(a) * eaveRv, WALL_H, Math.sin(a) * eaveRv];
+  const p2 = [Math.cos(a) * PEG_R, 0.02, Math.sin(a) * PEG_R];
+  const mid = [(p0[0] + p2[0]) / 2, (p0[1] + p2[1]) / 2 - 0.09, (p0[2] + p2[2]) / 2];
+  const q1 = [(p0[0] + mid[0]) / 2, (p0[1] + mid[1]) / 2 - 0.035, (p0[2] + mid[2]) / 2];
+  const q2 = [(mid[0] + p2[0]) / 2, (mid[1] + p2[1]) / 2 - 0.035, (mid[2] + p2[2]) / 2];
+  tube(rope, p0, q1, 0.022, 4);
+  tube(rope, q1, mid, 0.022, 4);
+  tube(rope, mid, q2, 0.022, 4);
+  tube(rope, q2, p2, 0.022, 4);
   tube(wood, [Math.cos(a) * PEG_R, -0.12, Math.sin(a) * PEG_R], [Math.cos(a) * (PEG_R - 0.06), 0.17, Math.sin(a) * (PEG_R - 0.06)], 0.024, 5);
 }
 tube(wood, [0, H - 0.35, 0], [0, H + 0.40, 0], 0.030, 6);
@@ -234,7 +262,7 @@ if (mat.getBaseColorTexture()) {
 const liningMat = doc.createMaterial('mat.fabric.canvas_lining').setBaseColorFactor([0.58, 0.52, 0.43, 1]).setEmissiveFactor([0.24, 0.21, 0.17]).setRoughnessFactor(0.98).setMetallicFactor(0).setDoubleSided(true);
 if (canvasTex) liningMat.setBaseColorTexture(doc.createTexture('canvas_lining').setMimeType('image/jpeg').setImage(canvasTex));
 const woodMat = doc.createMaterial('mat.wood.pole').setBaseColorFactor([0.30, 0.20, 0.12, 1]).setRoughnessFactor(0.85).setMetallicFactor(0);
-const ropeMat = doc.createMaterial('mat.rope.hemp').setBaseColorFactor([0.60, 0.53, 0.40, 1]).setRoughnessFactor(0.95).setMetallicFactor(0);
+const ropeMat = doc.createMaterial('mat.rope.hemp').setBaseColorFactor([0.34, 0.35, 0.37, 1]).setRoughnessFactor(0.95).setMetallicFactor(0);
 function part(list, material) {
   const p = doc.createPrimitive().setMaterial(material)
     .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(list.pos)).setBuffer(buffer))
