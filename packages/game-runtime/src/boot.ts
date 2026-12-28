@@ -22,6 +22,7 @@ import { createShadowBudget } from "./visuals/shadow-budget.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
+import { installAudioGate } from "./audio-gate.js";
 import type { AssetId } from "@echo/shared-contracts";
 
 export interface AppStatus {
@@ -466,12 +467,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
       forward: [scene.camera.forward.x, scene.camera.forward.y, scene.camera.forward.z] as const,
     }),
   });
-  options.canvas.addEventListener("click", () => {
-    void audio.unlock();
-  });
-  window.addEventListener("pointerdown", () => {
-    void audio.unlock();
-  });
+  // Any gesture turns the sound on, not only a click on the canvas: a player
+  // who starts with the keyboard must hear the game too.
+  const audioGate = installAudioGate({ app, audio, document });
 
   const recorder =
     player === null
@@ -530,6 +528,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   window.__ECHO_SAVE__ = save;
   window.__ECHO_MUSIC__ = music;
+  window.__ECHO_AUDIO_GATE__ = audioGate;
 
   const bench = installBenchApi({
     app,
@@ -562,6 +561,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     dispose: () => {
       cost.stop();
       recorder?.dispose();
+      audioGate.dispose();
       music.dispose();
       audio.dispose();
       threat?.dispose();

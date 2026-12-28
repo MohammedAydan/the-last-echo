@@ -101,3 +101,21 @@
         opacity: 0.7;
       }
       .recorder-tab.is-active { opacity: 1; border-color: #c9b68f; }
+
+      /* The audio gate: quiet, in the corner, gone the moment sound starts. */
+      #echo-audio-gate {
+        position: fixed;
+        inset-block-end: 14px;
+        inset-inline-start: 14px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        background: rgba(11, 12, 14, 0.72);
+        border: 1px solid rgba(201, 182, 143, 0.35);
+        color: var(--sand);
+        font: 12px/1.4 system-ui, sans-serif;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 240ms ease;
+        z-index: 20;
+      }
+      #echo-audio-gate.is-hidden { opacity: 0; }
