@@ -2096,22 +2096,6 @@
       "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh."
     },
     {
-      "assetId": "env.terrain.giza_plateau",
-      "kind": "env",
-      "provider": "scout",
-      "slug": "giza_plateau_terrain",
-      "licenseRecordId": "USGS_GIZA_PLATEAU",
-      "runtimePath": "assets/runtime/env/terrain_giza_plateau.glb",
-      "sourceDir": "assets/source/scout_giza_terrain",
-      "fetch": {
-        "type": "model",
-        "resolution": "delivered"
-      },
-      "triangleBudget": 40000,
-      "textureCap": 1024,
-      "notes": "Giza plateau terrain, 123,008 triangles as delivered, USGS elevation data with the pyramids masked out. Backdrop only: it sits beyond the dig and is never the surface the player excavates. No textures: the delivered material is a flat base colour, so the plateau reads from silhouette and lighting until a material is assigned."
-    },
-    {
       "assetId": "sky.sunrise.aarfontein_dawn",
       "kind": "sky",
       "provider": "polyhaven",
