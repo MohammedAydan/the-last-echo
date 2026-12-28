@@ -73,7 +73,10 @@ pub fn is_valid_identifier(value: &str) -> bool {
     chars.all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '_')
 }
 
+/// The JSON boundary is camelCase so one payload shape is read by the Rust host
+/// and the TypeScript save contract (packages/shared-contracts/src/save.ts).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct SaveSlotMeta {
     pub slot: String,
     pub schema_version: u32,
@@ -82,6 +85,7 @@ pub struct SaveSlotMeta {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct SavePayload {
     pub schema_version: u32,
     pub saved_at: String,
@@ -238,6 +242,16 @@ impl NativeCore {
         atomic_write(&path, text.as_bytes())
     }
 
+    /// Removes one slot. A missing slot is not an error: the caller wanted it gone.
+    pub fn save_delete(&self, slot: &str) -> Result<(), CoreError> {
+        let path = self.slot_path(slot)?;
+        match fs::remove_file(&path) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(CoreError::Io(error)),
+        }
+    }
+
     pub fn settings_read(&self) -> Result<SettingsDocument, CoreError> {
         if !self.settings_path.exists() {
             return Ok(SettingsDocument::default());
@@ -338,6 +352,36 @@ mod tests {
         assert_eq!(slots.len(), 1);
         assert_eq!(slots[0].slot, "slot_1");
         assert!(!core.root().join("saves").join("slot_1.tmp").exists());
+    }
+
+    #[test]
+    fn save_json_uses_the_camel_case_contract() {
+        let payload = SavePayload {
+            schema_version: SAVE_SCHEMA_VERSION,
+            saved_at: "2026-12-28T00:00:00Z".to_string(),
+            chapter: "prologue".to_string(),
+            state: serde_json::json!({ "levelId": "GIZA_FIELD_BASE" }),
+        };
+        let text = serde_json::to_string(&payload).expect("serialise");
+        for key in ["\"schemaVersion\"", "\"savedAt\"", "\"chapter\"", "\"state\""] {
+            assert!(text.contains(key), "missing {key} in {text}");
+        }
+        assert!(!text.contains("schema_version"));
+    }
+
+    #[test]
+    fn deletes_a_slot_and_treats_a_missing_one_as_gone() {
+        let core = temp_core("delete");
+        let payload = SavePayload {
+            schema_version: SAVE_SCHEMA_VERSION,
+            saved_at: "2026-12-28T00:00:00Z".to_string(),
+            chapter: "prologue".to_string(),
+            state: serde_json::Value::Null,
+        };
+        core.save_write("slot_1", &payload).expect("write");
+        core.save_delete("slot_1").expect("delete");
+        assert_eq!(core.save_list().expect("list").len(), 0);
+        core.save_delete("slot_1").expect("deleting twice is fine");
     }
 
     #[test]

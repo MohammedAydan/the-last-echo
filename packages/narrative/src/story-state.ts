@@ -24,6 +24,14 @@ export class StoryStateStore {
     return this.state;
   }
 
+  /**
+   * Replaces the whole state with a validated one. Only the save loader calls
+   * this: every gameplay change still goes through applyStoryEvent.
+   */
+  restore(state: StoryState): void {
+    this.state = state;
+  }
+
   /** Applies one event. A rejected event leaves the state untouched. */
   apply(event: StoryEvent): Result<StoryState, ContractIssue> {
     const next = applyStoryEvent(this.state, event);

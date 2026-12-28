@@ -10,6 +10,7 @@ import levelManifestSchema from "@echo/shared-contracts/schemas/level-manifest.s
 import assetRegistrySchema from "@echo/shared-contracts/schemas/asset-registry.schema.json" with { type: "json" };
 import dialogueSchema from "@echo/shared-contracts/schemas/dialogue.schema.json" with { type: "json" };
 import storyStateSchema from "@echo/shared-contracts/schemas/story-state.schema.json" with { type: "json" };
+import saveGameSchema from "@echo/shared-contracts/schemas/save-game.schema.json" with { type: "json" };
 
 import { issue, joinPath, type ContractIssue } from "@echo/shared-contracts";
 
@@ -21,6 +22,7 @@ const validators = {
   assetRegistry: ajv.compile(assetRegistrySchema),
   dialogue: ajv.compile(dialogueSchema),
   storyState: ajv.compile(storyStateSchema),
+  saveGame: ajv.compile(saveGameSchema),
 } as const;
 
 export type SchemaName = keyof typeof validators;

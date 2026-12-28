@@ -27,6 +27,11 @@ fn save_write(state: State<'_, HostState>, slot: String, payload: SavePayload) -
 }
 
 #[tauri::command]
+fn save_delete(state: State<'_, HostState>, slot: String) -> Result<(), String> {
+    state.core.save_delete(&slot).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 fn settings_read(state: State<'_, HostState>) -> Result<SettingsDocument, String> {
     state.core.settings_read().map_err(|error| error.to_string())
 }
@@ -63,6 +68,7 @@ pub fn run() {
             save_list,
             save_read,
             save_write,
+            save_delete,
             settings_read,
             settings_write,
             diagnostics_write,

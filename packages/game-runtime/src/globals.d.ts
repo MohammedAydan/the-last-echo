@@ -33,6 +33,15 @@ interface EchoThreatApi {
   hearNoise(kind: string, intensity: number, position: readonly [number, number, number], decoy?: boolean): void;
 }
 
+interface EchoSaveApi {
+  save(slot: string): Promise<unknown>;
+  load(slot: string): Promise<unknown>;
+  list(): Promise<readonly { slot: string; savedAt: string; chapter: string }[]>;
+  autosave(): Promise<unknown>;
+  capture(): unknown;
+  lastSavedAt(): string | null;
+}
+
 declare global {
   interface Window {
     __ECHO_APP__?: AppStatus;
@@ -53,5 +62,6 @@ declare global {
     };
     /** The story store (phase-1/interaction). Optional: the recorder works without it. */
     __ECHO_STORY__?: { applyAll(events: readonly StoryEvent[]): readonly unknown[] };
+    __ECHO_SAVE__?: EchoSaveApi;
   }
 }

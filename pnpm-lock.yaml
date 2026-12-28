@@ -256,6 +256,9 @@ importers:
       '@echo/narrative':
         specifier: workspace:*
         version: link:../narrative
+      '@echo/persistence':
+        specifier: workspace:*
+        version: link:../persistence
       '@echo/shared-contracts':
         specifier: workspace:*
         version: link:../shared-contracts
@@ -300,6 +303,19 @@ importers:
         version: 7.1.2
 
   packages/narrative:
+    dependencies:
+      '@echo/level-loader':
+        specifier: workspace:*
+        version: link:../level-loader
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+
+  packages/persistence:
     dependencies:
       '@echo/level-loader':
         specifier: workspace:*

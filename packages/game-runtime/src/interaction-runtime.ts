@@ -15,6 +15,8 @@ import type { InteractionId, StoryEvent } from "@echo/shared-contracts";
 export interface InteractionRuntime {
   readonly story: StoryStateStore;
   state(): ReturnType<StoryStateStore["current"]>;
+  /** Interactions that actually ran, oldest first. Saved as the evidence log. */
+  history(): readonly InteractionId[];
   prompt(): { interactionId: InteractionId; ar: string; en: string } | null;
   interact(): Promise<{ interactionId: InteractionId; events: readonly StoryEvent[] } | null>;
   dispose(): void;
@@ -33,6 +35,7 @@ export const createInteractionRuntime = (options: InteractionRuntimeOptions): In
   const story = options.story ?? new StoryStateStore();
   const { player, interactions, promptElement } = options;
   let current: { interactionId: InteractionId; ar: string; en: string } | null = null;
+  const completed: InteractionId[] = [];
   let lastRendered = "";
 
   const context = () => ({
@@ -74,6 +77,7 @@ export const createInteractionRuntime = (options: InteractionRuntimeOptions): In
       options.app.fire("echo:interaction:rejected", { interactionId: current.interactionId, reason: result.reason });
       return null;
     }
+    if (!completed.includes(current.interactionId)) completed.push(current.interactionId);
     const problems = story.applyAll(result.events);
     options.app.fire("echo:interaction", { interactionId: current.interactionId, events: result.events, problems });
     return { interactionId: current.interactionId, events: result.events };
@@ -85,6 +89,7 @@ export const createInteractionRuntime = (options: InteractionRuntimeOptions): In
   const api: InteractionRuntime = {
     story,
     state: () => story.current(),
+    history: () => [...completed],
     prompt: () => current,
     interact: run,
     dispose: () => {

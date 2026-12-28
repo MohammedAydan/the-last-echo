@@ -21,6 +21,7 @@ Read `AGENTS.md` before changing anything.
 | Tauri Windows bundle | written, not compiled here (no Windows, no webkit2gtk-4.1) |
 | Frame rate on the GTX 1650 | not measured, and not claimed |
 | Phase 1 player controller, collision, footsteps, look/settings | done, verified by unit tests and a headless walk test |
+| Save/load: versioned contract, autosave on interactions, host store | done, verified by unit tests and a headless save/load run |
 
 ## Quick start
 
@@ -70,6 +71,7 @@ tests/                unit, integration, gameplay, assets
 | `pnpm generate:probe` | regenerate the pipeline probe GLB |
 | `pnpm smoke` | boot in Chrome, screenshot, assert pixels |
 | `pnpm walk` | drive the test course with real key events and assert movement |
+| `pnpm save:check` | save, move, load in a real browser and assert the state came back |
 | `pnpm bench` | frame-time capture and report |
 | `pnpm windows:verify` | Windows: verify, package, benchmark |
 

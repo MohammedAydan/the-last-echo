@@ -94,10 +94,35 @@ level actually shows its contents. See `docs/LEVEL_SPECS/GIZA_FIELD_BASE.md`.
 
 ## 7. Save data
 
-Not implemented in Phase 0 beyond the Rust side. The plan (section 6.6) fixes the
-shape: versioned payload, atomic write, backup before schema migration. The Rust
-core already implements atomic writes and refuses unknown schema versions; the
-TypeScript save contract and the in-game save points are Phase 6.
+The shape comes from plan section 6.6 and lives in two places that agree:
+
+- `packages/shared-contracts/src/schemas/save-game.schema.json` is the contract:
+  a versioned envelope (`schemaVersion`, `savedAt`, `chapter`, `state`) around
+  only the state worth keeping — player transform, story flags, recorder clips,
+  the evidence log, the last safe point. Loose props and debris are rebuilt from
+  the level file and never saved.
+- `crates/native-core` owns the bytes: it validates the slot identifier, refuses
+  a payload whose version it does not know, and writes with a temp file and a
+  rename. Its JSON is camelCase, so one payload shape is read by Rust and by the
+  TypeScript contract.
+
+`packages/persistence` holds the parts that must not drift: `restoreSaveGame`
+migrates an older payload (one registered step per version), validates it against
+the schema, then against the rules a schema cannot state (the story block against
+`story-state.schema.json`, unique clip ids, a selected clip that exists), and
+refuses a save from a newer build rather than dropping fields it cannot see. A
+save from another level is refused too: loading it would drop the player at
+coordinates that mean nothing in this level.
+
+`packages/game-runtime/src/save-runtime.ts` captures and applies state;
+`save-stores.ts` picks the host store — the Tauri commands on desktop,
+localStorage in a browser, memory in tests. A completed interaction is a safe
+point and autosaves to the `auto` slot; `?load=<slot>` resumes at boot.
+`pnpm save:check` proves the round trip in a real browser, including that a
+corrupted slot is refused without moving the player.
+
+Still open: save points at chapter ends, and the recorder's clips are carried in
+the contract but the recorder runtime does not fill them yet.
 
 ## 8. Reserved crates
 

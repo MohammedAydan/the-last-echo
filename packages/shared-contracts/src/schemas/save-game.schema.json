@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-last-echo.local/schemas/save-game.schema.json",
+  "title": "Save Game",
+  "description": "A versioned save payload (production plan section 6.6). The envelope matches the Rust SavePayload in crates/native-core: the host writes it atomically, this contract decides what is allowed inside it. `state.story` is validated against story-state.schema.json by the persistence package, so the story flags have one definition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "savedAt", "chapter", "state"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 1 },
+    "savedAt": { "type": "string", "format": "date-time" },
+    "chapter": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+    "state": { "$ref": "#/$defs/state" }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Only meaningful state is saved: where the player stands, what the story knows, what the recorder holds, what evidence was logged. Physics props and scattered rocks are rebuilt from the level file.",
+      "required": ["levelId", "playtimeSeconds", "player", "story", "recorder", "evidence", "checkpoint"],
+      "properties": {
+        "levelId": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,47}$" },
+        "playtimeSeconds": { "type": "number", "minimum": 0 },
+        "player": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["position", "yaw", "pitch", "stance"],
+          "properties": {
+            "position": { "$ref": "#/$defs/vec3" },
+            "yaw": { "type": "number", "description": "Degrees, matching spawn.rotationY in a level file." },
+            "pitch": { "type": "number", "minimum": -89, "maximum": 89, "description": "Degrees." },
+            "stance": { "enum": ["stand", "crouch"] }
+          }
+        },
+        "story": {
+          "type": "object",
+          "description": "Narrative flags. The shape lives in story-state.schema.json and is checked by the persistence package, so it cannot drift from the runtime type."
+        },
+        "recorder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["clips", "selected"],
+          "properties": {
+            "clips": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "durationSeconds", "peak", "rms", "bands", "echoDelayMs", "position", "filter", "capturedAtSeconds"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^REC-[0-9]{3}$" },
+                  "durationSeconds": { "type": "number", "exclusiveMinimum": 0 },
+                  "peak": { "$ref": "#/$defs/unit" },
+                  "rms": { "$ref": "#/$defs/unit" },
+                  "bands": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["low", "mid", "high"],
+                    "properties": {
+                      "low": { "$ref": "#/$defs/unit" },
+                      "mid": { "$ref": "#/$defs/unit" },
+                      "high": { "$ref": "#/$defs/unit" }
+                    }
+                  },
+                  "echoDelayMs": { "type": ["number", "null"], "minimum": 0 },
+                  "position": { "$ref": "#/$defs/vec3" },
+                  "filter": { "enum": ["low", "mid", "high"] },
+                  "capturedAtSeconds": { "type": "number", "minimum": 0 }
+                }
+              }
+            },
+            "selected": { "type": ["string", "null"], "pattern": "^REC-[0-9]{3}$" }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" }
+        },
+        "checkpoint": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9_]{1,47}$" }
+      }
+    }
+  }
+}
