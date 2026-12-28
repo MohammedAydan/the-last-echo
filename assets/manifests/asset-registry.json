@@ -3713,6 +3713,28 @@
       "runtimePath": "assets/runtime/audio/step_wood_metal_rubble_cc0.wav",
       "licenseRecordId": "audio.ambience.wood_metal_cc0_bed",
       "notes": "loganzsound, CC0. 14.4 s one-shot, 32k mono, peak -1.0. Walk loop, not a one-shot."
+    },
+    {
+      "assetId": "prop.crate.military_02",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/crate_military_02.glb",
+      "licenseRecordId": "PH_OLD_MILITARY_CRATE",
+      "sourcePath": "assets/source/polyhaven_old_military_crate/old_military_crate_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/crate_military_02_collider.glb",
+      "triangles": 3995,
+      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge."
+    },
+    {
+      "assetId": "prop.table.small_01",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/table_small.glb",
+      "licenseRecordId": "PH_SMALL_WOODEN_TABLE_01",
+      "sourcePath": "assets/source/polyhaven_small_wooden_table_01/small_wooden_table_01_1k.gltf",
+      "colliderPath": "assets/runtime/colliders/table_small_collider.glb",
+      "triangles": 3399,
+      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
     }
   ]
 }

@@ -1,1 +1,1 @@
-_necktest - /workspace/repo-fresh/reports/props/_necktest_close.png
+tent_bell - /workspace/repo-fresh/reports/props/tent_bell.png

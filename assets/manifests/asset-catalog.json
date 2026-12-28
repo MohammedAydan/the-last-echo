@@ -2743,6 +2743,44 @@
       "colliderPath": null,
       "bytes": 1033946,
       "notes": "Qwantani Sunrise (Pure Sky), sunrise, clear, low contrast. Sky only, sun 2 deg up. Dome and IBL for sunrise."
+    },
+    {
+      "assetId": "prop.crate.military_02",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/crate_military_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "creator": "Jack Mavar",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3995,
+      "sizeMeters": [
+        1.82,
+        0.3,
+        0.97
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/crate_military_02_collider.glb",
+      "bytes": 489568,
+      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge."
+    },
+    {
+      "assetId": "prop.table.small_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/table_small.glb",
+      "sourceUrl": "https://polyhaven.com/a/small_wooden_table_01",
+      "creator": "Ulan Cabanilla",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3399,
+      "sizeMeters": [
+        0.92,
+        0.53,
+        0.44
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/table_small_collider.glb",
+      "bytes": 213136,
+      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
     }
   ]
 }

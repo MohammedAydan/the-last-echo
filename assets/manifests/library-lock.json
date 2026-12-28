@@ -2882,6 +2882,48 @@
       "fetchedAt": "2026-12-28T16:49:02.346Z"
     },
     {
+      "assetId": "prop.crate.military_02",
+      "slug": "old_military_crate",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_old_military_crate",
+      "pageUrl": "https://polyhaven.com/a/old_military_crate",
+      "creator": "Jack Mavar",
+      "licenseRecordId": "PH_OLD_MILITARY_CRATE",
+      "files": [
+        {
+          "path": "old_military_crate_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+          "bytes": 10126,
+          "md5": "4c83b9887a0db6ecd5af18293012c3f0"
+        },
+        {
+          "path": "textures/old_military_crate_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_nor_gl_1k.jpg",
+          "bytes": 742682,
+          "md5": "4403c6773bcc7c0182fac32e750c7231"
+        },
+        {
+          "path": "textures/old_military_crate_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_diff_1k.jpg",
+          "bytes": 709506,
+          "md5": "a679925cb14dbb3ffc39a5d152d23114"
+        },
+        {
+          "path": "textures/old_military_crate_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_arm_1k.jpg",
+          "bytes": 704105,
+          "md5": "5e877bd1644fe490e9450794aadc3dd7"
+        },
+        {
+          "path": "old_military_crate.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_military_crate/old_military_crate.bin",
+          "bytes": 329004,
+          "md5": "4aa204ebcc401c38206677a808aebea6"
+        }
+      ],
+      "fetchedAt": "2026-12-28T21:35:59.211Z"
+    },
+    {
       "assetId": "prop.crate.wooden_01",
       "slug": "wooden_crate_01",
       "provider": "polyhaven",
@@ -4470,6 +4512,48 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:08.723Z"
+    },
+    {
+      "assetId": "prop.table.small_01",
+      "slug": "small_wooden_table_01",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_small_wooden_table_01",
+      "pageUrl": "https://polyhaven.com/a/small_wooden_table_01",
+      "creator": "Ulan Cabanilla",
+      "licenseRecordId": "PH_SMALL_WOODEN_TABLE_01",
+      "files": [
+        {
+          "path": "small_wooden_table_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/small_wooden_table_01/small_wooden_table_01_1k.gltf",
+          "bytes": 2764,
+          "md5": "716b66952dc473d09a3ac5f48ef50a68"
+        },
+        {
+          "path": "textures/small_wooden_table_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/small_wooden_table_01/small_wooden_table_01_arm_1k.jpg",
+          "bytes": 154335,
+          "md5": "a208088048520cc6d774316c3b49cd53"
+        },
+        {
+          "path": "small_wooden_table_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/small_wooden_table_01/small_wooden_table_01.bin",
+          "bytes": 92428,
+          "md5": "d4384b662a532853084edd70adb16ed5"
+        },
+        {
+          "path": "textures/small_wooden_table_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/small_wooden_table_01/small_wooden_table_01_diff_1k.jpg",
+          "bytes": 138301,
+          "md5": "cc2a3aad1992a1cb09dd407def42d102"
+        },
+        {
+          "path": "textures/small_wooden_table_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/small_wooden_table_01/small_wooden_table_01_nor_gl_1k.jpg",
+          "bytes": 26935,
+          "md5": "f0165b5497307f371746815d7bd5d526"
+        }
+      ],
+      "fetchedAt": "2026-12-28T21:36:01.470Z"
     },
     {
       "assetId": "prop.tool.crowbar_01",

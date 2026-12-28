@@ -2521,6 +2521,38 @@
         "saturation": 0.55,
         "brightness": 1.12
       }
+    },
+    {
+      "assetId": "prop.crate.military_02",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "old_military_crate",
+      "licenseRecordId": "PH_OLD_MILITARY_CRATE",
+      "runtimePath": "assets/runtime/props/crate_military_02.glb",
+      "sourceDir": "assets/source/polyhaven_old_military_crate",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 4000,
+      "textureCap": 512,
+      "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge."
+    },
+    {
+      "assetId": "prop.table.small_01",
+      "kind": "prop",
+      "provider": "polyhaven",
+      "slug": "small_wooden_table_01",
+      "licenseRecordId": "PH_SMALL_WOODEN_TABLE_01",
+      "runtimePath": "assets/runtime/props/table_small.glb",
+      "sourceDir": "assets/source/polyhaven_small_wooden_table_01",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 3400,
+      "textureCap": 512,
+      "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
     }
   ]
 }
