@@ -24,6 +24,7 @@ import type { AudioRuntime } from "./audio-runtime.js";
 import type { PlayerRuntime } from "./player-runtime.js";
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionResult } from "@echo/gameplay";
+import { soundsForInteraction } from "@echo/gameplay";
 
 export interface RecorderRuntimeSnapshot {
   readonly recorder: RecorderSnapshot;
@@ -423,6 +424,19 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
   });
 
 
+  // One hook gives every interaction its sound, wherever the handler lives.
+  const onInteraction = (payload: { interactionId?: string }): void => {
+    const sound = soundsForInteraction(payload.interactionId ?? "");
+    if (sound === undefined) return;
+    const snapshot = player.snapshot();
+    const position: Vec3 = [snapshot.position[0], snapshot.position[1] + 1.2, snapshot.position[2]];
+    audio.playEvent(sound.enter, { position });
+    if (sound.exit !== undefined) {
+      window.setTimeout(() => audio.playEvent(sound.exit as string, { position }), 450);
+    }
+  };
+  options.app.on("echo:interaction", onInteraction);
+
   const tick = (dt: number): void => {
     recorder.tick(dt, captureSample());
   };
@@ -461,6 +475,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
     },
     dispose: () => {
       options.app.off("update", tick);
+      options.app.off("echo:interaction", onInteraction);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       setRecorderInteractionHost(null);

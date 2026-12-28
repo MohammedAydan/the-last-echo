@@ -5,6 +5,7 @@ export * from "./player/movement.js";
 export * from "./player/collision.js";
 export * from "./player/controller.js";
 export * from "./audio/footsteps.js";
+export * from "./audio/interaction-sounds.js";
 export * from "./threat/listener.js";
 export * from "./puzzles/echo-puzzles.js";
 export * from "./recorder/noise.js";
