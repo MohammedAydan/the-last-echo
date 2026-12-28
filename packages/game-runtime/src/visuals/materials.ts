@@ -215,6 +215,10 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   if (source.glossMap !== null) target.glossMap = source.glossMap;
   if (source.metalnessMap !== null) target.metalnessMap = source.metalnessMap;
   if (source.aoMap !== null) target.aoMap = source.aoMap;
+  // An environment atlas lights these surfaces on top of the sun, so the
+  // albedo comes down to keep the grain readable in the middle distance
+  // instead of blowing out to white.
+  target.diffuse = new Color(0.58, 0.57, 0.55);
   target.useMetalness = true;
   target.update();
 };

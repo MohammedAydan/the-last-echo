@@ -160,7 +160,9 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   sun.addComponent("light", {
     type: "directional",
     color: new Color(1, 0.88, 0.72),
-    intensity: 1.2,
+    // With an environment atlas lighting the scene, the sun is no longer the
+    // only source: it is the key, not the whole exposure.
+    intensity: 0.78,
     castShadows: true,
     shadowDistance: 32,
     shadowResolution: 2048,
@@ -188,7 +190,9 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   const fog = app.scene.fog;
   fog.type = FOG_EXP2;
   fog.color = HORIZON_COLOUR;
-  fog.density = 0.0042;
+  // A real sky already carries the haze at the horizon; dense fog on top of it
+  // washes the ground to white by the middle distance.
+  fog.density = 0.0021;
 
   return {
     sun,

@@ -88,6 +88,15 @@ export const buildScene = (
   if (skyTextures !== null) {
     app.scene.skybox = skyTextures.skybox;
     app.scene.envAtlas = skyTextures.atlas;
+    const intensity = level.manifest.environment?.skyIntensity ?? 1;
+    // The engine bakes the skybox into an 8-bit cubemap, so the HDR's brightest
+    // values arrive clipped; dimming the skybox is what brings the dawn gradient
+    // back into range without touching the lighting.
+    app.scene.skyboxIntensity = intensity * 0.45;
+    // An environment atlas lights every surface on its own, so the flat ambient
+    // term the procedural sky needed would now be a second sky: it washes the
+    // sand out and flattens every shadow.
+    app.scene.ambientLight = new Color(0.04, 0.042, 0.05);
   }
   const materials = createMaterialLibrary(app);
   // A library PBR set replaces the procedural one on the surfaces it belongs
