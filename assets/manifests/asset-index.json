@@ -4,15 +4,15 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 139,
+    "assets": 140,
     "byKind": {
-      "prop": 64,
+      "prop": 65,
       "env": 25,
       "audio": 30,
       "sky": 5,
       "mat": 15
     },
-    "attributionRequired": 48
+    "attributionRequired": 49
   },
   "entries": [
     {
@@ -4273,6 +4273,36 @@
         "mat",
         "ground",
         "dry_crust_01"
+      ]
+    },
+    {
+      "assetId": "prop.relief.false_door_hero",
+      "name": "Relief False Door Hero",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/relief_false_door.glb",
+      "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
+      "lods": [],
+      "owner": "Sketchfab",
+      "sourceUrl": "https://sketchfab.com/3d-models/egyptian-false-door-about-2400-bce-ffe4b699e75849d59d8efe47d3538f03",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "attributionRequired": true,
+      "attributionText": "not-required",
+      "triangles": 21386,
+      "sizeMeters": [
+        1.36,
+        1.81,
+        0.14
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1664948,
+      "tags": [
+        "prop",
+        "relief",
+        "false_door_hero",
+        "sculpture"
       ]
     }
   ]

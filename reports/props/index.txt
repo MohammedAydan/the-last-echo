@@ -1,1 +1,1 @@
-wallgeo_quarry_wall - /workspace/repo-fresh/reports/props/wallgeo_quarry_wall_close.png
+relief_false_door - /workspace/repo-fresh/reports/props/relief_false_door_close.png

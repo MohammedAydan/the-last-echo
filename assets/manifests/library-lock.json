@@ -1271,13 +1271,13 @@
           "md5": "acfd75dad2fcf906652d6209cd6c4af1"
         },
         {
-          "path": "cliff_side_Displacement_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_disp_1k.jpg",
-          "bytes": 210785,
-          "md5": "c80689a88e38487c36cc92f21b2e1604"
+          "path": "cliff_side_Displacement_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_disp_2k.jpg",
+          "bytes": 628945,
+          "md5": "0cff18e450837d68f545e011aa8a84fa"
         }
       ],
-      "fetchedAt": "2026-12-28T20:20:03.634Z"
+      "fetchedAt": "2026-12-28T20:21:23.029Z"
     },
     {
       "assetId": "mat.rock.excavated_soil_wall_01",
@@ -1307,13 +1307,13 @@
           "md5": "c03807366ae4e93ef2fd40f75d11bc59"
         },
         {
-          "path": "excavated_soil_wall_Displacement_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/excavated_soil_wall/excavated_soil_wall_disp_1k.jpg",
-          "bytes": 282679,
-          "md5": "23b4ab576c4646bf7b1b9c77fac23344"
+          "path": "excavated_soil_wall_Displacement_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/excavated_soil_wall/excavated_soil_wall_disp_2k.jpg",
+          "bytes": 843223,
+          "md5": "336a9f3606d08551c34ca4788e416577"
         }
       ],
-      "fetchedAt": "2026-12-28T20:20:02.950Z"
+      "fetchedAt": "2026-12-28T20:21:22.431Z"
     },
     {
       "assetId": "mat.rock.quarry_wall_01",
@@ -1343,13 +1343,13 @@
           "md5": "d467615f8f93706c2bb38ea2b39e8cc6"
         },
         {
-          "path": "quarry_wall_Displacement_1k.jpg",
-          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/quarry_wall/quarry_wall_disp_1k.jpg",
-          "bytes": 390462,
-          "md5": "3d0a4dd9d23940a4adc031b1885aa16b"
+          "path": "quarry_wall_Displacement_2k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/quarry_wall/quarry_wall_disp_2k.jpg",
+          "bytes": 1147350,
+          "md5": "703038b6c79e50d8eaf8de6bfe56e493"
         }
       ],
-      "fetchedAt": "2026-12-28T20:20:04.264Z"
+      "fetchedAt": "2026-12-28T20:21:23.669Z"
     },
     {
       "assetId": "mat.rope.coir_01",
@@ -2784,6 +2784,48 @@
         }
       ],
       "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.relief.false_door_hero",
+      "slug": "egyptian_false_door",
+      "provider": "sketchfab",
+      "sourceDir": "assets/source/sketchfab_false_door",
+      "pageUrl": "https://sketchfab.com/3d-models/egyptian-false-door-about-2400-bce-ffe4b699e75849d59d8efe47d3538f03",
+      "creator": "Minneapolis Institute of Art",
+      "licenseRecordId": "SKF_FALSE_DOOR",
+      "files": [
+        {
+          "path": "license.txt",
+          "url": "delivered:assets/source/sketchfab_false_door/license.txt",
+          "bytes": 405,
+          "md5": "468e3789c64f9b63a38c15bdfc48c077"
+        },
+        {
+          "path": "scene.bin",
+          "url": "delivered:assets/source/sketchfab_false_door/scene.bin",
+          "bytes": 3043648,
+          "md5": "fc939a7c19445f81946f2620d608505b"
+        },
+        {
+          "path": "scene.gltf",
+          "url": "delivered:assets/source/sketchfab_false_door/scene.gltf",
+          "bytes": 5544,
+          "md5": "89835eea155286dd06aecdf750904894"
+        },
+        {
+          "path": "textures/180108_mia348_001230_400_65Kmesh_OBJ_baseColor.jpeg",
+          "url": "delivered:assets/source/sketchfab_false_door/textures/180108_mia348_001230_400_65Kmesh_OBJ_baseColor.jpeg",
+          "bytes": 3980860,
+          "md5": "48ec2616c540a72e290f4cd88e07a9bb"
+        },
+        {
+          "path": "textures/180108_mia348_001230_400_65Kmesh_OBJ_metallicRoughness.png",
+          "url": "delivered:assets/source/sketchfab_false_door/textures/180108_mia348_001230_400_65Kmesh_OBJ_metallicRoughness.png",
+          "bytes": 5515226,
+          "md5": "ae504dc376adeb671313ed75ccb8eb65"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:20:00.000Z"
     },
     {
       "assetId": "prop.relief.horus",

@@ -1995,6 +1995,25 @@
       "colliderPath": null,
       "bytes": 1034448,
       "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
+    },
+    {
+      "assetId": "prop.relief.false_door_hero",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/relief_false_door.glb",
+      "sourceUrl": "https://sketchfab.com/3d-models/egyptian-false-door-about-2400-bce-ffe4b699e75849d59d8efe47d3538f03",
+      "creator": "Minneapolis Institute of Art",
+      "licence": "per asset (CC0 / CC BY)",
+      "licenceUrl": "https://sketchfab.com/licenses",
+      "triangles": 21386,
+      "sizeMeters": [
+        1.36,
+        1.81,
+        0.14
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
+      "bytes": 1664948,
+      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call."
     }
   ]
 }

@@ -1777,6 +1777,17 @@
       "sourcePath": "assets/source/polyhaven_tex_dry_ground_01/dry_ground_01_Diffuse_1k.jpg",
       "triangles": 2,
       "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
+    },
+    {
+      "assetId": "prop.relief.false_door_hero",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/relief_false_door.glb",
+      "licenseRecordId": "SKF_FALSE_DOOR",
+      "sourcePath": "assets/source/sketchfab_false_door/scene.gltf",
+      "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
+      "triangles": 21386,
+      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call."
     }
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "outPath": "assets/runtime/test/wall_far_30m.glb",
+  "triangles": 60000,
+  "columns": 750,
+  "rows": 40
+}
