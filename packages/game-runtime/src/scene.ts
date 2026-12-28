@@ -116,9 +116,9 @@ export const buildScene = (
   // are: the ground is slabs with real holes in it, not a mesh.
   adoptMaps(materials.sand, materialOverrides.ground);
   adoptMaps(materials.sandBox, materialOverrides.ground);
-  adoptMaps(materials.sandCut, materialOverrides.cut, 0.72);
-  adoptMaps(materials.sandCutBox, materialOverrides.cut, 0.72);
-  adoptMaps(materials.strata, materialOverrides.cut, 0.72);
+  adoptMaps(materials.sandCut, materialOverrides.cut, 0.86);
+  adoptMaps(materials.sandCutBox, materialOverrides.cut, 0.86);
+  adoptMaps(materials.strata, materialOverrides.cut, 0.8);
   // The face keeps more of its albedo than the ground does: it is stone in
   // shadow for most of the day, and the occlusion baked into it already
   // carries the depth.

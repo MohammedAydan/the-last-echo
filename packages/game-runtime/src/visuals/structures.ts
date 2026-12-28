@@ -101,8 +101,11 @@ const cutFace = (
     const swell = cutFaceSwell(u, v);
     const fromTop = (top - y) / height;
     const fromBottom = (y - bottom) / height;
-    // The top twenty centimetres break away: it was dug, not cut.
-    const crumble = fromTop < 0.2 ? (0.2 - fromTop) * (0.4 + wander(along * 1.7) * 0.6) * 0.9 : 0;
+    // The top thirty centimetres break away, and unevenly: a dug edge spalls in
+    // lumps, so the break wanders along the face in half-metre steps.
+    const broken = 0.3 / height;
+    const step = wander(Math.floor(along / 0.6) * 1.31) * 0.5 + 0.5;
+    const crumble = fromTop < broken ? (broken - fromTop) * (0.5 + wander(along * 1.7) * 0.4) * (0.7 + step * 0.6) : 0;
     // Dust and fallen stone gather along the foot.
     const dust = fromBottom < 0.09 ? (0.09 - fromBottom) * 1.6 : 0;
     return swell - crumble - dust;
@@ -179,6 +182,94 @@ const strataRing = (
   return 4;
 };
 
+/**
+ * The pit floor as ground somebody has been working on, not a slab.
+ *
+ * A trench floor is trodden lower in the middle, carries the two ruts a barrow
+ * leaves, and undulates by a few centimetres because it was dug and swept, not
+ * poured. It is a displaced grid rather than a box for the same reason the face
+ * is: a flat plane of one colour is the single loudest blockout tell in the
+ * frame, and it is directly under the camera in every pit shot.
+ */
+const pitFloor = (
+  ctx: StructureContext,
+  group: Entity,
+  w: number,
+  d: number,
+  floorY: number,
+): number => {
+  const columns = Math.max(8, Math.round(w / 0.25));
+  const rows = Math.max(8, Math.round(d / 0.25));
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const height = (x: number, z: number): number => {
+    const u = x / 5.3;
+    const v = z / 5.3;
+    // A dug floor is uneven at the scale of a spade: eight to ten centimetres
+    // between the high spots and the low, plus the fine chop of the trowel.
+    const swell =
+      Math.sin(u * 2.7) * Math.sin(v * 2.1) * 0.07 +
+      Math.sin(u * 6.3 + 1.2) * 0.035 +
+      Math.sin(v * 8.1 + 0.4) * 0.028 +
+      Math.sin((u + v) * 12.1 + 2.2) * 0.015 +
+      Math.sin((u - v) * 19.7 + 0.9) * 0.008;
+    // Feet and barrow wheels pack the middle of a floor down.
+    const trodden = -0.06 * Math.exp(-((x * x) / (w * w * 0.18) + (z * z) / (d * d * 0.18)));
+    // Two ruts, where the barrow runs to the ramp.
+    const rut =
+      -0.05 * Math.exp(-(((z - 0.85) / 0.22) ** 2)) - 0.05 * Math.exp(-(((z - 1.25) / 0.22) ** 2));
+    return floorY + swell + trodden + rut;
+  };
+
+  const point = (column: number, row: number): readonly [number, number, number] => {
+    const x = -w / 2 + (w * column) / columns;
+    const z = -d / 2 + (d * row) / rows;
+    return [x, height(x, z), z];
+  };
+
+  for (let row = 0; row <= rows; row += 1) {
+    for (let column = 0; column <= columns; column += 1) {
+      const [x, y, z] = point(column, row);
+      positions.push(x, y, z);
+      const a = point(Math.max(0, column - 1), row);
+      const b = point(Math.min(columns, column + 1), row);
+      const c = point(column, Math.max(0, row - 1));
+      const e = point(column, Math.min(rows, row + 1));
+      const tx: readonly [number, number, number] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const tz: readonly [number, number, number] = [e[0] - c[0], e[1] - c[1], e[2] - c[2]];
+      const nx = tz[1] * tx[2] - tz[2] * tx[1];
+      const ny = tz[2] * tx[0] - tz[0] * tx[2];
+      const nz = tz[0] * tx[1] - tz[1] * tx[0];
+      const len = Math.hypot(nx, ny, nz) || 1;
+      normals.push(nx / len, ny / len, nz / len);
+      // 1.2 m to the texture repeat, in metres rather than in box UVs: the
+      // sand scan carries its grain at that size, and stretched over two metres
+      // it reads as a painted plane.
+      uvs.push((x + w / 2) / 1.2, (z + d / 2) / 1.2);
+    }
+  }
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const a = row * (columns + 1) + column;
+      const b = a + 1;
+      const c = a + columns + 1;
+      const e = c + 1;
+      indices.push(a, c, b, b, c, e);
+    }
+  }
+
+  const material = ctx.lib.sandCutBox.clone();
+  material.diffuseMapTiling = new Vec2(1, 1);
+  material.normalMapTiling = new Vec2(1, 1);
+  material.cull = CULLFACE_NONE;
+  material.update();
+  meshEntity(ctx.app, group, "floor-ground", { positions, normals, uvs, indices }, material);
+  return 1;
+};
+
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, depth, d] = spec.size;
   const ledge = Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
@@ -186,7 +277,8 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   const floorW = w - ledge * 4;
   const floorD = d - ledge * 4;
 
-  box(group, "floor", [floorW, 0.3, floorD], [0, -depth + 0.15, 0], ctx.lib.sandCutBox);
+  const floorTop = -depth + 0.3;
+  pitFloor(ctx, group, floorW, floorD, floorTop);
   strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx);
   strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx);
 
