@@ -1710,6 +1710,156 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:28.049Z"
+    },
+    {
+      "assetId": "env.temple.dendur",
+      "slug": "547802",
+      "provider": "met",
+      "sourceDir": "assets/source/met_dendur",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/547802",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_DENDUR",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_dendur/baseColor_1.jpg",
+          "bytes": 26212,
+          "md5": "3320629577abc54a72eb9ae851dd186e"
+        },
+        {
+          "path": "baseColor_2.jpg",
+          "url": "delivered:assets/source/met_dendur/baseColor_2.jpg",
+          "bytes": 9322,
+          "md5": "3af1154552c08d7ad5352a082502650e"
+        },
+        {
+          "path": "baseColor_3.jpg",
+          "url": "delivered:assets/source/met_dendur/baseColor_3.jpg",
+          "bytes": 11280,
+          "md5": "7f62499f804d2ce616da2fb8c01bdd8c"
+        },
+        {
+          "path": "baseColor_4.jpg",
+          "url": "delivered:assets/source/met_dendur/baseColor_4.jpg",
+          "bytes": 35414,
+          "md5": "9b703b41afec2cf89d6edc1d22c669f9"
+        },
+        {
+          "path": "baseColor_5.jpg",
+          "url": "delivered:assets/source/met_dendur/baseColor_5.jpg",
+          "bytes": 10616,
+          "md5": "ef17208b73773f44b297711b099273a8"
+        },
+        {
+          "path": "metallicRoughness_1.jpg",
+          "url": "delivered:assets/source/met_dendur/metallicRoughness_1.jpg",
+          "bytes": 1351,
+          "md5": "f7c4ac895621a05d4c97ceef6acecf6f"
+        },
+        {
+          "path": "metallicRoughness_2.jpg",
+          "url": "delivered:assets/source/met_dendur/metallicRoughness_2.jpg",
+          "bytes": 2013,
+          "md5": "40c270af5b4c95dec2ecb9c3355d8736"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_dendur/normal_1.jpg",
+          "bytes": 21893,
+          "md5": "2752bf46ca1446c07095b0cfd85d0a49"
+        },
+        {
+          "path": "normal_2.jpg",
+          "url": "delivered:assets/source/met_dendur/normal_2.jpg",
+          "bytes": 7286,
+          "md5": "825eb29c02aed4fc51db4963ba1186fb"
+        },
+        {
+          "path": "normal_3.jpg",
+          "url": "delivered:assets/source/met_dendur/normal_3.jpg",
+          "bytes": 46758,
+          "md5": "e6e9c2931e25d201b17691501ed01075"
+        },
+        {
+          "path": "normal_4.jpg",
+          "url": "delivered:assets/source/met_dendur/normal_4.jpg",
+          "bytes": 69341,
+          "md5": "e89515dab6e8fbcce6227f81b27dc76c"
+        },
+        {
+          "path": "normal_5.jpg",
+          "url": "delivered:assets/source/met_dendur/normal_5.jpg",
+          "bytes": 23701,
+          "md5": "6543295fc59767915c6d80d60521167a"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_dendur/occlusion_1.jpg",
+          "bytes": 38100,
+          "md5": "e5d08bf0f424f00722a51afa6f4e6c29"
+        },
+        {
+          "path": "occlusion_2.jpg",
+          "url": "delivered:assets/source/met_dendur/occlusion_2.jpg",
+          "bytes": 10826,
+          "md5": "5da3a1e47387db9bad4c0a7e4b548ec7"
+        },
+        {
+          "path": "temple_dendur.bin",
+          "url": "delivered:assets/source/met_dendur/temple_dendur.bin",
+          "bytes": 480576,
+          "md5": "5efe0900f720fdd2b1ebe820ec84d4fa"
+        },
+        {
+          "path": "temple_dendur.gltf",
+          "url": "delivered:assets/source/met_dendur/temple_dendur.gltf",
+          "bytes": 16302,
+          "md5": "1a2200cf66d11f7fd7bc05863ae8d87e"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:00:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.yuny_renenutet",
+      "slug": "544740",
+      "provider": "met",
+      "sourceDir": "assets/source/met_yuny",
+      "pageUrl": "https://www.metmuseum.org/art/collection/search/544740",
+      "creator": "The Metropolitan Museum of Art",
+      "licenseRecordId": "MET_YUNY",
+      "files": [
+        {
+          "path": "baseColor_1.jpg",
+          "url": "delivered:assets/source/met_yuny/baseColor_1.jpg",
+          "bytes": 45845,
+          "md5": "912e942c1bf131ff5d3f3cb656aba2dc"
+        },
+        {
+          "path": "normal_1.jpg",
+          "url": "delivered:assets/source/met_yuny/normal_1.jpg",
+          "bytes": 75421,
+          "md5": "f8f2adb0393f143c8eae96e353ee5eea"
+        },
+        {
+          "path": "occlusion_1.jpg",
+          "url": "delivered:assets/source/met_yuny/occlusion_1.jpg",
+          "bytes": 37722,
+          "md5": "7389e7748509da1709bf308ce08fcf5b"
+        },
+        {
+          "path": "statue_yuny.bin",
+          "url": "delivered:assets/source/met_yuny/statue_yuny.bin",
+          "bytes": 638044,
+          "md5": "9389225afc8cba2bd7278de0c31f1950"
+        },
+        {
+          "path": "statue_yuny.gltf",
+          "url": "delivered:assets/source/met_yuny/statue_yuny.gltf",
+          "bytes": 3417,
+          "md5": "5e48729e34afec52b1c00241af3c477a"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:00:00.000Z"
     }
   ]
 }

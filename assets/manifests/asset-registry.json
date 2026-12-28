@@ -1028,6 +1028,36 @@
           "triangles": 300
         }
       ]
+    },
+    {
+      "assetId": "env.temple.dendur",
+      "kind": "env",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/temple_dendur.glb",
+      "licenseRecordId": "MET_DENDUR",
+      "sourcePath": "assets/source/met_dendur/temple_dendur.gltf",
+      "colliderPath": "assets/runtime/env/temple_dendur_collider.glb",
+      "triangles": 10725,
+      "notes": "The Temple of Dendur, Met object 547802, photogrammetry at real size (13.6 x 7.0 x 27.4 m). The build cuts the Met's gallery floor: the two tile materials and M_Temple_Base_R, which is the flat scan plate the museum captured around the temple, not the temple's own podium.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/temple_dendur_l1.glb",
+          "triangles": 1464
+        }
+      ]
+    },
+    {
+      "assetId": "prop.statue.yuny_renenutet",
+      "kind": "prop",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/statue_yuny_renenutet.glb",
+      "licenseRecordId": "MET_YUNY",
+      "sourcePath": "assets/source/met_yuny/statue_yuny.gltf",
+      "colliderPath": "assets/runtime/colliders/statue_yuny_renenutet_collider.glb",
+      "triangles": 11997,
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Kept at 1024 textures because it is read at arm's length, the one justified exception to the 512 rule.",
+      "lods": []
     }
   ]
 }

@@ -15,6 +15,13 @@
       "licenseUrl": "https://ambientcg.com/license",
       "licensePage": "https://ambientcg.com/license",
       "apiBase": "https://ambientcg.com/api/v2/full_json"
+    },
+    "met": {
+      "name": "The Metropolitan Museum of Art",
+      "licenseName": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licensePage": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access",
+      "apiBase": "https://collectionapi.metmuseum.org/public/collection/v1/objects/"
     }
   },
   "items": [
@@ -732,6 +739,43 @@
       "notes": "Weathered sandstone boulder, 3.2 m tall. Reads as the limestone blocks and boulder fall at the plateau edge and in the rock void; silhouette carries at distance. Authored at 2.4 m: the source scan is rock_07 at its capture size, and the scout's stated size was not in the file.",
       "targetSizeMeters": 2.4,
       "roughnessFloor": 0.82
+    },
+    {
+      "assetId": "env.temple.dendur",
+      "kind": "env",
+      "provider": "met",
+      "slug": "547802",
+      "licenseRecordId": "MET_DENDUR",
+      "runtimePath": "assets/runtime/env/temple_dendur.glb",
+      "sourceDir": "assets/source/met_dendur",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 12000,
+      "textureCap": 512,
+      "stripMaterials": [
+        "M_Tile_02",
+        "M_Tile_04",
+        "M_Temple_Base_R"
+      ],
+      "notes": "The Temple of Dendur, Met object 547802, photogrammetry at real size (13.6 x 7.0 x 27.4 m). The build cuts the Met's gallery floor: the two tile materials and M_Temple_Base_R, which is the flat scan plate the museum captured around the temple, not the temple's own podium."
+    },
+    {
+      "assetId": "prop.statue.yuny_renenutet",
+      "kind": "prop",
+      "provider": "met",
+      "slug": "544740",
+      "licenseRecordId": "MET_YUNY",
+      "runtimePath": "assets/runtime/props/statue_yuny_renenutet.glb",
+      "sourceDir": "assets/source/met_yuny",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 12000,
+      "textureCap": 1024,
+      "notes": "Yuny and His Wife Renenutet, Met object 544740, photogrammetry at real size (0.54 x 0.84 x 0.73 m). Kept at 1024 textures because it is read at arm's length, the one justified exception to the 512 rule."
     }
   ]
 }

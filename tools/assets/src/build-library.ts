@@ -80,6 +80,11 @@ interface LibraryItem {
    * this kit's matte stone; a floor makes them dry.
    */
   readonly roughnessFloor?: number;
+  /**
+   * Material names to cut out of a scan. A museum scan arrives with the
+   * museum: Dendur carries the Met's grey tiled floor around the temple.
+   */
+  readonly stripMaterials?: readonly string[];
   readonly textureCap?: number;
   readonly notes?: string;
 }
@@ -351,6 +356,7 @@ const buildMesh = async (
   const first = await io.read(sourcePath);
   const before = triangleCount(first);
   const budget = item.triangleBudget ?? before;
+
   const cap = item.textureCap ?? 1024;
   const ratio = before > budget ? Math.max(0.02, budget / before) : 1;
   let scaleNote = "";
@@ -384,6 +390,18 @@ const buildMesh = async (
     throw new Error(
       `${item.assetId}: ${triangles} triangles against a budget of ${budget} (over twice the budget). The mesh did not simplify; replace the source or raise the budget deliberately.`,
     );
+  }
+  // Strip after the last read, not before: the simplify loop re-reads the
+  // source each pass and would put the museum floor back.
+  if (item.stripMaterials?.length) {
+    const wanted = new Set(item.stripMaterials);
+    for (const mesh of document.getRoot().listMeshes()) {
+      for (const primitive of mesh.listPrimitives()) {
+        if (wanted.has(primitive.getMaterial()?.getName() ?? "")) mesh.removePrimitive(primitive);
+      }
+    }
+    for (const mesh of document.getRoot().listMeshes()) if (mesh.listPrimitives().length === 0) mesh.dispose();
+    triangles = triangleCount(document);
   }
   await resizeTextures(document, cap);
   if (item.roughnessFloor !== undefined) await applyRoughnessFloor(document, item.roughnessFloor);

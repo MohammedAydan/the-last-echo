@@ -18,6 +18,7 @@
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { NodeIO, type Document } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
@@ -62,7 +63,7 @@ const triangleCount = (document: Document): number => {
   return triangles;
 };
 
-const io = new NodeIO();
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 /**
  * Decimates a GLB to a triangle budget, escalating the error bound until it fits.
@@ -100,7 +101,14 @@ const decimate = async (
   // than as a cheaper chest.
   for (const error of [0.001, 0.01, 0.02, 0.05, 0.1].filter((value) => value <= maxError)) {
     document = await io.read(source);
-    await document.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio, error }), dedup(), prune());
+    // Weld first: photogrammetry exports arrive as triangle soup, and a
+    // decimator with no shared topology has nothing to collapse.
+    await document.transform(
+      weld(),
+      simplify({ simplifier: MeshoptSimplifier, ratio, error }),
+      dedup(),
+      prune(),
+    );
     triangles = triangleCount(document);
     if (triangles <= budget) break;
   }
