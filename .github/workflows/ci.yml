@@ -47,6 +47,15 @@ jobs:
       - name: Production web build
         run: pnpm build
 
+      # The desktop bundle is a second build of the same runtime with its own
+      # vite config. It shipped without the level and the assets for weeks
+      # because nothing checked the built output, so this checks the output.
+      - name: Build the desktop bundle
+        run: pnpm --filter @echo/desktop build
+
+      - name: The desktop bundle boots with its level and assets
+        run: pnpm check:desktop-bundle
+
       - name: Upload runtime build
         uses: actions/upload-artifact@v4
         with:
@@ -82,6 +91,26 @@ jobs:
 
       - name: Build installer
         run: pnpm --filter @echo/desktop tauri:build
+
+      # Assert on the artifact, not on the config: the config being right is
+      # exactly what the missing data/ directory proved nothing about.
+      - name: Assert the installer carries the game
+        shell: pwsh
+        run: |
+          $dist = "apps/desktop/dist"
+          foreach ($required in @("$dist/data/manifests/asset-registry.json", "$dist/data/levels/giza/GIZA_FIELD_BASE.level.json")) {
+            if (-not (Test-Path $required)) { throw "missing from the bundle: $required" }
+          }
+          $runtime = Get-ChildItem "$dist/assets/runtime" -Recurse -File -ErrorAction Stop
+          if ($runtime.Count -lt 50) { throw "only $($runtime.Count) runtime asset files in the bundle" }
+          $installers = Get-ChildItem "apps/desktop/src-tauri/target/release/bundle" -Recurse -File -Include *.exe,*.msi
+          if ($installers.Count -lt 2) { throw "expected an .exe and an .msi, found $($installers.Count)" }
+          foreach ($installer in $installers) {
+            $sizeMb = [math]::Round($installer.Length / 1MB, 1)
+            if ($installer.Length -lt 40MB) { throw "$($installer.Name) is $sizeMb MB; the level and assets are not inside it" }
+            Write-Host "$($installer.Name): $sizeMb MB"
+          }
+          Write-Host "bundle carries $($runtime.Count) runtime asset files"
 
       - name: Upload installers
         uses: actions/upload-artifact@v4
