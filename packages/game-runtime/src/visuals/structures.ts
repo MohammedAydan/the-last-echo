@@ -356,7 +356,9 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   const wallHeight = eave + 0.12;
   box(group, "wall-n", [w, wallHeight, 0.05], [0, wallHeight / 2, -d / 2 + 0.025], ctx.lib.canvas);
   box(group, "wall-s", [w, wallHeight, 0.05], [0, wallHeight / 2, d / 2 - 0.025], ctx.lib.canvas);
-  count += clothRoof(ctx, group, "roof", w + 0.14, h, d + 0.18, wallHeight);
+  // The roof overhangs both gable ends: a real tent does, and it removes the
+  // possibility of a gap between the roof surface and the end wall.
+  count += clothRoof(ctx, group, "roof", w + 0.14, h, d + 0.5, wallHeight);
   // The ridge rides on a pole at each end, which is what the sag hangs from.
   for (const sz of [-1, 1]) {
     beam(group, "ridge-pole", [0, h + 0.04, sz * (d / 2 - 0.1)], [0, 0.02, sz * (d / 2 - 0.1)], 0.035, ctx.lib.timber);
