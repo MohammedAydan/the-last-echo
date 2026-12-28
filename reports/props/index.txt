@@ -1,1 +1,1 @@
-wall_30m_default - /workspace/repo-fresh/reports/props/wall_30m_default_close.png
+rock_namaqualand_stones_01 - /workspace/repo-fresh/reports/props/rock_namaqualand_stones_01_close.png

@@ -2014,6 +2014,253 @@
       "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
       "bytes": 1664948,
       "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call."
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_02",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_02",
+      "creator": "Greg Zaal, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3997,
+      "sizeMeters": [
+        2.52,
+        0.88,
+        1.23
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_02_collider.glb",
+      "bytes": 2961388,
+      "notes": "Boulder, 2.5 m wide. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_03",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_03",
+      "creator": "Jenelle van Heerden, Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        2.4,
+        1.47,
+        3.06
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_03_collider.glb",
+      "bytes": 2422916,
+      "notes": "Boulder, 2.4 m wide. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_04",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_04",
+      "creator": "Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        2.52,
+        1.9,
+        2.48
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_04_collider.glb",
+      "bytes": 2489180,
+      "notes": "Boulder, 2.5 m wide and 1.9 m tall. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_05",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_05",
+      "creator": "Jenelle van Heerden, Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        1.36,
+        0.53,
+        0.75
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_05_collider.glb",
+      "bytes": 2781700,
+      "notes": "Small boulder, 1.4 m. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_06",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_06",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 4000,
+      "sizeMeters": [
+        0.67,
+        0.65,
+        1.21
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_06_collider.glb",
+      "bytes": 2889904,
+      "notes": "Small boulder, 1.2 m. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.namaqualand_boulders_01",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulders_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3998,
+      "sizeMeters": [
+        1.06,
+        0.25,
+        0.58
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulders_01_collider.glb",
+      "bytes": 2808924,
+      "notes": "Cluster of small boulders, 1.1 m. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.namaqualand_rocks_01",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_rocks_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1996,
+      "sizeMeters": [
+        1.45,
+        0.15,
+        0.21
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_rocks_01_collider.glb",
+      "bytes": 2902792,
+      "notes": "Loose rocks on the ground, 1.5 m across. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.namaqualand_stones_01",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_namaqualand_stones_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_stones_01",
+      "creator": "Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 1996,
+      "sizeMeters": [
+        1.02,
+        0.08,
+        0.11
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_namaqualand_stones_01_collider.glb",
+      "bytes": 2606820,
+      "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.moon_01",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_01",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden, Dario Barresi",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2994,
+      "sizeMeters": [
+        0.21,
+        0.08,
+        0.11
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_01_collider.glb",
+      "bytes": 1340796,
+      "notes": "Small rock, 21 cm: scatter detail. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.moon_03",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_03.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_03",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.11,
+        0.06,
+        0.09
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_03_collider.glb",
+      "bytes": 1409544,
+      "notes": "Small rock, 11 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.moon_04",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_04.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_04",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.12,
+        0.05,
+        0.17
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_04_collider.glb",
+      "bytes": 1427868,
+      "notes": "Small rock, 12 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.moon_05",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_05.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_05",
+      "creator": "Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.07,
+        0.07,
+        0.08
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_05_collider.glb",
+      "bytes": 1376184,
+      "notes": "Small rock, 7 cm. Poly Haven CC0 scan, decimated from the published mesh."
+    },
+    {
+      "assetId": "rock.moon_06",
+      "kind": "rock",
+      "runtimePath": "assets/runtime/env/rock_moon_rock_06.glb",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_06",
+      "creator": "Greg Zaal, Jenelle van Heerden, Rico Cilliers",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.09,
+        0.06,
+        0.09
+      ],
+      "textureCapPixels": 1024,
+      "colliderPath": "assets/runtime/env/rock_moon_rock_06_collider.glb",
+      "bytes": 1391224,
+      "notes": "Small rock, 9 cm. Poly Haven CC0 scan, decimated from the published mesh."
     }
   ]
 }

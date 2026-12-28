@@ -4,13 +4,14 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 140,
+    "assets": 153,
     "byKind": {
       "prop": 65,
       "env": 25,
       "audio": 30,
       "sky": 5,
-      "mat": 15
+      "mat": 15,
+      "rock": 13
     },
     "attributionRequired": 14
   },
@@ -4678,6 +4679,370 @@
         "relief",
         "false_door_hero",
         "sculpture"
+      ]
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_02",
+      "name": "Namaqualand Boulder 02",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_02_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_02",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 3997,
+      "sizeMeters": [
+        2.52,
+        0.88,
+        1.23
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 2961388,
+      "tags": [
+        "rock",
+        "namaqualand_boulder_02"
+      ]
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_03",
+      "name": "Namaqualand Boulder 03",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_03_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_03",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 4000,
+      "sizeMeters": [
+        2.4,
+        1.47,
+        3.06
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 2422916,
+      "tags": [
+        "rock",
+        "namaqualand_boulder_03"
+      ]
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_04",
+      "name": "Namaqualand Boulder 04",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_04_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_04",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 4000,
+      "sizeMeters": [
+        2.52,
+        1.9,
+        2.48
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 2489180,
+      "tags": [
+        "rock",
+        "namaqualand_boulder_04"
+      ]
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_05",
+      "name": "Namaqualand Boulder 05",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_05_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_05",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 4000,
+      "sizeMeters": [
+        1.36,
+        0.53,
+        0.75
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 2781700,
+      "tags": [
+        "rock",
+        "namaqualand_boulder_05"
+      ]
+    },
+    {
+      "assetId": "rock.namaqualand_boulder_06",
+      "name": "Namaqualand Boulder 06",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulder_06_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulder_06",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 4000,
+      "sizeMeters": [
+        0.67,
+        0.65,
+        1.21
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 2889904,
+      "tags": [
+        "rock",
+        "namaqualand_boulder_06"
+      ]
+    },
+    {
+      "assetId": "rock.namaqualand_boulders_01",
+      "name": "Namaqualand Boulders 01",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_boulders_01_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_boulders_01",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 3998,
+      "sizeMeters": [
+        1.06,
+        0.25,
+        0.58
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 2808924,
+      "tags": [
+        "rock",
+        "namaqualand_boulders_01"
+      ]
+    },
+    {
+      "assetId": "rock.namaqualand_rocks_01",
+      "name": "Namaqualand Rocks 01",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_rocks_01_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_rocks_01",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 1996,
+      "sizeMeters": [
+        1.45,
+        0.15,
+        0.21
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 2902792,
+      "tags": [
+        "rock",
+        "namaqualand_rocks_01"
+      ]
+    },
+    {
+      "assetId": "rock.namaqualand_stones_01",
+      "name": "Namaqualand Stones 01",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_namaqualand_stones_01.glb",
+      "colliderPath": "assets/runtime/env/rock_namaqualand_stones_01_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/namaqualand_stones_01",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 1996,
+      "sizeMeters": [
+        1.02,
+        0.08,
+        0.11
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 2606820,
+      "tags": [
+        "rock",
+        "namaqualand_stones_01"
+      ]
+    },
+    {
+      "assetId": "rock.moon_01",
+      "name": "Moon 01",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_moon_rock_01.glb",
+      "colliderPath": "assets/runtime/env/rock_moon_rock_01_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_01",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 2994,
+      "sizeMeters": [
+        0.21,
+        0.08,
+        0.11
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1340796,
+      "tags": [
+        "rock",
+        "moon_01"
+      ]
+    },
+    {
+      "assetId": "rock.moon_03",
+      "name": "Moon 03",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_moon_rock_03.glb",
+      "colliderPath": "assets/runtime/env/rock_moon_rock_03_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_03",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.11,
+        0.06,
+        0.09
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1409544,
+      "tags": [
+        "rock",
+        "moon_03"
+      ]
+    },
+    {
+      "assetId": "rock.moon_04",
+      "name": "Moon 04",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_moon_rock_04.glb",
+      "colliderPath": "assets/runtime/env/rock_moon_rock_04_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_04",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.12,
+        0.05,
+        0.17
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1427868,
+      "tags": [
+        "rock",
+        "moon_04"
+      ]
+    },
+    {
+      "assetId": "rock.moon_05",
+      "name": "Moon 05",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_moon_rock_05.glb",
+      "colliderPath": "assets/runtime/env/rock_moon_rock_05_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_05",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.07,
+        0.07,
+        0.08
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1376184,
+      "tags": [
+        "rock",
+        "moon_05"
+      ]
+    },
+    {
+      "assetId": "rock.moon_06",
+      "name": "Moon 06",
+      "kind": "rock",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/rock_moon_rock_06.glb",
+      "colliderPath": "assets/runtime/env/rock_moon_rock_06_collider.glb",
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/moon_rock_06",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": 3000,
+      "sizeMeters": [
+        0.09,
+        0.06,
+        0.09
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1391224,
+      "tags": [
+        "rock",
+        "moon_06"
       ]
     }
   ]
