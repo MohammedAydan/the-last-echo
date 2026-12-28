@@ -815,7 +815,7 @@
           "md5": "600500fc78a5aa5ca2a893c9867f268a"
         }
       ],
-      "fetchedAt": "2026-12-28T16:49:18.049Z"
+      "fetchedAt": "2026-12-28T22:28:38.613Z"
     },
     {
       "assetId": "env.stone.firepit_01",
@@ -1808,6 +1808,66 @@
       "fetchedAt": "2026-12-28T16:49:22.924Z"
     },
     {
+      "assetId": "mat.ground.dirt_01",
+      "slug": "brown_mud_dry",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_brown_mud_dry",
+      "pageUrl": "https://polyhaven.com/a/brown_mud_dry",
+      "creator": "Rob Tuytel",
+      "licenseRecordId": "PH_TEX_BROWN_MUD_DRY",
+      "files": [
+        {
+          "path": "brown_mud_dry_Diffuse_4k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/brown_mud_dry/brown_mud_dry_diff_4k.jpg",
+          "bytes": 11945038,
+          "md5": "38e71eb35e2ab4100f7e9f3cd4e16e66"
+        },
+        {
+          "path": "brown_mud_dry_nor_gl_4k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/brown_mud_dry/brown_mud_dry_nor_gl_4k.jpg",
+          "bytes": 13584018,
+          "md5": "21fe49d99239246bbdd90833845b249b"
+        },
+        {
+          "path": "brown_mud_dry_arm_4k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/brown_mud_dry/brown_mud_dry_arm_4k.jpg",
+          "bytes": 3591525,
+          "md5": "2088c2af15f00a507a699da2e733e684"
+        }
+      ],
+      "fetchedAt": "2026-12-28T22:28:37.256Z"
+    },
+    {
+      "assetId": "mat.ground.dirt_02",
+      "slug": "brown_mud_dry",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_brown_mud_dry",
+      "pageUrl": "https://polyhaven.com/a/brown_mud_dry",
+      "creator": "Rob Tuytel",
+      "licenseRecordId": "PH_TEX_BROWN_MUD_DRY",
+      "files": [
+        {
+          "path": "brown_mud_dry_Diffuse_4k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/brown_mud_dry/brown_mud_dry_diff_4k.jpg",
+          "bytes": 11945038,
+          "md5": "38e71eb35e2ab4100f7e9f3cd4e16e66"
+        },
+        {
+          "path": "brown_mud_dry_nor_gl_4k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/brown_mud_dry/brown_mud_dry_nor_gl_4k.jpg",
+          "bytes": 13584018,
+          "md5": "21fe49d99239246bbdd90833845b249b"
+        },
+        {
+          "path": "brown_mud_dry_arm_4k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/brown_mud_dry/brown_mud_dry_arm_4k.jpg",
+          "bytes": 3591525,
+          "md5": "2088c2af15f00a507a699da2e733e684"
+        }
+      ],
+      "fetchedAt": "2026-12-28T22:28:37.689Z"
+    },
+    {
       "assetId": "mat.ground.dry_crust_01",
       "slug": "dry_ground_01",
       "provider": "polyhaven",
@@ -2334,6 +2394,36 @@
         }
       ],
       "fetchedAt": "2026-12-28T16:49:23.297Z"
+    },
+    {
+      "assetId": "mat.stone.sandstone_01",
+      "slug": "sandstone_cracks",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_tex_sandstone_cracks",
+      "pageUrl": "https://polyhaven.com/a/sandstone_cracks",
+      "creator": "Rob Tuytel",
+      "licenseRecordId": "PH_TEX_SANDSTONE_CRACKS",
+      "files": [
+        {
+          "path": "sandstone_cracks_Diffuse_4k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/sandstone_cracks/sandstone_cracks_diff_4k.jpg",
+          "bytes": 10806433,
+          "md5": "d4b60a31c9bb15e9d1b20dc8028b9b80"
+        },
+        {
+          "path": "sandstone_cracks_nor_gl_4k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/sandstone_cracks/sandstone_cracks_nor_gl_4k.jpg",
+          "bytes": 12983586,
+          "md5": "1f23869cfa91ec99508f004de82d0b84"
+        },
+        {
+          "path": "sandstone_cracks_arm_4k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/sandstone_cracks/sandstone_cracks_arm_4k.jpg",
+          "bytes": 3728233,
+          "md5": "8f5c01bcff2ae3486f0c3f1800893bf8"
+        }
+      ],
+      "fetchedAt": "2026-12-28T22:28:39.083Z"
     },
     {
       "assetId": "mat.terracotta.clay_01",

@@ -1,1 +1,1 @@
-_rope - /workspace/repo-fresh/reports/props/_rope.png
+tent_safari - /workspace/repo-fresh/reports/props/tent_safari_close_yaw20.png
