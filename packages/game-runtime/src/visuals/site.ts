@@ -1,0 +1,257 @@
+/**
+ * Atmosphere, light and terrain for an open desert site.
+ *
+ * Three things separate "a plane with props" from a place: a sun that casts
+ * shadows, air that thickens toward the horizon so sky and ground meet in haze
+ * instead of a hard line, and ground geometry that can have holes in it.
+ */
+import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, StandardMaterial, type Application } from "playcanvas";
+import { createTexture } from "./textures.js";
+import { meshEntity, type MeshData } from "./mesh.js";
+import type { MaterialLibrary } from "./materials.js";
+
+export const SUN_AZIMUTH_DEG = 14;
+export const SUN_ELEVATION_DEG = 18;
+export const HORIZON_COLOUR = new Color(0.83, 0.76, 0.64);
+
+/** Unit vector from the site toward the sun. */
+export const sunDirection = (): readonly [number, number, number] => {
+  const azimuth = (SUN_AZIMUTH_DEG * Math.PI) / 180;
+  const elevation = (SUN_ELEVATION_DEG * Math.PI) / 180;
+  return [Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation)];
+};
+
+/** Vertical dawn ramp: dusty blue overhead, pale sand at the horizon. */
+const SKY_STOPS: readonly (readonly [number, readonly [number, number, number]])[] = [
+  [0.0, [49, 71, 96]],
+  [0.3, [111, 131, 151]],
+  [0.55, [163, 169, 166]],
+  [0.72, [211, 195, 166]],
+  [0.86, [230, 211, 178]],
+  [1.0, [217, 198, 165]],
+];
+
+const skyPixels = (size: number): Uint8ClampedArray => {
+  const pixels = new Uint8ClampedArray(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    const t = y / (size - 1);
+    let lower = SKY_STOPS[0] as (typeof SKY_STOPS)[number];
+    let upper = SKY_STOPS[SKY_STOPS.length - 1] as (typeof SKY_STOPS)[number];
+    for (let index = 0; index < SKY_STOPS.length - 1; index += 1) {
+      const a = SKY_STOPS[index] as (typeof SKY_STOPS)[number];
+      const b = SKY_STOPS[index + 1] as (typeof SKY_STOPS)[number];
+      if (t >= a[0] && t <= b[0]) {
+        lower = a;
+        upper = b;
+        break;
+      }
+    }
+    const span = upper[0] - lower[0] === 0 ? 1 : upper[0] - lower[0];
+    const blend = Math.min(1, Math.max(0, (t - lower[0]) / span));
+    const rgb: readonly [number, number, number] = [
+      lower[1][0] + (upper[1][0] - lower[1][0]) * blend,
+      lower[1][1] + (upper[1][1] - lower[1][1]) * blend,
+      lower[1][2] + (upper[1][2] - lower[1][2]) * blend,
+    ];
+    for (let x = 0; x < size; x += 1) {
+      const index = (y * size + x) * 4;
+      pixels[index] = rgb[0];
+      pixels[index + 1] = rgb[1];
+      pixels[index + 2] = rgb[2];
+      pixels[index + 3] = 255;
+    }
+  }
+  return pixels;
+};
+
+export interface SkyHandle {
+  dispose(): void;
+}
+
+/** Sky dome, sun disc and its glow. Radius is derived from the play area. */
+export const buildSky = (app: Application, parent: Entity, bounds: { x: number; z: number }): SkyHandle => {
+  const radius = Math.max(bounds.x, bounds.z) * 1.1;
+  const texture = createTexture(app, 256, skyPixels(256));
+
+  const skyMaterial = new StandardMaterial();
+  skyMaterial.useLighting = false;
+  skyMaterial.useFog = false;
+  skyMaterial.emissive = new Color(1, 1, 1);
+  skyMaterial.emissiveMap = texture;
+  skyMaterial.cull = 0;
+  skyMaterial.depthWrite = false;
+  skyMaterial.update();
+
+  const sky = new Entity("sky-dome");
+  sky.addComponent("render", { type: "sphere", material: skyMaterial });
+  sky.setLocalScale(radius * 2, radius * 2, radius * 2);
+  parent.addChild(sky);
+
+  const direction = sunDirection();
+  const distance = radius * 0.85;
+  const sunMaterial = new StandardMaterial();
+  sunMaterial.useLighting = false;
+  sunMaterial.useFog = false;
+  sunMaterial.emissive = new Color(1, 0.95, 0.84);
+  sunMaterial.emissiveIntensity = 1.6;
+  sunMaterial.update();
+  const sun = new Entity("sun-disc");
+  sun.addComponent("render", { type: "sphere", material: sunMaterial });
+  sun.setLocalScale(radius * 0.03, radius * 0.03, radius * 0.03);
+  sun.setLocalPosition(direction[0] * distance, direction[1] * distance, direction[2] * distance);
+  parent.addChild(sun);
+
+  // Additive shells give the glow a soft falloff without a post pass.
+  const glowMaterials: StandardMaterial[] = [];
+  const glows: Entity[] = [];
+  for (const [scale, opacity] of [[0.09, 0.12], [0.16, 0.07], [0.26, 0.04]] as const) {
+    const material = new StandardMaterial();
+    material.useLighting = false;
+    material.useFog = false;
+    material.emissive = new Color(1, 0.82, 0.6);
+    material.opacity = opacity;
+    material.blendType = BLEND_ADDITIVE;
+    material.depthWrite = false;
+    material.update();
+    glowMaterials.push(material);
+    const glow = new Entity("sun-glow");
+    glow.addComponent("render", { type: "sphere", material });
+    glow.setLocalScale(radius * scale, radius * scale, radius * scale);
+    glow.setLocalPosition(direction[0] * distance, direction[1] * distance, direction[2] * distance);
+    parent.addChild(glow);
+    glows.push(glow);
+  }
+
+  return {
+    dispose: () => {
+      sky.destroy();
+      sun.destroy();
+      for (const glow of glows) glow.destroy();
+      for (const material of glowMaterials) material.destroy();
+      skyMaterial.destroy();
+      sunMaterial.destroy();
+      texture.destroy();
+    },
+  };
+};
+
+export interface LightingHandle {
+  readonly sun: Entity;
+  dispose(): void;
+}
+
+/** One shadow-casting sun, one cool sky fill, and filmic tone mapping. */
+export const buildLighting = (app: Application, parent: Entity, bounds: { x: number; z: number }): LightingHandle => {
+  app.scene.ambientLight = new Color(0.34, 0.38, 0.46);
+
+  const sun = new Entity("sun-light");
+  sun.addComponent("light", {
+    type: "directional",
+    color: new Color(1, 0.88, 0.72),
+    intensity: 2.4,
+    castShadows: true,
+    shadowDistance: Math.min(90, Math.max(bounds.x, bounds.z) * 0.16),
+    shadowResolution: 2048,
+    shadowBias: 0.02,
+    normalOffsetBias: 0.04,
+  });
+  sun.setEulerAngles(-SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
+  sun.setLocalPosition(0, 40, 0);
+  parent.addChild(sun);
+
+  const fill = new Entity("sky-fill");
+  fill.addComponent("light", {
+    type: "directional",
+    color: new Color(0.5, 0.62, 0.82),
+    intensity: 0.45,
+    castShadows: false,
+  });
+  fill.setEulerAngles(-38, SUN_AZIMUTH_DEG + 165, 0);
+  parent.addChild(fill);
+
+  const fog = app.scene.fog;
+  fog.type = FOG_EXP2;
+  fog.color = HORIZON_COLOUR;
+  fog.density = 0.0032;
+
+  return {
+    sun,
+    dispose: () => {
+      sun.destroy();
+      fill.destroy();
+    },
+  };
+};
+
+export interface Cut {
+  readonly x0: number;
+  readonly x1: number;
+  readonly z0: number;
+  readonly z1: number;
+}
+
+const inside = (cut: Cut, x: number, z: number): boolean => x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1;
+
+/**
+ * The plateau floor as one mesh with rectangular holes for the cuts, UVs in
+ * metres so the sand detail keeps the same scale everywhere.
+ */
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], material: StandardMaterial): Entity => {
+  const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
+  const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
+  for (const cut of cuts) {
+    xs.add(cut.x0);
+    xs.add(cut.x1);
+    zs.add(cut.z0);
+    zs.add(cut.z1);
+  }
+  const xList = [...xs].sort((a, b) => a - b);
+  const zList = [...zs].sort((a, b) => a - b);
+
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const detail = 4;
+
+  for (let ix = 0; ix < xList.length - 1; ix += 1) {
+    for (let iz = 0; iz < zList.length - 1; iz += 1) {
+      const x0 = xList[ix] as number;
+      const x1 = xList[ix + 1] as number;
+      const z0 = zList[iz] as number;
+      const z1 = zList[iz + 1] as number;
+      if (cuts.some((cut) => inside(cut, (x0 + x1) / 2, (z0 + z1) / 2))) continue;
+      const base = positions.length / 3;
+      for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] as const) {
+        positions.push(x, 0, z);
+        normals.push(0, 1, 0);
+        uvs.push(x / detail, z / detail);
+      }
+      indices.push(base, base + 2, base + 1, base, base + 3, base + 2);
+    }
+  }
+
+  const data: MeshData = { positions, normals, uvs, indices };
+  return meshEntity(app, parent, "ground", data, material);
+};
+
+/** Distant dunes: the horizon needs a silhouette, not a straight edge. */
+export const buildDunes = (parent: Entity, bounds: { x: number; z: number }, lib: MaterialLibrary): Entity => {
+  const group = new Entity("distant-dunes");
+  parent.addChild(group);
+  const count = 18;
+  for (let index = 0; index < count; index += 1) {
+    const angle = (index / count) * Math.PI * 2 + 0.4;
+    const radius = Math.max(bounds.x, bounds.z) * (0.18 + ((index * 37) % 11) / 60);
+    const width = 70 + ((index * 53) % 90);
+    const height = 5 + ((index * 29) % 11);
+    const dune = new Entity(`dune-${index}`);
+    dune.addComponent("render", { type: "sphere", material: lib.dune });
+    dune.setLocalScale(width, height * 2, width * 0.8);
+    dune.setLocalPosition(Math.cos(angle) * radius, -height * 0.75, Math.sin(angle) * radius);
+    group.addChild(dune);
+  }
+  return group;
+};
+
+export const horizonColour = (): Color => new Color(HORIZON_COLOUR.r, HORIZON_COLOUR.g, HORIZON_COLOUR.b);

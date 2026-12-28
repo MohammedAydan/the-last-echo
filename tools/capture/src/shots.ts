@@ -17,6 +17,10 @@ const argument = (name: string, fallback: string): string => {
 
 const level = argument("level", "giza/GIZA_FIELD_BASE.level.json");
 const prefix = argument("prefix", "giza");
+// A software renderer needs a long boot, so the set can be captured in slices:
+// --from 1 --to 6, then --from 7 --to 12.
+const from = Number(argument("from", "1"));
+const to = Number(argument("to", "99"));
 
 interface Viewpoint {
   readonly name: string;
@@ -25,13 +29,23 @@ interface Viewpoint {
   readonly pitch?: number;
 }
 
+/**
+ * Ground-level y is 0; the camera adds eye height. A viewpoint inside the pit
+ * passes the pit floor instead.
+ */
 const VIEWPOINTS: readonly Viewpoint[] = [
-  { name: "camp-wide", position: [-2, 0, 14], lookAt: [5, 1.0, 2] },
-  { name: "boulder", position: [3.5, 0, 6.5], lookAt: [9, 0.9, 1.5] },
-  { name: "rock-cluster", position: [0, 0, 2], lookAt: [-7, 0.5, -4] },
-  { name: "logs-and-horizon", position: [1, 0, 9], lookAt: [10, 0.3, -2] },
-  { name: "survey-table", position: [2.2, 0, 8.5], lookAt: [2.0, 0.4, 6.0], pitch: -14 },
-  { name: "low-angle", position: [6, 0, 8], lookAt: [-8, 2.0, -6], pitch: 2 },
+  { name: "01-spawn-view", position: [0, 0, 0], lookAt: [12, 0.4, 7] },
+  { name: "02-dig-overview", position: [1, 0, -3], lookAt: [13, -1.2, 7] },
+  { name: "03-pit-edge", position: [11.5, 0, 0.0], lookAt: [12, -2.2, 7], pitch: -19 },
+  { name: "04-pit-floor", position: [15, -2.8, 9.5], lookAt: [7, -1.6, 3.5], pitch: -4 },
+  { name: "05-scaffold", position: [4.5, 0, 6.5], lookAt: [10, 2.6, 2.6] },
+  { name: "06-camp-wide", position: [-2.5, 0, 4.5], lookAt: [-6, 1.0, 11] },
+  { name: "07-tents", position: [-10, 0, 14.5], lookAt: [-6.5, 1.2, 9] },
+  { name: "08-survey-table", position: [0.2, 0, 9.2], lookAt: [-1.8, 0.9, 12], pitch: -12 },
+  { name: "09-spoil-and-horizon", position: [16, 0, 19], lookAt: [30, 2.5, 10] },
+  { name: "10-pit-low-angle", position: [5, -2.6, 11], lookAt: [14, 2.2, 3], pitch: 5 },
+  { name: "11-trench", position: [1, 0, 5.5], lookAt: [-6, -1.2, 8.5] },
+  { name: "12-camp-lamp", position: [-4.5, 0, 6.0], lookAt: [-1.2, 1.6, 8.6] },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
@@ -48,17 +62,19 @@ const pitchTo = (from: readonly [number, number, number], to: readonly [number, 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
-  const { browser, page, consoleErrors } = await launch({ width: 1280, height: 720 });
+  const { browser, page, consoleErrors } = await launch({ width: 1600, height: 900 });
 
   try {
     await page.goto(`${DEFAULT_URL}?capture=1&level=${level}`, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 30_000 });
-    await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 20_000 });
+    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 60_000 });
+    await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(1500);
 
     const shots: string[] = [];
-    for (const viewpoint of VIEWPOINTS) {
+    const started = Date.now();
+    for (const [index, viewpoint] of VIEWPOINTS.entries()) {
+      if (index + 1 < from || index + 1 > to) continue;
       const yaw = yawTo(viewpoint.position, viewpoint.lookAt);
       const pitch = viewpoint.pitch ?? pitchTo(viewpoint.position, viewpoint.lookAt);
       await page.evaluate(
@@ -67,10 +83,11 @@ const main = async (): Promise<void> => {
         },
         [viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], yaw, pitch] as const,
       );
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
       await page.screenshot({ path });
       shots.push(path);
+      console.error(`shot ${viewpoint.name} at ${Date.now() - started}ms`);
     }
 
     console.log(JSON.stringify({ level, shots, consoleErrors }, null, 2));

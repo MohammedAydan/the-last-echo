@@ -1,0 +1,93 @@
+/**
+ * Small geometry helpers. Everything in the site is built from boxes,
+ * cylinders, spheres and beams: cheap primitives that batch well and cast
+ * honest shadows, with the silhouette carried by the proportions.
+ */
+import { Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, type Application, type Material, type RenderComponent } from "playcanvas";
+
+export type Point = readonly [number, number, number];
+
+const shade = (entity: Entity, cast: boolean, receive: boolean): void => {
+  const render = (entity as Entity & { render?: RenderComponent }).render;
+  if (render === undefined) return;
+  render.castShadows = cast;
+  render.receiveShadows = receive;
+};
+
+export const box = (parent: Entity, name: string, size: Point, position: Point, material: Material, cast = true): Entity => {
+  const entity = new Entity(name);
+  entity.addComponent("render", { type: "box", material });
+  entity.setLocalScale(size[0], size[1], size[2]);
+  entity.setLocalPosition(position[0], position[1], position[2]);
+  parent.addChild(entity);
+  shade(entity, cast, true);
+  return entity;
+};
+
+export const cylinder = (parent: Entity, name: string, radius: number, height: number, position: Point, material: Material, cast = true): Entity => {
+  const entity = new Entity(name);
+  entity.addComponent("render", { type: "cylinder", material });
+  entity.setLocalScale(radius * 2, height, radius * 2);
+  entity.setLocalPosition(position[0], position[1], position[2]);
+  parent.addChild(entity);
+  shade(entity, cast, true);
+  return entity;
+};
+
+export const ball = (parent: Entity, name: string, size: Point, position: Point, material: Material, cast = true): Entity => {
+  const entity = new Entity(name);
+  entity.addComponent("render", { type: "sphere", material });
+  entity.setLocalScale(size[0], size[1], size[2]);
+  entity.setLocalPosition(position[0], position[1], position[2]);
+  parent.addChild(entity);
+  shade(entity, cast, true);
+  return entity;
+};
+
+/** A box stretched between two points: beams, braces, ropes, ladders. */
+export const beam = (parent: Entity, name: string, from: Point, to: Point, thickness: number, material: Material, cast = true): Entity => {
+  const dx = to[0] - from[0];
+  const dy = to[1] - from[1];
+  const dz = to[2] - from[2];
+  const length = Math.hypot(dx, dy, dz);
+  const yaw = (Math.atan2(-dx, -dz) * 180) / Math.PI;
+  const pitch = (Math.atan2(dy, Math.hypot(dx, dz)) * 180) / Math.PI;
+  const entity = box(
+    parent,
+    name,
+    [thickness, thickness, length],
+    [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2],
+    material,
+    cast,
+  );
+  entity.setLocalEulerAngles(pitch, yaw, 0);
+  return entity;
+};
+
+export interface MeshData {
+  readonly positions: readonly number[];
+  readonly normals: readonly number[];
+  readonly uvs: readonly number[];
+  readonly indices: readonly number[];
+}
+
+/** One mesh, one draw call: used for the ground so it can carry holes. */
+export const meshEntity = (app: Application, parent: Entity, name: string, data: MeshData, material: Material): Entity => {
+  const mesh = new Mesh(app.graphicsDevice);
+  mesh.setPositions(new Float32Array(data.positions));
+  mesh.setNormals(new Float32Array(data.normals));
+  mesh.setUvs(0, new Float32Array(data.uvs));
+  mesh.setIndices(new Uint32Array(data.indices));
+  mesh.update(PRIMITIVE_TRIANGLES);
+
+  const node = new Entity(name);
+  node.addComponent("render", { material });
+  parent.addChild(node);
+  const render = (node as Entity & { render?: RenderComponent }).render;
+  if (render !== undefined) {
+    render.meshInstances = [new MeshInstance(mesh, material, node)];
+    render.castShadows = false;
+    render.receiveShadows = true;
+  }
+  return node;
+};

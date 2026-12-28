@@ -167,6 +167,17 @@ export const checkLevelSemantics = (
     if (outOfBounds !== null) problems.push(outOfBounds);
   });
 
+  const structureIds = new Set<string>();
+  (manifest.structures ?? []).forEach((structure, index) => {
+    const base = `structures[${index}]`;
+    if (structureIds.has(structure.id)) {
+      problems.push(issue(`${base}.id`, "level.duplicate_structure", `structure id "${structure.id}" is used more than once`));
+    }
+    structureIds.add(structure.id);
+    const outOfBounds = halfExtentCheck(structure.position, manifest.worldBounds, `${base}.position`);
+    if (outOfBounds !== null) problems.push(outOfBounds);
+  });
+
   const spawnProblem = halfExtentCheck(manifest.spawn.position, manifest.worldBounds, "spawn.position");
   if (spawnProblem !== null) problems.push(spawnProblem);
 

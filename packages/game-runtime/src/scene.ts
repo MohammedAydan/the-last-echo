@@ -1,20 +1,31 @@
 /**
  * Scene construction from a validated level.
  *
- * Entities whose asset is registered and ready are loaded from their GLB;
- * assets still marked pending render as stand-in volumes of the right size, so
- * a level can be walked before its content exists without pretending the
- * content is there.
+ * Order matters: atmosphere and light first (they set the palette everything
+ * else sits in), then the plateau with its cuts, then the dig and camp
+ * architecture, then placed entities. Entities whose asset is registered and
+ * ready load from their GLB; pending assets still render as stand-in volumes so
+ * a level can be walked before its content exists without pretending it is
+ * there.
  */
-import { Application, Color, Entity, FOG_LINEAR, StandardMaterial, Vec3, type GraphNode } from "playcanvas";
+import { Color, Entity, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
 import type { ResolvedLevel } from "@echo/level-loader";
-import { buildEnvironment, type EnvironmentHandle } from "./environment.js";
+import type { StructureSpec } from "@echo/shared-contracts";
+import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
+import { buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
+import { buildStructures } from "./visuals/structures.js";
+
+export interface SceneEnvironment {
+  readonly materials: MaterialLibrary;
+  dispose(): void;
+}
 
 export interface SceneHandle {
   readonly root: Entity;
   readonly camera: Entity;
   readonly entityCount: number;
-  readonly environment: EnvironmentHandle;
+  readonly structureNodeCount: number;
+  readonly environment: SceneEnvironment;
   dispose(): void;
 }
 
@@ -41,6 +52,19 @@ const standInMaterial = (colour: Color, emissive: boolean): StandardMaterial => 
   return material;
 };
 
+/** Axis-aligned hole in the plateau for a structure that is cut into it. */
+const cutFor = (spec: StructureSpec): Cut => {
+  const yaw = ((spec.yaw ?? 0) * Math.PI) / 180;
+  const halfW = (Math.abs(Math.cos(yaw)) * spec.size[0] + Math.abs(Math.sin(yaw)) * spec.size[2]) / 2;
+  const halfD = (Math.abs(Math.sin(yaw)) * spec.size[0] + Math.abs(Math.cos(yaw)) * spec.size[2]) / 2;
+  return {
+    x0: spec.position[0] - halfW,
+    x1: spec.position[0] + halfW,
+    z0: spec.position[2] - halfD,
+    z1: spec.position[2] + halfD,
+  };
+};
+
 export const buildScene = (
   app: Application,
   level: ResolvedLevel,
@@ -50,15 +74,15 @@ export const buildScene = (
   app.root.addChild(root);
 
   const bounds = level.manifest.worldBounds;
-  const environment = buildEnvironment(app, bounds);
+  const materials = createMaterialLibrary(app);
+  const sky = buildSky(app, root, bounds);
+  const lighting = buildLighting(app, root, bounds);
 
-  const ground = new Entity("ground");
-  ground.addComponent("render", { type: "box", material: environment.groundMaterial });
-  ground.setLocalScale(new Vec3(bounds.x, 0.2, bounds.z));
-  ground.setPosition(0, -0.1, 0);
-  const groundRender = (ground as Entity & { render?: { receiveShadows: boolean } }).render;
-  if (groundRender !== undefined) groundRender.receiveShadows = true;
-  root.addChild(ground);
+  const structures = level.manifest.structures ?? [];
+  const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);
+  buildGround(app, root, bounds, cuts, materials.sand);
+  buildDunes(root, bounds, materials);
+  const structureNodeCount = buildStructures({ app, lib: materials }, root, structures);
 
   const standInMaterials: StandardMaterial[] = [];
 
@@ -69,8 +93,8 @@ export const buildScene = (
       loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
       loaded.setEulerAngles(0, entity.yaw, 0);
       loaded.setLocalScale(scale, scale, scale);
-      loaded.forEach((node: GraphNode) => {
-        const renderable = node as GraphNode & { render?: { castShadows: boolean; receiveShadows: boolean } };
+      loaded.forEach((node) => {
+        const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
         if (renderable.render !== undefined) {
           renderable.render.castShadows = true;
           renderable.render.receiveShadows = true;
@@ -86,7 +110,7 @@ export const buildScene = (
     standInMaterials.push(material);
 
     const node = new Entity(`standin:${entity.id}`);
-    node.addComponent("render", { type: "box", material });
+    node.addComponent("render", { type: "box", material, castShadows: true, receiveShadows: true });
     node.setLocalScale(STAND_IN_SIZE, STAND_IN_SIZE, STAND_IN_SIZE);
     node.setPosition(entity.position[0], entity.position[1] + STAND_IN_SIZE / 2, entity.position[2]);
     node.setEulerAngles(0, entity.yaw, 0);
@@ -95,10 +119,11 @@ export const buildScene = (
 
   const camera = new Entity("player-camera");
   camera.addComponent("camera", {
-    clearColor: new Color(0.13, 0.16, 0.21),
-    fov: 85,
+    clearColor: horizonColour(),
+    fov: 68,
     nearClip: 0.05,
-    farClip: Math.max(200, Math.max(bounds.x, bounds.z) * 1.5),
+    farClip: Math.max(400, Math.max(bounds.x, bounds.z) * 1.4),
+    toneMapping: TONEMAP_ACES,
   });
   camera.setPosition(
     level.manifest.spawn.position[0],
@@ -108,48 +133,24 @@ export const buildScene = (
   camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
   root.addChild(camera);
 
-  // One directional light, no dynamic shadows: inside the lighting budget and
-  // cheap enough that a software-rendered capture is still usable for checks.
-  // One shadow-casting light (plan budget: 1-3) plus a shadowless fill.
-  const sun = new Entity("sun-light");
-  sun.addComponent("light", {
-    type: "directional",
-    color: new Color(1, 0.93, 0.8),
-    intensity: 1.95,
-    castShadows: true,
-    shadowDistance: 25,
-    shadowResolution: 1024,
-    shadowBias: 0.05,
-    normalOffsetBias: 0.06,
-  });
-  sun.setEulerAngles(-42, 62, 0);
-  root.addChild(sun);
-
-  const fill = new Entity("sky-fill");
-  fill.addComponent("light", {
-    type: "directional",
-    color: new Color(0.55, 0.66, 0.85),
-    intensity: 0.35,
-    castShadows: false,
-  });
-  fill.setEulerAngles(-25, 140, 0);
-  root.addChild(fill);
-
-  app.scene.ambientLight = new Color(0.56, 0.56, 0.6);
-  const fog = app.scene.fog;
-  fog.type = FOG_LINEAR;
-  fog.color = new Color(0.72, 0.64, 0.52);
-  fog.start = Math.min(120, bounds.x / 3);
-  fog.end = Math.max(bounds.x, bounds.z) * 0.85;
-
   return {
     root,
     camera,
     entityCount: level.entities.length,
-    environment,
+    structureNodeCount,
+    environment: {
+      materials,
+      dispose: () => {
+        materials.dispose();
+        sky.dispose();
+        lighting.dispose();
+      },
+    },
     dispose: () => {
       root.destroy();
-      environment.dispose();
+      materials.dispose();
+      sky.dispose();
+      lighting.dispose();
       for (const material of standInMaterials) material.destroy();
     },
   };

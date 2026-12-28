@@ -77,6 +77,45 @@ export interface ColliderSpec {
   readonly surface: SurfaceType;
 }
 
+
+export const STRUCTURE_KINDS = [
+  "excavation",
+  "trench",
+  "revetment",
+  "scaffold",
+  "ladder",
+  "rope",
+  "stake",
+  "tent",
+  "canopy",
+  "crate",
+  "table",
+  "lamp",
+  "sign",
+  "spoil",
+] as const;
+
+export type StructureKind = (typeof STRUCTURE_KINDS)[number];
+
+/**
+ * Architecture placed by the level: the dig, the camp and everything that
+ * reads as a working site. Positions are the centre of the footprint in world
+ * metres; size is width, height, depth. For an excavation the height is the
+ * depth of the cut, so the structure extends downwards from its position.
+ *
+ * The geometry lives in the runtime's structure builders; this record is the
+ * layout, which is why the level stays data.
+ */
+export interface StructureSpec {
+  readonly id: string;
+  readonly kind: StructureKind;
+  readonly position: Vec3;
+  readonly size: Vec3;
+  readonly yaw?: number;
+  /** Optional builder hint, e.g. "lit" for a lamp or "flag" for a stake. */
+  readonly variant?: string;
+}
+
 export interface LevelManifest {
   readonly schemaVersion: typeof LEVEL_MANIFEST_SCHEMA_VERSION;
   readonly levelId: LevelId;
@@ -93,4 +132,6 @@ export interface LevelManifest {
   readonly storyTriggers: readonly StoryTriggerId[];
   /** Optional in Phase 0 manifests; required once a level is walkable. */
   readonly colliders?: readonly ColliderSpec[];
+  /** Dig and camp architecture. Optional so older manifests stay valid. */
+  readonly structures?: readonly StructureSpec[];
 }
