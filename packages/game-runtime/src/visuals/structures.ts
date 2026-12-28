@@ -93,11 +93,11 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   box(group, "edge-n", [w, 0.12, 0.18], [0, boardY, -d / 2 + 0.09], ctx.lib.timber);
   box(group, "edge-e", [0.18, 0.12, d], [w / 2 - 0.09, boardY, 0], ctx.lib.timber);
 
-  // Cut face detail: two exposed limestone blocks and a spoil pile in a corner.
-  box(group, "block-a", [1.1, 0.5, 0.7], [floorW * 0.2, -depth + 0.25, floorD * 0.15], ctx.lib.limestone);
-  box(group, "block-b", [0.8, 0.36, 0.6], [floorW * 0.2 + 0.2, -depth + 0.68, floorD * 0.15 + 0.1], ctx.lib.limestone);
+  // A spoil pile in the corner, and nothing else on the floor: two pale
+  // limestone blocks used to stand here and read as white crates dropped on the
+  // sand, not as anything a dig produces.
   ball(group, "spoil", [2.4, 1.1, 2.0], [-floorW * 0.3, -depth + 0.2, -floorD * 0.28], ctx.lib.sandCutBox);
-  return 10;
+  return 8;
 };
 
 const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
