@@ -1,3 +1,3 @@
-PENDING: author and source URL for ramesses_ii have not been supplied yet. The CC BY-SA/CC BY
-attribution line cannot be written without them, so this asset is registered as pending
-and is not shipped until the manifest arrives.
+Colossal sculpture of Ramesses II (relief) by Dejp3, CC BY 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Colossal_sculpture_of_Ramesses_II.stl. Changes: converted from STL to glTF, decimated to 60k and 12k triangles, rotated to Y-up.
+
+Changes made for this project: converted from STL to glTF, decimated to 8000 triangles, box-projected UVs at a 2 m tile, and given the library's limestone material.
