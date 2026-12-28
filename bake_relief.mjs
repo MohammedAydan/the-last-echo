@@ -2,7 +2,10 @@ import { NodeIO } from "@gltf-transform/core";
 import sharp from "sharp";
 import { writeFileSync } from "node:fs";
 
-const [gltfPath, outDir, sizeArg = "2048"] = process.argv.slice(2);
+const [gltfPath, outDir, sizeArg = "2048", flipArg = "front"] = process.argv.slice(2);
+// Which side of the slab faces the camera. Photogrammetry atlases carry both the
+// inscribed face and the plain back; picking the wrong one bakes plain stone.
+const keepMax = flipArg !== "back";
 const SIZE = +sizeArg;
 const doc = await new NodeIO().read(gltfPath);
 
@@ -27,7 +30,7 @@ const scaleU = SIZE / span[axis[0]];
 const scaleV = SIZE / span[axis[1]];
 
 const albedo = Buffer.alloc(SIZE * SIZE * 3, 0);
-const depth = new Float32Array(SIZE * SIZE).fill(-Infinity);
+const depth = new Float32Array(SIZE * SIZE).fill(keepMax ? -Infinity : Infinity);
 
 const sample = (u, v) => {
   const x = Math.min(tex.info.width - 1, Math.max(0, Math.floor((((u % 1) + 1) % 1) * tex.info.width)));
@@ -66,7 +69,7 @@ for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitiv
       if (w0 < 0 || w1 < 0 || w2 < 0) continue;
       const z = w0 * zs[0] + w1 * zs[1] + w2 * zs[2];
       const o = y * SIZE + x;
-      if (z <= depth[o]) continue;
+      if (keepMax ? z <= depth[o] : z >= depth[o]) continue;
       depth[o] = z;
       const u = w0 * UV[0][0] + w1 * UV[1][0] + w2 * UV[2][0];
       const v = w0 * UV[0][1] + w1 * UV[1][1] + w2 * UV[2][1];
@@ -78,9 +81,9 @@ for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitiv
 
 // Height: the depth buffer normalised, with empty pixels filled from their neighbours.
 let lo = Infinity, hi = -Infinity;
-for (let i = 0; i < depth.length; i += 1) if (depth[i] > -Infinity) { lo = Math.min(lo, depth[i]); hi = Math.max(hi, depth[i]); }
+for (let i = 0; i < depth.length; i += 1) if (Number.isFinite(depth[i])) { lo = Math.min(lo, depth[i]); hi = Math.max(hi, depth[i]); }
 const height = new Float32Array(SIZE * SIZE);
-for (let i = 0; i < depth.length; i += 1) height[i] = depth[i] > -Infinity ? (depth[i] - lo) / Math.max(1e-6, hi - lo) : 0;
+for (let i = 0; i < depth.length; i += 1) height[i] = Number.isFinite(depth[i]) ? (depth[i] - lo) / Math.max(1e-6, hi - lo) : 0;
 const heightPng = Buffer.alloc(SIZE * SIZE);
 for (let i = 0; i < height.length; i += 1) heightPng[i] = Math.round(height[i] * 255);
 await sharp(heightPng, { raw: { width: SIZE, height: SIZE, channels: 1 } }).png().toFile(`${outDir}_height.png`);
