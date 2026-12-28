@@ -178,6 +178,27 @@ export const checkLevelSemantics = (
     if (outOfBounds !== null) problems.push(outOfBounds);
   });
 
+  // The environment is a reference like any other: a sky id has to resolve, and
+  // it has to be a sky. A level that names a boulder as its sky is a mistake,
+  // not a fallback.
+  const environment = manifest.environment;
+  if (environment !== undefined && environment.skyAsset !== null) {
+    const resolved = resolver.resolve(environment.skyAsset as AssetId, {
+      ...(context.requireReadyAssets === undefined ? {} : { requireReady: context.requireReadyAssets }),
+    });
+    if (!resolved.ok) {
+      problems.push({ ...resolved.error, path: "environment.skyAsset" });
+    } else if (resolved.value.kind !== "sky") {
+      problems.push(
+        issue(
+          "environment.skyAsset",
+          "level.environment_not_sky",
+          `"${environment.skyAsset}" is a ${resolved.value.kind} asset, not a sky`,
+        ),
+      );
+    }
+  }
+
   const spawnProblem = halfExtentCheck(manifest.spawn.position, manifest.worldBounds, "spawn.position");
   if (spawnProblem !== null) problems.push(spawnProblem);
 

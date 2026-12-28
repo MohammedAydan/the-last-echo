@@ -116,6 +116,23 @@ export interface StructureSpec {
   readonly variant?: string;
 }
 
+/** What the level draws when it has no usable sky texture. */
+export type SkyFallback = "procedural" | "flat";
+
+/**
+ * How a level is lit and what sits beyond its play area. Optional: without it
+ * the runtime keeps its procedural sky, which is why every manifest written
+ * before HDR skies existed still loads.
+ */
+export interface EnvironmentSpec {
+  /** Registry asset id of an equirectangular .hdr sky, or null for none. */
+  readonly skyAsset: string | null;
+  /** Multiplier on the environment's contribution. Default 1. */
+  readonly skyIntensity?: number;
+  /** Used when skyAsset is null or its asset is not ready. Default "procedural". */
+  readonly fallback?: SkyFallback;
+}
+
 export interface LevelManifest {
   readonly schemaVersion: typeof LEVEL_MANIFEST_SCHEMA_VERSION;
   readonly levelId: LevelId;
@@ -134,4 +151,6 @@ export interface LevelManifest {
   readonly colliders?: readonly ColliderSpec[];
   /** Dig and camp architecture. Optional so older manifests stay valid. */
   readonly structures?: readonly StructureSpec[];
+  /** Sky and image-based lighting. Optional: absent means the procedural sky. */
+  readonly environment?: EnvironmentSpec;
 }

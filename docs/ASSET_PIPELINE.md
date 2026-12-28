@@ -73,3 +73,32 @@ A 12-triangle cube written byte by byte in
 asset that passes the Khronos validator with zero errors and is registered as
 `ready`, which keeps the registry, the resolver and the CI asset check honest
 before any licensed content arrives.
+
+## Sky assets and image-based lighting
+
+A sky is a registry asset like any other: `kind: "sky"`, `runtimePath` ending in
+`.hdr`, one licence row. It is an equirectangular Radiance file, which the
+runtime reads as RGBE and turns into a skybox cubemap plus a prefiltered
+lighting atlas (`EnvLighting` in PlayCanvas 2.25).
+
+`.exr` is not supported by the engine version we pin: there is no EXR parser in
+PlayCanvas 2.25. An asset pipeline that can only emit EXR must convert to `.hdr`
+before the sky can load at all.
+
+A level points at a sky through its optional `environment` block:
+
+```json
+"environment": {
+  "skyAsset": "sky.dawn.desert_01",
+  "skyIntensity": 1,
+  "fallback": "procedural"
+}
+```
+
+- `skyAsset` is a registry id, or `null` for no sky texture. It has to resolve,
+  and it has to be a `sky`: the loader rejects a boulder used as a sky.
+- `skyIntensity` multiplies the environment's contribution (0 to 4, default 1).
+- `fallback` is `procedural` (the generated gradient dome) or `flat` (clear to
+  the horizon colour) when there is no usable sky texture.
+- The whole block is optional, so every manifest written before HDR skies still
+  loads and keeps the procedural sky.
