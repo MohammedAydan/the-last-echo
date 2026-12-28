@@ -11,7 +11,7 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
-const ALLOWED_LICENCES = ["CC0", "CC0 1.0", "CC-BY-4.0", "CC BY 4.0", "CC BY 3.0", "CC-BY-3.0"];
+const ALLOWED_LICENCES = ["CC0", "CC0 1.0", "CC-BY-4.0", "CC BY 4.0", "CC-BY 4.0", "CC BY 3.0", "CC-BY-3.0", "CC-BY 3.0"];
 /** A loop seam above this is audible as a click at the wrap point. */
 const SEAM_LIMIT = 0.08;
 

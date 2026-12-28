@@ -72,6 +72,11 @@ const main = async (): Promise<void> => {
           { assetId: "audio.ambience.birds_dawn_cc0", gainDb: -6 },
           { assetId: "audio.cloth.move_cc0_v1", gainDb: -6 },
           { assetId: "audio.music.sting_desert_mystic_cc0", gainDb: -6 },
+          { assetId: "audio.sfx.door.wood_open_cc0", gainDb: -6 },
+          { assetId: "audio.sfx.hatch.metal_close_cc0", gainDb: -6 },
+          { assetId: "audio.sfx.pick.stone_ccby_v1", gainDb: -6 },
+          { assetId: "audio.sfx.canvas.rustle_ccby_v1", gainDb: -6 },
+          { assetId: "audio.footstep.wood_cc0_v1", gainDb: -6 },
           { assetId: "audio.recorder.click_v1" },
         ]);
         const distance = await audio.probe([

@@ -957,6 +957,158 @@
       "runtimePath": "assets/runtime/audio/sting_desert_mystic_cc0.wav",
       "licenseRecordId": "audio.music.sting_desert_mystic_cc0",
       "notes": "Desert_mystic (dynastic Egyptian theme) CC0 by PolygonDan, CC0. Vetted with pnpm audio:vet (32 kHz mono, seam under 0.08) and approved."
+    },
+    {
+      "assetId": "audio.footstep.wood_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_wood_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.wood_cc0_v1",
+      "notes": "Steps in wood floor by mikeask, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.wood_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_wood_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.wood_cc0_v2",
+      "notes": "Steps in wood floor by mikeask, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.wood_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_wood_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.wood_cc0_v3",
+      "notes": "Steps in wood floor by mikeask, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.metal_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_metal_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.metal_cc0_v1",
+      "notes": "Metal footsteps on concrete by Thimras, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.metal_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_metal_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.metal_cc0_v2",
+      "notes": "Metal footsteps on concrete by Thimras, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.metal_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_metal_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.metal_cc0_v3",
+      "notes": "Metal footsteps on concrete by Thimras, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.door.wood_open_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/door_wood_open_cc0.wav",
+      "licenseRecordId": "audio.sfx.door.wood_open_cc0",
+      "notes": "Door Open, Door Close Set by qubodup, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.door.wood_close_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/door_wood_close_cc0.wav",
+      "licenseRecordId": "audio.sfx.door.wood_close_cc0",
+      "notes": "Door Open, Door Close Set by qubodup, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.hatch.metal_open_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/hatch_metal_open_cc0.wav",
+      "licenseRecordId": "audio.sfx.hatch.metal_open_cc0",
+      "notes": "Door Open, Door Close Set by qubodup, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.hatch.metal_close_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/hatch_metal_close_cc0.wav",
+      "licenseRecordId": "audio.sfx.hatch.metal_close_cc0",
+      "notes": "Door Open, Door Close Set by qubodup, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.hatch.latch_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/hatch_latch_cc0.wav",
+      "licenseRecordId": "audio.sfx.hatch.latch_cc0",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.dig.sand_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/dig_sand_cc0.wav",
+      "licenseRecordId": "audio.sfx.dig.sand_cc0",
+      "notes": "Shovel Sound by themightyglider, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.dig.stone_scrape_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/dig_stone_scrape_cc0_v1.wav",
+      "licenseRecordId": "audio.sfx.dig.stone_scrape_cc0_v1",
+      "notes": "Scrapes by AntumDeluge, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.dig.stone_scrape_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/dig_stone_scrape_cc0_v2.wav",
+      "licenseRecordId": "audio.sfx.dig.stone_scrape_cc0_v2",
+      "notes": "Scrapes by AntumDeluge, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.pick.stone_ccby_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/pick_stone_ccby_v1.wav",
+      "licenseRecordId": "audio.sfx.pick.stone_ccby_v1",
+      "notes": "Mining Pick by spookymodem, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.pick.stone_ccby_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/pick_stone_ccby_v2.wav",
+      "licenseRecordId": "audio.sfx.pick.stone_ccby_v2",
+      "notes": "Mining Pick by spookymodem, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/canvas_rustle_ccby_v1.wav",
+      "licenseRecordId": "audio.sfx.canvas.rustle_ccby_v1",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/canvas_rustle_ccby_v2.wav",
+      "licenseRecordId": "audio.sfx.canvas.rustle_ccby_v2",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.canvas.rustle_ccby_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/canvas_rustle_ccby_v3.wav",
+      "licenseRecordId": "audio.sfx.canvas.rustle_ccby_v3",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
     }
   ]
 }
