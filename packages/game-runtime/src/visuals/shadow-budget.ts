@@ -34,8 +34,13 @@ export const createShadowBudget = (options: {
   readonly camera: Entity;
   /** Metres. Beyond this a caster contributes nothing to the map. */
   readonly distance?: number;
+  /** Metres. A mesh smaller than this across every axis receives but does not cast. */
+  readonly minExtent?: number;
+  /** Per-object override, keyed by the id the entity was placed under. */
+  readonly overrides?: ReadonlyMap<string, boolean>;
 }): ShadowBudget => {
   const limit = options.distance ?? 45;
+  const minExtent = options.minExtent ?? 0.6;
   const limitSquared = limit * limit;
   let casting = 0;
 
@@ -55,8 +60,31 @@ export const createShadowBudget = (options: {
         // ground plane, the sky dome) measured worse than doing nothing at all:
         // 790 shadow draws against 589.
         if (entity.render.castShadows !== true) return;
-        if (distanceSquared > limitSquared) entity.render.castShadows = false;
-        else casting += 1;
+        if (distanceSquared > limitSquared) {
+          entity.render.castShadows = false;
+          return;
+        }
+        // Size rule, so the scene does not pay a shadow draw for every sandbag:
+        // a mesh smaller than the threshold in every axis receives shadows but
+        // does not cast one. The per-asset flag wins when an asset sets it.
+        const override = options.overrides?.get(entity.name);
+        if (override === false) {
+          entity.render.castShadows = false;
+          return;
+        }
+        if (override !== true) {
+          let extent = 0;
+          for (const instance of entity.render.meshInstances ?? []) {
+            const half = (instance as { mesh?: { aabb?: { halfExtents?: { x: number; y: number; z: number } } } }).mesh?.aabb?.halfExtents;
+            if (half === undefined) continue;
+            extent = Math.max(extent, Math.min(half.x, half.y, half.z) * 2);
+          }
+          if (extent > 0 && extent < minExtent) {
+            entity.render.castShadows = false;
+            return;
+          }
+        }
+        casting += 1;
       });
     },
   };

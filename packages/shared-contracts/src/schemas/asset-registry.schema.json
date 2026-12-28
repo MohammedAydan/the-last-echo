@@ -99,6 +99,9 @@
           "notes": {
             "type": "string",
             "maxLength": 400
+          },
+          "shadowCaster": {
+            "type": "boolean"
           }
         },
         "allOf": [

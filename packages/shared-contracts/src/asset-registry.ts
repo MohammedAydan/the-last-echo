@@ -37,6 +37,12 @@ export interface AssetRegistryEntry {
   readonly lods?: readonly LodLevel[];
   /** Simplified collision mesh, inside assets/runtime/. */
   readonly colliderPath?: string;
+  /**
+   * Whether this asset casts a shadow. Absent means "decide by size", which is
+   * the rule the shadow budget applies; set it to false for a big flat thing
+   * that would only cost a draw call, or true for a small thing that must read.
+   */
+  readonly shadowCaster?: boolean;
 }
 
 export interface AssetRegistry {
