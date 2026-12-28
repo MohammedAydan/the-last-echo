@@ -20,6 +20,10 @@ const prefix = argument("prefix", "giza");
 // A software renderer needs a long boot, so the set can be captured in slices:
 // --from 1 --to 6, then --from 7 --to 12.
 const from = Number(argument("from", "1"));
+// Post-processing is off by default on a software rasteriser; --post forces it
+// on so a capture shows what a GPU build looks like. Still not a hardware
+// measurement, only a picture.
+const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
 const to = Number(argument("to", "99"));
 
 interface Viewpoint {
@@ -68,7 +72,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width: 1600, height: 900 });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 60_000 });
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.

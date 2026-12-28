@@ -8,8 +8,9 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { Color, Entity, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
+import { CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
 import type { ResolvedLevel } from "@echo/level-loader";
+import { detectSoftwareRenderer } from "./bench/collector.js";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut } from "./visuals/site.js";
@@ -133,6 +134,45 @@ export const buildScene = (
   camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
   root.addChild(camera);
 
+  // Post-processing belongs to the camera, not the scene. SSAO gives the
+  // contact darkening that puts a crate on the ground instead of near it,
+  // bloom lets sun-facing metal and the lamp heads glow, TAA takes the stair
+  // step off every edge, and ACES rolls highlights off instead of clipping
+  // them to white.
+  const cameraComponent = camera.camera;
+  // A camera frame only renders when the camera asks for its pass, and the
+  // effects only apply after update(). Without both, this is an object that
+  // does nothing and is destroyed at shutdown.
+  // Post-processing is off on a software rasteriser: the capture tools run
+  // there, they must still draw, and their frame times say nothing about the
+  // target GPU either way.
+  const gl = (app.graphicsDevice as unknown as { gl?: WebGL2RenderingContext }).gl;
+  const debugInfo = gl?.getExtension("WEBGL_debug_renderer_info") as
+    | { UNMASKED_RENDERER_WEBGL: number }
+    | null
+    | undefined;
+  const rendererName = gl === undefined ? "" : String(gl.getParameter(debugInfo?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+  // ?post=1 forces the effects on even on a software rasteriser, so a capture
+  // can show them; it is slower and it is still not a hardware measurement.
+  const forced = new URLSearchParams(window.location.search).get("post") === "1";
+  const softwareRenderer = detectSoftwareRenderer(rendererName) !== null && !forced;
+  const frame = cameraComponent === undefined || softwareRenderer ? null : new CameraFrame(app, cameraComponent);
+  if (frame !== null && cameraComponent !== undefined) {
+    frame.rendering.toneMapping = TONEMAP_ACES;
+    // SSAO reconstructs depth, so the frame has to keep a depth map.
+    frame.rendering.sceneDepthMap = true;
+    frame.ssao.enabled = true;
+    frame.ssao.type = SSAOTYPE_LIGHTING;
+    frame.ssao.radius = 1.6;
+    frame.ssao.samples = 16;
+    frame.bloom.enabled = true;
+    frame.bloom.intensity = 0.05;
+    frame.bloom.blurLevel = 8;
+    frame.taa.enabled = true;
+    frame.update();
+    cameraComponent.framePasses = [frame.createRenderPass()];
+  }
+
   return {
     root,
     camera,
@@ -148,6 +188,8 @@ export const buildScene = (
     },
     dispose: () => {
       root.destroy();
+      if (frame !== null && cameraComponent !== undefined) cameraComponent.framePasses = [];
+      frame?.destroy();
       materials.dispose();
       sky.dispose();
       lighting.dispose();
