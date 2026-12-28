@@ -985,7 +985,8 @@
       "licenseRecordId": "project-original",
       "colliderPath": "assets/runtime/colliders/sandbag_hessian_01_collider.glb",
       "triangles": 896,
-      "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment."
+      "notes": "Hessian sandbag, 50 cm. Filled pillow with a tied neck; the trench rail and revetment.",
+      "shadowCaster": true
     },
     {
       "assetId": "prop.sandbag.hessian_02",
@@ -995,7 +996,8 @@
       "licenseRecordId": "project-original",
       "colliderPath": "assets/runtime/colliders/sandbag_hessian_02_collider.glb",
       "triangles": 896,
-      "notes": "Hessian sandbag, 42 cm, for stacking the lower course."
+      "notes": "Hessian sandbag, 42 cm, for stacking the lower course.",
+      "shadowCaster": true
     },
     {
       "assetId": "prop.sandbag.hessian_03",
@@ -1005,7 +1007,8 @@
       "licenseRecordId": "project-original",
       "colliderPath": "assets/runtime/colliders/sandbag_hessian_03_collider.glb",
       "triangles": 896,
-      "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line."
+      "notes": "Hessian sandbag, 58 cm, slumped. Breaks the course line.",
+      "shadowCaster": true
     },
     {
       "assetId": "prop.ladder.leaning_01",

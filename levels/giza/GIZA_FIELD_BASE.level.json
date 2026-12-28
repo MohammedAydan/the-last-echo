@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "levelId": "GIZA_FIELD_BASE",
-  "displayName": "غبار فوق الهضبة",
+  "displayName": "\u063a\u0628\u0627\u0631 \u0641\u0648\u0642 \u0627\u0644\u0647\u0636\u0628\u0629",
   "worldBounds": {
     "x": 800,
     "y": 700,
@@ -1839,7 +1839,7 @@
     }
   ],
   "environment": {
-    "skyAsset": "sky.dawn.desert_01",
+    "skyAsset": "sky.sunrise.qwantani_sunrise_puresky",
     "skyIntensity": 1,
     "fallback": "procedural",
     "groundCells": {
@@ -1848,6 +1848,7 @@
         0,
         0
       ]
-    }
+    },
+    "shadowMinExtent": 0.25
   }
 }

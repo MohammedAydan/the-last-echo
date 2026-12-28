@@ -12,7 +12,7 @@
  */
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { launch } from "./browser.js";
+import { launch, waitForReady } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
 
@@ -37,7 +37,8 @@ const main = async (): Promise<void> => {
   const failures: string[] = [];
   try {
     await page.goto(`${DEFAULT_URL}?capture=1&level=test/TEST_COURSE.level.json`, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 30_000 });
+    const bootMs = await waitForReady(page);
+    console.log(`boot to ready: ${bootMs} ms`);
     await page.waitForFunction(() => window.__ECHO_AUDIO__ !== undefined, undefined, { timeout: 15_000 });
 
     await page.evaluate(async () => {
