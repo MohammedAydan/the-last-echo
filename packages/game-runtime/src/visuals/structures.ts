@@ -189,6 +189,11 @@ const strataRing = (
   // sand, which is darker and matte, instead of the pale ground surface that
   // read as a concrete edge around every wall.
   ring(parent, `${name}-cap`, outerW, outerD, innerW, innerD, top - capHeight, top, ctx.lib.sandCutBox);
+  // A skirt hangs below the rim, just outside the opening. The plateau is
+  // terrain now and its surface is not flat, so the rim and the ground meet at
+  // a seam that can open by a few centimetres and show the sky through it.
+  // The skirt closes that seam wherever the ground sits.
+  ring(parent, `${name}-skirt`, outerW + 0.12, outerD + 0.12, outerW - 0.28, outerD - 0.28, top - 2.2, top - capHeight, ctx.lib.sandCutBox);
   const halfW = innerW / 2;
   const halfD = innerD / 2;
   const wallTop = top - capHeight;
@@ -467,24 +472,9 @@ const pitInterior = (
     );
     count += 1;
   }
-  // Trowel scars: the sweep of the blade where the last lift was levelled.
-  // A dark, shallow depression, not a stick lying on the floor.
-  const scarMaterial = ctx.lib.sandCutBox.clone();
-  scarMaterial.diffuse = new Color(0.42, 0.4, 0.38);
-  scarMaterial.gloss = 0.02;
-  scarMaterial.update();
-  for (let index = 0; index < 6; index += 1) {
-    const scar = ball(
-      group,
-      `floor-scar-${index}`,
-      [0.7 + (index % 3) * 0.4, 0.04, 0.16],
-      [((index * 41) % 11) / 11 * floorW * 0.7 - floorW * 0.3, floorY + 0.01, ((index * 29) % 9) / 9 * floorD * 0.7 - floorD * 0.3],
-      scarMaterial,
-      false,
-    );
-    scar.setLocalEulerAngles(0, (index * 53) % 70, 0);
-    count += 1;
-  }
+  // The trowel scars that used to lie here read as puddles of water on the
+  // floor: a dark flattened ellipse seen from above is a pool, whatever it is
+  // meant to be. The floor's relief carries the levelling instead.
 
   // Pick marks down the north face, where the sun rakes across it.
   for (let index = 0; index < 14; index += 1) {
