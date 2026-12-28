@@ -4303,7 +4303,7 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attributionRequired": false,
       "attributionText": "not-required",
-      "triangles": 8496,
+      "triangles": 6000,
       "sizeMeters": [
         0.591,
         0.48,
@@ -4311,7 +4311,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 908840,
+      "bytes": 833956,
       "tags": [
         "prop",
         "sandbag",
@@ -4332,7 +4332,7 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attributionRequired": false,
       "attributionText": "not-required",
-      "triangles": 1416,
+      "triangles": 1000,
       "sizeMeters": [
         0.55,
         0.308,
@@ -4340,7 +4340,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 909428,
+      "bytes": 899444,
       "tags": [
         "prop",
         "sandbag",
@@ -4361,7 +4361,7 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attributionRequired": false,
       "attributionText": "not-required",
-      "triangles": 1416,
+      "triangles": 1000,
       "sizeMeters": [
         0.55,
         0.284,
@@ -4369,7 +4369,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 909432,
+      "bytes": 899448,
       "tags": [
         "prop",
         "sandbag",
@@ -4390,7 +4390,7 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attributionRequired": false,
       "attributionText": "not-required",
-      "triangles": 1416,
+      "triangles": 1000,
       "sizeMeters": [
         0.55,
         0.3,
@@ -4398,7 +4398,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 909428,
+      "bytes": 899444,
       "tags": [
         "prop",
         "sandbag",
@@ -4419,7 +4419,7 @@
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "attributionRequired": false,
       "attributionText": "not-required",
-      "triangles": 1416,
+      "triangles": 1000,
       "sizeMeters": [
         0.55,
         0.273,
@@ -4427,7 +4427,7 @@
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 1024,
-      "bytes": 909432,
+      "bytes": 899444,
       "tags": [
         "prop",
         "sandbag",

@@ -1825,7 +1825,7 @@
       "creator": "tevy.dev",
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "triangles": 8496,
+      "triangles": 6000,
       "sizeMeters": [
         0.591,
         0.48,
@@ -1833,7 +1833,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_pile_scan_01_collider.glb",
-      "bytes": 908840,
+      "bytes": 833956,
       "notes": "Six scanned sacks stacked three-two-one, 0.59 x 0.48 x 0.99 m, 8496 tris. One mesh, one material: instance it, do not place six."
     },
     {
@@ -1844,7 +1844,7 @@
       "creator": "tevy.dev",
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "triangles": 1416,
+      "triangles": 1000,
       "sizeMeters": [
         0.55,
         0.308,
@@ -1852,7 +1852,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
-      "bytes": 909428,
+      "bytes": 899444,
       "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant."
     },
     {
@@ -1863,7 +1863,7 @@
       "creator": "tevy.dev",
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "triangles": 1416,
+      "triangles": 1000,
       "sizeMeters": [
         0.55,
         0.284,
@@ -1871,7 +1871,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
-      "bytes": 909432,
+      "bytes": 899448,
       "notes": "Scanned burlap sack, compressed variant: settled 0.40, wider. Bottom course of a stack."
     },
     {
@@ -1882,7 +1882,7 @@
       "creator": "tevy.dev",
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "triangles": 1416,
+      "triangles": 1000,
       "sizeMeters": [
         0.55,
         0.3,
@@ -1890,7 +1890,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
-      "bytes": 909428,
+      "bytes": 899444,
       "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped."
     },
     {
@@ -1901,7 +1901,7 @@
       "creator": "tevy.dev",
       "licence": "CC0 1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "triangles": 1416,
+      "triangles": 1000,
       "sizeMeters": [
         0.55,
         0.273,
@@ -1909,7 +1909,7 @@
       ],
       "textureCapPixels": 1024,
       "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",
-      "bytes": 909432,
+      "bytes": 899444,
       "notes": "Scanned burlap sack, flat variant: settled 0.33. Top course and half-buried bags."
     },
     {

@@ -2060,7 +2060,7 @@
       "runtimePath": "assets/runtime/props/sandbag_pile_scan_01.glb",
       "licenseRecordId": "TEVY_SACK_05",
       "colliderPath": "assets/runtime/colliders/sandbag_pile_scan_01_collider.glb",
-      "triangles": 8496,
+      "triangles": 6000,
       "notes": "Six scanned sacks stacked three-two-one, 0.59 x 0.48 x 0.99 m, 8496 tris. One mesh, one material: instance it, do not place six.",
       "lods": [
         {
@@ -2077,7 +2077,7 @@
       "runtimePath": "assets/runtime/props/sandbag_scan_01.glb",
       "licenseRecordId": "TEVY_SACK_01",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_01_collider.glb",
-      "triangles": 1416,
+      "triangles": 1000,
       "notes": "Scanned burlap sack, 55 cm, full and round. Photogrammetry base, laid on its side for sandbag work. Hero variant."
     },
     {
@@ -2087,7 +2087,7 @@
       "runtimePath": "assets/runtime/props/sandbag_scan_02.glb",
       "licenseRecordId": "TEVY_SACK_02",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_02_collider.glb",
-      "triangles": 1416,
+      "triangles": 1000,
       "notes": "Scanned burlap sack, compressed variant: settled 0.40, wider. Bottom course of a stack."
     },
     {
@@ -2097,7 +2097,7 @@
       "runtimePath": "assets/runtime/props/sandbag_scan_03.glb",
       "licenseRecordId": "TEVY_SACK_03",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_03_collider.glb",
-      "triangles": 1416,
+      "triangles": 1000,
       "notes": "Scanned burlap sack, slumped variant: neck sagging, rolled to one side. Reads as a bag that has been dropped."
     },
     {
@@ -2107,7 +2107,7 @@
       "runtimePath": "assets/runtime/props/sandbag_scan_04.glb",
       "licenseRecordId": "TEVY_SACK_04",
       "colliderPath": "assets/runtime/colliders/sandbag_scan_04_collider.glb",
-      "triangles": 1416,
+      "triangles": 1000,
       "notes": "Scanned burlap sack, flat variant: settled 0.33. Top course and half-buried bags."
     },
     {

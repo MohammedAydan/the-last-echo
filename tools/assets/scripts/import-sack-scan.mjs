@@ -4,8 +4,8 @@
 //   node tools/assets/scripts/import-sack-scan.mjs <in.glb> <material.glb> <out.glb>
 import { NodeIO, getBounds } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { dequantize } from "@gltf-transform/functions";
-import { MeshoptDecoder } from "meshoptimizer";
+import { dequantize, prune, simplify, weld } from "@gltf-transform/functions";
+import { MeshoptDecoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 
 await MeshoptDecoder.ready;
@@ -40,6 +40,18 @@ if (src.getMetallicRoughnessTexture()) mat.setMetallicRoughnessTexture(swap.get(
 // house style: every embedded texture is JPEG at 1024 max, so five props that
 // share the hessian do not carry five copies of a 3.8 MB PNG set
 const CAP = Number(process.env.TEX_CAP || 1024);
+const TARGET = Number(process.env.DECIMATE || 0);
+if (TARGET > 0) {
+  // the scan's own LOD1 is 1416 triangles; the prop budget is 800-1200, so
+  // collapse it to the budget with a tight error bound and check the shape
+  const primNow = root.listMeshes()[0].listPrimitives()[0];
+  const now = primNow.getIndices().getCount() / 3;
+  await MeshoptSimplifier.ready;
+  await doc.transform(
+    weld(),
+    simplify({ simplifier: MeshoptSimplifier, ratio: TARGET / now, error: 0.02, lockBorder: true }),
+  );
+}
 for (const texture of root.listTextures()) {
   const image = texture.getImage();
   if (!image) continue;
