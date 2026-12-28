@@ -80,6 +80,7 @@ interface EchoAudioApi {
   readonly ready: boolean;
   unlock(): Promise<void>;
   music(): { eventId: string | null; assetId: string | null; loop: boolean; playing: boolean; gain: number };
+  walkBed(): { eventId: string; assetId: string; surface: string; playing: boolean; gain: number } | null;
   stopMusic(options?: { fadeSeconds?: number }): void;
   playEvent(eventId: string, options?: { position?: readonly [number, number, number]; gainDb?: number }): unknown;
   snapshot(): EchoAudioSnapshot;

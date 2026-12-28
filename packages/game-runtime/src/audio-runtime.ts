@@ -24,7 +24,15 @@ import {
   zoneMix,
   type Occluder,
 } from "@echo/audio-system";
-import { DEFAULT_MIX_PROFILES, dbToGain, type DynamicRangePreset, type MixProfile } from "@echo/audio-system";
+import {
+  DEFAULT_MIX_PROFILES,
+  WALK_BED_FADE_SECONDS,
+  WALK_BED_HOLD_SECONDS,
+  dbToGain,
+  walkBedFor,
+  type DynamicRangePreset,
+  type MixProfile,
+} from "@echo/audio-system";
 import {
   AUDIO_EVENTS,
   audioEventDefinition,
@@ -35,6 +43,7 @@ import {
 } from "@echo/shared-contracts";
 import type { ReverbSpaceId } from "@echo/shared-contracts";
 import type { FootstepEvent } from "@echo/gameplay";
+import type { SurfaceType } from "@echo/shared-contracts";
 import type { ResolvedLevel } from "@echo/level-loader";
 
 export interface PlayedEvent {
@@ -99,6 +108,8 @@ export interface AudioRuntime {
   playEvent(eventId: string, options?: PlayOptions): PlayedEvent | null;
   /** Plays a recording (a clip captured from the world) at a position. */
   playRecording(options: { assetId: string; position: Vec3; gainDb: number }): PlayedEvent | null;
+  /** The surface bed under the player while they move, or null when standing still. */
+  walkBed(): WalkBedSnapshot | null;
   /** One music voice at a time: a new cue fades the old one out and replaces it. */
   playMusic(options: PlayMusicOptions): MusicPlayback | null;
   stopMusic(options?: { fadeSeconds?: number }): void;
@@ -110,6 +121,14 @@ export interface AudioRuntime {
   measureLive(milliseconds: number): Promise<{ rms: number; peak: number }>;
   setPreset(preset: DynamicRangePreset): void;
   dispose(): void;
+}
+
+export interface WalkBedSnapshot {
+  readonly eventId: string;
+  readonly assetId: string;
+  readonly surface: string;
+  readonly playing: boolean;
+  readonly gain: number;
 }
 
 export interface PlayMusicOptions {
@@ -450,6 +469,73 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     return entry;
   };
 
+  // ---- walk beds: the surface underfoot while the player is moving ----
+  interface WalkBedVoice {
+    readonly source: AudioBufferSourceNode;
+    readonly gain: GainNode;
+    readonly eventId: string;
+    readonly assetId: string;
+    readonly surface: string;
+    playing: boolean;
+  }
+  let walkBedVoice: WalkBedVoice | null = null;
+  let walkBedHeldUntil = 0;
+
+  const fadeOutWalkBed = (fadeSeconds: number): void => {
+    const voice = walkBedVoice;
+    walkBedVoice = null;
+    if (voice === null || context === null) return;
+    const now = context.currentTime;
+    const fade = Math.max(0.05, fadeSeconds);
+    voice.playing = false;
+    try {
+      voice.gain.gain.cancelScheduledValues(now);
+      voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+      voice.gain.gain.linearRampToValueAtTime(0, now + fade);
+      voice.source.stop(now + fade + 0.05);
+    } catch {
+      // already stopped
+    }
+  };
+
+  const startWalkBed = (surface: string): void => {
+    const eventId = walkBedFor(surface as SurfaceType);
+    if (eventId === undefined) return;
+    const target = ensureContext();
+    if (target === null || graph === null) return;
+    const definition = audioEventDefinition(eventId);
+    const assetId = definition?.variants[0];
+    if (definition === undefined || assetId === undefined) return;
+    if (walkBedVoice?.eventId === eventId && walkBedVoice.playing) {
+      walkBedHeldUntil = performance.now() + WALK_BED_HOLD_SECONDS * 1000;
+      return;
+    }
+    const buffer = buffers.get(assetId);
+    if (buffer === undefined) {
+      void loadBuffer(assetId);
+      return;
+    }
+    fadeOutWalkBed(WALK_BED_FADE_SECONDS);
+    const gain = target.createGain();
+    const level = dbToGain(definition.gainDb);
+    gain.gain.value = 0;
+    gain.connect(graph.buses.get(definition.bus) ?? graph.master);
+    const source = target.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(gain);
+    const start = target.currentTime + 0.01;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + WALK_BED_FADE_SECONDS);
+    source.start(start);
+    const voice: WalkBedVoice = { source, gain, eventId, assetId, surface, playing: true };
+    source.onended = () => {
+      if (walkBedVoice === voice) voice.playing = false;
+    };
+    walkBedVoice = voice;
+    walkBedHeldUntil = performance.now() + WALK_BED_HOLD_SECONDS * 1000;
+  };
+
   // ---- music: one voice, faded in and out, never layered ----
   interface MusicVoice {
     readonly source: AudioBufferSourceNode;
@@ -736,12 +822,18 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
   };
 
   app.on("echo:footstep", onFootstep);
+  const onFootstepBed = (step: FootstepEvent): void => {
+    startWalkBed(step.surface);
+  };
+  app.on("echo:footstep", onFootstepBed);
 
   const tick = (dt: number): void => {
     if (graph === null) return;
     updateListener();
     updateZones(dt);
     updateEmitters();
+    // The bed belongs to movement: no steps for the hold window and it leaves.
+    if (walkBedVoice !== null && performance.now() > walkBedHeldUntil) fadeOutWalkBed(WALK_BED_FADE_SECONDS);
   };
   app.on("update", tick);
 
@@ -899,6 +991,11 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     playEvent,
     playMusic,
     stopMusic,
+    walkBed: () => {
+      const voice = walkBedVoice;
+      if (voice === null) return null;
+      return { eventId: voice.eventId, assetId: voice.assetId, surface: voice.surface, playing: voice.playing, gain: voice.gain.gain.value };
+    },
     music: musicSnapshot,
     playRecording: ({ assetId, position, gainDb }) => {
       const definition = audioEventDefinition("audio.recorder.play");
@@ -944,6 +1041,8 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     },
     dispose: () => {
       app.off("echo:footstep", onFootstep);
+      app.off("echo:footstep", onFootstepBed);
+      fadeOutWalkBed(0.05);
       fadeOutMusic(0.02);
       app.off("update", tick);
       for (const voice of zoneVoices.values()) for (const source of voice.sources) source.stop();

@@ -1573,6 +1573,38 @@
       "runtimePath": "assets/runtime/audio/amb_city_hum_bed_cc0.wav",
       "licenseRecordId": "audio.ambience.city_hum_bed_cc0",
       "notes": "City hum by morosopher, CC0. 90 s loop, 32 kHz mono, RMS -30, stable within 1 dB; no gulls, no speech."
+    },
+    {
+      "assetId": "audio.ambience.rubble_walk_cc0_bed",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_rubble_walk_cc0.wav",
+      "licenseRecordId": "audio.ambience.rubble_walk_cc0_bed",
+      "notes": "martian, CC0. 45.0 s loop, 32k mono, peak -1.0. Walk loop, not a one-shot."
+    },
+    {
+      "assetId": "audio.ambience.debris_walk_cc0_bed",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_debris_walk_cc0.wav",
+      "licenseRecordId": "audio.ambience.debris_walk_cc0_bed",
+      "notes": "MarStan, CC0. 38.5 s one-shot, 32k mono, peak -1.0. Walk loop, not a one-shot."
+    },
+    {
+      "assetId": "audio.ambience.gravel_walk_cc0_bed",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_gravel_walk_cc0.wav",
+      "licenseRecordId": "audio.ambience.gravel_walk_cc0_bed",
+      "notes": "Nox_Sound, CC0. 38.1 s one-shot, 32k mono, peak -1.0. Walk loop, not a one-shot."
+    },
+    {
+      "assetId": "audio.ambience.wood_metal_cc0_bed",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_wood_metal_rubble_cc0.wav",
+      "licenseRecordId": "audio.ambience.wood_metal_cc0_bed",
+      "notes": "loganzsound, CC0. 14.4 s one-shot, 32k mono, peak -1.0. Walk loop, not a one-shot."
     }
   ]
 }
