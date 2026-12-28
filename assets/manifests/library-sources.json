@@ -1777,7 +1777,7 @@
       },
       "triangleBudget": 20000,
       "textureCap": 1024,
-      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call."
+      "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and no LOD variant (the mesh has no legal collapses), so the scene may place at most two copies."
     }
   ]
 }

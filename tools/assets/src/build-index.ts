@@ -109,8 +109,11 @@ const main = (): void => {
   const entries = registry.assets.map((asset) => {
     const licence = licenceByRecord.get(asset.licenseRecordId) ?? {};
     const catalogue = catalogueByAsset.get(asset.assetId);
-    const licenceName = licence["license_name"] ?? "";
-    const attributionRequired = !/^cc0|public domain|^cc-zero/i.test(licenceName.trim());
+    // Assets the project itself made (the probe, the recorder, the synthesised
+    // ambience) have no licence row. They are not "attribution required with no
+    // text": they are original work, and the credits screen must say so.
+    const licenceName = (licence["license_name"] ?? "").trim() || "project-original";
+    const attributionRequired = !/^cc0|public domain|^cc-zero|^project-original/i.test(licenceName);
     const size = catalogue?.sizeMeters ?? null;
     return {
       assetId: asset.assetId,

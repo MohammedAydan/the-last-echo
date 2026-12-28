@@ -12,7 +12,7 @@
       "sky": 5,
       "mat": 15
     },
-    "attributionRequired": 49
+    "attributionRequired": 14
   },
   "entries": [
     {
@@ -56,7 +56,7 @@
       "sourceUrl": "https://github.com/MohammedAydan/the-last-echo/blob/main/tools/assets/src/build-recorder.ts",
       "licence": "project-original",
       "licenceUrl": "project-original",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "not-required",
       "triangles": 856,
       "sizeMeters": [
@@ -83,9 +83,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": 12,
       "sizeMeters": null,
@@ -201,9 +201,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -226,9 +226,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -251,9 +251,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -276,9 +276,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -301,9 +301,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -326,9 +326,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -351,9 +351,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -376,9 +376,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -401,9 +401,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -426,9 +426,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -451,9 +451,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -476,9 +476,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -501,9 +501,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -526,9 +526,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -551,9 +551,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -576,9 +576,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -601,9 +601,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -626,9 +626,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -651,9 +651,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -676,9 +676,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -701,9 +701,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -726,9 +726,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -751,9 +751,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -776,9 +776,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -801,9 +801,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -826,9 +826,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -851,9 +851,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -876,9 +876,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": null,
       "sizeMeters": null,
@@ -2290,9 +2290,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": 896,
       "sizeMeters": [
@@ -2319,9 +2319,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": 896,
       "sizeMeters": [
@@ -2348,9 +2348,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": 896,
       "sizeMeters": [
@@ -2377,9 +2377,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": 156,
       "sizeMeters": [
@@ -2406,9 +2406,9 @@
       "lods": [],
       "owner": "",
       "sourceUrl": "",
-      "licence": "",
+      "licence": "project-original",
       "licenceUrl": "",
-      "attributionRequired": true,
+      "attributionRequired": false,
       "attributionText": "",
       "triangles": 336,
       "sizeMeters": [
@@ -2474,7 +2474,13 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/temple_dendur.glb",
       "colliderPath": "assets/runtime/env/temple_dendur_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/temple_dendur_l1.glb",
+          "triangles": 1470
+        }
+      ],
       "owner": "Met",
       "sourceUrl": "https://www.metmuseum.org/art/collection/search/547802",
       "licence": "CC0 1.0",
@@ -3028,7 +3034,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/statue_horus_falcon.glb",
       "colliderPath": "assets/runtime/colliders/statue_horus_falcon_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_horus_falcon_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_horus_falcon_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Met",
       "sourceUrl": "https://www.metmuseum.org/art/collection/search/544887",
       "licence": "CC0 1.0",
@@ -3088,7 +3105,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/statue_khonsu.glb",
       "colliderPath": "assets/runtime/colliders/statue_khonsu_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_khonsu_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_khonsu_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Wikimedia",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Khonsu,_3D_photogrammetry_scan_(STL).stl.",
       "licence": "CC BY-SA 4.0",
@@ -3118,7 +3146,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/statue_ra_horakhty.glb",
       "colliderPath": "assets/runtime/colliders/statue_ra_horakhty_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Wikimedia",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Ra-Horakhty,_3D_photogrammetry_scan_(STL).stl.",
       "licence": "CC BY-SA 4.0",
@@ -3148,7 +3187,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/statue_hapi_scribe.glb",
       "colliderPath": "assets/runtime/colliders/statue_hapi_scribe_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Wikimedia",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Hapi_the_Scribe,_3D_photogrammetry_scan_(STL).stl.",
       "licence": "CC BY-SA 4.0",
@@ -3178,7 +3228,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/statue_thutmose_iii.glb",
       "colliderPath": "assets/runtime/colliders/statue_thutmose_iii_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Wikimedia",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_King_Thutmose_III,_3D_photogrammetry_scan_(STL).stl.",
       "licence": "CC BY-SA 4.0",
@@ -3208,7 +3269,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/statue_pen_menkh.glb",
       "colliderPath": "assets/runtime/colliders/statue_pen_menkh_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_pen_menkh_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_pen_menkh_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Wikimedia",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Pen-Menkh_the_Governor_of_Dendara,_3D_photogrammetry_scan_(STL).stl.",
       "licence": "CC BY-SA 4.0",
@@ -3238,7 +3310,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/statue_amun_ra.glb",
       "colliderPath": "assets/runtime/colliders/statue_amun_ra_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_amun_ra_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_amun_ra_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Wikimedia",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Amun-Ra_King_of_the_Gods,_3D_photogrammetry_scan_(STL).stl.",
       "licence": "CC BY-SA 4.0",
@@ -3268,7 +3351,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/statue_ramesses_ii.glb",
       "colliderPath": "assets/runtime/colliders/statue_ramesses_ii_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l1.glb",
+          "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l2.glb",
+          "triangles": 299
+        }
+      ],
       "owner": "Wikimedia",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colossal_sculpture_of_Ramesses_II.stl.",
       "licence": "CC BY 4.0",
@@ -3298,7 +3392,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/bush_quiver_01.glb",
       "colliderPath": "assets/runtime/colliders/bush_quiver_01_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/bush_quiver_01_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/bush_quiver_01_l2.glb",
+          "triangles": 298
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/dead_quiver_branch_01",
       "licence": "CC0",
@@ -3357,7 +3462,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_cheiridopsis_succulent.glb",
       "colliderPath": "assets/runtime/env/veg_cheiridopsis_succulent_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l2.glb",
+          "triangles": 351
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/cheiridopsis_succulent",
       "licence": "CC0",
@@ -3387,7 +3503,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_dead_quiver_branch_02.glb",
       "colliderPath": "assets/runtime/env/veg_dead_quiver_branch_02_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/dead_quiver_branch_02",
       "licence": "CC0",
@@ -3417,7 +3544,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_dead_quiver_trunk.glb",
       "colliderPath": "assets/runtime/env/veg_dead_quiver_trunk_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/dead_quiver_trunk",
       "licence": "CC0",
@@ -3447,7 +3585,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_dead_tree_trunk.glb",
       "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
+          "triangles": 298
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk",
       "licence": "CC0",
@@ -3477,7 +3626,13 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_dead_tree_trunk_02.glb",
       "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_02_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l1.glb",
+          "triangles": 1198
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk_02",
       "licence": "CC0",
@@ -3537,7 +3692,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_dry_quiver_leaf.glb",
       "colliderPath": "assets/runtime/env/veg_dry_quiver_leaf_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l2.glb",
+          "triangles": 298
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/dry_quiver_leaf",
       "licence": "CC0",
@@ -3567,7 +3733,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_grass_medium_02.glb",
       "colliderPath": "assets/runtime/env/veg_grass_medium_02_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l1.glb",
+          "triangles": 1197
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l2.glb",
+          "triangles": 298
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/grass_medium_02",
       "licence": "CC0",
@@ -3597,7 +3774,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_othonna_cerarioides.glb",
       "colliderPath": "assets/runtime/env/veg_othonna_cerarioides_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l1.glb",
+          "triangles": 1189
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l2.glb",
+          "triangles": 291
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/othonna_cerarioides",
       "licence": "CC0",
@@ -3627,7 +3815,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_root_cluster_01.glb",
       "colliderPath": "assets/runtime/env/veg_root_cluster_01_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l1.glb",
+          "triangles": 1193
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l2.glb",
+          "triangles": 561
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/root_cluster_01",
       "licence": "CC0",
@@ -3657,7 +3856,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_root_cluster_02.glb",
       "colliderPath": "assets/runtime/env/veg_root_cluster_02_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l1.glb",
+          "triangles": 1203
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l2.glb",
+          "triangles": 383
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/root_cluster_02",
       "licence": "CC0",
@@ -3687,7 +3897,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_searsia_lucida.glb",
       "colliderPath": "assets/runtime/env/veg_searsia_lucida_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l1.glb",
+          "triangles": 1147
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l2.glb",
+          "triangles": 289
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/searsia_lucida",
       "licence": "CC0",
@@ -3717,7 +3938,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_single_root.glb",
       "colliderPath": "assets/runtime/env/veg_single_root_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_single_root_l1.glb",
+          "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_single_root_l2.glb",
+          "triangles": 299
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/single_root",
       "licence": "CC0",
@@ -3747,7 +3979,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_tree_stump_01.glb",
       "colliderPath": "assets/runtime/env/veg_tree_stump_01_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/tree_stump_01",
       "licence": "CC0",
@@ -3777,7 +4020,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_tree_stump_02.glb",
       "colliderPath": "assets/runtime/env/veg_tree_stump_02_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l1.glb",
+          "triangles": 1199
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l2.glb",
+          "triangles": 299
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/tree_stump_02",
       "licence": "CC0",
@@ -3807,7 +4061,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/env/veg_wild_rooibos_bush.glb",
       "colliderPath": "assets/runtime/env/veg_wild_rooibos_bush_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l1.glb",
+          "triangles": 1211
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l2.glb",
+          "triangles": 591
+        }
+      ],
       "owner": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/wild_rooibos_bush",
       "licence": "CC0",
@@ -3837,7 +4102,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/thoth.glb",
       "colliderPath": "assets/runtime/colliders/thoth_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/thoth_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/thoth_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-3152064",
       "licence": "CC0 1.0",
@@ -3867,7 +4143,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/osiris.glb",
       "colliderPath": "assets/runtime/colliders/osiris_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/osiris_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/osiris_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-3125800",
       "licence": "CC0 1.0",
@@ -3897,7 +4184,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/brooklyn_woman.glb",
       "colliderPath": "assets/runtime/colliders/brooklyn_woman_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/brooklyn_woman_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-39795",
       "licence": "CC0 1.0",
@@ -3927,7 +4225,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/anubis.glb",
       "colliderPath": "assets/runtime/colliders/anubis_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/anubis_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/anubis_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-38036",
       "licence": "CC BY 4.0",
@@ -3957,7 +4266,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/anubis_head.glb",
       "colliderPath": "assets/runtime/colliders/anubis_head_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/anubis_head_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/anubis_head_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-3606753",
       "licence": "CC0 1.0",
@@ -3987,7 +4307,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/taweret.glb",
       "colliderPath": "assets/runtime/colliders/taweret_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/taweret_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/taweret_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-2758706",
       "licence": "CC BY 4.0",
@@ -4017,7 +4348,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/isis_bust.glb",
       "colliderPath": "assets/runtime/colliders/isis_bust_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/isis_bust_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/isis_bust_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-4113375",
       "licence": "CC BY 4.0",
@@ -4047,7 +4389,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/sphinx_hatshepsut.glb",
       "colliderPath": "assets/runtime/colliders/sphinx_hatshepsut_collider.glb",
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-355569",
       "licence": "CC BY-SA 3.0",
@@ -4077,7 +4430,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/relief_horus.glb",
       "colliderPath": null,
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/relief_horus_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-474994",
       "licence": "CC BY-SA 3.0",
@@ -4107,7 +4471,18 @@
       "status": "ready",
       "libraryPath": "assets/runtime/props/relief_queen.glb",
       "colliderPath": null,
-      "lods": [],
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/relief_queen_l1.glb",
+          "triangles": 1198
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
+          "triangles": 300
+        }
+      ],
       "owner": "Internet Archive",
       "sourceUrl": "https://archive.org/details/thingiverse-404509",
       "licence": "CC BY-SA 3.0",
