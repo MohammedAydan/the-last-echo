@@ -56,6 +56,42 @@ const ring = (
  * plane of sand.
  */
 /**
+ * The beds a Giza section shows, bottom to top: thickness as a share of the
+ * face, and the tint that bed reads at.
+ *
+ * A cut through the Mokattam limestone is not one colour. It is beds of
+ * different thickness, some of them pale, some darker where the clay content
+ * rises, and one or two almost black where a chert band runs through. The
+ * material alone cannot give that: the scan is one patch of one bed.
+ */
+const STRATA_BANDS: readonly { readonly thickness: number; readonly tint: number }[] = [
+  { thickness: 0.19, tint: 0.84 },
+  { thickness: 0.07, tint: 0.58 },
+  { thickness: 0.14, tint: 1.04 },
+  { thickness: 0.05, tint: 0.66 },
+  { thickness: 0.22, tint: 1.12 },
+  { thickness: 0.11, tint: 0.78 },
+  { thickness: 0.22, tint: 1.0 },
+];
+
+/** Which bed a height falls in, and how close it is to that bed's edge. */
+const strataBand = (v: number): { readonly tint: number; readonly edge: number } => {
+  const clamped = Math.min(0.999, Math.max(0, v));
+  let start = 0;
+  for (const band of STRATA_BANDS) {
+    const end = start + band.thickness;
+    if (clamped < end) {
+      const within = (clamped - start) / band.thickness;
+      // Distance to the nearest edge of the bed, as a share of the bed.
+      const edge = Math.min(within, 1 - within);
+      return { tint: band.tint, edge };
+    }
+    start = end;
+  }
+  return { tint: 1, edge: 0.5 };
+};
+
+/**
  * One face of a cut: the rock the hole was dug into.
  *
  * The relief is the library scan's own, not noise: the build bakes one height
@@ -102,6 +138,17 @@ const cutFace = (
     const swell = cutFaceSwell(u, v);
     const fromTop = (top - y) / height;
     const fromBottom = (y - bottom) / height;
+    // Each bed stands a little proud or sits a little back from the one above
+    // it, and the seam between them is a groove the sun rakes across. Without
+    // this the beds are a colour change on a flat wall, which reads as paint.
+    const band = strataBand(fromBottom);
+    const bedStep = (band.tint - 1) * 0.06;
+    const seam = band.edge < 0.06 ? (0.06 - band.edge) * 0.9 : 0;
+    // Corners of a dug hole are not square: the edges spall where the face
+    // turns, so the last half metre at each end falls away.
+    const t = length === 0 ? 0 : along / length;
+    const toEnd = Math.min(t, 1 - t);
+    const spall = toEnd < 0.07 ? (0.07 - toEnd) * (2.6 + wander(along * 5.3) * 1.6) : 0;
     // The top thirty centimetres break away, and unevenly: a dug edge spalls in
     // lumps, so the break wanders along the face in half-metre steps.
     const broken = 0.3 / height;
@@ -109,7 +156,7 @@ const cutFace = (
     const crumble = fromTop < broken ? (broken - fromTop) * (0.5 + wander(along * 1.7) * 0.4) * (0.7 + step * 0.6) : 0;
     // Dust and fallen stone gather along the foot.
     const dust = fromBottom < 0.09 ? (0.09 - fromBottom) * 1.6 : 0;
-    return swell - crumble - dust;
+    return swell + bedStep - seam - crumble - dust - spall;
   };
 
   // A dug face is not vertical. The digger stands back from the edge and the
@@ -147,8 +194,11 @@ const cutFace = (
       // mark, the top of a ledge. It is paler and drier than the face, and it
       // is the one thing that separates a rock surface from a wet one.
       const dust = Math.max(0, normalY);
-      const tint = 1 + dust * 0.3;
-      colors.push(tint, tint * 0.99, tint * 0.95);
+      const band = strataBand((y - bottom) / height);
+      const tint = (1 + dust * 0.3) * band.tint;
+      // The dark beds are cooler: a chert band is grey-black, not brown-black.
+      const cool = band.tint < 0.7 ? 0.96 : 1;
+      colors.push(tint * cool, tint * 0.99, tint * (0.95 / cool));
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
       uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
@@ -347,7 +397,7 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   box(group, "edge-e", [0.18, 0.12, d], [w / 2 - 0.09, boardY, 0], ctx.lib.timber);
 
   // A spoil pile in the corner, where the barrow tips it.
-  ball(group, "spoil", [2.4, 1.1, 2.0], [-floorW * 0.3, -depth + 0.2, -floorD * 0.28], ctx.lib.sandCutBox);
+  spoilCone(ctx, group, "spoil", 1.3, 1.0, [-floorW * 0.3, -depth + 0.3, -floorD * 0.28], 12, 2.9);
   return 10 + pitInterior(ctx, group, w, d, depth, floorW, floorD, ledge);
 };
 
@@ -1051,31 +1101,100 @@ const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   return 5;
 };
 
+/**
+ * A spoil heap is a cone, not a dome.
+ *
+ * Tip a barrow out and the material runs down until it reaches its angle of
+ * repose, about 35 degrees for damp sand and gravel. That gives a heap with a
+ * slightly concave slope, a rim that is never a circle, and a toe that spills
+ * further on one side than the other. Overlapping spheres gave a smooth brown
+ * loaf, which is what the frame showed.
+ */
+const spoilCone = (
+  ctx: StructureContext,
+  group: Entity,
+  name: string,
+  radius: number,
+  height: number,
+  position: readonly [number, number, number],
+  yaw: number,
+  seed: number,
+): Entity => {
+  const rings = 7;
+  const segments = 18;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const noise = (a: number, ring: number): number =>
+    Math.sin(a * 3.1 + seed) * 0.06 + Math.sin(a * 7.7 + ring * 1.3 + seed) * 0.035 + Math.sin(a * 17.3 + seed * 2.1) * 0.015;
+
+  for (let ring = 0; ring <= rings; ring += 1) {
+    const level = ring / rings;
+    // Concave profile: the slope steepens toward the toe, which is how a tipped
+    // load actually settles.
+    const y = height * (1 - Math.pow(level, 1.25));
+    for (let segment = 0; segment <= segments; segment += 1) {
+      const angle = (segment / segments) * Math.PI * 2;
+      const wobble = 1 + noise(angle, ring);
+      const r = radius * level * wobble;
+      positions.push(Math.cos(angle) * r, y, Math.sin(angle) * r);
+      normals.push(0, 1, 0);
+      uvs.push((Math.cos(angle) * r) / 1.2, (Math.sin(angle) * r) / 1.2);
+    }
+  }
+  for (let ring = 0; ring < rings; ring += 1) {
+    for (let segment = 0; segment < segments; segment += 1) {
+      const a = ring * (segments + 1) + segment;
+      const b = a + 1;
+      const c = a + segments + 1;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  // Face normals, so the slope catches the low sun.
+  for (let index = 0; index < positions.length; index += 9) {
+    const ax = positions[index] ?? 0, ay = positions[index + 1] ?? 0, az = positions[index + 2] ?? 0;
+    const bx = positions[index + 3] ?? 0, by = positions[index + 4] ?? 0, bz = positions[index + 5] ?? 0;
+    const cx = positions[index + 6] ?? 0, cy = positions[index + 7] ?? 0, cz = positions[index + 8] ?? 0;
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    for (let vertex = 0; vertex < 3; vertex += 1) {
+      normals[index + vertex * 3] = nx / len;
+      normals[index + vertex * 3 + 1] = ny / len;
+      normals[index + vertex * 3 + 2] = nz / len;
+    }
+  }
+  const material = ctx.lib.sandCutBox.clone();
+  material.diffuseMapTiling = new Vec2(1, 1);
+  material.normalMapTiling = new Vec2(1, 1);
+  material.update();
+  const node = meshEntity(ctx.app, group, name, { positions, normals, uvs, indices }, material);
+  node.setLocalPosition(position[0], position[1], position[2]);
+  node.setLocalEulerAngles(0, yaw, 0);
+  return node;
+};
+
 const spoil = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
-  // Excavated sand does not pile into a dome. It comes out in loads, so the
-  // pile has a broken top edge, slumps where a barrow was tipped, and loose
-  // material spilling from the toe.
+  // One heap, tipped from the ramp end, with a second smaller load beside it
+  // and spill at the toe where the barrow was emptied too fast.
   let count = 0;
-  const loads: readonly (readonly [number, number, number, number, number, number])[] = [
-    [0, 0, w * 0.7, h * 0.95, d * 0.7, 0],
-    [-w * 0.18, h * 0.18, w * 0.45, h * 0.7, d * 0.5, 14],
-    [w * 0.16, h * 0.1, w * 0.4, h * 0.62, d * 0.46, -22],
-    [w * 0.02, h * 0.3, w * 0.3, h * 0.55, d * 0.34, 41],
-  ];
-  for (const [x, y, bw, bh, bd, yaw] of loads) {
-    const load = ball(group, "load", [bw, bh, bd], [x, y + bh * 0.32, 0], ctx.lib.sandCutBox);
-    load.setLocalEulerAngles(0, yaw, 0);
-    count += 1;
-  }
-  // Spill at the toe, where the barrow tipped.
-  for (let index = 0; index < 6; index += 1) {
-    const angle = (index / 6) * Math.PI * 2;
+  spoilCone(ctx, group, "spoil-main", Math.min(w, d) * 0.5, h, [0, 0, 0], 0, 1.7);
+  count += 1;
+  spoilCone(ctx, group, "spoil-second", Math.min(w, d) * 0.3, h * 0.62, [w * 0.32, 0, d * 0.16], 28, 4.3);
+  count += 1;
+  for (let index = 0; index < 5; index += 1) {
+    const angle = (index / 5) * Math.PI * 2 + 0.6;
     ball(
       group,
       "spill",
-      [w * 0.22, h * 0.18, d * 0.2],
-      [Math.cos(angle) * w * 0.42, h * 0.06, Math.sin(angle) * d * 0.42],
+      [w * 0.16, h * 0.1, d * 0.15],
+      [Math.cos(angle) * w * 0.45, h * 0.03, Math.sin(angle) * d * 0.45],
       ctx.lib.sandCutBox,
       false,
     );
@@ -1083,6 +1202,7 @@ const spoil = (ctx: StructureContext, group: Entity, spec: StructureSpec): numbe
   }
   return count;
 };
+
 
 const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, group: Entity, spec: StructureSpec) => number>> = {
   excavation,
