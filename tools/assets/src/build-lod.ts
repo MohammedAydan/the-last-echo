@@ -20,6 +20,7 @@ import { basename, dirname, resolve } from "node:path";
 import { NodeIO, type Document } from "@gltf-transform/core";
 import { dedup, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
+import sharp from "sharp";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const REGISTRY = resolve(REPO_ROOT, "assets/manifests/asset-registry.json");
@@ -68,20 +69,42 @@ const io = new NodeIO();
  * Strict simplification is what we want: it preserves the silhouette, and every
  * mesh in this library collapses under it.
  */
+/** Caps every embedded texture in a document, re-encoding to JPEG. */
+const capTextures = async (document: Document, cap: number): Promise<void> => {
+  if (cap <= 0) return;
+  for (const texture of document.getRoot().listTextures()) {
+    const image = texture.getImage();
+    if (!image) continue;
+    const metadata = await sharp(Buffer.from(image)).metadata();
+    const width = metadata.width ?? 0;
+    const height = metadata.height ?? 0;
+    if (Math.max(width, height) <= cap) continue;
+    const resized = await sharp(Buffer.from(image)).resize(cap, cap, { fit: "inside", kernel: "lanczos3" }).jpeg({ quality: 90 }).toBuffer();
+    texture.setImage(new Uint8Array(resized)).setMimeType("image/jpeg");
+  }
+};
+
 const decimate = async (
   source: string,
   budget: number,
+  textureCap = 0,
+  maxError = 0.1,
 ): Promise<{ bytes: Uint8Array; triangles: number }> => {
   const before = triangleCount(await io.read(source));
   const ratio = Math.min(1, budget / before);
   let document = await io.read(source);
   let triangles = before;
-  for (const error of [0.001, 0.01, 0.05, 0.2]) {
+  // The error bound stops at 5%. Escalating past that buys triangles at the
+  // cost of silhouette: the wooden chest's L2 came out with its iron straps torn
+  // into floating shards at error 0.2, which reads as broken geometry rather
+  // than as a cheaper chest.
+  for (const error of [0.001, 0.01, 0.02, 0.05, 0.1].filter((value) => value <= maxError)) {
     document = await io.read(source);
     await document.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio, error }), dedup(), prune());
     triangles = triangleCount(document);
     if (triangles <= budget) break;
   }
+  await capTextures(document, textureCap);
   const bytes = await io.writeBinary(document);
   return { bytes, triangles };
 };
@@ -102,10 +125,26 @@ const main = async (): Promise<void> => {
       continue;
     }
 
+    // Absolute caps, not ratios: half of a 6000-triangle asset is still 3000
+    // triangles, which is far too heavy for something sixty pixels tall.
+    // L1 is min(50%, 1200), L2 is min(25%, 300).
     const budgets = [
-      { level: 1, budget: Math.max(600, Math.round(l0 / 2)) },
-      { level: 2, budget: Math.max(300, Math.round(l0 / 4)) },
+      { level: 1, budget: Math.min(1200, Math.round(l0 / 2)) },
+      { level: 2, budget: Math.min(300, Math.round(l0 / 4)) },
     ];
+    // Texture memory, not triangles, is what binds on a 4 GB card, and every
+    // variant is a self-contained GLB carrying its own copy of the maps. Left
+    // alone, three tiers mean three full texture sets resident at once. So the
+    // tiers carry lighter maps: L1 half the pixels of L0, L2 a quarter.
+    const l0Document = await io.read(source);
+    let l0Texture = 0;
+    for (const texture of l0Document.getRoot().listTextures()) {
+      const image = texture.getImage();
+      if (!image) continue;
+      const metadata = await sharp(Buffer.from(image)).metadata();
+      l0Texture = Math.max(l0Texture, metadata.width ?? 0, metadata.height ?? 0);
+    }
+
     const lods: LodLevel[] = [];
     const rowProblems: string[] = [];
     let bytes = 0;
@@ -113,7 +152,8 @@ const main = async (): Promise<void> => {
       const base = basename(entry.runtimePath, ".glb");
       const runtimePath = `assets/runtime/lod/${base}_l${level}.glb`;
       const destination = resolve(REPO_ROOT, runtimePath);
-      const { bytes: data, triangles } = await decimate(source, budget);
+      const textureCap = Math.max(64, Math.round(l0Texture / (level === 1 ? 2 : 4)));
+      const { bytes: data, triangles } = await decimate(source, budget, textureCap, 0.1);
       // A tier that is not meaningfully cheaper is not a tier: it costs a draw
       // call and an extra file to save nothing. Some meshes have no legal
       // collapses left at this budget (the same topology limit that took the old
@@ -122,6 +162,17 @@ const main = async (): Promise<void> => {
       if (triangles > budget * 2) {
         rowProblems.push(
           `${entry.assetId}: no L${level} variant, the mesh stopped at ${triangles} triangles against a budget of ${budget} and did not simplify further`,
+        );
+        continue;
+      }
+      // The budget is not the whole test. A tier has to be meaningfully lighter
+      // than the tier above it, or it costs a draw call, a file and a texture
+      // set to save nothing the player can measure. 80% of the previous tier is
+      // the floor; below that saving, no variant ships.
+      const previous = lods.length > 0 ? (lods[lods.length - 1]?.triangles ?? l0) : l0;
+      if (triangles > previous * 0.8) {
+        rowProblems.push(
+          `${entry.assetId}: no L${level} variant, ${triangles} triangles is only ${(100 - (triangles / previous) * 100).toFixed(0)}% lighter than the ${previous}-triangle tier above it`,
         );
         continue;
       }

@@ -11,13 +11,7 @@
       "colliderPath": "assets/runtime/colliders/generator_small_collider.glb",
       "triangles": 4106,
       "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/generator_small_l1.glb",
-          "triangles": 3662
-        }
-      ]
+      "lods": []
     },
     {
       "assetId": "prop.recorder.case",
@@ -52,12 +46,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/boulder_01_l1.glb",
-          "triangles": 1652
+          "triangles": 1200
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/boulder_01_l2.glb",
-          "triangles": 826
+          "triangles": 300
         }
       ]
     },
@@ -346,12 +340,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_wooden_large_l1.glb",
-          "triangles": 1998
+          "triangles": 1198
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crate_wooden_large_l2.glb",
-          "triangles": 996
+          "triangles": 390
         }
       ]
     },
@@ -369,12 +363,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_wooden_small_l1.glb",
-          "triangles": 1498
+          "triangles": 1198
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crate_wooden_small_l2.glb",
-          "triangles": 748
+          "triangles": 315
         }
       ]
     },
@@ -392,12 +386,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_military_l1.glb",
-          "triangles": 1996
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/crate_military_l2.glb",
-          "triangles": 1600
+          "triangles": 1610
         }
       ]
     },
@@ -415,12 +404,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/barrel_steel_l1.glb",
-          "triangles": 1341
+          "triangles": 1199
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/barrel_steel_l2.glb",
-          "triangles": 671
+          "triangles": 352
         }
       ]
     },
@@ -438,12 +427,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/barrel_wooden_l1.glb",
-          "triangles": 2030
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/barrel_wooden_l2.glb",
-          "triangles": 1934
+          "triangles": 2000
         }
       ]
     },
@@ -461,12 +445,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/chest_wooden_l1.glb",
-          "triangles": 2153
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/chest_wooden_l2.glb",
-          "triangles": 1941
+          "triangles": 1948
         }
       ]
     },
@@ -484,7 +463,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_l1.glb",
-          "triangles": 1511
+          "triangles": 1485
         }
       ]
     },
@@ -507,7 +486,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/plank_board_l2.glb",
-          "triangles": 374
+          "triangles": 300
         }
       ]
     },
@@ -552,7 +531,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_spade_l2.glb",
-          "triangles": 500
+          "triangles": 300
         }
       ]
     },
@@ -575,7 +554,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_pickaxe_l2.glb",
-          "triangles": 500
+          "triangles": 300
         }
       ]
     },
@@ -598,7 +577,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_hammer_l2.glb",
-          "triangles": 374
+          "triangles": 300
         }
       ]
     },
@@ -632,7 +611,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bucket_wooden_l2.glb",
-          "triangles": 496
+          "triangles": 437
         }
       ]
     },
@@ -655,7 +634,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/can_watering_l2.glb",
-          "triangles": 500
+          "triangles": 501
         }
       ]
     },
@@ -673,12 +652,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lamp_oil_l1.glb",
-          "triangles": 1252
+          "triangles": 1200
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/lamp_oil_l2.glb",
-          "triangles": 630
+          "triangles": 305
         }
       ]
     },
@@ -696,12 +675,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_metal_l1.glb",
-          "triangles": 1211
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/lantern_metal_l2.glb",
-          "triangles": 652
+          "triangles": 1195
         }
       ]
     },
@@ -720,11 +694,6 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_wooden_l1.glb",
           "triangles": 1028
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/lantern_wooden_l2.glb",
-          "triangles": 817
         }
       ]
     },
@@ -742,12 +711,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/pottery_vase_l1.glb",
-          "triangles": 1250
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/pottery_vase_l2.glb",
-          "triangles": 724
+          "triangles": 1200
         }
       ]
     },
@@ -770,7 +734,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/pottery_jug_l2.glb",
-          "triangles": 500
+          "triangles": 300
         }
       ]
     },
@@ -789,11 +753,6 @@
           "level": 1,
           "runtimePath": "assets/runtime/lod/board_chalkboard_l1.glb",
           "triangles": 1190
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/board_chalkboard_l2.glb",
-          "triangles": 768
         }
       ]
     },
@@ -811,12 +770,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/rock_sandstone_l1.glb",
-          "triangles": 2998
+          "triangles": 1200
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
-          "triangles": 1500
+          "triangles": 300
         }
       ]
     },
@@ -834,12 +793,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/stone_firepit_l1.glb",
-          "triangles": 1943
+          "triangles": 1200
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/stone_firepit_l2.glb",
-          "triangles": 970
+          "triangles": 300
         }
       ]
     },
@@ -993,7 +952,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_01_l1.glb",
-          "triangles": 1752
+          "triangles": 1748
         }
       ]
     },
