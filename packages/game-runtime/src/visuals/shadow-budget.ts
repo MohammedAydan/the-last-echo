@@ -43,15 +43,28 @@ export const createShadowBudget = (options: {
   const minExtent = options.minExtent ?? 0.6;
   const limitSquared = limit * limit;
   let casting = 0;
+  // What each entity wanted before the budget touched it. Without this the rule
+  // is one-way: a caster removed while the camera was far away could never come
+  // back when the camera returned, so the budget could only be computed once.
+  const initial = new Map<Entity & RenderNode, boolean>();
+
+  const remember = (entity: Entity & RenderNode): void => {
+    if (!initial.has(entity)) initial.set(entity, entity.render?.castShadows === true);
+  };
 
   return {
     casting: () => casting,
     update: () => {
+      // Put every entity back where it started, then decide again from scratch.
+      for (const [entity, wasCasting] of initial) {
+        if (entity.render !== undefined) entity.render.castShadows = wasCasting;
+      }
       const camera = options.camera.getPosition();
       casting = 0;
       options.root.forEach((node) => {
         const entity = node as Entity & RenderNode;
         if (entity.render === undefined) return;
+        remember(entity);
         const position = entity.getPosition();
         const distanceSquared =
           (position.x - camera.x) ** 2 + (position.y - camera.y) ** 2 + (position.z - camera.z) ** 2;

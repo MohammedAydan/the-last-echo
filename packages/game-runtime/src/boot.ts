@@ -391,11 +391,20 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     minExtent: data.value.level.manifest.environment?.shadowMinExtent ?? 0.6,
     overrides,
   });
-  // Once, not per frame: changing casters every frame invalidates the shadow
-  // map and forces it to re-render, which measured worse than leaving every
-  // caster on (1,345 draw calls against 1,144). The level is static, so the
-  // decision is static too.
+  // Not per frame: changing casters every frame invalidates the shadow map and
+  // forces it to re-render, which measured worse than leaving every caster on
+  // (1,345 draw calls against 1,144). Not once either: a budget computed at the
+  // spawn point leaves the whole scene without shadows from the edge of the
+  // plateau. It is recomputed when the camera has moved far enough for the
+  // answer to be different, which is a handful of times in a session.
   shadows.update();
+  let budgetCentre = scene.camera.getPosition().clone();
+  app.on("update", () => {
+    const position = scene.camera.getPosition();
+    if (Math.hypot(position.x - budgetCentre.x, position.z - budgetCentre.z) < 20) return;
+    budgetCentre = position.clone();
+    shadows.update();
+  });
 
   app.start();
 
