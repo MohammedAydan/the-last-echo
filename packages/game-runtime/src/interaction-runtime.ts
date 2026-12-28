@@ -1,0 +1,97 @@
+/**
+ * Turns the player's gaze into interactions: shows the prompt for whatever is
+ * in front of the player, runs the handler on E, and pushes the resulting story
+ * events through the one narrative write path.
+ *
+ * It owns no game rules. A door, a drawer or a tape is an IInteractable; this
+ * file only decides when to ask one.
+ */
+import type { Application } from "playcanvas";
+import type { InteractionRegistry } from "@echo/gameplay";
+import type { PlayerRuntime } from "./player-runtime.js";
+import { StoryStateStore } from "@echo/narrative";
+import type { InteractionId, StoryEvent } from "@echo/shared-contracts";
+
+export interface InteractionRuntime {
+  readonly story: StoryStateStore;
+  state(): ReturnType<StoryStateStore["current"]>;
+  prompt(): { interactionId: InteractionId; ar: string; en: string } | null;
+  interact(): Promise<{ interactionId: InteractionId; events: readonly StoryEvent[] } | null>;
+  dispose(): void;
+}
+
+export interface InteractionRuntimeOptions {
+  readonly app: Application;
+  readonly player: PlayerRuntime;
+  readonly interactions: InteractionRegistry;
+  readonly levelId: string;
+  readonly promptElement: HTMLElement | null;
+  readonly story?: StoryStateStore;
+}
+
+export const createInteractionRuntime = (options: InteractionRuntimeOptions): InteractionRuntime => {
+  const story = options.story ?? new StoryStateStore();
+  const { player, interactions, promptElement } = options;
+  let current: { interactionId: InteractionId; ar: string; en: string } | null = null;
+  let lastRendered = "";
+
+  const context = () => ({
+    levelId: options.levelId,
+    storyFlags: story.current() as unknown as Record<string, number | boolean | string | null>,
+    inventory: [] as readonly string[],
+  });
+
+  const evaluate = (): void => {
+    const pick = player.controller.pick();
+    const interactable = pick === null ? undefined : interactions.get(pick.interactionId);
+    if (pick === null || interactable === undefined || !interactable.canInteract(context())) {
+      current = null;
+    } else {
+      const prompt = interactable.getPrompt(context());
+      current = { interactionId: pick.interactionId, ar: prompt.ar, en: prompt.en };
+    }
+
+    if (promptElement !== null) {
+      const text = current === null ? "" : current.ar;
+      if (text !== lastRendered) {
+        lastRendered = text;
+        promptElement.textContent = text;
+        promptElement.hidden = text.length === 0;
+      }
+    }
+  };
+
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.code === "KeyE" && current !== null) void run();
+  };
+
+  const run = async (): Promise<{ interactionId: InteractionId; events: readonly StoryEvent[] } | null> => {
+    if (current === null) return null;
+    const interactable = interactions.get(current.interactionId);
+    if (interactable === undefined) return null;
+    const result = await interactable.interact(context());
+    if (result.kind === "rejected") {
+      options.app.fire("echo:interaction:rejected", { interactionId: current.interactionId, reason: result.reason });
+      return null;
+    }
+    const problems = story.applyAll(result.events);
+    options.app.fire("echo:interaction", { interactionId: current.interactionId, events: result.events, problems });
+    return { interactionId: current.interactionId, events: result.events };
+  };
+
+  options.app.on("update", evaluate);
+  window.addEventListener("keydown", onKeyDown);
+
+  const api: InteractionRuntime = {
+    story,
+    state: () => story.current(),
+    prompt: () => current,
+    interact: run,
+    dispose: () => {
+      options.app.off("update", evaluate);
+      window.removeEventListener("keydown", onKeyDown);
+    },
+  };
+  window.__ECHO_INTERACTION__ = api;
+  return api;
+};

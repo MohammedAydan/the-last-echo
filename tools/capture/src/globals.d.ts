@@ -26,6 +26,12 @@ interface EchoPlayerSnapshot {
   readonly onGround: boolean;
 }
 
+interface EchoInteractionApi {
+  state(): Record<string, number | boolean | string | null>;
+  prompt(): { interactionId: string; ar: string; en: string } | null;
+  interact(): Promise<{ interactionId: string; events: readonly unknown[] } | null>;
+}
+
 interface EchoPlayerApi {
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
   snapshot(): EchoPlayerSnapshot;
@@ -38,6 +44,7 @@ declare global {
     __ECHO_BENCH__?: EchoBenchApi;
     __ECHO_BENCH_RESULT__?: unknown;
     __ECHO_PLAYER__?: EchoPlayerApi;
+    __ECHO_INTERACTION__?: EchoInteractionApi;
   }
 }
 

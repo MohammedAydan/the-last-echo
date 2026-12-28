@@ -16,11 +16,22 @@ interface EchoPlayerApi {
   prompt(): { ar: string; en: string; interactionId: string } | null;
 }
 
+type StoryStateView = Record<"trust_salma" | "evidence_mahmoud" | "echo_responses", number> &
+  Record<"helped_ziad" | "helped_hala" | "archive_kept", boolean> &
+  { final_pulse: "close" | "preserve" | "open" | null };
+
+interface EchoInteractionApi {
+  state(): StoryStateView;
+  prompt(): { interactionId: string; ar: string; en: string } | null;
+  interact(): Promise<{ interactionId: string; events: readonly unknown[] } | null>;
+}
+
 declare global {
   interface Window {
     __ECHO_APP__?: AppStatus;
     __ECHO_BENCH__?: BenchApi;
     __ECHO_BENCH_RESULT__?: BenchmarkReport;
     __ECHO_PLAYER__?: EchoPlayerApi;
+    __ECHO_INTERACTION__?: EchoInteractionApi;
   }
 }

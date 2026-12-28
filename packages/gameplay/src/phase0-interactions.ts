@@ -12,7 +12,10 @@ const recorderCase: IInteractable = {
     ar: "افحص حقيبة جهاز التسجيل",
     en: "Inspect the recorder case",
   }),
-  interact: async (): Promise<InteractionResult> => ({ kind: "handled", events: ["prologue_tape_played"] }),
+  interact: async (): Promise<InteractionResult> => ({
+    kind: "handled",
+    events: [{ type: "evidence_mahmoud.add", amount: 1 }],
+  }),
 };
 
 export const createPhase0Interactions = (): InteractionRegistry => {

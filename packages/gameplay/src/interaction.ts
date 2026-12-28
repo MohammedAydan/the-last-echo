@@ -3,7 +3,7 @@
  * a localised prompt, conditions and a result; no door or drawer logic belongs
  * in the player controller.
  */
-import type { InteractionId } from "@echo/shared-contracts";
+import type { InteractionId, StoryEvent } from "@echo/shared-contracts";
 
 export interface InteractionContext {
   readonly levelId: string;
@@ -12,7 +12,7 @@ export interface InteractionContext {
 }
 
 export type InteractionResult =
-  | { readonly kind: "handled"; readonly events: readonly string[] }
+  | { readonly kind: "handled"; readonly events: readonly StoryEvent[] }
   | { readonly kind: "rejected"; readonly reason: string };
 
 export interface IInteractable {
