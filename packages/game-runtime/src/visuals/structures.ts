@@ -148,7 +148,10 @@ const cutFace = (
     // turns, so the last half metre at each end falls away.
     const t = length === 0 ? 0 : along / length;
     const toEnd = Math.min(t, 1 - t);
-    const spall = toEnd < 0.07 ? (0.07 - toEnd) * (2.6 + wander(along * 5.3) * 1.6) : 0;
+    // Blocks, not teeth: the break runs in half-metre lumps, so the edge reads
+    // as broken rock rather than as a saw blade.
+    const lump = wander(Math.floor(along / 0.55) * 1.7) * 0.5 + 0.5;
+    const spall = toEnd < 0.07 ? (0.07 - toEnd) * (0.65 + lump * 0.5) : 0;
     // The top thirty centimetres break away, and unevenly: a dug edge spalls in
     // lumps, so the break wanders along the face in half-metre steps.
     const broken = 0.3 / height;
@@ -1133,15 +1136,17 @@ const spoilCone = (
   const noise = (a: number, ring: number): number =>
     Math.sin(a * 3.1 + seed) * 0.06 + Math.sin(a * 7.7 + ring * 1.3 + seed) * 0.035 + Math.sin(a * 17.3 + seed * 2.1) * 0.015;
 
+  // A barrow load is tipped out, not poured to a point: it keeps a small flat
+  // top where the last of it slid off, and its slope bulges out before it
+  // reaches the toe. A true cone reads as a tent.
+  const topRadius = 0.16;
   for (let ring = 0; ring <= rings; ring += 1) {
     const level = ring / rings;
-    // Concave profile: the slope steepens toward the toe, which is how a tipped
-    // load actually settles.
-    const y = height * (1 - Math.pow(level, 1.25));
+    const y = height * (1 - Math.pow(level, 1.6));
     for (let segment = 0; segment <= segments; segment += 1) {
       const angle = (segment / segments) * Math.PI * 2;
       const wobble = 1 + noise(angle, ring);
-      const r = radius * level * wobble;
+      const r = radius * (topRadius + (1 - topRadius) * Math.pow(level, 0.85)) * wobble;
       positions.push(Math.cos(angle) * r, y, Math.sin(angle) * r);
       normals.push(0, 1, 0);
       uvs.push((Math.cos(angle) * r) / 1.2, (Math.sin(angle) * r) / 1.2);
@@ -1153,7 +1158,9 @@ const spoilCone = (
       const b = a + 1;
       const c = a + segments + 1;
       const d = c + 1;
-      indices.push(a, c, b, b, c, d);
+      // Wound the same way round as the normals computed below. The other way
+      // round is a heap lit from behind, which renders black.
+      indices.push(a, b, c, b, d, c);
     }
   }
   // Face normals, so the slope catches the low sun.
