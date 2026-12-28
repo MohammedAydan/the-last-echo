@@ -243,6 +243,13 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       const slab = material.clone();
       slab.diffuseMapTiling = new Vec2(width / detail, depth / detail);
       slab.normalMapTiling = new Vec2(width / detail, depth / detail);
+      // Every slab samples from a different corner of the texture. Shared
+      // tiling repeats the same grain in a grid, which reads as a pattern from
+      // a few metres away; the hash keeps the world identical on every load.
+      const offsetX = ((ix * 37 + iz * 11) % 7) / 7;
+      const offsetZ = ((ix * 13 + iz * 29) % 5) / 5;
+      slab.diffuseMapOffset = new Vec2(offsetX, offsetZ);
+      slab.normalMapOffset = new Vec2(offsetX, offsetZ);
       slab.update();
       const node = new Entity(`ground-slab-${ix}-${iz}`);
       node.addComponent("render", { type: "box", material: slab });
