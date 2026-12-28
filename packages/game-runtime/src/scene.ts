@@ -9,6 +9,15 @@
  * there.
  */
 import { CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
+
+/**
+ * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
+ * camera component types but not exported from the package entry point, so it
+ * cannot be imported. Its numeric value is written once, here, and
+ * `tests/unit/tonemap-none.test.ts` fails the day the engine starts exporting
+ * it: when that test goes red, import the constant and delete this.
+ */
+const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import type { StructureSpec } from "@echo/shared-contracts";
@@ -199,9 +208,8 @@ export const buildScene = (
   if (frame !== null && cameraComponent !== undefined) {
     // The frame tonemaps in its own pass, so the camera hands it linear light.
     // With both set to ACES the highlights were squeezed twice and the sky
-    // landed above 250 on a fifth of the frame. TONEMAP_NONE is declared but
-    // not exported by the pinned engine build, so its value stands here.
-    cameraComponent.toneMapping = 6;
+    // landed above 250 on a fifth of the frame.
+    cameraComponent.toneMapping = TONEMAP_NONE_VALUE;
     frame.rendering.toneMapping = TONEMAP_ACES;
     // SSAO reconstructs depth, so the frame has to keep a depth map.
     frame.rendering.sceneDepthMap = true;
