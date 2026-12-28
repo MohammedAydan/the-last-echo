@@ -929,8 +929,8 @@
       ],
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/env/temple_dendur_collider.glb",
-      "bytes": 804192,
-      "notes": "The Temple of Dendur, Met object 547802, photogrammetry at real size (13.6 x 7.0 x 27.4 m). The build cuts the Met's gallery floor: the two tile materials and M_Temple_Base_R, which is the flat scan plate the museum captured around the temple, not the temple's own podium."
+      "bytes": 641944,
+      "notes": "The Temple of Dendur, Met object 547802, photogrammetry at real size (13.6 x 7.0 x 27.4 m). The build cuts the Met's gallery floor: the two tile materials and M_Temple_Base_R, which is the flat scan plate the museum captured around the temple, not the temple's own podium. Delivered-file asset: reproduced from assets/source/met_dendur, not from a public URL (the Met API has no 3D file endpoint)."
     },
     {
       "assetId": "prop.statue.yuny_renenutet",

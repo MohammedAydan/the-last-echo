@@ -401,6 +401,9 @@ const buildMesh = async (
       }
     }
     for (const mesh of document.getRoot().listMeshes()) if (mesh.listPrimitives().length === 0) mesh.dispose();
+    // Drop the materials and textures nothing uses any more, so the file does
+    // not still carry the museum floor it no longer draws.
+    await document.transform(prune());
     triangles = triangleCount(document);
   }
   await resizeTextures(document, cap);
