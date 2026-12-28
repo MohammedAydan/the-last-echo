@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "levelId": "GIZA_FIELD_BASE",
-  "displayName": "\u063a\u0628\u0627\u0631 \u0641\u0648\u0642 \u0627\u0644\u0647\u0636\u0628\u0629",
+  "displayName": "غبار فوق الهضبة",
   "worldBounds": {
     "x": 800,
     "y": 700,
@@ -1412,11 +1412,12 @@
         10.0
       ],
       "size": [
-        3.4,
-        2.15,
-        2.7
+        3.0,
+        2.6,
+        3.0
       ],
-      "yaw": 18
+      "yaw": 18,
+      "model": "prop.tent.bell"
     },
     {
       "id": "tent_b",
@@ -1427,11 +1428,12 @@
         4.5
       ],
       "size": [
-        2.9,
-        1.95,
-        2.4
+        3.0,
+        2.6,
+        3.0
       ],
-      "yaw": -12
+      "yaw": -12,
+      "model": "prop.tent.bell"
     },
     {
       "id": "canopy_mess",
