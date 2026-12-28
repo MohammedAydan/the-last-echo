@@ -46,6 +46,17 @@ export interface PlacedEntity {
   readonly interactionId?: InteractionId;
 }
 
+export const SURFACE_TYPES = ["sand", "stone", "wood", "water", "metal"] as const;
+export type SurfaceType = (typeof SURFACE_TYPES)[number];
+
+/** A blockout collision volume: an axis-aligned box with the surface it exposes. */
+export interface ColliderSpec {
+  readonly id: string;
+  readonly min: Vec3;
+  readonly max: Vec3;
+  readonly surface: SurfaceType;
+}
+
 export interface LevelManifest {
   readonly schemaVersion: typeof LEVEL_MANIFEST_SCHEMA_VERSION;
   readonly levelId: LevelId;
@@ -58,4 +69,6 @@ export interface LevelManifest {
   readonly entities: readonly PlacedEntity[];
   readonly audioZones: readonly AudioZone[];
   readonly storyTriggers: readonly StoryTriggerId[];
+  /** Optional in Phase 0 manifests; required once a level is walkable. */
+  readonly colliders?: readonly ColliderSpec[];
 }

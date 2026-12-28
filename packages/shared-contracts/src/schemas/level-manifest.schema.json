@@ -201,6 +201,42 @@
         "type": "string",
         "pattern": "^[a-z][a-z0-9_]{1,47}$"
       }
+    },
+    "colliders": {
+      "type": "array",
+      "maxItems": 2000,
+      "description": "Blockout collision volumes. Simpler than the render meshes they stand for.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "min",
+          "max",
+          "surface"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          },
+          "min": {
+            "$ref": "#/$defs/vec3"
+          },
+          "max": {
+            "$ref": "#/$defs/vec3"
+          },
+          "surface": {
+            "enum": [
+              "sand",
+              "stone",
+              "wood",
+              "water",
+              "metal"
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {

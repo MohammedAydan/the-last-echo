@@ -43,7 +43,8 @@ export const startRuntime = (): void => {
     throw new Error('the host document must contain <canvas id="echo-canvas">');
   }
 
-  mountGame({ canvas })
+  const requestedLevel = new URLSearchParams(window.location.search).get("level");
+  mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
     .then((game) => {
       startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);
       if (game.status.warnings.length > 0) console.warn("level warnings", game.status.warnings);

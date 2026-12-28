@@ -117,6 +117,28 @@ export const checkLevelSemantics = (
     }
   });
 
+  const colliderIds = new Set<string>();
+  (manifest.colliders ?? []).forEach((collider, index) => {
+    const base = `colliders[${index}]`;
+    if (colliderIds.has(collider.id)) {
+      problems.push(issue(`${base}.id`, "level.duplicate_collider", `collider id "${collider.id}" is used more than once`));
+    }
+    colliderIds.add(collider.id);
+    for (let axis = 0; axis < 3; axis += 1) {
+      if ((collider.min[axis] as number) >= (collider.max[axis] as number)) {
+        problems.push(issue(`${base}.min`, "level.invalid_collider", "collider min must be below max on every axis"));
+        break;
+      }
+    }
+    const centre: [number, number, number] = [
+      (collider.min[0] + collider.max[0]) / 2,
+      (collider.min[1] + collider.max[1]) / 2,
+      (collider.min[2] + collider.max[2]) / 2,
+    ];
+    const outOfBounds = halfExtentCheck(centre, manifest.worldBounds, `${base}.min`);
+    if (outOfBounds !== null) problems.push(outOfBounds);
+  });
+
   const spawnProblem = halfExtentCheck(manifest.spawn.position, manifest.worldBounds, "spawn.position");
   if (spawnProblem !== null) problems.push(spawnProblem);
 

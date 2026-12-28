@@ -12,6 +12,7 @@ import { buildEnvironment, type EnvironmentHandle } from "./environment.js";
 
 export interface SceneHandle {
   readonly root: Entity;
+  readonly camera: Entity;
   readonly entityCount: number;
   readonly environment: EnvironmentHandle;
   dispose(): void;
@@ -117,6 +118,7 @@ export const buildScene = (
 
   return {
     root,
+    camera,
     entityCount: level.entities.length,
     environment,
     dispose: () => {

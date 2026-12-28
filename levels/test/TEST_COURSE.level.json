@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "levelId": "TEST_COURSE",
+  "displayName": "مساحة اختبار الحركة",
+  "worldBounds": {
+    "x": 60,
+    "y": 40,
+    "z": 60
+  },
+  "environmentProfile": "test_flat",
+  "lightingProfile": "test_neutral",
+  "assetPack": [
+    "common_desert"
+  ],
+  "spawn": {
+    "position": [
+      0,
+      0,
+      6
+    ],
+    "rotationY": 0
+  },
+  "entities": [
+    {
+      "id": "recorder_case_01",
+      "asset": "prop.recorder.case",
+      "position": [
+        0,
+        0,
+        -4
+      ],
+      "yaw": 0,
+      "interactive": true,
+      "interactionId": "inspect_recorder_case"
+    }
+  ],
+  "audioZones": [
+    {
+      "id": "test_room",
+      "shape": "box",
+      "bounds": [
+        20,
+        8,
+        20
+      ],
+      "profile": "test_room"
+    }
+  ],
+  "storyTriggers": [],
+  "colliders": [
+    {
+      "id": "wall_north",
+      "min": [
+        -6,
+        0,
+        -8
+      ],
+      "max": [
+        6,
+        3,
+        -7.7
+      ],
+      "surface": "stone"
+    },
+    {
+      "id": "wall_east",
+      "min": [
+        5.7,
+        0,
+        -8
+      ],
+      "max": [
+        6,
+        3,
+        8
+      ],
+      "surface": "stone"
+    },
+    {
+      "id": "wall_west",
+      "min": [
+        -6,
+        0,
+        -8
+      ],
+      "max": [
+        -5.7,
+        3,
+        8
+      ],
+      "surface": "stone"
+    },
+    {
+      "id": "step_low",
+      "min": [
+        2,
+        0,
+        -2
+      ],
+      "max": [
+        4.5,
+        0.2,
+        -0.5
+      ],
+      "surface": "stone"
+    },
+    {
+      "id": "step_high",
+      "min": [
+        2,
+        0,
+        -2.9
+      ],
+      "max": [
+        4.5,
+        0.55,
+        -2.05
+      ],
+      "surface": "stone"
+    },
+    {
+      "id": "platform",
+      "min": [
+        2,
+        0,
+        -3.4
+      ],
+      "max": [
+        4.5,
+        0.9,
+        -2.85
+      ],
+      "surface": "wood"
+    },
+    {
+      "id": "low_ceiling",
+      "min": [
+        -4,
+        1.2,
+        2
+      ],
+      "max": [
+        -2,
+        2.4,
+        4
+      ],
+      "surface": "stone"
+    }
+  ]
+}

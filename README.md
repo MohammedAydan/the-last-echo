@@ -20,6 +20,7 @@ Read `AGENTS.md` before changing anything.
 | Benchmark harness: average FPS, 1% low, frame times, memory | done, runs here and labels its own renderer |
 | Tauri Windows bundle | written, not compiled here (no Windows, no webkit2gtk-4.1) |
 | Frame rate on the GTX 1650 | not measured, and not claimed |
+| Phase 1 player controller, collision, footsteps, look/settings | done, verified by unit tests and a headless walk test |
 
 ## Quick start
 
@@ -68,6 +69,7 @@ tests/                unit, integration, gameplay, assets
 | `pnpm validate:licenses` | registry ↔ licence CSV audit |
 | `pnpm generate:probe` | regenerate the pipeline probe GLB |
 | `pnpm smoke` | boot in Chrome, screenshot, assert pixels |
+| `pnpm walk` | drive the test course with real key events and assert movement |
 | `pnpm bench` | frame-time capture and report |
 | `pnpm windows:verify` | Windows: verify, package, benchmark |
 

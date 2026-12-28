@@ -16,11 +16,27 @@ interface EchoBenchApi {
   result(): unknown;
 }
 
+interface EchoPlayerSnapshot {
+  readonly position: readonly [number, number, number];
+  readonly eye: readonly [number, number, number];
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly stance: "stand" | "crouch";
+  readonly speed: number;
+  readonly onGround: boolean;
+}
+
+interface EchoPlayerApi {
+  snapshot(): EchoPlayerSnapshot;
+  prompt(): { ar: string; en: string; interactionId: string } | null;
+}
+
 declare global {
   interface Window {
     __ECHO_APP__?: EchoAppStatus;
     __ECHO_BENCH__?: EchoBenchApi;
     __ECHO_BENCH_RESULT__?: unknown;
+    __ECHO_PLAYER__?: EchoPlayerApi;
   }
 }
 

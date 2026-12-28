@@ -105,6 +105,26 @@ TypeScript save contract and the in-game save points are Phase 6.
 section 3.2 allows an offline generator only after a profiler shows the work does
 not belong in TypeScript. Shipping an unused generator now would be noise.
 
+## 8b. Player and camera (Phase 1)
+
+`packages/gameplay/src/player/` holds the whole controller as pure logic:
+movement speeds per stance and gait, acceleration, look with pitch clamping,
+head bob, settings clamping, and collision. `packages/game-runtime/src/player-runtime.ts`
+is the only file that touches the DOM: keyboard on window, mouse look only while
+the canvas holds the pointer lock, and the lock released on blur so Alt+Tab never
+leaves keys stuck down.
+
+Collision is axis-aligned boxes behind a `CollisionWorld` interface. Ammo.js is
+still the shipping backend per the plan; the controller talks to the interface,
+so swapping in a physics-backed world later is a change in one file. Blockout
+colliders live in the level manifest under `colliders`, are simpler than the
+render meshes, and are validated (unique IDs, min below max, inside bounds).
+
+`levels/test/TEST_COURSE.level.json` is the movement course: a clear lane to a
+wall, a 0.2 m step, a 0.9 m platform that must block, and a low ceiling.
+`pnpm walk` drives it in headless Chrome with real key events and asserts that
+the camera moved, never crossed the wall, crouched, and stood back up.
+
 ## 9. What Phase 0 does not include
 
 - No GLB assets beyond the generated pipeline probe. Placed entities render as
