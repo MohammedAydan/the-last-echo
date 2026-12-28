@@ -26,6 +26,7 @@ import {
 import {
   AMBIENCE_PROFILE_IDS,
   AUDIO_EVENTS,
+  SURFACE_TYPES,
   AUDIO_VARIANT_ASSET_IDS,
   audioEventDefinition,
   isAmbienceProfileId,
@@ -33,6 +34,7 @@ import {
   type AudioZoneId,
   type Vec3,
 } from "@echo/shared-contracts";
+import { SURFACES } from "@echo/gameplay";
 import { loadRegistry } from "../helpers/repo.js";
 
 const zone = (overrides: Partial<AudioZone> = {}): AudioZone => ({
@@ -253,5 +255,24 @@ describe("licensed audio leads the mix", () => {
   it("has a music bus event for the sting and nothing else on it", () => {
     const music = AUDIO_EVENTS.filter((definition) => definition.bus === "music");
     expect(music.map((definition) => definition.id)).toEqual(["audio.music.sting"]);
+  });
+});
+
+describe("surfaces", () => {
+  it("has one footstep event for every surface a collider can declare", () => {
+    for (const surface of SURFACE_TYPES) {
+      expect(SURFACES).toContain(surface);
+      const definition = audioEventDefinition(`audio.step.${surface}`);
+      expect(definition, `no audio.step.${surface} in the catalog`).toBeDefined();
+      expect(definition?.variants.length ?? 0).toBeGreaterThan(0);
+    }
+    expect([...SURFACES].sort()).toEqual([...SURFACE_TYPES].sort());
+  });
+
+  it("plays a licensed take first on every surface that has one", () => {
+    for (const surface of ["sand", "stone", "wood", "metal", "water", "gravel", "mud"] as const) {
+      const definition = audioEventDefinition(`audio.step.${surface}`)!;
+      expect(definition.variants[0], `${surface} does not lead with a licensed take`).toContain("_cc0_");
+    }
   });
 });

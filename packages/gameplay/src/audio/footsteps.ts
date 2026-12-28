@@ -6,7 +6,7 @@
  */
 import type { AudioEventId } from "@echo/shared-contracts";
 
-export const SURFACES = ["sand", "stone", "wood", "water", "metal"] as const;
+export const SURFACES = ["sand", "stone", "wood", "water", "metal", "gravel", "mud"] as const;
 export type SurfaceType = (typeof SURFACES)[number];
 
 /** Stride length in metres per step, by gait. */

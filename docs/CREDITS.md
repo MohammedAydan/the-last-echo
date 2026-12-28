@@ -25,5 +25,7 @@ release. Until that screen exists, this file is the record the licence asks for.
 - Source: https://opengameart.org/content/cloth-swing-sounds
 - Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
 - Used in: `audio.sfx.canvas.rustle_ccby_v1`, `audio.sfx.canvas.rustle_ccby_v2`,
-  `audio.sfx.canvas.rustle_ccby_v3` (event `audio.foley.canvas`)
+  `audio.sfx.canvas.rustle_ccby_v3` (event `audio.foley.canvas`), and
+  `audio.sfx.tent.flap_open_ccby`, `audio.sfx.tent.flap_close_ccby`
+  (events `audio.foley.tent.flap_open`, `audio.foley.tent.flap_close`)
 - Changes: three takes cut, trimmed, mono 32 kHz, peak normalised.

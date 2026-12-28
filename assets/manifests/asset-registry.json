@@ -1109,6 +1109,174 @@
       "runtimePath": "assets/runtime/audio/canvas_rustle_ccby_v3.wav",
       "licenseRecordId": "audio.sfx.canvas.rustle_ccby_v3",
       "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.water_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_water_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.water_cc0_v1",
+      "notes": "40 CC0 water / splash / slime SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.water_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_water_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.water_cc0_v2",
+      "notes": "40 CC0 water / splash / slime SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.water_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_water_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.water_cc0_v3",
+      "notes": "40 CC0 water / splash / slime SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.mud_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_mud_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.mud_cc0_v1",
+      "notes": "Water Splash and sand footsteps by Peludo, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.mud_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_mud_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.mud_cc0_v2",
+      "notes": "Water Splash and sand footsteps by Peludo, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.mud_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_mud_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.mud_cc0_v3",
+      "notes": "Water Splash and sand footsteps by Peludo, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.gravel_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_gravel_cc0_v1.wav",
+      "licenseRecordId": "audio.footstep.gravel_cc0_v1",
+      "notes": "Different steps on wood, stone, leaves, gravel and mud by TinyWorlds, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.gravel_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_gravel_cc0_v2.wav",
+      "licenseRecordId": "audio.footstep.gravel_cc0_v2",
+      "notes": "Different steps on wood, stone, leaves, gravel and mud by TinyWorlds, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.footstep.gravel_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/footstep_gravel_cc0_v3.wav",
+      "licenseRecordId": "audio.footstep.gravel_cc0_v3",
+      "notes": "Different steps on wood, stone, leaves, gravel and mud by TinyWorlds, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tent.flap_open_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tent_flap_open_ccby.wav",
+      "licenseRecordId": "audio.sfx.tent.flap_open_ccby",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tent.flap_close_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tent_flap_close_ccby.wav",
+      "licenseRecordId": "audio.sfx.tent.flap_close_ccby",
+      "notes": "Cloth swing sounds by Vinrax, CC-BY 3.0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.crate.open_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/crate_open_cc0.wav",
+      "licenseRecordId": "audio.sfx.crate.open_cc0",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.crate.close_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/crate_close_cc0.wav",
+      "licenseRecordId": "audio.sfx.crate.close_cc0",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tools.shift_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tools_shift_cc0_v1.wav",
+      "licenseRecordId": "audio.sfx.tools.shift_cc0_v1",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tools.shift_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tools_shift_cc0_v2.wav",
+      "licenseRecordId": "audio.sfx.tools.shift_cc0_v2",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.tools.shift_cc0_v3",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/tools_shift_cc0_v3.wav",
+      "licenseRecordId": "audio.sfx.tools.shift_cc0_v3",
+      "notes": "100 CC0 metal and wood SFX by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.map.open_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/map_open_cc0.wav",
+      "licenseRecordId": "audio.sfx.map.open_cc0",
+      "notes": "Opening and Closing a Map Sounds by Spring Spring, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.map.close_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/map_close_cc0.wav",
+      "licenseRecordId": "audio.sfx.map.close_cc0",
+      "notes": "Opening and Closing a Map Sounds by Spring Spring, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.paper.rustle_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/paper_rustle_cc0.wav",
+      "licenseRecordId": "audio.sfx.paper.rustle_cc0",
+      "notes": "Various Paper Sound Effects by Luckius, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.sand.slide_cc0_v1",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/sand_slide_cc0_v1.wav",
+      "licenseRecordId": "audio.sfx.sand.slide_cc0_v1",
+      "notes": "75 CC0 breaking / falling / hit sfx by rubberduck, CC0. Vetted with pnpm audio:vet."
+    },
+    {
+      "assetId": "audio.sfx.sand.slide_cc0_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/sand_slide_cc0_v2.wav",
+      "licenseRecordId": "audio.sfx.sand.slide_cc0_v2",
+      "notes": "75 CC0 breaking / falling / hit sfx by rubberduck, CC0. Vetted with pnpm audio:vet."
     }
   ]
 }
