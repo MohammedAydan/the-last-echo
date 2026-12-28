@@ -328,7 +328,10 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   // shows as a slot of daylight at the foot of the face.
   const floorTop = -depth + 0.3;
   pitFloor(ctx, group, floorW - 1.6, floorD - 1.6, floorTop);
-  strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx);
+  // The faces run 40 cm below the floor. The floor undulates, and where it
+  // dipped past the bottom of a face the background showed through the seam as
+  // a wedge of sky inside the pit.
+  strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth - 0.4, -half, ctx);
   strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx);
 
   // Timber edge board along the east rim only. The north rim carries the
