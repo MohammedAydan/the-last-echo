@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
+import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -152,6 +152,26 @@ export const buildScene = (
   adoptMaps(materials.sandCut, materialOverrides.cut);
   adoptMaps(materials.sandCutBox, materialOverrides.cut);
   adoptMaps(materials.strata, materialOverrides.cut);
+  // The pit floor is its own surface: dirt that has been dug, walked on and
+  // swept. The second pass is the same scan turned ninety degrees, laid over
+  // the first at forty per cent so the two never tile in step.
+  adoptMaps(materials.floorDirt, materialOverrides.floor, 0.9);
+  adoptMaps(materials.floorDirtSecond, materialOverrides.floorSecond, 0.86);
+  materials.floorDirtSecond.opacity = 0.4;
+  materials.floorDirtSecond.blendType = BLEND_NORMAL;
+  materials.floorDirtSecond.depthWrite = false;
+  materials.floorDirtSecond.update();
+  // The cut faces are stone, and they are lit by the sky for most of the day:
+  // their albedo needs more exposure than the sand's, and less gloss than the
+  // library set ships with.
+  adoptMaps(materials.limestone, materialOverrides.stone, 4.0);
+  // Cloth, timber, steel and rope are lit by the sky as much as by the sun, so
+  // their albedo comes down less than the sand's or a tent goes to silhouette.
+  adoptMaps(materials.canvas, materialOverrides.canvas, 0.86);
+  adoptMaps(materials.tarp, materialOverrides.tarp, 0.86);
+  adoptMaps(materials.timber, materialOverrides.timber, 0.84);
+  adoptMaps(materials.steel, materialOverrides.steel, 0.9);
+  adoptMaps(materials.rope, materialOverrides.rope, 0.86);
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);

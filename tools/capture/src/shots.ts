@@ -61,6 +61,11 @@ const from = Number(argument("from", "1"));
 // measurement, only a picture.
 const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
 const to = Number(argument("to", "99"));
+// A software rasteriser on a small box cannot always hold a 1600x900 frame in
+// memory long enough to screenshot it. The size is a capture setting, never a
+// game setting: it changes how big the picture is, not how the level is built.
+const width = Number(argument("width", "1600"));
+const height = Number(argument("height", "900"));
 
 interface Viewpoint {
   readonly name: string;
@@ -95,6 +100,13 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "16-rim-camera", position: [-120, 11, 42], lookAt: [40, 0, -20] },
   { name: "17-far-ground", position: [-120, 11, 42], lookAt: [-420, 6, 42] },
   { name: "18-ground-detail", position: [-150, 0, 30], lookAt: [-156, -0.4, 24], pitch: -22 },
+  // Three metres off the north face, at the height of a person standing on the
+  // floor: close enough to judge the relief rather than the composition.
+  { name: "19-wall-close", position: [12, -2.5, 3.4], lookAt: [12, -2.0, 1.0], pitch: -14 },
+  // The same face seen from outside the pit, at the rim: this is where a person
+  // actually stands to look at a cut, and the eye height is the rim's, not a
+  // guessed pit-floor height.
+  { name: "20-wall-from-rim", position: [9.6, 0, -0.2], lookAt: [11.8, -1.7, 3.0], pitch: -24 },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
@@ -111,11 +123,13 @@ const pitchTo = (from: readonly [number, number, number], to: readonly [number, 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
-  const { browser, page, consoleErrors } = await launch({ width: 1600, height: 900 });
+  const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
     await page.goto(`${DEFAULT_URL}?capture=1${postQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 60_000 });
+    // A software renderer loading a level of this size needs longer than a
+    // minute to reach ready; the wait is a capture setting, not a game one.
+    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);
@@ -198,6 +212,7 @@ const main = async (): Promise<void> => {
     });
     console.error(`sky state: ${JSON.stringify({ skyState, skyApplied })}`);
 
+    if (consoleErrors.length > 0) console.error(`console errors before capture: ${JSON.stringify(consoleErrors.slice(0, 8))}`);
     const shots: string[] = [];
     const started = Date.now();
     for (const [index, viewpoint] of VIEWPOINTS.entries()) {

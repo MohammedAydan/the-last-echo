@@ -5,10 +5,11 @@
  * footprint is centred on the origin and y = 0 is the ground. The structure's
  * position, yaw and size come from the manifest, so the layout stays data.
  */
-import { CULLFACE_NONE, Color, Entity, type Application } from "playcanvas";
+import { CULLFACE_NONE, Color, Entity, Vec2, type Application } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import type { MaterialLibrary } from "./materials.js";
+import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
 
 export interface StructureContext {
   readonly app: Application;
@@ -54,6 +55,124 @@ const ring = (
  * little differently, so the ground shows layers and relief instead of one flat
  * plane of sand.
  */
+/**
+ * One face of a cut: the rock the hole was dug into.
+ *
+ * The relief is the library scan's own, not noise: the build bakes one height
+ * field from a photographed rock face (tools/assets/src/build-cut-face.ts) and
+ * derives the normal map, the occlusion and this displacement from it, so the
+ * mesh and the shading agree about where the stone is. The face is displaced by
+ * the swell of that field over about twelve centimetres; the gouges and drag
+ * lines are finer than a vertex and arrive through the normal map.
+ *
+ * The top edge crumbles because the last of it was dug by hand, and dust
+ * gathers at the foot where the face meets the floor.
+ */
+const cutFace = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  from: readonly [number, number],
+  to: readonly [number, number],
+  normal: readonly [number, number],
+  bottom: number,
+  top: number,
+): void => {
+  const height = top - bottom;
+  const dx = to[0] - from[0];
+  const dz = to[1] - from[1];
+  const length = Math.hypot(dx, dz);
+  // Twenty centimetres a quad. The face is seen from the rim or from the
+  // floor, never from ten centimetres away, so the swell of the rock is all the
+  // geometry has to carry: the gouges, the drag lines and the grain are the
+  // normal map's and the baked occlusion's job, and they cost nothing.
+  const across = Math.max(8, Math.round(length / 0.2));
+  const up = Math.max(6, Math.round(height / 0.2));
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const colors: number[] = [];
+
+  const wander = (t: number): number => Math.sin(t * 3.1) * 0.5 + Math.sin(t * 7.7 + 1.9) * 0.3 + Math.sin(t * 17.3 + 4.1) * 0.2;
+
+  const relief = (along: number, y: number): number => {
+    const u = along / CUT_FACE_TILE_METERS;
+    const v = (y - bottom) / CUT_FACE_TILE_METERS;
+    const swell = cutFaceSwell(u, v);
+    const fromTop = (top - y) / height;
+    const fromBottom = (y - bottom) / height;
+    // The top thirty centimetres break away, and unevenly: a dug edge spalls in
+    // lumps, so the break wanders along the face in half-metre steps.
+    const broken = 0.3 / height;
+    const step = wander(Math.floor(along / 0.6) * 1.31) * 0.5 + 0.5;
+    const crumble = fromTop < broken ? (broken - fromTop) * (0.5 + wander(along * 1.7) * 0.4) * (0.7 + step * 0.6) : 0;
+    // Dust and fallen stone gather along the foot.
+    const dust = fromBottom < 0.09 ? (0.09 - fromBottom) * 1.6 : 0;
+    return swell - crumble - dust;
+  };
+
+  // A dug face is not vertical. The digger stands back from the edge and the
+  // face runs in as it goes down, so the floor ends up smaller than the opening.
+  // At 35 cm over this depth the lean is six degrees and the eye does not read
+  // it; 80 cm is fifteen and it does.
+  const batter = 0.8;
+  const point = (column: number, row: number): readonly [number, number, number] => {
+    const t = column / across;
+    const along = t * length;
+    const y = bottom + (height * row) / up;
+    const fromBottom = (y - bottom) / height;
+    const depth = relief(along, y) - batter * (1 - fromBottom);
+    return [from[0] + dx * t + normal[0] * depth, y, from[1] + dz * t + normal[1] * depth];
+  };
+
+  for (let row = 0; row <= up; row += 1) {
+    for (let column = 0; column <= across; column += 1) {
+      const [x, y, z] = point(column, row);
+      positions.push(x, y, z);
+      const a = point(Math.max(0, column - 1), row);
+      const b = point(Math.min(across, column + 1), row);
+      const c = point(column, Math.max(0, row - 1));
+      const d = point(column, Math.min(up, row + 1));
+      const tx: readonly [number, number, number] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const ty: readonly [number, number, number] = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+      const nx = ty[1] * tx[2] - ty[2] * tx[1];
+      const ny = ty[2] * tx[0] - ty[0] * tx[2];
+      const nz = ty[0] * tx[1] - ty[1] * tx[0];
+      const len = Math.hypot(nx, ny, nz) || 1;
+      const sign = nx * normal[0] + nz * normal[1] < 0 ? -1 : 1;
+      const normalY = (ny / len) * sign;
+      normals.push((nx / len) * sign, normalY, (nz / len) * sign);
+      // Dust settles on anything facing up: the ledges, the shelf of a tool
+      // mark, the top of a ledge. It is paler and drier than the face, and it
+      // is the one thing that separates a rock surface from a wet one.
+      const dust = Math.max(0, normalY);
+      const tint = 1 + dust * 0.3;
+      colors.push(tint, tint * 0.99, tint * 0.95);
+      // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
+      // size it was measured at and the relief lines up with the normal map.
+      uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
+    }
+  }
+  for (let row = 0; row < up; row += 1) {
+    for (let column = 0; column < across; column += 1) {
+      const a = row * (across + 1) + column;
+      const b = a + 1;
+      const c = a + across + 1;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const material = ctx.lib.limestone.clone();
+  material.diffuseMapTiling = new Vec2(1, 1);
+  material.normalMapTiling = new Vec2(1, 1);
+  material.aoMapTiling = new Vec2(1, 1);
+  material.cull = CULLFACE_NONE;
+  material.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices, colors }, material);
+};
+
 const strataRing = (
   parent: Entity,
   name: string,
@@ -65,16 +184,136 @@ const strataRing = (
   top: number,
   ctx: StructureContext,
 ): number => {
-  const beds = 5;
-  const height = top - bottom;
-  for (let index = 0; index < beds; index += 1) {
-    const bedBottom = bottom + (height * index) / beds;
-    const bedTop = bottom + (height * (index + 1)) / beds;
-    // The worked face recedes in uneven steps: 0, 3.5, 7 cm and so on.
-    const recess = ((index * 7) % 3) * 0.035;
-    ring(parent, `${name}-bed${index}`, outerW, outerD, innerW + recess * 2, innerD + recess * 2, bedBottom, bedTop, ctx.lib.strata);
+  const capHeight = 0.12;
+  // The cap is the ground the cut passes through, not a kerb: it takes the cut
+  // sand, which is darker and matte, instead of the pale ground surface that
+  // read as a concrete edge around every wall.
+  ring(parent, `${name}-cap`, outerW, outerD, innerW, innerD, top - capHeight, top, ctx.lib.sandCutBox);
+  const halfW = innerW / 2;
+  const halfD = innerD / 2;
+  const wallTop = top - capHeight;
+  cutFace(ctx, parent, `${name}-face-n`, [-halfW, -halfD], [halfW, -halfD], [0, 1], bottom, wallTop);
+  cutFace(ctx, parent, `${name}-face-s`, [halfW, halfD], [-halfW, halfD], [0, -1], bottom, wallTop);
+  cutFace(ctx, parent, `${name}-face-w`, [-halfW, halfD], [-halfW, -halfD], [1, 0], bottom, wallTop);
+  cutFace(ctx, parent, `${name}-face-e`, [halfW, -halfD], [halfW, halfD], [-1, 0], bottom, wallTop);
+  return 4;
+};
+
+/**
+ * The pit floor as ground somebody has been working on, not a slab.
+ *
+ * A trench floor is trodden lower in the middle, carries the two ruts a barrow
+ * leaves, and undulates by a few centimetres because it was dug and swept, not
+ * poured. It is a displaced grid rather than a box for the same reason the face
+ * is: a flat plane of one colour is the single loudest blockout tell in the
+ * frame, and it is directly under the camera in every pit shot.
+ */
+const pitFloor = (
+  ctx: StructureContext,
+  group: Entity,
+  w: number,
+  d: number,
+  floorY: number,
+): number => {
+  const columns = Math.max(8, Math.round(w / 0.25));
+  const rows = Math.max(8, Math.round(d / 0.25));
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const colors: number[] = [];
+
+  const height = (x: number, z: number): number => {
+    const u = x / 5.3;
+    const v = z / 5.3;
+    // A dug floor is uneven at the scale of a spade: eight to ten centimetres
+    // between the high spots and the low, plus the fine chop of the trowel.
+    const swell =
+      Math.sin(u * 2.7) * Math.sin(v * 2.1) * 0.07 +
+      Math.sin(u * 6.3 + 1.2) * 0.035 +
+      Math.sin(v * 8.1 + 0.4) * 0.028 +
+      Math.sin((u + v) * 12.1 + 2.2) * 0.015 +
+      Math.sin((u - v) * 19.7 + 0.9) * 0.008;
+    // Feet and barrow wheels pack the middle of a floor down.
+    const trodden = -0.06 * Math.exp(-((x * x) / (w * w * 0.18) + (z * z) / (d * d * 0.18)));
+    // Two ruts, where the barrow runs to the ramp.
+    const rut =
+      -0.05 * Math.exp(-(((z - 0.85) / 0.22) ** 2)) - 0.05 * Math.exp(-(((z - 1.25) / 0.22) ** 2));
+    return floorY + swell + trodden + rut;
+  };
+
+  const point = (column: number, row: number): readonly [number, number, number] => {
+    const x = -w / 2 + (w * column) / columns;
+    const z = -d / 2 + (d * row) / rows;
+    return [x, height(x, z), z];
+  };
+
+  for (let row = 0; row <= rows; row += 1) {
+    for (let column = 0; column <= columns; column += 1) {
+      const [x, y, z] = point(column, row);
+      positions.push(x, y, z);
+      const a = point(Math.max(0, column - 1), row);
+      const b = point(Math.min(columns, column + 1), row);
+      const c = point(column, Math.max(0, row - 1));
+      const e = point(column, Math.min(rows, row + 1));
+      const tx: readonly [number, number, number] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const tz: readonly [number, number, number] = [e[0] - c[0], e[1] - c[1], e[2] - c[2]];
+      const nx = tz[1] * tx[2] - tz[2] * tx[1];
+      const ny = tz[2] * tx[0] - tz[0] * tx[2];
+      const nz = tz[0] * tx[1] - tz[1] * tx[0];
+      const len = Math.hypot(nx, ny, nz) || 1;
+      normals.push(nx / len, ny / len, nz / len);
+      // 0.8 m to the texture repeat, in metres rather than in box UVs: the sand
+      // scan carries its grain at that size, and stretched over two metres it
+      // reads as a painted plane.
+      uvs.push((x + w / 2) / 0.8, (z + d / 2) / 0.8);
+      // The scan carries the grain; all the geometry adds is the large-scale
+      // variation a photograph of one patch cannot have. Two-metre waves, a
+      // tenth either way, and no edges.
+      const wave =
+        Math.sin(x * 1.63 + 0.4) * Math.cos(z * 1.91 + 1.1) * 0.6 +
+        Math.sin(x * 1.07 - z * 0.83 + 2.3) * 0.4;
+      const damp = Math.exp(-((x * x) / (w * w * 0.09) + (z * z) / (d * d * 0.09)));
+      const tone = 1.0 + wave * 0.06 - damp * 0.08;
+      colors.push(tone, tone * (0.995 - damp * 0.015), tone * (0.97 + damp * 0.02));
+    }
   }
-  return beds;
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const a = row * (columns + 1) + column;
+      const b = a + 1;
+      const c = a + columns + 1;
+      const e = c + 1;
+      indices.push(a, c, b, b, c, e);
+    }
+  }
+
+  const material = ctx.lib.sandCutBox.clone();
+  material.diffuseMapTiling = new Vec2(1, 1);
+  material.normalMapTiling = new Vec2(1, 1);
+  // Dug earth is matte. A gloss here catches the sky and reads as a varnished
+  // table, which is the loudest thing wrong with a floor lit from above.
+  material.gloss = 0.02;
+  material.specular = new Color(0.02, 0.02, 0.02);
+  material.useMetalness = false;
+  material.cull = CULLFACE_NONE;
+  material.update();
+  meshEntity(ctx.app, group, "floor-ground", { positions, normals, uvs, indices, colors }, material);
+
+  // The second pass: the same floor two millimetres higher, with the texture
+  // turned ninety degrees and laid at forty per cent. One scan tiled across a
+  // floor lines up with itself and reads as a printed pattern; two that never
+  // line up read as ground.
+  const rotated: number[] = [];
+  for (let index = 0; index < uvs.length; index += 2) {
+    rotated.push(uvs[index + 1] ?? 0, uvs[index] ?? 0);
+  }
+  const lifted: number[] = [];
+  for (let index = 0; index < positions.length; index += 3) {
+    lifted.push(positions[index] ?? 0, (positions[index + 1] ?? 0) + 0.002, positions[index + 2] ?? 0);
+  }
+  meshEntity(ctx.app, group, "floor-ground-second", { positions: lifted, normals, uvs: rotated, indices }, ctx.lib.floorDirtSecond);
+  return 1;
 };
 
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
@@ -84,7 +323,11 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   const floorW = w - ledge * 4;
   const floorD = d - ledge * 4;
 
-  box(group, "floor", [floorW, 0.3, floorD], [0, -depth + 0.15, 0], ctx.lib.sandCutBox);
+  // The face leans in by 35 cm at the bottom, so the floor comes in with it:
+  // otherwise the last half metre of the floor is under the wall and the join
+  // shows as a slot of daylight at the foot of the face.
+  const floorTop = -depth + 0.3;
+  pitFloor(ctx, group, floorW - 1.6, floorD - 1.6, floorTop);
   strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth, -half, ctx);
   strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx);
 
@@ -94,11 +337,164 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   const boardY = 0.06;
   box(group, "edge-e", [0.18, 0.12, d], [w / 2 - 0.09, boardY, 0], ctx.lib.timber);
 
-  // Cut face detail: two exposed limestone blocks and a spoil pile in a corner.
-  box(group, "block-a", [1.1, 0.5, 0.7], [floorW * 0.2, -depth + 0.25, floorD * 0.15], ctx.lib.limestone);
-  box(group, "block-b", [0.8, 0.36, 0.6], [floorW * 0.2 + 0.2, -depth + 0.68, floorD * 0.15 + 0.1], ctx.lib.limestone);
+  // A spoil pile in the corner, where the barrow tips it.
   ball(group, "spoil", [2.4, 1.1, 2.0], [-floorW * 0.3, -depth + 0.2, -floorD * 0.28], ctx.lib.sandCutBox);
-  return 10;
+  return 10 + pitInterior(ctx, group, w, d, depth, floorW, floorD, ledge);
+};
+
+/**
+ * What a pit has inside it that a box does not: spoil fallen from the face and
+ * lying along its foot, the floor broken into cracked plates where it dried,
+ * the dark line the spade leaves at the rim, a rim that is not straight, and
+ * pick marks down the face. None of it is a texture: it is small geometry at
+ * the scale of a tool, which is what the eye uses to read the size of a hole.
+ */
+const pitInterior = (
+  ctx: StructureContext,
+  group: Entity,
+  w: number,
+  d: number,
+  depth: number,
+  floorW: number,
+  floorD: number,
+  ledge: number,
+): number => {
+  let count = 0;
+  const floorY = -depth + 0.3;
+  const rimY = 0.02;
+
+  // Clods: the lumps a pick leaves when it comes out of clay. Five to fifteen
+  // centimetres across, scattered where the floor was last worked, because a
+  // floor with no lumps in it is a floor that was swept, not dug.
+  for (let index = 0; index < 64; index += 1) {
+    const across = ((index * 37) % 23) / 23 - 0.5;
+    const deep = ((index * 53) % 19) / 19 - 0.5;
+    const size = 0.05 + ((index * 17) % 11) / 11 * 0.1;
+    // A clod is a lump, not a disc: nearly as tall as it is wide, so it has a
+    // silhouette instead of lying flat on the floor.
+    ball(
+      group,
+      `clod-${index}`,
+      [size, size * 0.9, size * 0.85],
+      [across * floorW * 0.94, floorY + size * 0.3, deep * floorD * 0.94],
+      ctx.lib.sandCutBox,
+      // Sixty-four extra shadow casters cost more than the shadows they throw
+      // at this size; the ambient occlusion and the relief carry them.
+      false,
+    );
+    count += 1;
+  }
+
+  // Where the digging stopped: the last of the spoil sits in heaps on the
+  // floor, tipped short of the ramp. A floor with no spoil on it is a floor
+  // nobody has been working, whatever else is standing on it.
+  const heaps = [
+    { x: -floorW * 0.36, z: -floorD * 0.3, w: 2.6, h: 0.62, d: 1.8 },
+    { x: floorW * 0.3, z: -floorD * 0.34, w: 1.9, h: 0.44, d: 1.4 },
+    { x: floorW * 0.12, z: floorD * 0.3, w: 1.4, h: 0.3, d: 1.1 },
+  ];
+  for (const [index, heap] of heaps.entries()) {
+    ball(group, `spoil-heap-${index}`, [heap.w, heap.h, heap.d], [heap.x, floorY + heap.h * 0.22, heap.z], ctx.lib.sandCutBox);
+    count += 1;
+  }
+
+  // Spoil along the foot of the face, heaviest where the wall is tallest.
+  for (let index = 0; index < 18; index += 1) {
+    const along = ((index * 61) % 17) / 17 - 0.5;
+    const side = index % 2 === 0 ? -1 : 1;
+    const size = 0.16 + ((index * 29) % 7) / 7 * 0.22;
+    ball(
+      group,
+      `foot-spoil-${index}`,
+      [size, size * 0.55, size * 0.8],
+      [along * floorW * 0.92, floorY + size * 0.18, side * floorD * 0.46],
+      ctx.lib.sandCutBox,
+      false,
+    );
+    count += 1;
+  }
+
+  // The floor dried and cracked into plates that lifted at the edges. They are
+  // lumps of set clay, not boards: a flattened irregular body with a real
+  // section, tilted, because a straight-edged rectangle on a dug floor reads as
+  // a sheet of plywood laid on it.
+  for (let index = 0; index < 7; index += 1) {
+    const x = (((index * 43) % 13) / 13 - 0.5) * floorW * 0.8;
+    const z = (((index * 71) % 11) / 11 - 0.5) * floorD * 0.8;
+    const plate = ball(
+      group,
+      `floor-plate-${index}`,
+      [0.9 + (index % 3) * 0.4, 0.16 + (index % 2) * 0.08, 0.7 + (index % 2) * 0.5],
+      [x, floorY + 0.06, z],
+      ctx.lib.sandCutBox,
+      false,
+    );
+    plate.setLocalEulerAngles((index % 3) * 2.5 - 2.5, (index * 37) % 180, (index % 2) * 2 - 1);
+    count += 1;
+  }
+
+  // The spade line: a dark cut a couple of centimetres wide just inside the rim.
+  const line = ctx.lib.strata.clone();
+  line.diffuse = new Color(0.34, 0.31, 0.28);
+  line.update();
+  box(group, "rim-line-n", [w - ledge, 0.03, 0.07], [0, rimY, -d / 2 + ledge * 0.5], line, false);
+  box(group, "rim-line-s", [w - ledge, 0.03, 0.07], [0, rimY, d / 2 - ledge * 0.5], line, false);
+  box(group, "rim-line-e", [0.07, 0.03, d - ledge], [w / 2 - ledge * 0.5, rimY, 0], line, false);
+  box(group, "rim-line-w", [0.07, 0.03, d - ledge], [-w / 2 + ledge * 0.5, rimY, 0], line, false);
+  count += 4;
+
+  // A rim cut with a spade is not a straight line: spoil sits on it in heaps.
+  for (let index = 0; index < 9; index += 1) {
+    const along = ((index * 47) % 19) / 19 - 0.5;
+    const side = index % 2 === 0 ? -1 : 1;
+    const size = 0.3 + ((index * 13) % 5) / 5 * 0.35;
+    ball(group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox, false);
+    count += 1;
+  }
+
+  // The floor of a dug pit is gravel, chips and dust, not a poured slab.
+  for (let index = 0; index < 46; index += 1) {
+    const across = ((index * 73) % 31) / 31 - 0.5;
+    const along = ((index * 47) % 29) / 29 - 0.5;
+    const size = 0.04 + ((index * 19) % 7) / 7 * 0.09;
+    ball(
+      group,
+      `floor-gravel-${index}`,
+      [size, size * 0.5, size * 0.8],
+      [across * floorW * 0.94, floorY + size * 0.15, along * floorD * 0.94],
+      index % 3 === 0 ? ctx.lib.limestone : ctx.lib.sandCutBox,
+      false,
+    );
+    count += 1;
+  }
+  // Trowel scars: the sweep of the blade where the last lift was levelled.
+  // A dark, shallow depression, not a stick lying on the floor.
+  const scarMaterial = ctx.lib.sandCutBox.clone();
+  scarMaterial.diffuse = new Color(0.42, 0.4, 0.38);
+  scarMaterial.gloss = 0.02;
+  scarMaterial.update();
+  for (let index = 0; index < 6; index += 1) {
+    const scar = ball(
+      group,
+      `floor-scar-${index}`,
+      [0.7 + (index % 3) * 0.4, 0.04, 0.16],
+      [((index * 41) % 11) / 11 * floorW * 0.7 - floorW * 0.3, floorY + 0.01, ((index * 29) % 9) / 9 * floorD * 0.7 - floorD * 0.3],
+      scarMaterial,
+      false,
+    );
+    scar.setLocalEulerAngles(0, (index * 53) % 70, 0);
+    count += 1;
+  }
+
+  // Pick marks down the north face, where the sun rakes across it.
+  for (let index = 0; index < 14; index += 1) {
+    const along = ((index * 53) % 23) / 23 - 0.5;
+    const up = 0.15 + ((index * 31) % 9) / 9 * 0.6;
+    const mark = box(group, `pick-${index}`, [0.035, 0.22 + (index % 3) * 0.1, 0.02], [along * (floorW + ledge), -depth * up, -floorD / 2 - 0.03], ctx.lib.sandCutBox, false);
+    mark.setLocalEulerAngles(0, 0, -12 + (index % 4) * 8);
+    count += 1;
+  }
+  return count;
 };
 
 const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
@@ -189,7 +585,7 @@ const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): n
 
 const scaffold = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
-  const post = 0.16;
+  const post = 0.13;
   const halfW = w / 2 - post / 2;
   const halfD = d / 2 - post / 2;
   let count = 0;
@@ -200,16 +596,18 @@ const scaffold = (ctx: StructureContext, group: Entity, spec: StructureSpec): nu
       count += 1;
     }
   }
-  box(group, "beam-x-n", [w, 0.14, 0.14], [0, h - 0.07, -halfD], ctx.lib.timber);
-  box(group, "beam-x-s", [w, 0.14, 0.14], [0, h - 0.07, halfD], ctx.lib.timber);
-  box(group, "beam-z-w", [0.14, 0.14, d], [-halfW, h - 0.07, 0], ctx.lib.timber);
-  box(group, "beam-z-e", [0.14, 0.14, d], [halfW, h - 0.07, 0], ctx.lib.timber);
-  box(group, "rail-w", [0.1, 0.1, d], [-halfW, h * 0.55, 0], ctx.lib.timber);
-  box(group, "rail-e", [0.1, 0.1, d], [halfW, h * 0.55, 0], ctx.lib.timber);
+  // A temporary frame is built of 10-13 cm stock: anything heavier is a
+  // permanent structure, and it also fills a camera standing beside it.
+  box(group, "beam-x-n", [w, 0.12, 0.12], [0, h - 0.06, -halfD], ctx.lib.timber);
+  box(group, "beam-x-s", [w, 0.12, 0.12], [0, h - 0.06, halfD], ctx.lib.timber);
+  box(group, "beam-z-w", [0.12, 0.12, d], [-halfW, h - 0.06, 0], ctx.lib.timber);
+  box(group, "beam-z-e", [0.12, 0.12, d], [halfW, h - 0.06, 0], ctx.lib.timber);
+  box(group, "rail-w", [0.09, 0.09, d], [-halfW, h * 0.55, 0], ctx.lib.timber);
+  box(group, "rail-e", [0.09, 0.09, d], [halfW, h * 0.55, 0], ctx.lib.timber);
   count += 6;
 
-  beam(group, "brace-n", [-halfW, 0.3, -halfD], [halfW, h * 0.6, -halfD], 0.08, ctx.lib.timber);
-  beam(group, "brace-e", [halfW, 0.3, -halfD], [halfW, h * 0.6, halfD], 0.08, ctx.lib.timber);
+  beam(group, "brace-n", [-halfW, 0.3, -halfD], [halfW, h * 0.6, -halfD], 0.065, ctx.lib.timber);
+  beam(group, "brace-e", [halfW, 0.3, -halfD], [halfW, h * 0.6, halfD], 0.065, ctx.lib.timber);
   count += 2;
 
   const planks = Math.max(3, Math.round(w / 0.36));

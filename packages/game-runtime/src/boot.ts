@@ -99,26 +99,37 @@ const publishStatus = (status: MutableAppStatus): void => {
  */
 const loadEntityAssets = async (app: Application, level: ResolvedLevel): Promise<Map<string, Entity>> => {
   const instances = new Map<string, Entity>();
+  const pending: { readonly id: string; readonly asset: Asset }[] = [];
   for (const entity of level.entities) {
     if (entity.asset.status !== "ready") continue;
     if (entity.asset.kind !== "prop" && entity.asset.kind !== "env") continue;
-
     const asset = new Asset(`asset:${entity.asset.assetId}`, "container", { url: entity.asset.url });
-    await new Promise<void>((resolve, reject) => {
-      asset.once("load", () => resolve());
-      asset.once("error", (error: unknown) => reject(new GameBootError(`could not load ${entity.asset.url}: ${String(error)}`, [])));
-      app.assets.add(asset);
-      app.assets.load(asset);
-    });
+    app.assets.add(asset);
+    pending.push({ id: entity.id, asset });
+  }
+  // Every GLB is fetched at once and the boot waits for the slowest, not for
+  // the sum. Loaded one after another, a level of a hundred props spent most of
+  // its boot queueing, which on a software renderer is the difference between
+  // a capture and a timeout.
+  await Promise.all(
+    pending.map(
+      ({ id, asset }) =>
+        new Promise<void>((resolve, reject) => {
+          asset.once("load", () => resolve());
+          asset.once("error", (error: unknown) => reject(new GameBootError(`could not load entity "${id}" (${asset.name}): ${String(error)}`, [])));
+          app.assets.load(asset);
+        }),
+    ),
+  );
+  for (const { id, asset } of pending) {
     const container = asset.resource as { instantiateRenderEntity?: () => Entity };
     if (typeof container.instantiateRenderEntity !== "function") {
-      throw new GameBootError(`asset ${entity.asset.assetId} is not a scene container`, []);
+      throw new GameBootError(`asset ${asset.name} is not a scene container`, []);
     }
-    instances.set(entity.id, container.instantiateRenderEntity());
+    instances.set(id, container.instantiateRenderEntity());
   }
   return instances;
 };
-
 
 /**
  * Loads a GLB for every structure that names a model, before the scene is
@@ -161,11 +172,31 @@ const loadStructureAssets = async (
 
 /** The material quads the library ships: a 1 m plane carrying one PBR set. */
 const MATERIAL_SLOTS = {
+  // The plateau is terrain now, and its surface is chosen per cell: wind
+  // ripples away from the dig, gravel inside the cuts, dust where the camp
+  // stands. Those are main's slots and main's work.
   ground: "mat.ground.sand_ripples_01",
   apron: "mat.ground.gravel_01",
   mud: "mat.ground.mud_crust_01",
   dust: "mat.ground.dusty_soil_01",
   cut: "mat.sand.excavated_01",
+  // The pit floor is a different surface from the plateau: it is dirt that has
+  // been dug, walked on and swept, and it takes its own scan. The second entry
+  // is the same scan turned ninety degrees, laid over the first at forty per
+  // cent so the two passes never line up.
+  floor: "mat.ground.dirt_01",
+  floorSecond: "mat.ground.dirt_02",
+  // The cut faces are bedded sandstone: horizontal layers, uniform beige grain,
+  // no veins, and the UVs run the layers with the horizon.
+  stone: "mat.stone.sandstone_01",
+  // The camp's own surfaces: sun-bleached planks, jute canvas, hessian, rusty
+  // steel and coir. Procedural maps gave these one flat colour each, which is
+  // what made a tent read as a painted box.
+  timber: "mat.timber.weathered_01",
+  canvas: "mat.fabric.canvas_01",
+  tarp: "mat.fabric.tarp_01",
+  steel: "mat.steel.rusty_01",
+  rope: "mat.rope.coir_01"
 } as const;
 
 export type MaterialOverrides = Partial<Record<keyof typeof MATERIAL_SLOTS, StandardMaterial>>;

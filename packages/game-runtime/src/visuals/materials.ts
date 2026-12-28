@@ -167,6 +167,9 @@ export interface MaterialLibrary {
   readonly tentInterior: StandardMaterial;
   readonly lamp: StandardMaterial;
   readonly dune: StandardMaterial;
+  /** The pit floor's scan, and its second pass turned ninety degrees. */
+  readonly floorDirt: StandardMaterial;
+  readonly floorDirtSecond: StandardMaterial;
   dispose(): void;
 }
 
@@ -205,7 +208,7 @@ const makeMaterial = (surfaceMap: Surface | null, options: MaterialOptions): Sta
  * runtime's, because the ground is a slab with real holes cut in it and the
  * sand is not a quad.
  */
-export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined): void => {
+export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined, trim = 0.58): void => {
   if (source === undefined) return;
   if (source.diffuseMap !== null) {
     target.diffuseMap = source.diffuseMap;
@@ -223,7 +226,7 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   // asset. This is an exposure trim, not a colour: with the maps passed
   // through untouched the sand renders at a median luminance of 173 out of
   // 255 and the grain flattens, so the albedo comes down evenly instead.
-  target.diffuse = new Color(0.58, 0.57, 0.55);
+  target.diffuse = new Color(trim, trim, trim * 0.97);
   target.useMetalness = true;
   // Ground maps tile at 1 to 2 m and the plateau is seen at a grazing angle for
   // hundreds of metres: without anisotropy the normal map aliases into a field
@@ -346,13 +349,21 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   // Distant dunes are haze, not hills: unlit and tinted just under the horizon
   // colour, so they read as a silhouette fading into the sky instead of as a
   // dark ridge or a bright band.
+  // The pit floor's scan, and its second pass turned ninety degrees. Both are
+  // matte: a gloss on dug earth catches the sky and reads as a varnished table.
+  const floorDirt = makeMaterial(null, { tiling: 1, gloss: 0.04 });
+  floorDirt.useMetalness = false;
+  floorDirt.update();
+  const floorDirtSecond = makeMaterial(null, { tiling: 1, gloss: 0.04 });
+  floorDirtSecond.useMetalness = false;
+  floorDirtSecond.update();
   const dune = makeMaterial(null, { tiling: 3, gloss: 0.06 });
   dune.useLighting = false;
   dune.useFog = true;
   dune.emissive = new Color(0.74, 0.68, 0.57);
   dune.update();
 
-  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune];
+  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond];
   const textures = Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal]);
 
   return {
@@ -374,6 +385,8 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     tentInterior,
     lamp,
     dune,
+    floorDirt,
+    floorDirtSecond,
     dispose: () => {
       for (const material of materials) material.destroy();
       for (const texture of textures) texture.destroy();

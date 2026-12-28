@@ -57,12 +57,21 @@ jobs:
             pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
           done
 
+      # The cut faces, close up: 19 from inside the pit, 20 from the rim, which
+      # is where a person actually stands to judge the relief.
+      - name: Capture the wall close up
+        run: |
+          set -eu
+          for view in 19 20; do
+            pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
+          done
+
       # A capture that produced no file is a failed capture, whatever the exit
       # code said. Assert on the artefacts, not on the process.
       - name: Assert the frames exist
         run: |
           set -eu
-          for frame in reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png; do
+          for frame in reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
