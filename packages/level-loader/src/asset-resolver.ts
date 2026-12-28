@@ -42,7 +42,10 @@ export const toRuntimeUrl = (path: string): Result<string, ContractIssue> => {
   if (!RUNTIME_PATH.test(path)) {
     return err(issue("runtimePath", "path.not_runtime", `runtime path "${path}" must live under assets/runtime/ with an allowed extension`));
   }
-  return ok(`/${path}`);
+  // Relative, not root-absolute: the game is served from a subpath on Pages
+  // (and from any static host that is not at the domain root), so a leading
+  // slash sends every asset fetch to the domain root and 404s the whole level.
+  return ok(`./${path}`);
 };
 
 export interface AssetIndex {
