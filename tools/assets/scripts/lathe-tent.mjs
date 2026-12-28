@@ -88,7 +88,7 @@ const SEG = 32;
 const WALL_RINGS = 8, CONE_RINGS = 10;
 const pos = [], uv = [], idx = [];
 const ringStart = [], ringY = [];
-const UV_ACROSS = 4, UV_UP = 2.5;
+const UV_ACROSS = 8, UV_UP = 5;
 for (let r = 0; r <= WALL_RINGS; r += 1) {
   const y = (r / WALL_RINGS) * WALL_H;
   ringY.push(y); ringStart.push(pos.length / 3);
@@ -161,6 +161,15 @@ const lining = { pos: [], uv: [], idx: [] };
       lining.idx.push(a0, a1, b1, a0, b1, b0);   // wound inward
     }
   }
+}
+
+// --- a back panel 0.5 m inside the door: something to see, not a hole -------
+{
+  const z = 0.9, x0 = -0.95, x1 = 0.95, y1 = 1.75;
+  const b = lining.pos.length / 3;
+  lining.pos.push(x0, 0, z, x1, 0, z, x1, y1, z, x0, y1, z);
+  lining.uv.push(0, 0, 1.5, 0, 1.5, 1.5, 0, 1.5);
+  lining.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
 }
 
 // --- a flap that hangs: hinged at the top edge only, bowing outward ----------

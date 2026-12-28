@@ -3474,18 +3474,18 @@
       "runtimePath": "assets/runtime/props/tent_bell.glb",
       "licenseRecordId": "SKF_BELL_TENT",
       "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
-      "triangles": 1800,
+      "triangles": 1802,
       "notes": "Bell tent rebuilt from its photogrammetry scan: the lathe is only a reference surface, 3.0 m wide with a 1.6 m wall, and each vertex is displaced by the scan's own radial deviation so the canvas folds are real. 1,800 triangles.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/tent_bell_l1.glb",
-          "triangles": 785
+          "triangles": 895
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tent_bell_l2.glb",
-          "triangles": 307
+          "triangles": 335
         }
       ]
     },
