@@ -343,7 +343,9 @@ const clothRoof = (
 
 const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
-  const eave = h * 0.5;
+  // A real pitch: the walls stop at 42% of the height so the roof has a
+  // ridge to fall from, rather than a sheet tilted over a tall box.
+  const eave = h * 0.42;
   let count = 0;
 
   box(group, "inside", [w - 0.12, eave + 0.1, d - 0.25], [0, (eave + 0.1) / 2, 0], ctx.lib.interior, false);
@@ -360,7 +362,7 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
     beam(group, "ridge-pole", [0, h + 0.04, sz * (d / 2 - 0.1)], [0, 0.02, sz * (d / 2 - 0.1)], 0.035, ctx.lib.timber);
     count += 1;
   }
-  box(group, "ridge", [w + 0.3, 0.05, 0.05], [0, h + 0.04, 0], ctx.lib.timber);
+  box(group, "ridge", [w - 0.1, 0.05, 0.05], [0, h + 0.04, 0], ctx.lib.timber);
   count += 2;
 
   for (const sx of [-1, 1]) {
