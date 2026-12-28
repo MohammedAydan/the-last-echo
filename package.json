@@ -1,0 +1,40 @@
+{
+  "name": "the-last-echo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "THE LAST ECHO - first-person psychological horror. Code-first monorepo.",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22.12.0 <23.0.0",
+    "pnpm": ">=12.31.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @echo/game-runtime dev",
+    "build": "pnpm --filter @echo/game-runtime build",
+    "preview": "pnpm --filter @echo/game-runtime preview",
+    "typecheck": "tsc -b tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate:data": "tsx tools/validation/src/validate-data.ts",
+    "validate:gltf": "tsx tools/assets/src/validate-gltf.ts",
+    "validate:licenses": "tsx tools/assets/src/audit-licenses.ts",
+    "smoke": "tsx tools/capture/src/smoke.ts",
+    "bench": "tsx tools/capture/src/run.ts",
+    "generate:probe": "tsx tools/assets/src/generate-probe-glb.ts",
+    "verify": "pnpm typecheck && pnpm test && pnpm validate:data && pnpm validate:licenses",
+    "windows:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build/windows-verify.ps1",
+    "tauri:build": "pnpm --filter @echo/desktop tauri:build",
+    "tauri:dev": "pnpm --filter @echo/desktop tauri:dev"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@types/node": "26.6.12",
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "1.66.1",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

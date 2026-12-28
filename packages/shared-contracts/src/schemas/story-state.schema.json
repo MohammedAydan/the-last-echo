@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-last-echo.local/schemas/story-state.schema.json",
+  "title": "Story State",
+  "description": "Narrative variables from docs/STORY_BIBLE.md section 10.8. Saved inside the save payload (phase 6).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "trust_salma",
+    "evidence_mahmoud",
+    "echo_responses",
+    "helped_ziad",
+    "helped_hala",
+    "archive_kept",
+    "final_pulse"
+  ],
+  "properties": {
+    "trust_salma": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "evidence_mahmoud": { "type": "integer", "minimum": 0, "maximum": 4 },
+    "echo_responses": { "type": "integer", "minimum": 0 },
+    "helped_ziad": { "type": "boolean" },
+    "helped_hala": { "type": "boolean" },
+    "archive_kept": { "type": "boolean" },
+    "final_pulse": { "enum": ["close", "preserve", "open", null] }
+  }
+}

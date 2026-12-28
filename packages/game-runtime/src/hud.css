@@ -1,0 +1,35 @@
+/* Runtime page chrome: canvas, HUD line, boot error panel. */
+:root {
+        color-scheme: dark;
+        --sand: #c9b68f;
+        --ink: #0b0c0e;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; }
+      #echo-canvas { display: block; width: 100vw; height: 100vh; }
+      #echo-hud {
+        position: fixed;
+        inset-block-start: 12px;
+        inset-inline-start: 12px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.55);
+        color: var(--sand);
+        font: 12px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+        letter-spacing: 0.02em;
+        pointer-events: none;
+      }
+      #echo-error {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        align-content: center;
+        gap: 12px;
+        padding: 48px;
+        background: rgba(10, 8, 6, 0.94);
+        color: #e8ddc6;
+        font-family: system-ui, sans-serif;
+      }
+      #echo-error[hidden] { display: none; }
+      #echo-error h1 { margin: 0; font-size: 20px; font-weight: 600; }
+      #echo-error ul { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.6; }

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "dialogueId": "DLG_PROLOGUE_RECORDER",
+  "levelId": "PROLOGUE_APARTMENT",
+  "recordingId": "REC-000",
+  "lines": [
+    {
+      "lineId": "prologue_001",
+      "speakerId": "salma",
+      "source": "original",
+      "subtitleAr": "آدم... لو التسجيل وصل لك، يبقى أنا ما عرفتش أخرج من هنا.",
+      "subtitleEn": "Adam... if this recording reached you, then I didn't make it out.",
+      "durationMs": 5200,
+      "interruptible": false,
+      "emotion": "tense"
+    },
+    {
+      "lineId": "prologue_002",
+      "speakerId": "salma",
+      "source": "original",
+      "subtitleAr": "ما تثقش في أي صوت يناديك باسمك. حتى لو كان صوتي.",
+      "subtitleEn": "Don't trust any voice that calls you by name. Even mine.",
+      "durationMs": 4800,
+      "interruptible": false,
+      "emotion": "tense"
+    },
+    {
+      "lineId": "prologue_003",
+      "speakerId": "adam",
+      "source": "echo",
+      "subtitleAr": "ما تفتحش الباب. أنا لسه تحت.",
+      "subtitleEn": "Don't open the door. I'm still down here.",
+      "durationMs": 3600,
+      "interruptible": false,
+      "emotion": "hushed",
+      "conditions": [{ "flag": "evidence_mahmoud", "op": "gte", "value": 0 }]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@echo/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Diegetic UI and subtitle model. Phase 0 ships the subtitle model; screens are phase 2.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -b" },
+  "dependencies": { "@echo/shared-contracts": "workspace:*" },
+  "devDependencies": { "typescript": "7.1.2" }
+}

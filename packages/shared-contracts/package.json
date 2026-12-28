@@ -1,0 +1,14 @@
+{
+  "name": "@echo/shared-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed contracts shared by every package: branded IDs, level manifest, asset registry, story flags, dialogue.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schemas/*": "./src/schemas/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -b"
+  }
+}

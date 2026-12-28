@@ -1,0 +1,14 @@
+{
+  "name": "@echo/narrative",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Story triggers, dialogue documents and narrative state transitions.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -b" },
+  "dependencies": {
+    "@echo/shared-contracts": "workspace:*",
+    "@echo/level-loader": "workspace:*"
+  },
+  "devDependencies": { "typescript": "7.1.2" }
+}

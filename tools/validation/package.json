@@ -1,0 +1,19 @@
+{
+  "name": "@echo/tool-validation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CLI: validates levels, dialogue and registries against the contract schemas.",
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@echo/level-loader": "workspace:*",
+    "@echo/narrative": "workspace:*",
+    "@echo/shared-contracts": "workspace:*",
+    "@echo/gameplay": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

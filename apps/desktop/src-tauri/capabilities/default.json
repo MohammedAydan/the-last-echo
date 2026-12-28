@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Only the core window permissions. No filesystem, shell or network plugins are exposed to the frontend.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

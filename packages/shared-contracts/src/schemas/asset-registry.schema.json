@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-last-echo.local/schemas/asset-registry.schema.json",
+  "title": "Asset Registry",
+  "description": "Every runtime asset with its licence record and runtime path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "assets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "kind",
+          "status",
+          "runtimePath",
+          "licenseRecordId"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^(?:prop|env|char|mat|audio|ui|vfx|anim)(?:\\.[a-z][a-z0-9_]*){2,4}$"
+          },
+          "kind": {
+            "enum": [
+              "prop",
+              "env",
+              "char",
+              "mat",
+              "audio",
+              "ui",
+              "vfx",
+              "anim"
+            ]
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "pending"
+            ]
+          },
+          "runtimePath": {
+            "type": "string",
+            "pattern": "^assets/runtime/[a-z0-9_]+(/[a-z0-9_]+)*\\.(glb|ktx2|ogg|wav|json)$"
+          },
+          "sourcePath": {
+            "type": "string",
+            "pattern": "^assets/source/[A-Za-z0-9_]+(/[A-Za-z0-9_.-]+)*\\.(glb|gltf|blend|wav|png|jpg|exr|hdr)$"
+          },
+          "licenseRecordId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "triangles": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "level",
+                "runtimePath"
+              ],
+              "properties": {
+                "level": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 8
+                },
+                "runtimePath": {
+                  "type": "string",
+                  "pattern": "^assets/runtime/[a-z0-9_]+(/[a-z0-9_]+)*\\.glb$"
+                }
+              }
+            }
+          },
+          "colliderPath": {
+            "type": "string",
+            "pattern": "^assets/runtime/[a-z0-9_]+(/[a-z0-9_]+)*\\.glb$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "if": {
+          "properties": {
+            "status": {
+              "const": "ready"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "then": {
+          "required": [
+            "triangles"
+          ],
+          "properties": {
+            "triangles": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}
