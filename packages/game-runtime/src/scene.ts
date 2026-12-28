@@ -167,6 +167,10 @@ export const buildScene = (
     const loaded = instances.get(entity.id);
     if (loaded !== undefined) {
       const scale = entity.scale ?? 1;
+      // The entity carries the level's id, so per-entity rules (the shadow
+      // caster override, for one) can find it by name instead of guessing at
+      // whatever name the model file happened to have.
+      loaded.name = entity.id;
       loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
       loaded.setEulerAngles(0, entity.yaw, 0);
       loaded.setLocalScale(scale, scale, scale);
