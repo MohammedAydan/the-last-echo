@@ -95,26 +95,37 @@ const publishStatus = (status: MutableAppStatus): void => {
  */
 const loadEntityAssets = async (app: Application, level: ResolvedLevel): Promise<Map<string, Entity>> => {
   const instances = new Map<string, Entity>();
+  const pending: { readonly id: string; readonly asset: Asset }[] = [];
   for (const entity of level.entities) {
     if (entity.asset.status !== "ready") continue;
     if (entity.asset.kind !== "prop" && entity.asset.kind !== "env") continue;
-
     const asset = new Asset(`asset:${entity.asset.assetId}`, "container", { url: entity.asset.url });
-    await new Promise<void>((resolve, reject) => {
-      asset.once("load", () => resolve());
-      asset.once("error", (error: unknown) => reject(new GameBootError(`could not load ${entity.asset.url}: ${String(error)}`, [])));
-      app.assets.add(asset);
-      app.assets.load(asset);
-    });
+    app.assets.add(asset);
+    pending.push({ id: entity.id, asset });
+  }
+  // Every GLB is fetched at once and the boot waits for the slowest, not for
+  // the sum. Loaded one after another, a level of a hundred props spent most of
+  // its boot queueing, which on a software renderer is the difference between
+  // a capture and a timeout.
+  await Promise.all(
+    pending.map(
+      ({ id, asset }) =>
+        new Promise<void>((resolve, reject) => {
+          asset.once("load", () => resolve());
+          asset.once("error", (error: unknown) => reject(new GameBootError(`could not load ${asset.file?.url ?? id}: ${String(error)}`, [])));
+          app.assets.load(asset);
+        }),
+    ),
+  );
+  for (const { id, asset } of pending) {
     const container = asset.resource as { instantiateRenderEntity?: () => Entity };
     if (typeof container.instantiateRenderEntity !== "function") {
-      throw new GameBootError(`asset ${entity.asset.assetId} is not a scene container`, []);
+      throw new GameBootError(`asset ${asset.name} is not a scene container`, []);
     }
-    instances.set(entity.id, container.instantiateRenderEntity());
+    instances.set(id, container.instantiateRenderEntity());
   }
   return instances;
 };
-
 
 /**
  * Loads a GLB for every structure that names a model, before the scene is
