@@ -40,6 +40,10 @@ export class InteractionRegistry {
     return this.interactables.get(id);
   }
 
+  all(): readonly IInteractable[] {
+    return [...this.interactables.values()];
+  }
+
   ids(): ReadonlySet<string> {
     return new Set(this.interactables.keys());
   }

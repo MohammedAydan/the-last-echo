@@ -49,3 +49,42 @@
   letter-spacing: 0.01em;
   pointer-events: none;
 }
+      /* Recorder panel: the mechanic's whole interface, Arabic and RTL. */
+      .recorder-panel {
+        position: fixed;
+        inset-block-end: 16px;
+        inset-inline-start: 16px;
+        width: 300px;
+        display: grid;
+        gap: 6px;
+        padding: 10px 12px;
+        border: 1px solid rgba(201, 182, 143, 0.35);
+        border-radius: 8px;
+        background: rgba(12, 10, 8, 0.82);
+        color: var(--sand);
+        font: 12px/1.5 system-ui, "Segoe UI", sans-serif;
+        direction: rtl;
+        pointer-events: auto;
+      }
+      .recorder-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .recorder-state { font-weight: 600; letter-spacing: 0.02em; }
+      .recorder-meter { flex: 1; height: 6px; background: rgba(201, 182, 143, 0.2); border-radius: 3px; overflow: hidden; }
+      .recorder-meter-fill { height: 100%; width: 0; background: #e07a5f; transition: width 60ms linear; }
+      .recorder-wave { width: 100%; height: 48px; border-radius: 4px; }
+      .recorder-analysis { opacity: 0.85; }
+      .recorder-clips { display: flex; flex-wrap: wrap; gap: 4px; }
+      .recorder-clip, .recorder-choice {
+        font: inherit;
+        color: inherit;
+        background: rgba(201, 182, 143, 0.12);
+        border: 1px solid rgba(201, 182, 143, 0.3);
+        border-radius: 5px;
+        padding: 3px 6px;
+        cursor: pointer;
+      }
+      .recorder-clip.is-selected { border-color: #e07a5f; background: rgba(224, 122, 95, 0.22); }
+      .recorder-puzzle { display: grid; gap: 4px; padding-block-start: 6px; border-block-start: 1px solid rgba(201, 182, 143, 0.2); }
+      .recorder-puzzle-title { font-weight: 600; }
+      .recorder-clue { opacity: 0.75; font-size: 11px; }
+      .recorder-feedback { color: #e8ddc6; min-height: 18px; }
+      .recorder-help { opacity: 0.6; font-size: 11px; }

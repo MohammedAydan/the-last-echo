@@ -28,7 +28,8 @@
     "walk": "tsx tools/capture/src/walk.ts",
     "shots": "tsx tools/capture/src/shots.ts",
     "generate:audio": "tsx tools/audio/src/generate-audio.ts",
-    "audio:check": "tsx tools/capture/src/audio-check.ts"
+    "audio:check": "tsx tools/capture/src/audio-check.ts",
+    "recorder:check": "tsx tools/capture/src/recorder-check.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

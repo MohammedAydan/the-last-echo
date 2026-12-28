@@ -53,6 +53,7 @@ interface EchoProbeMeasurement {
 interface EchoAudioSnapshot {
   readonly contextState: string;
   readonly contextTime: number;
+  readonly nowMs: number;
   readonly ready: boolean;
   readonly eventsPlayed: number;
   readonly activeSources: number;
@@ -93,6 +94,15 @@ declare global {
     __ECHO_INTERACTION__?: EchoInteractionApi;
     __ECHO_THREAT__?: EchoThreatApi;
     __ECHO_AUDIO__?: EchoAudioApi;
+    __ECHO_RECORDER__?: {
+      snapshot(): unknown;
+      press(): void;
+      release(): void;
+      cycleFilter(): void;
+      playAtCrosshair(): void;
+      selectClip(index: number): void;
+      answer(puzzleId: string, value: string): boolean;
+    };
   }
 }
 

@@ -7,7 +7,7 @@ import { Application, Asset, Entity, FILLMODE_FILL_WINDOW, RESOLUTION_AUTO } fro
 import type { ContractIssue } from "@echo/shared-contracts";
 import type { ResolvedLevel } from "@echo/level-loader";
 import { loadRuntimeData, createResolver } from "./level-source.js";
-import { createPhase0Interactions } from "@echo/gameplay";
+import { createDefaultInteractions } from "@echo/gameplay";
 import { buildScene, type SceneHandle } from "./scene.js";
 import { installBenchApi, type BenchApi } from "./bench/harness.js";
 import { createPlayerRuntime, type PlayerRuntime } from "./player-runtime.js";
@@ -15,6 +15,7 @@ import { createInteractionRuntime, type InteractionRuntime } from "./interaction
 import { createThreatRuntime, type ThreatRuntime } from "./threat-runtime.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
+import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import type { AssetId } from "@echo/shared-contracts";
 
 export interface AppStatus {
@@ -62,6 +63,7 @@ export interface GameHandle {
   readonly interaction: InteractionRuntime | null;
   readonly threat: ThreatRuntime | null;
   readonly audio: AudioRuntime;
+  readonly recorder: RecorderRuntime | null;
   readonly level: ResolvedLevel;
   readonly scene: SceneHandle;
   readonly bench: BenchApi;
@@ -111,7 +113,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   };
   publishStatus(status);
 
-  const interactions = createPhase0Interactions();
+  const interactions = createDefaultInteractions();
   const data = await loadRuntimeData({
     levelFile: options.levelFile ?? "giza/GIZA_FIELD_BASE.level.json",
     interactions,
@@ -199,6 +201,16 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     void audio.unlock();
   });
 
+  const recorder =
+    player === null
+      ? null
+      : createRecorderRuntime({
+          app,
+          level: data.value.level,
+          audio,
+          player,
+        });
+
   const bench = installBenchApi({
     app,
     canvas: options.canvas,
@@ -217,11 +229,13 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     interaction,
     threat,
     audio,
+    recorder,
     level: data.value.level,
     scene,
     bench,
     status,
     dispose: () => {
+      recorder?.dispose();
       audio.dispose();
       threat?.dispose();
       app.destroy();

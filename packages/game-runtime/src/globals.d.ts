@@ -2,6 +2,7 @@ import type { BenchmarkReport } from "@echo/shared-contracts";
 import type { AppStatus } from "./boot.js";
 import type { BenchApi } from "./bench/harness.js";
 import type { AudioRuntime } from "./audio-runtime.js";
+import type { StoryEvent } from "@echo/shared-contracts";
 
 interface EchoPlayerApi {
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
@@ -41,5 +42,16 @@ declare global {
     __ECHO_INTERACTION__?: EchoInteractionApi;
     __ECHO_THREAT__?: EchoThreatApi;
     __ECHO_AUDIO__?: AudioRuntime;
+    __ECHO_RECORDER__?: {
+      snapshot(): unknown;
+      press(): void;
+      release(): void;
+      cycleFilter(): void;
+      playAtCrosshair(): void;
+      selectClip(index: number): void;
+      answer(puzzleId: string, value: string): boolean;
+    };
+    /** The story store (phase-1/interaction). Optional: the recorder works without it. */
+    __ECHO_STORY__?: { applyAll(events: readonly StoryEvent[]): readonly unknown[] };
   }
 }

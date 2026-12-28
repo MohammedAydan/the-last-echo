@@ -54,6 +54,8 @@ export interface AudioSnapshot {
   readonly contextState: string;
   /** AudioContext.currentTime in seconds; it advances only while the graph runs. */
   readonly contextTime: number;
+  /** Milliseconds since the audio runtime was created; event times share this clock. */
+  readonly nowMs: number;
   readonly ready: boolean;
   readonly eventsPlayed: number;
   readonly activeSources: number;
@@ -661,6 +663,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     snapshot: () => ({
       contextState: context?.state ?? "none",
       contextTime: context?.currentTime ?? 0,
+      nowMs: performance.now() - startedAt,
       ready: buffers.size > 0,
       eventsPlayed,
       activeSources: live.size,
