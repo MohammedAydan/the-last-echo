@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
+import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -129,6 +129,13 @@ export const buildScene = (
   adoptMaps(materials.tarp, materialOverrides.tarp, 0.86);
   adoptMaps(materials.timber, materialOverrides.timber, 0.84);
   adoptMaps(materials.steel, materialOverrides.steel, 0.9);
+  // The floor's second pass rides on the same material slots the ground uses,
+  // at 40 per cent, so the two scans never tile in step.
+  adoptMaps(materials.groundSecond, materialOverrides.groundSecond, 0.86);
+  materials.groundSecond.opacity = 0.4;
+  materials.groundSecond.blendType = BLEND_NORMAL;
+  materials.groundSecond.depthWrite = false;
+  materials.groundSecond.update();
   adoptMaps(materials.rope, materialOverrides.rope, 0.86);
 
   const structures = level.manifest.structures ?? [];

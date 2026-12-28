@@ -168,13 +168,17 @@ const loadStructureAssets = async (
 
 /** The material quads the library ships: a 1 m plane carrying one PBR set. */
 const MATERIAL_SLOTS = {
-  ground: "mat.sand.desert_01",
-  cut: "mat.sand.excavated_01",
+  ground: "mat.ground.dirt_01",
+  cut: "mat.ground.dirt_01",
+  // The floor's second pass: the same scan turned ninety degrees, laid over the
+  // first at 40 per cent. One scan tiled across a floor reads as a printed
+  // pattern; two passes that never line up read as ground.
+  groundSecond: "mat.ground.dirt_02",
   // The cut faces are rock, not sand: Giza is a limestone plateau and the walls
   // of every hole in it are pale stone. This set is a bare rock face with no
   // bedding and no block courses, and it ships a displacement map the build
   // bakes the normal, the occlusion and the mesh relief from.
-  stone: "mat.rock.bedrock_face_01",
+  stone: "mat.stone.sandstone_01",
   // The camp's own surfaces: sun-bleached planks, jute canvas, hessian, rusty
   // steel and coir. Procedural maps gave these one flat colour each, which is
   // what made a tent read as a painted box.

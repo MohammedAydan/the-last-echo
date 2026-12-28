@@ -267,18 +267,14 @@ const pitFloor = (
       // scan carries its grain at that size, and stretched over two metres it
       // reads as a painted plane.
       uvs.push((x + w / 2) / 0.8, (z + d / 2) / 0.8);
-      // One colour across a floor is what makes it read as painted, and hard
-      // patches make it read as boards. The tone is a sum of long waves, two to
-      // four metres, that overlap without edges: damp clay where the middle is
-      // trodden, paler where it has dried and been swept.
+      // The scan carries the grain; all the geometry adds is the large-scale
+      // variation a photograph of one patch cannot have. Two-metre waves, a
+      // tenth either way, and no edges.
       const wave =
-        Math.sin(x * 1.63 + 0.4) * Math.cos(z * 1.91 + 1.1) * 0.5 +
-        Math.sin(x * 1.07 - z * 0.83 + 2.3) * 0.3 +
-        Math.sin(x * 2.41 + z * 1.37 + 0.7) * 0.2;
+        Math.sin(x * 1.63 + 0.4) * Math.cos(z * 1.91 + 1.1) * 0.6 +
+        Math.sin(x * 1.07 - z * 0.83 + 2.3) * 0.4;
       const damp = Math.exp(-((x * x) / (w * w * 0.09) + (z * z) / (d * d * 0.09)));
-      const rut = Math.exp(-(((z - 0.85) / 0.45) ** 2)) + Math.exp(-(((z - 1.25) / 0.45) ** 2));
-      const tone = 1.0 + wave * 0.1 - damp * 0.16 - rut * 0.05;
-      // Slightly warmer in the damp, cooler where it has dried out.
+      const tone = 1.0 + wave * 0.06 - damp * 0.08;
       colors.push(tone, tone * (0.995 - damp * 0.015), tone * (0.97 + damp * 0.02));
     }
   }
@@ -303,6 +299,20 @@ const pitFloor = (
   material.cull = CULLFACE_NONE;
   material.update();
   meshEntity(ctx.app, group, "floor-ground", { positions, normals, uvs, indices, colors }, material);
+
+  // The second pass: the same floor two millimetres higher, with the texture
+  // turned ninety degrees and laid at forty per cent. One scan tiled across a
+  // floor lines up with itself and reads as a printed pattern; two that never
+  // line up read as ground.
+  const rotated: number[] = [];
+  for (let index = 0; index < uvs.length; index += 2) {
+    rotated.push(uvs[index + 1] ?? 0, uvs[index] ?? 0);
+  }
+  const lifted: number[] = [];
+  for (let index = 0; index < positions.length; index += 3) {
+    lifted.push(positions[index] ?? 0, (positions[index + 1] ?? 0) + 0.002, positions[index + 2] ?? 0);
+  }
+  meshEntity(ctx.app, group, "floor-ground-second", { positions: lifted, normals, uvs: rotated, indices }, ctx.lib.groundSecond);
   return 1;
 };
 

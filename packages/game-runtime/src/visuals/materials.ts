@@ -167,6 +167,8 @@ export interface MaterialLibrary {
   readonly tentInterior: StandardMaterial;
   readonly lamp: StandardMaterial;
   readonly dune: StandardMaterial;
+  /** The floor's second scan pass, laid over the first at 40 per cent. */
+  readonly groundSecond: StandardMaterial;
   dispose(): void;
 }
 
@@ -339,13 +341,16 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   // Distant dunes are haze, not hills: unlit and tinted just under the horizon
   // colour, so they read as a silhouette fading into the sky instead of as a
   // dark ridge or a bright band.
+  const groundSecond = makeMaterial(null, { tiling: 1, gloss: 0.05 });
+  groundSecond.useMetalness = false;
+  groundSecond.update();
   const dune = makeMaterial(null, { tiling: 3, gloss: 0.06 });
   dune.useLighting = false;
   dune.useFog = true;
   dune.emissive = new Color(0.74, 0.68, 0.57);
   dune.update();
 
-  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune];
+  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, groundSecond];
   const textures = Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal]);
 
   return {
@@ -367,6 +372,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     tentInterior,
     lamp,
     dune,
+    groundSecond,
     dispose: () => {
       for (const material of materials) material.destroy();
       for (const texture of textures) texture.destroy();
