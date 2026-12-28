@@ -104,6 +104,48 @@
       "fetchedAt": "2026-12-28T16:49:19.171Z"
     },
     {
+      "assetId": "env.rock.boulder_01",
+      "slug": "rock_07",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/polyhaven_rock_07",
+      "pageUrl": "https://polyhaven.com/a/rock_07",
+      "creator": "Jenelle van Heerden",
+      "licenseRecordId": "PH_ROCK_07",
+      "files": [
+        {
+          "path": "rock_07_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_07/rock_07_1k.gltf",
+          "bytes": 2979,
+          "md5": "2bdb563c126a9d284e60e94951759e2f"
+        },
+        {
+          "path": "rock_07.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin",
+          "bytes": 468936,
+          "md5": "817b2cfd1626cb06f18a825f87f58ec3"
+        },
+        {
+          "path": "textures/rock_07_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_arm_1k.jpg",
+          "bytes": 309735,
+          "md5": "530bfd2a510fe6f778bb1198a2395574"
+        },
+        {
+          "path": "textures/rock_07_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_diff_1k.jpg",
+          "bytes": 635452,
+          "md5": "b68ac1824bb3bd3867641b830ad02099"
+        },
+        {
+          "path": "textures/rock_07_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_07/rock_07_nor_gl_1k.jpg",
+          "bytes": 766986,
+          "md5": "d3a2a0df0db0177c4df8ef644b003652"
+        }
+      ],
+      "fetchedAt": "2026-12-28T19:50:18.397Z"
+    },
+    {
       "assetId": "env.rock.sandstone_01",
       "slug": "stone_01",
       "provider": "polyhaven",

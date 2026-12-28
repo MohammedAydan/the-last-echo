@@ -74,6 +74,12 @@ interface LibraryItem {
    * them at; this scales the mesh rather than leaving a silent mismatch.
    */
   readonly targetSizeMeters?: number;
+  /**
+   * Minimum roughness for a model's ORM map. Photogrammetry scans arrive with
+   * the specular of the day they were shot, which reads as wet plastic next to
+   * this kit's matte stone; a floor makes them dry.
+   */
+  readonly roughnessFloor?: number;
   readonly textureCap?: number;
   readonly notes?: string;
 }
@@ -199,6 +205,26 @@ const scaleMeshes = (document: Document, factor: number): void => {
       if (!position || !array) continue;
       for (let index = 0; index < array.length; index += 1) array[index] = (array[index] ?? 0) * factor;
     }
+  }
+};
+
+/** Raises the green (roughness) channel of every ORM map to a floor. */
+const applyRoughnessFloor = async (document: Document, floor: number): Promise<void> => {
+  const seen = new Set<unknown>();
+  for (const material of document.getRoot().listMaterials()) {
+    const texture = material.getMetallicRoughnessTexture();
+    const image = texture?.getImage();
+    if (!texture || !image || seen.has(image)) continue;
+    seen.add(image);
+    const { data, info } = await sharp(Buffer.from(image)).raw().toBuffer({ resolveWithObject: true });
+    for (let index = 1; index < data.length; index += info.channels) {
+      const value = data[index] ?? 0;
+      data[index] = Math.max(value, Math.round(floor * 255));
+    }
+    const encoded = await sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
+      .jpeg({ quality: 92 })
+      .toBuffer();
+    texture.setImage(new Uint8Array(encoded)).setMimeType("image/jpeg");
   }
 };
 
@@ -360,6 +386,7 @@ const buildMesh = async (
     );
   }
   await resizeTextures(document, cap);
+  if (item.roughnessFloor !== undefined) await applyRoughnessFloor(document, item.roughnessFloor);
   const box = boundsWorld(document);
   if (box) bakeOrigin(document, box);
   const size = box ? sizeOf(box) : null;

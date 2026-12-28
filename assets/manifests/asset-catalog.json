@@ -893,6 +893,25 @@
       "colliderPath": null,
       "bytes": 1530066,
       "notes": "High white sun over an arid pan. Bleached, shadowless noon."
+    },
+    {
+      "assetId": "env.rock.boulder_01",
+      "kind": "env",
+      "runtimePath": "assets/runtime/env/rock_boulder_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/rock_07",
+      "creator": "Jenelle van Heerden",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 6000,
+      "sizeMeters": [
+        1.26,
+        1.08,
+        2.4
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/env/rock_boulder_01_collider.glb",
+      "bytes": 390424,
+      "notes": "Weathered sandstone boulder, 3.2 m tall. Reads as the limestone blocks and boulder fall at the plateau edge and in the rock void; silhouette carries at distance. Authored at 2.4 m: the source scan is rock_07 at its capture size, and the scout's stated size was not in the file."
     }
   ]
 }

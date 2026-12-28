@@ -714,6 +714,24 @@
       "textureCap": 512,
       "notes": "Weathered desert rock filling the boulder's place at the plateau edge. Poly Haven moon_rock_02, CC0, 3304 triangles, scaled up to 1.7 m because the scan was captured at 25 cm. Chosen for topology that can still be decimated: the previous asset was a 66k photogrammetry scan with no legal collapses left.",
       "targetSizeMeters": 1.7
+    },
+    {
+      "assetId": "env.rock.boulder_01",
+      "kind": "env",
+      "provider": "polyhaven",
+      "slug": "rock_07",
+      "licenseRecordId": "PH_ROCK_07",
+      "runtimePath": "assets/runtime/env/rock_boulder_01.glb",
+      "sourceDir": "assets/source/polyhaven_rock_07",
+      "fetch": {
+        "type": "model",
+        "resolution": "1k"
+      },
+      "triangleBudget": 6000,
+      "textureCap": 512,
+      "notes": "Weathered sandstone boulder, 3.2 m tall. Reads as the limestone blocks and boulder fall at the plateau edge and in the rock void; silhouette carries at distance. Authored at 2.4 m: the source scan is rock_07 at its capture size, and the scout's stated size was not in the file.",
+      "targetSizeMeters": 2.4,
+      "roughnessFloor": 0.82
     }
   ]
 }

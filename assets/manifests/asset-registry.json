@@ -1005,6 +1005,29 @@
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
       "triangles": 336,
       "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
+    },
+    {
+      "assetId": "env.rock.boulder_01",
+      "kind": "env",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/rock_boulder_01.glb",
+      "licenseRecordId": "PH_ROCK_07",
+      "sourcePath": "assets/source/polyhaven_rock_07/rock_07_1k.gltf",
+      "colliderPath": "assets/runtime/env/rock_boulder_01_collider.glb",
+      "triangles": 6000,
+      "notes": "Weathered sandstone boulder, 3.2 m tall. Reads as the limestone blocks and boulder fall at the plateau edge and in the rock void; silhouette carries at distance. Authored at 2.4 m: the source scan is rock_07 at its capture size, and the scout's stated size was not in the file.",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/rock_boulder_01_l1.glb",
+          "triangles": 1200
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/rock_boulder_01_l2.glb",
+          "triangles": 300
+        }
+      ]
     }
   ]
 }
