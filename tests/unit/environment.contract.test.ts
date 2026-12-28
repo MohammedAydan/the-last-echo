@@ -82,4 +82,20 @@ describe("level environment", () => {
     expect(isAssetId("sky.dawn.desert_01")).toBe(true);
     expect(isAssetId("sky.dawn")).toBe(false);
   });
+
+  it("accepts a sky entry in the asset registry itself", () => {
+    // The registry has its own assetId pattern; a sky id has to pass that one
+    // too, or the level can name a sky the registry cannot hold.
+    const registry = clone(loadRegistry()) as unknown as Record<string, unknown>;
+    const assets = registry["assets"] as Record<string, unknown>[];
+    assets.push({
+      assetId: "sky.dawn.desert_01",
+      kind: "sky",
+      status: "ready",
+      runtimePath: "assets/runtime/sky/desert_dawn_2k.hdr",
+      licenseRecordId: "SKY_DAWN_01",
+      sourcePath: "assets/source/sky/desert_dawn_2k.hdr",
+    });
+    expect(validateAgainstSchema("assetRegistry", registry)).toEqual([]);
+  });
 });

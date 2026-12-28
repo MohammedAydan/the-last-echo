@@ -28,7 +28,7 @@
         "properties": {
           "assetId": {
             "type": "string",
-            "pattern": "^(?:prop|env|char|mat|audio|ui|vfx|anim)(?:\\.[a-z][a-z0-9_]*){2,4}$"
+            "pattern": "^(?:prop|env|char|mat|audio|ui|vfx|anim|sky)(?:\\.[a-z][a-z0-9_]*){2,4}$"
           },
           "kind": {
             "enum": [
