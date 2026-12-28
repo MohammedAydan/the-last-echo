@@ -14,7 +14,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { launch } from "./browser.js";
+import { BOOT_TIMEOUT_MS, launch, waitForReady } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
 
@@ -56,22 +56,16 @@ const main = async (): Promise<void> => {
 
   try {
     await page.goto(`${DEFAULT_URL}?capture=1`, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(
-      () => {
-        const status = window.__ECHO_APP__;
-        return status !== undefined && (status.state === "ready" || status.state === "error");
-      },
-      undefined,
-      { timeout: 90_000 },
-    );
+    const bootMs = await waitForReady(page);
+    console.log(`boot to ready: ${bootMs} ms`);
     // A probe frame first: the frame after a long load carries the load in its
     // frame time and would poison the mean.
-    await page.waitForFunction((target) => (window.__ECHO_APP__?.frameCount ?? 0) >= target, 3, { timeout: 90_000 });
+    await page.waitForFunction((target) => (window.__ECHO_APP__?.frameCount ?? 0) >= target, 3, { timeout: BOOT_TIMEOUT_MS });
     const startFrame = await page.evaluate(() => window.__ECHO_APP__?.frameCount ?? 0);
     await page.waitForFunction(
       (target) => (window.__ECHO_APP__?.frameCount ?? 0) >= target,
       startFrame + frames,
-      { timeout: 180_000 },
+      { timeout: BOOT_TIMEOUT_MS * 2 },
     );
 
     const log = (await page.evaluate(() => {
