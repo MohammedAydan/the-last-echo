@@ -176,6 +176,27 @@ export const checkLevelSemantics = (
     structureIds.add(structure.id);
     const outOfBounds = halfExtentCheck(structure.position, manifest.worldBounds, `${base}.position`);
     if (outOfBounds !== null) problems.push(outOfBounds);
+
+    // A structure may name a model to stand in for the procedural builder. The
+    // registry is the only source of truth for what that id means, so an id
+    // that is missing, not ready, or not a model fails here rather than at load
+    // time with a blank space where a crate should be.
+    if (structure.model !== undefined) {
+      const entry = context.registry.assets.find((candidate) => candidate.assetId === structure.model);
+      if (entry === undefined) {
+        problems.push(
+          issue(`${base}.model`, "level.structure_model_unknown", `structure model "${structure.model}" is not in the asset registry`),
+        );
+      } else if (entry.status !== "ready") {
+        problems.push(
+          issue(`${base}.model`, "level.structure_model_not_ready", `structure model "${structure.model}" is "${entry.status}", not "ready"`),
+        );
+      } else if (entry.kind !== "prop" && entry.kind !== "env" && entry.kind !== "char") {
+        problems.push(
+          issue(`${base}.model`, "level.structure_model_kind", `structure model "${structure.model}" is a "${entry.kind}", not a model`),
+        );
+      }
+    }
   });
 
   // The environment is a reference like any other: a sky id has to resolve, and

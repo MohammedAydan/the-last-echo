@@ -91,4 +91,24 @@ describe("level structures", () => {
     });
     expect(issues).toEqual([]);
   });
+  it("accepts a structure that names a ready model", () => {
+    const issues = issuesFor((manifest) => {
+      firstStructure(manifest)["model"] = "env.rocks.sand_cluster";
+    });
+    expect(issues).toEqual([]);
+  });
+
+  it("rejects a structure model that is not in the registry", () => {
+    const issues = issuesFor((manifest) => {
+      firstStructure(manifest)["model"] = "prop.crate.does_not_exist";
+    });
+    expect(issues.map((entry) => entry.code)).toContain("level.structure_model_unknown");
+  });
+
+  it("rejects a structure model that is not ready", () => {
+    const issues = issuesFor((manifest) => {
+      firstStructure(manifest)["model"] = "prop.generator.small";
+    });
+    expect(issues.map((entry) => entry.code)).toContain("level.structure_model_not_ready");
+  });
 });

@@ -345,6 +345,11 @@
           "variant": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^(?:prop|env|char|mat|audio|ui|vfx|anim)(?:\\.[a-z][a-z0-9_]*){2,4}$",
+            "description": "Registry asset id of a model to build instead of the procedural one."
           }
         }
       }
