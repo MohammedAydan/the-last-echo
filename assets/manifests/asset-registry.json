@@ -3694,9 +3694,9 @@
    "status": "ready",
    "runtimePath": "assets/runtime/terrain/plateau.glb",
    "licenseRecordId": "USGS_TERRAIN_FAR_GROUND",
-   "triangles": 83368,
+   "triangles": 116000,
    "lodSource": "delivered",
-   "notes": "Far ground beyond worldBounds: real SRTM/GMTED relief with bedding terraces, wind-aligned dunes and incised washes, as ONE mesh. 2 m around the pit, steps growing geometrically to a 2 km edge, an 800 x 120 m hole at exactly y=0, and a 15 m skirt on the outer edge only. One draw call, no LOD seams: the three overlapping rings it replaces are gone."
+   "notes": "Far ground beyond worldBounds as ONE mesh: real SRTM/GMTED relief with bedding terraces, wind-aligned dunes and incised washes. 2 m out to 430/90 m, then steps growing to a 60 m cap at the 2 km edge, so no cell is big enough to read as a flat board. An 800 x 120 m hole at exactly y=0 and a 15 m skirt on the outer edge only. One draw call, no LOD seams."
   },
   {
    "assetId": "env.terrain.collider_fine",
