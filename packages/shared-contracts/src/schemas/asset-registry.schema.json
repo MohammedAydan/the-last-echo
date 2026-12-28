@@ -115,6 +115,17 @@
           },
           "shadowCaster": {
             "type": "boolean"
+          },
+          "albedoGrade": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Per-channel multiplier on the asset's albedo at load, for a scan whose white balance does not match the ground it stands on. 1 leaves the texture alone."
           }
         },
         "allOf": [
