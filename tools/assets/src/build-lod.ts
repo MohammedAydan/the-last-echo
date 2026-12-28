@@ -82,6 +82,17 @@ const decimate = async (
     triangles = triangleCount(document);
     if (triangles <= budget) break;
   }
+  // Geometry only. A variant draws with L0's materials, and a variant that
+  // carries its own copies of every map costs the same texture memory as the
+  // asset it was supposed to make cheaper: measured, the first build took the
+  // scene from 148 MB of texture to 192 MB.
+  for (const mesh of document.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) primitive.setMaterial(null);
+  }
+  for (const material of document.getRoot().listMaterials()) material.dispose();
+  for (const texture of document.getRoot().listTextures()) texture.dispose();
+  await document.transform(prune());
+
   const bytes = await io.writeBinary(document);
   return { bytes, triangles };
 };
@@ -102,9 +113,11 @@ const main = async (): Promise<void> => {
       continue;
     }
 
+    // Absolute caps, not ratios of L0: half of a 6,000-triangle asset is still
+    // 3,000, which is not a light copy of anything.
     const budgets = [
-      { level: 1, budget: Math.max(600, Math.round(l0 / 2)) },
-      { level: 2, budget: Math.max(300, Math.round(l0 / 4)) },
+      { level: 1, budget: Math.min(1200, Math.round(l0 / 2)) },
+      { level: 2, budget: Math.min(300, Math.round(l0 / 4)) },
     ];
     const lods: LodLevel[] = [];
     const rowProblems: string[] = [];
