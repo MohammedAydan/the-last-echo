@@ -16,7 +16,7 @@
  *
  * Run: pnpm build:library [--only=<substring>]
  */
-import { Document, NodeIO, type Node } from "@gltf-transform/core";
+import { Document, NodeIO, type Node, type Texture } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
@@ -90,6 +90,13 @@ interface LibraryItem {
    * where the eye reads the carving, while its normal and ORM stay cheap.
    */
   readonly textureCapSurface?: number;
+  /**
+   * Geometry-only scans arrive with no UVs and no material. This box-projects
+   * UVs at a real-world tile size, and `textureFromAsset` gives them the maps
+   * from a library material instead of a scan texture.
+   */
+  readonly boxUvTileMeters?: number;
+  readonly textureFromAsset?: string;
   readonly textureCap?: number;
   readonly notes?: string;
 }
@@ -214,6 +221,79 @@ const scaleMeshes = (document: Document, factor: number): void => {
       const array = position?.getArray();
       if (!position || !array) continue;
       for (let index = 0; index < array.length; index += 1) array[index] = (array[index] ?? 0) * factor;
+    }
+  }
+};
+
+/**
+ * Box-projects UVs onto a mesh that has none: each triangle takes the plane of
+ * its dominant normal axis, scaled so one tile covers `tileMeters` in the world.
+ */
+const boxProjectUvs = (document: Document, tileMeters: number): void => {
+  const scale = 1 / tileMeters;
+  for (const mesh of document.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const position = primitive.getAttribute("POSITION");
+      const array = position?.getArray();
+      if (!position || !array) continue;
+      // One UV per vertex, not per index: TEXCOORD_0 has to line up with
+      // POSITION or the renderer builds a buffer of the wrong length.
+      const vertexCount = position.getCount();
+      const uv = new Float32Array(vertexCount * 2);
+      const at = (i: number): [number, number, number] => [array[i * 3] ?? 0, array[i * 3 + 1] ?? 0, array[i * 3 + 2] ?? 0];
+      const indices = primitive.getIndices();
+      const indexCount = indices ? indices.getCount() : vertexCount;
+      for (let t = 0; t + 2 < indexCount; t += 3) {
+        const ia = indices ? indices.getScalar(t) : t;
+        const ib = indices ? indices.getScalar(t + 1) : t + 1;
+        const ic = indices ? indices.getScalar(t + 2) : t + 2;
+        const [ax, ay, az] = at(ia);
+        const [bx, by, bz] = at(ib);
+        const [cx, cy, cz] = at(ic);
+        const ux = bx - ax, uy = by - ay, uz = bz - az;
+        const vx = cx - ax, vy = cy - ay, vz = cz - az;
+        const nx = Math.abs(uy * vz - uz * vy);
+        const ny = Math.abs(uz * vx - ux * vz);
+        const nz = Math.abs(ux * vy - uy * vx);
+        for (const index of [ia, ib, ic]) {
+          const p = at(index);
+          const [u, v] =
+            nx >= ny && nx >= nz ? [p[2] * scale, p[1] * scale]
+            : ny >= nz ? [p[0] * scale, p[2] * scale]
+            : [p[0] * scale, p[1] * scale];
+          uv[index * 2] = u;
+          uv[index * 2 + 1] = v;
+        }
+      }
+      primitive.setAttribute("TEXCOORD_0", document.createAccessor().setType("VEC2").setArray(uv));
+    }
+  }
+};
+
+/** Copies the maps of a library material GLB onto every material in a document. */
+const applyLibraryTextures = async (document: Document, assetId: string): Promise<void> => {
+  const registry = JSON.parse(readFileSync(REGISTRY_PATH, "utf8")) as { assets: { assetId: string; runtimePath: string }[] };
+  const entry = registry.assets.find((asset) => asset.assetId === assetId);
+  if (!entry) throw new Error(`textureFromAsset: ${assetId} is not in the registry`);
+  const source = await io.read(resolve(REPO_ROOT, entry.runtimePath));
+  const donor = source.getRoot().listMaterials()[0];
+  if (!donor) throw new Error(`textureFromAsset: ${assetId} has no material`);
+  const copy = (texture: Texture | null): Texture | null => {
+    const image = texture?.getImage();
+    if (!texture || !image) return null;
+    return document.createTexture(texture.getName()).setImage(image).setMimeType("image/jpeg");
+  };
+  const albedo = copy(donor.getBaseColorTexture());
+  const normal = copy(donor.getNormalTexture());
+  const orm = copy(donor.getMetallicRoughnessTexture());
+  for (const mesh of document.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const material = document.createMaterial(`${assetId}_stone`)
+        .setMetallicFactor(0).setRoughnessFactor(1).setDoubleSided(true);
+      if (albedo) material.setBaseColorTexture(albedo);
+      if (normal) material.setNormalTexture(normal);
+      if (orm) { material.setMetallicRoughnessTexture(orm); material.setOcclusionTexture(orm); }
+      primitive.setMaterial(material);
     }
   }
 };
@@ -395,6 +475,12 @@ const buildMesh = async (
     );
     triangles = triangleCount(document);
     if (triangles <= budget) break;
+  }
+  if (item.boxUvTileMeters) {
+    boxProjectUvs(document, item.boxUvTileMeters);
+  }
+  if (item.textureFromAsset) {
+    await applyLibraryTextures(document, item.textureFromAsset);
   }
   if (item.targetSizeMeters) {
     const raw = boundsWorld(document);

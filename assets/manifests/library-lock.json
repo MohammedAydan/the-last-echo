@@ -2508,6 +2508,216 @@
         }
       ],
       "fetchedAt": "2026-12-28T20:07:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.khonsu",
+      "slug": "khonsu",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_khonsu",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:khonsu.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_KHONSU",
+      "files": [
+        {
+          "path": "khonsu.bin",
+          "url": "delivered:assets/source/wikimedia_khonsu/khonsu.bin",
+          "bytes": 1079976,
+          "md5": "f4e2a020617cd2db36b266899624a41c"
+        },
+        {
+          "path": "khonsu.glb",
+          "url": "delivered:assets/source/wikimedia_khonsu/khonsu.glb",
+          "bytes": 1080744,
+          "md5": "838c531cd8fd8d7e7c1ff7b424d6116c"
+        },
+        {
+          "path": "khonsu.gltf",
+          "url": "delivered:assets/source/wikimedia_khonsu/khonsu.gltf",
+          "bytes": 1308,
+          "md5": "86a23c8be62229eb1e669460c8dc617e"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.ra_horakhty",
+      "slug": "ra_horakhty",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_ra_horakhty",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:ra_horakhty.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_RA_HORAKHTY",
+      "files": [
+        {
+          "path": "ra_horakhty.bin",
+          "url": "delivered:assets/source/wikimedia_ra_horakhty/ra_horakhty.bin",
+          "bytes": 1080024,
+          "md5": "037d62e6ac1e5a2ab3e5bcae8f4098d2"
+        },
+        {
+          "path": "ra_horakhty.glb",
+          "url": "delivered:assets/source/wikimedia_ra_horakhty/ra_horakhty.glb",
+          "bytes": 1080788,
+          "md5": "1b9f80deaa7f40ef763f93f69ce4ed7f"
+        },
+        {
+          "path": "ra_horakhty.gltf",
+          "url": "delivered:assets/source/wikimedia_ra_horakhty/ra_horakhty.gltf",
+          "bytes": 1312,
+          "md5": "4242f9bb9d05a4f507bdd62c5e6e521a"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.hapi_scribe",
+      "slug": "hapi_scribe",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_hapi_scribe",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:hapi_scribe.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_HAPI_SCRIBE",
+      "files": [
+        {
+          "path": "hapi_scribe.bin",
+          "url": "delivered:assets/source/wikimedia_hapi_scribe/hapi_scribe.bin",
+          "bytes": 1079988,
+          "md5": "4259c316921309ca666ef98ed7f84fb7"
+        },
+        {
+          "path": "hapi_scribe.glb",
+          "url": "delivered:assets/source/wikimedia_hapi_scribe/hapi_scribe.glb",
+          "bytes": 1080756,
+          "md5": "42bf554aea788f96262a1a7cf4246a9c"
+        },
+        {
+          "path": "hapi_scribe.gltf",
+          "url": "delivered:assets/source/wikimedia_hapi_scribe/hapi_scribe.gltf",
+          "bytes": 1313,
+          "md5": "467805856fe7a30f9e230f3083f372dd"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.thutmose_iii",
+      "slug": "thutmose_iii",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_thutmose_iii",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:thutmose_iii.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_THUTMOSE_III",
+      "files": [
+        {
+          "path": "thutmose_iii.bin",
+          "url": "delivered:assets/source/wikimedia_thutmose_iii/thutmose_iii.bin",
+          "bytes": 1080000,
+          "md5": "cf33b97f79e75f84beac0fdf12489314"
+        },
+        {
+          "path": "thutmose_iii.glb",
+          "url": "delivered:assets/source/wikimedia_thutmose_iii/thutmose_iii.glb",
+          "bytes": 1080768,
+          "md5": "e4326d49cc8356fc48c369d76c0b2951"
+        },
+        {
+          "path": "thutmose_iii.gltf",
+          "url": "delivered:assets/source/wikimedia_thutmose_iii/thutmose_iii.gltf",
+          "bytes": 1315,
+          "md5": "a9e15784faebb9a39392addab3461f43"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.pen_menkh",
+      "slug": "pen_menkh",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_pen_menkh",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:pen_menkh.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_PEN_MENKH",
+      "files": [
+        {
+          "path": "pen_menkh.bin",
+          "url": "delivered:assets/source/wikimedia_pen_menkh/pen_menkh.bin",
+          "bytes": 1080000,
+          "md5": "4b5c4d16a3f37e08f3669da200667443"
+        },
+        {
+          "path": "pen_menkh.glb",
+          "url": "delivered:assets/source/wikimedia_pen_menkh/pen_menkh.glb",
+          "bytes": 1080764,
+          "md5": "c529a3e19f1faeaba0d8c1e672728467"
+        },
+        {
+          "path": "pen_menkh.gltf",
+          "url": "delivered:assets/source/wikimedia_pen_menkh/pen_menkh.gltf",
+          "bytes": 1310,
+          "md5": "6dfe1f4dbe8d97cf37118ecf0b149cf5"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.amun_ra",
+      "slug": "amun_ra",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_amun_ra",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:amun_ra.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_AMUN_RA",
+      "files": [
+        {
+          "path": "amun_ra.bin",
+          "url": "delivered:assets/source/wikimedia_amun_ra/amun_ra.bin",
+          "bytes": 1080000,
+          "md5": "19bdb09c5dfcd8a8ebb2704b8c1e878a"
+        },
+        {
+          "path": "amun_ra.glb",
+          "url": "delivered:assets/source/wikimedia_amun_ra/amun_ra.glb",
+          "bytes": 1080764,
+          "md5": "597198b52171f01b075cd2aa2675aa4e"
+        },
+        {
+          "path": "amun_ra.gltf",
+          "url": "delivered:assets/source/wikimedia_amun_ra/amun_ra.gltf",
+          "bytes": 1308,
+          "md5": "c87b8d6ce36a6741ccc2948c09e67f08"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
+    },
+    {
+      "assetId": "prop.statue.ramesses_ii",
+      "slug": "ramesses_ii",
+      "provider": "wikimedia",
+      "sourceDir": "assets/source/wikimedia_ramesses_ii",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:ramesses_ii.stl",
+      "creator": "Wikimedia Commons contributor",
+      "licenseRecordId": "WIKI_RAMESSES_II",
+      "files": [
+        {
+          "path": "ramesses_ii.bin",
+          "url": "delivered:assets/source/wikimedia_ramesses_ii/ramesses_ii.bin",
+          "bytes": 1086324,
+          "md5": "9ffcd62211af68bdb98662131e2862c4"
+        },
+        {
+          "path": "ramesses_ii.glb",
+          "url": "delivered:assets/source/wikimedia_ramesses_ii/ramesses_ii.glb",
+          "bytes": 1087088,
+          "md5": "bfefd75f5296437960ed6203fc5ed614"
+        },
+        {
+          "path": "ramesses_ii.gltf",
+          "url": "delivered:assets/source/wikimedia_ramesses_ii/ramesses_ii.gltf",
+          "bytes": 1311,
+          "md5": "b3e8dca594bddb2c82b27cbd7acc4de7"
+        }
+      ],
+      "fetchedAt": "2026-12-28T20:10:00.000Z"
     }
   ]
 }

@@ -22,6 +22,13 @@
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "licensePage": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access",
       "apiBase": "https://collectionapi.metmuseum.org/public/collection/v1/objects/"
+    },
+    "wikimedia": {
+      "name": "Wikimedia Commons",
+      "licenseName": "CC BY-SA 4.0 / CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licensePage": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+      "apiBase": "https://commons.wikimedia.org/w/api.php"
     }
   },
   "items": [
@@ -1017,6 +1024,132 @@
       "triangleBudget": 15000,
       "textureCap": 1024,
       "notes": "Ripe barley relief, Met object 544065, photogrammetry."
+    },
+    {
+      "assetId": "prop.statue.khonsu",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "khonsu",
+      "licenseRecordId": "WIKI_KHONSU",
+      "runtimePath": "assets/runtime/props/statue_khonsu.glb",
+      "sourceDir": "assets/source/wikimedia_khonsu",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "khonsu, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.ra_horakhty",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "ra_horakhty",
+      "licenseRecordId": "WIKI_RA_HORAKHTY",
+      "runtimePath": "assets/runtime/props/statue_ra_horakhty.glb",
+      "sourceDir": "assets/source/wikimedia_ra_horakhty",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "ra_horakhty, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.hapi_scribe",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "hapi_scribe",
+      "licenseRecordId": "WIKI_HAPI_SCRIBE",
+      "runtimePath": "assets/runtime/props/statue_hapi_scribe.glb",
+      "sourceDir": "assets/source/wikimedia_hapi_scribe",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "hapi_scribe, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.thutmose_iii",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "thutmose_iii",
+      "licenseRecordId": "WIKI_THUTMOSE_III",
+      "runtimePath": "assets/runtime/props/statue_thutmose_iii.glb",
+      "sourceDir": "assets/source/wikimedia_thutmose_iii",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "thutmose_iii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.pen_menkh",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "pen_menkh",
+      "licenseRecordId": "WIKI_PEN_MENKH",
+      "runtimePath": "assets/runtime/props/statue_pen_menkh.glb",
+      "sourceDir": "assets/source/wikimedia_pen_menkh",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "pen_menkh, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.amun_ra",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "amun_ra",
+      "licenseRecordId": "WIKI_AMUN_RA",
+      "runtimePath": "assets/runtime/props/statue_amun_ra.glb",
+      "sourceDir": "assets/source/wikimedia_amun_ra",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "amun_ra, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
+    },
+    {
+      "assetId": "prop.statue.ramesses_ii",
+      "kind": "prop",
+      "provider": "wikimedia",
+      "slug": "ramesses_ii",
+      "licenseRecordId": "WIKI_RAMESSES_II",
+      "runtimePath": "assets/runtime/props/statue_ramesses_ii.glb",
+      "sourceDir": "assets/source/wikimedia_ramesses_ii",
+      "fetch": {
+        "type": "model",
+        "resolution": "delivered"
+      },
+      "triangleBudget": 8000,
+      "textureCap": 512,
+      "boxUvTileMeters": 2,
+      "textureFromAsset": "mat.limestone.block_01",
+      "notes": "ramesses_ii, Wikimedia Commons photogrammetry scan. Geometry only: no UVs and no material in the source, so the build box-projects UVs at a 2 m tile and gives it the limestone material from the library rather than a scan texture. Pending licence attribution."
     }
   ]
 }

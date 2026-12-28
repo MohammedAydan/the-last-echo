@@ -1,0 +1,3 @@
+PENDING: author and source URL for hapi_scribe have not been supplied yet. The CC BY-SA/CC BY
+attribution line cannot be written without them, so this asset is registered as pending
+and is not shipped until the manifest arrives.
