@@ -97,8 +97,12 @@ const main = (): void => {
       }
     }
 
-    const licence = licenceById.get(entry.licenseRecordId ?? "");
-    if (!entry.licenseRecordId) note(entry, "licence", "no licence record id");
+    // The project's own assets need no licence row; audit-licenses.ts exempts
+    // them the same way.
+    const licence = entry.licenseRecordId === "project-original" ? undefined : licenceById.get(entry.licenseRecordId ?? "");
+    if (entry.licenseRecordId === "project-original") {
+      // nothing to check: original work, no attribution
+    } else if (!entry.licenseRecordId) note(entry, "licence", "no licence record id");
     else if (!licence) note(entry, "licence", `no row for ${entry.licenseRecordId} in ASSET_LICENSES.csv`);
     else {
       const name = (licence["license_name"] ?? "").trim();
