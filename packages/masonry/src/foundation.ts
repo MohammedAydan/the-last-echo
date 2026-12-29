@@ -100,14 +100,18 @@ export const labelFor = (sample: FootprintSample, floors: readonly number[]): Fo
   // was found. A footprint with no height at all is the case with no honest
   // label, and it says which void.
   //
-  // KNOWN HOLE, until the ground model grows a distinct kind for the ledge: a
-  // piece placed *entirely* on the ledge band samples as `cut-no-floor` all the
-  // way down, so it has no height and would be refused here when the honest
-  // label is `cut-edge`. Nothing in the kit is placed that way today; the pit
-  // stair only straddles the band. When `sampleFootprint` reports the ledge as
-  // its own kind, this branch stops seeing it and the hole closes.
+  // The hole this comment used to record is closed. A piece placed entirely on
+  // the ledge band now samples as `ledge`, which carries the plateau's height, so
+  // it is not refused and falls through to `cut-edge` below, which is its honest
+  // label. The pit stair still straddles the band rather than sitting on it.
   if (sample.lowest === null) throw new MissingFloorError(sample, missingFloorsIn(sample));
-  const onAFloor = sample.samples.some((entry) => entry.height !== null && onFloor(entry.height, floors));
+  // Narrowed on kind, not on the height being non-null: `cut-no-floor` carries no
+  // height at all now, so reading one without matching its kind first does not
+  // compile, which is the guarantee the union exists for. Every other kind has a
+  // measured height, the ledge included.
+  const onAFloor = sample.samples.some(
+    (entry) => entry.kind !== "cut-no-floor" && onFloor(entry.height, floors),
+  );
   if (onAFloor) return "cut-floor";
   if (sample.allPlateau) return "sampled";
   // Inside a cut rectangle with no floor under it: the ledge band.
