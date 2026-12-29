@@ -9,6 +9,7 @@ import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Mesh, MeshInstance, PRIMITIVE_
 import { createRelief, fbm, type Cut } from "@echo/terrain";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
+import { setSurfaceMetres } from "./materials.js";
 
 export const SUN_AZIMUTH_DEG = 14;
 export const SUN_ELEVATION_DEG = 22;
@@ -376,10 +377,7 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // below carries world-metre UVs, so the tiling is one tile per `tile`
       // metres and there is no offset to speak of: the grain runs across a cell
       // edge exactly as it runs across the middle of a cell.
-      slab.diffuseMapTiling = new Vec2(1 / tile, 1 / tile);
-      slab.normalMapTiling = new Vec2(1 / tile, 1 / tile);
-      slab.diffuseMapOffset = new Vec2(0, 0);
-      slab.normalMapOffset = new Vec2(0, 0);
+      setSurfaceMetres(slab, tile);
       // A second sample of the same map, rotated 90 degrees and 2.7x larger.
       // The two periods never line up, so the tile stops reading as a grid even
       // though it is one texture sampled twice.
