@@ -95,6 +95,11 @@ jobs:
           set -euo pipefail
           pnpm shots -- --from 21 --to 21 --shadows off 2>&1 | tee "reports/capture-21-noshadow.txt"
 
+      - name: Capture the tent with the image-based lighting removed
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 21 --to 21 --probe env 2>&1 | tee "reports/capture-21-env.txt"
+
       - name: Capture the tent with the shadow bias zeroed
         run: |
           set -o pipefail
