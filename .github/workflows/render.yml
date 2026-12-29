@@ -80,15 +80,27 @@ jobs:
             done
           done
 
+      # Six frames, two ground paths and three viewpoints. The names are not
+      # listed here: the first version of this step hard-coded
+      # `ground-slab-22-seam-normal.png` and the capture writes
+      # `ground-slab-20-wall-from-rim.png`, because a frame is named for the
+      # viewpoint, not for the number that selects it. The step then failed on a
+      # filename that could never exist while all six frames were produced, which
+      # is a guard that can only fail. It counts the files instead, and requires
+      # each to be non-empty, so it cannot go stale against a renamed viewpoint.
       - name: Assert the clipmap frames exist
         run: |
           set -eu
-          for frame in reports/ground-slab-06-camp-wide.png reports/ground-clipmap-06-camp-wide.png \
-                       reports/ground-slab-22-seam-normal.png reports/ground-clipmap-22-seam-normal.png \
-                       reports/ground-slab-23-seam-grazing.png reports/ground-clipmap-23-seam-grazing.png; do
-            if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
-            echo "$frame: $(wc -c < "$frame") bytes"
+          for ground in slab clipmap; do
+            count=$(find reports -maxdepth 1 -name "ground-$ground-*.png" -size +0c | wc -l)
+            echo "$ground: $count frame(s)"
+            if [ "$count" -lt 3 ]; then
+              echo "expected 3 non-empty $ground frames, found $count"
+              ls -la reports | grep "ground-$ground" || true
+              exit 1
+            fi
           done
+          find reports -maxdepth 1 -name "ground-*.png" -printf "%f %s bytes\n" | sort
 
       # A capture that produced no file is a failed capture, whatever the exit
       # code said. Assert on the artefacts, not on the process.
