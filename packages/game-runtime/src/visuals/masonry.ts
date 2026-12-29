@@ -33,7 +33,13 @@ export interface MasonryContext {
  */
 const stoneMaterial = (lib: MaterialLibrary): StandardMaterial => {
   const material = lib.limestone.clone();
-  (material as StandardMaterial & { useVertexColors?: boolean }).useVertexColors = true;
+  // diffuseVertexColor, not useVertexColors: the second name does not exist in
+  // this engine, so setting it compiles and does nothing. The flag is false by
+  // default and the shader then ignores the COLOR stream entirely, which is how
+  // nine tints in the dig once came out as one flat cream colour.
+  material.diffuseVertexColor = true;
+  material.diffuseVertexColorChannel = "rgb";
+  material.update();
   return material;
 };
 
