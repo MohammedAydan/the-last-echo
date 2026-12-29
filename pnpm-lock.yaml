@@ -257,6 +257,22 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
 
+  packages/babylon-scene:
+    dependencies:
+      '@babylonjs/core':
+        specifier: 9.40.0
+        version: 9.40.0
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vite:
+        specifier: 8.4.6
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)
+
   packages/game-runtime:
     dependencies:
       '@echo/audio-system':
@@ -410,6 +426,9 @@ importers:
         version: 7.1.2
 
 packages:
+
+  '@babylonjs/core@9.40.0':
+    resolution: {integrity: sha512-XWjjp31lrA7Oer6OmMdgoQ8Fs1Zwd9NJFhz8m4J/BX84oJ+gmzPaMQbjl2n5bQR0zwk11CFEyAleBonMw8GF3w==}
 
   '@colors/colors@1.5.0':
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
@@ -1932,6 +1951,8 @@ packages:
     engines: {node: '>=18'}
 
 snapshots:
+
+  '@babylonjs/core@9.40.0': {}
 
   '@colors/colors@1.5.0': {}
 

@@ -36,6 +36,9 @@
     },
     {
       "path": "./tools/capture"
+    },
+    {
+      "path": "./packages/babylon-scene"
     }
   ]
 }
