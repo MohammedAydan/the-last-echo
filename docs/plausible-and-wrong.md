@@ -206,6 +206,30 @@ The tent's guy ropes were **256 triangles with `POSITION` only** — no `TEXCOOR
 
 **The tell:** a surface that reads as flat colour and a material that reads as fine. **The defect hides inside the material's apparent failure**, which is why it survives so long. Check the mesh has UVs before blaming the shader.
 
+### 28. A hand-authored copy of generated data is a stale copy
+
+Colliders had been written by hand next to a manifest that generates the level. `tent_a_body` sat at z 8.5–11.5; `tent_a` is at z 14.6. And `spoil_body` would have stood inside a new ramp and blocked the one slope the player is meant to climb.
+
+**Both were correct when written.** They stopped being correct when the level moved, and nothing connected them to the thing they described.
+
+**The tell:** two sources for one fact where neither is derived from the other. **The fix is not to update the copy — it is to generate it, or to audit it against the source on every build.** A copy with no link to its original is a fact with an expiry date nobody wrote down.
+
+### 29. A mesh without normals does not look faceted, it looks like a bad material
+
+29 primitives across 21 props had no `NORMAL`. PlayCanvas defines `Mesh.calculateNormals()` and **never calls it** — one definition, zero call sites — so a mesh without normals reaches the shader without one.
+
+**That is not flat shading. It is a surface that cannot answer the sun at all.** It reads as a material fault, which is why nobody had looked at the mesh.
+
+**The tell:** the sibling of the missing-UV case. **A primitive missing an attribute does not fail; it renders plausibly and the blame lands on the shader.** Check the mesh carries what the material consumes before touching the material.
+
+### 30. One file holding two meanings
+
+The capture instrument's pose table had a `y` that was **sometimes a ground height and sometimes a final eye height**, with a single `+1.7` added to all of them. Viewpoint 07 ended up 1.3 m inside a tent; 23 was at 3.4 m; 16, 17 and 22 were each exactly 1.7 m too high.
+
+**Two files holding one meaning each is a design. One file holding two meanings is the bug** — and the same bug is not present in the player instrument, which keeps a `+1.7` precisely because there `y` always means the ground.
+
+**The tell:** a field whose meaning depends on which row you are reading. **A convention is only a convention if it holds for every value in the field.**
+
 ---
 
 ## The rules, collected
@@ -234,6 +258,10 @@ The tent's guy ropes were **256 triangles with `POSITION` only** — no `TEXCOOR
 22. **If a property of the rendered result is computed from two files, neither one validates it.** Record the derived number.
 23. **Record provenance, not just scale.** A licence record that names the source is a measurement waiting to be looked up.
 24. **Check the mesh has UVs before blaming the shader.** A primitive without UVs renders flat, and flat reads as a bad material.
+25. **A copy with no link to its original is a fact with an expiry date.** Generate it, or audit it every build.
+26. **A field whose meaning depends on which row you are reading is not a convention.** One meaning per field, or two fields.
+27. **Check the mesh carries what the material consumes** — UVs, normals, colours — before touching the material.
+28. **A convention fix does not fix a value.** Converting a wrong point to a correct format leaves it wrong. The audit that removed the ambiguous `y` checked every viewpoint's *height* and never its *position*, and the one viewpoint that made a capture degenerate was degenerate because of where it stood.
 
 ---
 
@@ -241,7 +269,7 @@ The tent's guy ropes were **256 triangles with `POSITION` only** — no `TEXCOOR
 
 Look at the split honestly:
 
-- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19, 20, 22, 23, 24, 26, 27.
+- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19, 20, 22, 23, 24, 26, 27, 28, 29, 30.
 - **Found by looking at a frame:** 8, 10, 11, 12, 16, 21.
 
 The second list is shorter and it is the one that matters, because **not one of those five was findable by reading code.** A gloss map that reads backwards compiles. A detail normal doing the wrong thing is a valid texture. A canvas that premultiplies alpha is a texture that loads. A camera inside a wall renders a frame. An SSAO radius at the wrong scale is an effect that runs.
