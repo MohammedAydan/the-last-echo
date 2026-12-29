@@ -576,6 +576,78 @@ const main = async (): Promise<void> => {
       }
     }
 
+    // Two frames of the same camera with one variable between them: which source
+    // dominates. The shipped rig is three omni lamps at 1.6 with an 11 m range
+    // against a sun at 1.05, so near the camp the artificial light is stronger
+    // than the sun and a correct cast shadow is a four percent darkening.
+    //
+    // The second frame is a real 22 degree desert: sun dominant, a small sky
+    // fill, and the lamps dropped to what a shadowed camp interior gets rather
+    // than removed, because a tent with no lamp in it is a different scene. The
+    // sun's angle is not touched. Exposure is not touched, and the frame reports
+    // that it was not, so the comparison is fair.
+    if (argument("probe", "off") === "balance") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(1200);
+      const readLights = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const rows: any[] = [];
+        const stack: any[] = [engine.root];
+        while (stack.length > 0) {
+          const node = stack.pop();
+          if (node.light !== undefined && node.light !== null) {
+            rows.push({ name: node.name, type: node.light.type, intensity: node.light.intensity, range: node.light.range ?? null });
+          }
+          for (const child of node.children ?? []) stack.push(child);
+        }
+        const camera = engine.root.findByName("player-camera")?.camera;
+        return {
+          lights: rows,
+          exposure: camera?.toneMapping ?? null,
+          gamma: camera?.gammaCorrection ?? null,
+        };
+      });
+      console.error(`balance shipped: ${JSON.stringify(readLights)}`);
+      const shipped = resolve(REPORTS_DIR, `${prefix}-21-balance-shipped.png`);
+      await page.screenshot({ path: shipped });
+      console.error(`frame stats balance-shipped: ${JSON.stringify(await measureFrame(shipped))}`);
+
+      const applied = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const rows: any[] = [];
+        const stack: any[] = [engine.root];
+        while (stack.length > 0) {
+          const node = stack.pop();
+          if (node.light !== undefined && node.light !== null) {
+            // A real 22 degree desert: the sun carries the scene, the sky fill
+            // stays small, and a lamp is what is left inside a shaded tent at
+            // midday rather than the strongest source in the frame.
+            if (node.name === "sun-light") node.light.intensity = 2.4;
+            else if (node.name === "sky-fill") node.light.intensity = 0.1;
+            else node.light.intensity = 0.5;
+            rows.push({ name: node.name, type: node.light.type, intensity: node.light.intensity, range: node.light.range ?? null });
+          }
+          for (const child of node.children ?? []) stack.push(child);
+        }
+        const camera = engine.root.findByName("player-camera")?.camera;
+        return { lights: rows, exposure: camera?.toneMapping ?? null, gamma: camera?.gammaCorrection ?? null };
+      });
+      console.error(`balance sun-dominant: ${JSON.stringify(applied)}`);
+      await page.waitForTimeout(1200);
+      const sunDominant = resolve(REPORTS_DIR, `${prefix}-21-balance-sun-dominant.png`);
+      await page.screenshot({ path: sunDominant });
+      console.error(`frame stats balance-sun-dominant: ${JSON.stringify(await measureFrame(sunDominant))}`);
+    }
+
     // A cast shadow can only remove the light the shadowed source contributed.
     // The caster's shadow moved the sand by 6 levels on a 140-level frame, about
     // four percent, so the question is not whether the shadow lands but what
