@@ -26,7 +26,7 @@ import type { Cut } from "@echo/terrain";
 import { buildTerrain, terrainMacroTexture, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
-import { cutFor, restingY, supportAt, supportContext } from "./visuals/support.js";
+import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";

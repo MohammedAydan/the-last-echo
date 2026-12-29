@@ -17,13 +17,10 @@
  *     rim.
  */
 import type { StructureSpec } from "@echo/shared-contracts";
-import { createRelief, type Cut } from "@echo/terrain";
-import { pitFloorHeight } from "./structures.js";
+import { createRelief, pitFloorHeight, type Bounds, type Cut } from "@echo/terrain";
 
-export interface Bounds {
-  readonly x: number;
-  readonly z: number;
-}
+export type { Bounds } from "@echo/terrain";
+
 
 /** The ledge an excavation leaves between its opening and its floor. */
 const ledgeFor = (w: number, d: number): number => Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));

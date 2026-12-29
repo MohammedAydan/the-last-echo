@@ -70,7 +70,7 @@ waste; being constrained by a library that does not fit is worse.
 |---|---|---|---|---|---|
 | `geometry` | Rust | hot-path vector/matrix/transform maths, AABB and OBB, BVH build, ray and overlap queries, frustum tests | scene graph, asset formats, engine objects | `glam` for linear algebra, `parry3d` for BVH and shape queries | the wasm ABI and the query surface the game needs |
 | `support` | Rust | "what is under this point": resting height and orientation, stack settling for a placement pass | a physics world, its own colliders, engine raycasts | `parry3d` queries over a snapshot passed in | the rule itself |
-| `terrain` | Rust | heightfield sampling, clipmap and LOD selection, detail density distribution, slope and normals | mesh upload, textures, materials | `noise` for the field, `glam` | clipmap, density policy, LOD policy |
+| `terrain` | Rust | heightfield sampling, noise, the relief and cut-floor heights | mesh upload, textures, materials, tessellation (see section 7) | `noise` for the field, `glam` | the height functions and, later, CDLOD |
 | `validate` | Rust | authoring rules — scale, support, licence, material-on-surface, duplicate ids — each returning an issue with a data path | JSON Schema validation, mutating or "fixing" data | `serde_json`; issues mirror `ContractIssue` | the rules |
 | `physics` | Rust | a narrow deterministic layer over Rapier: fixed-step config, character controller, collision layers, world snapshot export | a second engine, engine objects, gameplay decisions | `rapier3d` | the API surface, determinism, the snapshot format |
 | `scene` | TS | the declarative scene description and its resolver: nodes, world transforms, groups, ordering | rendering, loading, engine types, anything else | nothing exists | the format and the resolver |
@@ -82,8 +82,8 @@ waste; being constrained by a library that does not fit is worse.
 | `loop` | TS | fixed-step accumulator, system order, time scale, pause | rendering, engine callbacks | nothing | the loop |
 | `material` | TS | material descriptors, surface assignment policy, texture channel intent | creating engine materials, sampling textures | nothing | the descriptors |
 | `lighting` | TS | sun, ambient and exposure model, and the shadow budget: which lights cast, texel density, extent and cascade policy | creating lights, shadow maps | nothing | the policy |
-| `kit` | TS | the declarative game definition, systems, lifecycle, wiring | engine imports, business rules | the core libraries and the adapter | the framework |
-| `adapter-playcanvas` | TS | every engine object: materials, lights, cameras, meshes, input events, audio nodes | rules, validation, gameplay decisions | PlayCanvas | the binding |
+| `kit` | TS | conventions first: the scene schema, the validation contract, and a runner that wires one slice (section 5) | engine imports, business rules, a general framework before a second slice needs one | the core libraries and the adapter | the wiring one slice needs, and no more |
+| `adapter-playcanvas` | TS | every engine object: materials, lights, cameras, meshes, input events, audio nodes | rules, validation, gameplay decisions, and everything in the never-wrap list (section 6) | PlayCanvas | the binding |
 
 Packages that stay as they are: `shared-contracts` (types and JSON Schema),
 `level-loader`, `narrative`, `gameplay`. `apps/desktop` keeps the Tauri host;
@@ -96,7 +96,112 @@ A separate `events` package is not worth having until a second consumer exists;
 `kit` owns the bus for now. There is deliberately no `math` package: `glam` is the
 maths, and `geometry` is the part the game calls.
 
-## 4. Adding a library
+## 4. The scene format — the only thing designed up front
+
+Everything else here waits for a second consumer. The scene format is the
+exception, because its invariants are cheap now and expensive to retrofit. They
+come from decisions other engines got wrong once and paid for: Godot replaced
+integer ids with string UIDs in 4.0, and Frostbite's "three schemas" talk is the
+reference for keeping storage and runtime forms apart.
+
+1. **Stable string ids** for every object and every reference. Never an array index.
+2. **Defaults omitted**, so a diff shows intent rather than noise.
+3. **Storage form separate from runtime form**, with a deterministic bake between
+   them. Storage is mergeable and versioned; runtime is flat and packed.
+4. **A schema version and a migration path from day one.**
+5. **References validated at author time and at build time** — never at load time in
+   a shipped build.
+6. **Merge granularity smaller than the file.**
+
+### Where the current level format stands
+
+Audited on `GIZA_FIELD_BASE.level.json`:
+
+| Invariant | Today |
+|---|---|
+| 1 stable string ids | **holds** — 119 entities, every id a string, branded types in `shared-contracts` |
+| 2 defaults omitted | **fails** — 350 optional fields written out across the entities, including `"interactive": false` on props that are not interactive |
+| 3 storage vs runtime, with a bake | **fails** — the manifest is parsed at boot; there is no bake step and no separate runtime form |
+| 4 version and migration | **half** — `schemaVersion: 1` is required and validated; there is no migrator |
+| 5 validated before load | **half** — CI runs `validate:data`, and the shipped runtime validates again at load |
+| 6 merge granularity | **fails** — one 36 KB file holds entities, structures, audio zones, triggers and colliders |
+
+The gap list is recorded here. It is not authorisation for a rewrite: each of the
+four failures needs its own decision, and two of them (3 and 6) change the authoring
+workflow, not just the file.
+
+The pipeline that closes 2, 3 and 4 is designed in `docs/LEVEL_DATA.md`: migrate,
+validate, bake, load. Two of the six are recorded as decisions rather than work.
+Invariant 5 stays as it is — the shipped runtime re-validates on load, and a game
+that loads one level once pays a millisecond for a check that would otherwise be a
+crash on a player's machine. Invariant 6 is deferred because the team size does not
+justify it yet: one 36 KB file is a real problem when two people edit the same level
+in the same week, and that is not today. Revisit it then.
+
+## 5. The framework is conventions first
+
+`@echo/kit`'s first release is not a framework. It is the scene schema, the
+validation contract, and a small runner that wires the libraries in the order one
+vertical slice needs. It becomes a framework when a second slice forces the same
+wiring twice.
+
+The failure mode this avoids is specific. A general engine built ahead of the game
+that needs it has no forcing function, and the tools end up beautiful and unused:
+Our Machinery shut down a well-engineered general engine for exactly that. Sandi
+Metz's rule holds at the library level too — duplication is cheaper than the wrong
+abstraction, and two call sites that look alike are not yet one abstraction.
+
+## 6. The adapter's non-goals
+
+One module imports PlayCanvas; everything else talks to our types. The adapter does
+not wrap:
+
+- entity and transform lifetime,
+- the renderer,
+- asset loading and decoding,
+- the render loop.
+
+These are where a shim is full of incorrect assumptions about data structures,
+calling conventions and lifetime, and where those assumptions propagate — Bungie's
+GDC 2015 account of leaky shims is the reference, and the point is the cost of
+removing one late. A library that needs the engine in order to be tested means the
+seam is in the wrong place. That is the test; the fix is in the library.
+
+## 7. Terrain: decided, not yet built
+
+Terrain is noise and relief today. When it becomes more, the technique is **CDLOD**
+(Strugar 2010): a quadtree of regular grids, one mesh, displacement in the vertex
+shader from a heightmap, and LOD transitions handled by morphing in the vertex shader
+rather than swapping meshes.
+
+Not a geometry clipmap. Clipmap levels are square and concentric, and this world is a
+long thin strip — 800 × 120 m — so large levels would spend half their area on empty
+space beyond the short axis. A quadtree subdivides only where the camera is, and the
+morph closes the crack between rings by construction, so there are no skirts; skirts
+show as a visible line when the camera is near the ground.
+
+For this world: heightmap 3200 × 480 at 0.25 m per texel (about 3 MB at 16-bit),
+leaves of 8 × 8 m with 32 × 32 quads, quadtree depth 7, morph band 15% of the LOD
+distance, one chunk per visible node. Below a 10% band you get popping; well above it
+you lose detail.
+
+Two risks, recorded rather than discovered later. The morph needs a **custom vertex
+shader**, which PlayCanvas does not give us for free, so this is the first place we
+write a shader chunk and that is a decision, not an accident. And popping returns if
+the band is tuned too narrow. Two things to measure before implementing: the real
+height range of the terrain, which sets near and far and the morph distances, and
+whether the 120 m width has a slope, which affects how the tree is oriented.
+
+## 8. What this is not
+
+Two things the research confirmed rather than changed. Content validation in CI is
+standard practice, not excess — Splash Damage run naming, blueprint and asset
+validation in CI, and Epic ship a headless Data Validation plugin — so `@echo/validate`
+being first was right. And we are extracting these libraries from a working game
+rather than designing them from nothing. That is the defensible position, and it is
+not permission to design ahead of the game.
+
+## 9. Adding a library
 
 1. Copy `packages/_template` (TypeScript) or `crates/_template` (Rust→WASM).
 2. Rename the package and the directory.
@@ -115,7 +220,7 @@ maths, and `geometry` is the part the game calls.
 7. If the library takes a dependency, the README says what it is, what it replaces,
    and why we are not writing that part ourselves. No dependency arrives silently.
 
-## 5. What a library ships
+## 10. What a library ships
 
 - `package.json` (TS) or `Cargo.toml` (Rust) with a test that runs on its own.
 - A README that states the problem, the non-goals, the test command, and the
@@ -126,7 +231,7 @@ maths, and `geometry` is the part the game calls.
 - Types on every exported value. `any` is not exported from a library.
 - No engine import, no `@echo/kit` import, no `@echo/adapter-*` import.
 
-## 6. Order of work
+## 11. Order of work
 
 Libraries land bottom-up, because each one is tested against the ones below it:
 

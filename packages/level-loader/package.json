@@ -4,14 +4,20 @@
   "private": true,
   "type": "module",
   "description": "Validates level manifests against the JSON Schema and the asset registry, then resolves them into loadable scene data.",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc -b" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run"
+  },
   "dependencies": {
     "@echo/shared-contracts": "workspace:*",
     "ajv": "8.21.0",
     "ajv-formats": "3.0.1"
   },
   "devDependencies": {
-    "typescript": "7.1.2"
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
   }
 }

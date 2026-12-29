@@ -39,6 +39,9 @@
     },
     {
       "path": "./packages/babylon-scene"
+    },
+    {
+      "path": "./tools/bake"
     }
   ]
 }

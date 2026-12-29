@@ -305,6 +305,9 @@ importers:
       '@echo/shared-contracts':
         specifier: workspace:*
         version: link:../shared-contracts
+      '@echo/support':
+        specifier: workspace:*
+        version: link:../support
       '@echo/terrain':
         specifier: workspace:*
         version: link:../terrain
@@ -347,6 +350,9 @@ importers:
       typescript:
         specifier: 7.1.2
         version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
 
   packages/material:
     devDependencies:
@@ -383,7 +389,39 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
 
+  packages/scene:
+    dependencies:
+      '@echo/level-loader':
+        specifier: workspace:*
+        version: link:../level-loader
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
   packages/shared-contracts: {}
+
+  packages/support:
+    dependencies:
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+      '@echo/terrain':
+        specifier: workspace:*
+        version: link:../terrain
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
 
   packages/terrain:
     devDependencies:
@@ -431,6 +469,16 @@ importers:
       tsx:
         specifier: 4.23.16
         version: 4.23.16
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+
+  tools/bake:
+    dependencies:
+      '@echo/scene':
+        specifier: workspace:*
+        version: link:../../packages/scene
+    devDependencies:
       typescript:
         specifier: 7.1.2
         version: 7.1.2
