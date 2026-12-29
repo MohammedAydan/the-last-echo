@@ -40,6 +40,10 @@ interface EchoInteractionApi {
 interface EchoPlayerApi {
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
   setViewFree?(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  /** Poses the eye at an absolute height. The capture tool's only pose call. */
+  setEye?(eye: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  /** The ground under a point, so a viewpoint's height is a property of the level. */
+  groundAt?(x: number, z: number): number;
   snapshot(): EchoPlayerSnapshot;
   prompt(): { ar: string; en: string; interactionId: string } | null;
 }
