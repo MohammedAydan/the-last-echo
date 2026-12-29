@@ -173,9 +173,22 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     const previous = entries.get(index) ?? [];
     const kept: SubMesh[] = [];
     for (const [kind, bucket] of buckets) {
-      let sub = previous.find((candidate) => candidate.kind === kind);
+      const existing = previous.find((candidate) => candidate.kind === kind);
+      const mesh = existing?.mesh ?? new Mesh(app.graphicsDevice);
+      mesh.clear(true, false);
+      mesh.setPositions(level.positions, 3, level.positions.length / 3);
+      mesh.setUvs(0, level.uvs, 2, level.uvs.length / 2);
+      mesh.setNormals(normals, 3, level.positions.length / 3);
+      mesh.setColors(colours, 4, vertices);
+      mesh.setIndices(new Uint32Array(bucket.indices));
+      mesh.update(PRIMITIVE_TRIANGLES);
+      let sub = existing;
       if (sub === undefined) {
-        const mesh = new Mesh(app.graphicsDevice);
+        // The buffers go in before the mesh instance is made. An instance built
+        // on an empty mesh takes its shader variant from a vertex buffer that
+        // has no colour attribute yet, and filling one in afterwards does not
+        // give the colours back: the ground renders at full brightness with the
+        // tone sitting unused in the buffer.
         const entity = new Entity(`ground-level-${index}-${kind}`);
         entity.addComponent("render", { meshInstances: [new MeshInstance(mesh, materialFor(bucket.surface))] });
         const render = entity.render;
@@ -186,13 +199,6 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
         root.addChild(entity);
         sub = { kind, entity, mesh };
       }
-      sub.mesh.clear(true, false);
-      sub.mesh.setPositions(level.positions, 3, level.positions.length / 3);
-      sub.mesh.setUvs(0, level.uvs, 2, level.uvs.length / 2);
-      sub.mesh.setNormals(normals, 3, level.positions.length / 3);
-      sub.mesh.setColors(colours, 4, vertices);
-      sub.mesh.setIndices(new Uint32Array(bucket.indices));
-      sub.mesh.update(PRIMITIVE_TRIANGLES);
       kept.push(sub);
     }
     // A set that no longer covers this level leaves nothing behind to draw.
@@ -214,8 +220,22 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     // remainder would drag the ground along with the viewer, and at the outer
     // levels that remainder is up to half a 19.2 m cell.
     for (const index of placed.dirty) pending.add(index);
-    // One rebuild per update, innermost first. On a frame where several levels
-    // cross their snap together the rest wait a frame each, which is the
+    // More than one level dirty means the viewer did not walk, it moved: a
+    // spawn, a fast travel, a capture camera being placed. Then every dirty
+    // level is rebuilt in this update, because one-per-update is a steady-state
+    // budget and a discontinuity is not steady state. With the budget applied
+    // to a 42 m jump, 11.0% of the plateau had no level drawn on it four
+    // updates later — a band of nothing between the rebuilt near ground and the
+    // far ground still sitting where the viewer used to be.
+    if (placed.dirty.length > 1) {
+      for (const index of [...pending].sort((a, b) => a - b)) {
+        pending.delete(index);
+        upload(index, centre);
+      }
+      return;
+    }
+    // One rebuild per update, innermost first. On a frame where two levels cross
+    // their snap together while walking, the second waits a frame, which is the
     // difference between a bounded per-frame cost and a spike.
     const next = [...pending].sort((a, b) => a - b)[0];
     if (next === undefined) return;
