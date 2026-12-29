@@ -34,7 +34,7 @@ export const createShadowBudget = (options: {
   readonly camera: Entity;
   /** Metres. Beyond this a caster contributes nothing to the map. */
   readonly distance?: number;
-  /** Metres. A mesh smaller than this across every axis receives but does not cast. */
+  /** Metres. A mesh whose largest axis is below this receives but does not cast. */
   readonly minExtent?: number;
   /** Per-object override, keyed by the id the entity was placed under. */
   readonly overrides?: ReadonlyMap<string, boolean>;
@@ -90,7 +90,11 @@ export const createShadowBudget = (options: {
           for (const instance of entity.render.meshInstances ?? []) {
             const half = (instance as { mesh?: { aabb?: { halfExtents?: { x: number; y: number; z: number } } } }).mesh?.aabb?.halfExtents;
             if (half === undefined) continue;
-            extent = Math.max(extent, Math.min(half.x, half.y, half.z) * 2);
+            // The largest axis, not the smallest. A table top is 2 m by 1 m by
+            // 5 cm, and the shadow it throws is the size of its top; judging it
+            // by its thickness made every flat and thin object stop casting,
+            // which is why nothing in the camp sat on the ground.
+            extent = Math.max(extent, Math.max(half.x, half.y, half.z) * 2);
           }
           if (extent > 0 && extent < minExtent) {
             entity.render.castShadows = false;
