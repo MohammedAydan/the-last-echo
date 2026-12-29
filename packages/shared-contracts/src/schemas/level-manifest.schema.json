@@ -141,6 +141,15 @@
             "exclusiveMinimum": 0,
             "maximum": 100,
             "description": "Uniform scale applied to the asset's authored size."
+          },
+          "foundation": {
+            "description": "How this placement met the ground. Filled by whoever places the piece, never generated.",
+            "enum": [
+              "cut-edge",
+              "cut-floor",
+              "sampled",
+              "fallback-0.44"
+            ]
           }
         },
         "if": {

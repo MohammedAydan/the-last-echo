@@ -39,6 +39,7 @@ interface EchoInteractionApi {
 
 interface EchoPlayerApi {
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  setViewFree?(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
   snapshot(): EchoPlayerSnapshot;
   prompt(): { ar: string; en: string; interactionId: string } | null;
 }

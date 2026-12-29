@@ -15,6 +15,14 @@ import { temporaryAccess, wallColliders } from "@echo/support";
 export interface PlayerRuntime {
   readonly controller: PlayerController;
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  /**
+   * Capture-only. Same argument semantics as setView (a FOOT position, eye
+   * height added), but the per-frame camera sync is suspended, so the picture
+   * is of the scene rather than of the movement code. The controller still
+   * simulates; nothing reads its eye until clearViewFree() is called.
+   */
+  setViewFree(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  clearViewFree(): void;
   snapshot(): PlayerSnapshot;
   prompt(): { ar: string; en: string; interactionId: InteractionId } | null;
   dispose(): void;
@@ -140,6 +148,8 @@ export const createPlayerRuntime = (options: {
     return input;
   };
 
+  let viewFree = false;
+
   app.on("update", (dt: number) => {
     const input = readInput();
     const step = controller.update(dt, input);
@@ -147,6 +157,7 @@ export const createPlayerRuntime = (options: {
       // Phase 2 turns this into audio; the event is already the audio contract's.
       app.fire("echo:footstep", step);
     }
+    if (viewFree) return;
     const eye = controller.cameraEye();
     camera.setPosition(eye[0], eye[1], eye[2]);
     const snapshot = controller.snapshot();
@@ -159,6 +170,14 @@ export const createPlayerRuntime = (options: {
       controller.teleport(position, yawDegrees, pitchDegrees);
       camera.setPosition(position[0], position[1] + 1.7, position[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
+    },
+    setViewFree: (position, yawDegrees, pitchDegrees) => {
+      viewFree = true;
+      camera.setPosition(position[0], position[1] + 1.7, position[2]);
+      camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
+    },
+    clearViewFree: () => {
+      viewFree = false;
     },
     snapshot: () => controller.snapshot(),
     prompt: () => {
