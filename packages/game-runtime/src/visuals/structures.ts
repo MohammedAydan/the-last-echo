@@ -303,6 +303,12 @@ const cutFace = (
   // 2.7 m they are too coarse to read as grit. The bedding comes from the
   // geometry and the tint, so the finer normal does not fight it.
   material.normalMapTiling = new Vec2(2.2, 2.2);
+  // The detail normal is the grain a hand sees at arm's length. Its tiling is a
+  // multiple of the surface's own, so it has to be set wherever that is set: a
+  // cloned material otherwise carries the descriptor's number into a mesh whose
+  // UVs are in different units, and the grain comes out at a size that looks
+  // plausible and is wrong.
+  material.normalDetailMapTiling = new Vec2(8.8, 8.8);
   material.aoMapTiling = new Vec2(1, 1);
   // A cut face in dry sun does not have a specular sheen. The limestone set is
   // scanned for a dressed stone surface and its gloss puts a highlight on the
@@ -443,6 +449,9 @@ const pitFloor = (
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
+  // UVs here are already in 0.8 m units, so one repeat is 0.8 m and the grain
+  // sits at a quarter of that: the scale of a trowel scrape, not of a texture.
+  material.normalDetailMapTiling = new Vec2(4, 4);
   // Dug earth is matte. A gloss here catches the sky and reads as a varnished
   // table, which is the loudest thing wrong with a floor lit from above.
   material.gloss = 0.02;
@@ -1596,6 +1605,9 @@ const spoilCone = (
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
+  // UVs here are already in 0.8 m units, so one repeat is 0.8 m and the grain
+  // sits at a quarter of that: the scale of a trowel scrape, not of a texture.
+  material.normalDetailMapTiling = new Vec2(4, 4);
   // A metalness material with no environment atlas renders black, and a heap is
   // not metal: the excavated sand set's own metalness map is a photograph, not
   // a material property.
