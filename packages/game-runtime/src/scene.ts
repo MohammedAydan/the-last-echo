@@ -23,7 +23,7 @@ import { detectSoftwareRenderer } from "./bench/collector.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, groundMacro, horizonColour, type GroundSurface } from "./visuals/site.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
-import { createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
+import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
@@ -81,6 +81,12 @@ const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, t
   const material = base.clone();
   adoptMaps(material, maps);
   return { kind, material, tileMetres };
+};
+
+/** 0 below `edge0`, 1 above `edge1`, smooth in between. */
+const smoothstep = (edge0: number, edge1: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
 };
 
 const insideCut = (cuts: readonly Cut[], x: number, z: number, margin: number): boolean =>
@@ -193,8 +199,25 @@ export const buildScene = (
   // ends on cell edges, and at a grazing angle a dark flat patch with straight
   // edges reads as a hole in the ground. A dried pool needs its own mesh with
   // its own soft edge, not a material swap in the grid.
+  // The trampled clearing round the camp is not a circle. Traffic pushes its
+  // edge out along the paths between the tents and the spoil, and leaves it
+  // ragged where nobody walks, so the boundary is a radius warped by noise
+  // rather than a radius. It is also not a step: the weight runs from 1 in the
+  // middle to 0 outside over eight metres, and that weight is what the ground
+  // material mixes dust and sand by. A one-cell transition reads as a painted
+  // circle however finely it is quantised.
+  const CLEARING_RADIUS = 16;
+  const CLEARING_BLEND = 8;
+  const clearingAt = (x: number, z: number): number => {
+    const distance = Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]);
+    const warp =
+      (fbm(x / 9, z / 9, 3, 2, 47.3) - 0.5) * 10 +
+      (fbm(x / 23, z / 23, 2, 2, 12.7) - 0.5) * 8;
+    const edge = distance - warp;
+    return 1 - smoothstep(CLEARING_RADIUS - CLEARING_BLEND / 2, CLEARING_RADIUS + CLEARING_BLEND / 2, edge);
+  };
   const surfaceAt = (x: number, z: number): GroundSurface => {
-    if (Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]) < 16) return groundSets.dust;
+    if (clearingAt(x, z) >= 0.5) return groundSets.dust;
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
     return groundSets.ripples;
   };
@@ -229,6 +252,7 @@ export const buildScene = (
       height: plateauHeight,
       surface: surfaceAt,
       tone: (x, z) => groundMacro(x, z, CAMP_CENTRE),
+      blend: clearingAt,
       centre: CAMP_CENTRE,
     });
   } else {

@@ -50,6 +50,13 @@ export interface ClipmapGroundOptions {
    * in a flat tone against a varied one.
    */
   readonly tone: (x: number, z: number) => number;
+  /**
+   * How much of the nearer ground set covers a point, 0 to 1, written into the
+   * vertex colour's alpha for the ground material to mix by. It is inert until
+   * a material reads it: the colour's rgb is already the tone, and alpha is the
+   * one channel left that nothing else uses.
+   */
+  readonly blend?: (x: number, z: number) => number;
   readonly centre: readonly [number, number];
   readonly config?: ClipmapConfig;
 }
@@ -161,7 +168,7 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
       colours[v * 4] = tone;
       colours[v * 4 + 1] = tone * 0.995;
       colours[v * 4 + 2] = tone * 0.988;
-      colours[v * 4 + 3] = 1;
+      colours[v * 4 + 3] = options.blend === undefined ? 1 : options.blend(level.positions[v * 3] as number, level.positions[v * 3 + 2] as number);
     }
 
     // Which ground set each triangle is in, decided at the triangle's own centre
