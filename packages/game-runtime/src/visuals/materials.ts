@@ -33,6 +33,7 @@ import {
   ropeHeight,
   sandCutHeight,
   sandGrain,
+  farSandHeight,
   sandHeight,
   steelHeight,
   STRATA_COLOURS,
@@ -94,6 +95,8 @@ const STRATA: readonly Rgb[] = STRATA_COLOURS.map((colour) => [colour[0], colour
 
 export interface MaterialLibrary {
   readonly sand: StandardMaterial;
+  /** The far ground's sand: the same palette at a scale a pixel can resolve at 40 m. */
+  readonly farSand: StandardMaterial;
   readonly sandBox: StandardMaterial;
   readonly sandCut: StandardMaterial;
   readonly sandCutBox: StandardMaterial;
@@ -419,6 +422,29 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
 export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const sandDescriptor = materialById("sand");
   const surfaces = {
+    farSand: surface(
+      app,
+      {
+        // 256 over a 12 m tile is 47 mm a texel, and this layer is only ever seen
+        // from 40 m outward, where one pixel covers 1.2 m of ground: a finer map
+        // would be minified to its mean before it reached the screen.
+        size: 256,
+        height: farSandHeight,
+        // 12 degrees. The near sand's 26 is the steep face of a wind ripple; at
+        // this scale the relief is a dune face, and a ripple's angle on a 6 m
+        // swell would read as noise rather than as ground.
+        tiltDegrees: 12,
+        cavity: 0.18,
+        tint: (height, u, v) => {
+          const drift = fbm(u, v, 2, 2, 88.1) * 0.12 + 0.94;
+          // Iron-stained ground goes red in the hollows and pale on the crests,
+          // which is the hue shift the near ground carries at 40 m.
+          const warm = 0.97 + (1 - height) * 0.09;
+          return scale([SAND[0] * warm, SAND[1], SAND[2] * (2 - warm)] as Rgb, drift * (0.9 + height * 0.16));
+        },
+      },
+      materialById("sand").channels.roughness,
+    ),
     sand: surface(
       app,
       {
@@ -598,6 +624,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const canvasCloth = makeMaterial(surfaces.canvas, materialById("canvasCloth"), detailForSurface("canvas"));
   const tarp = makeMaterial(surfaces.tarp, materialById("tarp"), detailForSurface("tarp"));
   const steel = makeMaterial(surfaces.steel, materialById("steel"), detailForSurface("steel"));
+  const farSand = makeMaterial(surfaces.farSand, materialById("sand"), detailForSurface("sand"));
   const strata = makeMaterial(surfaces.strata, materialById("strata"), detailForSurface("strata"));
   const rope = makeMaterial(surfaces.rope, materialById("rope"), detailForSurface("rope"));
   const accent = makeMaterial(surfaces.accent, materialById("accent"), detailForSurface("accent"));
@@ -649,11 +676,12 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   dust.useFog = true;
   dust.update();
 
-  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust];
+  const materials = [sand, farSand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust];
   const textures = [...Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal, entry.gloss]), detail.grain, detail.fibre, detail.sand];
 
   return {
     sand,
+    farSand,
     sandBox,
     sandCut,
     sandCutBox,

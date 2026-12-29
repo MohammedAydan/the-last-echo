@@ -62,6 +62,27 @@ export const sandGrain: Sample = (u, v) => {
   const pits = 1 - Math.min(1, folded);
   return grains * 0.5 + pits * 0.3 + crust * 0.2;
 };
+/**
+ * The far ground's own sand, at the scale a pixel can still resolve there.
+ *
+ * At 40 m from a 1.8 m eye one pixel row covers about 1.2 m of ground along
+ * depth, and at 60 m it covers 2.6: the 1.2 m tile is at or below one pixel and
+ * the mips have averaged it to a single value, which is why the ground past the
+ * plateau reads as one flat colour. What a surface needs there is content at
+ * 4-8 m, which is 4 to 8 pixels along depth at that incidence, so this field
+ * carries nothing finer than about 3 m and nothing coarser than the tile.
+ *
+ * It is the same wind as the near ground: the crests run across the same axis as
+ * the ripple, because a far dune field that disagrees with the ripple under the
+ * player's feet about which way the wind blows is two deserts.
+ */
+export const farSandHeight: Sample = (u, v) => {
+  const drift = fbm(u, v, 2, 3, 91.7);
+  const swell = fbm(u, v, 4, 2, 33.1);
+  const crest = Math.pow(Math.sin((v * 2 + fbm(u, v, 3, 2, 7.3) * 0.9) * Math.PI * 2) * 0.5 + 0.5, 1.4);
+  return drift * 0.5 + swell * 0.24 + crest * 0.26;
+};
+
 /** Excavated sand: coarser, clumpier, less ripple, darker. */
 export const sandCutHeight: Sample = (u, v) => {
   const clumps = fbm(u, v, 12, 4, 51.7);
