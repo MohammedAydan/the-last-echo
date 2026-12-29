@@ -9,6 +9,7 @@ import { CULLFACE_NONE, Color, Entity, Vec2, type Application } from "playcanvas
 import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
 import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
+import { hash } from "./scatter.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
 
@@ -684,16 +685,33 @@ const pitInterior = (
   }
 
   // The floor of a dug pit is gravel, chips and dust, not a poured slab.
+  //
+  // Placed by hash, not by a modular walk. `(index * 73) % 31` and
+  // `(index * 47) % 29` are coprime steps that look random in the source and lay
+  // out a lattice on the ground: 46 evenly spaced dots, which is what a frame of
+  // this floor showed. The size was `((index * 19) % 7) / 7`, seven values
+  // cycling, and the eye finds the repeat. Both are hashed now.
+  //
+  // Two thirds of the chips used to be pale limestone. A rounded lump reads
+  // 40-50 luminance above the flat, raked floor beside it even when it is sand
+  // coloured, because a sphere's top faces the sun square-on; at one in three
+  // pale the floor read as littered with bright points. One in six now, and each
+  // chip is bedded 45% into the floor instead of resting on it: a chip lying on
+  // the surface is a pebble someone put there, a chip bedded in it is ground.
   for (let index = 0; index < 46; index += 1) {
-    const across = ((index * 73) % 31) / 31 - 0.5;
-    const along = ((index * 47) % 29) / 29 - 0.5;
-    const size = 0.04 + ((index * 19) % 7) / 7 * 0.09;
+    const across = hash(index, 11, 23) - 0.5;
+    const along = hash(index, 12, 23) - 0.5;
+    const size = 0.035 + hash(index, 13, 23) * 0.095;
+    const x = across * floorW * 0.94;
+    const z = along * floorD * 0.94;
     ball(
       group,
       `floor-gravel-${index}`,
       [size, size * 0.5, size * 0.8],
-      [across * floorW * 0.94, floorY + size * 0.15, along * floorD * 0.94],
-      index % 3 === 0 ? ctx.lib.limestone : ctx.lib.sandCutBox,
+      // A sphere scaled to `size * 0.5` high has a radius of `size * 0.25`, so
+      // this puts 45% of it under the floor and leaves the top 55% proud.
+      [x, pitFloorHeight(floorW, floorD, floorY, x, z) + size * 0.025, z],
+      index % 6 === 0 ? ctx.lib.limestone : ctx.lib.sandCutBox,
       false,
     );
     count += 1;
