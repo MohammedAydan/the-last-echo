@@ -206,7 +206,11 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     intensity: 0.12,
     castShadows: false,
   });
-  fill.setEulerAngles(-38, SUN_AZIMUTH_DEG + 165, 0);
+  // The same convention as the sun above: a directional light points along its
+  // node's -Y, so the pitch is 90 minus the elevation it should have. At -38 it
+  // was sitting at 52 degrees instead of 38, which is a fill from closer to
+  // overhead than intended.
+  fill.setEulerAngles(90 - 38, SUN_AZIMUTH_DEG + 165, 0);
   parent.addChild(fill);
 
   const fog = app.scene.fog;
