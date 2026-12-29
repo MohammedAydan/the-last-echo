@@ -255,7 +255,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.ambience.generator"),
     bus: "ambience",
-    variants: [asset("audio.ambience.generator_v1")],
+    variants: [asset("audio.ambience.generator_petrol_pd")],
     gainDb: -10,
     pitchJitterCents: 0,
     spatial: true,

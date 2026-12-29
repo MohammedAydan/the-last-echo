@@ -2106,8 +2106,8 @@
         12.6
       ],
       "loop": true,
-      "gainDb": -6,
-      "maxDistance": 26
+      "gainDb": -10,
+      "maxDistance": 25
     },
     {
       "id": "camp_air",
