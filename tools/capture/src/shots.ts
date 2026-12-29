@@ -611,10 +611,12 @@ const main = async (): Promise<void> => {
         const tent = engine.root.findByName("structure:tent_a");
         if (tent === null || tent === undefined) return { error: "no structure:tent_a" };
         let instances = 0;
+        let wasCasting = 0;
         const visit = (node: any): void => {
           const list = node.render?.meshInstances;
           if (Array.isArray(list)) {
             for (const instance of list) {
+              if (instance.castShadow === true) wasCasting += 1;
               instance.castShadow = false;
               instances += 1;
             }
@@ -622,9 +624,19 @@ const main = async (): Promise<void> => {
           for (const child of node.children ?? []) visit(child);
         };
         visit(tent);
-        return { castingOff: true, instances };
+        return { castingOff: true, instances, wasCasting };
       });
       console.error(`shadow caster: ${JSON.stringify(hidden)}`);
+      // A zero here makes the whole comparison vacuous: if the caster was never
+      // casting, turning its casting off changes nothing and a clean zero would
+      // mean "this was never a caster", not "there is no shadow". The run has to
+      // say which of those it demonstrated.
+      const wasCasting = Number((hidden as { wasCasting?: number }).wasCasting ?? 0);
+      if (wasCasting === 0) {
+        throw new Error(
+          `vacuous probe: structure:tent_a has ${String((hidden as { instances?: number }).instances ?? 0)} mesh instance(s) and none of them were casting, so hiding the shadow proves nothing`,
+        );
+      }
       await page.waitForTimeout(1200);
       const withoutCaster = resolve(REPORTS_DIR, `${prefix}-21-shadow-without.png`);
       await page.screenshot({ path: withoutCaster });
