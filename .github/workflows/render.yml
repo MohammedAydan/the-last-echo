@@ -30,6 +30,27 @@ jobs:
       ECHO_CHROME_PATH: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: the staleness check below is an ancestry test, and a
+          # shallow clone cannot answer one. It would fail closed, turning every
+          # render red rather than quietly passing.
+          fetch-depth: 0
+
+      # A frame from a tree that is behind main is a frame about code nobody is
+      # playing. The pull_request path renders GitHub's merge commit, which
+      # contains main by construction, so it cannot be stale; a workflow_dispatch
+      # run checks out the branch alone, and that is the path this refuses. The
+      # capture stamps every frame with its commit for the same reason: the pit
+      # interior was once read as evidence about main while rendered from a
+      # branch forty commits behind it.
+      - name: Refuse a base that is behind main
+        run: |
+          set -eu
+          git fetch origin main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "::error::HEAD $(git rev-parse --short HEAD) does not contain origin/main; this render would describe a stale tree"
+            exit 1
+          fi
 
       - uses: pnpm/action-setup@v4
         with:
