@@ -6,12 +6,23 @@
  * instead of a hard line, and ground geometry that can have holes in it.
  */
 import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
-import { createRelief, fbm, type Cut } from "@echo/terrain";
+import { createRelief, type Cut } from "@echo/terrain";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
+import { isTwoSetGround, setSurfaceMetres } from "./materials.js";
+import { groundMacroTone } from "./ground-tone.js";
 
 export const SUN_AZIMUTH_DEG = 14;
 export const SUN_ELEVATION_DEG = 22;
+/**
+ * How far the sun's shadow map reaches, in metres.
+ *
+ * Exported because it is an invariant, not a taste: the caster budget in
+ * `boot.ts` decides which objects pay for a shadow draw, and a budget that
+ * reaches further than the map is paying for draws the map has no pixels to
+ * show. The two numbers are one number, so they are one constant.
+ */
+export const SUN_SHADOW_DISTANCE = 32;
 // The haze takes the dust colour measured from aarfontein_sunrise one degree
 // above the horizon on the anti-sun side, #c4a898, converted to linear because
 // that is the space the fog and the clear colour are applied in. The sun side
@@ -175,7 +186,7 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     // only source: it is the key, not the whole exposure.
     intensity: 1.05,
     castShadows: true,
-    shadowDistance: 32,
+    shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
     shadowType: SHADOW_PCF3,
     // shadowBias is in normalised depth, so it scales with the shadow camera's
@@ -184,7 +195,16 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     shadowBias: 0.2,
     normalOffsetBias: 0.05,
   });
-  sun.setEulerAngles(-SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
+  // PlayCanvas aims a directional light along its node's -Y, not its -Z: the
+  // renderer takes the world matrix's Y column and negates it
+  // (`wtm.getY(directional._direction).mulScalar(-1)` in the engine). Aiming
+  // this node with the sun's elevation as a pitch therefore put the light at
+  // 90 - elevation, which is 68 degrees above the horizon instead of 22: the
+  // scene was lit from almost overhead, the sky's own sun disc sat where the
+  // light was not, and no shadow ever fell where the sun said it should. The
+  // pitch that puts -Y along the sun is 90 - elevation, and the azimuth is
+  // unchanged because it is a rotation about the axis the engine reads.
+  sun.setEulerAngles(90 - SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
   sun.setLocalPosition(0, 40, 0);
   parent.addChild(sun);
 
@@ -195,7 +215,11 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     intensity: 0.12,
     castShadows: false,
   });
-  fill.setEulerAngles(-38, SUN_AZIMUTH_DEG + 165, 0);
+  // The same convention as the sun above: a directional light points along its
+  // node's -Y, so the pitch is 90 minus the elevation it should have. At -38 it
+  // was sitting at 52 degrees instead of 38, which is a fill from closer to
+  // overhead than intended.
+  fill.setEulerAngles(90 - 38, SUN_AZIMUTH_DEG + 165, 0);
   parent.addChild(fill);
 
   const fog = app.scene.fog;
@@ -302,23 +326,6 @@ export interface GroundSurface {
  * It fades in away from the camp: the ground the player walks on keeps the
  * pixel it had, and what changes is the distance.
  */
-const MACRO_SPAN = 40;
-export const groundMacro = (x: number, z: number, camp: readonly [number, number]): number => {
-  const away = Math.hypot(x - camp[0], z - camp[1]);
-  const fade = Math.min(1, Math.max(0, (away - 6) / 20));
-  if (fade <= 0) return 1;
-  const u = x / MACRO_SPAN / 8;
-  const v = z / MACRO_SPAN / 8;
-  const broad = fbm(u, v, 4, 3, 91.7);
-  const fine = fbm(u, v, 12, 2, 33.1);
-  // Vertex colour only darkens: the engine clamps the attribute at 1.0, so a
-  // value above white does nothing at all. The field therefore runs from 1.0
-  // down to 0.82 and the far ground keeps its structure instead of its
-  // brightness.
-  const tone = broad * 0.75 + fine * 0.25;
-  return 1 - 0.30 * tone * fade;
-};
-
 export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2, camp: readonly [number, number] = [0, 0]): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
@@ -370,20 +377,20 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // it was authored at however big the slab is. A shared material would
       // stretch one tile across two hundred metres.
       const tile = surface.tileMetres;
+      // A material that mixes a second set keeps the detail slot for that set and
+      // carries its own second sample of the tile inside its albedo chunk.
+      const twoSet = isTwoSetGround(surface.material);
       const slab = surface.material.clone();
       slab.diffuseVertexColor = true;
       // One texture space for the whole plateau, not one per slab. The mesh
       // below carries world-metre UVs, so the tiling is one tile per `tile`
       // metres and there is no offset to speak of: the grain runs across a cell
       // edge exactly as it runs across the middle of a cell.
-      slab.diffuseMapTiling = new Vec2(1 / tile, 1 / tile);
-      slab.normalMapTiling = new Vec2(1 / tile, 1 / tile);
-      slab.diffuseMapOffset = new Vec2(0, 0);
-      slab.normalMapOffset = new Vec2(0, 0);
+      setSurfaceMetres(slab, tile);
       // A second sample of the same map, rotated 90 degrees and 2.7x larger.
       // The two periods never line up, so the tile stops reading as a grid even
       // though it is one texture sampled twice.
-      if (slab.diffuseMap !== null) {
+      if (slab.diffuseMap !== null && !twoSet) {
         slab.diffuseDetailMap = slab.diffuseMap;
         slab.diffuseDetailMapTiling = new Vec2(1 / (tile * 2.7), 1 / (tile * 2.7));
         slab.diffuseDetailMapRotation = 90;
@@ -424,10 +431,10 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
           normals[at * 3 + 2] = -dz / length;
           uvs[at * 2] = px;
           uvs[at * 2 + 1] = pz;
-          const tone = groundMacro(px, pz, camp);
-          colours[at * 4] = tone;
-          colours[at * 4 + 1] = tone * 0.995;
-          colours[at * 4 + 2] = tone * 0.988;
+          const tone = groundMacroTone(px, pz, camp);
+          colours[at * 4] = tone.r;
+          colours[at * 4 + 1] = tone.g;
+          colours[at * 4 + 2] = tone.b;
           colours[at * 4 + 3] = 1;
         }
       }
