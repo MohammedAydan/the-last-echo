@@ -27,6 +27,7 @@ import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
+import { bakeSandbagContact, type ContactBakeResult } from "./visuals/contact-bake.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -44,6 +45,8 @@ export interface SceneHandle {
   readonly terrain: TerrainHandle | null;
   /** Instanced ground debris for the first 50 m, null when none was delivered. */
   readonly scatter: ScatterHandle | null;
+  /** What the sandbag contact bake wrote, for the capture probe. */
+  readonly sandbagContact: ContactBakeResult;
   readonly environment: SceneEnvironment;
   dispose(): void;
 }
@@ -247,6 +250,9 @@ export const buildScene = (
 
   const standInMaterials: StandardMaterial[] = [];
   const propGroups = new Map<string, Entity[]>();
+  // Bags keep their own entity so the contact bake can give each one its own
+  // vertex colours: the darkening follows the bag that actually touches.
+  const sandbags: Entity[] = [];
   // One grade per asset, not per entity: the instances of a container share
   // materials, so grading the first one already covers the other eighty-five.
   const graded = new Set<string>();
@@ -328,6 +334,7 @@ export const buildScene = (
         propGroups.set(entity.asset.assetId, bucket);
         continue;
       }
+      if (keepOwnShadow) sandbags.push(loaded);
       root.addChild(loaded);
       continue;
     }
@@ -348,6 +355,22 @@ export const buildScene = (
     node.setEulerAngles(0, entity.yaw, 0);
     root.addChild(node);
   }
+
+  // Contact darkening, in the mesh rather than the shadow map. The bands are
+  // metres and they were measured against the frame: at the stack's 1.5 to 6 m
+  // from the camera a 1600x900 frame at 68 degrees covers 667 / distance pixels
+  // per metre, so 0.025 m of band is 3 to 11 pixels, which survives the render.
+  // 0.05 m was tried first and darkened 65 percent of every bag's vertices: the
+  // stack came out 19 percent darker overall with a narrower spread (p25-p75
+  // 42.9 levels against 52.4), because a band that wide is a dark bag rather
+  // than a dark line. At 0.025 m the darkening covers 41 percent of the vertices
+  // and the rest keep their albedo.
+  const sandbagContact = bakeSandbagContact(app, sandbags, {
+    bottomBand: 0.025,
+    contactBand: 0.025,
+    strength: 0.6,
+    tintSpread: 0.16,
+  });
 
   const scatter = scatterPieces.length === 0
     ? null
@@ -447,6 +470,7 @@ export const buildScene = (
     structureNodeCount,
     terrain,
     scatter,
+    sandbagContact,
     environment: {
       materials,
       dispose: () => {
