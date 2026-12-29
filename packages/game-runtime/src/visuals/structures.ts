@@ -643,9 +643,83 @@ const pitInterior = (
     { x: floorW * 0.3, z: -floorD * 0.34, w: 1.9, h: 0.44, d: 1.4 },
     { x: floorW * 0.12, z: floorD * 0.3, w: 1.4, h: 0.3, d: 1.1 },
   ];
-  for (const [index, heap] of heaps.entries()) {
-    ball(group, `spoil-heap-${index}`, [heap.w, heap.h, heap.d], [heap.x, floorY + heap.h * 0.22, heap.z], ctx.lib.sandCutBox);
-    count += 1;
+  //
+  // A heap is not a squashed sphere. It is what a spade threw: a concave slope
+  // at the angle of repose, a toe that spills out onto the floor where the last
+  // load ran, and a ridge where the load went over the top. A lens has none of
+  // those, and these are the largest objects on the floor, so it is the shape a
+  // player reads from the rim in every frame. Each heap is a polar grid: the
+  // slope is `H * (1 - t)^1.55`, the outermost ring flares to a toe at floor
+  // level, and a bump off centre is the ridge. All three heaps are one mesh.
+  {
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    const rings = 7;
+    const segments = 26;
+    for (const [index, heap] of heaps.entries()) {
+      const reach = Math.max(heap.w, heap.d) * 0.5;
+      const base = positions.length / 3;
+      for (let ring = 0; ring <= rings; ring += 1) {
+        const t = ring / rings;
+        for (let segment = 0; segment <= segments; segment += 1) {
+          const angle = (segment / segments) * Math.PI * 2;
+          const wobble = 0.86 + 0.28 * hash(index * 97 + segment, ring + 7, 71);
+          // The toe flares: the last ring is 22% wider than the slope above it.
+          const radius = reach * t * wobble * (1 + 0.22 * t ** 4);
+          const x = heap.x + Math.cos(angle) * radius;
+          const z = heap.z + Math.sin(angle) * radius;
+          // The floor under this point, so the toe meets the sand everywhere
+          // instead of on one sampled height.
+          const floorHere = pitFloorHeight(floorW, floorD, floorY, x, z);
+          const slope = heap.h * (1 - t) ** 1.55;
+          // The ridge: the last load went over the top, off centre.
+          const dx = x - (heap.x + heap.w * 0.16);
+          const dz = z - (heap.z + heap.d * 0.1);
+          const ridge = 0.22 * heap.h * Math.exp(-(dx * dx + dz * dz) / (0.09 * reach * reach)) * (1 - t) ** 0.4;
+          positions.push(x, floorHere + slope + ridge, z);
+          uvs.push(x * 0.4, z * 0.4);
+        }
+      }
+      for (let ring = 0; ring < rings; ring += 1) {
+        for (let segment = 0; segment < segments; segment += 1) {
+          const a = base + ring * (segments + 1) + segment;
+          const b = a + 1;
+          const c = a + segments + 1;
+          const d = c + 1;
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+    }
+    // Smooth normals from the faces: a heap has no flat faces to shade.
+    const normals = new Array<number>(positions.length).fill(0);
+    for (let triangle = 0; triangle < indices.length; triangle += 3) {
+      const ia = indices[triangle]! * 3;
+      const ib = indices[triangle + 1]! * 3;
+      const ic = indices[triangle + 2]! * 3;
+      const ux = positions[ib]! - positions[ia]!;
+      const uy = positions[ib + 1]! - positions[ia + 1]!;
+      const uz = positions[ib + 2]! - positions[ia + 2]!;
+      const vx = positions[ic]! - positions[ia]!;
+      const vy = positions[ic + 1]! - positions[ia + 1]!;
+      const vz = positions[ic + 2]! - positions[ia + 2]!;
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
+      for (const vertex of [ia, ib, ic]) {
+        normals[vertex] = normals[vertex]! + nx;
+        normals[vertex + 1] = normals[vertex + 1]! + ny;
+        normals[vertex + 2] = normals[vertex + 2]! + nz;
+      }
+    }
+    for (let vertex = 0; vertex < normals.length; vertex += 3) {
+      const length = Math.hypot(normals[vertex]!, normals[vertex + 1]!, normals[vertex + 2]!) || 1;
+      normals[vertex] = normals[vertex]! / length;
+      normals[vertex + 1] = normals[vertex + 1]! / length;
+      normals[vertex + 2] = normals[vertex + 2]! / length;
+    }
+    meshEntity(ctx.app, group, "spoil-heaps", { positions, normals, uvs, indices }, ctx.lib.sandCutBox);
+    count += heaps.length;
   }
 
   // Spoil along the foot of the face, heaviest where the wall is tallest.
