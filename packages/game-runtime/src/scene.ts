@@ -359,11 +359,16 @@ export const buildScene = (
   // Contact darkening, in the mesh rather than the shadow map. The bands are
   // metres and they were measured against the frame: at the stack's 1.5 to 6 m
   // from the camera a 1600x900 frame at 68 degrees covers 667 / distance pixels
-  // per metre, so 0.05 m of band is 6 to 22 pixels, which survives the render.
+  // per metre, so 0.025 m of band is 3 to 11 pixels, which survives the render.
+  // 0.05 m was tried first and darkened 65 percent of every bag's vertices: the
+  // stack came out 19 percent darker overall with a narrower spread (p25-p75
+  // 42.9 levels against 52.4), because a band that wide is a dark bag rather
+  // than a dark line. At 0.025 m the darkening covers 41 percent of the vertices
+  // and the rest keep their albedo.
   const sandbagContact = bakeSandbagContact(app, sandbags, {
-    bottomBand: 0.04,
-    contactBand: 0.05,
-    strength: 0.55,
+    bottomBand: 0.025,
+    contactBand: 0.025,
+    strength: 0.6,
     tintSpread: 0.16,
   });
 
