@@ -16,7 +16,7 @@
  * snap actually moves. Rebuilding everything on every cell crossing would
  * rebuild the whole surface thirty-three times a second at walking pace.
  */
-import { Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, StandardMaterial, Vec2, type Application } from "playcanvas";
+import { Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, StandardMaterial, type Application } from "playcanvas";
 import {
   buildClipmapLevel,
   clipmapStats,
@@ -29,6 +29,8 @@ import {
   type Rect,
 } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
+import { setSurfaceMetres } from "./materials.js";
+import type { MacroTone } from "./ground-tone.js";
 import type { GroundSurface } from "./site.js";
 
 export interface ClipmapGroundOptions {
@@ -49,7 +51,7 @@ export interface ClipmapGroundOptions {
    * carries on the other side of the plateau edge. Without it the plateau ends
    * in a flat tone against a varied one.
    */
-  readonly tone: (x: number, z: number) => number;
+  readonly tone: (x: number, z: number) => MacroTone;
   /**
    * How much of the nearer ground set covers a point, 0 to 1, written into the
    * vertex colour's alpha for the ground material to mix by. It is inert until
@@ -129,21 +131,13 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     const found = materials.get(surface.kind);
     if (found !== undefined) return found;
     const material = surface.material.clone();
-    const tiling = new Vec2(1 / surface.tileMetres, 1 / surface.tileMetres);
-    material.diffuseMapTiling = tiling;
-    material.normalMapTiling = new Vec2(tiling.x, tiling.y);
-    material.diffuseMapOffset = new Vec2(0, 0);
-    material.normalMapOffset = new Vec2(0, 0);
-    // A second sample of the same albedo, rotated 90 degrees and 2.7x larger, so
-    // the two periods never line up and the tile stops reading as a grid. The
-    // slab path has carried this from the start and the clipmap did not, which
-    // is a whole layer of the surface missing rather than a lighting difference.
-    if (material.diffuseMap !== null) {
-      material.diffuseDetailMap = material.diffuseMap;
-      material.diffuseDetailMapTiling = new Vec2(1 / (surface.tileMetres * 2.7), 1 / (surface.tileMetres * 2.7));
-      material.diffuseDetailMapRotation = 90;
-      material.diffuseDetailMode = "overlay";
-    }
+    // The set's metres go through the one function that sets them, which is what
+    // the plateau's own material uses. It carries the gloss tiling, the 0.324 m
+    // detail normal and the nine-tile second colour sample with it. Setting the
+    // two map tilings by hand here was a second answer to the same question and
+    // it had drifted: this copy had a 2.7-tile rotated second sample where the
+    // plateau has nine tiles square, so the two ground paths drew different sand.
+    setSurfaceMetres(material, surface.tileMetres);
     // The tone rides in the vertex colour, which only ever darkens: the engine
     // clamps the attribute at 1.0, so the field runs from 1.0 down.
     material.diffuseVertexColor = true;
@@ -165,9 +159,13 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     const colours = new Float32Array(vertices * 4);
     for (let v = 0; v < vertices; v += 1) {
       const tone = options.tone(level.positions[v * 3] as number, level.positions[v * 3 + 2] as number);
-      colours[v * 4] = tone;
-      colours[v * 4 + 1] = tone * 0.995;
-      colours[v * 4 + 2] = tone * 0.988;
+      // Three channels, because the field is three channels: two-sided around
+      // MACRO_BASE, with a hue swing and a trodden zone under the camp. Spending
+      // it as one number and re-applying a fixed 1.2% warm cast, which is what
+      // this line used to do, throws away the part a player walks over.
+      colours[v * 4] = tone.r;
+      colours[v * 4 + 1] = tone.g;
+      colours[v * 4 + 2] = tone.b;
       colours[v * 4 + 3] = options.blend === undefined ? 1 : options.blend(level.positions[v * 3] as number, level.positions[v * 3 + 2] as number);
     }
 
