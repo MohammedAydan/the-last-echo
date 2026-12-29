@@ -715,7 +715,10 @@ const pitInterior = (
           const b = a + 1;
           const c = a + segments + 1;
           const d = c + 1;
-          indices.push(a, c, b, b, c, d);
+          // Wound anticlockwise seen from above. The other order made every
+          // face point down: the heap rendered inside out, so what a player saw
+          // was the far inner wall, lit from behind, as a flat black shape.
+          indices.push(a, b, c, b, d, c);
         }
       }
     }
@@ -837,19 +840,23 @@ const pitInterior = (
       const topBases = top.map((point) => push(point));
       for (let side = 0; side < sides; side += 1) {
         const next = (side + 1) % sides;
-        indices.push(centreBase, topBases[side]!, topBases[next]!);
-        flat([centre[0], centre[1] + shift, centre[2]], [top[side]![0], top[side]![1] + shift, top[side]![2]], [top[next]![0], top[next]![1] + shift, top[next]![2]]);
+        // Anticlockwise from above, and `flat` takes the same order, so the top
+        // faces up. Reversed, the plate was a black polygon lying on the sand.
+        indices.push(centreBase, topBases[next]!, topBases[side]!);
+        flat([centre[0], centre[1] + shift, centre[2]], [top[next]![0], top[next]![1] + shift, top[next]![2]], [top[side]![0], top[side]![1] + shift, top[side]![2]]);
       }
       // The broken edge: a wall down to the underside, one quad per side.
       const bottomBases = top.map((point) => push([point[0], point[1] - thickness, point[2]]));
       for (let side = 0; side < sides; side += 1) {
         const next = (side + 1) % sides;
-        indices.push(topBases[side]!, bottomBases[side]!, topBases[next]!);
-        indices.push(topBases[next]!, bottomBases[side]!, bottomBases[next]!);
+        // Outward, in the same order as the indices: the wall of a plate faces
+        // away from the plate, not into it.
+        indices.push(topBases[side]!, topBases[next]!, bottomBases[side]!);
+        indices.push(topBases[next]!, bottomBases[next]!, bottomBases[side]!);
         const a = top[side]!;
         const b = top[next]!;
-        flat([a[0], a[1] + shift, a[2]], [b[0], b[1] + shift, b[2]], [b[0], b[1] - thickness + shift, b[2]]);
-        flat([a[0], a[1] + shift, a[2]], [b[0], b[1] - thickness + shift, b[2]], [a[0], a[1] - thickness + shift, a[2]]);
+        flat([a[0], a[1] + shift, a[2]], [b[0], b[1] + shift, b[2]], [a[0], a[1] - thickness + shift, a[2]]);
+        flat([b[0], b[1] + shift, b[2]], [b[0], b[1] - thickness + shift, b[2]], [a[0], a[1] - thickness + shift, a[2]]);
       }
       count += 1;
     }

@@ -124,7 +124,11 @@ export class ContactPatches {
         const d = c + 1;
         // Wound so the face points up: the material draws both sides, but a
         // downward normal would light the patch from underneath.
-        this.indices.push(a, c, b, b, c, d);
+        // Anticlockwise from above, so the patch's normal points at the sky.
+        // The material is unlit and draws both sides, so this changes nothing
+        // on screen; it stops the next reader inheriting a face that points
+        // into the ground.
+        this.indices.push(a, b, c, b, d, c);
       }
     }
     this.count += 1;
