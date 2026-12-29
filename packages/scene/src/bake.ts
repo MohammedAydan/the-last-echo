@@ -53,6 +53,7 @@ const ENTITY_FIELDS = new Set([
   "scale",
   "interactive",
   "interactionId",
+  "foundation",
 ]);
 
 const STRUCTURE_FIELDS = new Set(["id", "kind", "position", "size", "yaw", "variant", "model"]);
@@ -228,6 +229,7 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
       interactive: entity.interactive === true,
       // Absent means "not interactable"; an empty string would mean something else.
       ...(interactionId === undefined ? {} : { interactionId }),
+      ...(typeof entity.foundation === "string" ? { foundation: entity.foundation } : {}),
     });
   }
 

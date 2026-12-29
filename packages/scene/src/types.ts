@@ -31,6 +31,12 @@ export interface BakedEntity {
    * string, and the bake dropped this field once already.
    */
   readonly interactionId?: string;
+  /**
+   * How this placement met the ground. The contract allows it and no level uses it
+   * yet, so without this the dropped-field guard would fail the first level that
+   * did — loudly, and about a field nobody meant to drop.
+   */
+  readonly foundation?: string;
 }
 
 export type BakedAudioZoneShape = "box" | "sphere";
