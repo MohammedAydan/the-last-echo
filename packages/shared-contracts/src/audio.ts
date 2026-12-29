@@ -834,6 +834,62 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     loop: true,
   },
   {
+    // Sand and stone are where the player spends the level, and they had no bed:
+    // a one-shot per step with nothing under it reads as a click in a vacuum.
+    // -15 dB is the measured point where the bed is clear in the gaps between
+    // steps and adds under 1 dB to the step itself.
+    id: event("audio.surface.sand_walk"),
+    bus: "ambience",
+    variants: [asset("audio.surface.sand_walk_pd")],
+    gainDb: -15,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.surface.stone_walk"),
+    bus: "ambience",
+    variants: [asset("audio.surface.stone_walk_ccby")],
+    gainDb: -15,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    // Distance layer only: sand moving out past the spoil heap, never near.
+    id: event("audio.ambience.sand_hiss"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.sand_hiss_pd")],
+    gainDb: -30,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 120,
+    loop: true,
+  },
+  {
+    // The last footfall when the player stops, in place of a normal take.
+    id: event("audio.step.stone_stop"),
+    bus: "sfx",
+    variants: [asset("audio.step.stone_stop_ccby")],
+    gainDb: -4,
+    pitchJitterCents: 40,
+    spatial: true,
+    maxDistance: 22,
+    loop: false,
+  },
+  {
+    id: event("audio.step.gravel_stop"),
+    bus: "sfx",
+    variants: [asset("audio.step.gravel_stop_ccby")],
+    gainDb: -6,
+    pitchJitterCents: 40,
+    spatial: true,
+    maxDistance: 22,
+    loop: false,
+  },
+  {
     id: event("audio.surface.wood_metal_walk"),
     bus: "ambience",
     variants: [asset("audio.ambience.wood_metal_cc0_bed")],
