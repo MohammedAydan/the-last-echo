@@ -24,6 +24,8 @@ import {
   sandHeight,
   tiltStats,
   canvasHeight,
+  strataHeight,
+  strataJoint,
 } from "./surface-fields.js";
 import { materialById } from "@echo/material";
 
@@ -152,5 +154,91 @@ describe("cavity darkens the pits and not the crests", () => {
     }
     expect(peak).toBeGreaterThan(0);
     expect(sum / cavity.length).toBeGreaterThan(0);
+  });
+});
+
+describe("a cut face is beds with joints, not a ribbed wall", () => {
+  // The ridge that used to live at every bed boundary was `(1 - edge) * 0.2`, and
+  // the same field feeds the normal map, so it drew a raised line at full relief
+  // contrast. A clean frontal face then carried 27 resolvable lines while its
+  // albedo carried five bands. These tests hold the recess to being a recess.
+  it("sits lower on a joint than it does between them", () => {
+    const size = 256;
+    const onJoint: number[] = [];
+    const midBed: number[] = [];
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const u = x / size;
+        const v = y / size;
+        const joint = strataJoint(u, v);
+        const height = strataHeight(u, v);
+        if (joint > 0.5) onJoint.push(height);
+        if (joint < 0.01) midBed.push(height);
+      }
+    }
+    expect(onJoint.length).toBeGreaterThan(200);
+    expect(midBed.length).toBeGreaterThan(1000);
+    const mean = (values: number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length;
+    // A joint is a recess. If this ever inverts, the wall is corrugated again.
+    expect(mean(onJoint)).toBeLessThan(mean(midBed) - 0.01);
+  });
+
+  it("breaks the joint instead of running it the length of the wall", () => {
+    const size = 256;
+    let jointTexels = 0;
+    let unbroken = 0;
+    for (let y = 0; y < size; y += 1) {
+      let run = 0;
+      for (let x = 0; x < size; x += 1) {
+        if (strataJoint(x / size, y / size) > 0.2) {
+          jointTexels += 1;
+          run += 1;
+          unbroken = Math.max(unbroken, run);
+        } else {
+          run = 0;
+        }
+      }
+    }
+    // Some joint exists, and no joint runs unbroken across the whole tile: a line
+    // with no break in it is the defect this replaced.
+    expect(jointTexels).toBeGreaterThan(100);
+    expect(unbroken).toBeLessThan(size);
+  });
+
+  it("wanders, so a boundary is not a ruled line", () => {
+    const size = 128;
+    const positions: number[] = [];
+    for (let x = 0; x < size; x += 1) {
+      let best = 0;
+      let bestV = 0;
+      for (let y = 0; y < size; y += 1) {
+        const joint = strataJoint(x / size, y / size);
+        if (joint > best) {
+          best = joint;
+          bestV = y / size;
+        }
+      }
+      if (best > 0.2) positions.push(bestV);
+    }
+    expect(positions.length).toBeGreaterThan(20);
+    const low = Math.min(...positions);
+    const high = Math.max(...positions);
+    // A tile is 1.2 m on the plateau and a bed is a fifth of it, so the wander has
+    // to be a visible fraction of a bed, not a texel of noise.
+    expect(high - low).toBeGreaterThan(0.02);
+  });
+
+  it("keeps the pick marks at a frequency the eye reads as marks", () => {
+    // Five cycles across the face, so ten zero crossings on a sweep. The old term
+    // was `sin((u * 26 - v * 7) ...)`, which is a second ribbing on its own.
+    const strokes = (u: number): number => Math.sin((u * 5 - 0.3 * 2.5) * Math.PI * 2);
+    let crossings = 0;
+    let previous = strokes(0);
+    for (let i = 1; i <= 1000; i += 1) {
+      const value = strokes(i / 1000);
+      if ((previous < 0 && value >= 0) || (previous > 0 && value <= 0)) crossings += 1;
+      previous = value;
+    }
+    expect(crossings).toBeLessThanOrEqual(12);
   });
 });

@@ -83,15 +83,47 @@ export const STRATA_COLOURS: readonly (readonly [number, number, number])[] = [
  * strokes are pick and trowel marks, so a wall reads as worked ground rather
  * than as a flat plane of colour.
  */
-export const strataHeight: Sample = (u, v) => {
+/** Where a bed boundary sits, in v, after the wander is applied. */
+const strataBand = (u: number, v: number): number => {
   const layers = STRATA_COLOURS.length;
-  const wobble = fbm(u, v, 4, 2, 12.3) * 0.5 + 0.5;
-  const band = (v * layers + wobble * 0.16) % 1;
-  const edge = Math.min(band, 1 - band) * 2;
+  // The beds wander. A joint that runs as a ruled line across six metres is a
+  // machined groove however it is shaded, so the coordinate that decides where a
+  // joint is carries two octaves of low-frequency noise.
+  const wander = (fbm(u, v, 3, 2, 17.9) - 0.5) * 0.09 + (fbm(u, v, 2, 1, 41.3) - 0.5) * 0.04;
+  return (v + wander) * layers;
+};
+
+/**
+ * How much of a joint there is at a point: 0 in the middle of a bed, 1 on a
+ * joint, and 0 again where the joint has broken away.
+ *
+ * This used to be the ridge `(1 - edge) * 0.2`, which raised the surface at every
+ * boundary. The same height field feeds the normal map and the albedo, so a line
+ * drawn in the "colour" function was a raised ridge in the relief, and at the
+ * pit's framing a ridge at full normal-map contrast is what the eye reads: the
+ * cleanest frontal face carried 27 resolvable lines while its albedo carried five
+ * bands, which is what corrugation looks like. A joint is a recess, and it is
+ * broken, because a groove that runs the length of a wall unbroken is a line.
+ */
+export const strataJoint: Sample = (u, v) => {
+  const band = strataBand(u, v);
+  const inside = band - Math.floor(band);
+  const distance = Math.min(inside, 1 - inside);
+  // Soft, not a tent: a shallow rounded recess, not a V cut.
+  const falloff = Math.max(0, 1 - distance / 0.09);
+  const soft = falloff * falloff * (3 - 2 * falloff);
+  const broken = fbm(u, v, 24, 3, 7.1);
+  return soft * Math.max(0, broken * 1.9 - 0.5);
+};
+
+export const strataHeight: Sample = (u, v) => {
   const grain = fbm(u, v, 96, 3, 5.7);
-  const strokes = Math.sin((u * 26 - v * 7) * Math.PI * 2) * 0.5 + 0.5;
-  const tooled = fbm(u * 3, v * 6, 8, 2, 33.1) > 0.54 ? 0.1 : 0;
-  return 0.42 + grain * 0.24 + (1 - edge) * 0.2 + strokes * tooled;
+  // Pick and trowel marks: five cycles across the face, not twenty-six. At the
+  // contrast a normal map gives them, twenty-six cycles is a second ribbing laid
+  // over the first, and it is half of what the eye was counting.
+  const strokes = Math.sin((u * 5 - v * 2.5) * Math.PI * 2) * 0.5 + 0.5;
+  const tooled = fbm(u * 3, v * 6, 8, 2, 33.1) > 0.54 ? 0.05 : 0;
+  return 0.42 + grain * 0.24 + strokes * tooled - strataJoint(u, v) * 0.07;
 };
 
 /** Mudbrick courses: 8 rows of staggered bricks with recessed mortar. */
