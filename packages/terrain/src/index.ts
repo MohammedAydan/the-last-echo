@@ -27,3 +27,4 @@ export {
   type Rect,
 } from "./clipmap.js";
 export { createRipples, DEFAULT_RIPPLES, type RippleOptions } from "./ripples.js";
+export { createGround, sampleFootprint, type CutSurface, type FootprintSample, type GroundSample, type GroundWorld } from "./ground.js";
