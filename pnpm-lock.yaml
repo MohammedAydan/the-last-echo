@@ -546,6 +546,9 @@ importers:
       '@echo/level-loader':
         specifier: workspace:*
         version: link:../../packages/level-loader
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../../packages/masonry
       '@echo/narrative':
         specifier: workspace:*
         version: link:../../packages/narrative
