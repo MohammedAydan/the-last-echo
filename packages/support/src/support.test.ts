@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LevelManifest } from "@echo/shared-contracts";
-import { restingY, supportAt, supportContext } from "./index.js";
+import { ledgeBandFor, ledgeBands, restingY, supportAt, supportContext } from "./index.js";
 import { fixture } from "./fixture.js";
 
 /** How far a prop may sit above the surface it claims to rest on, in metres. */
@@ -177,5 +177,49 @@ describe("every prop rests on something", () => {
       .filter((row) => row.gap > GROUND_TOLERANCE_M)
       .map((row) => `${row.placement.id} floats ${row.gap.toFixed(2)} m above ${row.what}`);
     expect(floating).toEqual([]);
+  });
+});
+
+/**
+ * The ledge, taken from the two rectangles that make it.
+ *
+ * The pit's opening is 18 by 12 at (12, 7) and its floor sits a metre in from
+ * each face, so the ring between them is 1.64 m wide and its inner edge on the
+ * north side is at z 2.64. Neither number is written here as a constant: they
+ * fall out of `cutFor` and `floorFor`, which is the point.
+ */
+describe("the ledge band of a cut", () => {
+  const pit = { id: "pit_main", kind: "excavation", position: [12, 0, 7], size: [18, 2.8, 12] } as never;
+  const trench = { id: "trench_west", kind: "trench", position: [-2.5, 0, 8.5], size: [11, 2.4, 3.4] } as never;
+  const context = supportContext([pit, trench], { minX: -400, maxX: 400, minZ: -60, maxZ: 60 } as never);
+  const band = ledgeBandFor(pit, context.relief);
+
+  it("covers the ring between the opening and the floor, and nothing else", () => {
+    expect(band).not.toBeNull();
+    expect(band!.covers(12, 2.0)).toBe(true); // in the ring on the north side
+    expect(band!.covers(3.5, 7)).toBe(true); // in the ring on the west side
+    expect(band!.covers(12, 4)).toBe(false); // out on the floor
+    expect(band!.covers(12, 0.5)).toBe(false); // outside the opening
+    expect(band!.covers(25, 7)).toBe(false); // outside the opening on the east
+  });
+
+  it("measures the ring from the floor the excavation actually lays", () => {
+    // Walk in from the north rim and find where the band ends.
+    let edge = 1;
+    while (band!.covers(12, edge) && edge < 13) edge += 0.001;
+    expect(edge).toBeCloseTo(2.64, 2);
+    expect(edge - 1).toBeCloseTo(1.64, 2);
+  });
+
+  it("reports the rim height the props already stand on", () => {
+    for (const [x, z] of [[12, 2], [3.5, 7], [20.5, 7]]) {
+      expect(band!.height(x!, z!)).toBeCloseTo(supportAt(x!, z!, context), 6);
+    }
+  });
+
+  it("does not invent a band for a trench, whose ring is the wall's own thickness", () => {
+    expect(ledgeBandFor(trench, context.relief)).toBeNull();
+    expect(ledgeBands([pit, trench], context.relief).map((b) => b.id)).toEqual(["pit_main"]);
+    expect(context.ledges.map((b) => b.id)).toEqual(["pit_main"]);
   });
 });
