@@ -9,20 +9,18 @@ const height = createRipples(createRelief({ bounds: { x: 800, z: 120 } }), { ...
 /** The height the drawn surface actually shows at a point, interpolated. */
 const surfaceAt = (
   levels: ReadonlyMap<number, LevelGeometry>,
-  offsets: ReadonlyMap<number, readonly [number, number]>,
   x: number,
   z: number,
 ): number | null => {
   for (let index = 0; index < levelLayout(DEFAULT_CLIPMAP).length; index += 1) {
     const level = levels.get(index);
     if (level === undefined) continue;
-    const [ox, oz] = offsets.get(index) ?? [0, 0];
     const p = level.positions;
     const idx = level.indices;
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (let v = 0; v < p.length; v += 3) {
-      const vx = (p[v] as number) + ox;
-      const vz = (p[v + 2] as number) + oz;
+      const vx = p[v] as number;
+      const vz = p[v + 2] as number;
       if (vx < minX) minX = vx;
       if (vx > maxX) maxX = vx;
       if (vz < minZ) minZ = vz;
@@ -33,9 +31,9 @@ const surfaceAt = (
       const a = (idx[i] as number) * 3;
       const b = (idx[i + 1] as number) * 3;
       const c = (idx[i + 2] as number) * 3;
-      const ax = (p[a] as number) + ox, az = (p[a + 2] as number) + oz;
-      const bx = (p[b] as number) + ox, bz = (p[b + 2] as number) + oz;
-      const cx = (p[c] as number) + ox, cz = (p[c + 2] as number) + oz;
+      const ax = p[a] as number, az = p[a + 2] as number;
+      const bx = p[b] as number, bz = p[b + 2] as number;
+      const cx = p[c] as number, cz = p[c + 2] as number;
       const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
       if (Math.abs(det) < 1e-12) continue;
       const l1 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / det;
@@ -57,7 +55,6 @@ const walk = (metres: number, useRecentre: boolean) => {
   const dt = 1 / 60;
   const steps = Math.ceil(metres / (speed * dt));
   const levels = new Map<number, LevelGeometry>();
-  const offsets = new Map<number, readonly [number, number]>();
   let placements: readonly LevelPlacement[] = [];
   const pending = new Set<number>();
   let rebuilds = 0;
@@ -75,13 +72,11 @@ const walk = (metres: number, useRecentre: boolean) => {
         for (const [index] of levelLayout(DEFAULT_CLIPMAP).entries()) {
           const level = buildClipmapLevel({ centre: [0, 0], bounds, height }, index);
           if (level !== null) levels.set(index, level);
-          offsets.set(index, [0, 0]);
         }
       }
     } else {
       const placed = placeLevels(DEFAULT_CLIPMAP, centre, placements);
       placements = placed.placements;
-      for (const [index, offset] of placed.offsets.entries()) offsets.set(index, offset);
       // The shipping policy: one rebuild per update, innermost dirty level
       // first, the rest carried over to the next update.
       for (const index of placed.dirty) pending.add(index);
@@ -110,16 +105,15 @@ const walk = (metres: number, useRecentre: boolean) => {
     for (let index = 0; index < levelLayout(DEFAULT_CLIPMAP).length; index += 1) {
       const level = levels.get(index);
       if (level === undefined) continue;
-      const [ox, oz] = offsets.get(index) ?? [0, 0];
       const p = level.positions;
       let inside = false;
       for (let i = 0; i < level.indices.length && !inside; i += 3) {
         const a = (level.indices[i] as number) * 3;
         const b = (level.indices[i + 1] as number) * 3;
         const c = (level.indices[i + 2] as number) * 3;
-        const ax = (p[a] as number) + ox, az = (p[a + 2] as number) + oz;
-        const bx = (p[b] as number) + ox, bz = (p[b + 2] as number) + oz;
-        const cx = (p[c] as number) + ox, cz = (p[c + 2] as number) + oz;
+        const ax = p[a] as number, az = p[a + 2] as number;
+        const bx = p[b] as number, bz = p[b + 2] as number;
+        const cx = p[c] as number, cz = p[c + 2] as number;
         const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
         if (Math.abs(det) < 1e-12) continue;
         const l1 = ((bz - cz) * (qx - cx) + (cx - bx) * (qz - cz)) / det;
@@ -131,7 +125,7 @@ const walk = (metres: number, useRecentre: boolean) => {
     for (const dz of [-4, 0, 4]) {
       const px = x + 4;
       const pz = dz;
-      const drawn = surfaceAt(levels, offsets, px, pz);
+      const drawn = surfaceAt(levels, px, pz);
       if (drawn === null) {
         uncovered += 1;
         continue;
@@ -167,3 +161,26 @@ describe("re-centring the clipmap", () => {
     expect(result.coveringCell).toBeGreaterThan(1);
   }, 60_000);
 });
+
+  it("never draws a level outside the plateau, however far the viewer walks", () => {
+    // The geometry is built at the snap, so the snap is where it is drawn. A
+    // translation applied on top of that put the outer levels past the plateau
+    // edge — 7.2 m of clipmap over the far field at the far level — which is a
+    // seam that moves as the player walks.
+    let worstOutside = 0;
+    for (let metres = 0; metres <= 60; metres += 0.5) {
+      for (const [index] of levelLayout(DEFAULT_CLIPMAP).entries()) {
+        const level = buildClipmapLevel({ centre: [metres, metres / 3], bounds, height }, index);
+        if (level === null) continue;
+        for (let v = 0; v < level.positions.length; v += 3) {
+          const x = level.positions[v] as number;
+          const z = level.positions[v + 2] as number;
+          worstOutside = Math.max(
+            worstOutside,
+            Math.max(0, bounds.x0 - x, x - bounds.x1, bounds.z0 - z, z - bounds.z1),
+          );
+        }
+      }
+    }
+    expect(worstOutside).toBeLessThan(1e-6);
+  }, 60_000);
