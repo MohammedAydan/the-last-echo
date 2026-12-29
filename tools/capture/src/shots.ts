@@ -237,6 +237,15 @@ const main = async (): Promise<void> => {
         cameraLayers: cameraComponent?.camera?.layers ?? null,
         lightLayers: lightComponent?.layers ?? null,
         visibleCasters: Array.isArray(data?.visibleCasters) ? data.visibleCasters.length : null,
+        // The box the shadow camera was fitted to, which is the number that
+        // decides whether an 800 m plateau can show a 6.5 m shadow at all.
+        shadowCasterAabb: data?.shadowCasterAabb === undefined || data?.shadowCasterAabb === null
+          ? null
+          : { min: data.shadowCasterAabb.getMin(), max: data.shadowCasterAabb.getMax() },
+        shadowCasterAabbValid: data?.shadowCasterAabbValid ?? null,
+        shadowOrthoHeight: data?.shadowCamera?.orthoHeight ?? null,
+        shadowCameraNear: data?.shadowCamera?.nearClip ?? null,
+        shadowCameraFar: data?.shadowCamera?.farClip ?? null,
         // Which objects are in the map, by name. A count says shadows exist
         // somewhere; the names say whether the tent is one of them.
         // Where the shadow camera actually sits, next to where the render
