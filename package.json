@@ -56,8 +56,7 @@
     "audio:unlock": "tsx tools/capture/src/audio-unlock-check.ts",
     "bench:babylon": "tsx tools/capture/src/babylon-run.ts",
     "bake:levels": "tsx tools/bake/src/bake-levels.ts",
-    "check:bake": "tsx tools/bake/src/check-bake.ts",
-    "capture:gpu": "pnpm build && tsx tools/capture/src/shots.ts --from 21 --to 21"
+    "check:bake": "tsx tools/bake/src/check-bake.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
