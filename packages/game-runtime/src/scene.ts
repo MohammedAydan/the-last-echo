@@ -25,6 +25,7 @@ import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, 
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
+import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, terrainMacroTexture, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
@@ -71,13 +72,14 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 
 const STAND_IN_SIZE = 0.6;
 
+
 /** The camp clearing, where the ground is trampled and dusty. */
 const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
 
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
 /** A PBR set adopted onto a copy of the procedural sand material. */
-const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: string): GroundSurface => {
+const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: GroundKind): GroundSurface => {
   const material = base.clone();
   adoptMaps(material, maps);
   return { kind, material, tileMetres };

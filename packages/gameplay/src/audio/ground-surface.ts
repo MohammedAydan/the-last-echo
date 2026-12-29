@@ -1,0 +1,34 @@
+/**
+ * The one place the renderer's ground vocabulary becomes the audio's.
+ *
+ * The renderer says what the ground looks like (ripples, dust, gravel, mud); the
+ * audio system says what it is made of (sand, stone, gravel, mud). The two
+ * overlap on exactly two words, and that overlap is why a gravel footstep was
+ * right by luck while everything else was the sand take: `surfaceAt` defaulted
+ * to "sand" for every point that was not a collider, so the ground's kind never
+ * arrived and the sound never changed with the surface.
+ *
+ * This is a Record over every kind the renderer can produce, so a new kind does
+ * not compile until someone decides what it sounds like. There is deliberately
+ * no default and no fallback: a default is what hid the defect for weeks.
+ *
+ * A surface with no take plays nothing rather than borrowing a neighbour's
+ * sound. Silence is the better failure because it is noticeable; a stone floor
+ * that sounds like sand is the lie that made this hard to find.
+ */
+import type { SurfaceType } from "./footsteps.js";
+
+/** Every part of the ground the renderer can name. */
+export type GroundKind = "ripples" | "dust" | "gravel" | "mud";
+
+export const GROUND_KINDS: readonly GroundKind[] = ["ripples", "dust", "gravel", "mud"];
+
+export const SURFACE_FOR_GROUND: Readonly<Record<GroundKind, SurfaceType>> = {
+  // The plateau's wind ripples are sand, and so is the camp's trampled dust:
+  // the same loose quartz under a different surface texture, and one sand take
+  // set is the honest answer for both.
+  ripples: "sand",
+  dust: "sand",
+  gravel: "gravel",
+  mud: "mud",
+};

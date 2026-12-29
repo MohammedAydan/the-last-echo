@@ -83,7 +83,10 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.step.metal"),
     bus: "sfx",
-    variants: [asset("audio.step.woodmetal_cc0_v1"), asset("audio.step.woodmetal_cc0_v2"), 
+    // The shared wood/metal takes are out of the metal pool: a step on the
+    // generator and a step on a crate were the same file, so metal was not a
+    // surface, it was wood with a different name.
+    variants: [
       asset("audio.footstep.metal_cc0_v1"),
       asset("audio.footstep.metal_cc0_v2"),
       asset("audio.footstep.metal_cc0_v3"),

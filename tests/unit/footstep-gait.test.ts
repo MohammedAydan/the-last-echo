@@ -45,3 +45,20 @@ describe("footstep gait", () => {
     expect(variantsForGait(untagged, "run")).toEqual(untagged);
   });
 });
+
+describe("surfaces are not aliases of each other", () => {
+  it("gives every surface its own takes", () => {
+    const pools = new Map<string, string>();
+    for (const surface of SURFACES) {
+      const definition = audioEventDefinition(`audio.step.${surface}` as never);
+      if (definition === undefined) continue;
+      pools.set(surface, [...definition.variants].sort().join("|"));
+    }
+    const bySignature = new Map<string, string[]>();
+    for (const [surface, signature] of pools) {
+      bySignature.set(signature, [...(bySignature.get(signature) ?? []), surface]);
+    }
+    const shared = [...bySignature.values()].filter((surfaces) => surfaces.length > 1);
+    expect(shared, `surfaces sharing one take set: ${shared.map((s) => s.join("+")).join(", ")}`).toEqual([]);
+  });
+});
