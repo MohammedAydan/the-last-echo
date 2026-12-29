@@ -21,6 +21,13 @@ export interface LodLevel {
   readonly runtimePath: string;
   /** Triangles in this tier, so the switch can reason about cost without loading it. */
   readonly triangles?: number;
+  /**
+   * Distance at which this tier's surface error is under one pixel with the
+   * game's camera (68 degrees vertical, 900 px), measured from the two GLBs by
+   * tools/assets/src/measure-lod-deviation.ts. Absent means no measurement
+   * exists, and the switch falls back to even bands rather than inventing one.
+   */
+  readonly switchDistanceM?: number;
 }
 
 /**

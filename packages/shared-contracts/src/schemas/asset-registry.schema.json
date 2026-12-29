@@ -88,6 +88,11 @@
                 "triangles": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "switchDistanceM": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Measured one-pixel switch distance in metres."
                 }
               }
             }
