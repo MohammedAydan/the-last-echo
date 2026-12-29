@@ -17,7 +17,8 @@
  * The height fields are the same relief quantised to int16 centimetres, so
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
-import { Entity, StandardMaterial, Vec2 } from "playcanvas";
+import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
+import { colourTexture, fbm, sampleField } from "./textures.js";
 
 export interface HeightField {
   /** Samples along x. */
@@ -101,6 +102,8 @@ export interface TerrainAssets {
 }
 
 export interface TerrainOptions {
+  /** Macro map stretched over the far ground, so distance is not one value. */
+  readonly macro?: Texture;
   /** Material carrying the ground PBR set; cloned once per ring. */
   readonly material: StandardMaterial;
   /** World metres one repeat of the material's maps covers. */
@@ -116,15 +119,54 @@ export interface TerrainHandle {
 /** Period of the terrain's macro layer: large enough to survive at 2 km. */
 export const TERRAIN_MACRO_METRES = 60;
 
+/**
+ * A map made to be stretched over sixty metres.
+ *
+ * The sand albedo cannot do this job: it was authored to tile at 1.2 m, so its
+ * own contrast is a few units out of 255, and overlay mode modulates by the
+ * contrast of the map it is given. Frequency was never the problem. This map is
+ * built from the same fbm the ground uses, with its value range spread across
+ * most of the byte range on purpose, so the overlay has something to say at a
+ * distance where every metre of texture has averaged itself away.
+ */
+export const terrainMacroTexture = (app: Application): { texture: Texture; min: number; max: number } => {
+  const size = 256;
+  const values = sampleField(size, (u, v) => {
+    const broad = fbm(u, v, 4, 4, 91.7);
+    const mid = fbm(u, v, 12, 3, 33.1);
+    const fine = fbm(u, v, 32, 2, 7.9);
+    return broad * 0.62 + mid * 0.28 + fine * 0.1;
+  });
+  let min = 1;
+  let max = 0;
+  for (const value of values) {
+    if (value < min) min = value;
+    if (value > max) max = value;
+  }
+  const span = Math.max(1e-6, max - min);
+  const scaled = new Float32Array(values.length);
+  let byteMin = 255;
+  let byteMax = 0;
+  for (let i = 0; i < values.length; i += 1) {
+    const t = ((values[i] as number) - min) / span;
+    const byte = 40 + t * 175;
+    scaled[i] = byte;
+    if (byte < byteMin) byteMin = byte;
+    if (byte > byteMax) byteMax = byte;
+  }
+  const texture = colourTexture(app, size, scaled, (level) => [level, level, level]);
+  return { texture, min: byteMin, max: byteMax };
+};
+
 /** The ground material with the two-sample tiling a ring needs. */
-const ringMaterial = (source: StandardMaterial, tileMetres: number): StandardMaterial => {
+const ringMaterial = (source: StandardMaterial, tileMetres: number, macro?: Texture): StandardMaterial => {
   const material = source.clone();
   material.diffuseMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
   material.normalMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
   // A second sample of the same map, rotated 90 degrees and 2.7x larger, is what
   // stops the ring reading as a grid: the two periods never line up.
   if (material.diffuseMap !== null) {
-    material.diffuseDetailMap = material.diffuseMap;
+    material.diffuseDetailMap = macro ?? material.diffuseMap;
     // The second sample is the macro layer, not a second grain. At 2.7 tiles it
     // was a 3.2 m pattern, which minifies to its own mean past about a hundred
     // metres and left the far ground one flat value; at sixty metres it is a
@@ -149,7 +191,7 @@ export const buildTerrain = (
 ): TerrainHandle => {
   const root = new Entity("far-ground");
   parent.addChild(root);
-  const material = ringMaterial(options.material, options.tileMetres);
+  const material = ringMaterial(options.material, options.tileMetres, options.macro);
   for (const ring of rings) {
     ring.forEach((node) => {
       const renderable = node as Entity & {
