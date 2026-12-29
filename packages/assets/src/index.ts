@@ -1,6 +1,6 @@
 /**
- * @echo/assets - asset ids, registry lookup, licence records, LOD choice and
- * manifest diffing.
+ * @echo/assets - asset ids, registry lookup, licence records, LOD choice,
+ * manifest diffing and the structural checks a GLB has to pass.
  *
  * The boundary: this package never fetches, decodes, uploads or does runtime
  * network IO, and it never imports the engine. Bytes come in, findings come out.
@@ -21,6 +21,23 @@ export {
   lodBudgets,
   pickLod,
   type LodBudget,
-  type LodEntry,
 } from "./lod.js";
 export { diffRegistries, formatDiff, type EntryChange, type FieldChange, type RegistryDiff } from "./manifest-diff.js";
+export { parseGlb, imageBytes, type GlbContainer, type GltfJson } from "./gltf/container.js";
+export { readImageSize, type ImageSize } from "./gltf/texture.js";
+export {
+  DEFAULT_MAX_TEXTURE_PIXELS,
+  validateGlb,
+  type IssueCode,
+  type ValidateOptions,
+  type ValidationIssue,
+} from "./gltf/validate.js";
+export {
+  checkDimensions,
+  dimensionTable,
+  type DimensionProblem,
+  type DimensionReport,
+  type DimensionRow,
+  type DimensionSource,
+  type DimensionTable,
+} from "./dimensions.js";
