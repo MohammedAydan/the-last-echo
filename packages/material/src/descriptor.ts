@@ -9,7 +9,7 @@
  */
 
 /** The families the site is built from. Coverage policy is set per family. */
-export type MaterialFamily = "ground" | "stone" | "timber" | "textile" | "metal" | "paint" | "light" | "atmosphere";
+export type MaterialFamily = "ground" | "stone" | "timber" | "textile" | "metal" | "paint" | "light" | "atmosphere" | "shadow";
 
 /** A colour as the eye sees it: sRGB, 0-255 per channel. */
 export interface Rgb {
@@ -72,7 +72,7 @@ export interface CoverageBudget {
 }
 
 /** What the renderer must do with a descriptor's vertex colour declaration. */
-export type VertexColourChannel = "rgb" | null;
+export type VertexColourChannel = "rgb" | "a" | null;
 
 /**
  * Where the material's colour comes from.
@@ -109,6 +109,10 @@ export interface MaterialDescriptor {
   readonly emissiveIntensity: number;
   /** False for the far dunes, which are haze: a lit surface there reads as a ridge. */
   readonly lit: boolean;
+  /** 1 for an opaque surface. A shadow patch is the only thing under 1. */
+  readonly opacity: number;
+  /** True when the material blends with what is behind it instead of hiding it. */
+  readonly blended: boolean;
   readonly channels: ChannelIntent;
   readonly coverage: CoverageBudget;
 }
@@ -197,6 +201,10 @@ export const problemsWith = (descriptor: MaterialDescriptor): readonly string[] 
     problems.push("an unbudgeted material still needs a basis saying why");
   }
 
+  if (!isShare(descriptor.opacity)) problems.push("opacity must be between 0 and 1");
+  if (descriptor.blended !== (descriptor.opacity < 1)) {
+    problems.push("a blended material has an opacity under 1, and an opaque one has 1: the two cannot disagree");
+  }
   if (!Number.isFinite(descriptor.emissiveIntensity) || descriptor.emissiveIntensity < 0) {
     problems.push("emissive intensity must be zero or more");
   }
@@ -207,8 +215,8 @@ export const problemsWith = (descriptor: MaterialDescriptor): readonly string[] 
     }
     if (descriptor.family !== "light") problems.push(`emissive on a "${descriptor.family}" material: only a light emits`);
   }
-  if (!descriptor.lit && descriptor.family !== "atmosphere") {
-    problems.push(`an unlit "${descriptor.family}" material: only the atmosphere is drawn without lighting`);
+  if (!descriptor.lit && descriptor.family !== "atmosphere" && descriptor.family !== "shadow") {
+    problems.push(`an unlit "${descriptor.family}" material: only the atmosphere and a shadow patch are drawn without lighting`);
   }
   return problems;
 };

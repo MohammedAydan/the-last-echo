@@ -179,6 +179,12 @@ export interface MaterialLibrary {
   /** The pit floor's scan, and its second pass turned ninety degrees. */
   readonly floorDirt: StandardMaterial;
   readonly floorDirtSecond: StandardMaterial;
+  /** The dark a surface takes where another surface meets it. Unlit and blended. */
+  readonly contactShadow: StandardMaterial;
+  /** A boot print in sand: unlit, blended, shaped by the vertex alpha. */
+  readonly footprint: StandardMaterial;
+  /** The dust a step kicks up: unlit, blended, warm and never quite opaque. */
+  readonly dust: StandardMaterial;
   dispose(): void;
 }
 
@@ -218,6 +224,11 @@ const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor
     material.emissiveIntensity = descriptor.emissiveIntensity;
   }
   material.useLighting = descriptor.lit;
+  if (descriptor.blended) {
+    material.opacity = descriptor.opacity;
+    material.depthWrite = false;
+    material.blendType = 2; // BLEND_NORMAL
+  }
   material.update();
   return material;
 };
@@ -367,11 +378,41 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const floorDirt = makeMaterial(null, materialById("floorDirt"));
   floorDirt.useMetalness = false;
   floorDirt.update();
+  const contactShadow = makeMaterial(null, materialById("contactShadow"));
+  // Marks on the ground are not surfaces: a print is a darkening of what is
+  // under it, so it is unlit (a lit print would vanish at noon and glow at
+  // dusk), it blends, and it never writes depth or it would occlude the sand.
+  const footprint = new StandardMaterial();
+  footprint.useLighting = false;
+  footprint.useMetalness = false;
+  footprint.diffuse = new Color(0.30, 0.25, 0.19);
+  footprint.opacity = 0.5;
+  footprint.depthWrite = false;
+  footprint.blendType = 2; // BLEND_NORMAL
+  footprint.cull = 1; // CULLFACE_NONE
+  footprint.diffuseVertexColor = true;
+  footprint.useFog = true;
+  footprint.update();
+  // Dust is lit air, not a surface: warm sand, faint, and it fades by the
+  // vertex alpha the layer writes each frame.
+  const dust = new StandardMaterial();
+  dust.useLighting = false;
+  dust.useMetalness = false;
+  // Lighter than the sand, because dust in daylight is lit air, not a grey
+  // cloud: a dust colour darker than the ground reads as smoke.
+  dust.diffuse = new Color(1, 0.96, 0.86);
+  dust.opacity = 0.6;
+  dust.depthWrite = false;
+  dust.blendType = 2; // BLEND_NORMAL
+  dust.cull = 1; // CULLFACE_NONE
+  dust.diffuseVertexColor = true;
+  dust.useFog = true;
+  dust.update();
   const floorDirtSecond = makeMaterial(null, materialById("floorDirtSecond"));
   floorDirtSecond.useMetalness = false;
   floorDirtSecond.update();
 
-  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond];
+  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust];
   const textures = Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal]);
 
   return {
@@ -395,6 +436,9 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     dune,
     floorDirt,
     floorDirtSecond,
+    contactShadow,
+    footprint,
+    dust,
     dispose: () => {
       for (const material of materials) material.destroy();
       for (const texture of textures) texture.destroy();
