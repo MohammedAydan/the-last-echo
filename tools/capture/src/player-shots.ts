@@ -47,11 +47,16 @@ interface Pose {
 }
 
 /**
- * Four frames, and the choice of them is the point: one from the player's own
- * eyes looking down at their boots, one behind the figure on sand, one behind it
- * on the camp's trampled ground, one at the pit rim where there is something for
- * it to be measured against. A single frame of a figure in an empty field says
- * nothing about scale.
+ * The choice of frames is the point: one from the player's own eyes looking
+ * down at their boots, one behind the figure on sand, one behind it on the
+ * camp's trampled ground, one crouched, one at the pit rim where there is
+ * something for it to be measured against, and one walking into a tent wall. A
+ * single frame of a figure in an empty field says nothing about scale.
+ *
+ * The last one is the only frame that can show a collider at work, and it shows
+ * it weakly: a figure beside a tent and a figure stopped by a tent look the
+ * same. The number is the proof, and `tests/gameplay/wall-stop.test.ts` is where
+ * it is asserted — this frame is what a person looks at to believe the number.
  */
 const POSES: readonly Pose[] = [
   { name: "01-first-person-lookdown", position: [-2.5, 0, -7], yaw: 0, pitch: -62, mode: "first", walk: false },
@@ -59,6 +64,10 @@ const POSES: readonly Pose[] = [
   { name: "03-third-walking", position: [-4, 0, 2], yaw: 20, pitch: -8, mode: "third", walk: true },
   { name: "04-third-crouched", position: [-6.5, 0, 12], yaw: 140, pitch: -10, mode: "third", walk: false, crouch: true },
   { name: "05-third-at-the-pit", position: [11.5, 0, 0], yaw: 160, pitch: -12, mode: "third", walk: true },
+  // Walking north into `tent_a`'s south face from 4 m out: 1.6 s of walking is
+  // more than the gap, so the figure is against the canvas rather than short of
+  // it, and the stop is the collider and not the clock.
+  { name: "06-third-into-the-tent", position: [-10.2, 0, 10.4], yaw: 180, pitch: -6, mode: "third", walk: true },
 ];
 
 const main = async (): Promise<void> => {
