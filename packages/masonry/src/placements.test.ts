@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FOUNDATION_KINDS } from "@echo/shared-contracts";
-import { CUT_PIECES, PLACEMENTS, STAIR_DROP, STAIR_RISER } from "./placements.js";
-import { keepsInset, MIN_INSET } from "./foundation.js";
+import { CUT_PIECES, PIT_FLOOR, PLACEMENTS, STAIR_DROP, STAIR_RISER, TRENCH_FLOOR } from "./placements.js";
+import { keepsInset, labelFor, MIN_INSET, MissingFloorError } from "./foundation.js";
+import { createGround, sampleFootprint, type CutSurface } from "@echo/terrain";
 
 /** The floor rectangles, from `floorFor` on the manifest's structures. */
 const FLOORS = {
@@ -70,5 +71,69 @@ describe("the placements", () => {
 describe("MIN_INSET", () => {
   it("is the 0.10 m the mudbrick wall moved by", () => {
     expect(MIN_INSET).toBe(0.1);
+  });
+});
+
+/**
+ * The ground the kit was measured against, rebuilt from the two cuts and their
+ * floors. `covers` is the floor rectangle, not the cut: a cut with no floor
+ * rectangle under a point is the void `cut-no-floor` reports, and that is the
+ * case the next test needs to be able to produce.
+ */
+const CUTS = [
+  { x0: 3, x1: 21, z0: 1, z1: 13 },
+  { x0: -8, x1: 3, z0: 6.8, z1: 10.2 },
+] as const;
+
+const FLOOR_SURFACES: readonly CutSurface[] = [
+  { covers: (x, z) => x > 4.64 && x < 19.36 && z > 2.64 && z < 11.36, height: () => PIT_FLOOR },
+  { covers: (x, z) => x > -7.45 && x < 2.45 && z > 7.35 && z < 9.65, height: () => TRENCH_FLOOR },
+];
+
+const groundWith = (surfaces: readonly CutSurface[]) =>
+  createGround({ bounds: { x: 800, z: 120 }, cuts: CUTS, surfaces });
+
+describe("every placement against the ground the kit was measured on", () => {
+  it("labels all thirteen pieces without hitting the void refusal", () => {
+    const ground = groundWith(FLOOR_SURFACES);
+    for (const piece of PLACEMENTS) {
+      const [x0, z0, x1, z1] = piece.footprint;
+      const sampled = sampleFootprint(ground, x0, z0, x1, z1);
+      expect(() => labelFor(sampled, [PIT_FLOOR, TRENCH_FLOOR]), piece.id).not.toThrow();
+    }
+  });
+
+  // The proof that the refusal bites on real placements and not only on a
+  // fixture: take the pit's floor away and the pieces that stand in the pit must
+  // fail by name rather than quietly acquiring the ledge band's label.
+  it("refuses the pit's pieces when the pit's floor is not registered", () => {
+    const ground = groundWith([FLOOR_SURFACES[1]!]);
+    const heightless = PLACEMENTS.filter((piece) => {
+      const [x0, z0, x1, z1] = piece.footprint;
+      return sampleFootprint(ground, x0, z0, x1, z1).lowest === null;
+    });
+    expect(heightless.length).toBeGreaterThan(0);
+    for (const piece of heightless) {
+      const [x0, z0, x1, z1] = piece.footprint;
+      expect(() => labelFor(sampleFootprint(ground, x0, z0, x1, z1), [PIT_FLOOR, TRENCH_FLOOR]), piece.id).toThrow(
+        MissingFloorError,
+      );
+    }
+  });
+
+  // The other half of the distinction, and the one that decides the guard: the
+  // pit stair samples the ledge band, which the ground reports as `cut-no-floor`
+  // because the model registers floors and not ledges. It still stands on the pit
+  // floor, so it still has a height to be labelled from, and it must keep the
+  // label it has rather than being refused with the true void.
+  it("keeps the pit stair, which straddles the ledge, labelled cut-floor", () => {
+    const ground = groundWith(FLOOR_SURFACES);
+    const stair = PLACEMENTS.find((piece) => piece.id === "masonry_stairs_pit_w");
+    expect(stair).toBeDefined();
+    const [x0, z0, x1, z1] = stair!.footprint;
+    const sampled = sampleFootprint(ground, x0, z0, x1, z1);
+    expect(sampled.hasMissingFloor).toBe(true);
+    expect(sampled.lowest).not.toBeNull();
+    expect(labelFor(sampled, [PIT_FLOOR, TRENCH_FLOOR])).toBe("cut-floor");
   });
 });
