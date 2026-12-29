@@ -8,6 +8,7 @@
 import { CULLFACE_NONE, Color, Entity, Vec2, type Application, type StandardMaterial } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
+import { ledgeFor } from "@echo/support";
 import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import { hash } from "./scatter.js";
 import type { MaterialLibrary } from "./materials.js";
@@ -16,7 +17,31 @@ import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
 export interface StructureContext {
   readonly app: Application;
   readonly lib: MaterialLibrary;
+  /**
+   * The surface under a point, the one every prop is placed on.
+   *
+   * A structure's manifest y is an offset above the ground it stands on, for
+   * the kinds that stand on the ground: a tent, a canopy's posts, a lamp, the
+   * survey table, a spoil heap, a stake. They were placed at the raw y, so a
+   * lamp authored over the trench stood 2.15 m in the air with the trench floor
+   * underneath it, and a tent sat a hand's width inside the relief it was meant
+   * to stand on. The kinds that are authored in absolute heights - a revetment
+   * inside a cut, a rope strung along the rim, a sign set into a trench wall -
+   * are not in GROUND_KINDS and keep their own y.
+   */
+  readonly ground?: (x: number, z: number) => number;
 }
+
+/** Kinds whose manifest y is an offset above the surface they stand on. */
+const GROUND_KINDS: ReadonlySet<string> = new Set([
+  "tent",
+  "canopy",
+  "lamp",
+  "table",
+  "crate",
+  "spoil",
+  "stake",
+]);
 
 
 /**
@@ -519,7 +544,7 @@ const pitFloor = (
 
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, depth, d] = spec.size;
-  const ledge = Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
+  const ledge = ledgeFor(w, d);
   const half = depth / 2;
   const floorW = w - ledge * 4;
   const floorD = d - ledge * 4;
@@ -1918,7 +1943,11 @@ export const buildStructures = (
   let nodes = 0;
   for (const spec of structures) {
     const group = new Entity(`structure:${spec.id}`);
-    group.setLocalPosition(spec.position[0], spec.position[1], spec.position[2]);
+    const baseY =
+      ctx.ground !== undefined && GROUND_KINDS.has(spec.kind)
+        ? spec.position[1] + ctx.ground(spec.position[0], spec.position[2])
+        : spec.position[1];
+    group.setLocalPosition(spec.position[0], baseY, spec.position[2]);
     group.setLocalEulerAngles(0, spec.yaw ?? 0, 0);
     parent.addChild(group);
 
