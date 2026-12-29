@@ -490,6 +490,81 @@ const main = async (): Promise<void> => {
       }
     });
 
+    // The repro casts, the level does not, and the environment atlas was not it.
+    // This walks the level's own scene through the remaining differences, one
+    // at a time, capturing after each: the three omni lamps off, the sun moved to
+    // the repro's angle and height, and the slab's own material swapped for a
+    // plain StandardMaterial with no maps.
+    if (argument("probe", "off") === "level") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(800);
+      const shoot = async (label: string): Promise<void> => {
+        const path = resolve(REPORTS_DIR, `${prefix}-21-level-${label}.png`);
+        await page.screenshot({ path });
+        console.error(`frame stats level-${label}: ${JSON.stringify(await measureFrame(path))}`);
+      };
+      await shoot("baseline");
+      const omni = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        if (engine === undefined) return { error: "no engine" };
+        let off = 0;
+        engine.root.forEach((node: any) => {
+          if (node.light?.type === "omni") { node.light.enabled = false; off += 1; }
+        });
+        return { omnisDisabled: off };
+      });
+      console.error(`omni lamps off: ${JSON.stringify(omni)}`);
+      await page.waitForTimeout(900);
+      await shoot("no-omni");
+      const sunMoved = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const sun = engine?.root.findByName("sun-light");
+        if (sun === undefined || sun === null) return { error: "no sun" };
+        sun.setEulerAngles(-45, 35, 0);
+        sun.setLocalPosition(0, 10, 0);
+        return { moved: true, position: sun.getPosition().toString?.() ?? null };
+      });
+      console.error(`sun moved to the repro's angle: ${JSON.stringify(sunMoved)}`);
+      await page.waitForTimeout(900);
+      await shoot("repro-sun");
+      const plain = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        if (engine === undefined) return { error: "no engine" };
+        let slab: any = null;
+        engine.root.forEach((node: any) => {
+          if (slab === null && String(node.name ?? "").startsWith("ground-slab-")) slab = node;
+        });
+        const instance = slab?.render?.meshInstances?.[0];
+        if (instance === undefined) return { error: "no slab instance" };
+        const Ctor = instance.material.constructor;
+        const material = new Ctor();
+        material.diffuse = new (instance.material.diffuse?.constructor ?? Object)(0.75, 0.72, 0.68);
+        material.useMetalness = false;
+        material.update();
+        const swapped: any[] = [];
+        engine.root.forEach((node: any) => {
+          if (!String(node.name ?? "").startsWith("ground-slab-")) return;
+          for (const item of node.render?.meshInstances ?? []) {
+            swapped.push(item);
+            item.material = material;
+          }
+        });
+        return { slabs: swapped.length };
+      });
+      console.error(`plain material on the slabs: ${JSON.stringify(plain)}`);
+      await page.waitForTimeout(900);
+      await shoot("plain-slab");
+    }
+
     // The plain repro in the same CI proves the engine can cast a shadow, so the
     // bisect runs from the level side now: take one feature away at a time until
     // the shadow appears. Image-based lighting first, because the level is lit by

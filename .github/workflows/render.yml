@@ -95,6 +95,11 @@ jobs:
           set -euo pipefail
           pnpm shots -- --from 21 --to 21 --shadows off 2>&1 | tee "reports/capture-21-noshadow.txt"
 
+      - name: Walk the level towards the repro, one difference at a time
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 21 --to 21 --probe level 2>&1 | tee "reports/capture-21-level.txt"
+
       - name: Capture the tent with the image-based lighting removed
         run: |
           set -euo pipefail
