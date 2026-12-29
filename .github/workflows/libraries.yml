@@ -31,6 +31,9 @@ jobs:
         package:
           - "@echo/template"
           - "@echo/material"
+          - "@echo/scene"
+          - "@echo/level-loader"
+          - "@echo/support"
           - "@echo/validate"
           - "@echo/terrain"
     steps:
@@ -135,3 +138,17 @@ jobs:
           node-version: 22.24.0
       - name: Every package and crate has a job above
         run: node .github/scripts/check-library-matrix.mjs
+
+  fixtures:
+    name: lib fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      # A library test must run alone, and it must not run against a fossil of
+      # data that has since changed. This regenerates every committed fixture from
+      # the files the game loads and fails on any difference.
+      - name: The support fixture matches the level and the models
+        run: node packages/support/scripts/build-fixture.mjs --check

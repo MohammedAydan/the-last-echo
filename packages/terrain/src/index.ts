@@ -14,3 +14,4 @@ export {
   type Cut,
   type ReliefWorld,
 } from "./relief.js";
+export { pitFloorHeight } from "./floor.js";

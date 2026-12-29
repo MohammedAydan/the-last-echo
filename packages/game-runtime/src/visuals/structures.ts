@@ -7,6 +7,7 @@
  */
 import { CULLFACE_NONE, Color, Entity, Vec2, type Application } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
+import { pitFloorHeight } from "@echo/terrain";
 import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
@@ -376,31 +377,6 @@ const strataRing = (
  * pit floor has to stand on the surface the mesh draws, undulation and ruts
  * included, or it hovers a few centimetres over the dips.
  */
-export const pitFloorHeight = (
-  w: number,
-  d: number,
-  floorY: number,
-  x: number,
-  z: number,
-): number => {
-  const u = x / 5.3;
-  const v = z / 5.3;
-  // A dug floor is uneven at the scale of a spade: eight to ten centimetres
-  // between the high spots and the low, plus the fine chop of the trowel.
-  const swell =
-    Math.sin(u * 2.7) * Math.sin(v * 2.1) * 0.07 +
-    Math.sin(u * 6.3 + 1.2) * 0.035 +
-    Math.sin(v * 8.1 + 0.4) * 0.028 +
-    Math.sin((u + v) * 12.1 + 2.2) * 0.015 +
-    Math.sin((u - v) * 19.7 + 0.9) * 0.008;
-  // Feet and barrow wheels pack the middle of a floor down.
-  const trodden = -0.06 * Math.exp(-((x * x) / (w * w * 0.18) + (z * z) / (d * d * 0.18)));
-  // Two ruts, where the barrow runs to the ramp.
-  const rut =
-    -0.05 * Math.exp(-(((z - 0.85) / 0.22) ** 2)) - 0.05 * Math.exp(-(((z - 1.25) / 0.22) ** 2));
-  return floorY + swell + trodden + rut;
-};
-
 const pitFloor = (
   ctx: StructureContext,
   group: Entity,

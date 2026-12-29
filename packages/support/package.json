@@ -1,0 +1,25 @@
+{
+  "name": "@echo/support",
+  "version": "0.1.0",
+  "private": true,
+  "library": true,
+  "type": "module",
+  "description": "What a prop stands on: the resting height under a point, given the plateau relief, the cut floors and the structures above them.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "fixture": "node scripts/build-fixture.mjs"
+  },
+  "dependencies": {
+    "@echo/shared-contracts": "workspace:*",
+    "@echo/terrain": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

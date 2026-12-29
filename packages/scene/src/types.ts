@@ -1,0 +1,78 @@
+/**
+ * The baked form: what the runtime consumes, produced from the storage form by
+ * `bakeLevel` and never edited by hand.
+ *
+ * See docs/LEVEL_DATA.md. The shape is deliberately flat and boring: defaults are
+ * already values, references are already indices, and the order is already fixed,
+ * so the loader has nothing left to decide.
+ */
+
+/** Bumped whenever the baked shape changes. The loader refuses anything else. */
+export const BAKED_FORMAT_VERSION = 1;
+
+export interface BakedWorldBounds {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+export interface BakedEntity {
+  readonly id: string;
+  /** Index into `assets`, not an asset id. */
+  readonly asset: number;
+  readonly position: readonly [number, number, number];
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly scale: number;
+  readonly interactive: boolean;
+}
+
+export type BakedAudioZoneShape = "box" | "sphere";
+
+export interface BakedAudioZone {
+  readonly id: string;
+  readonly shape: BakedAudioZoneShape;
+  /** Box: [width, height, depth]. Sphere: [diameter, diameter, diameter]. */
+  readonly bounds: readonly [number, number, number];
+  /** Already defaulted to the origin, which is where a whole-level bed sits. */
+  readonly position: readonly [number, number, number];
+  readonly profile: string;
+}
+
+export interface BakedCollider {
+  readonly id: string;
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+  /** What the player's footsteps sound like on it. */
+  readonly surface: string;
+}
+
+export interface BakedStructure {
+  readonly id: string;
+  readonly kind: string;
+  readonly position: readonly [number, number, number];
+  readonly size: readonly [number, number, number];
+  readonly yaw: number;
+}
+
+export interface BakedLevel {
+  readonly formatVersion: number;
+  readonly schemaVersion: number;
+  readonly levelId: string;
+  readonly displayName: string;
+  readonly worldBounds: BakedWorldBounds;
+  /** The asset table: entity `asset` indices point into this, sorted by id. */
+  readonly assets: readonly string[];
+  readonly entities: readonly BakedEntity[];
+  readonly structures: readonly BakedStructure[];
+  readonly audioZones: readonly BakedAudioZone[];
+  readonly colliders: readonly BakedCollider[];
+  /**
+   * Collections the bake does not pack yet: story triggers, emitters and the
+   * environment block. Carried through unchanged so nothing is lost, and
+   * each one leaves this field in its own commit as its packing rules are written.
+   * The field is **absent** when everything is packed: an empty `rest` would be a
+   * promise that something else goes in it.
+   */
+  readonly rest?: Readonly<Record<string, unknown>>;
+}

@@ -1,0 +1,265 @@
+import { describe, expect, it } from "vitest";
+import { bakeLevel, serializeBakedLevel } from "./bake.js";
+import { loadBakedLevel } from "./load.js";
+import { summarizeUnpacked } from "./unpacked.js";
+import { BAKED_FORMAT_VERSION } from "./types.js";
+
+/**
+ * A small level in the storage form: what a person would write, with the defaults
+ * left out and the ids as strings.
+ */
+const storage = {
+  schemaVersion: 1,
+  levelId: "test_field",
+  displayName: "Test Field",
+  worldBounds: { x: 200, y: 40, z: 120 },
+  entities: [
+    { id: "sandbag_02", asset: "prop.sandbag.filled_01", position: [4, 0, 1], yaw: 12 },
+    { id: "sandbag_01", asset: "prop.sandbag.filled_01", position: [2, 0, 1] },
+    { id: "ladder_01", asset: "prop.ladder.wooden_01", position: [8, -2.5, 3], scale: 1.2, interactive: true },
+  ],
+  structures: [{ id: "pit_main", kind: "excavation", position: [12, 0, 7], size: [18, 2.8, 12] }],
+  audioZones: [{ id: "bed", shape: "box", bounds: [800, 20, 120], profile: "wind" }],
+};
+
+describe("bakeLevel", () => {
+  it("bakes the same storage form to identical bytes every time", () => {
+    const first = bakeLevel(storage);
+    const second = bakeLevel(storage);
+    expect(first.ok).toBe(true);
+    if (!first.ok || !second.ok) return;
+    expect(serializeBakedLevel(first.value)).toBe(serializeBakedLevel(second.value));
+  });
+
+  it("applies defaults so the runtime never branches on an absence", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const sandbag = result.value.entities.find((entity) => entity.id === "sandbag_01");
+    expect(sandbag).toEqual({
+      id: "sandbag_01",
+      asset: result.value.assets.indexOf("prop.sandbag.filled_01"),
+      position: [2, 0, 1],
+      yaw: 0,
+      pitch: 0,
+      scale: 1,
+      interactive: false,
+    });
+  });
+
+  it("keeps the values that were written", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const ladder = result.value.entities.find((entity) => entity.id === "ladder_01");
+    expect(ladder?.scale).toBe(1.2);
+    expect(ladder?.interactive).toBe(true);
+    expect(ladder?.position).toEqual([8, -2.5, 3]);
+  });
+
+  it("turns asset ids into indices against a table sorted by id", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.assets).toEqual(["prop.ladder.wooden_01", "prop.sandbag.filled_01"]);
+    for (const entity of result.value.entities) {
+      // The index has to point back at the id the entity named.
+      expect(result.value.assets[entity.asset]).toBe(
+        (storage.entities.find((entry) => entry.id === entity.id) as { asset: string }).asset,
+      );
+    }
+  });
+
+  it("gives two entities that share an asset the same index", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const a = result.value.entities.find((entity) => entity.id === "sandbag_01");
+    const b = result.value.entities.find((entity) => entity.id === "sandbag_02");
+    expect(a?.asset).toBe(b?.asset);
+  });
+
+  it("sorts by id so inserting a prop does not renumber the file", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.entities.map((entity) => entity.id)).toEqual([
+      "ladder_01",
+      "sandbag_01",
+      "sandbag_02",
+    ]);
+  });
+
+  it("reports how much is still unpacked, so the number cannot grow unnoticed", () => {
+    const baked = bakeLevel(storage);
+    expect(baked.ok).toBe(true);
+    if (!baked.ok) return;
+    const unpacked = summarizeUnpacked(baked.value);
+    // This level's collections are all packed, so the count is zero. It was one
+    // collection and one item before audio zones were packed; a collection that
+    // slips back into `rest` fails here.
+    expect(unpacked.collections).toEqual([]);
+    expect(unpacked.items).toBe(0);
+  });
+
+  it("reports the unpacked count from the loader too, not only from the bake", () => {
+    const baked = bakeLevel(storage);
+    expect(baked.ok).toBe(true);
+    if (!baked.ok) return;
+    const loaded = loadBakedLevel(serializeBakedLevel(baked.value));
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+    expect(loaded.unpacked).toEqual({ collections: [], items: 0 });
+  });
+
+  it("packs audio zones, and stops carrying them in rest", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.rest?.audioZones).toBeUndefined();
+    expect(result.value.audioZones).toEqual([
+      { id: "bed", shape: "box", bounds: [800, 20, 120], position: [0, 0, 0], profile: "wind" },
+    ]);
+  });
+
+  it("defaults an absent zone centre to the origin, which is where a bed sits", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.audioZones[0]?.position).toEqual([0, 0, 0]);
+  });
+
+  it("keeps a zone centre that was written", () => {
+    const placed = {
+      ...storage,
+      audioZones: [{ id: "camp", shape: "sphere", bounds: [10, 10, 10], profile: "camp", position: [-6, 3, 11] }],
+    };
+    const result = bakeLevel(placed);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.audioZones[0]?.position).toEqual([-6, 3, 11]);
+    expect(result.value.audioZones[0]?.shape).toBe("sphere");
+  });
+
+  it("sorts zones by id, like every other collection", () => {
+    const many = {
+      ...storage,
+      audioZones: [
+        { id: "z_last", shape: "box", bounds: [1, 1, 1], profile: "a" },
+        { id: "a_first", shape: "box", bounds: [1, 1, 1], profile: "b" },
+      ],
+    };
+    const result = bakeLevel(many);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.audioZones.map((zone) => zone.id)).toEqual(["a_first", "z_last"]);
+  });
+
+  it("rejects a zone whose shape is not box or sphere", () => {
+    const bad = {
+      ...storage,
+      audioZones: [{ id: "bad", shape: "cone", bounds: [1, 1, 1], profile: "a" }],
+    };
+    const result = bakeLevel(bad);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.bad-shape");
+  });
+
+  it("packs colliders and sorts them by id", () => {
+    const level = {
+      ...storage,
+      colliders: [
+        { id: "pit_rim_s", min: [3, 0, 12.85], max: [21, 1.1, 13.15], surface: "stone" },
+        { id: "pit_rim_n", min: [3, 0, 0.85], max: [21, 1.1, 1.15], surface: "stone" },
+      ],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.colliders.map((collider) => collider.id)).toEqual(["pit_rim_n", "pit_rim_s"]);
+    expect(result.value.colliders[0]?.surface).toBe("stone");
+  });
+
+  it("rejects an inverted collider box, which would silently do nothing", () => {
+    const level = {
+      ...storage,
+      colliders: [{ id: "bad", min: [5, 0, 0], max: [1, 1, 1], surface: "stone" }],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.inverted-box");
+    expect(result.error[0]?.message).toContain("x");
+  });
+
+  it("leaves rest out entirely when everything is packed", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    // This level has nothing the bake does not pack, so there is no rest field at
+    // all. An empty object would be a promise that something goes in it.
+    expect("rest" in result.value).toBe(false);
+  });
+
+  it("migrates before it bakes, and refuses a level from a newer build", () => {
+    const newer = { ...storage, schemaVersion: 2 };
+    const result = bakeLevel(newer);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("storage.newer-than-code");
+  });
+
+  it("reports every broken entity at once instead of the first", () => {
+    const broken = {
+      ...storage,
+      entities: [
+        { id: "a", asset: "prop.x", position: [0, 0] },
+        { id: "", asset: "prop.x", position: [0, 0, 0] },
+      ],
+    };
+    const result = bakeLevel(broken);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.length).toBeGreaterThan(1);
+  });
+});
+
+describe("loadBakedLevel", () => {
+  it("round-trips a baked level through its bytes", () => {
+    const baked = bakeLevel(storage);
+    expect(baked.ok).toBe(true);
+    if (!baked.ok) return;
+    const loaded = loadBakedLevel(serializeBakedLevel(baked.value));
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+    expect(loaded.level.entities).toEqual(baked.value.entities);
+    expect(loaded.level.assets).toEqual(baked.value.assets);
+  });
+
+  it("refuses a bake from another format version, loudly", () => {
+    const stale = JSON.stringify({ formatVersion: BAKED_FORMAT_VERSION + 1, entities: [] });
+    const loaded = loadBakedLevel(stale);
+    expect(loaded.ok).toBe(false);
+    if (loaded.ok) return;
+    expect(loaded.error).toContain("re-run the bake");
+  });
+
+  it("refuses bytes that are not JSON", () => {
+    const loaded = loadBakedLevel("{ not json");
+    expect(loaded.ok).toBe(false);
+  });
+});
+
+describe("the design in one example", () => {
+  it("shows one entity in the storage form and in the baked form", () => {
+    const written = { id: "ladder_01", asset: "prop.ladder.wooden_01", position: [8, -2.5, 3], scale: 1.2, interactive: true };
+    const baked = bakeLevel({ ...storage, entities: [written] });
+    expect(baked.ok).toBe(true);
+    if (!baked.ok) return;
+    console.log(`\nstorage: ${JSON.stringify(written)}`);
+    console.log(`baked:   ${JSON.stringify(baked.value.entities[0])}`);
+    console.log(`assets:  ${JSON.stringify(baked.value.assets)}\n`);
+    expect(baked.value.entities[0]?.asset).toBe(0);
+  });
+});
