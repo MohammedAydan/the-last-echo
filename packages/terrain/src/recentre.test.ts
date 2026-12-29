@@ -160,6 +160,33 @@ describe("re-centring the clipmap", () => {
     console.log("without recentre:", JSON.stringify(result));
     expect(result.coveringCell).toBeGreaterThan(1);
   }, 60_000);
+
+  it("covers the plateau on the first update after the viewer moves 71 m", () => {
+    // A spawn, a fast travel and a capture camera all put the viewer somewhere
+    // the ground was not built for. One level per update is a walking budget:
+    // applied to a jump it leaves a band of nothing between the rebuilt near
+    // ground and the far ground still sitting where the viewer used to be.
+    const from = [-2.5, 12] as const;
+    const to = [-60, 54] as const;
+    const placed = placeLevels(DEFAULT_CLIPMAP, to, placeLevels(DEFAULT_CLIPMAP, from, []).placements);
+    const levels = new Map<number, LevelGeometry>();
+    for (const placement of placed.placements) {
+      const level = buildClipmapLevel({ centre: to, bounds, height }, placement.level);
+      if (level !== null) levels.set(placement.level, level);
+    }
+
+    let uncovered = 0;
+    let total = 0;
+    for (let x = bounds.x0; x <= bounds.x1; x += 20) {
+      for (let z = bounds.z0; z <= bounds.z1; z += 10) {
+        total += 1;
+        if (surfaceAt(levels, x, z) !== null) continue;
+        uncovered += 1;
+      }
+    }
+    console.log(`after one update following a 71 m move: ${uncovered} of ${total} sample points uncovered`);
+    expect(uncovered).toBe(0);
+  }, 60_000);
 });
 
   it("never draws a level outside the plateau, however far the viewer walks", () => {
