@@ -6,10 +6,11 @@
  * instead of a hard line, and ground geometry that can have holes in it.
  */
 import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
-import { createRelief, fbm, type Cut } from "@echo/terrain";
+import { createRelief, type Cut } from "@echo/terrain";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
 import { setSurfaceMetres } from "./materials.js";
+import { groundMacroTone } from "./ground-tone.js";
 
 export const SUN_AZIMUTH_DEG = 14;
 export const SUN_ELEVATION_DEG = 22;
@@ -303,23 +304,6 @@ export interface GroundSurface {
  * It fades in away from the camp: the ground the player walks on keeps the
  * pixel it had, and what changes is the distance.
  */
-const MACRO_SPAN = 40;
-export const groundMacro = (x: number, z: number, camp: readonly [number, number]): number => {
-  const away = Math.hypot(x - camp[0], z - camp[1]);
-  const fade = Math.min(1, Math.max(0, (away - 6) / 20));
-  if (fade <= 0) return 1;
-  const u = x / MACRO_SPAN / 8;
-  const v = z / MACRO_SPAN / 8;
-  const broad = fbm(u, v, 4, 3, 91.7);
-  const fine = fbm(u, v, 12, 2, 33.1);
-  // Vertex colour only darkens: the engine clamps the attribute at 1.0, so a
-  // value above white does nothing at all. The field therefore runs from 1.0
-  // down to 0.82 and the far ground keeps its structure instead of its
-  // brightness.
-  const tone = broad * 0.75 + fine * 0.25;
-  return 1 - 0.30 * tone * fade;
-};
-
 export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2, camp: readonly [number, number] = [0, 0]): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
@@ -422,10 +406,10 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
           normals[at * 3 + 2] = -dz / length;
           uvs[at * 2] = px;
           uvs[at * 2 + 1] = pz;
-          const tone = groundMacro(px, pz, camp);
-          colours[at * 4] = tone;
-          colours[at * 4 + 1] = tone * 0.995;
-          colours[at * 4 + 2] = tone * 0.988;
+          const tone = groundMacroTone(px, pz, camp);
+          colours[at * 4] = tone.r;
+          colours[at * 4 + 1] = tone.g;
+          colours[at * 4 + 2] = tone.b;
           colours[at * 4 + 3] = 1;
         }
       }

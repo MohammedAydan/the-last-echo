@@ -132,12 +132,17 @@ const detailFor = (surfaceName: string): Sample =>
 /**
  * How many times the detail normal repeats per repeat of the base maps.
  *
- * Four, so the detail sits at a quarter of the tile: on the ground that is a
- * 0.3 m repeat, which is the scale a person reads standing on it and the scale
- * the mesh cannot carry (the terrain's finest cells are 0.15 m and nothing finer
- * than 0.3 m survives its LODs).
+ * 3.7, not 4, and the difference is the point. At exactly 4 the detail lands on
+ * the tile's own grid every single repeat, so the pair reads as one texture at
+ * one period - which is what the eye finds on the plateau, a countable repeat
+ * every 1.2 m. At 3.7 the two grids coincide every tenth tile instead, so the
+ * repeat a person can actually find is 12 m rather than 1.2 m.
+ *
+ * The size stays right: 1.2 / 3.7 is a 0.32 m detail repeat, the scale a person
+ * reads standing on the ground and the scale the mesh cannot carry (the terrain's
+ * finest cells are 0.15 m and nothing finer than 0.3 m survives its LODs).
  */
-const DETAIL_REPEATS = 4;
+const DETAIL_REPEATS = 3.7;
 
 /**
  * The engine adapter: the one place a descriptor becomes a PlayCanvas material.
