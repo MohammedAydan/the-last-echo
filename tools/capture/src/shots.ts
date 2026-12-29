@@ -576,6 +576,87 @@ const main = async (): Promise<void> => {
       }
     }
 
+    // The shadow is the wrong SIZE, not the wrong contrast: a 2.6 m tent at 22
+    // degrees throws a shadow about 6.4 m long, which at this camera is some 740
+    // pixels, and the patch measured 141 by 82. This varies the shadow camera
+    // itself rather than shadowDistance, because the earlier sweep moved that and
+    // the far clip did not follow it.
+    //
+    // Each value is written, read back, and reported: if PlayCanvas recomputes the
+    // camera from the light every frame, the write does not stick and the run must
+    // say so instead of reporting five identical frames as a result.
+    if (argument("probe", "off") === "frustum") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(1000);
+      const cases: ReadonlyArray<readonly [string, string, number | null]> = [
+        ["shipped", "none", null],
+        ["far60", "far", 60],
+        ["far200", "far", 200],
+        ["ortho120", "ortho", 120],
+        ["ortho240", "ortho", 240],
+      ];
+      for (const [label, which, value] of cases) {
+        const applied = await page.evaluate(([mode, target]: readonly [string, number | null]) => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const sun = engine.root.findByName("sun-light");
+          const camera = engine.root.findByName("player-camera")?.camera?.camera;
+          const data = sun?.light?.light?.getRenderData?.(camera, 0);
+          const shadowCamera = data?.shadowCamera;
+          if (shadowCamera === undefined || shadowCamera === null) return { error: "no shadow camera" };
+          if (mode === "far" && target !== null) shadowCamera.farClip = target;
+          if (mode === "ortho" && target !== null) shadowCamera.orthoHeight = target;
+          const after = sun.light.light.getRenderData(camera, 0)?.shadowCamera;
+          return {
+            farClip: after?.farClip ?? null,
+            orthoHeight: after?.orthoHeight ?? null,
+            nearClip: after?.nearClip ?? null,
+            stuck: mode === "none" ? null : (mode === "far" ? after?.farClip === target : after?.orthoHeight === target),
+          };
+        }, [which, value] as const);
+        console.error(`frustum ${label}: ${JSON.stringify(applied)}`);
+        await page.waitForTimeout(900);
+        const withCaster = resolve(REPORTS_DIR, `${prefix}-21-frustum-${label}-with.png`);
+        await page.screenshot({ path: withCaster });
+        await page.evaluate(() => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const tent = engine.root.findByName("structure:tent_a");
+          if (tent === null || tent === undefined) return;
+          const stack: any[] = [tent];
+          while (stack.length > 0) {
+            const node = stack.pop();
+            const list = node.render?.meshInstances;
+            if (Array.isArray(list)) for (const instance of list) instance.castShadow = false;
+            for (const child of node.children ?? []) stack.push(child);
+          }
+        });
+        await page.waitForTimeout(900);
+        const withoutCaster = resolve(REPORTS_DIR, `${prefix}-21-frustum-${label}-without.png`);
+        await page.screenshot({ path: withoutCaster });
+        console.error(`frame stats frustum-${label}: ${JSON.stringify(await measureShadowDelta(withCaster, withoutCaster))}`);
+        await page.evaluate(() => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const tent = engine.root.findByName("structure:tent_a");
+          if (tent === null || tent === undefined) return;
+          const stack: any[] = [tent];
+          while (stack.length > 0) {
+            const node = stack.pop();
+            const list = node.render?.meshInstances;
+            if (Array.isArray(list)) for (const instance of list) instance.castShadow = true;
+            for (const child of node.children ?? []) stack.push(child);
+          }
+        });
+      }
+    }
+
     // Two frames of the same camera with one variable between them: which source
     // dominates. The shipped rig is three omni lamps at 1.6 with an 11 m range
     // against a sun at 1.05, so near the camp the artificial light is stronger
