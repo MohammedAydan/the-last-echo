@@ -39,6 +39,32 @@ describe("cut walls", () => {
     }
   });
 
+  it("leaves an exact 1.70 m gap in the pit's west wall where the stairs go", () => {
+    // The stone stairs are 1.40 m wide in z from 3.90 to 5.30 and run along x.
+    // The gap is 1.70 m so a 0.35 m capsule passes without grazing either edge,
+    // and it is exact: a segment-length change must not move it.
+    const west = walls.filter((wall) => wall.id.startsWith("pit_main_wall_2_"));
+    expect(west.length).toBeGreaterThan(0);
+    for (const wall of west) {
+      const overlapsGap = wall.min[2] < 5.45 && wall.max[2] > 3.75;
+      expect(overlapsGap).toBe(false);
+    }
+    // The wall is still there on both sides of the opening.
+    expect(west.some((wall) => wall.max[2] <= 3.75)).toBe(true);
+    expect(west.some((wall) => wall.min[2] >= 5.45)).toBe(true);
+  });
+
+  it("leaves the stair footprint clear of every wall collider", () => {
+    // The mistake this catches: a stair that runs along z beside the wall
+    // descends alongside it rather than through it, so half of it sits inside
+    // the wall's own collider and the gap is useless.
+    for (const wall of walls) {
+      const overlapsStairs =
+        wall.min[0] < 5.0 && wall.max[0] > 1.4 && wall.min[2] < 5.3 && wall.max[2] > 3.9;
+      expect(overlapsStairs).toBe(false);
+    }
+  });
+
   it("blocks a capsule inside the pit at its wall and not in its middle", () => {
     const pit = cutFloors(structures).find((floor) => floor.id === "pit_main");
     expect(pit).toBeDefined();
