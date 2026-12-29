@@ -54,7 +54,8 @@
     "audio:offset": "tsx tools/capture/src/bed-offset-check.ts",
     "audio:demand": "tsx tools/capture/src/audio-demand-check.ts",
     "audio:unlock": "tsx tools/capture/src/audio-unlock-check.ts",
-    "bench:babylon": "tsx tools/capture/src/babylon-run.ts"
+    "bench:babylon": "tsx tools/capture/src/babylon-run.ts",
+    "capture:gpu": "tsx tools/capture/src/shots.ts --from 21 --to 21"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

@@ -20,7 +20,17 @@ import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
  * identical numbers for different frames. The screenshot is what a person
  * actually sees, so the screenshot is what gets measured.
  */
-const measureFrame = async (path: string): Promise<{ mean: number; stdev: number; dark: number }> => {
+interface FrameStats {
+  readonly mean: number;
+  readonly stdev: number;
+  readonly dark: number;
+  /** Mean luminance of the bottom half of the frame, where the ground is. */
+  readonly lowerMean: number;
+  /** Percentage of the whole frame darker than 60, the band a shadow lands in. */
+  readonly darkUnder60: number;
+}
+
+const measureFrame = async (path: string): Promise<FrameStats> => {
   const { data, info } = await sharp(path)
     .resize(160, 90, { fit: "fill" })
     .removeAlpha()
@@ -30,12 +40,22 @@ const measureFrame = async (path: string): Promise<{ mean: number; stdev: number
   let sum = 0;
   let sumSquares = 0;
   let dark = 0;
+  let lowerSum = 0;
+  let lowerCount = 0;
+  let under60 = 0;
+  const halfRow = Math.floor(info.height / 2);
   for (let index = 0; index < data.length; index += info.channels) {
     const luminance =
       0.2126 * (data[index] ?? 0) + 0.7152 * (data[index + 1] ?? 0) + 0.0722 * (data[index + 2] ?? 0);
     sum += luminance;
     sumSquares += luminance * luminance;
     if (luminance < 24) dark += 1;
+    if (luminance < 60) under60 += 1;
+    const pixel = index / info.channels;
+    if (Math.floor(pixel / info.width) >= halfRow) {
+      lowerSum += luminance;
+      lowerCount += 1;
+    }
   }
   const mean = sum / count;
   const variance = Math.max(0, sumSquares / count - mean * mean);
@@ -43,6 +63,8 @@ const measureFrame = async (path: string): Promise<{ mean: number; stdev: number
     mean: Math.round(mean * 10) / 10,
     stdev: Math.round(Math.sqrt(variance) * 10) / 10,
     dark: Math.round((dark / count) * 100),
+    lowerMean: Math.round((lowerSum / Math.max(1, lowerCount)) * 10) / 10,
+    darkUnder60: Math.round((under60 / count) * 1000) / 10,
   };
 };
 
