@@ -221,12 +221,44 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   if (source === undefined) return;
   if (source.diffuseMap !== null) {
     target.diffuseMap = source.diffuseMap;
-    target.diffuseMapTiling = target.diffuseMapTiling;
+    // The scan brings its own tiling: it was authored against the UVs it ships
+    // with, and those are the UVs of the thing it was scanned from. Copying the
+    // procedural descriptor's tiling instead stretched the grain of every
+    // adopted set — the ground builders overwrite this afterwards, so it was the
+    // props, which keep it, that carried the error.
+    target.diffuseMapTiling = new Vec2(source.diffuseMapTiling.x, source.diffuseMapTiling.y);
   }
-  if (source.normalMap !== null) target.normalMap = source.normalMap;
-  if (source.glossMap !== null) target.glossMap = source.glossMap;
-  if (source.metalnessMap !== null) target.metalnessMap = source.metalnessMap;
-  if (source.aoMap !== null) target.aoMap = source.aoMap;
+  if (source.normalMap !== null) {
+    target.normalMap = source.normalMap;
+    target.normalMapTiling = new Vec2(source.normalMapTiling.x, source.normalMapTiling.y);
+  }
+  if (source.glossMap !== null) {
+    target.glossMap = source.glossMap;
+    target.glossMapChannel = source.glossMapChannel;
+    // A glTF metallic-roughness texture stores roughness in green, and the
+    // engine's loader flips it with `glossInvert` on the material it builds.
+    // Copying the map without the flag reads a rough surface as a polished one:
+    // every prop scan in the library had its roughness map inverted, so the
+    // grain went glossy and the polish went matte. It is one boolean, and it is
+    // the difference between a scanned crate and a plastic one.
+    target.glossInvert = source.glossInvert;
+    target.glossMapTiling = new Vec2(source.glossMapTiling.x, source.glossMapTiling.y);
+    // The map carries the value from here. The descriptor's scalar still
+    // multiplies it, so leaving it at 0.08 would crush a 0.4-0.9 roughness scan
+    // into a flat matte and throw away the map that was just adopted.
+    target.gloss = 1;
+  }
+  if (source.metalnessMap !== null) {
+    target.metalnessMap = source.metalnessMap;
+    target.metalnessMapChannel = source.metalnessMapChannel;
+    target.metalnessMapTiling = new Vec2(source.metalnessMapTiling.x, source.metalnessMapTiling.y);
+  }
+  if (source.aoMap !== null) {
+    target.aoMap = source.aoMap;
+    target.aoMapChannel = source.aoMapChannel;
+    target.aoMapUv = source.aoMapUv;
+    target.aoMapTiling = new Vec2(source.aoMapTiling.x, source.aoMapTiling.y);
+  }
   // An environment atlas lights these surfaces on top of the sun, so the
   // albedo comes down to keep the grain readable in the middle distance
   // instead of blowing out to white.
