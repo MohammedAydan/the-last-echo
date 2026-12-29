@@ -18,9 +18,9 @@
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
 import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
-import { setSurfaceMetres } from "./materials.js";
-import { fbm } from "@echo/terrain";
-import { colourTexture, sampleField } from "./textures.js";
+import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
+import { colourTexture } from "./textures.js";
+import { toneTileValue } from "./tone-tile.js";
 
 export interface HeightField {
   /** Samples along x. */
@@ -104,8 +104,16 @@ export interface TerrainAssets {
 }
 
 export interface TerrainOptions {
-  /** Macro map stretched over the far ground, so distance is not one value. */
-  readonly macro?: Texture;
+  /**
+   * Colour variation at the scale of tens of metres, the same field the plateau
+   * carries. It rides in the far ground's vertex colour, so both sides of the
+   * join vary by the same mechanism and by the same amount: the plateau was
+   * multiplied by a 40 m field and the far ground was overlaying a 60 m texture,
+   * and "close" at a grazing angle reads as a line.
+   */
+  readonly tone: (x: number, z: number) => number;
+  /** World metres one repeat of the tone covers, so the bake tiles on the field's own period. */
+  readonly toneMetres: number;
   /** Material carrying the ground PBR set; cloned once per ring. */
   readonly material: StandardMaterial;
   /** World metres one repeat of the material's maps covers. */
@@ -118,63 +126,60 @@ export interface TerrainHandle {
   dispose(): void;
 }
 
-/** Period of the terrain's macro layer: large enough to survive at 2 km. */
-export const TERRAIN_MACRO_METRES = 60;
-
 /**
- * A map made to be stretched over sixty metres.
+ * The plateau's tone, baked so it can be sampled per pixel.
  *
- * The sand albedo cannot do this job: it was authored to tile at 1.2 m, so its
- * own contrast is a few units out of 255, and overlay mode modulates by the
- * contrast of the map it is given. Frequency was never the problem. This map is
- * built from the same fbm the ground uses, with its value range spread across
- * most of the byte range on purpose, so the overlay has something to say at a
- * distance where every metre of texture has averaged itself away.
+ * The bake is made periodic rather than trusting the field to be: each texel
+ * blends the field at its own position with the field one period back in each
+ * axis, weighted by where it sits in the tile, so the value at u = 1 is the
+ * value at u = 0 by construction. A tiled field that is not periodic shows a
+ * crease every period, and at 400 m a crease is a line.
+ *
+ * Values are the multiplier itself, so the far ground multiplies by the number
+ * the plateau multiplies by rather than by something that merely looks similar.
  */
-export const terrainMacroTexture = (app: Application): { texture: Texture; min: number; max: number } => {
-  const size = 256;
-  const values = sampleField(size, (u, v) => {
-    const broad = fbm(u, v, 4, 4, 91.7);
-    const mid = fbm(u, v, 12, 3, 33.1);
-    const fine = fbm(u, v, 32, 2, 7.9);
-    return broad * 0.62 + mid * 0.28 + fine * 0.1;
-  });
-  let min = 1;
-  let max = 0;
-  for (const value of values) {
-    if (value < min) min = value;
-    if (value > max) max = value;
+export const terrainToneTexture = (
+  app: Application,
+  tone: (x: number, z: number) => number,
+  metres: number,
+): Texture => {
+  // 512 across 1280 m is 2.5 m per texel, sixteen texels across a 40 m feature:
+  // the same density the 256 over 320 m had, spread over four field periods so
+  // the far ground shows under four repeats instead of fifteen.
+  const size = 512;
+  const value = toneTileValue(tone, metres);
+  const values = new Float32Array(size * size);
+  for (let j = 0; j < size; j += 1) {
+    for (let i = 0; i < size; i += 1) values[j * size + i] = value(i / size, j / size);
   }
-  const span = Math.max(1e-6, max - min);
   const scaled = new Float32Array(values.length);
-  let byteMin = 255;
-  let byteMax = 0;
-  for (let i = 0; i < values.length; i += 1) {
-    const t = ((values[i] as number) - min) / span;
-    const byte = 40 + t * 175;
-    scaled[i] = byte;
-    if (byte < byteMin) byteMin = byte;
-    if (byte > byteMax) byteMax = byte;
-  }
-  const texture = colourTexture(app, size, scaled, (level) => [level, level, level]);
-  return { texture, min: byteMin, max: byteMax };
+  for (let i = 0; i < values.length; i += 1) scaled[i] = Math.max(0, Math.min(255, (values[i] as number) * 255));
+  return colourTexture(app, size, scaled, (level) => [level, level, level]);
 };
 
 /** The ground material with the two-sample tiling a ring needs. */
-const ringMaterial = (source: StandardMaterial, tileMetres: number, macro?: Texture): StandardMaterial => {
+const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Texture, toneMetres = 1): StandardMaterial => {
   const material = source.clone();
+  // The far ground is the same sand continuing, so its metres come from the one
+  // function the plateau uses: the gloss tiling, the detail normal and the
+  // nine-tile second colour sample come with it.
   setSurfaceMetres(material, tileMetres);
-  // A second sample of the same map, rotated 90 degrees and 2.7x larger, is what
-  // stops the ring reading as a grid: the two periods never line up.
-  if (material.diffuseMap !== null) {
-    material.diffuseDetailMap = macro ?? material.diffuseMap;
-    // The second sample is the macro layer, not a second grain. At 2.7 tiles it
-    // was a 3.2 m pattern, which minifies to its own mean past about a hundred
-    // metres and left the far ground one flat value; at sixty metres it is a
-    // variation the distance cannot average away.
-    material.diffuseDetailMapTiling = new Vec2(1 / TERRAIN_MACRO_METRES, 1 / TERRAIN_MACRO_METRES);
-    material.diffuseDetailMapRotation = 90;
-    material.diffuseDetailMode = "overlay";
+  // The distance variation, per pixel, from the plateau's own field: a multiply,
+  // the same operation the plateau's vertex colour performs. It takes the detail
+  // slot, so the far ground gives up the plateau's nine-tile second colour
+  // sample: at four hundred metres a 10.8 m band is four pixels of a field that
+  // is already varying at 1280 m, and the tone is the layer that still has
+  // something to say at that distance.
+  //
+  // Not on a two-set material: that chunk reads the detail texture as the second
+  // set's albedo, so the tone would be sampled as sand. The scene hands the far
+  // ground the library's sand for exactly this reason, and the guard is here so a
+  // later caller cannot quietly get it wrong. Same rule the slab builder follows.
+  if (tone !== undefined && !isTwoSetGround(material)) {
+    material.diffuseDetailMap = tone;
+    material.diffuseDetailMapTiling = new Vec2(1 / toneMetres, 1 / toneMetres);
+    material.diffuseDetailMapRotation = 0;
+    material.diffuseDetailMode = "mul";
   }
   material.update();
   return material;
@@ -185,6 +190,7 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, macro?: Text
  * arrive from the boot step, already instantiated from their containers.
  */
 export const buildTerrain = (
+  app: Application,
   parent: Entity,
   rings: readonly Entity[],
   fields: readonly (HeightField | null)[],
@@ -192,7 +198,12 @@ export const buildTerrain = (
 ): TerrainHandle => {
   const root = new Entity("far-ground");
   parent.addChild(root);
-  const material = ringMaterial(options.material, options.tileMetres, options.macro);
+  const material = ringMaterial(
+    options.material,
+    options.tileMetres,
+    terrainToneTexture(app, options.tone, options.toneMetres),
+    options.toneMetres,
+  );
   for (const ring of rings) {
     ring.forEach((node) => {
       const renderable = node as Entity & {
