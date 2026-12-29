@@ -69,6 +69,13 @@ export interface MeshData {
   readonly normals: readonly number[];
   readonly uvs: readonly number[];
   readonly indices: readonly number[];
+  /**
+   * Optional per-vertex tint, three components per vertex.
+   *
+   * Three, not four: `Mesh.setColors` defaults to RGBA, and handing it three
+   * per vertex without saying so renders the colour as garbage.
+   */
+  readonly colors?: readonly number[];
 }
 
 /** One mesh, one draw call: used for the ground so it can carry holes. */
@@ -77,6 +84,7 @@ export const meshEntity = (app: Application, parent: Entity, name: string, data:
   mesh.setPositions(new Float32Array(data.positions));
   mesh.setNormals(new Float32Array(data.normals));
   mesh.setUvs(0, new Float32Array(data.uvs));
+  if (data.colors !== undefined) mesh.setColors(new Float32Array(data.colors), 3);
   mesh.setIndices(new Uint32Array(data.indices));
   mesh.update(PRIMITIVE_TRIANGLES);
 

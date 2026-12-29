@@ -53,17 +53,41 @@ export interface AudioEmitter {
   readonly maxDistance?: number;
 }
 
+/**
+ * How a placed piece met the ground, as the party that placed it sampled it.
+ *
+ * "cut-edge" is a piece sitting on the modelled lip of an excavation,
+ * "cut-floor" is one whose height comes from the structure rectangle's depth
+ * rather than from the relief field, "sampled" is one whose footing was
+ * measured from the terrain at its own position, and "fallback-0.44" is the
+ * 0.44 m default used where nothing could be sampled. "cut-floor" is separate
+ * from "sampled" because it answers a different maintenance question: deepen
+ * the pit from 2.80 to 3.20 and every cut-floor piece must move while no
+ * sampled piece may; change the relief amplitude and the reverse. Collapsing
+ * the two would make that audit impossible to write.
+ * It describes one placement, so it lives on the entity, not on the structure
+ * that describes the excavation or on the registry entry that describes the
+ * asset type. The masonry owner fills it when it places pieces; nothing
+ * generates it.
+ */
+export const FOUNDATION_KINDS = ["cut-edge", "cut-floor", "sampled", "fallback-0.44"] as const;
+export type FoundationKind = (typeof FOUNDATION_KINDS)[number];
+
 export interface PlacedEntity {
   readonly id: EntityId;
   readonly asset: AssetId;
   readonly position: Vec3;
   /** Yaw in degrees, clockwise from +Z. */
   readonly yaw: number;
+  /** Lean about the entity's own X axis, in degrees; absent means upright. */
+  readonly pitch?: number;
   /** Uniform scale on the asset's authored size; defaults to 1. */
   readonly scale?: number;
   readonly interactive: boolean;
   /** Required when interactive is true; resolves against the interaction registry. */
   readonly interactionId?: InteractionId;
+  /** How this placement met the ground. Set by the party that placed it. */
+  readonly foundation?: FoundationKind;
 }
 
 export const SURFACE_TYPES = ["sand", "stone", "wood", "water", "metal", "gravel", "mud", "rubble", "debris"] as const;
@@ -93,6 +117,10 @@ export const STRUCTURE_KINDS = [
   "lamp",
   "sign",
   "spoil",
+  // A way down through a cut wall. It is not an excavation: it takes no ground
+  // out of the plateau, so it is deliberately absent from the cut set that
+  // `supportContext` builds and from everything measured against it.
+  "stairs",
 ] as const;
 
 export type StructureKind = (typeof STRUCTURE_KINDS)[number];
@@ -141,6 +169,12 @@ export interface GroundCellsSpec {
 export interface EnvironmentSpec {
   /** Registry asset id of an equirectangular .hdr sky, or null for none. */
   readonly skyAsset: string | null;
+  /**
+   * The .hdr drawn as the skybox when it is not the one that lights the scene.
+   * An HDR carries the landscape it was shot in below its horizon; drawn as a
+   * skybox that landscape reads as real ground. Absent means skyAsset is drawn.
+   */
+  readonly skyboxAsset?: string | null;
   /** Multiplier on the environment's contribution. Default 1. */
   readonly skyIntensity?: number;
   /** Used when skyAsset is null or its asset is not ready. Default "procedural". */

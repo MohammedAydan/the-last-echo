@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILTER_NEAREST, FILLMODE_FILL_WINDOW, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
+import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -24,6 +24,8 @@ import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
 import { installAudioGate } from "./audio-gate.js";
 import type { AssetId } from "@echo/shared-contracts";
+import { decodeHeightField, type HeightField, type TerrainAssets } from "./visuals/terrain.js";
+import type { ScatterPiece } from "./visuals/scatter.js";
 
 export interface AppStatus {
   readonly state: "booting" | "ready" | "error";
@@ -97,26 +99,37 @@ const publishStatus = (status: MutableAppStatus): void => {
  */
 const loadEntityAssets = async (app: Application, level: ResolvedLevel): Promise<Map<string, Entity>> => {
   const instances = new Map<string, Entity>();
+  const pending: { readonly id: string; readonly asset: Asset }[] = [];
   for (const entity of level.entities) {
     if (entity.asset.status !== "ready") continue;
     if (entity.asset.kind !== "prop" && entity.asset.kind !== "env") continue;
-
     const asset = new Asset(`asset:${entity.asset.assetId}`, "container", { url: entity.asset.url });
-    await new Promise<void>((resolve, reject) => {
-      asset.once("load", () => resolve());
-      asset.once("error", (error: unknown) => reject(new GameBootError(`could not load ${entity.asset.url}: ${String(error)}`, [])));
-      app.assets.add(asset);
-      app.assets.load(asset);
-    });
+    app.assets.add(asset);
+    pending.push({ id: entity.id, asset });
+  }
+  // Every GLB is fetched at once and the boot waits for the slowest, not for
+  // the sum. Loaded one after another, a level of a hundred props spent most of
+  // its boot queueing, which on a software renderer is the difference between
+  // a capture and a timeout.
+  await Promise.all(
+    pending.map(
+      ({ id, asset }) =>
+        new Promise<void>((resolve, reject) => {
+          asset.once("load", () => resolve());
+          asset.once("error", (error: unknown) => reject(new GameBootError(`could not load entity "${id}" (${asset.name}): ${String(error)}`, [])));
+          app.assets.load(asset);
+        }),
+    ),
+  );
+  for (const { id, asset } of pending) {
     const container = asset.resource as { instantiateRenderEntity?: () => Entity };
     if (typeof container.instantiateRenderEntity !== "function") {
-      throw new GameBootError(`asset ${entity.asset.assetId} is not a scene container`, []);
+      throw new GameBootError(`asset ${asset.name} is not a scene container`, []);
     }
-    instances.set(entity.id, container.instantiateRenderEntity());
+    instances.set(id, container.instantiateRenderEntity());
   }
   return instances;
 };
-
 
 /**
  * Loads a GLB for every structure that names a model, before the scene is
@@ -159,8 +172,31 @@ const loadStructureAssets = async (
 
 /** The material quads the library ships: a 1 m plane carrying one PBR set. */
 const MATERIAL_SLOTS = {
-  ground: "mat.sand.desert_01",
+  // The plateau is terrain now, and its surface is chosen per cell: wind
+  // ripples away from the dig, gravel inside the cuts, dust where the camp
+  // stands. Those are main's slots and main's work.
+  ground: "mat.ground.sand_ripples_01",
+  apron: "mat.ground.gravel_01",
+  mud: "mat.ground.mud_crust_01",
+  dust: "mat.ground.dusty_soil_01",
   cut: "mat.sand.excavated_01",
+  // The pit floor is a different surface from the plateau: it is dirt that has
+  // been dug, walked on and swept, and it takes its own scan. The second entry
+  // is the same scan turned ninety degrees, laid over the first at forty per
+  // cent so the two passes never line up.
+  floor: "mat.ground.dirt_01",
+  floorSecond: "mat.ground.dirt_02",
+  // The cut faces are bedded sandstone: horizontal layers, uniform beige grain,
+  // no veins, and the UVs run the layers with the horizon.
+  stone: "mat.stone.sandstone_01",
+  // The camp's own surfaces: sun-bleached planks, jute canvas, hessian, rusty
+  // steel and coir. Procedural maps gave these one flat colour each, which is
+  // what made a tent read as a painted box.
+  timber: "mat.timber.weathered_01",
+  canvas: "mat.fabric.canvas_01",
+  tarp: "mat.fabric.tarp_01",
+  steel: "mat.steel.rusty_01",
+  rope: "mat.rope.coir_01"
 } as const;
 
 export type MaterialOverrides = Partial<Record<keyof typeof MATERIAL_SLOTS, StandardMaterial>>;
@@ -195,6 +231,103 @@ const loadMaterialAssets = async (app: Application, registry: AssetRegistry): Pr
   return overrides;
 };
 
+
+/** Far ground: the three rings and the height fields that go with them. */
+const TERRAIN_ASSET = "env.terrain.plateau";
+const TERRAIN_FIELDS = ["env.terrain.collider_fine", "env.terrain.collider_coarse"] as const;
+
+const instantiateContainer = (asset: Asset, label: string): Entity => {
+  const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+  if (typeof container.instantiateRenderEntity !== "function") {
+    throw new GameBootError(`${label} is not a scene container`, []);
+  }
+  return container.instantiateRenderEntity();
+};
+
+const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Promise<TerrainAssets | null> => {
+  const entry = registry.assets.find((candidate) => candidate.assetId === TERRAIN_ASSET);
+  if (entry === undefined || entry.status !== "ready") return null;
+  const resolver = createResolver(registry);
+  const resolved = resolver.resolve(TERRAIN_ASSET as AssetId, { requireReady: true });
+  if (!resolved.ok) return null;
+
+  // One mesh, one URL. The far ground used to be three rings; they overlapped
+  // and read as pale strips, so the asset is a single variable-density surface.
+  const urls = [resolved.value.url];
+
+  const rings: Entity[] = [];
+  for (const [index, url] of urls.entries()) {
+    const asset = new Asset(`asset:terrain-lod${index}`, "container", { url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`terrain ring ${index}: could not load ${url}: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    const ring = instantiateContainer(asset, `terrain ring ${index} (${url})`);
+    ring.name = `terrain-ring-${index}`;
+    rings.push(ring);
+  }
+
+  const fields: (HeightField | null)[] = [];
+  for (const assetId of TERRAIN_FIELDS) {
+    const fieldUrl = resolver.resolve(assetId as AssetId, { requireReady: true });
+    if (!fieldUrl.ok) {
+      fields.push(null);
+      continue;
+    }
+    const asset = new Asset(`asset:${assetId}`, "json", { url: fieldUrl.value.url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`${assetId}: could not load: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    fields.push(decodeHeightField(asset.resource));
+  }
+  return { rings, fields };
+};
+
+/** The 8 scatter pieces, kept as containers so each instance is a fresh clone. */
+const SCATTER_PIECES: readonly { readonly assetId: AssetId; readonly name: string; readonly sizeMetres: number; readonly zone: "rim" | "spoil" | "camp"; readonly count: number }[] = [
+  { assetId: "env.scatter.pebble_01" as AssetId, name: "pebble_01", sizeMetres: 0.038, zone: "rim", count: 900 },
+  { assetId: "env.scatter.pebble_02" as AssetId, name: "pebble_02", sizeMetres: 0.075, zone: "rim", count: 600 },
+  { assetId: "env.scatter.pebble_03" as AssetId, name: "pebble_03", sizeMetres: 0.026, zone: "rim", count: 600 },
+  { assetId: "env.scatter.pebble_04" as AssetId, name: "pebble_04", sizeMetres: 0.102, zone: "rim", count: 300 },
+  { assetId: "env.scatter.shard_01" as AssetId, name: "shard_01", sizeMetres: 0.131, zone: "spoil", count: 140 },
+  { assetId: "env.scatter.shard_02" as AssetId, name: "shard_02", sizeMetres: 0.17, zone: "spoil", count: 80 },
+  { assetId: "env.scatter.twig_01" as AssetId, name: "twig_01", sizeMetres: 0.38, zone: "camp", count: 60 },
+  { assetId: "env.scatter.twig_02" as AssetId, name: "twig_02", sizeMetres: 0.26, zone: "camp", count: 30 },
+];
+
+const loadScatterPieces = async (app: Application, registry: AssetRegistry): Promise<ScatterPiece[]> => {
+  const resolver = createResolver(registry);
+  const pieces: ScatterPiece[] = [];
+  for (const spec of SCATTER_PIECES) {
+    const resolved = resolver.resolve(spec.assetId, { requireReady: true });
+    if (!resolved.ok) continue;
+    const asset = new Asset(`asset:${spec.assetId}`, "container", { url: resolved.value.url });
+    await new Promise<void>((resolve, reject) => {
+      asset.once("load", () => resolve());
+      asset.once("error", (error: unknown) => reject(new GameBootError(`${spec.assetId}: could not load: ${String(error)}`, [])));
+      app.assets.add(asset);
+      app.assets.load(asset);
+    });
+    const container = asset.resource as { instantiateRenderEntity?: () => Entity };
+    const instantiate = container.instantiateRenderEntity;
+    if (typeof instantiate !== "function") {
+      throw new GameBootError(`${spec.assetId}: not a scene container`, []);
+    }
+    pieces.push({
+      name: spec.name,
+      instantiate: () => instantiate.call(container),
+      count: spec.count,
+      sizeMetres: spec.sizeMetres,
+      zone: spec.zone,
+    });
+  }
+  return pieces;
+};
 
 export interface SkyTextures {
   /** Cubemap the skybox draws. */
@@ -296,14 +429,59 @@ const loadSkyTextures = async (
   });
   const equirect = asset.resource as Texture | undefined;
   if (equirect === undefined) return null;
-  // The atlas first: it is a float format and keeps the true radiance, so it
-  // must not see the pre-exposed texture.
+  // The HDR parser leaves an equirect texture on nearest filtering with no mip
+  // chain, and nearest is what draws the thin vertical lines in the sky: the
+  // cubemap conversion samples a gradient at single texels, so every texel
+  // boundary that crosses a face edge becomes a step. Linear filtering with a
+  // mip chain removes the step without touching what the sky looks like, and
+  // the wrap at u = 0/1 stays on repeat because the source is seamless there.
+  const smoothSky = (texture: Texture): Texture => {
+    try {
+      texture.magFilter = FILTER_LINEAR;
+      texture.minFilter = FILTER_LINEAR_MIPMAP_LINEAR;
+      texture.mipmaps = true;
+      texture.addressU = ADDRESS_REPEAT;
+      texture.addressV = ADDRESS_CLAMP_TO_EDGE;
+      texture.upload();
+    } catch {
+      texture.magFilter = FILTER_LINEAR;
+      texture.minFilter = FILTER_LINEAR;
+      texture.upload();
+    }
+    return texture;
+  };
+  smoothSky(equirect);
+  // The skybox and the light come from two files on purpose. The HDR was shot
+  // in a landscape and its lower half IS that landscape: drawn as a skybox it
+  // reads as fields and shrubs under the horizon, past the end of the terrain.
+  // The skybox asset has that half replaced by the horizon band; the unmodified
+  // HDR still lights the scene, so the bounce and the reflections are the ones
+  // the shot actually had.
+  let skyboxSource = equirect;
+  const skyboxAsset = environment.skyboxAsset;
+  if (skyboxAsset !== null && skyboxAsset !== undefined && skyboxAsset !== environment.skyAsset) {
+    const skyResolved = resolver.resolve(skyboxAsset as AssetId, { requireReady: true });
+    if (skyResolved.ok) {
+      const skyboxTexture = new Asset(`asset:${skyboxAsset}`, "texture", { url: skyResolved.value.url });
+      await new Promise<void>((resolve, reject) => {
+        skyboxTexture.once("load", () => resolve());
+        skyboxTexture.once("error", (error: unknown) => reject(new GameBootError(`skybox ${skyboxAsset}: ${String(error)}`, [])));
+        app.assets.add(skyboxTexture);
+        app.assets.load(skyboxTexture);
+      });
+      const loaded = skyboxTexture.resource as Texture | undefined;
+      if (loaded !== undefined) skyboxSource = smoothSky(loaded);
+    }
+  }
   // Both products come from the pre-exposed texture. The engine scales the
   // environment sample by `skyboxIntensity` too (`processEnvironment` is shared
   // by the skybox and the image-based lighting), so the two have to sit on the
   // same scale or the world is lit 1024 times too hard.
   const pre = preExposedSky(equirect, app.graphicsDevice);
-  const skybox = EnvLighting.generateSkyboxCubemap(pre.texture);
+  // The skybox may be a different file from the one that lights the scene; it
+  // gets the same exposure trim so the two agree on scale.
+  const skyboxPre = skyboxSource === equirect ? pre : preExposedSky(skyboxSource, app.graphicsDevice);
+  const skybox = EnvLighting.generateSkyboxCubemap(skyboxPre.texture);
   const lighting = EnvLighting.generateLightingSource(pre.texture);
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
   return { skybox, atlas, exposure: pre.exposure };
@@ -363,8 +541,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const materialOverrides = await loadMaterialAssets(app, data.value.registry);
   mark("material-assets");
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
-  mark("sky");
-  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures);
+  const terrainAssets = await loadTerrainAssets(app, data.value.registry);
+  const scatterPieces = await loadScatterPieces(app, data.value.registry);
+  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures, terrainAssets, scatterPieces);
   mark("scene-build");
 
   app.on("update", () => {
@@ -428,6 +607,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
           level: data.value.level,
           camera: scene.camera,
           interactions,
+          ground: scene.ground,
         })
       : null;
 
@@ -461,6 +641,19 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     assetUrl: (assetId: string) => {
       const resolved = resolver.resolve(assetId as AssetId);
       return resolved.ok ? resolved.value.url : null;
+    },
+    audioMeta: (assetId: string) => {
+      const entry = data.value.registry.assets.find((asset) => asset.assetId === assetId);
+      if (entry === undefined) return undefined;
+      // Main's registry carries these in an audio block; the flat fields are the
+      // older shape and stay as a fallback so both read the same way.
+      const meta = (entry as { audio?: { loop?: boolean; eventId?: string }; loop?: boolean; eventId?: string });
+      const loop = meta.audio?.loop ?? meta.loop;
+      const eventId = meta.audio?.eventId ?? meta.eventId;
+      return {
+        ...(loop === undefined ? {} : { loop }),
+        ...(eventId === undefined || eventId === "" ? {} : { eventId }),
+      };
     },
     listener: () => ({
       position: [scene.camera.getPosition().x, scene.camera.getPosition().y, scene.camera.getPosition().z] as const,

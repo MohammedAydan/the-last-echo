@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "_comment": "Which material may cover which surface. surfaceClasses is closed; a material with no entry is unverified, and a surface whose material does not declare its class is a wall that reads as a beach.",
+  "surfaceClasses": [
+    "ground",
+    "rock",
+    "masonry",
+    "fabric",
+    "timber",
+    "metal",
+    "rope",
+    "pottery",
+    "relief"
+  ],
+  "materials": {
+    "mat.fabric.canvas_01": [
+      "fabric"
+    ],
+    "mat.fabric.tarp_01": [
+      "fabric"
+    ],
+    "mat.ground.dirt_01": [
+      "ground"
+    ],
+    "mat.ground.dirt_02": [
+      "ground"
+    ],
+    "mat.ground.dry_crust_01": [
+      "ground"
+    ],
+    "mat.ground.dusty_soil_01": [
+      "ground"
+    ],
+    "mat.ground.gravel_01": [
+      "ground"
+    ],
+    "mat.ground.mud_crust_01": [
+      "ground"
+    ],
+    "mat.ground.sand_ripples_01": [
+      "ground"
+    ],
+    "mat.sand.desert_01": [
+      "ground"
+    ],
+    "mat.sand.excavated_01": [
+      "ground"
+    ],
+    "mat.sand.trampled_01": [
+      "ground"
+    ],
+    "mat.limestone.block_01": [
+      "masonry"
+    ],
+    "mat.mudbrick.wall_01": [
+      "masonry"
+    ],
+    "mat.relief.hiero_panel_a": [
+      "relief"
+    ],
+    "mat.relief.hiero_panel_b": [
+      "relief"
+    ],
+    "mat.relief.hiero_panel_c": [
+      "relief"
+    ],
+    "mat.rock.bedrock_face_01": [
+      "rock"
+    ],
+    "mat.rock.cliff_side_01": [
+      "rock"
+    ],
+    "mat.rock.excavated_soil_wall_01": [
+      "rock"
+    ],
+    "mat.rock.quarry_wall_01": [
+      "rock"
+    ],
+    "mat.stone.sandstone_01": [
+      "rock"
+    ],
+    "mat.rope.coir_01": [
+      "rope"
+    ],
+    "mat.steel.rusty_01": [
+      "metal"
+    ],
+    "mat.terracotta.clay_01": [
+      "pottery"
+    ],
+    "mat.timber.weathered_01": [
+      "timber"
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "plateau.ripples",
+      "surfaceClass": "ground",
+      "material": "mat.ground.sand_ripples_01"
+    },
+    {
+      "id": "plateau.gravel_apron",
+      "surfaceClass": "ground",
+      "material": "mat.ground.gravel_01"
+    },
+    {
+      "id": "plateau.dry_crust",
+      "surfaceClass": "ground",
+      "material": "mat.ground.dry_crust_01"
+    },
+    {
+      "id": "camp.clearing",
+      "surfaceClass": "ground",
+      "material": "mat.ground.dusty_soil_01"
+    },
+    {
+      "id": "pool.mud_crust",
+      "surfaceClass": "ground",
+      "material": "mat.ground.mud_crust_01"
+    },
+    {
+      "id": "pit.floor",
+      "surfaceClass": "ground",
+      "material": "mat.ground.dirt_01"
+    },
+    {
+      "id": "spoil.heap",
+      "surfaceClass": "ground",
+      "material": "mat.sand.excavated_01"
+    },
+    {
+      "id": "trench.cut_face",
+      "surfaceClass": "rock",
+      "material": "mat.rock.excavated_soil_wall_01"
+    },
+    {
+      "id": "pit.sandstone_face",
+      "surfaceClass": "rock",
+      "material": "mat.stone.sandstone_01"
+    },
+    {
+      "id": "plateau.cliff",
+      "surfaceClass": "rock",
+      "material": "mat.rock.cliff_side_01"
+    },
+    {
+      "id": "mastaba.footing",
+      "surfaceClass": "masonry",
+      "material": "mat.mudbrick.wall_01"
+    },
+    {
+      "id": "casing.paving",
+      "surfaceClass": "masonry",
+      "material": "mat.limestone.block_01"
+    },
+    {
+      "id": "tent.wall",
+      "surfaceClass": "fabric",
+      "material": "mat.fabric.canvas_01"
+    },
+    {
+      "id": "awning.stretch",
+      "surfaceClass": "fabric",
+      "material": "mat.fabric.tarp_01"
+    },
+    {
+      "id": "shoring.board",
+      "surfaceClass": "timber",
+      "material": "mat.timber.weathered_01"
+    },
+    {
+      "id": "scaffold.deck",
+      "surfaceClass": "timber",
+      "material": "mat.timber.weathered_01"
+    },
+    {
+      "id": "guyline",
+      "surfaceClass": "rope",
+      "material": "mat.rope.coir_01"
+    },
+    {
+      "id": "generator.housing",
+      "surfaceClass": "metal",
+      "material": "mat.steel.rusty_01"
+    },
+    {
+      "id": "spoil.sherds",
+      "surfaceClass": "pottery",
+      "material": "mat.terracotta.clay_01"
+    },
+    {
+      "id": "panel.inset",
+      "surfaceClass": "relief",
+      "material": "mat.relief.hiero_panel_a"
+    }
+  ]
+}

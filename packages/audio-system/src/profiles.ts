@@ -35,6 +35,27 @@ const layer = (event: string, gainDb: number, driftHz?: number, driftDb?: number
 });
 
 export const AMBIENCE_PROFILES: Readonly<Record<AmbienceProfileId, AmbienceProfile>> = {
+  // The same open desert without the distant city: the city hum is the heaviest
+  // bed in the library, and the field level has no city on its horizon.
+  desert_field: {
+    id: "desert_field",
+    reverb: "open_air",
+    trimDb: -2,
+    description: "Wind over open sand, thin and wide, with the camp far behind you and no city.",
+    layers: [
+      layer("audio.ambience.wind_open", 0, 0.05, 3),
+      layer("audio.ambience.wind_gust", -20, 0.04, 4),
+      layer("audio.ambience.camp", -12, 0.03, 2),
+      layer("audio.ambience.birds_dawn", -24, 0.02, 3),
+      layer("audio.ambience.dawn_desert", -22, 0.01, 2),
+      layer("audio.ambience.fire_camp", -12, 0.03, 2),
+      layer("audio.ambience.camp_murmur", -16, 0.02, 2),
+      layer("audio.ambience.wind_strong", -18, 0.02, 3),
+      layer("audio.ambience.wind_whistle", -22, 0.03, 3),
+      layer("audio.ambience.sand_wind", -20, 0.02, 2),
+      layer("audio.ambience.steppe_insects", -24, 0.01, 2),
+    ],
+  },
   desert_open: {
     id: "desert_open",
     reverb: "open_air",

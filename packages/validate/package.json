@@ -1,0 +1,19 @@
+{
+  "name": "@echo/validate",
+  "version": "0.1.0",
+  "private": true,
+  "library": true,
+  "type": "module",
+  "description": "Authoring rules over the repository's data: scale, licence, material-on-surface and duplicate ids. Never JSON Schema validation, never mutation.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

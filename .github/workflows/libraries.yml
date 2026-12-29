@@ -1,0 +1,155 @@
+name: Libraries
+
+# One job per library, named after the library. A red library is named in the
+# checks list instead of disappearing into one aggregate run, which is the whole
+# point of splitting them: when the terrain crate breaks, the check reads
+# "lib rust terrain", not "verify".
+#
+# The cost is one install per TypeScript job. pnpm's store cache makes that a few
+# seconds, and separate names are worth more than the seconds.
+#
+# `lib matrix` fails when a package or crate exists that is not listed below, so a
+# new library cannot arrive without its own job.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: libraries-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ts:
+    name: lib ts ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - "@echo/assets"
+          - "@echo/template"
+          - "@echo/material"
+          - "@echo/scene"
+          - "@echo/level-loader"
+          - "@echo/support"
+          - "@echo/validate"
+          - "@echo/terrain"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck ${{ matrix.package }}
+        run: pnpm --filter ${{ matrix.package }} typecheck
+
+      - name: Test ${{ matrix.package }}
+        run: pnpm --filter ${{ matrix.package }} test
+
+  rust:
+    name: lib rust ${{ matrix.crate }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - crate: template-wasm
+            path: crates/_template
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      # The logic, natively. This is the fast loop and the job that must be green.
+      - name: Test ${{ matrix.crate }}
+        run: cargo test -p ${{ matrix.crate }} --locked
+
+      - name: Lint ${{ matrix.crate }}
+        run: |
+          cargo fmt -p ${{ matrix.crate }} -- --check
+          cargo clippy -p ${{ matrix.crate }} --all-targets -- -D warnings
+
+      # Proves the artifact the browser loads actually builds. A crate that passes
+      # the native tests and fails here has a boundary bug, not a logic bug.
+      - name: Build for wasm32
+        run: cargo build -p ${{ matrix.crate }} --target wasm32-unknown-unknown --locked
+
+  wasm:
+    name: lib wasm ${{ matrix.crate }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - crate: template-wasm
+            path: crates/_template
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
+      # wasm-bindgen-cli is fetched by wasm-pack and must match the version in
+      # Cargo.lock, which is why the lockfile is committed and --locked is used.
+      - name: Run the boundary tests as WASM
+        run: wasm-pack test --node ${{ matrix.path }}
+
+  boundary:
+    name: lib boundary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      - name: Only the adapter may import the engine
+        run: node .github/scripts/check-boundary.mjs
+
+  matrix:
+    name: lib matrix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      - name: Every package and crate has a job above
+        run: node .github/scripts/check-library-matrix.mjs
+
+  fixtures:
+    name: lib fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      # A library test must run alone, and it must not run against a fossil of
+      # data that has since changed. This regenerates every committed fixture from
+      # the files the game loads and fails on any difference.
+      - name: The support fixture matches the level and the models
+        run: node packages/support/scripts/build-fixture.mjs --check

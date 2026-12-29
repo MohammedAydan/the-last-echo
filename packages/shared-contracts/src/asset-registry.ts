@@ -6,7 +6,7 @@
  * reference assets that exist here, and a build may only ship assets whose
  * status is "ready".
  */
-import type { AssetId, AssetNamespace } from "./ids.js";
+import type { AssetId, AssetNamespace, AudioEventId } from "./ids.js";
 
 export const ASSET_REGISTRY_SCHEMA_VERSION = 1 as const;
 
@@ -23,6 +23,24 @@ export interface LodLevel {
   readonly triangles?: number;
 }
 
+/**
+ * The measured half of an audio asset, so the registry can answer what the
+ * runtime will actually download. `bytes` is here because the 8 MB ceiling
+ * cannot be asserted without a number, and `eventId` because the binding
+ * between a file and the event that plays it otherwise lives only in
+ * packages/shared-contracts/src/audio.ts and drifts silently.
+ */
+export interface AssetAudio {
+  readonly bytes: number;
+  readonly durationSec: number;
+  readonly channels: 1 | 2;
+  /** The shipped format is WebM/Opus only. */
+  readonly codec: "opus";
+  readonly loop: boolean;
+  /** The event that plays this file, or null when nothing does yet. */
+  readonly eventId: AudioEventId | null;
+}
+
 export interface AssetRegistryEntry {
   readonly assetId: AssetId;
   readonly kind: AssetKind;
@@ -35,6 +53,14 @@ export interface AssetRegistryEntry {
   readonly licenseRecordId: string;
   readonly triangles?: number;
   readonly lods?: readonly LodLevel[];
+  // Audio assets carry the facts the mixer and the budget need, so the file is
+  // the record and no consumer has to re-measure it.
+  readonly bytes?: number;
+  readonly durationSec?: number;
+  readonly channels?: number;
+  readonly codec?: string;
+  readonly loop?: boolean;
+  readonly eventId?: string;
   /** Simplified collision mesh, inside assets/runtime/. */
   readonly colliderPath?: string;
   /**
@@ -43,6 +69,10 @@ export interface AssetRegistryEntry {
    * that would only cost a draw call, or true for a small thing that must read.
    */
   readonly shadowCaster?: boolean;
+  /** Per-channel albedo multiplier applied at load; absent leaves the texture alone. */
+  readonly albedoGrade?: readonly [number, number, number];
+  /** Required for kind "audio": measured from the shipped file. */
+  readonly audio?: AssetAudio;
 }
 
 export interface AssetRegistry {

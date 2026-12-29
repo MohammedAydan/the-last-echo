@@ -18,7 +18,7 @@ Read `AGENTS.md` before changing anything.
 | Tests for schema validation and asset ID resolution | done, 45 tests |
 | CI: typecheck, tests, glTF validator | done |
 | Benchmark harness: average FPS, 1% low, frame times, memory | done, runs here and labels its own renderer |
-| Tauri Windows bundle | written, not compiled here (no Windows, no webkit2gtk-4.1) |
+| Tauri Windows bundle | compiled by CI on `windows-latest` in 9-11 minutes; installed and run on Windows is still open |
 | Frame rate on the GTX 1650 | not measured, and not claimed |
 | Phase 1 player controller, collision, footsteps, look/settings | done, verified by unit tests and a headless walk test |
 | Save/load: versioned contract, autosave on interactions, host store | done, verified by unit tests and a headless save/load run |
