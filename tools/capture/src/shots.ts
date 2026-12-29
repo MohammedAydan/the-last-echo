@@ -170,6 +170,10 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // shows here and not in 22 the placement is wrong; if it shows in neither it
   // is not drawing at all, which is a loader fault and not a level one.
   { name: "23-broom-from-rim", at: [6.0, 4.6], eyeAbove: 1.7, lookAt: [9.7, -2.0, 8.9] },
+  // The sandbag row on the north lip, at the distance a person stands to judge a
+  // bag rather than a row of pixels. Until this existed the bags only ever
+  // appeared at the edge of frame 03, where nothing can be judged.
+  { name: "24-sandbag-row", at: [7.0, -2.2], eyeAbove: 1.7, lookAt: [7.6, 0.12, 0.85] },
 ];
 
 
