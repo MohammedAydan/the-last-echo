@@ -55,3 +55,73 @@ export const pickLod = (entry: LodEntry, distanceMeters: number): LodLevel | "cu
   const index = Math.min(available.length - 1, Math.floor((share * (available.length + 1)) / 2));
   return available[index] ?? "l0";
 };
+
+/** A tier as the registry declares it. L0 is the asset itself, not a tier. */
+export interface LodTier {
+  readonly level: number;
+  readonly triangles?: number;
+}
+
+export interface LodSelection {
+  /** 0 is the asset's own mesh; 1 and up are the shipped tiers. */
+  readonly level: number;
+  readonly culled: boolean;
+}
+
+export interface LodSelectionOptions {
+  /** Distance past which the prop is not drawn at all. */
+  readonly cullDistance?: number;
+  /** Metres either side of a threshold where the current tier is kept. */
+  readonly hysteresisMetres?: number;
+  /** The tier being drawn now, so the switch can refuse to flap. */
+  readonly currentLevel?: number;
+}
+
+/** Metres of hysteresis that keep a boundary from flapping as the camera walks. */
+export const DEFAULT_LOD_HYSTERESIS_METRES = 4;
+
+/**
+ * Which tier to draw at a distance.
+ *
+ * The ladder is L0 plus the tiers the asset actually ships, split evenly across
+ * the distance at which the prop stops being drawn at all. Even bands are the
+ * only defensible split without per-asset tuning, and per-asset tuning is how a
+ * switch becomes a pile of special cases.
+ *
+ * Hysteresis is applied against the tier being drawn now: a switch outward has
+ * to clear the threshold by `hysteresisMetres`, and a switch inward has to fall
+ * back by the same. Without it a camera standing on a boundary swaps meshes
+ * every frame, which reads as the prop flickering.
+ */
+export const chooseLodTier = (
+  tiers: readonly LodTier[],
+  distanceMeters: number,
+  options: LodSelectionOptions = {},
+): LodSelection => {
+  const cull = options.cullDistance;
+  const hysteresis = options.hysteresisMetres ?? DEFAULT_LOD_HYSTERESIS_METRES;
+  const ladder = [0, ...tiers.map((tier) => tier.level).sort((a, b) => a - b)];
+  const top = ladder.length - 1;
+  const at = (index: number): LodSelection => ({
+    level: ladder[Math.min(top, Math.max(0, index))] ?? 0,
+    culled: false,
+  });
+
+  const current = options.currentLevel;
+  if (cull !== undefined && cull > 0 && distanceMeters > cull + (current === undefined ? 0 : hysteresis)) {
+    return { level: ladder[top] ?? 0, culled: true };
+  }
+
+  const band = cull !== undefined && cull > 0 ? cull / ladder.length : undefined;
+  // Without a cull distance the prop is large and always visible, so the bands
+  // are fixed: L0 under 12 m, L1 under 30 m, the lightest tier beyond that.
+  const index = band === undefined
+    ? distanceMeters < 12 ? 0 : distanceMeters < 30 ? 1 : top
+    : Math.floor(distanceMeters / band);
+
+  if (current === undefined || hysteresis <= 0 || band === undefined) return at(index);
+  const currentIndex = Math.max(0, ladder.indexOf(current));
+  if (index > currentIndex && distanceMeters < currentIndex * band + band + hysteresis) return at(currentIndex);
+  if (index < currentIndex && distanceMeters > currentIndex * band - hysteresis) return at(currentIndex);
+  return at(index);
+};

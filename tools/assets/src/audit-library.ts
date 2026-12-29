@@ -13,11 +13,11 @@ const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const KINDS = ["prop", "env", "char", "mat", "audio", "ui", "vfx", "anim", "sky"] as const;
 const MESH_KINDS = new Set(["prop", "env", "char", "vfx"]);
 const ID_PATTERN = /^(prop|env|char|mat|audio|ui|vfx|anim|sky)(\.[a-z][a-z0-9_]*){2,4}$/;
-const RUNTIME_PATH = /^assets\/runtime\/[a-z0-9_]+(?:\/[a-z0-9_]+)*\.(glb|ktx2|hdr|ogg|wav|json)$/;
+const RUNTIME_PATH = /^assets\/runtime\/[a-z0-9_]+(?:\/[a-z0-9_]+)*\.(glb|ktx2|hdr|webm|json)$/;
 const LOD_FLOOR = 1500;
 const EXTENSION_BY_KIND: Record<string, readonly string[]> = {
   prop: [".glb"], env: [".glb"], char: [".glb"], vfx: [".glb"], mat: [".glb"],
-  sky: [".hdr"], audio: [".ogg", ".wav"], ui: [".json"], anim: [".glb"],
+  sky: [".hdr"], audio: [".webm"], ui: [".json"], anim: [".glb"],
 };
 
 interface RegistryEntry {

@@ -47,13 +47,14 @@ jobs:
         run: pnpm build
 
       # Each viewpoint is one browser session: the harness boots the level,
-      # poses the camera, screenshots, and moves on. They run in one job so the
+      # poses the camera, screenshots, and moves on. 22 looks at the broom,
+      # which stood as a stool for weeks because no frame looked at it. They run in one job so the
       # artifact holds the whole set and the user sees the pit, the camp and the
       # tents in one message rather than three.
       - name: Capture the viewpoints
         run: |
           set -euo pipefail
-          for view in 3 6 7; do
+          for view in 3 6 7 22 23; do
             pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
           done
 
@@ -94,7 +95,7 @@ jobs:
       - name: Assert the frames exist
         run: |
           set -eu
-          for frame in reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png; do
+          for frame in reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done

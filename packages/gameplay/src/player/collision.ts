@@ -25,7 +25,17 @@ export interface Collider {
 const overlaps = (aMin: number, aMax: number, bMin: number, bMax: number): boolean => aMin < bMax && aMax > bMin;
 
 export class CollisionWorld {
-  constructor(private readonly colliders: readonly Collider[]) {}
+  /**
+   * `ground` is the surface under a point when no collider covers it: the same
+   * function that places every prop (`supportAt` in @echo/support). It is
+   * injected rather than imported so this package stays free of the terrain
+   * module, and it is injected rather than defaulted at the call site so there
+   * is exactly one surface in the game and not two that agree by accident.
+   */
+  constructor(
+    private readonly colliders: readonly Collider[],
+    private readonly ground: (x: number, z: number) => number = () => 0,
+  ) {}
 
   get all(): readonly Collider[] {
     return this.colliders;
@@ -87,7 +97,10 @@ export class CollisionWorld {
    * point alone is not enough once a foot is over a step.
    */
   supportHeight(x: number, z: number, radius: number, feetY: number, tolerance = 0.05): number {
-    let best = 0;
+    // The terrain is the floor of this query. Starting at 0 is what put a player
+    // over the excavation on the plateau plane: with nothing under the capsule
+    // the answer was the number 0, not the ground it was standing over.
+    let best = this.ground(x, z);
     for (const collider of this.colliders) {
       if (!overlaps(x - radius, x + radius, collider.min[0], collider.max[0])) continue;
       if (!overlaps(z - radius, z + radius, collider.min[2], collider.max[2])) continue;

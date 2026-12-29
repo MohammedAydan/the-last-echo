@@ -10,10 +10,19 @@ import { CollisionWorld, PlayerController, IDLE_INPUT, type PlayerInput, type Pl
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
+import { temporaryAccess, wallColliders } from "@echo/support";
 
 export interface PlayerRuntime {
   readonly controller: PlayerController;
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  /**
+   * Capture-only. Same argument semantics as setView (a FOOT position, eye
+   * height added), but the per-frame camera sync is suspended, so the picture
+   * is of the scene rather than of the movement code. The controller still
+   * simulates; nothing reads its eye until clearViewFree() is called.
+   */
+  setViewFree(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  clearViewFree(): void;
   snapshot(): PlayerSnapshot;
   prompt(): { ar: string; en: string; interactionId: InteractionId } | null;
   dispose(): void;
@@ -34,16 +43,40 @@ export const createPlayerRuntime = (options: {
   level: ResolvedLevel;
   camera: Entity;
   interactions: InteractionRegistry;
+  /** The surface under a point: the one the props are placed on. */
+  ground: (x: number, z: number) => number;
 }): PlayerRuntime => {
-  const { app, canvas, level, camera, interactions } = options;
+  const { app, canvas, level, camera, interactions, ground } = options;
 
-  const colliders = (level.manifest.colliders ?? []).map((collider) => ({
+  const authored = (level.manifest.colliders ?? []).map((collider) => ({
     id: collider.id,
     min: collider.min,
     max: collider.max,
     surface: collider.surface,
   }));
-  const world = new CollisionWorld(colliders);
+  // A cut is a hole with a floor and sides. The floor comes from the structure
+  // rectangle through the ground function; the sides are generated from the same
+  // rectangle here, so a new excavation cannot be dug without walls.
+  const walls = wallColliders(level.manifest.structures ?? []).map((box) => ({
+    id: box.id,
+    min: box.min,
+    max: box.max,
+    surface: "stone" as const,
+  }));
+  // A temporary way down into the excavation until the stone stairs land. It is
+  // generated from the level's own structure rectangle and it disappears on its
+  // own the moment the level contains the real stairs.
+  const access = temporaryAccess(level.manifest.structures ?? []).map((box) => ({
+    id: box.id,
+    min: box.min,
+    max: box.max,
+    surface: "stone" as const,
+  }));
+  // The colliders are obstacles: authored ones, the walls of every cut, and the
+  // temporary way in. What is under the feet when nothing is blocking is the
+  // ground, and it comes from the scene so the player walks on the same surface
+  // the props rest on.
+  const world = new CollisionWorld([...authored, ...walls, ...access], ground);
 
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)
@@ -115,6 +148,8 @@ export const createPlayerRuntime = (options: {
     return input;
   };
 
+  let viewFree = false;
+
   app.on("update", (dt: number) => {
     const input = readInput();
     const step = controller.update(dt, input);
@@ -122,6 +157,7 @@ export const createPlayerRuntime = (options: {
       // Phase 2 turns this into audio; the event is already the audio contract's.
       app.fire("echo:footstep", step);
     }
+    if (viewFree) return;
     const eye = controller.cameraEye();
     camera.setPosition(eye[0], eye[1], eye[2]);
     const snapshot = controller.snapshot();
@@ -134,6 +170,14 @@ export const createPlayerRuntime = (options: {
       controller.teleport(position, yawDegrees, pitchDegrees);
       camera.setPosition(position[0], position[1] + 1.7, position[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
+    },
+    setViewFree: (position, yawDegrees, pitchDegrees) => {
+      viewFree = true;
+      camera.setPosition(position[0], position[1] + 1.7, position[2]);
+      camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
+    },
+    clearViewFree: () => {
+      viewFree = false;
     },
     snapshot: () => controller.snapshot(),
     prompt: () => {
