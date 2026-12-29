@@ -10,6 +10,7 @@ import { CollisionWorld, PlayerController, IDLE_INPUT, type PlayerInput, type Pl
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
+import { wallColliders } from "@echo/support";
 
 export interface PlayerRuntime {
   readonly controller: PlayerController;
@@ -37,12 +38,22 @@ export const createPlayerRuntime = (options: {
 }): PlayerRuntime => {
   const { app, canvas, level, camera, interactions } = options;
 
-  const colliders = (level.manifest.colliders ?? []).map((collider) => ({
+  const authored = (level.manifest.colliders ?? []).map((collider) => ({
     id: collider.id,
     min: collider.min,
     max: collider.max,
     surface: collider.surface,
   }));
+  // A cut is a hole with a floor and sides. The floor comes from the structure
+  // rectangle through the ground function; the sides are generated from the same
+  // rectangle here, so a new excavation cannot be dug without walls.
+  const walls = wallColliders(level.manifest.structures ?? []).map((box) => ({
+    id: box.id,
+    min: box.min,
+    max: box.max,
+    surface: "stone" as const,
+  }));
+  const colliders = [...authored, ...walls];
   const world = new CollisionWorld(colliders);
 
   const interactables = level.entities

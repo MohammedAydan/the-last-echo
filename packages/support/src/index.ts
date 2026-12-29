@@ -152,3 +152,67 @@ export const supportAt = (x: number, z: number, context: SupportContext): number
   if (Number.isFinite(floor)) return floor;
   return context.relief(x, z);
 };
+
+/** A box that blocks movement, in world axes. */
+export interface WallBox {
+  readonly id: string;
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+}
+
+/**
+ * The walls of a cut, generated from the same rectangle its floor comes from.
+ *
+ * A cut is a hole: it has a floor and it has sides. The floor was modelled and
+ * the sides were not, so a player who got down into the excavation could walk
+ * straight out through the wall it was dug into. That is the same class of
+ * defect as the floor being missing from the collision world, and it is worse
+ * to watch: falling through the ground looks broken, walking through a wall
+ * looks like a feature.
+ *
+ * Each wall stands on the floor rectangle, from the floor to the plateau, and
+ * is cut into segments so a rotated cut still gets a wall that follows it: the
+ * collision world only understands boxes in world axes, so a long diagonal wall
+ * is approximated by short ones. A segment is at most `segment` metres of the
+ * wall it replaces.
+ */
+export const wallColliders = (structures: readonly StructureSpec[], segment = 2): readonly WallBox[] => {
+  const boxes: WallBox[] = [];
+  const halfThickness = 0.15;
+  for (const floor of cutFloors(structures)) {
+    const spec = structures.find((candidate) => candidate.id === floor.id);
+    if (spec === undefined) continue;
+    const top = spec.position[1];
+    const bottom = top - spec.size[1] - 0.2;
+    const yaw = (floor.yaw * Math.PI) / 180;
+    const cos = Math.cos(yaw);
+    const sin = Math.sin(yaw);
+    const toWorld = (lx: number, lz: number): readonly [number, number] => [
+      floor.centreX + lx * cos + lz * sin,
+      floor.centreZ - lx * sin + lz * cos,
+    ];
+    // Four sides of the floor rectangle, each in the cut's own frame.
+    const sides: ReadonlyArray<readonly [number, number, number, number]> = [
+      [-floor.halfX, -floor.halfZ, floor.halfX, -floor.halfZ],
+      [-floor.halfX, floor.halfZ, floor.halfX, floor.halfZ],
+      [-floor.halfX, -floor.halfZ, -floor.halfX, floor.halfZ],
+      [floor.halfX, -floor.halfZ, floor.halfX, floor.halfZ],
+    ];
+    sides.forEach(([ax, az, bx, bz], sideIndex) => {
+      const length = Math.hypot(bx - ax, bz - az);
+      const count = Math.max(1, Math.ceil(length / segment));
+      for (let index = 0; index < count; index += 1) {
+        const t0 = index / count;
+        const t1 = (index + 1) / count;
+        const [x0, z0] = toWorld(ax + (bx - ax) * t0, az + (bz - az) * t0);
+        const [x1, z1] = toWorld(ax + (bx - ax) * t1, az + (bz - az) * t1);
+        boxes.push({
+          id: `${floor.id}_wall_${sideIndex}_${index}`,
+          min: [Math.min(x0, x1) - halfThickness, bottom, Math.min(z0, z1) - halfThickness],
+          max: [Math.max(x0, x1) + halfThickness, top, Math.max(z0, z1) + halfThickness],
+        });
+      }
+    });
+  }
+  return boxes;
+};
