@@ -269,7 +269,55 @@ export const temporaryAccess = (structures: readonly StructureSpec[]): readonly 
   if (permanent) return [];
   const boxes: WallBox[] = [];
   for (const floor of cutFloors(structures)) {
-    if (floor.id !== "pit_main") continue;
+    // A cut with no way out is a room with the door painted on it. The pit has
+    // its own staircase and a gap in the wall for it; every other cut is a
+    // sealed rectangle of collider from floor to rim, and a player who drops
+    // into one cannot leave it. This is a stopgap and it is named like one:
+    // boxes, inside the cut's own floor rectangle, until a real staircase
+    // exists for that cut. It disappears on its own the day the level carries
+    // stairs for the whole site.
+    if (floor.id !== "pit_main") {
+      const spec = structures.find((candidate) => candidate.id === floor.id);
+      if (spec === undefined) continue;
+      const top = spec.position[1];
+      const bottom = top - spec.size[1] - 0.2;
+      const rise = 0.22;
+      const tread = 0.3;
+      const steps = Math.max(1, Math.ceil((top - (bottom + 0.2)) / rise));
+      const run = steps * tread;
+      // The staircase runs along the cut's own local x, up towards +x, and it
+      // has to fit inside the floor rectangle or it climbs into the wall.
+      const fit = Math.min(1, floor.halfX * 2 / Math.max(run, 0.001));
+      const stepRun = run * fit;
+      const width = Math.min(1.4, Math.max(0.6, floor.halfZ * 2 - 0.2));
+      const startLocalX = floor.halfX - stepRun;
+      const yaw = (floor.yaw * Math.PI) / 180;
+      const cos = Math.cos(yaw);
+      const sin = Math.sin(yaw);
+      for (let index = 0; index < steps; index += 1) {
+        const a = startLocalX + (stepRun * index) / steps;
+        const b = startLocalX + (stepRun * (index + 1)) / steps;
+        const y = top - ((index + 1) * (top - bottom)) / steps;
+        const corners: readonly (readonly [number, number])[] = [
+          [a, -width / 2],
+          [b, -width / 2],
+          [a, width / 2],
+          [b, width / 2],
+        ];
+        const world = corners.map(([lx, lz]) => [
+          floor.centreX + lx * cos + lz * sin,
+          floor.centreZ - lx * sin + lz * cos,
+        ] as const);
+        const xs = world.map((point) => point[0]);
+        const zs = world.map((point) => point[1]);
+        boxes.push({
+          id: `temp_access_${floor.id}_step_${index}`,
+          min: [Math.min(...xs), bottom, Math.min(...zs)],
+          max: [Math.max(...xs), y, Math.max(...zs)],
+        });
+      }
+      continue;
+    }
     const spec = structures.find((candidate) => candidate.id === floor.id);
     if (spec === undefined) continue;
     const top = spec.position[1];
