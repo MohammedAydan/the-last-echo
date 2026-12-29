@@ -14,7 +14,9 @@ import { PLACEMENTS, STAIR_RISER, type MasonryPlacement } from "../placements.js
 import { surfaceFor, type PieceSurface } from "../channels.js";
 import { batterFor, type BlockSurface } from "./block.js";
 import { placeMesh, type MeshData, type Vec3 } from "./mesh.js";
-import { runBlocks, runMesh } from "./run.js";
+import { runBlocks, runMesh, seedOf } from "./run.js";
+import { heroBlockMesh } from "./hero.js";
+import { mergeMeshes } from "./mesh.js";
 import { stairBoxes, stairMesh } from "./step.js";
 
 export interface Aabb {
@@ -54,6 +56,7 @@ const coursePiece = (
   courseIndex: number,
   group: string,
   batter = true,
+  hero = false,
 ): GroupPiece => {
   const placement = placementById(id);
   const surface = surfaceFor(placement.asset);
@@ -64,8 +67,28 @@ const coursePiece = (
   // 1.40 m carries the seked's 1.147 m of run and a 0.25 m back behind it.
   const depth = z1 - z0;
   const slope = batter ? batterFor(course.height, depth) : { run: 0 };
-  const mesh = runMesh({ length, course, name: id, batter: slope.run, depth }, blockSurface(surface));
   const blocks = runBlocks({ length, course, name: id });
+  const surfaceRow = blockSurface(surface);
+  const mesh = hero
+    ? mergeMeshes(
+        blocks.map((block, index) =>
+          placeMesh(
+            heroBlockMesh(
+              {
+                length: block.length,
+                height: block.height,
+                depth: block.depth,
+                batter: slope.run,
+                seed: seedOf(`${id}:${index}`),
+                groupPrefix: `${id}:${index}`,
+              },
+              surfaceRow,
+            ),
+            [block.centreX, 0, 0],
+          ),
+        ),
+      )
+    : runMesh({ length, course, name: id, batter: slope.run, depth }, surfaceRow);
   const base = placement.position[1];
   const centreZ = z1 - depth / 2;
 
@@ -118,7 +141,7 @@ export const stairPiece = (): GroupPiece => {
  * left behind, and the vertical cut rises the remaining 1.34 m above its shelf.
  */
 export const BATCH: readonly GroupPiece[] = [
-  coursePiece("masonry_casing_lower", 0, "casing-lower"),
+  coursePiece("masonry_casing_lower", 0, "casing-lower", true, true),
   coursePiece("masonry_ashlar_a", 0, "ashlar-a", false),
   coursePiece("masonry_ashlar_b", 0, "ashlar-b", false),
   coursePiece("masonry_ashlar_c", 0, "ashlar-c", false),

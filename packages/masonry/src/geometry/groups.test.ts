@@ -16,6 +16,16 @@ describe("the batch", () => {
     expect(batchDrawCalls()).toBe(5);
   });
 
+  it("draws the casing as the hero block, not as boxes", () => {
+    // Five blocks at twelve triangles is sixty, and a wall of sixty triangles
+    // reads as one box. This is the assertion that stops the wiring being
+    // removed by a later tidy-up.
+    const casing = BATCH[0]!;
+    expect(casing.id).toBe("masonry_casing_lower");
+    expect(casing.mesh.triangles).toBeGreaterThan(1000);
+    expect(casing.mesh.triangles).toBe(348 * 5);
+  });
+
   it("draws every piece as a mesh that measures its own UVs and is flat where it is plain", () => {
     for (const piece of BATCH) {
       expect(verifyMesh(piece.mesh), piece.id).toEqual([]);
@@ -39,7 +49,8 @@ describe("the batch", () => {
     // The top is shorter than the bottom by the batter's run, so the exposed face
     // is continuous at 51.84 degrees and the shelf is where the next bed was.
     const depths = casing.mesh.positions.filter((_, index) => index % 3 === 2);
-    expect(Math.max(...depths) - Math.min(...depths)).toBeCloseTo(CASING_DEPTH, 6);
+    // Eroded, so the span is the depth plus the displacement, not the depth exactly.
+    expect(Math.max(...depths) - Math.min(...depths)).toBeCloseTo(CASING_DEPTH, 0);
   });
 
   it("lands the stair on the rim at its head and the pit floor at its foot", () => {

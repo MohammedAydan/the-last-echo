@@ -26,6 +26,8 @@ export interface HeroParams extends BlockParams {
   readonly seed: number;
   /** Target edge length of the subdivision, in metres. */
   readonly edge?: number;
+  /** Keeps two blocks' faces apart when several are merged into one group. */
+  readonly groupPrefix?: string;
 }
 
 /** 0.30 m is the spec's subdivision: fine enough to carry a 2 cm bump, coarse enough to stay cheap. */
@@ -159,7 +161,8 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
         };
         // One group per face of the block: the subdivision is how the face is
         // drawn, not how many faces there are, and the checker measures a face.
-        builder.addFace(quad, material, surface.tint, undefined, grid.face, projection);
+        const key = `${params.groupPrefix ?? "block"}:${grid.face}`;
+        builder.addFace(quad, material, surface.tint, undefined, key, projection);
       }
     }
   }

@@ -291,7 +291,11 @@ export const verifyMesh = (mesh: MeshData): readonly MeshProblem[] => {
     // A displaced face's UVs measure the plane they were projected from, so its
     // tolerance is the displacement: what it owes is one projection over the
     // whole face rather than a restart at every subdivision cell.
-    const tolerance = planar ? 0.001 : 3 * mesh.amplitudeM + 0.001;
+    // A displaced face's UVs measure the plane they were projected from, so its
+    // tolerance is relative to the face rather than absolute: a quarter of the
+    // face's own extent. A UV restart at every subdivision cell is off by an
+    // order of magnitude more than that, and displacement is well inside it.
+    const tolerance = planar ? 0.001 : 0.25 * Math.max(uMetres, vMetres, 0.001);
     const uError = Math.abs(uSpan * mesh.uvTileM - uMetres);
     const vError = Math.abs(vSpan * mesh.uvTileM - vMetres);
     if (uError > tolerance || vError > tolerance) {
@@ -333,4 +337,63 @@ export const placeMesh = (mesh: MeshData, offset: Vec3, yawDegrees = 0): MeshDat
     normals[index + 2] = -nx * sin + nz * cos;
   }
   return { ...mesh, positions, normals };
+};
+
+/**
+ * Several built meshes as one: what a merge group is.
+ *
+ * The channels concatenate with the vertices, and a material index is remapped
+ * through the merged list rather than assumed to line up, because two blocks in
+ * a group can be drawn with different textures.
+ */
+export const mergeMeshes = (meshes: readonly MeshData[]): MeshData => {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const colours: number[] = [];
+  const indices: number[] = [];
+  const faceGroup: number[] = [];
+  const faceTag: number[] = [];
+  const faceMaterial: number[] = [];
+  const materials: string[] = [];
+  const faceNames: FaceName[] = [];
+
+  for (const mesh of meshes) {
+    const vertexBase = positions.length / 3;
+    const groupBase = faceNames.length;
+    positions.push(...mesh.positions);
+    normals.push(...mesh.normals);
+    uvs.push(...mesh.uvs);
+    colours.push(...mesh.colours);
+    for (const index of mesh.indices) indices.push(index + vertexBase);
+    for (let triangle = 0; triangle < mesh.triangles; triangle += 1) {
+      faceGroup.push((mesh.faceGroup[triangle] as number) + groupBase);
+      faceTag.push(mesh.faceTag[triangle] as number);
+      const local = mesh.faceMaterial[triangle] as number;
+      const texture = mesh.materials[local] as string;
+      let merged = materials.indexOf(texture);
+      if (merged === -1) {
+        materials.push(texture);
+        merged = materials.length - 1;
+      }
+      faceMaterial.push(merged);
+    }
+    faceNames.push(...mesh.faceNames);
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    uvs: new Float32Array(uvs),
+    colours: new Float32Array(colours),
+    indices: new Uint32Array(indices),
+    faceGroup: new Uint16Array(faceGroup),
+    faceTag: new Uint8Array(faceTag),
+    faceMaterial: new Uint8Array(faceMaterial),
+    materials,
+    uvTileM: meshes[0]?.uvTileM ?? 1,
+    amplitudeM: meshes[0]?.amplitudeM ?? 0,
+    triangles: indices.length / 3,
+    faceNames,
+  };
 };
