@@ -92,6 +92,23 @@ describe("collision world", () => {
     expect(world.heightAt(0, 6)).toBe(0);
     expect(world.surfaceAt(0, 6)).toBe("sand");
   });
+
+  it("asks the renderer what the ground is made of where no collider sits", () => {
+    // The plateau draws sand, gravel, mud and dusty soil. Before this the
+    // collision world had one answer for all four and it was "sand", so the
+    // step sounded the same everywhere the player actually walks.
+    const world = new CollisionWorld([], () => 0, (x) => (x > 4 ? "gravel" : x < -4 ? "mud" : "sand"));
+    expect(world.surfaceAt(6, 0)).toBe("gravel");
+    expect(world.surfaceAt(-6, 0)).toBe("mud");
+    expect(world.surfaceAt(0, 0)).toBe("sand");
+    // A collider still wins: a plank is a plank wherever it was laid.
+    const withPlank = new CollisionWorld(
+      [{ id: "plank", min: [-1, 0, -1], max: [1, 0.4, 1], surface: "wood" }],
+      () => 0,
+      () => "gravel",
+    );
+    expect(withPlank.surfaceAt(0, 0)).toBe("wood");
+  });
 });
 
 describe("player controller", () => {
