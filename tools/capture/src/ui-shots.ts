@@ -8,7 +8,7 @@
  *
  * Run: pnpm ui:shots [-- --level test/TEST_COURSE.level.json]
  */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { launch, waitForReady } from "./browser.js";
 import { startPreviewServer } from "./server.js";
@@ -32,6 +32,74 @@ const look = argument("look", "");
 const loadingOnly = argument("loading", "0") === "1";
 const loadingDelayMs = Number(argument("delay", "4000"));
 
+/**
+ * Every frame carries the facts that make it evidence rather than a picture:
+ * the build it came from, the ground it stood on, where the camera was, and
+ * what the runtime thought the post state was at the shutter. A frame without
+ * these cannot be compared to another frame, because the camera conventions
+ * changed under everyone once already (PR #145, eye derived from ground).
+ */
+type FrameRecord = {
+  file: string;
+  screen: string;
+  locale: string;
+  level: string;
+  build: string;
+  paused: boolean;
+  /** How the post state was reached: a screen set through the UI state machine
+   * is the overlay the player sees, but it does not freeze the world. */
+  drivenVia: string;
+  pose: { from: string; look: string } | null;
+  viewport: { width: number; height: number };
+  capturedAt: string;
+};
+
+const frames: FrameRecord[] = [];
+
+const describe = async (
+  page: { evaluate: (fn: () => Record<string, unknown>) => Promise<Record<string, unknown>> },
+): Promise<{ build: string; paused: boolean }> => {
+  const facts = await page.evaluate(() => {
+    const meta = document.querySelector('meta[name="echo-build"]') as HTMLMetaElement | null;
+    const player = (window as unknown as Record<string, any>)["__ECHO_PLAYER__"];
+    let paused = document.body.dataset["echoPaused"] === "true";
+    try {
+      if (typeof player?.isPaused === "boolean") paused = player.isPaused;
+    } catch {
+      /* the pause state falls back to the DOM flag */
+    }
+    const stamped = meta?.content ?? "unknown";
+    return { build: stamped, paused };
+  });
+  // The page stamps a build marker, but the authoritative commit is the one CI
+  // ran from: prefer it so a frame can never claim the wrong revision.
+  const fromCi = process.env["GITHUB_SHA"]?.slice(0, 7) ?? "";
+  const build = fromCi !== "" ? fromCi : String(facts["build"]);
+  return { build, paused: facts["paused"] === true };
+};
+
+const record = (file: string, screen: string, facts: { build: string; paused: boolean }): void => {
+  frames.push({
+    file,
+    screen,
+    locale,
+    level,
+    build: facts.build,
+    paused: facts.paused,
+    drivenVia: "ui-state-machine",
+    pose: from !== "" && look !== "" ? { from, look } : null,
+    viewport: { width, height },
+    capturedAt: new Date().toISOString(),
+  });
+};
+
+const writeManifest = (): string => {
+  const path = resolve(REPORTS_DIR, `${prefix}-manifest.json`);
+  writeFileSync(path, `${JSON.stringify({ level, locale, frames }, null, 2)}\n`, "utf8");
+  console.log(`manifest -> ${path}`);
+  return path;
+};
+
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
@@ -43,6 +111,8 @@ const main = async (): Promise<void> => {
       const path = resolve(REPORTS_DIR, `${prefix}-loading.png`);
       await page.screenshot({ path, timeout: 20_000 });
       console.log(`loading -> ${path}`);
+      record(path, "loading", await describe(page));
+      writeManifest();
       return;
     }
     await page.goto(`${DEFAULT_URL}?capture=1&level=${level}`, { waitUntil: "domcontentloaded" });
@@ -76,7 +146,9 @@ const main = async (): Promise<void> => {
       const path = resolve(REPORTS_DIR, `${prefix}-${screen}.png`);
       await page.screenshot({ path, timeout: 20_000 });
       console.log(`${screen} -> ${path}`);
+      record(path, screen, await describe(page));
     }
+    writeManifest();
     const errors = consoleErrors.filter((line) => !line.includes("favicon"));
     if (errors.length > 0) console.log(`console errors: ${errors.slice(0, 5).join(" | ")}`);
   } finally {
