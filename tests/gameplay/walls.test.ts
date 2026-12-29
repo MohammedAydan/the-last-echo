@@ -90,7 +90,10 @@ describe("cut walls", () => {
 });
 
 describe("the temporary way into the pit", () => {
-  const access = temporaryAccess(structures);
+  // The pit's own run. Every cut without stairs now gets a staircase of its
+  // own, and this test is about the pit's: its steps descend one rise at a
+  // time towards the pit floor, which is only true of one cut at a time.
+  const access = temporaryAccess(structures).filter((box) => box.id.startsWith("temp_access_pit_step_"));
 
   it("descends in steps a player can walk down", () => {
     expect(access.length).toBeGreaterThan(8);
