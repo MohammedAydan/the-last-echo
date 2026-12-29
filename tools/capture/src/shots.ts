@@ -646,6 +646,35 @@ const main = async (): Promise<void> => {
       const sunDominant = resolve(REPORTS_DIR, `${prefix}-21-balance-sun-dominant.png`);
       await page.screenshot({ path: sunDominant });
       console.error(`frame stats balance-sun-dominant: ${JSON.stringify(await measureFrame(sunDominant))}`);
+
+      // A brighter sun should deepen the shadow by the same ratio. If the shadow
+      // does not grow with it, the balance is not the lever and the choice of two
+      // frames would be a choice between two pictures rather than between two
+      // looks. Same measurement as the guard, taken under the new balance.
+      const casterOff = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const tent = engine.root.findByName("structure:tent_a");
+        if (tent === null || tent === undefined) return { error: "no structure:tent_a" };
+        let wasCasting = 0;
+        const stack: any[] = [tent];
+        while (stack.length > 0) {
+          const node = stack.pop();
+          const list = node.render?.meshInstances;
+          if (Array.isArray(list)) {
+            for (const instance of list) {
+              if (instance.castShadow === true) wasCasting += 1;
+              instance.castShadow = false;
+            }
+          }
+          for (const child of node.children ?? []) stack.push(child);
+        }
+        return { wasCasting };
+      });
+      await page.waitForTimeout(1200);
+      const noShadow = resolve(REPORTS_DIR, `${prefix}-21-balance-sun-dominant-nocaster.png`);
+      await page.screenshot({ path: noShadow });
+      const delta = await measureShadowDelta(sunDominant, noShadow);
+      console.error(`balance shadow delta: ${JSON.stringify({ ...delta, wasCasting: (casterOff as { wasCasting?: number }).wasCasting ?? 0 })}`);
     }
 
     // A cast shadow can only remove the light the shadowed source contributed.
