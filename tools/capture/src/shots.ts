@@ -468,45 +468,41 @@ const main = async (): Promise<void> => {
       }
     });
 
-    // The shadow map itself, because every receiver-side theory is now dead:
-    // if the map is blank while 75 casters are submitted, the pass writes
-    // nothing and every shadow number in CI describes the software renderer.
+    // Which graphics device are we actually on, and does it have a depth-texture
+    // path at all? A WebGL1 context without WEBGL_depth_texture and a WebGL2
+    // context look identical from the receiver's side, and only one of them can
+    // be blamed on the renderer.
     const mapProbe = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       if (engine === undefined) return { error: "engine not exposed" };
       const device = engine.graphicsDevice;
+      const gl = device.gl;
+      const probeCanvas = document.createElement("canvas");
+      const webgl2Available = probeCanvas.getContext("webgl2") !== null;
       const light = engine.root.findByName("sun-light")?.light?.light;
-      if (light === undefined || light === null) return { error: "no sun light" };
-      const rt = light.shadowMap;
+      const rt = light?.shadowMap;
       const out: Record<string, unknown> = {
-        extDepthTexture: device.extDepthTexture !== undefined && device.extDepthTexture !== null,
-        extTextureFloat: device.extTextureFloat !== undefined && device.extTextureFloat !== null,
-        extensions: Object.keys(device.extensions ?? {}).filter((key) => device.extensions[key] !== undefined && device.extensions[key] !== null).slice(0, 40),
+        isWebGL2: device.isWebGL2 ?? device.webgl2 ?? null,
+        versionString: device.versionString ?? null,
+        glVersion: gl?.getParameter(gl.VERSION) ?? null,
+        glslVersion: gl?.getParameter(gl.SHADING_LANGUAGE_VERSION) ?? null,
+        renderer: (() => {
+          try {
+            const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+            return ext === null || ext === undefined ? null : gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+          } catch { return null; }
+        })(),
+        webgl2ContextAvailableInPage: webgl2Available,
+        extDepthTexture: device.extDepthTexture === undefined ? "undefined" : device.extDepthTexture !== null,
         hasShadowMap: rt !== undefined && rt !== null,
       };
       if (rt !== undefined && rt !== null) {
         out.width = rt.width;
         out.height = rt.height;
         out.samples = rt.samples;
-        out.colorFormat = rt._colorBuffer?.format ?? rt.colorBuffer?.format ?? null;
-        out.depthFormat = rt._depthBuffer?.format ?? rt.depthBuffer?.format ?? null;
-        out.hasDepthBuffer = (rt._depthBuffer ?? rt.depthBuffer) !== undefined;
-        try {
-          const width = 8;
-          const buffer = new Float32Array(width * width * 4);
-          device.setRenderTarget(rt);
-          device.readPixels(0, 0, width, width, buffer);
-          device.setRenderTarget(null);
-          const depths: number[] = [];
-          for (let i = 0; i < width * width; i += 1) depths.push(Number(buffer[i * 4] ?? 0));
-          const finite = depths.filter((value) => Number.isFinite(value));
-          out.cornerSample = finite.slice(0, 8).map((value) => Number(value.toFixed(4)));
-          out.cornerMin = finite.length === 0 ? null : Math.min(...finite);
-          out.cornerMax = finite.length === 0 ? null : Math.max(...finite);
-          out.cornerDistinct = new Set(finite.map((value) => Number(value.toFixed(4)))).size;
-        } catch (error) {
-          out.readPixelsError = String((error as Error)?.message ?? error);
-        }
+        out.hasDepthBuffer = (rt.depthBuffer ?? rt._depthBuffer) !== undefined && (rt.depthBuffer ?? rt._depthBuffer) !== null;
+        out.colorFormat = rt.colorBuffer?.format ?? null;
+        out.depthFormat = (rt.depthBuffer ?? rt._depthBuffer)?.format ?? null;
       }
       return out;
     });
