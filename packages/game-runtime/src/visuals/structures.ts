@@ -383,10 +383,14 @@ const cutFace = (
     return [from[0] + dx * t + normal[0] * depth, y, from[1] + dz * t + normal[1] * depth];
   };
 
-  // The second UV set is the height on the section, 0 at its foot and 1 at its
-  // top, normalised over the section rather than over this face so the two rings
-  // of a pit share one ramp. A ramp built from this section indexes it directly,
-  // and the colour layer then reads the beds instead of guessing a count.
+  // The second UV set carries both axes: the face's own u across, and the height
+  // on the section, 0 at its foot and 1 at its top, normalised over the section
+  // rather than over this face so the two rings of a pit share one ramp. A
+  // constant u would give a ramp one column, and a boundary indexed by v alone
+  // sits at one fixed height and cannot follow the wave: the colour would then
+  // disagree with the relief by exactly the amplitude of that wave. With u in
+  // hand, along is u times the face's length and every boundary is answerable
+  // per column.
   const uvs1: number[] = [];
   for (let row = 0; row < rowCount; row += 1) {
     for (let column = 0; column <= across; column += 1) {
@@ -396,7 +400,7 @@ const cutFace = (
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
       uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
-      uvs1.push(0.5, sectionV(section, y));
+      uvs1.push(column / across, sectionV(section, y));
     }
   }
   for (let row = 0; row < rowCount - 1; row += 1) {

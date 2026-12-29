@@ -95,6 +95,11 @@ export const meshEntity = (app: Application, parent: Entity, name: string, data:
   mesh.setPositions(new Float32Array(data.positions));
   mesh.setNormals(new Float32Array(data.normals));
   mesh.setUvs(0, new Float32Array(data.uvs));
+  // The second set has to be added before the colours are written, and this line
+  // must not move below `setColors`: setting a UV channel makes the engine
+  // rebuild the vertex buffer's format from what the mesh already holds, so a
+  // rebuild after the colours would rebuild around the colour channel rather
+  // than include it.
   if (data.uvs1 !== undefined) mesh.setUvs(1, new Float32Array(data.uvs1));
   if (data.colors !== undefined) mesh.setColors(new Float32Array(data.colors), 3);
   mesh.setIndices(new Uint32Array(data.indices));
