@@ -1,0 +1,24 @@
+{
+  "name": "@echo/masonry",
+  "version": "0.1.0",
+  "private": true,
+  "library": true,
+  "type": "module",
+  "description": "The generated masonry kit: course heights, block dimensions, foundation labels and the site's placements. Pure functions, no engine, no mesh.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@echo/shared-contracts": "workspace:*",
+    "@echo/terrain": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

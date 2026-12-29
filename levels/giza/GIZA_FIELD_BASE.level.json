@@ -149,7 +149,7 @@
       "position": [
         -2.637,
         0,
-        6.64
+        6.1
       ],
       "yaw": -14,
       "interactive": true,
@@ -159,9 +159,9 @@
       "id": "crate_03",
       "asset": "prop.crate.military_01",
       "position": [
-        -3.537,
+        -2.637,
         0.464,
-        6.39
+        6.1
       ],
       "yaw": 26,
       "interactive": true,
@@ -1291,9 +1291,9 @@
       "id": "trowel_01",
       "asset": "prop.tool.trowel_01",
       "position": [
-        0.9,
+        0.2,
         0,
-        9.9
+        9.2
       ],
       "yaw": 40,
       "scale": 1,
@@ -1884,7 +1884,7 @@
         30,
         80
       ],
-      "profile": "desert_open",
+      "profile": "desert_field",
       "position": [
         12.0,
         6.0,
