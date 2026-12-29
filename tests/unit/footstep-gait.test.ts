@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { stepPlayback, variantsForGait, RUN_NOISE } from "@echo/audio-system";
+import { audioEventDefinition, type SurfaceType } from "@echo/shared-contracts";
+
+const SURFACES: readonly SurfaceType[] = ["sand", "stone", "wood", "metal", "gravel", "mud", "rubble", "debris", "water"];
+
+const play = (surface: SurfaceType, noise: number, strideIndex: number) =>
+  stepPlayback({
+    surface,
+    noise,
+    position: [0, 0, 0],
+    listener: [0, 1.7, 0],
+    occlusion: 0,
+    strideIndex,
+  });
+
+describe("footstep gait", () => {
+  it("never serves a walking player a running take or a stopping scrape", () => {
+    const wrong: string[] = [];
+    for (const surface of SURFACES) {
+      for (let stride = 0; stride < 60; stride += 1) {
+        const played = play(surface, 0.35, stride);
+        if (played === null) continue;
+        if (played.assetId.includes("_run_") || played.assetId.includes("_stop_")) {
+          wrong.push(`${surface} walk stride ${stride} got ${played.assetId}`);
+        }
+      }
+    }
+    expect(wrong.slice(0, 5)).toEqual([]);
+  });
+
+  it("gives a running player a running take where the surface has one", () => {
+    const sand = audioEventDefinition("audio.step.sand");
+    expect(sand).toBeDefined();
+    const run = variantsForGait(sand!.variants, "run");
+    expect(run.length).toBeGreaterThan(0);
+    expect(run.every((variant) => variant.includes("_run_"))).toBe(true);
+    const played = play("sand", RUN_NOISE + 0.2, 7);
+    expect(played?.assetId.includes("_run_")).toBe(true);
+  });
+
+  it("leaves a pool with no gait naming whole instead of emptying it", () => {
+    const untagged = ["audio.footstep.sand_cc0_v1", "audio.footstep.sand_cc0_v2"];
+    expect(variantsForGait(untagged, "walk")).toEqual(untagged);
+    expect(variantsForGait(untagged, "run")).toEqual(untagged);
+  });
+});

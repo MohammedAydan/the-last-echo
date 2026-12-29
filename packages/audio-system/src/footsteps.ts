@@ -17,6 +17,25 @@ import { occlusionCutoffHz, occlusionGain } from "./occlusion.js";
 
 export const footstepEventId = (surface: SurfaceType): AudioEventId => `audio.step.${surface}` as AudioEventId;
 
+/** Above this step noise the player is running, and a run take is the right one. */
+export const RUN_NOISE = 0.55;
+
+/**
+ * The takes that belong to a gait.
+ *
+ * A recorded footfall says which gait it is: `_walk_`, `_run_`, `_stop_`. A pool
+ * with none of that naming (the synthesised takes) is left whole, because there
+ * is nothing to separate.
+ */
+export const variantsForGait = (variants: readonly string[], gait: "walk" | "run"): readonly string[] => {
+  const tagged = (tag: string): string[] => variants.filter((variant) => variant.includes(`_${tag}_`));
+  const wanted = tagged(gait);
+  if (wanted.length > 0) return wanted;
+  const other = tagged(gait === "walk" ? "run" : "walk");
+  const rest = variants.filter((variant) => !other.includes(variant) && !variant.includes("_stop_"));
+  return rest.length > 0 ? rest : [...variants];
+};
+
 /** Deterministic variant choice: the same step never flickers between takes. */
 export const variantIndex = (seed: number, count: number): number => {
   if (count <= 1) return 0;
@@ -68,8 +87,13 @@ export const stepPlayback = (options: StepOptions): StepPlayback | null => {
   const attenuation = distanceGain(distance, { maxDistance: definition.maxDistance });
   if (attenuation <= 0) return null;
 
+  // The pool holds walk takes, run takes and a stopping scrape side by side, and
+  // the variant used to be picked from all of them by position hash: a walking
+  // player could be served a running footfall. Partition first, then pick.
+  const gait = options.noise >= RUN_NOISE ? "run" : "walk";
+  const pool = variantsForGait(definition.variants, gait);
   const seed = stepSeed(options.position, options.strideIndex);
-  const assetId = definition.variants[variantIndex(seed, definition.variants.length)] as AssetId;
+  const assetId = pool[variantIndex(seed, pool.length)] as AssetId;
   const jitter = ((seed % 200) / 100 - 1) * definition.pitchJitterCents;
 
   return {
