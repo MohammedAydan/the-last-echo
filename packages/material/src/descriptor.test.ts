@@ -21,6 +21,8 @@ const base: MaterialDescriptor = {
   emissive: null,
   emissiveIntensity: 0,
   lit: true,
+  opacity: 1,
+  blended: false,
   channels: {
     albedo: { role: "pigment", reference: { r: 150, g: 140, b: 120 }, note: "test" },
     roughness: { min: 0.8, max: 0.9, source: "authored", note: "test" },

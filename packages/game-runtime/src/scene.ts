@@ -28,6 +28,9 @@ import type { Cut } from "@echo/terrain";
 import { buildTerrain, terrainMacroTexture, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
+import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
+import { createFootprintLayer } from "./visuals/footprints.js";
+import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps, blendGroundSets } from "./visuals/materials.js";
@@ -44,6 +47,8 @@ export interface SceneHandle {
   readonly camera: Entity;
   readonly entityCount: number;
   readonly structureNodeCount: number;
+  /** Contact patches drawn, split by where their footprint came from. */
+  readonly contactPatches: { readonly props: number; readonly structures: number };
   /** Far ground beyond worldBounds, null when no terrain was delivered. */
   readonly terrain: TerrainHandle | null;
   /**
@@ -324,7 +329,23 @@ export const buildScene = (
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
   if (skyTextures === null) buildDunes(root, bounds, materials);
+  // Every piece that stands on the ground gets a soft dark patch under it. One
+  // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
+  // costs one draw call and no texture.
+  const contactPatches = new ContactPatches();
+  const patchMaterial = contactPatchMaterial(materials.contactShadow);
+
   const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
+  // The code-built pieces get their patches here, before the merge pass welds
+  // them: after welding there is no per-piece box left to measure. Their
+  // footprint comes from the geometry the builder drew, one level down from the
+  // props' AABB, because a structure has no manifest footprint to read.
+  let structurePatchCount = 0;
+  for (const spec of structures) {
+    const group = root.findByName(`structure:${spec.id}`) as Entity | null;
+    if (group === null) continue;
+    structurePatchCount += contactPatches.addFromGroup(group, heightAt);
+  }
 
   // The excavations are authored as hundreds of small boxes and balls: one
   // draw each. They never move, so each is welded per material inside a spatial
@@ -361,6 +382,17 @@ export const buildScene = (
         restingY(entity.position[1], heightAt(entity.position[0], entity.position[2])),
         entity.position[2],
       );
+      {
+        // The dark where the piece meets the sand. Sized from the piece's own
+        // geometry, so a basket and a tent get patches of their own size, and
+        // placed at the ground under it, which inside the dig is the pit floor.
+        const footprint = footprintOf(loaded, scale);
+        contactPatches.add(
+          [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
+          contactPatchFor(footprint.halfWidth, footprint.halfDepth),
+          entity.yaw ?? 0,
+        );
+      }
       // The entity carries the level's id, so per-entity rules (the shadow
       // caster override, for one) can find it by name instead of guessing at
       // whatever name the model file happened to have.
@@ -500,6 +532,11 @@ export const buildScene = (
     );
     node.setEulerAngles(0, entity.yaw, 0);
     root.addChild(node);
+    contactPatches.add(
+      [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
+      contactPatchFor(STAND_IN_SIZE / 2, STAND_IN_SIZE / 2),
+      entity.yaw ?? 0,
+    );
   }
 
   const scatter = scatterPieces.length === 0
@@ -518,6 +555,20 @@ export const buildScene = (
     for (const member of members) group.addChild(member);
     mergeStaticGroup(app, group, { chunkSize: mergeChunk });
   }
+
+  // Rubble along the rim of every cut: one merged mesh per material, and every
+  // stone placed on the ground the scene answers for, sunk into it.
+  const rubble = buildRubble({
+    app,
+    root,
+    heightAt,
+    structures,
+    stone: materials.limestone,
+    brick: materials.mudbrick,
+  });
+
+  const propPatchCount = contactPatches.size;
+  contactPatches.flush(app, root, patchMaterial);
 
   const camera = new Entity("player-camera");
   camera.addComponent("camera", {
@@ -549,6 +600,18 @@ export const buildScene = (
   }
   if (cameraPreset !== "edge") camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
   root.addChild(camera);
+
+  // Prints and dust come off the footstep event the player already fires, so the
+  // marks appear wherever the player actually walks instead of where a script
+  // guessed they would.
+  const footprints = createFootprintLayer({
+    app,
+    root,
+    heightAt,
+    camera,
+    printMaterial: materials.footprint,
+    dustMaterial: materials.dust,
+  });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the
   // contact darkening that puts a crate on the ground instead of near it,
@@ -598,6 +661,7 @@ export const buildScene = (
     camera,
     entityCount: level.entities.length,
     structureNodeCount,
+    contactPatches: { props: propPatchCount, structures: structurePatchCount },
     terrain,
     ground: heightAt,
     scatter,
@@ -611,6 +675,8 @@ export const buildScene = (
       },
     },
     dispose: () => {
+      footprints.dispose();
+      rubble.dispose();
       scatter?.dispose();
       terrain?.dispose();
       root.destroy();
