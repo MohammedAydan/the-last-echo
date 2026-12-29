@@ -39,8 +39,13 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
   parent.addChild(root);
 
   const levels: { entity: Entity; mesh: Mesh; material: StandardMaterial }[] = [];
+  // One build per construction. The geometry is the expensive part and it used
+  // to be generated twice, once to draw and once to count.
+  let stats = clipmapStats([]);
   const build = (centre: readonly [number, number]): void => {
-    for (const level of buildClipmap({ centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height })) {
+    const geometry = buildClipmap({ centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height });
+    stats = clipmapStats(geometry);
+    for (const level of geometry) {
       const existing = levels[level.level];
       const material = existing?.material ?? (() => {
         const cloned = options.material.clone();
@@ -75,13 +80,12 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
   };
 
   build(options.centre);
-  const stats = clipmapStats(
-    buildClipmap({ centre: options.centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height }),
-  );
 
   return {
     entity: root,
-    stats,
+    get stats() {
+      return stats;
+    },
     recentre: (centre) => build(centre),
   };
 };

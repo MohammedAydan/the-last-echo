@@ -128,8 +128,15 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "18-ground-detail", position: [-150, 0, 30], lookAt: [-156, -0.4, 24], pitch: -22 },
   // The join between the plateau and the far ground: once square on, once at a
   // grazing angle, which is where a clipmap's outer level shows itself.
-  { name: "22-seam-normal", position: [0, 8, 30], lookAt: [0, 0, 60] },
-  { name: "23-seam-grazing", position: [-40, 2.5, 55], lookAt: [120, 0, 62], pitch: -1 },
+  //
+  // Aimed from the geometry, not guessed. `edge-probe.mts` builds the clipmap
+  // for this level's bounds and prints what it actually covers: x -400 to 400,
+  // z -60 to 60, 580 vertices on the boundary, every one of them at height
+  // exactly 0. The north edge is therefore the line z = 60, and both cameras
+  // are placed against that line: 20 m south of it at 8 m for the square-on
+  // frame, and 6 m inside it at 1.7 m looking along it for the grazing one.
+  { name: "22-seam-normal", position: [0, 8, 40], lookAt: [0, 0, 60] },
+  { name: "23-seam-grazing", position: [-60, 1.7, 54], lookAt: [160, 1.2, 60], pitch: -0.6 },
   // Three metres off the north face, at the height of a person standing on the
   // floor: close enough to judge the relief rather than the composition.
   { name: "19-wall-close", position: [4.6, 0.9, -1.6], lookAt: [7.6, 0.1, 0.9], pitch: -14 },
