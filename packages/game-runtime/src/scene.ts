@@ -280,12 +280,16 @@ export const buildScene = (
   // anything is placed on the ground and everything can ask it for a height.
   const terrain = terrainAssets === null
     ? null
-    : buildTerrain(root, terrainAssets.rings, terrainAssets.fields, {
+    : buildTerrain(app, root, terrainAssets.rings, terrainAssets.fields, {
         material: groundSets.ripples.material,
         tileMetres: groundSets.ripples.tileMetres,
         // The same field the plateau carries, so the two sides of the join vary
         // by the same amount for the same reason.
         tone: (x, z) => groundMacro(x, z, CAMP_CENTRE),
+        // The field's own period: groundMacro divides the world by 320 before it
+        // reaches the fbm, so a tile of that width repeats on the field's own
+        // scale instead of cutting it.
+        toneMetres: 320,
       });
   // Everything that stands on the ground asks this, so the relief has to be in
   // it: a prop placed on the flat plane would float over the ridge or sink into

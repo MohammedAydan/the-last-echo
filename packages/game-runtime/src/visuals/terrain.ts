@@ -17,7 +17,8 @@
  * The height fields are the same relief quantised to int16 centimetres, so
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
-import { Entity, StandardMaterial, Vec2 } from "playcanvas";
+import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
+import { colourTexture } from "./textures.js";
 
 export interface HeightField {
   /** Samples along x. */
@@ -109,6 +110,8 @@ export interface TerrainOptions {
    * and "close" at a grazing angle reads as a line.
    */
   readonly tone: (x: number, z: number) => number;
+  /** World metres one repeat of the tone covers, so the bake tiles on the field's own period. */
+  readonly toneMetres: number;
   /** Material carrying the ground PBR set; cloned once per ring. */
   readonly material: StandardMaterial;
   /** World metres one repeat of the material's maps covers. */
@@ -121,25 +124,60 @@ export interface TerrainHandle {
   dispose(): void;
 }
 
+/**
+ * The plateau's tone, baked so it can be sampled per pixel.
+ *
+ * The bake is made periodic rather than trusting the field to be: each texel
+ * blends the field at its own position with the field one period back in each
+ * axis, weighted by where it sits in the tile, so the value at u = 1 is the
+ * value at u = 0 by construction. A tiled field that is not periodic shows a
+ * crease every period, and at 400 m a crease is a line.
+ *
+ * Values are the multiplier itself, so the far ground multiplies by the number
+ * the plateau multiplies by rather than by something that merely looks similar.
+ */
+export const terrainToneTexture = (
+  app: Application,
+  tone: (x: number, z: number) => number,
+  metres: number,
+): Texture => {
+  const size = 256;
+  const values = new Float32Array(size * size);
+  for (let j = 0; j < size; j += 1) {
+    for (let i = 0; i < size; i += 1) {
+      const u = i / size;
+      const v = j / size;
+      const x = u * metres;
+      const z = v * metres;
+      const value =
+        tone(x, z) * (1 - u) * (1 - v) +
+        tone(x - metres, z) * u * (1 - v) +
+        tone(x, z - metres) * (1 - u) * v +
+        tone(x - metres, z - metres) * u * v;
+      values[j * size + i] = value;
+    }
+  }
+  const scaled = new Float32Array(values.length);
+  for (let i = 0; i < values.length; i += 1) scaled[i] = Math.max(0, Math.min(255, (values[i] as number) * 255));
+  return colourTexture(app, size, scaled, (level) => [level, level, level]);
+};
+
 /** The ground material with the two-sample tiling a ring needs. */
-const ringMaterial = (source: StandardMaterial, tileMetres: number): StandardMaterial => {
+const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Texture, toneMetres = 1): StandardMaterial => {
   const material = source.clone();
   material.diffuseMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
   material.normalMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
-  // The same second sample the plateau carries, at the same 2.7x period and the
-  // same rotation: the far ground is the same sand continuing, not a different
-  // surface, so it gets the same two samples and the same overlay.
-  if (material.diffuseMap !== null) {
-    material.diffuseDetailMap = material.diffuseMap;
-    material.diffuseDetailMapTiling = new Vec2(1 / (tileMetres * 2.7), 1 / (tileMetres * 2.7));
-    material.diffuseDetailMapRotation = 90;
-    material.diffuseDetailMode = "overlay";
+  // The distance variation, per pixel, from the plateau's own field: a multiply,
+  // the same operation the plateau's vertex colour performs. It takes the detail
+  // slot, so the far ground gives up the 3.24 m albedo sample the plateau keeps:
+  // at four hundred metres that sample is smaller than a pixel, and the tone is
+  // the layer that still has something to say at that distance.
+  if (tone !== undefined) {
+    material.diffuseDetailMap = tone;
+    material.diffuseDetailMapTiling = new Vec2(1 / toneMetres, 1 / toneMetres);
+    material.diffuseDetailMapRotation = 0;
+    material.diffuseDetailMode = "mul";
   }
-  // The distance variation is the mesh's own vertex colour now, the same field
-  // and the same weights the plateau uses. The overlay detail map it replaced
-  // varied at a different period and by a different mechanism, which is why the
-  // two sides of the join met in a band rather than in a grade.
-  material.diffuseVertexColor = true;
   material.update();
   return material;
 };
@@ -149,6 +187,7 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number): StandardMat
  * arrive from the boot step, already instantiated from their containers.
  */
 export const buildTerrain = (
+  app: Application,
   parent: Entity,
   rings: readonly Entity[],
   fields: readonly (HeightField | null)[],
@@ -156,7 +195,12 @@ export const buildTerrain = (
 ): TerrainHandle => {
   const root = new Entity("far-ground");
   parent.addChild(root);
-  const material = ringMaterial(options.material, options.tileMetres);
+  const material = ringMaterial(
+    options.material,
+    options.tileMetres,
+    terrainToneTexture(app, options.tone, options.toneMetres),
+    options.toneMetres,
+  );
   for (const ring of rings) {
     ring.forEach((node) => {
       const renderable = node as Entity & {
@@ -167,27 +211,7 @@ export const buildTerrain = (
       // engine's default white one. Setting the component's material is not
       // enough: the mesh instances are what the renderer draws.
       renderable.render.material = material;
-      for (const meshInstance of renderable.render.meshInstances) {
-        meshInstance.material = material;
-        // One tone per vertex, from the same field the plateau samples, so the
-        // far ground and the plateau meet at the same value on the same line.
-        const mesh = meshInstance.mesh;
-        if (mesh === null) continue;
-        const vertices = mesh.vertexBuffer?.numVertices ?? 0;
-        if (vertices === 0) continue;
-        const source = new Float32Array(vertices * 3);
-        mesh.getPositions(source);
-        const colours = new Float32Array(vertices * 4);
-        for (let v = 0; v < vertices; v += 1) {
-          const tone = options.tone(source[v * 3] as number, source[v * 3 + 2] as number);
-          colours[v * 4] = tone;
-          colours[v * 4 + 1] = tone * 0.995;
-          colours[v * 4 + 2] = tone * 0.988;
-          colours[v * 4 + 3] = 1;
-        }
-        mesh.setColors(colours, 4, vertices);
-        mesh.update();
-      }
+      for (const meshInstance of renderable.render.meshInstances) meshInstance.material = material;
       // The far ground receives the sun's shadow but never casts one: it is
       // below every caster and a 4 km shadow caster would only cost fill.
       renderable.render.castShadows = false;
