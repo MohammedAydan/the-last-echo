@@ -556,34 +556,50 @@ const main = async (): Promise<void> => {
         [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
       );
       await page.waitForTimeout(800);
+      // No named inner functions here: the capture runs the bundle through a
+      // transform that wraps them in `__name`, which does not exist in the page.
       const report = await page.evaluate(() => {
         const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
-        const describe = (name: string, entity: any): unknown => {
-          if (entity === null || entity === undefined) return { name, missing: true };
-          const instance = entity.render?.meshInstances?.[0];
-          const material = instance?.material;
-          return {
-            name,
-            hasRender: Boolean(entity.render),
-            instances: entity.render?.meshInstances?.length ?? 0,
-            material: material?.constructor?.name ?? null,
-            useLighting: material?.useLighting ?? null,
-            useSkybox: material?.useSkybox ?? null,
-            chunkOverrides: material?.chunks === undefined ? 0 : Object.keys(material.chunks).length,
-            castShadow: instance?.castShadow ?? null,
-            receiveShadow: instance?.receiveShadow ?? null,
-          };
-        };
         const ground = engine.root.findByName("ground");
         const slab = ground?.children?.[0];
         const tent = engine.root.findByTag?.("tent")?.[0] ?? engine.root.findByName("tent_a");
         const sun = engine.root.findByName("sun-light");
         const light = sun?.light?.light;
         const data = light?.getRenderData?.(engine.root.findByName("player-camera")?.camera?.camera, 0);
+        const groundInstance = ground?.render?.meshInstances?.[0];
+        const groundMaterial = groundInstance?.material;
+        const slabInstance = slab?.render?.meshInstances?.[0];
+        const slabMaterial = slabInstance?.material;
+        const tentInstance = tent?.render?.meshInstances?.[0];
+        const tentMaterial = tentInstance?.material;
         return {
-          groundGroup: describe("ground-group", ground),
-          groundSlab: describe("ground-slab-0", slab),
-          tent: describe("tent", tent),
+          ground: {
+            hasRender: Boolean(ground?.render),
+            instances: ground?.render?.meshInstances?.length ?? 0,
+            material: groundMaterial?.constructor?.name ?? null,
+            useLighting: groundMaterial?.useLighting ?? null,
+            chunkOverrides: groundMaterial?.chunks === undefined ? 0 : Object.keys(groundMaterial.chunks).length,
+            castShadow: groundInstance?.castShadow ?? null,
+            receiveShadow: groundInstance?.receiveShadow ?? null,
+          },
+          slab: {
+            hasRender: Boolean(slab?.render),
+            instances: slab?.render?.meshInstances?.length ?? 0,
+            material: slabMaterial?.constructor?.name ?? null,
+            useLighting: slabMaterial?.useLighting ?? null,
+            chunkOverrides: slabMaterial?.chunks === undefined ? 0 : Object.keys(slabMaterial.chunks).length,
+            castShadow: slabInstance?.castShadow ?? null,
+            receiveShadow: slabInstance?.receiveShadow ?? null,
+          },
+          tent: {
+            hasRender: Boolean(tent?.render),
+            instances: tent?.render?.meshInstances?.length ?? 0,
+            material: tentMaterial?.constructor?.name ?? null,
+            useLighting: tentMaterial?.useLighting ?? null,
+            chunkOverrides: tentMaterial?.chunks === undefined ? 0 : Object.keys(tentMaterial.chunks).length,
+            castShadow: tentInstance?.castShadow ?? null,
+            receiveShadow: tentInstance?.receiveShadow ?? null,
+          },
           sun: {
             castShadows: sun?.light?.castShadows ?? null,
             shadowDistance: sun?.light?.shadowDistance ?? null,
