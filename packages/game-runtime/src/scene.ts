@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
+import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -31,7 +31,8 @@ import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/s
 import { buildStructures } from "./visuals/structures.js";
 import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { adoptMaps } from "./visuals/materials.js";
+import { adoptMaps, blendGroundSets } from "./visuals/materials.js";
+import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
 export interface SceneEnvironment {
@@ -71,6 +72,45 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 };
 
 const STAND_IN_SIZE = 0.6;
+
+/**
+ * A deterministic 0-1 from a string, so a per-entity variation is stable across
+ * runs and identical in a capture and in a session.
+ */
+// The swatch the hessian canvas scan was cut from, in metres. A scan is a
+// photograph of a piece of cloth of a known size, and that size is what makes
+// its thread count a physical fact rather than a look.
+const CLOTH_SWATCH_METRES = 0.269;
+// Cloth whose UVs are coarser than that swatch. `metresPerTile` is measured off
+// the GLB: the area of the panel divided by the area of its UV island, so it is
+// how much real surface one repeat of the scan covers on that mesh. The
+// multiplier is the ratio of the two and nothing else, so the next person can
+// re-measure the asset instead of trusting a constant.
+//
+// It is per asset and per material, never per material alone. The same
+// `mat.fabric.canvas_01` sits on the sandbags at a UV density the cloth agent
+// measured separately and tuned to 0.4, so a tiling change on the material
+// itself would fix the tent and break every bag in the level: a value applied to
+// the group when it belonged to the piece.
+const clothScaled = new WeakSet<StandardMaterial>();
+const CLOTH_UV_SCALE: readonly { readonly asset: string; readonly material: string; readonly metresPerTile: number }[] = [
+  // 0.541 / 0.269 = 2.0. One repeat covers half a metre of tent, twice the swatch,
+  // so the yarns render at 2.2 x 3.1 mm instead of 1.1 x 1.6.
+  { asset: "prop.tent.bell", material: "mat.fabric.canvas_01", metresPerTile: 0.541 },
+  // 1.125 / 0.269 = 4.2, the worst surface in the level and the one a player
+  // stands inside: the lining's UVs are five times coarser than the swatch.
+  { asset: "prop.tent.bell", material: "mat.fabric.canvas_lining", metresPerTile: 1.125 }
+];
+
+const hash01 = (key: string): number => {
+  let hash = 2166136261;
+  for (let index = 0; index < key.length; index += 1) {
+    hash ^= key.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return ((hash >>> 0) % 10000) / 10000;
+};
+
 
 /** The camp clearing, where the ground is trampled and dusty. */
 const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
@@ -173,27 +213,39 @@ export const buildScene = (
   // A library PBR set replaces the procedural one on the surfaces it belongs
   // to, while the geometry, the tiling and the cut holes stay exactly as they
   // are: the ground is slabs with real holes in it, not a mesh.
-  adoptMaps(materials.sand, materialOverrides.ground);
-  adoptMaps(materials.sandBox, materialOverrides.ground);
-  adoptMaps(materials.sandCut, materialOverrides.cut);
-  adoptMaps(materials.sandCutBox, materialOverrides.cut);
-  adoptMaps(materials.strata, materialOverrides.cut);
+  //
+  // The trims below are reflectance, not exposure. Each one is the number that
+  // puts its scan at the albedo the material actually has, relative to dry sand,
+  // and they are all derived from one anchor so two surfaces standing in the
+  // same light cannot disagree about how bright the desert is.
+  //
+  // They disagreed badly until this: the cut face was trimmed to 2.3 and the
+  // ground to 0.58, because each was tuned against the frame it happened to be
+  // judged in - "a scan of luminance 69 at a trim of 4.0 rendered at 135" is a
+  // per-surface exposure, and a per-surface exposure is a surface that cannot
+  // share a scene with another one. The result was a cream wall at an effective
+  // albedo of 0.93 - chalk, or white paint - standing on sand at 0.21, a ratio
+  // of 4.5 to 1 where the real ratio between bedded sandstone and dry sand is
+  // about 0.8 to 1.
+  adoptMaps(materials.sand, materialOverrides.ground, trimFor("ground", 1));
+  adoptMaps(materials.sandBox, materialOverrides.ground, trimFor("ground", 1));
+  adoptMaps(materials.sandCut, materialOverrides.cut, trimFor("cut", 0.75));
+  adoptMaps(materials.sandCutBox, materialOverrides.cut, trimFor("cut", 0.75));
+  adoptMaps(materials.strata, materialOverrides.cut, trimFor("cut", 0.75));
   // The pit floor is its own surface: dirt that has been dug, walked on and
-  // swept. The second pass is the same scan turned ninety degrees, laid over
-  // the first at forty per cent so the two never tile in step.
-  adoptMaps(materials.floorDirt, materialOverrides.floor, 0.9);
-  adoptMaps(materials.floorDirtSecond, materialOverrides.floorSecond, 0.86);
+  // swept, and darker than the sand it came out of because it is compacted and
+  // holds its moisture. The second pass is the same scan turned ninety degrees,
+  // laid over the first at forty per cent so the two never tile in step.
+  adoptMaps(materials.floorDirt, materialOverrides.floor, trimFor("floor", 0.55));
+  adoptMaps(materials.floorDirtSecond, materialOverrides.floorSecond, trimFor("floor", 0.55) * 0.96);
   materials.floorDirtSecond.opacity = 0.4;
   materials.floorDirtSecond.blendType = BLEND_NORMAL;
   materials.floorDirtSecond.depthWrite = false;
   materials.floorDirtSecond.update();
-  // The cut faces are stone, and they are lit by the sky for most of the day.
-  // The exposure trim is arithmetic, not taste: measured on the bedrock frame,
-  // a scan of mean luminance 69 at a trim of 4.0 rendered at 135, so
-  // luminance is about 0.49 x albedo x trim. The sandstone scan arrives at 168,
-  // more than twice as bright, so the same 4.0 clipped it to white at 239. For
-  // a lit face of about 190 this set wants 2.3.
-  adoptMaps(materials.limestone, materialOverrides.stone, 2.3);
+  // The cut faces are bedded sandstone, 0.8 of dry sand. They used to be 2.3,
+  // which is not a bright stone, it is a surface that reflects more light than
+  // falls on it.
+  adoptMaps(materials.limestone, materialOverrides.stone, trimFor("stone", 0.82));
   // Cloth, timber, steel and rope are lit by the sky as much as by the sun, so
   // their albedo comes down less than the sand's or a tent goes to silhouette.
   adoptMaps(materials.canvas, materialOverrides.canvas, 0.86);
@@ -210,11 +262,21 @@ export const buildScene = (
   // feet are, cracked mud in the dried pools, dusty soil in the camp clearing.
   // They share one palette, so a change between them reads as a change of
   // surface rather than a change of colour.
+  const gravel = groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel");
+  const mud = groundSet(materials.sand, materialOverrides.mud, 1.5, "mud");
+  const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
+  // The plateau's own copy of the sand material, because it is the one that can
+  // mix a second set per vertex. A copy rather than the library's material: every
+  // other ground set clones `materials.sand`, and a shader chunk installed on the
+  // original would be inherited by all of them, including the far ground, whose
+  // detail slot carries a 60 m macro and not a second albedo.
+  const plateauMaterial = materials.sand.clone();
+  blendGroundSets(plateauMaterial, dust.material);
   const groundSets = {
-    ripples: { kind: "ripples", material: materials.sand, tileMetres: 1.2 },
-    gravel: groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel"),
-    mud: groundSet(materials.sand, materialOverrides.mud, 1.5, "mud"),
-    dust: groundSet(materials.sand, materialOverrides.dust, 2.0, "dust"),
+    ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
+    gravel,
+    mud,
+    dust,
   } as const;
   // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
   // a 38 m by 18 m pool on an 8 m grid, and on a 2 m grid inside its box, still
@@ -261,7 +323,10 @@ export const buildScene = (
   const terrain = terrainAssets === null
     ? null
     : buildTerrain(root, terrainAssets.rings, terrainAssets.fields, {
-        material: groundSets.ripples.material,
+        // The library's sand, not the plateau's copy: the far ground has no
+        // vertex colours and its detail slot is the macro, so it must not inherit
+        // the two-set chunk.
+        material: materials.sand,
         tileMetres: groundSets.ripples.tileMetres,
         macro: terrainMacro.texture,
       });
@@ -328,7 +393,14 @@ export const buildScene = (
       // caster override, for one) can find it by name instead of guessing at
       // whatever name the model file happened to have.
       loaded.name = entity.id;
-      loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw, 0);
+      // A course of eighty-six bags laid from one asset reads as a course of
+      // copies unless each is turned a little. The manifest's yaw is the
+      // placement's intent - which way the bag lies in the row - so the jitter is
+      // small and deterministic: enough to break the repeat, not enough to break
+      // the row. Derived from the entity id, so a capture and a session show the
+      // same bag turned the same way.
+      const bagJitter = entity.asset.assetId.startsWith("prop.sandbag") ? hash01(entity.id) * 16 - 8 : 0;
+      loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw + bagJitter, 0);
       loaded.setLocalScale(scale, scale, scale);
       loaded.forEach((node) => {
         const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
@@ -349,6 +421,55 @@ export const buildScene = (
             const material = instance.material as StandardMaterial;
             const base = material.diffuse;
             material.diffuse = new Color(base.r * grade[0], base.g * grade[1], base.b * grade[2]);
+            material.update();
+          }
+        });
+      }
+      // A woven scan arrives at whatever UV density the prop was authored at,
+      // and this one was authored at four repeats across a half-metre bag: the
+      // mesh's UVs run u 0.30 to 4.39 and v -1.39 to 1.39, measured off the GLB.
+      // A regular weave at 12 cm a repeat is a printed grid on a loaf, which is
+      // how the bags read. 0.4 puts one and a half repeats on a bag, so the weave
+      // lands at about 5 mm - hessian - and the pattern stops being countable.
+      //
+      // The material is the right place and the prop generator is not: the UV
+      // density is a property of the authored mesh, but the size the weave should
+      // read at is a property of the surface, and that is decided here, where
+      // every other surface size in the level is decided. It also survives a
+      // regeneration of the asset, which a change to the source would not.
+      if (entity.asset.assetId.startsWith("prop.sandbag")) {
+        loaded.forEach((node) => {
+          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const material = instance.material as StandardMaterial;
+            material.diffuseMapTiling = new Vec2(0.4, 0.4);
+            material.normalMapTiling = new Vec2(0.4, 0.4);
+            material.update();
+          }
+        });
+      }
+      // Cloth whose UVs are coarser than the swatch it was scanned from. Scaled on
+      // the instance's own material, per asset and per material, never on the
+      // shared one.
+      const cloth = CLOTH_UV_SCALE.find((entry) => entry.asset === entity.asset.assetId);
+      if (cloth !== undefined) {
+        const scale = cloth.metresPerTile / CLOTH_SWATCH_METRES;
+        loaded.forEach((node) => {
+          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const material = instance.material as StandardMaterial;
+            // The loader appends a suffix to some material variants, so the match
+            // is a prefix; the scale is applied once because each instance is
+            // visited once and carries the value forward.
+            if (!(material.name ?? "").startsWith(cloth.material)) continue;
+            // Two tents in the field base share one loaded material, so the scale
+            // is recorded on the material rather than applied once per instance:
+            // a multiplier applied twice is a different number, not a bigger one.
+            if (clothScaled.has(material)) continue;
+            clothScaled.add(material);
+            material.diffuseMapTiling = new Vec2(material.diffuseMapTiling.x * scale, material.diffuseMapTiling.y * scale);
+            material.normalMapTiling = new Vec2(material.normalMapTiling.x * scale, material.normalMapTiling.y * scale);
+            material.glossMapTiling = new Vec2(material.glossMapTiling.x * scale, material.glossMapTiling.y * scale);
             material.update();
           }
         });

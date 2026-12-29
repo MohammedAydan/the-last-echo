@@ -129,3 +129,44 @@ A level points at a sky through its optional `environment` block:
   the horizon colour) when there is no usable sky texture.
 - The whole block is optional, so every manifest written before HDR skies still
   loads and keeps the procedural sky.
+
+## A copied number belongs to the surface, not to the source
+
+Every material in this project is a scan or a generated set adopted onto a mesh,
+and the adoption is where the surface is decided. Two failures cost a night each
+and they are the same failure in opposite directions: a number came along with
+the map, and nobody asked whether it still described the surface it landed on.
+
+**Copied without its companions.** PlayCanvas's glTF loader stores a
+metallic-roughness texture's green channel as roughness and flips it with
+`glossInvert` on the material it builds. A copy that takes the map and the
+channel and leaves the flag reads a texel authored at 0.85 roughness as 0.85
+gloss: rough grain goes shiny, polished wear goes matte. That is the signature of
+a plastic surface, and it was on every adopted prop in the library. The same
+family: a map copied without its channel selector reads the wrong byte, which is
+worse than no map, because it looks like data.
+
+**Copied with a companion that should have been recomputed.** The tiling is a
+property of the mesh's UV units, not of the material it was cloned from. A clone
+carries `normalDetailMapTiling` with it, so a mesh whose UVs are in metres
+divided by 0.8 gets a detail grain at a size that looks plausible and is wrong -
+which is the failure mode that survives review, because nothing renders broken.
+
+The rule that prevents both: **when a map is adopted, copy the companions that
+describe the map (inversion, channel, UV set) and recompute the ones that
+describe the surface (tiling, scale, trim) from the mesh it is landing on.**
+
+The trim is the same rule applied to brightness. An albedo trim tuned against a
+target rendered luminance is a per-surface exposure: it makes one surface right
+in the frame it was judged in and guarantees it contradicts every other surface
+in the same frame. The pit wall reached an effective albedo of 0.93 - chalk -
+standing on sand at 0.21, because the wall's trim was chosen to hit a rendered
+value of 190 and the sand's to hit 173. Trims are now derived from one anchor
+(`SAND_ALBEDO`) and each surface's real albedo relative to dry sand, so the
+family cannot disagree about how bright the desert is, and the absolute level is
+one exposure decision made once for the scene.
+
+Measured numbers live beside the rule, in `SCAN_LUMINANCE`: the mean linear
+luminance of each library scan's albedo. A trim derived from a stale luminance
+is a new exposure bug wearing the old one's clothes, so a replaced scan is
+re-measured, not assumed.
