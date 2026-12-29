@@ -39,3 +39,35 @@ export type {
   UnbudgetedCoverage,
 } from "./policy.js";
 export { auditCoverage, COVERAGE_LIMITS, sharesOf } from "./policy.js";
+
+// Masonry: the fixed input the generated block kit is built against.
+export type {
+  BlockWeathering,
+  BuriedJunction,
+  StoneTexture,
+  StoneVariant,
+  TexelVerdict,
+  UvBreak,
+  WeatheringSpec,
+} from "./masonry.js";
+export {
+  blockSeed,
+  BURIED_JUNCTION,
+  checkTexelDensity,
+  hashSeed,
+  junctionShade,
+  MASONRY_TEXTURES,
+  MASONRY_TEXTURE_BYTES,
+  samplingRatio,
+  SCREEN_PIXEL_MILLIMETRES_AT_1M,
+  screenMillimetresPerPixel,
+  STONE_TEXTURE_CEILING,
+  STONE_VARIANTS,
+  TEXEL_BUDGET_MILLIMETRES,
+  texelMillimetresPerPixel,
+  unitFrom,
+  uvBreakFor,
+  variantFor,
+  WEATHERING,
+  weatheringFor,
+} from "./masonry.js";
