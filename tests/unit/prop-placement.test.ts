@@ -193,7 +193,7 @@ const rule3 = (manifest: Manifest): Issue[] => {
       if (lower.id === upper.id) return false;
       const lowerTop = lower.position[1] + sizeOf(lower.asset)[1] * (lower.scale ?? 1);
       const gap = upper.position[1] - lowerTop;
-      if (gap > TOLERANCE || gap < -SUPPORT_BAND) return false;
+      if (Math.abs(gap) > SUPPORT_BAND) return false;
       const overlapX = Math.min(...xs(upper.id)) <= Math.max(...xs(lower.id)) && Math.max(...xs(upper.id)) >= Math.min(...xs(lower.id));
       const overlapZ = Math.min(...zs(upper.id)) <= Math.max(...zs(lower.id)) && Math.max(...zs(upper.id)) >= Math.min(...zs(lower.id));
       return overlapX && overlapZ;
