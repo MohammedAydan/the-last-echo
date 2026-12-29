@@ -602,12 +602,27 @@ const main = async (): Promise<void> => {
       await page.waitForTimeout(1200);
       const withCaster = resolve(REPORTS_DIR, `${prefix}-21-shadow-with.png`);
       await page.screenshot({ path: withCaster });
+      // Turning the caster's *casting* off, not hiding it. Hiding it changes the
+      // frame because the object is gone, which is not a shadow: the first
+      // version of this probe measured exactly that and reported 963 changed
+      // pixels that were the tent's own silhouette.
       const hidden = await page.evaluate(() => {
         const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
         const tent = engine.root.findByName("structure:tent_a");
         if (tent === null || tent === undefined) return { error: "no structure:tent_a" };
-        tent.enabled = false;
-        return { hidden: true };
+        let instances = 0;
+        const visit = (node: any): void => {
+          const list = node.render?.meshInstances;
+          if (Array.isArray(list)) {
+            for (const instance of list) {
+              instance.castShadow = false;
+              instances += 1;
+            }
+          }
+          for (const child of node.children ?? []) visit(child);
+        };
+        visit(tent);
+        return { castingOff: true, instances };
       });
       console.error(`shadow caster: ${JSON.stringify(hidden)}`);
       await page.waitForTimeout(1200);
@@ -626,7 +641,14 @@ const main = async (): Promise<void> => {
       const casting = await page.evaluate(() => {
         const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
         const tent = engine.root.findByName("structure:tent_a");
-        if (tent !== null && tent !== undefined) tent.enabled = true;
+        if (tent !== null && tent !== undefined) {
+          const restore = (node: any): void => {
+            const list = node.render?.meshInstances;
+            if (Array.isArray(list)) for (const instance of list) instance.castShadow = true;
+            for (const child of node.children ?? []) restore(child);
+          };
+          restore(tent);
+        }
         const lights: any[] = [];
         engine.root.forEach((node: any) => {
           if (node.light !== undefined && node.light !== null) lights.push(node);
@@ -667,7 +689,13 @@ const main = async (): Promise<void> => {
       await page.evaluate(() => {
         const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
         const tent = engine.root.findByName("structure:tent_a");
-        if (tent !== null && tent !== undefined) tent.enabled = false;
+        if (tent === null || tent === undefined) return;
+        const off = (node: any): void => {
+          const list = node.render?.meshInstances;
+          if (Array.isArray(list)) for (const instance of list) instance.castShadow = false;
+          for (const child of node.children ?? []) off(child);
+        };
+        off(tent);
       });
       await page.waitForTimeout(1200);
       const sunOnlyNoCaster = resolve(REPORTS_DIR, `${prefix}-21-shadow-sunonly-nocaster.png`);
@@ -675,7 +703,10 @@ const main = async (): Promise<void> => {
       const rigged = await measureShadowDelta(sunOnly, sunOnlyNoCaster);
       console.error(`shadow delta with the sun alone: ${JSON.stringify(rigged)}`);
 
-      if (diff.fractionDarker < 0.005 || diff.meanDrop < 0.5) {
+      // A shadow is a coherent patch, not a share of the frame. The first
+      // threshold here was 0.5% of pixels, which was a guess: a real shadow from
+      // one tent on one wall is a tenth of that.
+      if (diff.fractionDarker < 0.0005 || diff.meanDrop < 3) {
         throw new Error(
           `no cast shadow on the ground: hiding the caster changed ${(diff.fractionDarker * 100).toFixed(2)}% of pixels by a mean of ${diff.meanDrop.toFixed(2)} levels`,
         );
