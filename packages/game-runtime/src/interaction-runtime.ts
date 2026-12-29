@@ -77,6 +77,12 @@ export const createInteractionRuntime = (options: InteractionRuntimeOptions): In
       options.app.fire("echo:interaction:rejected", { interactionId: current.interactionId, reason: result.reason });
       return null;
     }
+    if (result.climb === true) {
+      // A ladder is the one interaction whose consequence is a move, and the
+      // move belongs to whatever owns the player, not to the handler.
+      const climbed = player.climb(current.interactionId);
+      options.app.fire("echo:interaction:climb", { interactionId: current.interactionId, climbed });
+    }
     if (!completed.includes(current.interactionId)) completed.push(current.interactionId);
     const problems = story.applyAll(result.events);
     options.app.fire("echo:interaction", { interactionId: current.interactionId, events: result.events, problems });
