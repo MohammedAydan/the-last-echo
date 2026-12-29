@@ -60,7 +60,8 @@
     "bench:babylon": "tsx tools/capture/src/babylon-run.ts",
     "bake:levels": "tsx tools/bake/src/bake-levels.ts",
     "check:bake": "tsx tools/bake/src/check-bake.ts",
-    "audio:refresh": "tsx tools/audio/src/refresh-audio-meta.ts"
+    "audio:refresh": "tsx tools/audio/src/refresh-audio-meta.ts",
+    "ui:shots": "tsx tools/capture/src/ui-shots.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
