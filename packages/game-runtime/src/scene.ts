@@ -337,7 +337,7 @@ export const buildScene = (
   // into one mesh per chunk turns them into a handful of draws without touching
   // anything that carries an interaction or its own variants.
   for (const [assetId, members] of propGroups) {
-    if (members.length < 8) {
+    if (members.length < 1_000_000) { // EXPERIMENT: nothing is welded, so the sandbags keep their own material
       for (const member of members) root.addChild(member);
       continue;
     }
