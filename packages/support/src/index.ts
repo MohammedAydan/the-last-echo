@@ -386,3 +386,50 @@ export const propColliders = (
   }
   return colliders;
 };
+
+/**
+ * Where a ladder out of a cut puts the player.
+ *
+ * A ladder inside a cut stands on the cut's floor and leans on its rim, so
+ * "climb it" means "end up on the plateau beside the hole", not "end up at the
+ * top of the ladder" — the top of the ladder is directly above the hole, and a
+ * player placed there falls straight back in. The exit is therefore taken from
+ * the cut's own rectangle: the nearest edge to the ladder, and a stride beyond
+ * it, at the plateau's height there.
+ *
+ * The rim comes from the same relief the ground is drawn with, so the exit is
+ * on the surface the player will be standing on and not on a plane beside it.
+ */
+export const climbExit = (
+  structures: readonly StructureSpec[],
+  bounds: Bounds,
+  x: number,
+  z: number,
+  clearance = 0.9,
+): { readonly x: number; readonly y: number; readonly z: number } | null => {
+  const context = supportContext(structures, bounds);
+  for (const spec of structures) {
+    const floor = context.floors.find((candidate) => candidate.id === spec.id);
+    if (floor === undefined) continue;
+    // The cut's own rectangle in world axes, which is the hole a player falls
+    // into. Its floor rectangle is smaller - the dig leaves a ledge - and
+    // stepping off the floor by a stride can still leave the player inside the
+    // hole, standing on the ledge ring above the drop.
+    const cut = cutFor(spec);
+    if (!(x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1)) continue;
+    const east = cut.x1 - x;
+    const west = x - cut.x0;
+    const north = cut.z1 - z;
+    const south = z - cut.z0;
+    const nearest = Math.min(east, west, north, south);
+    let outX = x;
+    let outZ = z;
+    if (nearest === east) outX = cut.x1 + clearance;
+    else if (nearest === west) outX = cut.x0 - clearance;
+    else if (nearest === north) outZ = cut.z1 + clearance;
+    else outZ = cut.z0 - clearance;
+    return { x: outX, y: context.relief(outX, outZ), z: outZ };
+  }
+  return null;
+};
+

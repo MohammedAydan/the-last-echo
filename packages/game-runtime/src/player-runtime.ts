@@ -10,7 +10,7 @@ import { CollisionWorld, PlayerController, IDLE_INPUT, type PlayerInput, type Pl
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
-import { temporaryAccess, wallColliders } from "@echo/support";
+import { climbExit, temporaryAccess, wallColliders } from "@echo/support";
 
 export interface PlayerRuntime {
   readonly controller: PlayerController;
@@ -25,6 +25,12 @@ export interface PlayerRuntime {
   clearViewFree(): void;
   snapshot(): PlayerSnapshot;
   prompt(): { ar: string; en: string; interactionId: InteractionId } | null;
+  /**
+   * Mounts the ladder behind this interaction: the player ends up on the rim of
+   * the cut it stands in. Returns false when there is nothing to climb, so the
+   * caller can say so instead of pretending something happened.
+   */
+  climb(interactionId: InteractionId): boolean;
   dispose(): void;
 }
 
@@ -178,8 +184,24 @@ export const createPlayerRuntime = (options: {
     camera.setEulerAngles((snapshot.pitch * 180) / Math.PI, (snapshot.yaw * 180) / Math.PI, 0);
   });
 
+  const climb = (interactionId: InteractionId): boolean => {
+    const volume = interactables.find((entry) => entry.interactionId === interactionId);
+    if (volume === undefined) return false;
+    const exit = climbExit(level.manifest.structures ?? [], level.manifest.worldBounds, volume.center[0], volume.center[2]);
+    if (exit === null) return false;
+    // Face the way out, and put the player on the rim rather than at the top of
+    // the ladder, which is over the hole.
+    const yaw = (Math.atan2(-(exit.x - volume.center[0]), -(exit.z - volume.center[2])) * 180) / Math.PI;
+    controller.teleport([exit.x, exit.y, exit.z], yaw, 0);
+    camera.setPosition(exit.x, exit.y + 1.7, exit.z);
+    camera.setEulerAngles(0, yaw, 0);
+    app.fire("echo:climb", { interactionId, to: [exit.x, exit.y, exit.z] });
+    return true;
+  };
+
   const api: PlayerRuntime = {
     controller,
+    climb,
     setView: (position, yawDegrees, pitchDegrees) => {
       controller.teleport(position, yawDegrees, pitchDegrees);
       camera.setPosition(position[0], position[1] + 1.7, position[2]);

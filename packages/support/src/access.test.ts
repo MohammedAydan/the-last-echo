@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StructureSpec } from "@echo/shared-contracts";
-import { temporaryAccess } from "./index.js";
+import { climbExit, temporaryAccess } from "./index.js";
 
 const trench: StructureSpec = {
   id: "trench_west",
@@ -47,5 +47,26 @@ describe("temporary access", () => {
   it("stops building the moment the level carries real stairs", () => {
     const withStairs = { ...trench, id: "trench_stairs" } as StructureSpec;
     expect(temporaryAccess([withStairs])).toEqual([]);
+  });
+});
+
+describe("climbing out of a cut", () => {
+  const bounds = { x: 800, y: 700, z: 120 } as const;
+
+  it("puts the player on the rim, outside the hole, not over it", () => {
+    // The trench ladder stands on the trench floor at (-7.2, 8.5).
+    const exit = climbExit([trench], bounds, -7.2, 8.5);
+    expect(exit).not.toBeNull();
+    if (exit === null) return;
+    // Outside the cut rectangle in at least one axis, or the player lands back
+    // in the hole they just climbed out of.
+    const outsideX = exit.x < -2.5 - 11 / 2 || exit.x > -2.5 + 11 / 2;
+    const outsideZ = exit.z < 8.5 - 3.4 / 2 || exit.z > 8.5 + 3.4 / 2;
+    expect(outsideX || outsideZ).toBe(true);
+    expect(Math.abs(exit.y)).toBeLessThan(0.6);
+  });
+
+  it("has nothing to say about a point on open ground", () => {
+    expect(climbExit([trench], bounds, 40, 40)).toBeNull();
   });
 });
