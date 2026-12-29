@@ -71,7 +71,14 @@ for (const dir of dirs("packages")) {
     problems.push(`${manifest.name} is not in the Libraries workflow matrix`);
   }
 
-  if (!referenced.has(`packages/${dir}`)) {
+  // A library is typechecked and tested by its own named job, and the root
+  // aggregate excludes it so nothing runs twice. It must therefore NOT be in the
+  // root typecheck graph: a package in both places is the double run the split
+  // exists to avoid.
+  if (manifest.library === true && referenced.has(`packages/${dir}`)) {
+    problems.push(`packages/${dir} is a library, so tsconfig.build.json must not reference it as well`);
+  }
+  if (manifest.library !== true && !referenced.has(`packages/${dir}`)) {
     problems.push(`packages/${dir} is not referenced from tsconfig.build.json, so root typecheck skips it`);
   }
 }

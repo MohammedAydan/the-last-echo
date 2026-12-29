@@ -99,7 +99,11 @@ maths, and `geometry` is the part the game calls.
 4. Write the test before the implementation. Every rule in the library gets a test
    that fails without it, and every edge case that has bitten the game — a zero
    vector, a NaN, a boundary that only touches — gets its own.
-5. Add the package to `tsconfig.build.json` (TypeScript) or it will not typecheck.
+5. Mark it `"library": true` in its `package.json`. That one flag is what the
+   matrix guard, the root `vitest` config and this document all read: a library is
+   typechecked and tested by its own named job, and the root aggregate excludes it,
+   so nothing runs twice. Do **not** add it to `tsconfig.build.json`; `lib matrix`
+   fails if you do. `packages/_template` already carries the flag.
 6. Add it to the `libraries` workflow matrix. The `lib matrix` job fails until you
    do, so a new library cannot arrive untested.
 7. If the library takes a dependency, the README says what it is, what it replaces,

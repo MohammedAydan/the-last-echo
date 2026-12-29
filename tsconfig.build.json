@@ -2,9 +2,6 @@
   "files": [],
   "references": [
     {
-      "path": "./packages/_template"
-    },
-    {
       "path": "./packages/shared-contracts"
     },
     {

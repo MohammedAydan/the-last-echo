@@ -2,6 +2,7 @@
   "name": "@echo/template",
   "version": "0.1.0",
   "private": true,
+  "library": true,
   "type": "module",
   "description": "Copy-me template for a TypeScript library: the shape every @echo library follows.",
   "exports": {
