@@ -70,12 +70,23 @@ export const baseFor = (
 ): number => {
   switch (label) {
     case "cut-floor":
-    case "sampled":
+    case "sampled": {
+      // A sample with no height is a cut that declares no floor. There is no
+      // ground to stand on and this function will not invent one.
+      if (sample.lowest === null) {
+        throw new Error("baseFor: the footprint has no ground under it (a cut with no registered floor)");
+      }
       return sample.lowest;
+    }
     case "cut-edge":
       return 0;
     case "fallback-0.44":
       return -fallbackSink;
+    case "stacked":
+      // A stacked piece's base is the piece below it, which no ground sample
+      // can tell you. Asking this function is a bug in the caller, and a
+      // plausible zero here would be the same lie as a cut that reports height 0.
+      throw new Error("baseFor: a stacked piece rests on the piece below it, not on the ground");
   }
 };
 
