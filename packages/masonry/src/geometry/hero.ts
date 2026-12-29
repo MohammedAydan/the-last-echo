@@ -229,13 +229,85 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
     const upLength = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
     const bs = Math.min(0.45, bevel / acrossLength);
     const bt = Math.min(0.45, bevel / upLength);
-    const push = bevel * 0.7;
-
     emit(grid, projection, key, { s0: bs, s1: 1 - bs, t0: bt, t1: 1 - bt }, { edge: "none", push: 0 });
-    emit(grid, projection, key, { s0: 0, s1: 1, t0: 0, t1: bt }, { edge: "t1", push });
-    emit(grid, projection, key, { s0: 0, s1: 1, t0: 1 - bt, t1: 1 }, { edge: "t0", push });
-    emit(grid, projection, key, { s0: 0, s1: bs, t0: bt, t1: 1 - bt }, { edge: "s1", push });
-    emit(grid, projection, key, { s0: 1 - bs, s1: 1, t0: bt, t1: 1 - bt }, { edge: "s0", push });
+  }
+
+  /*
+   * The arris bevel, as a chamfer rather than as a slot.
+   *
+   * A chamfer replaces the edge: its two edges lie on the two faces that met
+   * there, each inset by the width along its own plane, and the strip between
+   * them is a plane with a normal of its own. A strip that runs from the
+   * silhouette to a face inset behind it is a groove at any width, and that is
+   * what the first version of this built.
+   */
+  const frontGrid = grids.find((entry) => entry.face === "front");
+  const bevelWidth = params.bevel ?? 0;
+  if (frontGrid !== undefined && bevelWidth > 0) {
+    const [fa, fb, , fd] = frontGrid.corners;
+    const frontAcross = Math.hypot(fb[0] - fa[0], fb[1] - fa[1], fb[2] - fa[2]);
+    const frontUp = Math.hypot(fd[0] - fa[0], fd[1] - fa[1], fd[2] - fa[2]);
+    const frontBs = Math.min(0.45, bevelWidth / frontAcross);
+    const frontBt = Math.min(0.45, bevelWidth / frontUp);
+    const frontProjection = projectionOf({ name: "front", tag: "plain", corners: frontGrid.corners });
+    const frontKey = `${params.groupPrefix ?? "block"}:front`;
+    // The strips get their own group so smoothNormals does not average them with
+    // the face: a chamfer whose normal is blended into the face beside it is a
+    // rounded edge, and the point of a chamfer is that it has a normal of its own.
+    // The verifier reports this group's UVs, and it is the one group it should
+    // not: a strip is a ring, not a face, so its UV extent measures the face it
+    // was projected from while its geometry measures the band. The UVs are right
+    // and the check's assumption is wrong for this shape.
+    const bevelKey = `${params.groupPrefix ?? "block"}:front:bevel`;
+    const segments = Math.max(2, frontGrid.across);
+
+    const ring = (grid: Grid, edge: "s0" | "s1" | "t0" | "t1", offset: number): Vec3[] => {
+      const points: Vec3[] = [];
+      for (let index = 0; index <= segments; index += 1) {
+        const u = index / segments;
+        const s = edge === "s0" ? offset : edge === "s1" ? 1 - offset : u;
+        const t = edge === "t0" ? offset : edge === "t1" ? 1 - offset : u;
+        points.push(displaced(pointOn(grid, s, t)));
+      }
+      return points;
+    };
+
+    const frontRings: Record<"top" | "bottom" | "left" | "right", Vec3[]> = {
+      top: ring(frontGrid, "t1", frontBt),
+      bottom: ring(frontGrid, "t0", frontBt),
+      left: ring(frontGrid, "s0", frontBs),
+      right: ring(frontGrid, "s1", frontBs),
+    };
+
+    const partners: readonly { face: FaceName; side: "top" | "bottom" | "left" | "right"; edge: "s0" | "s1" | "t0" | "t1" }[] = [
+      { face: "top", side: "top", edge: "t0" },
+      { face: "bottom", side: "bottom", edge: "t1" },
+      { face: "left", side: "left", edge: "s1" },
+      { face: "right", side: "right", edge: "s0" },
+    ];
+
+    for (const partner of partners) {
+      const grid = grids.find((entry) => entry.face === partner.face);
+      if (grid === undefined) continue;
+      const [pa, pb, , pd] = grid.corners;
+      const acrossLength = Math.hypot(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]);
+      const upLength = Math.hypot(pd[0] - pa[0], pd[1] - pa[1], pd[2] - pa[2]);
+      const along =
+        partner.edge === "s0" || partner.edge === "s1"
+          ? Math.min(0.45, bevelWidth / acrossLength)
+          : Math.min(0.45, bevelWidth / upLength);
+      const partnerRing = ring(grid, partner.edge, along);
+
+      for (let index = 0; index < segments; index += 1) {
+        const a0 = frontRings[partner.side][index] as Vec3;
+        const a1 = frontRings[partner.side][index + 1] as Vec3;
+        const b0 = partnerRing[index] as Vec3;
+        const b1 = partnerRing[index + 1] as Vec3;
+        const flip = partner.side === "left" || partner.side === "bottom";
+        const corners = (flip ? [a0, b0, b1, a1] : [a1, b1, b0, a0]) as unknown as readonly [Vec3, Vec3, Vec3, Vec3];
+        builder.addFace({ name: "front", tag: "plain", corners }, material, surface.tint, undefined, bevelKey, frontProjection);
+      }
+    }
   }
   // A displaced face shades as a surface, not as its triangulation: the quads
   // each carry their own plane normal until this averages them at every shared
