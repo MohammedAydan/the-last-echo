@@ -583,7 +583,17 @@ export const buildScene = (
     frame.rendering.sceneDepthMap = true;
     frame.ssao.enabled = true;
     frame.ssao.type = SSAOTYPE_LIGHTING;
-    frame.ssao.radius = 1.6;
+    // The radius is in world units (PlayCanvas 2.25 sizes the disk from the
+    // projection: ssDiskRadius = 0.5 * height * proj[5] * radius / -z). At 1.6 m
+    // it only darkened the last metre of a crease, which is a sandbag seam and
+    // nothing else. The pit is the case that matters: a 3 to 4 m revetment
+    // meeting the floor is a junction whose occluder stands 3 m away, so 3 m is
+    // the smallest radius that reaches it.
+    frame.ssao.radius = 3;
+    // The pass normalises by radius: peak = 0.1 * radius and the intensity is
+    // scaled by it, so going 1.6 -> 3 at the old 0.5 would roughly double the
+    // accumulated occlusion and turn the pit grey. 0.3 is the same look, larger.
+    frame.ssao.intensity = 0.3;
     frame.ssao.samples = 16;
     frame.bloom.enabled = true;
     frame.bloom.intensity = 0.05;
