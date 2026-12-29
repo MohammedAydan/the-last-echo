@@ -191,6 +191,39 @@
                 "audio": {}
               }
             }
+          },
+          {
+            "description": "A ready mesh asset must state its triangle count; audio and UI assets have none.",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "ready"
+                },
+                "kind": {
+                  "enum": [
+                    "prop",
+                    "env",
+                    "char",
+                    "vfx"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "triangles"
+              ],
+              "properties": {
+                "triangles": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
           }
         ]
       }
