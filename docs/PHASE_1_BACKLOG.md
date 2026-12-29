@@ -66,7 +66,9 @@ be picked up without re-deriving the problem.
    a per-asset `shadowCaster: true`, which the registry currently sets on
    `prop.sandbag.scan_01..04` - the scans, not the assets the level places.
    Setting it on `prop.sandbag.filled_01..04`, or lowering `shadowMinExtent`,
-   needs the shadow draw cost measured before either is kept.
+   would take the visible casters in frame 20 from 76 to 162, so it is not a
+   free fix. Whoever picks this up measures FPS on the GTX 1650 first, with the
+   flag off and on, and reports the delta before the flag is flipped.
 
 10. **Every sandbag is one colour.** Real hessian varies with age, damp and dirt;
     all 86 bags in frame 20 render at a 7-level luminance spread (p25-p75
