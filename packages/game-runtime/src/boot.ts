@@ -566,6 +566,12 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const overrides = new Map<string, boolean>();
   for (const entity of data.value.level.entities) {
     if (entity.asset.source === "file" && entity.asset.shadowCaster !== undefined) overrides.set(entity.id, entity.asset.shadowCaster);
+    // A sandbag is the one prop whose own shadow is what makes it read as a bag
+    // on the pit lip rather than a painted band, which is why the scene keeps
+    // each one individual instead of welding them. The size rule would take
+    // that shadow away again: a bag is about 30 cm thick, under the 0.25 m
+    // threshold in every axis after the seam is pressed flat.
+    if (entity.asset.assetId.includes("sandbag")) overrides.set(entity.id, true);
   }
   const shadows = createShadowBudget({
     root: scene.root,
