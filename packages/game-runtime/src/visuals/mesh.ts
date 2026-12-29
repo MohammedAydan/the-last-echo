@@ -76,6 +76,8 @@ export interface MeshData {
    * per vertex without saying so renders the colour as garbage.
    */
   readonly colors?: readonly number[];
+  /** Three per vertex, or four when the material reads the alpha channel. */
+  readonly colorComponents?: 3 | 4;
 }
 
 /** One mesh, one draw call: used for the ground so it can carry holes. */
@@ -84,7 +86,7 @@ export const meshEntity = (app: Application, parent: Entity, name: string, data:
   mesh.setPositions(new Float32Array(data.positions));
   mesh.setNormals(new Float32Array(data.normals));
   mesh.setUvs(0, new Float32Array(data.uvs));
-  if (data.colors !== undefined) mesh.setColors(new Float32Array(data.colors), 3);
+  if (data.colors !== undefined) mesh.setColors(new Float32Array(data.colors), data.colorComponents ?? 3);
   mesh.setIndices(new Uint32Array(data.indices));
   mesh.update(PRIMITIVE_TRIANGLES);
 

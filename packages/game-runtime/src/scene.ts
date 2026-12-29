@@ -28,6 +28,8 @@ import type { Cut } from "@echo/terrain";
 import { buildTerrain, terrainMacroTexture, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
+import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
+import { createFootprintLayer } from "./visuals/footprints.js";
 import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
@@ -278,6 +280,12 @@ export const buildScene = (
   }
   void mergedStructureDraws;
 
+  // Every piece that stands on the ground gets a soft dark patch under it. One
+  // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
+  // costs one draw call and no texture.
+  const contactPatches = new ContactPatches();
+  const patchMaterial = contactPatchMaterial(materials.contactShadow);
+
   const standInMaterials: StandardMaterial[] = [];
   const propGroups = new Map<string, Entity[]>();
   // One grade per asset, not per entity: the instances of a container share
@@ -296,6 +304,17 @@ export const buildScene = (
         restingY(entity.position[1], heightAt(entity.position[0], entity.position[2])),
         entity.position[2],
       );
+      {
+        // The dark where the piece meets the sand. Sized from the piece's own
+        // geometry, so a basket and a tent get patches of their own size, and
+        // placed at the ground under it, which inside the dig is the pit floor.
+        const footprint = footprintOf(loaded, scale);
+        contactPatches.add(
+          [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
+          contactPatchFor(footprint.halfWidth, footprint.halfDepth),
+          entity.yaw ?? 0,
+        );
+      }
       // The entity carries the level's id, so per-entity rules (the shadow
       // caster override, for one) can find it by name instead of guessing at
       // whatever name the model file happened to have.
@@ -379,6 +398,11 @@ export const buildScene = (
     );
     node.setEulerAngles(0, entity.yaw, 0);
     root.addChild(node);
+    contactPatches.add(
+      [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
+      contactPatchFor(STAND_IN_SIZE / 2, STAND_IN_SIZE / 2),
+      entity.yaw ?? 0,
+    );
   }
 
   const scatter = scatterPieces.length === 0
@@ -397,6 +421,8 @@ export const buildScene = (
     for (const member of members) group.addChild(member);
     mergeStaticGroup(app, group, { chunkSize: mergeChunk });
   }
+
+  contactPatches.flush(app, root, patchMaterial);
 
   const camera = new Entity("player-camera");
   camera.addComponent("camera", {
@@ -428,6 +454,18 @@ export const buildScene = (
   }
   if (cameraPreset !== "edge") camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
   root.addChild(camera);
+
+  // Prints and dust come off the footstep event the player already fires, so the
+  // marks appear wherever the player actually walks instead of where a script
+  // guessed they would.
+  const footprints = createFootprintLayer({
+    app,
+    root,
+    heightAt,
+    camera,
+    printMaterial: materials.footprint,
+    dustMaterial: materials.dust,
+  });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the
   // contact darkening that puts a crate on the ground instead of near it,
@@ -490,6 +528,7 @@ export const buildScene = (
       },
     },
     dispose: () => {
+      footprints.dispose();
       scatter?.dispose();
       terrain?.dispose();
       root.destroy();
