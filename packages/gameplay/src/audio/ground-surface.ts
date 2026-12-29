@@ -19,9 +19,9 @@
 import type { SurfaceType } from "./footsteps.js";
 
 /** Every part of the ground the renderer can name. */
-export type GroundKind = "ripples" | "dust" | "gravel" | "mud";
+export type GroundKind = "ripples" | "dust" | "gravel";
 
-export const GROUND_KINDS: readonly GroundKind[] = ["ripples", "dust", "gravel", "mud"];
+export const GROUND_KINDS: readonly GroundKind[] = ["ripples", "dust", "gravel"];
 
 export const SURFACE_FOR_GROUND: Readonly<Record<GroundKind, SurfaceType>> = {
   // The plateau's wind ripples are sand, and so is the camp's trampled dust:
@@ -30,5 +30,11 @@ export const SURFACE_FOR_GROUND: Readonly<Record<GroundKind, SurfaceType>> = {
   ripples: "sand",
   dust: "sand",
   gravel: "gravel",
-  mud: "mud",
 };
+
+// There is no `mud` here because no reachable ground kind produces it: the
+// renderer defines a mud set but surfaceAt never returns it and no region sends
+// it. The three mud takes stay in the library, because they are real recordings
+// and cost nothing; what is gone is the state. A type that admits an unreachable
+// state invites someone to handle it, and handling an unreachable state is how
+// a default gets written.

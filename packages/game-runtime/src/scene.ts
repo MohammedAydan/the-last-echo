@@ -187,7 +187,7 @@ export const buildScene = (
   const groundSets = {
     ripples: { kind: "ripples", material: materials.sand, tileMetres: 1.2 },
     gravel: groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel"),
-    mud: groundSet(materials.sand, materialOverrides.mud, 1.5, "mud"),
+    // No mud set: no reachable ground kind produces it (see GROUND_KINDS).
     dust: groundSet(materials.sand, materialOverrides.dust, 2.0, "dust"),
   } as const;
   // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
