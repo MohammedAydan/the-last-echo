@@ -369,11 +369,13 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     canvas: surface(
       app,
       {
-        // 512, not 256. The canvas descriptor tiles at 2 repeats a metre, so 96
-        // threads is a 5 mm yarn, which is coarse burlap; at 256 pixels that is
-        // two and a half samples per thread and it aliases into a regular moire
-        // on every cloth surface in the level. The thread count is right, the
-        // resolution was not.
+        // 512, not 256. The canvas descriptor tiles at 2 repeats a metre, so a
+        // repeat is 0.5 m and 96 threads is a 5.2 mm yarn: 5.3 texels per yarn
+        // here, 2.7 at 256. The yarn is 2 px on screen at 1.7 m and 1.2 px at
+        // 3 m, so no map resolution fixes the far case - the mip chain averages
+        // it to a cloth tone, which is correct. What 512 fixes is the near case:
+        // at 1.7 m the yarn covers two screen pixels, and 2.7 texels of a 256 map
+        // is not enough to give those two pixels a shape.
         size: 512,
         height: canvasHeight,
         tiltDegrees: 22,
