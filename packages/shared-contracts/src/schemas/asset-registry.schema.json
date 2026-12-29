@@ -190,7 +190,8 @@
               "properties": {
                 "audio": {}
               }
-            }
+            },
+            "description": "An audio asset must carry its measured file: bytes, durationSec, channels, codec, loop and eventId. Added here; the triangle clause beside it is unchanged."
           },
           {
             "description": "A ready mesh asset must state its triangle count; audio and UI assets have none.",
