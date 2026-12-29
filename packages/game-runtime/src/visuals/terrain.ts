@@ -17,7 +17,8 @@
  * The height fields are the same relief quantised to int16 centimetres, so
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
-import { Entity, StandardMaterial, Vec2 } from "playcanvas";
+import { Entity, StandardMaterial } from "playcanvas";
+import { setSurfaceMetres } from "./materials.js";
 
 export interface HeightField {
   /** Samples along x. */
@@ -124,17 +125,11 @@ export interface TerrainHandle {
 /** The ground material with the two-sample tiling a ring needs. */
 const ringMaterial = (source: StandardMaterial, tileMetres: number): StandardMaterial => {
   const material = source.clone();
-  material.diffuseMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
-  material.normalMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
-  // The same second sample the plateau carries, at the same 2.7x period and the
-  // same rotation: the far ground is the same sand continuing, not a different
-  // surface, so it gets the same two samples and the same overlay.
-  if (material.diffuseMap !== null) {
-    material.diffuseDetailMap = material.diffuseMap;
-    material.diffuseDetailMapTiling = new Vec2(1 / (tileMetres * 2.7), 1 / (tileMetres * 2.7));
-    material.diffuseDetailMapRotation = 90;
-    material.diffuseDetailMode = "overlay";
-  }
+  // The far ground is the same sand continuing, so it takes its metres from the
+  // same function the plateau does, second colour sample included. This branch
+  // used to set a 2.7-tile rotated sample of its own, which made the far ground a
+  // different sand from the plateau it joins for no reason anyone could see.
+  setSurfaceMetres(material, tileMetres);
   // The distance variation is the mesh's own vertex colour now, the same field
   // and the same weights the plateau uses. The overlay detail map it replaced
   // varied at a different period and by a different mechanism, which is why the
@@ -180,9 +175,16 @@ export const buildTerrain = (
         const colours = new Float32Array(vertices * 4);
         for (let v = 0; v < vertices; v += 1) {
           const tone = options.tone(source[v * 3] as number, source[v * 3 + 2] as number);
+          // One number in all three channels, on purpose: the tone field carries a
+          // hue swing of a few percent and the far ground does not spend it. Its
+          // vertex spacing is 2 m at the finest ring and 35 m at the outer one, so
+          // a hue that the plateau resolves over 40 m arrives here as noise, and
+          // the channel that survives at this distance is luminance. The asymmetry
+          // across the join is the hue swing itself, 0.07 * 0.075 of albedo, under
+          // a percent, at a boundary eight hundred metres from the eye.
           colours[v * 4] = tone;
-          colours[v * 4 + 1] = tone * 0.995;
-          colours[v * 4 + 2] = tone * 0.988;
+          colours[v * 4 + 1] = tone;
+          colours[v * 4 + 2] = tone;
           colours[v * 4 + 3] = 1;
         }
         mesh.setColors(colours, 4, vertices);
