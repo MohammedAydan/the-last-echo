@@ -228,6 +228,9 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     tiling: 2,
     gloss: 0.12,
     metalness: 0,
+    // No vertex colour here. The canopy meshes carry no colour attribute, and a
+    // descriptor that promises a channel the mesh does not have makes the stated
+    // source of truth false. Cloth that does carry one uses `canvasCloth` below.
     vertexColour: null,
     emissive: null,
     emissiveIntensity: 0,
@@ -236,6 +239,34 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     blended: false,
     channels: {
       albedo: pigment(TINTS.canvas, "tent canvas: bleached, dusty, and lighter than anything else in the camp"),
+      roughness: authored(0.8, 0.92, "cloth scatters light; there is no sheen on a canvas ridge"),
+      normal: normal(1.1, "the weave, at the scale of a tent panel"),
+    },
+    coverage: unbudgeted("tents and canopies cover their own frames; nothing has failed here yet, so there is no number to stand behind"),
+  },
+  {
+    id: "canvasCloth",
+    family: "textile",
+    surface: "canvas",
+    albedoSource: "map",
+    tiling: 2,
+    gloss: 0.12,
+    metalness: 0,
+    // The tent meshes carry a colour attribute: dust on upward faces, streaks
+    // down the fall line, abrasion at a hem, sun bleaching on the sunward face
+    // and crease darkening, computed per vertex from the geometry and the level's
+    // sun. `mesh.ts` writes that buffer as three components - setColors(..., 3),
+    // because the engine's default is RGBA and a four-component read of a
+    // three-component buffer is a plausible wrong colour - so the channel
+    // declared here is "rgb" and the two agree.
+    vertexColour: "rgb",
+    emissive: null,
+    emissiveIntensity: 0,
+    lit: true,
+    opacity: 1,
+    blended: false,
+    channels: {
+      albedo: pigment(TINTS.canvas, "tent canvas with its wear on it: the same cloth as `canvas`, the same map"),
       roughness: authored(0.8, 0.92, "cloth scatters light; there is no sheen on a canvas ridge"),
       normal: normal(1.1, "the weave, at the scale of a tent panel"),
     },

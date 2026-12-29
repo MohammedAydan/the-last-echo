@@ -160,18 +160,26 @@ const cutFace = (
   // so nothing can interpolate across it, and a 1.6 cm joint between the two
   // rows so the seam reads as a groove cut in the stone.
   const jointHalf = 0.008;
-  const rows: { readonly y: number; readonly bed: number; readonly joint: boolean }[] = [];
+  // How far a joint is pulled back from the stone either side of it. The two
+  // joint rows share one depth, so the 1.6 cm between them is a vertical wall
+  // and the joint is the groove the comment below promises; the pull is a
+  // constant, not a function of the bed's own thickness, so both rows get the
+  // same number and cannot tilt.
+  const jointGroove = 0.012;
+  const rows: { readonly y: number; readonly bed: number; readonly joint: boolean; readonly boundary: number }[] = [];
   let bedStart = bottom;
   for (let index = 0; index < STRATA_BANDS.length; index += 1) {
     const band = STRATA_BANDS[index]!;
     const bedEnd = index === STRATA_BANDS.length - 1 ? top : Math.min(top, bedStart + height * band.thickness);
     const inner = Math.max(1, Math.round(Math.max(0.02, bedEnd - bedStart - jointHalf * 2) / 0.2));
     for (let step = 0; step <= inner; step += 1) {
-      rows.push({ y: bedStart + jointHalf + ((bedEnd - bedStart - jointHalf * 2) * step) / inner, bed: index, joint: false });
+      const y = bedStart + jointHalf + ((bedEnd - bedStart - jointHalf * 2) * step) / inner;
+      // A non-joint row's boundary is its own height: only joints share one.
+      rows.push({ y, bed: index, joint: false, boundary: y });
     }
     if (index < STRATA_BANDS.length - 1) {
-      rows.push({ y: bedEnd - jointHalf, bed: index, joint: true });
-      rows.push({ y: bedEnd + jointHalf, bed: index + 1, joint: true });
+      rows.push({ y: bedEnd - jointHalf, bed: index, joint: true, boundary: bedEnd });
+      rows.push({ y: bedEnd + jointHalf, bed: index + 1, joint: true, boundary: bedEnd });
     }
     bedStart = bedEnd;
   }
@@ -198,9 +206,9 @@ const cutFace = (
     // material every one of them would otherwise recede, and the section would
     // have no ledges at all.
     const bedStep = (band.tint - 0.66) * 0.06;
-    // A joint between two beds is a shadowed groove a centimetre and a half
-    // deep, not a slot. At five centimetres it went black, and a black line
-    // across a wall reads as a drawn line.
+    // The seam is a shadowed groove, not a slot: 1.2 cm, applied as a constant
+    // pull on both joint rows below. At five centimetres it went black, and a
+    // black line across a wall reads as a drawn line.
     const seam = band.edge < 0.04 ? (0.04 - band.edge) * 0.38 : 0;
     // Corners of a dug hole are not square: the edges spall where the face
     // turns, so the last half metre at each end falls away.
@@ -228,9 +236,18 @@ const cutFace = (
   const point = (column: number, row: number): readonly [number, number, number] => {
     const t = column / across;
     const along = t * length;
-    const y = rows[Math.min(rowCount - 1, Math.max(0, row))]?.y ?? bottom;
+    const entry = rows[Math.min(rowCount - 1, Math.max(0, row))];
+    const y = entry?.y ?? bottom;
     const fromBottom = (y - bottom) / height;
-    const depth = relief(along, y) - batter * (1 - fromBottom);
+    // A joint row is displaced at its bed boundary, not at its own height, so
+    // the two rows of a joint carry one depth between them and the strip is
+    // vertical. Displaced at their own heights they took the two beds' `bedStep`
+    // values, which differ by up to 3.5 cm, and 3.5 cm compressed into 1.6 cm
+    // tilts the strip up to 61 degrees: a ledge that sees the sky where the wall
+    // sees half of it, and the bright white line that put it here.
+    const at = entry?.joint === true ? entry.boundary : y;
+    const groove = entry?.joint === true ? jointGroove : 0;
+    const depth = relief(along, at) - groove - batter * (1 - fromBottom);
     return [from[0] + dx * t + normal[0] * depth, y, from[1] + dz * t + normal[1] * depth];
   };
 
@@ -322,6 +339,12 @@ const cutFace = (
   // 2.7 m they are too coarse to read as grit. The bedding comes from the
   // geometry and the tint, so the finer normal does not fight it.
   material.normalMapTiling = new Vec2(2.2, 2.2);
+  // The detail normal is the grain a hand sees at arm's length. Its tiling is a
+  // multiple of the surface's own, so it has to be set wherever that is set: a
+  // cloned material otherwise carries the descriptor's number into a mesh whose
+  // UVs are in different units, and the grain comes out at a size that looks
+  // plausible and is wrong.
+  material.normalDetailMapTiling = new Vec2(8.8, 8.8);
   material.aoMapTiling = new Vec2(1, 1);
   // A cut face in dry sun does not have a specular sheen. The limestone set is
   // scanned for a dressed stone surface and its gloss puts a highlight on the
@@ -462,6 +485,9 @@ const pitFloor = (
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
+  // UVs here are already in 0.8 m units, so one repeat is 0.8 m and the grain
+  // sits at a quarter of that: the scale of a trowel scrape, not of a texture.
+  material.normalDetailMapTiling = new Vec2(4, 4);
   // Dug earth is matte. A gloss here catches the sky and reads as a varnished
   // table, which is the loudest thing wrong with a floor lit from above.
   material.gloss = 0.02;
@@ -1801,6 +1827,9 @@ const spoilCone = (
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
+  // UVs here are already in 0.8 m units, so one repeat is 0.8 m and the grain
+  // sits at a quarter of that: the scale of a trowel scrape, not of a texture.
+  material.normalDetailMapTiling = new Vec2(4, 4);
   // A metalness material with no environment atlas renders black, and a heap is
   // not metal: the excavated sand set's own metalness map is a photograph, not
   // a material property.

@@ -1,33 +1,71 @@
 /**
  * Material library for the Giza site.
  *
- * Every surface is a metalness/roughness material with a generated colour map
- * and a generated normal map, so light has something to catch on sand, mudbrick
- * and canvas. The palette is earth and grey with one accent (a faded signal
- * orange used on survey markers, lamp housings and painted steel only).
+ * Every surface is a metalness/roughness material with a generated colour map,
+ * a generated normal map, and a gloss map carried in that normal map's alpha, so
+ * light has something to catch on sand, mudbrick and canvas and the highlight
+ * varies across the surface instead of sitting at one value. The palette is
+ * earth and grey with one accent (a faded signal orange used on survey markers,
+ * lamp housings and painted steel only).
+ *
+ * Three things here are deliberate and each one cost a night somewhere:
+ *
+ * - The maps are built from the fields in `surface-fields.ts`, which are pure
+ *   and testable. A field that produces a flat normal is a fact about the field,
+ *   and it should fail a test rather than a frame.
+ * - The tilt in each normal map is an angle, not a multiplier on a raw gradient.
+ *   See `normalTexture` for why the multiplier was decorative.
+ * - The gloss map is the normal map's alpha. The normal decode never reads it,
+ *   so the roughness variation costs no texture, no upload and no second sample.
  */
 import { Color, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { fbm } from "@echo/terrain";
 import { materialById, TINTS, type MaterialDescriptor, type Rgb as DescriptorRgb } from "@echo/material";
-import { colourTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
+import { colourTexture, detailNormalTexture, glossTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
+import {
+  cavityOf,
+  canvasHeight,
+  glossField,
+  fibreDetail,
+  grainDetail,
+  limestoneHeight,
+  mudbrickHeight,
+  ropeHeight,
+  sandCutHeight,
+  sandGrain,
+  sandHeight,
+  steelHeight,
+  STRATA_COLOURS,
+  strataHeight,
+  timberHeight,
+} from "./surface-fields.js";
 
 interface Surface {
   readonly colour: Texture;
   readonly normal: Texture;
+  readonly gloss: Texture;
 }
 
 interface SurfaceSpec {
   readonly size: number;
   readonly height: Sample;
   readonly tint: (height: number, u: number, v: number) => Rgb;
-  readonly normalStrength: number;
+  /** The steep face of this surface, in degrees. A property of the material. */
+  readonly tiltDegrees: number;
+  /** How much its cavities darken the albedo, as a fraction of its deepest pit. */
+  readonly cavity: number;
 }
 
-const surface = (app: Application, spec: SurfaceSpec): Surface => {
+const surface = (app: Application, spec: SurfaceSpec, roughness: { readonly min: number; readonly max: number }): Surface => {
   const heights = sampleField(spec.size, spec.height);
+  // Roughness is authored per material in the descriptor; the field only says
+  // where inside that range each texel sits, so a map can never leave its budget.
+  const gloss = glossField(heights, spec.size, roughness.min, roughness.max);
+  const cavity = cavityOf(heights, spec.size, Math.max(1, Math.round(spec.size / 128)));
   return {
-    colour: colourTexture(app, spec.size, heights, spec.tint),
-    normal: normalTexture(app, spec.size, heights, spec.normalStrength),
+    colour: colourTexture(app, spec.size, heights, spec.tint, cavity, spec.cavity),
+    normal: normalTexture(app, spec.size, heights, spec.tiltDegrees),
+    gloss: glossTexture(app, Math.max(64, spec.size / 4), gloss),
   };
 };
 
@@ -52,109 +90,7 @@ const ROPE: Rgb = tuple(TINTS.rope);
 const ACCENT: Rgb = tuple(TINTS.accent);
 
 /** Earth layers as they appear in a section: five beds, cut by the pick. */
-const STRATA: readonly Rgb[] = [
-  [146, 132, 110],
-  [163, 142, 116],
-  [124, 112, 96],
-  [176, 158, 132],
-  [138, 126, 108],
-];
-
-/**
- * A cut face. Horizontal beds give the section its layers; the short diagonal
- * strokes are pick and trowel marks, so a wall reads as worked ground rather
- * than as a flat plane of colour.
- */
-const strataHeight: Sample = (u, v) => {
-  const layers = STRATA.length;
-  const wobble = fbm(u, v, 4, 2, 12.3) * 0.5 + 0.5;
-  const band = (v * layers + wobble * 0.16) % 1;
-  const edge = Math.min(band, 1 - band) * 2;
-  const grain = fbm(u, v, 96, 3, 5.7);
-  const strokes = Math.sin((u * 26 - v * 7) * Math.PI * 2) * 0.5 + 0.5;
-  const tooled = fbm(u * 3, v * 6, 8, 2, 33.1) > 0.54 ? 0.1 : 0;
-  return 0.42 + grain * 0.24 + (1 - edge) * 0.2 + strokes * tooled;
-};
-
-/** Wind-rippled sand: fine grain over broad dunes, ripples running across v. */
-const sandHeight: Sample = (u, v) => {
-  const macro = fbm(u, v, 3, 3, 21.3);
-  const grain = fbm(u, v, 128, 3, 3.1);
-  const warp = fbm(u, v, 6, 2, 9.7);
-  // Wind ripples run broad and shallow: at 4 m per tile this is a 30-50 cm
-  // wavelength, which is what sand does. Tight ripples read as wood grain.
-  const ripple = Math.sin((v * 9 + warp * 2.6) * Math.PI * 2) * 0.5 + 0.5;
-  return macro * 0.58 + grain * 0.32 + ripple * 0.1;
-};
-
-/** Excavated sand: coarser, clumpier, less ripple, darker. */
-const sandCutHeight: Sample = (u, v) => {
-  const clumps = fbm(u, v, 12, 4, 51.7);
-  const grain = fbm(u, v, 96, 3, 7.3);
-  return clumps * 0.62 + grain * 0.38;
-};
-
-/** Mudbrick courses: 8 rows of staggered bricks with recessed mortar. */
-const mudbrickHeight: Sample = (u, v) => {
-  const rows = 8;
-  const row = Math.floor(v * rows);
-  const offset = (row % 2) * 0.5;
-  const column = Math.floor((u * 4 + offset) % 4);
-  const brick = hash2(column, row);
-  const mortarV = Math.abs(((v * rows) % 1) - 0.5) > 0.42;
-  const mortarU = Math.abs((((u * 4 + offset) % 4) % 1) - 0.5) > 0.44;
-  const erosion = fbm(u, v, 24, 3, 13.9);
-  if (mortarU || mortarV) return 0.12 + erosion * 0.1;
-  return 0.62 + brick * 0.22 + erosion * 0.16;
-};
-
-/** Cut limestone blocks, wider courses than mudbrick. */
-const limestoneHeight: Sample = (u, v) => {
-  const rows = 5;
-  const row = Math.floor(v * rows);
-  const offset = (row % 2) * 0.5;
-  const column = Math.floor((u * 3 + offset) % 3);
-  const block = hash2(column, row);
-  const jointV = Math.abs(((v * rows) % 1) - 0.5) > 0.46;
-  const jointU = Math.abs((((u * 3 + offset) % 3) % 1) - 0.5) > 0.47;
-  const wear = fbm(u, v, 18, 3, 29.1);
-  if (jointV || jointU) return 0.2 + wear * 0.08;
-  return 0.58 + block * 0.16 + wear * 0.22;
-};
-
-/** Weathered timber: grain running along u, split ends, sun-bleached. */
-const timberHeight: Sample = (u, v) => {
-  const grain = fbm(u * 0.25, v * 6, 24, 4, 41.3);
-  const knots = fbm(u, v, 6, 2, 5.7);
-  return grain * 0.7 + knots * 0.3;
-};
-
-/** Woven canvas: a fine cross weave with dirt mottling. */
-const canvasHeight: Sample = (u, v) => {
-  const weaveU = Math.sin(u * Math.PI * 2 * 96) * 0.5 + 0.5;
-  const weaveV = Math.sin(v * Math.PI * 2 * 96) * 0.5 + 0.5;
-  const dirt = fbm(u, v, 5, 3, 63.1);
-  return weaveU * weaveV * 0.18 + dirt * 0.82;
-};
-
-/** Twisted hemp: strands running diagonally. */
-const ropeHeight: Sample = (u, v) => {
-  const strand = Math.sin((u * 5 + v * 22) * Math.PI * 2) * 0.5 + 0.5;
-  const fibre = fbm(u, v, 64, 2, 17.9);
-  return strand * 0.7 + fibre * 0.3;
-};
-
-/** Painted steel with wear and a few rust blooms. */
-const steelHeight: Sample = (u, v) => {
-  const dents = fbm(u, v, 6, 2, 71.3);
-  const grain = fbm(u, v, 64, 2, 23.1);
-  return dents * 0.4 + grain * 0.6;
-};
-
-const hash2 = (x: number, y: number): number => {
-  const value = Math.sin(x * 127.1 + y * 311.7 + 41.7) * 43758.5453;
-  return value - Math.floor(value);
-};
+const STRATA: readonly Rgb[] = STRATA_COLOURS.map((colour) => [colour[0], colour[1], colour[2]] as Rgb);
 
 export interface MaterialLibrary {
   readonly sand: StandardMaterial;
@@ -166,6 +102,8 @@ export interface MaterialLibrary {
   readonly limestone: StandardMaterial;
   readonly timber: StandardMaterial;
   readonly canvas: StandardMaterial;
+  /** The same cloth, for a mesh that carries per-vertex wear. */
+  readonly canvasCloth: StandardMaterial;
   readonly tarp: StandardMaterial;
   readonly steel: StandardMaterial;
   readonly rope: StandardMaterial;
@@ -189,6 +127,32 @@ export interface MaterialLibrary {
 }
 
 /**
+ * Which shared detail field a surface takes.
+ *
+ * Two fields, not one per material: grain for things made of particles (sand,
+ * earth, stone, rust) and fibre for things made of strands (cloth, cord, timber).
+ * A shared 256-pixel map is 256 KB; nine bespoke ones would be nine textures for
+ * a difference nobody can see at a third of a metre.
+ */
+const detailFor = (surfaceName: string): Sample =>
+  surfaceName === "canvas" || surfaceName === "tarp" || surfaceName === "rope" || surfaceName === "timber" ? fibreDetail : grainDetail;
+
+/**
+ * How many times the detail normal repeats per repeat of the base maps.
+ *
+ * 3.7, not 4, and the difference is the point. At exactly 4 the detail lands on
+ * the tile's own grid every single repeat, so the pair reads as one texture at
+ * one period - which is what the eye finds on the plateau, a countable repeat
+ * every 1.2 m. At 3.7 the two grids coincide every tenth tile instead, so the
+ * repeat a person can actually find is 12 m rather than 1.2 m.
+ *
+ * The size stays right: 1.2 / 3.7 is a 0.32 m detail repeat, the scale a person
+ * reads standing on the ground and the scale the mesh cannot carry (the terrain's
+ * finest cells are 0.15 m and nothing finer than 0.3 m survives its LODs).
+ */
+const DETAIL_REPEATS = 3.7;
+
+/**
  * The engine adapter: the one place a descriptor becomes a PlayCanvas material.
  *
  * Everything the descriptor states — tiling, gloss, metalness, the albedo it
@@ -196,7 +160,7 @@ export interface MaterialLibrary {
  * — is applied here and nowhere else, so a material cannot drift from its
  * description. Nothing in this function decides anything.
  */
-const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor): StandardMaterial => {
+const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor, detail: Texture | null): StandardMaterial => {
   const material = new StandardMaterial();
   material.useMetalness = true;
   material.metalness = descriptor.metalness;
@@ -209,6 +173,24 @@ const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor
     material.diffuseMapTiling = new Vec2(descriptor.tiling, descriptor.tiling);
     material.normalMap = surfaceMap.normal;
     material.normalMapTiling = new Vec2(descriptor.tiling, descriptor.tiling);
+    // The gloss rides in the normal map's alpha: same texture, same tiling, no
+    // second upload. `gloss` above is then the ceiling the map multiplies.
+    material.glossMap = surfaceMap.normal;
+    material.glossMapChannel = "a";
+    // The engine multiplies the material's gloss by the map, so the scalar has
+    // to become 1 here or a map authored at 0.05-0.15 is multiplied by the
+    // descriptor's 0.08 and the surface loses its sheen entirely. The
+    // descriptor's range lives in the map, which is where it can vary.
+    material.gloss = 1;
+    material.glossMapTiling = new Vec2(descriptor.tiling, descriptor.tiling);
+    if (detail !== null) {
+      material.normalDetailMap = detail;
+      material.normalDetailMapTiling = new Vec2(descriptor.tiling * DETAIL_REPEATS, descriptor.tiling * DETAIL_REPEATS);
+      // Half strength: the detail is the grain on the surface, not the shape of
+      // it. At 1 it competes with the surface's own relief and the two read as
+      // noise on top of noise.
+      material.normalDetailMapBumpiness = 0.5;
+    }
   } else {
     // No map: the descriptor's own reference colour is the surface.
     material.diffuse = new Color(reference.r / 255, reference.g / 255, reference.b / 255);
@@ -233,16 +215,180 @@ const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor
   return material;
 };
 
+/**
+ * Point a ground material at a world size, consistently.
+ *
+ * One repeat of the colour, the normal, the gloss (which lives in the normal's
+ * alpha) and the detail normal all derive from the same number, because a ground
+ * whose detail normal is at a different scale from its relief reads as two
+ * surfaces lying on top of each other. The builders used to set the colour and
+ * normal tiling by hand and leave the rest wherever the descriptor left it.
+ */
+/**
+ * How many tiles wide the second colour sample is.
+ *
+ * The sand's own tile carries grain at 3.4 mm, a 133 mm ripple and a 400 mm drift,
+ * and then nothing until the far ground's 60 m macro: on a 1.2 m tile the band
+ * between 0.4 m and 26 m is empty, and a player standing on the plateau at 1.7 m is
+ * looking at exactly that band. The eye reads the 1.2 m boundary with nothing above
+ * it to break it, which is why the plateau reads as wallpaper.
+ *
+ * Nine tiles is 10.8 m on the plateau, and nine is chosen for what it does not line
+ * up with: the detail normal repeats 3.7 times per tile, so 9 / 3.7 is 2.43 and the
+ * two grids only coincide at 108 m, while the second sample meets the base tile at
+ * 10.8 m, which is above the band a person's eye is in at standing height. Eight
+ * would have put a coincidence at 9.6 m and a fourth sample would only add another
+ * grid to shimmer.
+ */
+const GROUND_BAND_RATIO = 9;
+
+export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number): void => {
+  const repeats = 1 / tileMetres;
+  material.diffuseMapTiling = new Vec2(repeats, repeats);
+  material.normalMapTiling = new Vec2(repeats, repeats);
+  material.glossMapTiling = new Vec2(repeats, repeats);
+  material.diffuseMapOffset = new Vec2(0, 0);
+  material.normalMapOffset = new Vec2(0, 0);
+  material.normalDetailMapTiling = new Vec2(repeats * DETAIL_REPEATS, repeats * DETAIL_REPEATS);
+  // A second sample of the same colour, nine tiles wide. Overlay, not multiply, so
+  // it varies the colour without moving its mean: the ground family's albedo is
+  // anchored to a measured scan and a multiply would have darkened every surface by
+  // the average of the map. It is the same sand at a larger size, not a new surface,
+  // and it costs no texture because the map is already resident.
+  //
+  // This is the colour half only. The one detail-normal slot is carrying the 0.324 m
+  // grain, which is what a person sees under their feet, so the relief in this band
+  // is unchanged by this commit and says so here rather than being quietly missing.
+  if (material.diffuseMap !== null) {
+    material.diffuseDetailMap = material.diffuseMap;
+    material.diffuseDetailMapTiling = new Vec2(repeats / GROUND_BAND_RATIO, repeats / GROUND_BAND_RATIO);
+    material.diffuseDetailMode = "overlay";
+  }
+  material.update();
+};
+
+/**
+ * The albedo chunk a ground that mixes two sets of maps uses.
+ *
+ * It is the engine's own `diffuse` chunk with two changes, and it is a copy rather
+ * than a rewrite on purpose: everything here that is not those two changes has to
+ * keep doing exactly what the standard material did, or the ground loses its
+ * vertex tint or its texture decode and nobody knows why.
+ *
+ * The changes:
+ *
+ * 1. The detail slot carries a second albedo set, and the mix weight is the vertex
+ *    colour's alpha. A mesh whose colour attribute has three components reads 1.0
+ *    in that alpha, which selects the first set, so a mesh that carries no weight
+ *    renders exactly as it did before this existed. That is what makes the feature
+ *    inert until something writes a weight.
+ * 2. The second sample of the same tile, rotated a quarter turn and 2.7x larger,
+ *    lives here instead of in the detail slot, because the detail slot is now the
+ *    second set. It is what stops the tile reading as a grid, and it is fetched
+ *    with a rotated and scaled uv rather than through the detail slot's own
+ *    transform.
+ *
+ * No branches: two mixes and one overlay, all unconditional. The weight costs a
+ * mix, not a divergence.
+ */
+const TWO_SET_GROUND_ALBEDO = `
+uniform vec3 material_diffuse;
+#include "detailModesPS"
+void getAlbedo() {
+    dAlbedo = material_diffuse.rgb;
+    #ifdef STD_DIFFUSE_TEXTURE
+        vec3 albedoTexture = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        #ifdef STD_DIFFUSEDETAIL_TEXTURE
+            vec3 albedoSecond = {STD_DIFFUSEDETAIL_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSEDETAIL_TEXTURE_NAME}, {STD_DIFFUSEDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSEDETAIL_TEXTURE_CHANNEL};
+            #ifdef STD_DIFFUSE_VERTEX
+                float setWeight = saturate(vVertexColor.a);
+            #else
+                float setWeight = 1.0;
+            #endif
+            albedoTexture = mix(albedoSecond, albedoTexture, setWeight);
+        #endif
+        vec2 rotatedUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.37037037;
+        vec3 albedoRotated = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, rotatedUv, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        albedoTexture = detailMode_overlay(albedoTexture, albedoRotated);
+        dAlbedo *= albedoTexture;
+    #endif
+    #ifdef STD_DIFFUSE_VERTEX
+        dAlbedo *= saturate(vVertexColor.{STD_DIFFUSE_VERTEX_CHANNEL});
+    #endif
+}
+`;
+
+/**
+ * Let a ground material mix two sets of maps by a per-vertex weight.
+ *
+ * The weight is the vertex colour's alpha: 1 is this material's own set, 0 is the
+ * second set, and anything between is a blend. The terrain writes it; until it
+ * does, every ground mesh has three colour components, reads 1.0, and looks
+ * exactly as it did. One material and one draw call, which is the whole reason it
+ * is done this way instead of by swapping materials per cell: a material chosen per
+ * cell can only ever produce a boundary on a cell edge, and a circle drawn on a
+ * grid is a circle drawn in steps.
+ */
+const twoSetMaterials = new WeakSet<StandardMaterial>();
+
+/** Whether this material mixes two sets, so a builder knows not to take its detail slot. */
+export const isTwoSetGround = (material: StandardMaterial): boolean => twoSetMaterials.has(material);
+
+export const blendGroundSets = (material: StandardMaterial, second: StandardMaterial): void => {
+  const detail = second.diffuseMap;
+  if (detail === null || material.diffuseMap === null) return;
+  material.diffuseDetailMap = detail;
+  material.diffuseDetailMapTiling = new Vec2(second.diffuseMapTiling.x, second.diffuseMapTiling.y);
+  material.diffuseDetailMapOffset = new Vec2(second.diffuseMapOffset.x, second.diffuseMapOffset.y);
+  // `shaderChunks` is on the material rather than the app, so the override is this
+  // material's alone and every other ground set keeps the stock chunk.
+  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("diffuse", TWO_SET_GROUND_ALBEDO);
+  twoSetMaterials.add(material);
+  material.update();
+};
+
 export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined, trim = 0.58): void => {
   if (source === undefined) return;
   if (source.diffuseMap !== null) {
     target.diffuseMap = source.diffuseMap;
-    target.diffuseMapTiling = target.diffuseMapTiling;
+    // The scan brings its own tiling: it was authored against the UVs it ships
+    // with, and those are the UVs of the thing it was scanned from. Copying the
+    // procedural descriptor's tiling instead stretched the grain of every
+    // adopted set — the ground builders overwrite this afterwards, so it was the
+    // props, which keep it, that carried the error.
+    target.diffuseMapTiling = new Vec2(source.diffuseMapTiling.x, source.diffuseMapTiling.y);
   }
-  if (source.normalMap !== null) target.normalMap = source.normalMap;
-  if (source.glossMap !== null) target.glossMap = source.glossMap;
-  if (source.metalnessMap !== null) target.metalnessMap = source.metalnessMap;
-  if (source.aoMap !== null) target.aoMap = source.aoMap;
+  if (source.normalMap !== null) {
+    target.normalMap = source.normalMap;
+    target.normalMapTiling = new Vec2(source.normalMapTiling.x, source.normalMapTiling.y);
+  }
+  if (source.glossMap !== null) {
+    target.glossMap = source.glossMap;
+    target.glossMapChannel = source.glossMapChannel;
+    // A glTF metallic-roughness texture stores roughness in green, and the
+    // engine's loader flips it with `glossInvert` on the material it builds.
+    // Copying the map without the flag reads a rough surface as a polished one:
+    // every prop scan in the library had its roughness map inverted, so the
+    // grain went glossy and the polish went matte. It is one boolean, and it is
+    // the difference between a scanned crate and a plastic one.
+    target.glossInvert = source.glossInvert;
+    target.glossMapTiling = new Vec2(source.glossMapTiling.x, source.glossMapTiling.y);
+    // The map carries the value from here. The descriptor's scalar still
+    // multiplies it, so leaving it at 0.08 would crush a 0.4-0.9 roughness scan
+    // into a flat matte and throw away the map that was just adopted.
+    target.gloss = 1;
+  }
+  if (source.metalnessMap !== null) {
+    target.metalnessMap = source.metalnessMap;
+    target.metalnessMapChannel = source.metalnessMapChannel;
+    target.metalnessMapTiling = new Vec2(source.metalnessMapTiling.x, source.metalnessMapTiling.y);
+  }
+  if (source.aoMap !== null) {
+    target.aoMap = source.aoMap;
+    target.aoMapChannel = source.aoMapChannel;
+    target.aoMapUv = source.aoMapUv;
+    target.aoMapTiling = new Vec2(source.aoMapTiling.x, source.aoMapTiling.y);
+  }
   // An environment atlas lights these surfaces on top of the sun, so the
   // albedo comes down to keep the grain readable in the middle distance
   // instead of blowing out to white.
@@ -264,121 +410,208 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
 };
 
 export const createMaterialLibrary = (app: Application): MaterialLibrary => {
+  const sandDescriptor = materialById("sand");
   const surfaces = {
-    sand: surface(app, {
-      size: 512,
-      height: sandHeight,
-      normalStrength: 1.0,
-      tint: (height, u, v) => {
-        const drift = fbm(u, v, 3, 2, 88.1) * 0.16 + 0.94;
-        return scale(SAND, drift * (0.88 + height * 0.24));
+    sand: surface(
+      app,
+      {
+        size: 512,
+        height: sandHeight,
+        // 26 degrees: the steep face of wind-blown sand. Below about 12 the map
+        // catches no light at all and the ground reads as a printed colour.
+        tiltDegrees: 26,
+        cavity: 0.32,
+        tint: (height, u, v) => {
+          const drift = fbm(u, v, 3, 2, 88.1) * 0.16 + 0.94;
+          return scale(SAND, drift * (0.88 + height * 0.24));
+        },
       },
-    }),
-    strata: surface(app, {
-      size: 512,
-      height: strataHeight,
-      normalStrength: 2.2,
-      tint: (height, _u, v) => {
-        const index = Math.min(STRATA.length - 1, Math.floor(v * STRATA.length));
-        return scale(STRATA[index] as Rgb, 0.9 + height * 0.2);
+      sandDescriptor.channels.roughness,
+    ),
+    strata: surface(
+      app,
+      {
+        size: 512,
+        height: strataHeight,
+        tiltDegrees: 48,
+        cavity: 0.45,
+        tint: (height, _u, v) => {
+          const index = Math.min(STRATA.length - 1, Math.floor(v * STRATA.length));
+          return scale(STRATA[index] as Rgb, 0.9 + height * 0.2);
+        },
       },
-    }),
-    sandCut: surface(app, {
-      size: 256,
-      height: sandCutHeight,
-      normalStrength: 1.5,
-      tint: (height, u, v) => {
-        const damp = fbm(u, v, 4, 2, 44.9) * 0.2 + 0.9;
-        return scale(SAND_DEEP, damp * (0.84 + height * 0.26));
+      materialById("strata").channels.roughness,
+    ),
+    sandCut: surface(
+      app,
+      {
+        size: 256,
+        height: sandCutHeight,
+        tiltDegrees: 34,
+        cavity: 0.4,
+        tint: (height, u, v) => {
+          const damp = fbm(u, v, 4, 2, 44.9) * 0.2 + 0.9;
+          return scale(SAND_DEEP, damp * (0.84 + height * 0.26));
+        },
       },
-    }),
-    mudbrick: surface(app, {
-      size: 256,
-      height: mudbrickHeight,
-      normalStrength: 2.4,
-      tint: (height) => scale(MUD, 0.78 + height * 0.4),
-    }),
-    limestone: surface(app, {
-      size: 256,
-      height: limestoneHeight,
-      normalStrength: 2.0,
-      tint: (height) => scale(STONE, 0.8 + height * 0.34),
-    }),
-    timber: surface(app, {
-      size: 256,
-      height: timberHeight,
-      normalStrength: 1.6,
-      tint: (height) => scale(TIMBER, 0.82 + height * 0.34),
-    }),
-    canvas: surface(app, {
-      size: 256,
-      height: canvasHeight,
-      normalStrength: 1.1,
-      tint: (height) => scale(CANVAS, 0.86 + height * 0.2),
-    }),
-    tarp: surface(app, {
-      size: 128,
-      height: canvasHeight,
-      normalStrength: 1.4,
-      tint: (height) => scale(TARP, 0.84 + height * 0.26),
-    }),
-    steel: surface(app, {
-      size: 128,
-      height: steelHeight,
-      normalStrength: 1.2,
-      tint: (height, u, v) => {
-        const worn = 0.82 + height * 0.3;
-        const base = scale(STEEL, worn);
-        // Rust is darker and warmer than the steel it sits on. The old tint
-        // brightened it, which only looked right while the steel itself was
-        // nearly black: on a real steel reflectance a bright patch reads as
-        // polish, not as corrosion.
-        if (fbm(u, v, 7, 2, 91.3) <= 0.62) return base;
-        return [base[0] * 0.86, base[1] * 0.58, base[2] * 0.44];
+      materialById("sandCut").channels.roughness,
+    ),
+    mudbrick: surface(
+      app,
+      {
+        size: 256,
+        height: mudbrickHeight,
+        tiltDegrees: 52,
+        cavity: 0.42,
+        tint: (height) => scale(MUD, 0.78 + height * 0.4),
       },
-    }),
-    rope: surface(app, {
-      size: 128,
-      height: ropeHeight,
-      normalStrength: 2.2,
-      tint: (height) => scale(ROPE, 0.78 + height * 0.36),
-    }),
-    accent: surface(app, {
-      size: 128,
-      height: steelHeight,
-      normalStrength: 0.8,
-      tint: (height) => scale(ACCENT, 0.8 + height * 0.3),
-    }),
+      materialById("mudbrick").channels.roughness,
+    ),
+    limestone: surface(
+      app,
+      {
+        size: 256,
+        height: limestoneHeight,
+        tiltDegrees: 46,
+        cavity: 0.38,
+        tint: (height) => scale(STONE, 0.8 + height * 0.34),
+      },
+      materialById("limestone").channels.roughness,
+    ),
+    timber: surface(
+      app,
+      {
+        size: 256,
+        height: timberHeight,
+        tiltDegrees: 30,
+        cavity: 0.34,
+        tint: (height) => scale(TIMBER, 0.82 + height * 0.34),
+      },
+      materialById("timber").channels.roughness,
+    ),
+    canvas: surface(
+      app,
+      {
+        // 512, not 256. The canvas descriptor tiles at 2 repeats a metre, so a
+        // repeat is 0.5 m and 96 threads is a 5.2 mm yarn: 5.3 texels per yarn
+        // here, 2.7 at 256. The yarn is 2 px on screen at 1.7 m and 1.2 px at
+        // 3 m, so no map resolution fixes the far case - the mip chain averages
+        // it to a cloth tone, which is correct. What 512 fixes is the near case:
+        // at 1.7 m the yarn covers two screen pixels, and 2.7 texels of a 256 map
+        // is not enough to give those two pixels a shape.
+        size: 512,
+        height: canvasHeight,
+        tiltDegrees: 22,
+        cavity: 0.28,
+        tint: (height) => scale(CANVAS, 0.86 + height * 0.2),
+      },
+      materialById("canvas").channels.roughness,
+    ),
+    tarp: surface(
+      app,
+      {
+        size: 128,
+        height: canvasHeight,
+        tiltDegrees: 26,
+        cavity: 0.3,
+        tint: (height) => scale(TARP, 0.84 + height * 0.26),
+      },
+      materialById("tarp").channels.roughness,
+    ),
+    steel: surface(
+      app,
+      {
+        size: 128,
+        height: steelHeight,
+        tiltDegrees: 20,
+        cavity: 0.26,
+        tint: (height, u, v) => {
+          const worn = 0.82 + height * 0.3;
+          const base = scale(STEEL, worn);
+          // Rust is darker and warmer than the steel it sits on. The old tint
+          // brightened it, which only looked right while the steel itself was
+          // nearly black: on a real steel reflectance a bright patch reads as
+          // polish, not as corrosion.
+          if (fbm(u, v, 7, 2, 91.3) <= 0.62) return base;
+          return [base[0] * 0.86, base[1] * 0.58, base[2] * 0.44];
+        },
+      },
+      materialById("steel").channels.roughness,
+    ),
+    rope: surface(
+      app,
+      {
+        size: 128,
+        height: ropeHeight,
+        tiltDegrees: 40,
+        cavity: 0.42,
+        tint: (height) => scale(ROPE, 0.78 + height * 0.36),
+      },
+      materialById("rope").channels.roughness,
+    ),
+    accent: surface(
+      app,
+      {
+        size: 128,
+        height: steelHeight,
+        tiltDegrees: 16,
+        cavity: 0.22,
+        tint: (height) => scale(ACCENT, 0.8 + height * 0.3),
+      },
+      materialById("accent").channels.roughness,
+    ),
   };
 
-  const sand = makeMaterial(surfaces.sand, materialById("sand"));
-  const sandBox = makeMaterial(surfaces.sand, materialById("sandBox"));
-  const sandCut = makeMaterial(surfaces.sandCut, materialById("sandCut"));
-  const sandCutBox = makeMaterial(surfaces.sandCut, materialById("sandCutBox"));
-  const mudbrick = makeMaterial(surfaces.mudbrick, materialById("mudbrick"));
-  const limestone = makeMaterial(surfaces.limestone, materialById("limestone"));
-  const timber = makeMaterial(surfaces.timber, materialById("timber"));
-  const canvas = makeMaterial(surfaces.canvas, materialById("canvas"));
-  const tarp = makeMaterial(surfaces.tarp, materialById("tarp"));
-  const steel = makeMaterial(surfaces.steel, materialById("steel"));
-  const strata = makeMaterial(surfaces.strata, materialById("strata"));
-  const rope = makeMaterial(surfaces.rope, materialById("rope"));
-  const accent = makeMaterial(surfaces.accent, materialById("accent"));
-  const paper = makeMaterial(null, materialById("paper"));
-  const interior = makeMaterial(null, materialById("interior"));
-  const tentInterior = makeMaterial(null, materialById("tentInterior"));
-  const lamp = makeMaterial(null, materialById("lamp"));
+  // Two detail normals for the whole library, at 256 pixels: grain for particles,
+  // fibre for strands. The sand's grain is the one that has to read at 1.7 m.
+  const detail = {
+    grain: detailNormalTexture(app, 256, grainDetail, 30),
+    fibre: detailNormalTexture(app, 256, fibreDetail, 34),
+    // Sand gets its own: loose grains and a broken crust, not the generic grain
+    // every other surface shares. It is the one surface the player stands on and
+    // the one the owner judges at 1.7 m, so it is worth a second 256-pixel map.
+    sand: detailNormalTexture(app, 256, sandGrain, 34),
+  };
+  const detailForSurface = (surfaceName: string): Texture => {
+    if (surfaceName === "sand" || surfaceName === "sandCut") return detail.sand;
+    return detailFor(surfaceName) === fibreDetail ? detail.fibre : detail.grain;
+  };
+
+  const sand = makeMaterial(surfaces.sand, materialById("sand"), detailForSurface("sand"));
+  const sandBox = makeMaterial(surfaces.sand, materialById("sandBox"), detailForSurface("sand"));
+  const sandCut = makeMaterial(surfaces.sandCut, materialById("sandCut"), detailForSurface("sandCut"));
+  const sandCutBox = makeMaterial(surfaces.sandCut, materialById("sandCutBox"), detailForSurface("sandCut"));
+  const mudbrick = makeMaterial(surfaces.mudbrick, materialById("mudbrick"), detailForSurface("mudbrick"));
+  const limestone = makeMaterial(surfaces.limestone, materialById("limestone"), detailForSurface("limestone"));
+  const timber = makeMaterial(surfaces.timber, materialById("timber"), detailForSurface("timber"));
+  const canvas = makeMaterial(surfaces.canvas, materialById("canvas"), detailForSurface("canvas"));
+  // The same map and the same surface; the difference is that this descriptor
+  // declares a vertex-colour channel, so a cloth mesh that carries wear binds to
+  // a descriptor instead of the renderer overriding one at the clone.
+  const canvasCloth = makeMaterial(surfaces.canvas, materialById("canvasCloth"), detailForSurface("canvas"));
+  const tarp = makeMaterial(surfaces.tarp, materialById("tarp"), detailForSurface("tarp"));
+  const steel = makeMaterial(surfaces.steel, materialById("steel"), detailForSurface("steel"));
+  const strata = makeMaterial(surfaces.strata, materialById("strata"), detailForSurface("strata"));
+  const rope = makeMaterial(surfaces.rope, materialById("rope"), detailForSurface("rope"));
+  const accent = makeMaterial(surfaces.accent, materialById("accent"), detailForSurface("accent"));
+  const paper = makeMaterial(null, materialById("paper"), null);
+  const interior = makeMaterial(null, materialById("interior"), null);
+  const tentInterior = makeMaterial(null, materialById("tentInterior"), null);
+  const lamp = makeMaterial(null, materialById("lamp"), null);
   // Distant dunes are haze, not hills: unlit and tinted just under the horizon
   // colour, so they read as a silhouette fading into the sky instead of as a
   // dark ridge or a bright band. The descriptor says `lit: false` and carries
   // the colour; the adapter applies it.
-  const dune = makeMaterial(null, materialById("dune"));
+  const dune = makeMaterial(null, materialById("dune"), null);
   // The pit floor's scan, and its second pass turned ninety degrees. Both are
   // matte: a gloss on dug earth catches the sky and reads as a varnished table.
-  const floorDirt = makeMaterial(null, materialById("floorDirt"));
+  const floorDirt = makeMaterial(null, materialById("floorDirt"), null);
   floorDirt.useMetalness = false;
   floorDirt.update();
-  const contactShadow = makeMaterial(null, materialById("contactShadow"));
+  const floorDirtSecond = makeMaterial(null, materialById("floorDirtSecond"), null);
+  floorDirtSecond.useMetalness = false;
+  floorDirtSecond.update();
+  const contactShadow = makeMaterial(null, materialById("contactShadow"), null);
   // Marks on the ground are not surfaces: a print is a darkening of what is
   // under it, so it is unlit (a lit print would vanish at noon and glow at
   // dusk), it blends, and it never writes depth or it would occlude the sand.
@@ -408,12 +641,9 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   dust.diffuseVertexColor = true;
   dust.useFog = true;
   dust.update();
-  const floorDirtSecond = makeMaterial(null, materialById("floorDirtSecond"));
-  floorDirtSecond.useMetalness = false;
-  floorDirtSecond.update();
 
-  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust];
-  const textures = Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal]);
+  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust];
+  const textures = [...Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal, entry.gloss]), detail.grain, detail.fibre, detail.sand];
 
   return {
     sand,
@@ -425,6 +655,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     limestone,
     timber,
     canvas,
+    canvasCloth,
     tarp,
     steel,
     rope,
