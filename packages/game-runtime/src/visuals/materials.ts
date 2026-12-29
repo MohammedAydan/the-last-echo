@@ -213,6 +213,24 @@ const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor
  * surfaces lying on top of each other. The builders used to set the colour and
  * normal tiling by hand and leave the rest wherever the descriptor left it.
  */
+/**
+ * How many tiles wide the second colour sample is.
+ *
+ * The sand's own tile carries grain at 3.4 mm, a 133 mm ripple and a 400 mm drift,
+ * and then nothing until the far ground's 60 m macro: on a 1.2 m tile the band
+ * between 0.4 m and 26 m is empty, and a player standing on the plateau at 1.7 m is
+ * looking at exactly that band. The eye reads the 1.2 m boundary with nothing above
+ * it to break it, which is why the plateau reads as wallpaper.
+ *
+ * Nine tiles is 10.8 m on the plateau, and nine is chosen for what it does not line
+ * up with: the detail normal repeats 3.7 times per tile, so 9 / 3.7 is 2.43 and the
+ * two grids only coincide at 108 m, while the second sample meets the base tile at
+ * 10.8 m, which is above the band a person's eye is in at standing height. Eight
+ * would have put a coincidence at 9.6 m and a fourth sample would only add another
+ * grid to shimmer.
+ */
+const GROUND_BAND_RATIO = 9;
+
 export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number): void => {
   const repeats = 1 / tileMetres;
   material.diffuseMapTiling = new Vec2(repeats, repeats);
@@ -221,6 +239,20 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number)
   material.diffuseMapOffset = new Vec2(0, 0);
   material.normalMapOffset = new Vec2(0, 0);
   material.normalDetailMapTiling = new Vec2(repeats * DETAIL_REPEATS, repeats * DETAIL_REPEATS);
+  // A second sample of the same colour, nine tiles wide. Overlay, not multiply, so
+  // it varies the colour without moving its mean: the ground family's albedo is
+  // anchored to a measured scan and a multiply would have darkened every surface by
+  // the average of the map. It is the same sand at a larger size, not a new surface,
+  // and it costs no texture because the map is already resident.
+  //
+  // This is the colour half only. The one detail-normal slot is carrying the 0.324 m
+  // grain, which is what a person sees under their feet, so the relief in this band
+  // is unchanged by this commit and says so here rather than being quietly missing.
+  if (material.diffuseMap !== null) {
+    material.diffuseDetailMap = material.diffuseMap;
+    material.diffuseDetailMapTiling = new Vec2(repeats / GROUND_BAND_RATIO, repeats / GROUND_BAND_RATIO);
+    material.diffuseDetailMode = "overlay";
+  }
   material.update();
 };
 
