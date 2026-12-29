@@ -1,0 +1,306 @@
+/**
+ * The height fields every generated surface is built from.
+ *
+ * Pure functions of (u, v) in 0-1, periodic in both, with no engine and no
+ * texture in sight. They live apart from `materials.ts` so that what a surface
+ * is made of can be measured in a unit test instead of only looked at in a
+ * frame: a field that produces a normal map too flat to catch the light is a
+ * fact about the field, and it should fail a test rather than a screenshot.
+ *
+ * Every field tiles seamlessly. `sampleField` walks 0-1, and each field is built
+ * from periodic noise (`fbm` wraps) or from whole numbers of cycles, so the last
+ * texel meets the first.
+ */
+import { fbm } from "@echo/terrain";
+
+export type Sample = (u: number, v: number) => number;
+
+/** Deterministic value in 0-1 for an integer cell. */
+export const hash2 = (x: number, y: number): number => {
+  const value = Math.sin(x * 127.1 + y * 311.7 + 41.7) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+/**
+ * Wind-rippled sand: fine grain over broad dunes, ripples running across v.
+ *
+ * Three scales in one field, because a surface that is one scale reads as
+ * noise. The broad drift is metres, the ripple is tens of centimetres, the
+ * grain is millimetres. What the normal map can carry of it is set by the
+ * normal pass, not here.
+ */
+export const sandHeight: Sample = (u, v) => {
+  const macro = fbm(u, v, 3, 3, 21.3);
+  const grain = fbm(u, v, 128, 3, 3.1);
+  const warp = fbm(u, v, 6, 2, 9.7);
+  // Wind ripples run broad and shallow: at 1.2 m per tile this is a 13 cm
+  // wavelength, which is what sand does at arm's length. Tight ripples read as
+  // wood grain.
+  const ripple = Math.sin((v * 9 + warp * 2.6) * Math.PI * 2) * 0.5 + 0.5;
+  // Crests are sharper than troughs: a sine is symmetric, wind-blown sand is
+  // not. The crest carries the sharp edge a person recognises as sand.
+  const crest = Math.pow(ripple, 1.6);
+  return macro * 0.44 + grain * 0.34 + crest * 0.22;
+};
+
+/**
+ * The grain of the sand, alone, for the detail normal.
+ *
+ * The 1.2 m tile carries the ripple and the drift. This carries what a person
+ * standing on it sees: loose grains, a broken crust, the small pits where a
+ * grain has been lifted out. It is isotropic and periodic, and it is sampled
+ * at a third of a metre so it never lines up with the tile underneath it.
+ */
+export const sandGrain: Sample = (u, v) => {
+  const grains = fbm(u, v, 96, 2, 12.7);
+  const crust = fbm(u, v, 24, 3, 61.3);
+  // Ridged noise, not a sine lattice. Two multiplied sines are a regular grid,
+  // and a grid at 0.3 m reads as woven cloth on the ground: the tiling mistake
+  // one scale down. Folding the noise about its midpoint gives irregular clumps
+  // with sharp edges between them, which is what a crust of loose grains is.
+  const folded = Math.abs(fbm(u, v, 40, 2, 5.3) * 2 - 1);
+  const pits = 1 - Math.min(1, folded);
+  return grains * 0.5 + pits * 0.3 + crust * 0.2;
+};
+/** Excavated sand: coarser, clumpier, less ripple, darker. */
+export const sandCutHeight: Sample = (u, v) => {
+  const clumps = fbm(u, v, 12, 4, 51.7);
+  const grain = fbm(u, v, 96, 3, 7.3);
+  return clumps * 0.62 + grain * 0.38;
+};
+
+/** Earth layers as they appear in a section: five beds, cut by the pick. */
+export const STRATA_COLOURS: readonly (readonly [number, number, number])[] = [
+  [146, 132, 110],
+  [163, 142, 116],
+  [124, 112, 96],
+  [176, 158, 132],
+  [138, 126, 108],
+];
+
+/**
+ * A cut face. Horizontal beds give the section its layers; the short diagonal
+ * strokes are pick and trowel marks, so a wall reads as worked ground rather
+ * than as a flat plane of colour.
+ */
+export const strataHeight: Sample = (u, v) => {
+  const layers = STRATA_COLOURS.length;
+  const wobble = fbm(u, v, 4, 2, 12.3) * 0.5 + 0.5;
+  const band = (v * layers + wobble * 0.16) % 1;
+  const edge = Math.min(band, 1 - band) * 2;
+  const grain = fbm(u, v, 96, 3, 5.7);
+  const strokes = Math.sin((u * 26 - v * 7) * Math.PI * 2) * 0.5 + 0.5;
+  const tooled = fbm(u * 3, v * 6, 8, 2, 33.1) > 0.54 ? 0.1 : 0;
+  return 0.42 + grain * 0.24 + (1 - edge) * 0.2 + strokes * tooled;
+};
+
+/** Mudbrick courses: 8 rows of staggered bricks with recessed mortar. */
+export const mudbrickHeight: Sample = (u, v) => {
+  const rows = 8;
+  const row = Math.floor(v * rows);
+  const offset = (row % 2) * 0.5;
+  const column = Math.floor((u * 4 + offset) % 4);
+  const brick = hash2(column, row);
+  const mortarV = Math.abs(((v * rows) % 1) - 0.5) > 0.42;
+  const mortarU = Math.abs((((u * 4 + offset) % 4) % 1) - 0.5) > 0.44;
+  const erosion = fbm(u, v, 24, 3, 13.9);
+  if (mortarU || mortarV) return 0.12 + erosion * 0.1;
+  return 0.62 + brick * 0.22 + erosion * 0.16;
+};
+
+/** Cut limestone blocks, wider courses than mudbrick. */
+export const limestoneHeight: Sample = (u, v) => {
+  const rows = 5;
+  const row = Math.floor(v * rows);
+  const offset = (row % 2) * 0.5;
+  const column = Math.floor((u * 3 + offset) % 3);
+  const block = hash2(column, row);
+  const jointV = Math.abs(((v * rows) % 1) - 0.5) > 0.46;
+  const jointU = Math.abs((((u * 3 + offset) % 3) % 1) - 0.5) > 0.47;
+  const wear = fbm(u, v, 18, 3, 29.1);
+  if (jointV || jointU) return 0.2 + wear * 0.08;
+  return 0.58 + block * 0.16 + wear * 0.22;
+};
+
+/** Weathered timber: grain running along u, split ends, sun-bleached. */
+export const timberHeight: Sample = (u, v) => {
+  const grain = fbm(u * 0.25, v * 6, 24, 4, 41.3);
+  const knots = fbm(u, v, 6, 2, 5.7);
+  return grain * 0.7 + knots * 0.3;
+};
+
+/** Woven canvas: a fine cross weave with dirt mottling. */
+export const canvasHeight: Sample = (u, v) => {
+  // Two crossed sines are a printed grid: on a sandbag they read as a regular
+  // weave pasted onto a loaf. Real burlap has yarns of varying thickness, a
+  // wander in the weave and slubs where a thread is doubled, so the phase of
+  // each sine is jittered by a slow field and the amplitude by a faster one.
+  // The canvas descriptor tiles at 2 repeats a metre, so 96 threads is a 5 mm
+  // yarn; the map has to be 512 pixels for that to be five samples a thread
+  // rather than two and a half, which is where the aliasing came from.
+  const wander = fbm(u, v, 6, 2, 21.7) * 6.283;
+  const slub = fbm(u * 2, v * 2, 32, 2, 88.3);
+  const weaveU = Math.sin(u * Math.PI * 2 * 96 + wander) * 0.5 + 0.5;
+  const weaveV = Math.sin(v * Math.PI * 2 * 96 + wander * 1.3) * 0.5 + 0.5;
+  const thread = 0.6 + slub * 0.4;
+  const dirt = fbm(u, v, 5, 3, 63.1);
+  return weaveU * weaveV * 0.16 * thread + slub * 0.06 + dirt * 0.78;
+};
+
+/**
+ * Twisted hemp: strands running diagonally, three plies to the rope.
+ *
+ * A rope is not a brown cylinder. It is three bundles of fibre wound one way,
+ * each bundle wound the other way inside itself, and the lay of that winding is
+ * what a person reads as "rope" at a metre. The `plies` term is the winding; the
+ * `fibre` term is what the winding is made of.
+ */
+export const ropeHeight: Sample = (u, v) => {
+  const lay = Math.sin((u * 5 + v * 22) * Math.PI * 2) * 0.5 + 0.5;
+  // Three plies across u, so the strand pattern repeats with the rope's lay
+  // rather than fighting it.
+  const plies = Math.abs(Math.sin(u * Math.PI * 2 * 3)) * 0.5 + 0.5;
+  const fibre = fbm(u * 4, v * 64, 8, 2, 34.3);
+  const fuzz = fbm(u, v, 128, 2, 17.9);
+  return lay * 0.42 + plies * 0.2 + fibre * 0.24 + fuzz * 0.14;
+};
+
+/** Painted steel with wear and a few rust blooms. */
+export const steelHeight: Sample = (u, v) => {
+  const dents = fbm(u, v, 6, 2, 71.3);
+  const grain = fbm(u, v, 64, 2, 23.1);
+  return dents * 0.4 + grain * 0.6;
+};
+
+/**
+ * Loose grains on a surface, for the detail normal every material shares.
+ *
+ * One texture for the whole library rather than one per surface: at a third of
+ * a metre the eye cannot tell this from a bespoke field, and a shared 256-pixel
+ * map costs 256 KB instead of nine maps.
+ */
+export const grainDetail: Sample = (u, v) => {
+  const grains = fbm(u, v, 64, 2, 8.9);
+  const pits = Math.abs(Math.sin(u * Math.PI * 2 * 32) * Math.sin(v * Math.PI * 2 * 32));
+  return grains * 0.7 + pits * 0.3;
+};
+
+/**
+ * Fibre, for cloth, cord and timber: stretched along u, broken across it.
+ *
+ * An anisotropic detail is what separates a woven thing from a grainy one, and
+ * it is the term that makes a thread read as a thread rather than as a groove.
+ */
+export const fibreDetail: Sample = (u, v) => {
+  const threads = Math.sin(v * Math.PI * 2 * 24) * 0.5 + 0.5;
+  const fuzz = fbm(u * 2, v * 16, 48, 2, 44.7);
+  return threads * 0.55 + fuzz * 0.45;
+};
+
+/**
+ * Cavity: how deep a texel sits relative to its neighbourhood.
+ *
+ * Not the height itself. A grain's shadow comes from being *below* the grains
+ * around it, which is what darkens a real surface at a joint, a pit or a crack,
+ * and it is the term whose absence makes a generated texture read as a print of
+ * a texture rather than as a surface.
+ */
+export const cavityOf = (heights: Float32Array, size: number, radius: number): Float32Array => {
+  const out = new Float32Array(size * size);
+  const at = (x: number, y: number): number => heights[(((y % size) + size) % size) * size + (((x % size) + size) % size)] ?? 0;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      let sum = 0;
+      let count = 0;
+      for (let dy = -radius; dy <= radius; dy += 1) {
+        for (let dx = -radius; dx <= radius; dx += 1) {
+          sum += at(x + dx, y + dy);
+          count += 1;
+        }
+      }
+      const local = sum / count;
+      out[y * size + x] = Math.max(0, local - at(x, y));
+    }
+  }
+  return out;
+};
+
+/**
+ * The gloss field for a surface, from its height field.
+ *
+ * Sand is rougher where it is loose and slightly smoother on a wind-polished
+ * crest; cloth is glossier on a thread's crown than in the gap beside it; rope
+ * is glossier on the outside of a strand. In every case the variation follows the
+ * relief, because it is the same physical thing: a crest presents a flatter
+ * surface to the light than a trough does. The result is remapped into the
+ * descriptor's own roughness range, so a material cannot quietly leave the range
+ * it declares.
+ */
+export const glossField = (heights: Float32Array, size: number, minRoughness: number, maxRoughness: number): Float32Array => {
+  let low = Infinity;
+  let high = -Infinity;
+  for (let index = 0; index < heights.length; index += 1) {
+    const value = heights[index] ?? 0;
+    if (value < low) low = value;
+    if (value > high) high = value;
+  }
+  const span = high - low > 1e-6 ? high - low : 1;
+  const out = new Float32Array(size * size);
+  for (let index = 0; index < out.length; index += 1) {
+    const normalised = Math.min(1, Math.max(0, ((heights[index] ?? 0) - low) / span));
+    const roughness = maxRoughness - (maxRoughness - minRoughness) * normalised;
+    out[index] = 1 - roughness;
+  }
+  return out;
+};
+
+/** Wrapped central differences of a height field, the raw slope before scaling. */
+export const gradientField = (heights: Float32Array, size: number): { x: Float32Array; y: Float32Array } => {
+  const at = (x: number, y: number): number => heights[(((y % size) + size) % size) * size + (((x % size) + size) % size)] ?? 0;
+  const x = new Float32Array(size * size);
+  const y = new Float32Array(size * size);
+  for (let row = 0; row < size; row += 1) {
+    for (let column = 0; column < size; column += 1) {
+      const index = row * size + column;
+      x[index] = at(column + 1, row) - at(column - 1, row);
+      y[index] = at(column, row + 1) - at(column, row - 1);
+    }
+  }
+  return { x, y };
+};
+
+export interface TiltStats {
+  /** The 95th-percentile tilt the map is normalised to, in degrees. */
+  readonly p95Degrees: number;
+  /** The median tilt: how steep the typical texel of this surface is. */
+  readonly medianDegrees: number;
+  /** The share of texels tilted more than five degrees, which is what catches light. */
+  readonly litShare: number;
+}
+
+/**
+ * The tilt a normal map built from this field would carry.
+ *
+ * The same arithmetic the texture pass uses — normalise the gradient so its 95th
+ * percentile sits at `tiltDegrees`, then read the angles back — so a test that
+ * calls this is measuring the map that ships rather than a model of it.
+ */
+export const tiltStats = (heights: Float32Array, size: number, tiltDegrees: number): TiltStats => {
+  const gradient = gradientField(heights, size);
+  const magnitudes = new Float32Array(size * size);
+  for (let index = 0; index < magnitudes.length; index += 1) {
+    magnitudes[index] = Math.hypot(gradient.x[index] ?? 0, gradient.y[index] ?? 0);
+  }
+  const sorted = Array.from(magnitudes).sort((a, b) => a - b);
+  const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] ?? 0;
+  const target = Math.tan((Math.min(75, Math.max(0, tiltDegrees)) * Math.PI) / 180);
+  const scale = p95 > 0 ? target / p95 : 0;
+  const angles = sorted.map((magnitude) => (Math.atan(magnitude * scale) * 180) / Math.PI);
+  const median = angles[Math.floor(angles.length / 2)] ?? 0;
+  const lit = angles.filter((angle) => angle > 5).length;
+  return {
+    p95Degrees: Math.round((angles[Math.min(angles.length - 1, Math.floor(angles.length * 0.95))] ?? 0) * 10) / 10,
+    medianDegrees: Math.round(median * 10) / 10,
+    litShare: Math.round((lit / angles.length) * 1000) / 1000,
+  };
+};
