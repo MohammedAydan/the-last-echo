@@ -100,14 +100,15 @@ jobs:
         run: |
           set -eu
           for frame in reports/giza-06-camp-wide.png reports/giza-21-tent-shadow.png \
-            reports/giza-21-tent-shadow-ground-20-slab.png reports/giza-21-tent-shadow-ground-20-pit.png \
-            reports/giza-21-tent-shadow-ground-20-plain.png reports/giza-21-tent-shadow-ground-slab-pit.png \
-            reports/giza-21-tent-shadow-ground-own-caster.png; do
+            reports/giza-21-tent-shadow-ground-own-caster.png \
+            reports/giza-21-tent-shadow-ground-slab-pit.png \
+            reports/giza-21-tent-shadow-ground-20-plain.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
 
       - name: Upload the frames
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: giza-frames
