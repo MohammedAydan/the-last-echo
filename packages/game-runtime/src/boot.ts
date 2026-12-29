@@ -3,7 +3,8 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILTER_NEAREST, FILLMODE_FILL_WINDOW, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
+import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, RESOLUTION_AUTO, type StandardMaterial, type Texture } from "playcanvas";
+>>>>>>> 630199b (Ground: fbm relief, a filtered sky, and a quarter of the boot payload)
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -429,6 +430,28 @@ const loadSkyTextures = async (
   });
   const equirect = asset.resource as Texture | undefined;
   if (equirect === undefined) return null;
+  // The HDR parser leaves an equirect texture on nearest filtering with no mip
+  // chain, and nearest is what draws the thin vertical lines in the sky: the
+  // cubemap conversion samples a gradient at single texels, so every texel
+  // boundary that crosses a face edge becomes a step. Linear filtering with a
+  // mip chain removes the step without touching what the sky looks like, and
+  // the wrap at u = 0/1 stays on repeat because the source is seamless there.
+  const smoothSky = (texture: Texture): Texture => {
+    try {
+      texture.magFilter = FILTER_LINEAR;
+      texture.minFilter = FILTER_LINEAR_MIPMAP_LINEAR;
+      texture.mipmaps = true;
+      texture.addressU = ADDRESS_REPEAT;
+      texture.addressV = ADDRESS_CLAMP_TO_EDGE;
+      texture.upload();
+    } catch {
+      texture.magFilter = FILTER_LINEAR;
+      texture.minFilter = FILTER_LINEAR;
+      texture.upload();
+    }
+    return texture;
+  };
+  smoothSky(equirect);
   // The skybox and the light come from two files on purpose. The HDR was shot
   // in a landscape and its lower half IS that landscape: drawn as a skybox it
   // reads as fields and shrubs under the horizon, past the end of the terrain.
@@ -448,7 +471,7 @@ const loadSkyTextures = async (
         app.assets.load(skyboxTexture);
       });
       const loaded = skyboxTexture.resource as Texture | undefined;
-      if (loaded !== undefined) skyboxSource = loaded;
+      if (loaded !== undefined) skyboxSource = smoothSky(loaded);
     }
   }
   // Both products come from the pre-exposed texture. The engine scales the
