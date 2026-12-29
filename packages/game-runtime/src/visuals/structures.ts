@@ -10,6 +10,7 @@ import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
 import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import { cord, cordAlong } from "./cord.js";
+import { clothWear, creaseOcclusion, fallLine } from "./cloth-wear.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
 
@@ -1028,6 +1029,7 @@ const clothRoof = (
   const normals: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
+  const colors: number[] = [];
 
   const heightAt = (x: number, z: number): number => {
     const across = 1 - Math.min(1, Math.abs(x) / (w / 2));
@@ -1045,7 +1047,8 @@ const clothRoof = (
     const z = -d / 2 + (d * iz) / nz;
     for (let ix = 0; ix <= nx; ix += 1) {
       const x = -w / 2 + (w * ix) / nx;
-      positions.push(x, heightAt(x, z), z);
+      const y = heightAt(x, z);
+      positions.push(x, y, z);
       // u and v in metres, not in panel fractions: the weave has one physical
       // size on every cloth surface in the site.
       uvs.push(x / WEAVE_TILE_METRES, z / WEAVE_TILE_METRES);
@@ -1053,7 +1056,28 @@ const clothRoof = (
       const dx = heightAt(x + epsilon, z) - heightAt(x - epsilon, z);
       const dz = heightAt(x, z + epsilon) - heightAt(x, z - epsilon);
       const length = Math.hypot(dx, 2 * epsilon, dz);
-      normals.push(-dx / length, (2 * epsilon) / length, -dz / length);
+      const nx = -dx / length;
+      const ny = (2 * epsilon) / length;
+      const nz = -dz / length;
+      normals.push(nx, ny, nz);
+      // What this point of the cloth has been through, from the surface itself:
+      // the hem and the ties are where it is touched, the drop below the ridge
+      // and the fall line are where the weather runs, and the Laplacian of the
+      // height field is where a fold traps light.
+      const tint = clothWear({
+        normal: [nx, ny, nz],
+        hemDistance: Math.min(w / 2 - Math.abs(x), d / 2 - Math.abs(z)),
+        tieDistance: Math.min(
+          Math.hypot(x - w / 2, z - d / 2),
+          Math.hypot(x + w / 2, z - d / 2),
+          Math.hypot(x - w / 2, z + d / 2),
+          Math.hypot(x + w / 2, z + d / 2),
+        ),
+        ridgeDrop: Math.max(0, h - y),
+        slope: fallLine(heightAt, x, z),
+        occlusion: creaseOcclusion(heightAt, x, z),
+      });
+      colors.push(tint[0], tint[1], tint[2]);
     }
   }
   for (let iz = 0; iz < nz; iz += 1) {
@@ -1073,7 +1097,7 @@ const clothRoof = (
   // difference between a canvas wall and a painted panel.
   cloth.twoSidedLighting = true;
   cloth.update();
-  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices, colors }, cloth);
 
   // The hem follows the panel's own edge, sampled at the same height function,
   // so it rolls over the folds instead of cutting across them.
