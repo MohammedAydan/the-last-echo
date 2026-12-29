@@ -4,12 +4,12 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 358,
+    "assets": 359,
     "byKind": {
       "prop": 76,
       "env": 51,
       "audio": 181,
-      "sky": 21,
+      "sky": 22,
       "mat": 29
     },
     "attributionRequired": 50
@@ -10589,6 +10589,31 @@
         "mat",
         "stone",
         "sandstone_01"
+      ]
+    },
+    {
+      "assetId": "sky.dawn.desert_01_ibl",
+      "name": "Dawn Desert 01 Ibl",
+      "kind": "sky",
+      "status": "ready",
+      "libraryPath": "assets/runtime/env/sky/dawn_desert_01_ibl.hdr",
+      "colliderPath": null,
+      "lods": [],
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/aarfontein_sunrise",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "attributionRequired": false,
+      "attributionText": "not-required",
+      "triangles": null,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
+      "tags": [
+        "sky",
+        "dawn",
+        "desert_01_ibl"
       ]
     }
   ]

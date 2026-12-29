@@ -6,7 +6,7 @@
  * instead of a hard line, and ground geometry that can have holes in it.
  */
 import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
-import { createTexture } from "./textures.js";
+import { createTexture, fbm } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
 
 export const SUN_AZIMUTH_DEG = 14;
@@ -270,21 +270,35 @@ const inside = (cut: Cut, x: number, z: number): boolean => x > cut.x0 && x < cu
  * It fades to nothing within three metres of a cut edge, so a trench wall stays
  * a clean cut and the slab that carries it does not tilt into the hole.
  */
+/**
+ * The plateau is not a table. Wind moves sand in ridges a few metres apart and
+ * a dig floor is cut, trodden and drifted; a flat plane with a normal map reads
+ * as a painted surface because nothing on it occludes anything else.
+ *
+ * The field is the project's own fbm, not a sum of sines: three crossed sines
+ * are periodic, and from the rim camera that periodicity reads as a ploughed
+ * field with every furrow parallel to the last. Four octaves of value noise at
+ * 5.3 m down to 0.7 m, warped by a second slower fbm so the ridge direction
+ * turns with the ground, and one very slow tilt on top so the plateau is not
+ * level. Amplitude stays inside 40 cm, which is what a prop can sit on without
+ * floating.
+ */
+export const RELIEF_SPAN = 512;
+export const RELIEF_WARP = 0.045;
+
 export const groundRelief = (
   x: number,
   z: number,
   cuts: readonly Cut[] = [],
   bounds: { readonly x: number; readonly z: number } = { x: 1e9, z: 1e9 },
 ): number => {
-  // Three waves at different angles and lengths: two aligned waves read as a
-  // ploughed field, three at these angles read as drifted sand.
-  const ridge = 0.18 * Math.sin(x * 0.95 + z * 1.15);
-  const cross = 0.10 * Math.sin(x * 1.45 - z * 0.85);
-  const grain = 0.06 * Math.sin(x * 2.4 + z * 1.9);
-  let value = ridge + cross + grain;
-  // Nothing moves where the plateau meets the far ground: the far ground is
-  // flat at zero along that line, and a raised edge there is a crack with the
-  // sky behind it.
+  const u = x / RELIEF_SPAN;
+  const v = z / RELIEF_SPAN;
+  const warpU = (fbm(u * 5, v * 5, 3, 2, 12.9) - 0.5) * RELIEF_WARP;
+  const warpV = (fbm(u * 5 + 0.37, v * 5 + 0.11, 3, 2, 44.1) - 0.5) * RELIEF_WARP;
+  const field = fbm(u + warpU, v + warpV, 96, 4, 71.3) - 0.5;
+  const tilt = Math.sin(x * 0.021 + z * 0.013);
+  let value = 0.85 * field + 0.06 * tilt;
   const edge = Math.min(bounds.x / 2 - Math.abs(x), bounds.z / 2 - Math.abs(z));
   if (edge < 6) value *= Math.max(0, edge) / 6;
   for (const cut of cuts) {
