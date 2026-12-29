@@ -610,9 +610,13 @@ const main = async (): Promise<void> => {
         const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
         const tent = engine.root.findByName("structure:tent_a");
         if (tent === null || tent === undefined) return { error: "no structure:tent_a" };
+        // No inner functions: the capture bundle wraps named ones in a helper
+        // that does not exist in the page, which is how this probe died once.
         let instances = 0;
         let wasCasting = 0;
-        const visit = (node: any): void => {
+        const stack: any[] = [tent];
+        while (stack.length > 0) {
+          const node = stack.pop();
           const list = node.render?.meshInstances;
           if (Array.isArray(list)) {
             for (const instance of list) {
@@ -621,9 +625,8 @@ const main = async (): Promise<void> => {
               instances += 1;
             }
           }
-          for (const child of node.children ?? []) visit(child);
-        };
-        visit(tent);
+          for (const child of node.children ?? []) stack.push(child);
+        }
         return { castingOff: true, instances, wasCasting };
       });
       console.error(`shadow caster: ${JSON.stringify(hidden)}`);
@@ -654,12 +657,13 @@ const main = async (): Promise<void> => {
         const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
         const tent = engine.root.findByName("structure:tent_a");
         if (tent !== null && tent !== undefined) {
-          const restore = (node: any): void => {
+          const stack: any[] = [tent];
+          while (stack.length > 0) {
+            const node = stack.pop();
             const list = node.render?.meshInstances;
             if (Array.isArray(list)) for (const instance of list) instance.castShadow = true;
-            for (const child of node.children ?? []) restore(child);
-          };
-          restore(tent);
+            for (const child of node.children ?? []) stack.push(child);
+          }
         }
         const lights: any[] = [];
         engine.root.forEach((node: any) => {
@@ -702,12 +706,13 @@ const main = async (): Promise<void> => {
         const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
         const tent = engine.root.findByName("structure:tent_a");
         if (tent === null || tent === undefined) return;
-        const off = (node: any): void => {
+        const stack: any[] = [tent];
+        while (stack.length > 0) {
+          const node = stack.pop();
           const list = node.render?.meshInstances;
           if (Array.isArray(list)) for (const instance of list) instance.castShadow = false;
-          for (const child of node.children ?? []) off(child);
-        };
-        off(tent);
+          for (const child of node.children ?? []) stack.push(child);
+        }
       });
       await page.waitForTimeout(1200);
       const sunOnlyNoCaster = resolve(REPORTS_DIR, `${prefix}-21-shadow-sunonly-nocaster.png`);
