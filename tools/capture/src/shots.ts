@@ -129,6 +129,11 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // actually stands to look at a cut, and the eye height is the rim's, not a
   // guessed pit-floor height.
   { name: "20-wall-from-rim", position: [9.6, 0, -0.2], lookAt: [11.8, -1.7, 3.0], pitch: -24 },
+  // The tent from the side its shadow falls on. The sun sits at 22 degrees of
+  // elevation on an azimuth of 14, so a 2.6 m tent throws about 6.5 m of shadow
+  // toward 194 degrees: to the south and slightly west of it. This is the frame
+  // a GPU run compares against the software renderer.
+  { name: "21-tent-shadow", position: [-13.5, 0, 1.0], lookAt: [-10.2, 0.6, 14.6], pitch: -8 },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
@@ -261,6 +266,13 @@ const main = async (): Promise<void> => {
 
     console.log(JSON.stringify({ level, shots, consoleErrors }, null, 2));
     if (consoleErrors.length > 0) process.exitCode = 1;
+    // A capture that produced nothing is a failed capture. `--from 21 --to 21`
+    // against a list that has no 21 matches every viewpoint and skips them all,
+    // and the tool used to report success with an empty set.
+    if (shots.length === 0) {
+      console.error(`no viewpoint matched --from ${from} --to ${to}; the set has ${VIEWPOINTS.length}`);
+      process.exitCode = 1;
+    }
   } finally {
     await browser.close();
     server.stop();
