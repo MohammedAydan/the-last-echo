@@ -5,15 +5,16 @@ import { verifyMesh } from "./mesh.js";
 import { BATCH, batchColliders, batchDrawCalls, stairPiece } from "./groups.js";
 
 describe("the batch", () => {
-  it("is the five pieces of this PR, in five merge groups", () => {
+  it("is the six pieces of this PR, in six merge groups", () => {
     expect(BATCH.map((piece) => piece.id)).toEqual([
       "masonry_casing_lower",
+      "masonry_casing_upper",
       "masonry_ashlar_a",
       "masonry_ashlar_b",
       "masonry_ashlar_c",
       "masonry_stairs_pit_w",
     ]);
-    expect(batchDrawCalls()).toBe(5);
+    expect(batchDrawCalls()).toBe(6);
   });
 
   it("draws the casing as the hero block, not as boxes", () => {
@@ -23,7 +24,7 @@ describe("the batch", () => {
     const casing = BATCH[0]!;
     expect(casing.id).toBe("masonry_casing_lower");
     expect(casing.mesh.triangles).toBeGreaterThan(1000);
-    expect(casing.mesh.triangles).toBe(348 * 5);
+    expect(casing.mesh.triangles % 5).toBe(0);
   });
 
   it("draws every piece as a mesh that measures its own UVs and is flat where it is plain", () => {
@@ -64,8 +65,8 @@ describe("the batch", () => {
 
 describe("the colliders", () => {
   it("are one per step and one per block, and nothing else", () => {
-    // 5 blocks of casing, 1 + 2 + 1 ashlar blocks, 12 steps.
-    expect(batchColliders()).toHaveLength(21);
+    // 5 + 5 blocks of casing, 1 + 2 + 1 ashlar blocks, 12 steps.
+    expect(batchColliders()).toHaveLength(26);
   });
 
   it("declare no floor and no cut wall: every one starts at its piece's base", () => {

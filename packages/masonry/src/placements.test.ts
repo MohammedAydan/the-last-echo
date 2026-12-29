@@ -12,7 +12,7 @@ const FLOORS = {
 
 describe("the placements", () => {
   it("places thirteen pieces", () => {
-    expect(PLACEMENTS).toHaveLength(12);
+    expect(PLACEMENTS).toHaveLength(13);
   });
 
   it("gives every piece a foundation the schema knows", () => {

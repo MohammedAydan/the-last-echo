@@ -37,6 +37,9 @@ export interface GroupPiece {
 /** The casing block's depth: 1.147 m of batter at a 1.46 m course, plus a 0.25 m back. */
 export const CASING_DEPTH = 1.4;
 
+/** The lower course's depth: the seked's 1.147 m of run plus the 1.10 m bed above it needs. */
+export const CASING_BASE_DEPTH = 2.25;
+
 const placementById = (id: string): MasonryPlacement => {
   const found = PLACEMENTS.find((piece) => piece.id === id);
   if (found === undefined) throw new Error(`groups: no placement named ${id}`);
@@ -67,7 +70,10 @@ const coursePiece = (
   // 1.40 m carries the seked's 1.147 m of run and a 0.25 m back behind it.
   const depth = z1 - z0;
   const slope = batter ? batterFor(course.height, depth) : { run: 0 };
-  const blocks = runBlocks({ length, course, name: id });
+  // The depth goes to the blocks as well as to the mesh: a hero block is built
+  // from its own parameters, so a block that only knows the course's depth is
+  // 0.93 m deep however deep the run was told to be.
+  const blocks = runBlocks({ length, course, name: id, depth });
   const surfaceRow = blockSurface(surface);
   const mesh = hero
     ? mergeMeshes(
@@ -134,14 +140,16 @@ export const stairPiece = (): GroupPiece => {
 /**
  * The batch: the two casing courses, the three ashlar runs and the stair.
  *
- * The casing is one course, not two. A second course set back by the batter's
- * 1.147 m run would sit at z 1.59-2.99, inside the cut wall whose face is at
- * z 2.64: there is 0.10 m between the lower course's back and the wall, so the
- * pit has no room for a second course. What stands is the face the stripping
- * left behind, and the vertical cut rises the remaining 1.34 m above its shelf.
+ * The casing is two courses, as the cut exposes: 1.46 m and 1.40 m, 2.85 m of
+ * face against a 2.8 m pit. What makes that possible is depth, not setback: the
+ * lower block is cut 2.25 m deep, so its top is still 1.103 m deep after the
+ * seked has taken its 1.147 m of run, and that is the bed the upper course
+ * stands on. Both backs sit at or near the cut wall's face at z 2.64, and the
+ * lower course's front reaches z 4.89 into a floor rectangle that runs to 11.36.
  */
 export const BATCH: readonly GroupPiece[] = [
   coursePiece("masonry_casing_lower", 0, "casing-lower", true, true),
+  coursePiece("masonry_casing_upper", 1, "casing-upper", true, true),
   coursePiece("masonry_ashlar_a", 0, "ashlar-a", false),
   coursePiece("masonry_ashlar_b", 0, "ashlar-b", false),
   coursePiece("masonry_ashlar_c", 0, "ashlar-c", false),
