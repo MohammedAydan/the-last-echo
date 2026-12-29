@@ -40,10 +40,12 @@ describe("audio payload", () => {
   const registry = loadRegistry();
   const budget = JSON.parse(readFileSync(resolve(REPO_ROOT, "assets/manifests/audio-budget.json"), "utf8")) as Budget;
   const audio = registry.assets.filter((asset) => asset.kind === "audio" && asset.status === "ready");
-  const shippedBytes = audio.reduce((sum, asset) => sum + (asset.bytes ?? 0), 0);
+  const shippedBytes = audio.reduce((sum, asset) => sum + (asset.audio?.bytes ?? asset.bytes ?? 0), 0);
 
   it("knows the size of every audio asset it ships", () => {
-    const unknown = audio.filter((asset) => asset.bytes === undefined || asset.bytes === 0).map((asset) => asset.assetId);
+    const unknown = audio
+      .filter((asset) => (asset.audio?.bytes ?? asset.bytes ?? 0) === 0)
+      .map((asset) => asset.assetId);
     expect(unknown, `no byte size recorded for: ${unknown.slice(0, 5).join(", ")}`).toEqual([]);
   });
 

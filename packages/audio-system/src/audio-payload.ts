@@ -30,6 +30,9 @@ export interface AudioPayloadSource {
 
 export interface AudioByteSource {
   readonly assetId: string;
+  /** The measured file, as the registry schema requires it for an audio asset. */
+  readonly audio?: { readonly bytes?: number };
+  /** The flat field this branch used before that schema landed. */
   readonly bytes?: number;
 }
 
@@ -40,7 +43,13 @@ export const levelAudioPayload = (
   source: AudioPayloadSource,
   registry: { readonly assets: readonly AudioByteSource[] },
 ): LevelAudioPayload => {
-  const bytesOf = new Map(registry.assets.map((asset) => [asset.assetId, asset.bytes ?? 0]));
+  // The measured file lives in the `audio` block, which the registry schema
+  // requires for a `kind: "audio"` asset. Flat `bytes` on the asset was this
+  // branch's shape before the schema landed; both are read so an older registry
+  // still budgets rather than reporting every asset as zero.
+  const bytesOf = new Map(
+    registry.assets.map((asset) => [asset.assetId, asset.audio?.bytes ?? asset.bytes ?? 0]),
+  );
   const wanted = new Map<string, string>();
 
   for (const zone of source.zones) {

@@ -17,11 +17,16 @@ interface RegistryEntry {
   readonly assetId: string;
   readonly kind: string;
   readonly status: string;
+  /** The measured file, as the registry schema requires it for an audio asset. */
+  readonly audio?: { readonly bytes?: number };
+  /** The flat field this branch used before that schema landed. */
   readonly bytes?: number;
 }
 
 const registry = JSON.parse(readFileSync("assets/manifests/asset-registry.json", "utf8")) as { assets: RegistryEntry[] };
-const bytesOf = new Map(registry.assets.map((asset) => [asset.assetId, asset.bytes ?? 0]));
+const bytesOf = new Map(
+  registry.assets.map((asset) => [asset.assetId, asset.audio?.bytes ?? asset.bytes ?? 0]),
+);
 
 const levelFiles: string[] = [];
 const walk = (dir: string): void => {
@@ -64,7 +69,7 @@ for (const bed of Object.values(WALK_BEDS)) {
 const libraryBytes = [...used.keys()].reduce((sum, assetId) => sum + (bytesOf.get(assetId) ?? 0), 0);
 const shippedBytes = registry.assets
   .filter((asset) => asset.kind === "audio" && asset.status === "ready")
-  .reduce((sum, asset) => sum + (asset.bytes ?? 0), 0);
+  .reduce((sum, asset) => sum + (asset.audio?.bytes ?? asset.bytes ?? 0), 0);
 
 console.log(
   JSON.stringify(
