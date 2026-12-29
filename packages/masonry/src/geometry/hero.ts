@@ -232,6 +232,27 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
       continue;
     }
 
+    // The face beside an arris keeps the edge too. Without this the chamfer's
+    // outer ring erodes and its inner ring does not, and an 8 mm strip becomes
+    // anything between 6 and 90 mm wide along its length: the chamfer is only as
+    // wide as the calmest of the two rings it is ruled between.
+    const shared: Record<string, "s0" | "s1" | "t0" | "t1"> = {
+      top: "t0",
+      bottom: "t1",
+      left: "s1",
+      right: "s0",
+    };
+    const edge = shared[grid.face];
+    const dampEdge = (s: number, t: number): number => {
+      if (edge === undefined) return 1;
+      const nearest =
+        edge === "s0" ? s * acrossLength
+        : edge === "s1" ? (1 - s) * acrossLength
+        : edge === "t0" ? t * upLength
+        : (1 - t) * upLength;
+      return Math.max(0, Math.min(1, (nearest - 0.02) / 0.05));
+    };
+
     const [a, b, , d] = grid.corners;
     const acrossLength = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const upLength = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
@@ -245,6 +266,28 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
       return Math.max(0, Math.min(1, (nearest - 0.02) / 0.05));
     };
     emit(grid, projection, key, { s0: bs, s1: 1 - bs, t0: bt, t1: 1 - bt }, { edge: "none", push: 0 }, dampFront);
+  }
+
+  // The four faces beside the exposed one keep their shared edge calm as well.
+  for (const grid of grids) {
+    if (grid.face === "front" || (params.bevel ?? 0) <= 0) continue;
+    const projection = projectionOf({ name: grid.face, tag: "plain", corners: grid.corners });
+    const key = `${params.groupPrefix ?? "block"}:${grid.face}`;
+    const shared: Record<string, "s0" | "s1" | "t0" | "t1"> = { top: "t0", bottom: "t1", left: "s1", right: "s0" };
+    const edge = shared[grid.face];
+    if (edge === undefined) continue;
+    const [ga, gb, , gd] = grid.corners;
+    const acrossLength = Math.hypot(gb[0] - ga[0], gb[1] - ga[1], gb[2] - ga[2]);
+    const upLength = Math.hypot(gd[0] - ga[0], gd[1] - ga[1], gd[2] - ga[2]);
+    const dampEdge = (s: number, t: number): number => {
+      const nearest =
+        edge === "s0" ? s * acrossLength
+        : edge === "s1" ? (1 - s) * acrossLength
+        : edge === "t0" ? t * upLength
+        : (1 - t) * upLength;
+      return Math.max(0, Math.min(1, (nearest - 0.02) / 0.05));
+    };
+    emit(grid, projection, key, { s0: 0, s1: 1, t0: 0, t1: 1 }, { edge: "none", push: 0 }, dampEdge);
   }
 
   /*
@@ -276,22 +319,29 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
     const bevelKey = `${params.groupPrefix ?? "block"}:front:bevel`;
     const segments = Math.max(2, frontGrid.across);
 
-    const ring = (grid: Grid, edge: "s0" | "s1" | "t0" | "t1", offset: number): Vec3[] => {
+    // The rings are damped like the faces they sit on, or the chamfer's width is
+    // whatever the two erosions leave between them: at 8 mm against a 45 mm
+    // displacement that is 6 mm to 90 mm along one edge.
+    const calm = (nearest: (s: number, t: number) => number) => (s: number, t: number): number =>
+      Math.max(0, Math.min(1, (nearest(s, t) - 0.02) / 0.05));
+
+    const ring = (grid: Grid, edge: "s0" | "s1" | "t0" | "t1", offset: number, damp?: (s: number, t: number) => number): Vec3[] => {
       const points: Vec3[] = [];
       for (let index = 0; index <= segments; index += 1) {
         const u = index / segments;
         const s = edge === "s0" ? offset : edge === "s1" ? 1 - offset : u;
         const t = edge === "t0" ? offset : edge === "t1" ? 1 - offset : u;
-        points.push(displaced(pointOn(grid, s, t)));
+        points.push(displaced(pointOn(grid, s, t), damp === undefined ? 1 : damp(s, t)));
       }
       return points;
     };
 
+    const frontDamp = calm((s, t) => Math.min(Math.min(s, 1 - s) * frontAcross, Math.min(t, 1 - t) * frontUp));
     const frontRings: Record<"top" | "bottom" | "left" | "right", Vec3[]> = {
-      top: ring(frontGrid, "t1", frontBt),
-      bottom: ring(frontGrid, "t0", frontBt),
-      left: ring(frontGrid, "s0", frontBs),
-      right: ring(frontGrid, "s1", frontBs),
+      top: ring(frontGrid, "t1", frontBt, frontDamp),
+      bottom: ring(frontGrid, "t0", frontBt, frontDamp),
+      left: ring(frontGrid, "s0", frontBs, frontDamp),
+      right: ring(frontGrid, "s1", frontBs, frontDamp),
     };
 
     const partners: readonly { face: FaceName; side: "top" | "bottom" | "left" | "right"; edge: "s0" | "s1" | "t0" | "t1" }[] = [
@@ -311,7 +361,12 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
         partner.edge === "s0" || partner.edge === "s1"
           ? Math.min(0.45, bevelWidth / acrossLength)
           : Math.min(0.45, bevelWidth / upLength);
-      const partnerRing = ring(grid, partner.edge, along);
+      const partnerDamp = calm((s, t) => {
+        const across = partner.edge === "s0" ? s * acrossLength : partner.edge === "s1" ? (1 - s) * acrossLength : Infinity;
+        const up = partner.edge === "t0" ? t * upLength : partner.edge === "t1" ? (1 - t) * upLength : Infinity;
+        return Math.min(across, up);
+      });
+      const partnerRing = ring(grid, partner.edge, along, partnerDamp);
 
       for (let index = 0; index < segments; index += 1) {
         const a0 = frontRings[partner.side][index] as Vec3;

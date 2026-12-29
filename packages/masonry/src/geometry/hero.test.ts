@@ -53,4 +53,44 @@ describe("the hero block", () => {
     const span = Math.max(...front.filter((_, index) => index % 2 === 0)) - Math.min(...front.filter((_, index) => index % 2 === 0));
     expect(span * hero.uvTileM).toBeGreaterThan(HERO_EDGE * 2);
   });
+
+  it("rules its chamfer strips at the bevel width, and holds it along the face", () => {
+    const bevel = 0.008;
+    const hero = heroBlockMesh({ ...CASING, bevel }, SURFACE);
+    const cross = bevel / Math.SQRT2;
+    const point = (index: number): number[] => [
+      hero.positions[index * 3] as number,
+      hero.positions[index * 3 + 1] as number,
+      hero.positions[index * 3 + 2] as number,
+    ];
+
+    const widths: number[] = [];
+    for (let triangle = 0; triangle < hero.triangles; triangle += 1) {
+      if (hero.faceTag[triangle] !== 2) continue;
+      const corners = [0, 1, 2].map((corner) => hero.indices[triangle * 3 + corner] as number);
+      const edges = [0, 1, 2].map((edge) => {
+        const a = point(corners[edge] as number);
+        const b = point(corners[(edge + 1) % 3] as number);
+        return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      });
+      widths.push(Math.min(...edges));
+    }
+
+    // Four sides, eight segments each, two triangles per quad.
+    expect(widths).toHaveLength(4 * 8 * 2);
+    // The median is the bevel over root two, which is what a 45 degree chamfer
+    // measures across. The ends are wider because the battered block's ends are
+    // trapezoids, so the ring is offset along a slanted edge and not a level one.
+    const sorted = [...widths].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)] as number;
+    expect(median).toBeCloseTo(cross, 3);
+    expect(Math.max(...widths)).toBeLessThan(cross * 3);
+  });
+
+  it("draws a chamfer only when it is asked for", () => {
+    const plain = heroBlockMesh(CASING, SURFACE);
+    const bevelled = heroBlockMesh({ ...CASING, bevel: 0.008 }, SURFACE);
+    expect([...plain.faceTag].every((tag) => tag !== 2)).toBe(true);
+    expect(bevelled.triangles).toBeGreaterThan(plain.triangles);
+  });
 });
