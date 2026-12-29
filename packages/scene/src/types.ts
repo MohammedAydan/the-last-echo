@@ -25,6 +25,12 @@ export interface BakedEntity {
   readonly pitch: number;
   readonly scale: number;
   readonly interactive: boolean;
+  /**
+   * The interaction this entity answers to. Left absent when the level did not set
+   * one: absent means "not interactable", which is a different thing from an empty
+   * string, and the bake dropped this field once already.
+   */
+  readonly interactionId?: string;
 }
 
 export type BakedAudioZoneShape = "box" | "sphere";
@@ -84,6 +90,10 @@ export interface BakedStructure {
   readonly position: readonly [number, number, number];
   readonly size: readonly [number, number, number];
   readonly yaw: number;
+  /** Which built variant of the structure; absent means the kind's default. */
+  readonly variant?: string;
+  /** Index into `assets` of the model to build; absent means the procedural builder. */
+  readonly model?: number;
 }
 
 export interface BakedLevel {

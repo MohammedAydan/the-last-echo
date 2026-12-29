@@ -346,6 +346,74 @@ describe("bakeLevel", () => {
     expect(result.error[0]?.code).toBe("bake.bad-sky-asset");
   });
 
+  it("carries interactionId, and leaves it absent when the level did not set one", () => {
+    const level = {
+      ...storage,
+      entities: [
+        { id: "generator_01", asset: "prop.generator.small", position: [-6.4, 0, 12.6], yaw: 35, interactive: true, interactionId: "use_generator" },
+        { id: "boulder_01", asset: "prop.boulder.01", position: [1, 0, 1], yaw: 0, interactive: false },
+      ],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const generator = result.value.entities.find((entity) => entity.id === "generator_01");
+    const boulder = result.value.entities.find((entity) => entity.id === "boulder_01");
+    expect(generator?.interactionId).toBe("use_generator");
+    expect(boulder === undefined ? "missing" : "interactionId" in boulder).toBe(false);
+  });
+
+  it("carries variant and points model at the shared asset table", () => {
+    const level = {
+      ...storage,
+      entities: [
+        { id: "crate_01", asset: "prop.crate.wooden_01", position: [0, 0, 0], yaw: 0, interactive: false },
+      ],
+      structures: [
+        { id: "tent_a", kind: "tent", position: [0, 0, 0], size: [3, 3, 3], yaw: 0, variant: "lit", model: "prop.tent.small" },
+        { id: "stake_a", kind: "stake", position: [1, 0, 0], size: [1, 1, 1], yaw: 0 },
+      ],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const tent = result.value.structures.find((structure) => structure.id === "tent_a");
+    const stake = result.value.structures.find((structure) => structure.id === "stake_a");
+    expect(tent?.variant).toBe("lit");
+    // The model lives in the same table an entity's asset does, not a second one.
+    expect(tent?.model).toBe(result.value.assets.indexOf("prop.tent.small"));
+    expect(result.value.assets).toContain("prop.crate.wooden_01");
+    expect(stake === undefined ? "missing" : "model" in stake).toBe(false);
+    expect(stake === undefined ? "missing" : "variant" in stake).toBe(false);
+  });
+
+  it("fails when a structure names a model that is not an asset id", () => {
+    const level = {
+      ...storage,
+      structures: [{ id: "tent_a", kind: "tent", position: [0, 0, 0], size: [3, 3, 3], yaw: 0, model: 7 }],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.bad-model");
+  });
+
+  it("fails the bake rather than silently dropping a field the storage form carries", () => {
+    // The schema forbids additional properties, so a key that reaches here is a
+    // field the bake forgot. interactionId was exactly that, on 26 entities.
+    const level = {
+      ...storage,
+      entities: [
+        { id: "a", asset: "prop.x", position: [0, 0, 0], yaw: 0, interactive: false, lean: 12 },
+      ],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.dropped-field");
+    expect(result.error[0]?.message).toContain("lean");
+  });
+
   it("leaves rest out entirely when everything is packed", () => {
     const result = bakeLevel(storage);
     expect(result.ok).toBe(true);

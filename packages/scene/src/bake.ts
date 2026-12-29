@@ -35,6 +35,28 @@ const isVec3 = (value: unknown): value is readonly [number, number, number] =>
 const numberOf = (value: unknown, fallback: number): number =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
+/**
+ * Every field an entity may carry in the storage form.
+ *
+ * The schema sets `additionalProperties: false`, so validation has already rejected
+ * anything not on this list. That means a key here that the bake does not carry is a
+ * field the bake **forgot**, not a field the data invented — which is exactly what
+ * happened to `interactionId`: twenty-six entities in Giza had one and the baked
+ * form silently had none. The check below is cheap and it catches the whole class.
+ */
+const ENTITY_FIELDS = new Set([
+  "id",
+  "asset",
+  "position",
+  "yaw",
+  "pitch",
+  "scale",
+  "interactive",
+  "interactionId",
+]);
+
+const STRUCTURE_FIELDS = new Set(["id", "kind", "position", "size", "yaw", "variant", "model"]);
+
 /** Keys the bake owns. Everything else is carried through in `rest`. */
 const PACKED = new Set([
   "entities",
@@ -138,6 +160,13 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
     }
     assetIds.add(asset);
   }
+  // Structures can name a model too, and it belongs in the same table: a crate
+  // built as a structure and a crate placed as an entity share one asset row.
+  for (const { entry } of structures) {
+    if (!isRecord(entry)) continue;
+    const model = entry.model;
+    if (typeof model === "string" && model.length > 0) assetIds.add(model);
+  }
   if (issues.length > 0) return err(issues);
 
   // Sorted, not first-seen: inserting a prop in the middle of a level must not
@@ -158,6 +187,23 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
       issues.push(issue(joinPath(path, "position"), "bake.bad-position", "position must be three numbers"));
       continue;
     }
+    for (const key of Object.keys(entity)) {
+      if (!ENTITY_FIELDS.has(key)) {
+        issues.push(
+          issue(
+            joinPath(path, key),
+            "bake.dropped-field",
+            `the storage form carries "${key}" and the bake would drop it`,
+          ),
+        );
+      }
+    }
+    const interactionId = entity.interactionId;
+    if (interactionId !== undefined && typeof interactionId !== "string") {
+      issues.push(issue(joinPath(path, "interactionId"), "bake.bad-interaction", "interactionId must be a string"));
+      continue;
+    }
+
     bakedEntities.push({
       id,
       asset: assetIndex.get(entity.asset as string) as number,
@@ -166,6 +212,8 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
       pitch: numberOf(entity.pitch, 0),
       scale: numberOf(entity.scale, 1),
       interactive: entity.interactive === true,
+      // Absent means "not interactable"; an empty string would mean something else.
+      ...(interactionId === undefined ? {} : { interactionId }),
     });
   }
 
@@ -189,12 +237,40 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
       );
       continue;
     }
+    for (const key of Object.keys(structure)) {
+      if (!STRUCTURE_FIELDS.has(key)) {
+        issues.push(
+          issue(
+            joinPath(path, key),
+            "bake.dropped-field",
+            `the storage form carries "${key}" and the bake would drop it`,
+          ),
+        );
+      }
+    }
+    const variant = structure.variant;
+    if (variant !== undefined && typeof variant !== "string") {
+      issues.push(issue(joinPath(path, "variant"), "bake.bad-variant", "variant must be a string"));
+      continue;
+    }
+    const model = structure.model;
+    if (model !== undefined && typeof model !== "string") {
+      issues.push(issue(joinPath(path, "model"), "bake.bad-model", "model must be an asset id"));
+      continue;
+    }
+    const modelIndex = model === undefined ? undefined : assetIndex.get(model);
+    if (model !== undefined && modelIndex === undefined) {
+      issues.push(issue(joinPath(path, "model"), "bake.unknown-model", `"${model}" is not in the asset table`));
+      continue;
+    }
     bakedStructures.push({
       id,
       kind,
       position: [structure.position[0], structure.position[1], structure.position[2]],
       size: [structure.size[0], structure.size[1], structure.size[2]],
       yaw: numberOf(structure.yaw, 0),
+      ...(variant === undefined ? {} : { variant }),
+      ...(modelIndex === undefined ? {} : { model: modelIndex }),
     });
   }
 
