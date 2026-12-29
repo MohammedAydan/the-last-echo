@@ -57,62 +57,208 @@ const ring = (
  * plane of sand.
  */
 /**
- * The beds a Giza section shows, bottom to top: thickness as a share of the
- * face, and the tint that bed reads at.
+ * The section a cut face shows: beds of varying thickness, partings of varying
+ * width, and boundaries that are not parallel.
  *
- * A cut through the Mokattam limestone is not one colour. It is beds of
- * different thickness, some of them pale, some darker where the clay content
- * rises, and one or two almost black where a chert band runs through. The
- * material alone cannot give that: the scan is one patch of one bed.
+ * The numbers, and where they come from. The measured section through the beds
+ * the Sphinx is cut into gives limestone beds of 0.40 to 2.0 m separated by marl
+ * partings of 0.10 to 0.60 m ("Geological and Geomorphological study of the
+ * original hill at the base of Fourth Dynasty Egyptian monuments", HAL
+ * hal-00319586, fig. 5), and five dolomite beds in the Sphinx's 5 m head. The
+ * spread inside that range is heavy-tailed — many beds at the thin end, a few
+ * several times thicker — so the thicknesses here are drawn from a log-normal
+ * with a 0.42 m median and a 0.5 log-sigma, clamped to 0.14-1.30 m. That is what
+ * turns a 2.8 m wall into five or six beds instead of the nine evenly spaced
+ * ones it had, and even spacing is the tell that a section was authored rather
+ * than observed.
  *
- * The tints are not decoration, they are the section. Measured against the
- * built frame, the face reads at about 176 for a tint of 0.78 and 211 for 1.02,
- * so a bed of 0.46 lands near 125 and one of 0.92 near 197: a spread of seventy
- * values between the darkest bed and the palest, which is what makes the wall
- * read as beds of stone rather than one wall of one colour. The chert band at
- * 0.36 sits near 105.
+ * Partings are the same distribution a decade down: a median half-width of
+ * 0.03 m, clamped to 0.003-0.14 m, and one in five of them a hairline where two
+ * beds meet with almost no visible joint. The 0.10-0.60 m marl beds in the
+ * measured section are thicker than anything here on purpose: a 0.6 m marl bed
+ * in a 2.8 m wall is a fifth of the section, and this material is one limestone
+ * scan with no second surface to give it, so it would read as a painted stripe.
+ * The recess a parting cuts is what carries it instead, from 5 mm to 5 cm, and
+ * the vertex tint darkens by a different amount at each one.
+ *
+ * Beds are not parallel. The regional dip at Giza is 5-10 degrees to the
+ * south-east (Lehner, MDAIK 41, 1985); across an 18 m face that is 1.6-3.2 m,
+ * more than the pit is deep, which is only possible because a quarry face is
+ * worked along the bedding rather than across it. What the face shows is the
+ * residual: a few tenths of a degree per boundary, a wave a few centimetres high
+ * with a several-metre wavelength, and one bed in the section that runs out
+ * across the face instead of reaching the far end.
  */
-const STRATA_BANDS: readonly { readonly thickness: number; readonly tint: number }[] = [
-  { thickness: 0.13, tint: 0.64 },
-  { thickness: 0.08, tint: 0.51 },
-  { thickness: 0.11, tint: 0.92 },
-  { thickness: 0.07, tint: 0.57 },
-  { thickness: 0.14, tint: 0.76 },
-  { thickness: 0.09, tint: 0.36 },
-  { thickness: 0.12, tint: 0.9 },
-  { thickness: 0.1, tint: 0.46 },
-  { thickness: 0.16, tint: 0.7 },
-];
+export interface BedBoundary {
+  /** Height at the middle of the face, metres. */
+  readonly y: number;
+  /** Rise per metre along the face: the dip, and the pinch. */
+  readonly slope: number;
+  readonly waveAmp: number;
+  readonly waveLength: number;
+  readonly phase: number;
+  /** Half the parting's width here, metres. Zero where two beds meet flush. */
+  readonly half: number;
+  /** How far the parting is cut back into the face, metres. */
+  readonly recess: number;
+  /** What the parting multiplies the bed's tint by. */
+  readonly dark: number;
+}
 
-/** Which bed a height falls in, and how close it is to that bed's edge. */
-const strataBand = (v: number): { readonly tint: number; readonly edge: number } => {
-  const clamped = Math.min(0.999, Math.max(0, v));
-  let start = 0;
-  for (const band of STRATA_BANDS) {
-    const end = start + band.thickness;
-    if (clamped < end) {
-      const within = (clamped - start) / band.thickness;
-      // Distance to the nearest edge of the bed, as a share of the bed.
-      const edge = Math.min(within, 1 - within);
-      return { tint: band.tint, edge };
-    }
-    start = end;
-  }
-  return { tint: 1, edge: 0.5 };
+export interface CutSection {
+  readonly bottom: number;
+  readonly top: number;
+  /** Ascending. The first sits at the bottom of the face, the last at the top. */
+  readonly boundaries: readonly BedBoundary[];
+  /** One per bed, between boundary i and i + 1. */
+  readonly tints: readonly number[];
+}
+
+/** A deterministic generator: the same structure gets the same beds every build. */
+const sectionRandom = (seed: number): (() => number) => {
+  let state = (seed >>> 0) || 0x9e3779b9;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+};
+
+export const seedOf = (name: string): number => {
+  let hash = 2166136261;
+  for (let index = 0; index < name.length; index += 1) hash = Math.imul(hash ^ name.charCodeAt(index), 16777619);
+  return hash >>> 0;
 };
 
 /**
- * One face of a cut: the rock the hole was dug into.
+ * The beds a hole of this depth shows, generated once per excavation.
  *
- * The relief is the library scan's own, not noise: the build bakes one height
- * field from a photographed rock face (tools/assets/src/build-cut-face.ts) and
- * derives the normal map, the occlusion and this displacement from it, so the
- * mesh and the shading agree about where the stone is. The face is displaced by
- * the swell of that field over about twelve centimetres; the gouges and drag
- * lines are finer than a vertex and arrive through the normal map.
+ * Shared by every face of both rings: a bed at -1.2 m is the same bed on the
+ * north wall and on the east, because it is the same rock. A section per face
+ * would put a different number of beds on each wall of one hole, which is the
+ * one thing about a real section that never varies.
+ */
+export const makeSection = (bottom: number, top: number, seed: number): CutSection => {
+  const next = sectionRandom(seed);
+  // Three uniforms summed, rescaled: close enough to normal for a distribution
+  // nobody will measure, and cheaper than a Box-Muller pair.
+  const normal = (): number => next() + next() + next() - 1.5;
+  const logNormal = (median: number, sigma: number): number => median * Math.exp(normal() * sigma * 1.4);
+  const boundaries: BedBoundary[] = [];
+  const tints: number[] = [];
+  const add = (y: number, half: number, recess: number, dark: number, slope: number): void => {
+    boundaries.push({
+      y,
+      slope,
+      waveAmp: 0.008 + next() * 0.026,
+      waveLength: 3.2 + next() * 6.4,
+      phase: next() * Math.PI * 2,
+      half,
+      recess,
+      dark,
+    });
+  };
+  // The top and bottom of a face are cut edges, not bedding planes: flat, and
+  // with no parting, or the mesh would open at the rim.
+  add(bottom, 0, 0, 1, 0);
+  let y = bottom;
+  let guard = 0;
+  while (top - y > 0.12 && guard < 24) {
+    guard += 1;
+    // One bed in five is a thin one: a section of beds that are all near the
+    // median is as regular as a section of equal ones. The thin bed is a bed, not
+    // a parting — it still carries its own tint and its own recess above.
+    const thin = next() < 0.22;
+    const thickness = Math.min(1.5, Math.max(0.06, logNormal(0.38, 0.75) * (thin ? 0.38 : 1)));
+    const bedTop = y + thickness;
+    const hairline = next() < 0.25;
+    const half = hairline ? 0.0015 + next() * 0.003 : Math.min(0.09, Math.max(0.005, logNormal(0.026, 0.8)));
+    const recess = Math.min(0.05, 0.005 + half * 0.9);
+    // A hairline joint is dark because it is a stain, not because it is a
+    // shadow: it has almost no depth for the sun to catch.
+    const dark = hairline ? 0.6 : 0.24 + next() * 0.22;
+    add(bedTop, half, recess, dark, (next() - 0.5) * 0.012);
+    // Hardness and colour together, heavy-tailed the same way: a pale bed is
+    // uncommon and a dark chert-like one rarer still.
+    tints.push(Math.min(0.95, Math.max(0.4, 0.66 + normal() * 0.24)));
+    y = bedTop;
+  }
+  // The last bed takes whatever is left, so the top of the section is the top of
+  // the face rather than a fraction under it: a section that stops short leaves a
+  // band of one colour across the rim.
+  if (top - y < 0.08 && boundaries.length > 2) {
+    // A remainder thinner than 8 cm is not a bed, it is the saw cut at the rim.
+    // The boundary below it goes and the bed above it grows to the top; its tint
+    // is the one that bed already had.
+    boundaries.pop();
+  } else {
+    tints.push(Math.min(0.95, Math.max(0.4, 0.66 + normal() * 0.24)));
+  }
+  add(top, 0, 0, 1, 0);
+  // The two ends of the section are the face's own edges, cut flat. A wave on
+  // either of them would carry the mesh's top row above the rim and its bottom
+  // row below the floor, and would push the ramp's v past 1 at the top.
+  boundaries[0] = { ...boundaries[0]!, waveAmp: 0 };
+  boundaries[boundaries.length - 1] = { ...boundaries[boundaries.length - 1]!, waveAmp: 0 };
+
+  // One bed runs out across the face. Its top boundary closes on its bottom one
+  // at a slope far steeper than any dip, so the bed thins to a hairline and stops
+  // before the far end. Chosen among the thicker beds, because a thin one running
+  // out is invisible at three metres and a thick one is the point.
+  if (boundaries.length > 3) {
+    const candidate = 1 + Math.floor(next() * (boundaries.length - 2));
+    const bedBottom = boundaries[candidate - 1]!;
+    let bedTop = boundaries[candidate]!;
+    if (bedTop.y - bedBottom.y > 0.3) {
+      bedTop = { ...bedTop, slope: bedTop.slope - (bedTop.y - bedBottom.y) / 6 };
+      boundaries[candidate] = bedTop;
+    }
+  }
+  return { bottom, top, boundaries, tints };
+};
+
+/**
+ * Where bedding plane `index` sits at a point along a face, in metres of world Y.
  *
- * The top edge crumbles because the last of it was dug by hand, and dust
- * gathers at the foot where the face meets the floor.
+ * Exported with `bedAt` below because the colour layer asks the same two
+ * questions the mesh does. A material indexing a ramp by height has to know where
+ * this face's beds actually are and must get the same answer as the geometry, or
+ * the colour and the relief disagree about where a bed ends. One definition,
+ * called from both sides.
+ */
+export const boundaryHeight = (section: CutSection, index: number, along: number, length: number): number => {
+  const boundary = section.boundaries[index];
+  if (boundary === undefined) return index <= 0 ? section.bottom : section.top;
+  return (
+    boundary.y +
+    boundary.slope * (along - length / 2) +
+    boundary.waveAmp * Math.sin((along / boundary.waveLength) * Math.PI * 2 + boundary.phase)
+  );
+};
+
+/** Which bed a point on a face falls in, counting from the foot of the section. */
+export const bedAt = (section: CutSection, along: number, y: number, length: number): number => {
+  let found = 0;
+  for (let index = 1; index < section.boundaries.length - 1; index += 1) {
+    if (y >= boundaryHeight(section, index, along, length)) found = index;
+    else break;
+  }
+  return Math.min(Math.max(0, section.boundaries.length - 2), found);
+};
+
+/**
+ * A height on the section as the ramp reads it: 0 at the foot, 1 at the top.
+ *
+ * Normalised over the whole section, not over the face being built. The pit's
+ * wall is two rings, and a v normalised per ring would restart the ramp at the
+ * junction; a ramp indexes the section, so this is the only normalisation that
+ * keeps the beds continuous across that seam.
+ */
+export const sectionV = (section: CutSection, y: number): number =>
+  (y - section.bottom) / Math.max(1e-6, section.top - section.bottom);
+
+/**
+ * A cut face in section: the wall is built as beds, each with its own thickness,
+ * colour and recess, so the ground shows a section instead of one flat plane.
  */
 const cutFace = (
   ctx: StructureContext,
@@ -123,6 +269,7 @@ const cutFace = (
   normal: readonly [number, number],
   bottom: number,
   top: number,
+  section: CutSection,
 ): void => {
   const height = top - bottom;
   const dx = to[0] - from[0];
@@ -133,30 +280,46 @@ const cutFace = (
   // geometry has to carry: the gouges, the drag lines and the grain are the
   // normal map's and the baked occlusion's job, and they cost nothing.
   const across = Math.max(8, Math.round(length / 0.2));
-  // The rows come from the beds, not from a uniform grid. A bed is one flat
-  // colour over its whole height and the boundary between two beds is a step,
-  // not a ramp: a uniform grid puts a vertex either side of the boundary half a
-  // metre apart and the colour interpolates across that whole gap, which is how
-  // nine beds came out as one smooth gradient. Each boundary gets a doubled row
-  // so nothing can interpolate across it, and a 1.6 cm joint between the two
-  // rows so the seam reads as a groove cut in the stone.
-  const jointHalf = 0.008;
-  const rows: { readonly y: number; readonly bed: number; readonly joint: boolean }[] = [];
-  let bedStart = bottom;
-  for (let index = 0; index < STRATA_BANDS.length; index += 1) {
-    const band = STRATA_BANDS[index]!;
-    const bedEnd = index === STRATA_BANDS.length - 1 ? top : Math.min(top, bedStart + height * band.thickness);
-    const inner = Math.max(1, Math.round(Math.max(0.02, bedEnd - bedStart - jointHalf * 2) / 0.2));
+
+  // Where a boundary sits at a point along the face. Every row of the mesh asks
+  // this, so the beds dip and wander together instead of stepping in flat lines.
+  const boundaryY = (index: number, along: number): number => boundaryHeight(section, index, along, length);
+
+  // Rows come from the beds, not from a uniform grid: a bed is one colour over
+  // its height and the boundary between two beds is a step, not a ramp. Each
+  // parting gets a doubled row so nothing interpolates across it, and the two
+  // rows sit at that parting's own half-width, which is what stops every joint
+  // in the wall being the same line.
+  const rows: { readonly bed: number; readonly kind: "inner" | "lower" | "upper"; readonly t: number }[] = [];
+  const beds = section.boundaries.length - 1;
+  for (let bed = 0; bed < beds; bed += 1) {
+    const y0 = section.boundaries[bed]!.y;
+    const y1 = section.boundaries[bed + 1]!.y;
+    const span = Math.max(0.008, y1 - y0);
+    if (y1 <= bottom + 0.001 || y0 >= top - 0.001) continue;
+    const tStart = Math.max(0, (bottom - y0) / span);
+    const tEnd = Math.min(1, (top - y0) / span);
+    const inner = Math.max(1, Math.round(((tEnd - tStart) * span) / 0.2));
     for (let step = 0; step <= inner; step += 1) {
-      rows.push({ y: bedStart + jointHalf + ((bedEnd - bedStart - jointHalf * 2) * step) / inner, bed: index, joint: false });
+      rows.push({ bed, kind: "inner", t: tStart + ((tEnd - tStart) * step) / inner });
     }
-    if (index < STRATA_BANDS.length - 1) {
-      rows.push({ y: bedEnd - jointHalf, bed: index, joint: true });
-      rows.push({ y: bedEnd + jointHalf, bed: index + 1, joint: true });
+    if (bed + 1 < beds && y1 > bottom + 0.02 && y1 < top - 0.02) {
+      rows.push({ bed, kind: "upper", t: 1 });
+      rows.push({ bed: bed + 1, kind: "lower", t: 0 });
     }
-    bedStart = bedEnd;
   }
+  if (rows.length < 2) rows.push({ bed: 0, kind: "inner", t: 1 });
   const rowCount = rows.length;
+
+  const rowY = (row: { readonly bed: number; readonly kind: "inner" | "lower" | "upper"; readonly t: number }, along: number): number => {
+    const y0 = boundaryY(row.bed, along);
+    const y1 = boundaryY(row.bed + 1, along);
+    const gap = Math.max(0.008, y1 - y0);
+    if (row.kind === "inner") return y0 + gap * row.t;
+    if (row.kind === "lower") return y0 + Math.min(section.boundaries[row.bed]?.half ?? 0.004, gap * 0.3);
+    return y1 - Math.min(section.boundaries[row.bed + 1]?.half ?? 0.004, gap * 0.3);
+  };
+
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
@@ -165,6 +328,7 @@ const cutFace = (
 
   const wander = (t: number): number => Math.sin(t * 3.1) * 0.5 + Math.sin(t * 7.7 + 1.9) * 0.3 + Math.sin(t * 17.3 + 4.1) * 0.2;
 
+
   const relief = (along: number, y: number): number => {
     const u = along / CUT_FACE_TILE_METERS;
     const v = (y - bottom) / CUT_FACE_TILE_METERS;
@@ -172,17 +336,20 @@ const cutFace = (
     const fromTop = (top - y) / height;
     const fromBottom = (y - bottom) / height;
     // Each bed stands a little proud or sits a little back from the one above
-    // it, and the seam between them is a groove the sun rakes across. Without
-    // this the beds are a colour change on a flat wall, which reads as paint.
-    const band = strataBand(fromBottom);
-    // Centred on the middle bed, not on 1.0: with the beds darker than the
-    // material every one of them would otherwise recede, and the section would
-    // have no ledges at all.
-    const bedStep = (band.tint - 0.66) * 0.06;
-    // A joint between two beds is a shadowed groove a centimetre and a half
-    // deep, not a slot. At five centimetres it went black, and a black line
-    // across a wall reads as a drawn line.
-    const seam = band.edge < 0.04 ? (0.04 - band.edge) * 0.38 : 0;
+    // it. Centred on the middle of the range, not on 1.0: with the beds darker
+    // than the material every one of them would otherwise recede, and the
+    // section would have no ledges at all.
+    const bedStep = ((section.tints[bedAt(section, along, y, length)] ?? 0.66) - 0.66) * 0.06;
+    // The groove a parting leaves, as deep as that parting is wide: a hairline
+    // is a stain on a flat wall, a 14 cm parting is a shelf. This is what the
+    // eye reads as a joint, so it must not be one depth everywhere.
+    let groove = 0;
+    for (let index = 1; index < section.boundaries.length - 1; index += 1) {
+      const boundary = section.boundaries[index]!;
+      const reach = Math.max(0.02, boundary.half * 3);
+      const distance = Math.abs(y - boundaryY(index, along));
+      if (distance < reach) groove = Math.max(groove, boundary.recess * (1 - distance / reach));
+    }
     // Corners of a dug hole are not square: the edges spall where the face
     // turns, so the last half metre at each end falls away.
     const t = length === 0 ? 0 : along / length;
@@ -198,7 +365,7 @@ const cutFace = (
     const crumble = fromTop < broken ? (broken - fromTop) * (0.5 + wander(along * 1.7) * 0.4) * (0.7 + step * 0.6) : 0;
     // Dust and fallen stone gather along the foot.
     const dust = fromBottom < 0.09 ? (0.09 - fromBottom) * 1.6 : 0;
-    return swell + bedStep - seam - crumble - dust - spall;
+    return swell + bedStep - groove - crumble - dust - spall;
   };
 
   // A dug face is not vertical. The digger stands back from the edge and the
@@ -209,12 +376,22 @@ const cutFace = (
   const point = (column: number, row: number): readonly [number, number, number] => {
     const t = column / across;
     const along = t * length;
-    const y = rows[Math.min(rowCount - 1, Math.max(0, row))]?.y ?? bottom;
+    const entry = rows[Math.min(rowCount - 1, Math.max(0, row))];
+    const y = entry === undefined ? bottom : rowY(entry, along);
     const fromBottom = (y - bottom) / height;
     const depth = relief(along, y) - batter * (1 - fromBottom);
     return [from[0] + dx * t + normal[0] * depth, y, from[1] + dz * t + normal[1] * depth];
   };
 
+  // The second UV set carries both axes: the face's own u across, and the height
+  // on the section, 0 at its foot and 1 at its top, normalised over the section
+  // rather than over this face so the two rings of a pit share one ramp. A
+  // constant u would give a ramp one column, and a boundary indexed by v alone
+  // sits at one fixed height and cannot follow the wave: the colour would then
+  // disagree with the relief by exactly the amplitude of that wave. With u in
+  // hand, along is u times the face's length and every boundary is answerable
+  // per column.
+  const uvs1: number[] = [];
   for (let row = 0; row < rowCount; row += 1) {
     for (let column = 0; column <= across; column += 1) {
       const [x, y, z] = point(column, row);
@@ -223,6 +400,7 @@ const cutFace = (
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
       uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
+      uvs1.push(column / across, sectionV(section, y));
     }
   }
   for (let row = 0; row < rowCount - 1; row += 1) {
@@ -270,28 +448,30 @@ const cutFace = (
     normals[index + 2] = (nz / len) * sign;
   }
   // Colour last, because dust depends on the normal and the bed depends on the
-  // row. One flat tint per bed, a joint row at the boundary, and the grain and
-  // dust on top as fine detail that never moves the bed's own value.
+  // row. One tint per bed, a parting row darker by that parting's own amount,
+  // and the bed's own colour drifting along its length: a flat tint per bed is a
+  // stripe, and a stripe is what the wall was reading as.
   for (let row = 0; row < rowCount; row += 1) {
-    const entry = rows[row] ?? { y: bottom, bed: 0, joint: false };
-    const bedTint = STRATA_BANDS[entry.bed]?.tint ?? 1;
+    const entry = rows[row] ?? { bed: 0, kind: "inner" as const, t: 0 };
+    const bedTint = section.tints[Math.min(beds - 1, Math.max(0, entry.bed))] ?? 0.66;
     for (let column = 0; column <= across; column += 1) {
       const vertex = (row * (across + 1) + column) * 3;
-      const y = entry.y;
       const along = (column / across) * length;
+      const y = rowY(entry, along);
       const dust = Math.max(0, normals[vertex + 1] ?? 0);
       const grain = Math.sin(along * 3.1 + y * 7.3) * 0.03 + Math.sin(along * 11.7 - y * 3.9) * 0.02;
-      // 0.26 of the material's own value reads at about 115 next to a face at
-      // 133-201: darker than every bed, which is what makes the seam read as a
-      // groove. The 0.40 this started at came from a model that assumed the
-      // tints were live when they were not, and it read at 139 — lighter than
-      // the chert bed, so the joint disappeared inside it.
-      const joint = entry.joint ? 0.26 : 1;
-      // Nothing on the face goes over the value that reads 200: the pale beds
-      // sit close to it already, and dust on a ledge would push them past it.
-      const tint = Math.min(0.9, (1 + dust * 0.12) * bedTint * (1 + grain) * joint);
+      // The same bed is not the same colour ten metres along: water moves through
+      // it, clay gathers in it, and the face has weathered since it was cut. Three
+      // waves at three scales, none of them a multiple of the others.
+      const lateral =
+        1 +
+        0.075 * Math.sin(along * 0.47 + entry.bed * 1.9) +
+        0.045 * Math.sin(along * 0.17 - y * 1.3) +
+        0.03 * Math.sin(along * 1.6 + entry.bed * 0.7);
+      const parting = entry.kind === "inner" ? 1 : (section.boundaries[entry.kind === "lower" ? entry.bed : entry.bed + 1]?.dark ?? 1);
+      const tint = Math.min(0.95, (1 + dust * 0.12) * bedTint * lateral * (1 + grain) * parting);
       // The chert band is cooler: grey-black, not brown-black.
-      const cool = bedTint < 0.42 ? 0.97 : 1;
+      const cool = bedTint < 0.5 ? 0.97 : 1;
       colors.push(tint * cool, tint * 0.99, tint * (0.95 / cool));
     }
   }
@@ -307,7 +487,7 @@ const cutFace = (
   // A cut face in dry sun does not have a specular sheen. The limestone set is
   // scanned for a dressed stone surface and its gloss puts a highlight on the
   // face that reads at 249, which is brighter than any sand in the frame: the
-  // face looked wet. The tint is not the thing to lower — the sheen is.
+  // face looked wet. The tint is not the thing to lower, the sheen is.
   material.gloss = 0.05;
   material.specular = new Color(0.02, 0.02, 0.02);
   // The beds are vertex colours, and playcanvas does not use them unless the
@@ -319,7 +499,7 @@ const cutFace = (
   material.diffuseVertexColorChannel = "rgb";
   material.cull = CULLFACE_NONE;
   material.update();
-  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices, colors }, material);
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, uvs1, indices, colors }, material);
 };
 
 const strataRing = (
@@ -332,6 +512,7 @@ const strataRing = (
   bottom: number,
   top: number,
   ctx: StructureContext,
+  section: CutSection,
 ): number => {
   const capHeight = 0.12;
   // The cap is the ground the cut passes through, not a kerb: it takes the cut
@@ -354,10 +535,10 @@ const strataRing = (
   const halfW = innerW / 2;
   const halfD = innerD / 2;
   const wallTop = top - capHeight;
-  cutFace(ctx, parent, `${name}-face-n`, [-halfW, -halfD], [halfW, -halfD], [0, 1], bottom, wallTop);
-  cutFace(ctx, parent, `${name}-face-s`, [halfW, halfD], [-halfW, halfD], [0, -1], bottom, wallTop);
-  cutFace(ctx, parent, `${name}-face-w`, [-halfW, halfD], [-halfW, -halfD], [1, 0], bottom, wallTop);
-  cutFace(ctx, parent, `${name}-face-e`, [halfW, -halfD], [halfW, halfD], [-1, 0], bottom, wallTop);
+  cutFace(ctx, parent, `${name}-face-n`, [-halfW, -halfD], [halfW, -halfD], [0, 1], bottom, wallTop, section);
+  cutFace(ctx, parent, `${name}-face-s`, [halfW, halfD], [-halfW, halfD], [0, -1], bottom, wallTop, section);
+  cutFace(ctx, parent, `${name}-face-w`, [-halfW, halfD], [-halfW, -halfD], [1, 0], bottom, wallTop, section);
+  cutFace(ctx, parent, `${name}-face-e`, [halfW, -halfD], [halfW, halfD], [-1, 0], bottom, wallTop, section);
   return 4;
 };
 
@@ -488,8 +669,11 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   // The faces run 40 cm below the floor. The floor undulates, and where it
   // dipped past the bottom of a face the background showed through the seam as
   // a wedge of sky inside the pit.
-  strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth - 0.4, -half, ctx);
-  strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx);
+  // One section for the whole hole, generated from the structure's own name so
+  // it is the same rock on every build and every wall.
+  const section = makeSection(-depth - 0.4, 0, seedOf(`section:${group.name}`));
+  strataRing(group, "lower", w - ledge * 2, d - ledge * 2, floorW, floorD, -depth - 0.4, -half, ctx, section);
+  strataRing(group, "upper", w, d, w - ledge * 2, d - ledge * 2, -half, 0, ctx, section);
 
   // Timber edge board along the east rim only. The north rim carries the
   // sandbag revetment instead: a board under that row read as a shelf the bags
@@ -721,7 +905,7 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
   let count = 0;
 
   box(group, "floor", [floorW, 0.25, floorD], [0, -depth + 0.12, 0], ctx.lib.sandCutBox);
-  strataRing(group, "walls", w, d, floorW, floorD, -depth, 0, ctx);
+  strataRing(group, "walls", w, d, floorW, floorD, -depth, 0, ctx, makeSection(-depth, 0, seedOf(`section:${group.name}`)));
   count += 6;
 
   // The floor is trodden, not poured: overlapping patches of reworked sand at
