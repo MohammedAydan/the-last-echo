@@ -115,6 +115,9 @@ export const auditLicences = ({ registry, csvText, fileExists }: LicenceAuditInp
   }
 
   for (const licenceId of approvals.keys()) {
+    // The project's own work is recorded once, under the sentinel id, and no
+    // entry "uses" it: it is the absence of a third-party record, not one.
+    if (licenceId === PROJECT_ORIGINAL_LICENSE) continue;
     if (!usedLicenceIds.has(licenceId)) {
       problems.push(`${licenceId}: licence row is not used by any ready registry entry`);
     }

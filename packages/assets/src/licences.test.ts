@@ -44,6 +44,15 @@ describe("auditLicences", () => {
     expect(report.problems.some((problem) => problem.includes("GHOST_ASSET"))).toBe(true);
   });
 
+  it("does not treat the project-original sentinel as an orphan row", () => {
+    // The sentinel records the project's own work once. No entry "uses" it,
+    // because it is the absence of a third-party record rather than one.
+    const withSentinel = `asset_id,filename,asset_type,source_name,source_url,creator,license_name,license_url,download_date,proof_file,modifications,attribution_text,commercial_ok,redistribution_notes,reviewer,status\nproject-original,n/a,project,original work,n/a,THE LAST ECHO,project-owned,n/a,2026-12-29,n/a,none,Original work,yes,embedded-in-game,agent,approved\n`;
+    const projectOnly = { schemaVersion: 1, assets: [{ assetId: "audio.test", kind: "audio", status: "ready", runtimePath: "x.wav", licenseRecordId: "project-original" }] } as unknown as AssetRegistry;
+    const report = auditLicences({ registry: projectOnly, csvText: withSentinel, fileExists: () => true });
+    expect(report.problems).toEqual([]);
+  });
+
   it("fails a ready asset whose file is missing", () => {
     const report = auditLicences({ registry, csvText, fileExists: () => false });
     expect(report.problems.some((problem) => problem.includes("does not exist"))).toBe(true);
