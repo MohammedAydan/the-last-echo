@@ -537,6 +537,94 @@ const main = async (): Promise<void> => {
       }
     }
 
+    // The shadow is produced and the tent samples it on its own canvas; the sand
+    // under it is untouched at both sun angles and both heights. So the fault is
+    // on the receiving side. This probe asks the only question that separates the
+    // two candidates: is the ground material incapable of receiving, or is the
+    // ground mesh not being drawn into the receiving pass? It prints what the
+    // ground and the tent actually are, then puts a slab of ground geometry under
+    // the tent wearing the tent's own material, which is known to receive.
+    if (argument("probe", "off") === "material") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(800);
+      const report = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const describe = (name: string, entity: any): unknown => {
+          if (entity === null || entity === undefined) return { name, missing: true };
+          const instance = entity.render?.meshInstances?.[0];
+          const material = instance?.material;
+          return {
+            name,
+            hasRender: Boolean(entity.render),
+            instances: entity.render?.meshInstances?.length ?? 0,
+            material: material?.constructor?.name ?? null,
+            useLighting: material?.useLighting ?? null,
+            useSkybox: material?.useSkybox ?? null,
+            chunkOverrides: material?.chunks === undefined ? 0 : Object.keys(material.chunks).length,
+            castShadow: instance?.castShadow ?? null,
+            receiveShadow: instance?.receiveShadow ?? null,
+          };
+        };
+        const ground = engine.root.findByName("ground");
+        const slab = ground?.children?.[0];
+        const tent = engine.root.findByTag?.("tent")?.[0] ?? engine.root.findByName("tent_a");
+        const sun = engine.root.findByName("sun-light");
+        const light = sun?.light?.light;
+        const data = light?.getRenderData?.(engine.root.findByName("player-camera")?.camera?.camera, 0);
+        return {
+          groundGroup: describe("ground-group", ground),
+          groundSlab: describe("ground-slab-0", slab),
+          tent: describe("tent", tent),
+          sun: {
+            castShadows: sun?.light?.castShadows ?? null,
+            shadowDistance: sun?.light?.shadowDistance ?? null,
+            shadowResolution: sun?.light?.shadowResolution ?? null,
+            normalOffsetBias: sun?.light?.normalOffsetBias ?? null,
+            shadowBias: sun?.light?.shadowBias ?? null,
+            casters: Array.isArray(data?.visibleCasters) ? data.visibleCasters.length : null,
+          },
+        };
+      });
+      console.error(`material report: ${JSON.stringify(report)}`);
+
+      // The discriminating frame: the ground's own geometry, under the tent,
+      // wearing the material the tent uses to receive its self-shadow.
+      const swapped = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const ground = engine.root.findByName("ground");
+        const slab = ground?.children?.[0];
+        const tent = engine.root.findByTag?.("tent")?.[0] ?? engine.root.findByName("tent_a");
+        const tentMaterial = tent?.render?.meshInstances?.[0]?.material;
+        if (slab === undefined || slab === null || tentMaterial === undefined) return { error: "no slab or tent material" };
+        const probe = slab.clone();
+        probe.name = "shadow-probe-slab";
+        engine.root.addChild(probe);
+        probe.setPosition(12, 0.05, 7);
+        probe.setLocalScale(6, 1, 6);
+        const instance = probe.render?.meshInstances?.[0];
+        if (instance !== undefined) {
+          instance.material = tentMaterial;
+          instance.castShadow = false;
+          instance.receiveShadow = true;
+        }
+        return { placed: true, material: tentMaterial?.constructor?.name ?? null };
+      });
+      console.error(`probe slab: ${JSON.stringify(swapped)}`);
+      await page.waitForTimeout(1200);
+      const probePath = resolve(REPORTS_DIR, `${prefix}-21-material-probe.png`);
+      await page.screenshot({ path: probePath });
+      console.error(`frame stats material-probe: ${JSON.stringify(await measureFrame(probePath))}`);
+    }
+
     // Found it: with the sun at the repro's 45 degrees the level's own tent
     // casts a shadow on the ground; at the level's 22 degrees it casts nothing.
     // A shallow sun needs a much longer shadow camera, and PlayCanvas derives

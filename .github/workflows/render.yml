@@ -114,6 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           pnpm shots -- --from 21 --to 21 --probe env 2>&1 | tee "reports/capture-21-env.txt"
+          pnpm shots -- --from 21 --to 21 --probe material 2>&1 | tee "reports/capture-21-material.txt"
 
       - name: Capture the tent with the shadow bias zeroed
         run: |
