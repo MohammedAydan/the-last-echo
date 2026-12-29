@@ -206,30 +206,42 @@ const main = async (): Promise<void> => {
       await page.waitForTimeout(1200);
     }
     if (smallProbe) {
-      const made = await page.evaluate(() => {
-        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
-        const pc = (window as unknown as Record<string, any>)["__ECHO_PC__"];
-        if (engine === undefined || pc === undefined) return { error: "not exposed" };
-        let source: any = null;
-        engine.root.forEach((node: any) => {
-          if (source === null && String(node.name ?? "").startsWith("ground-slab-")) source = node;
-        });
-        if (source === null) return { error: "no ground slab" };
-        const instance = source.render?.meshInstances?.[0];
-        if (instance === undefined) return { error: "no slab instance" };
-        const material = instance.material;
-        // Same material for every probe. Only the extent changes.
-        const built: number[] = [];
-        for (const size of [2, 20, 60, 240]) {
-          const half = size / 2;
-          const cx = -10.2;
-          const cz = 14.6 + 3 + half;
-          const y = 0.02;
+      // One frame per extent, same camera, same material, one quad in the scene
+      // at a time: extent is the only variable. A single frame holding all four
+      // quads answers nothing, because the largest one covers the rest.
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const tentYaw = yawTo(tentShot.position, tentShot.lookAt);
+      const tentPitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      for (const size of [2, 20, 60, 240]) {
+        const made = await page.evaluate((extent: number) => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const pc = (window as unknown as Record<string, any>)["__ECHO_PC__"];
+          if (engine === undefined || pc === undefined) return { error: "not exposed" };
+          let source: any = null;
+          let tent: any = null;
+          engine.root.forEach((node: any) => {
+            const name = String(node.name ?? "");
+            if (source === null && name.startsWith("ground-slab-")) source = node;
+            if (tent === null && name === "tent_bell") tent = node;
+          });
+          if (source === null) return { error: "no ground slab" };
+          if (tent === null) return { error: "no tent" };
+          const instance = source.render?.meshInstances?.[0];
+          if (instance === undefined) return { error: "no slab instance" };
+          // The slab's own material, untouched: the sweep must not change what
+          // the surface is made of, only how far it reaches.
+          const material = instance.material;
+          const base = tent.getPosition();
+          const half = extent / 2;
+          const cx = base.x;
+          const cz = base.z;
+          const y = base.y + 0.02;
           const positions = new Float32Array([
             cx - half, y, cz - half, cx + half, y, cz - half, cx + half, y, cz + half, cx - half, y, cz + half,
           ]);
           const normals = new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]);
-          const uvs = new Float32Array([0, 0, size, 0, size, size, 0, size]);
+          const uvs = new Float32Array([0, 0, extent, 0, extent, extent, 0, extent]);
           const indices = new Uint32Array([0, 2, 1, 0, 3, 2]);
           const mesh = new pc.Mesh(engine.graphicsDevice);
           mesh.setPositions(positions);
@@ -237,17 +249,40 @@ const main = async (): Promise<void> => {
           mesh.setUvs(0, uvs);
           mesh.setIndices(indices);
           mesh.update(pc.PRIMITIVE_TRIANGLES);
-          const node = new pc.Entity(`ground-probe-${size}`);
+          const node = new pc.Entity(`ground-probe-${extent}`);
           node.addComponent("render", { meshInstances: [new pc.MeshInstance(mesh, material, node)] });
           node.render.receiveShadows = true;
           node.render.castShadows = false;
           engine.root.addChild(node);
-          built.push(size);
-        }
-        return { built };
-      });
-      console.error(`ground size sweep: ${JSON.stringify(made)}`);
-      await page.waitForTimeout(1500);
+          return { extent, centre: [cx, y, cz], tent: [base.x, base.y, base.z] };
+        }, size);
+        console.error(`ground sweep ${size} m: ${JSON.stringify(made)}`);
+        await page.waitForTimeout(500);
+        await page.evaluate(
+          ([x, y, z, yawDegrees, pitchDegrees]) => {
+            window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+          },
+          [tentShot.position[0], tentShot.position[1], tentShot.position[2], tentYaw, tentPitch] as const,
+        );
+        await page.waitForTimeout(700);
+        const path = resolve(REPORTS_DIR, `${prefix}-21-tent-shadow-ground-${size}.png`);
+        await page.screenshot({ path });
+        const frameStats = await measureFrame(path);
+        console.error(`frame stats ground-${size}: ${JSON.stringify(frameStats)}`);
+        const removed = await page.evaluate((extent: number) => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          if (engine === undefined) return false;
+          let victim: any = null;
+          engine.root.forEach((node: any) => {
+            if (String(node.name ?? "") === `ground-probe-${extent}`) victim = node;
+          });
+          if (victim === null) return false;
+          victim.destroy();
+          return true;
+        }, size);
+        console.error(`ground sweep ${size} m removed: ${removed}`);
+        await page.waitForTimeout(300);
+      }
     }
     if (biasZeroed) {
       const changed = await page.evaluate(() => {
