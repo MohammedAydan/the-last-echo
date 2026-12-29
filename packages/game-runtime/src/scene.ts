@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
+import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -334,6 +334,29 @@ export const buildScene = (
             const material = instance.material as StandardMaterial;
             const base = material.diffuse;
             material.diffuse = new Color(base.r * grade[0], base.g * grade[1], base.b * grade[2]);
+            material.update();
+          }
+        });
+      }
+      // A woven scan arrives at whatever UV density the prop was authored at,
+      // and this one was authored at four repeats across a half-metre bag: the
+      // mesh's UVs run u 0.30 to 4.39 and v -1.39 to 1.39, measured off the GLB.
+      // A regular weave at 12 cm a repeat is a printed grid on a loaf, which is
+      // how the bags read. 0.4 puts one and a half repeats on a bag, so the weave
+      // lands at about 5 mm - hessian - and the pattern stops being countable.
+      //
+      // The material is the right place and the prop generator is not: the UV
+      // density is a property of the authored mesh, but the size the weave should
+      // read at is a property of the surface, and that is decided here, where
+      // every other surface size in the level is decided. It also survives a
+      // regeneration of the asset, which a change to the source would not.
+      if (entity.asset.assetId.startsWith("prop.sandbag")) {
+        loaded.forEach((node) => {
+          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const material = instance.material as StandardMaterial;
+            material.diffuseMapTiling = new Vec2(0.4, 0.4);
+            material.normalMapTiling = new Vec2(0.4, 0.4);
             material.update();
           }
         });
