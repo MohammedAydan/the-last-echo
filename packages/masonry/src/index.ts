@@ -37,3 +37,27 @@ export {
   CUT_PIECES,
   type MasonryPlacement,
 } from "./placements.js";
+export {
+  FACE_TAGS,
+  TRIANGLE_CHANNELS,
+  MESH_CHANNELS,
+  FACE_NAMES,
+  SURFACES,
+  surfaceFor,
+  isCarved,
+  type FaceTag,
+  type TriangleChannel,
+  type MeshChannel,
+  type FaceName,
+  type PieceSurface,
+} from "./channels.js";
+
+/**
+ * The schema's own list, re-exported rather than repeated.
+ *
+ * A copy of these strings is how `stacked` came to be missing from a checker
+ * that was supposed to catch exactly that. The value lives in
+ * `@echo/shared-contracts` (`level-manifest.ts`); this is the same array, so a
+ * sixth kind reaches every consumer the moment the schema gains it.
+ */
+export { FOUNDATION_KINDS, type FoundationKind } from "@echo/shared-contracts";
