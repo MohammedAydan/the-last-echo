@@ -95,6 +95,10 @@ export const STRUCTURE_KINDS = [
   "lamp",
   "sign",
   "spoil",
+  // A way down through a cut wall. It is not an excavation: it takes no ground
+  // out of the plateau, so it is deliberately absent from the cut set that
+  // `supportContext` builds and from everything measured against it.
+  "stairs",
 ] as const;
 
 export type StructureKind = (typeof STRUCTURE_KINDS)[number];

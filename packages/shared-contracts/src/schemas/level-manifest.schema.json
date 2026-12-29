@@ -331,7 +331,8 @@
               "table",
               "lamp",
               "sign",
-              "spoil"
+              "spoil",
+                  "stairs"
             ]
           },
           "position": {
