@@ -410,22 +410,29 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
    *  8.1 and the disc peaks at 1050, so 12 keeps every bit of sky and takes the
    *  disc down by two orders of magnitude. */
   const shift = Math.max(0, maxExponent - (136 + HEADROOM_STOPS));
-  // Ordered dither, applied to the mantissa before the shift. A smooth dawn
-  // gradient in 8 bits per channel is a handful of codes across the sky, and a
-  // handful of codes is what a band is: the dither trades a step for noise at
-  // one code of amplitude, which the eye reads as a gradient and a screenshot
-  // reads as nothing. The pattern is fixed, not random, so two builds of the
-  // same file are identical.
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const dither = (x: number, y: number): number => ((BAYER[(y & 3) * 4 + (x & 3)] as number) / 16 - 0.5);
-  const width = source.width;
-  for (let pixel = 0; pixel < copy.length / 4; pixel += 1) {
-    const offset = pixel * 4;
-    if (copy[offset + 3] === 0) continue;
-    const bias = dither(pixel % width, Math.floor(pixel / width));
-    for (let channel = 0; channel < 3; channel += 1) {
-      const value = (copy[offset + channel] as number) + bias;
-      copy[offset + channel] = value < 0 ? 0 : value > 255 ? 255 : Math.round(value);
+  // Dither, applied to the mantissa before the shift - and only when a shift
+  // actually spends range. Two things were wrong with the first version of
+  // this: it ran on every file, including the drawn skybox, whose shift is
+  // zero and whose gradient therefore needed no help; and it used a 4x4 Bayer
+  // block, which is a pattern with a pitch. Four texels of a 1024-wide
+  // equirect is 1.4 degrees of azimuth, which a magnified skybox resolves as
+  // stripes - the same defect this was meant to remove, at a different scale.
+  // The dither is now a per-texel hash, which has no period to resolve.
+  const hashDither = (index: number): number => {
+    let n = (index * 374761393) | 0;
+    n = (n ^ (n >>> 13)) * 1274126177;
+    n = n ^ (n >>> 16);
+    return ((n >>> 0) % 1024) / 1024 - 0.5;
+  };
+  if (shift > 0) {
+    for (let pixel = 0; pixel < copy.length / 4; pixel += 1) {
+      const offset = pixel * 4;
+      if (copy[offset + 3] === 0) continue;
+      const bias = hashDither(pixel);
+      for (let channel = 0; channel < 3; channel += 1) {
+        const value = (copy[offset + channel] as number) + bias;
+        copy[offset + channel] = value < 0 ? 0 : value > 255 ? 255 : Math.round(value);
+      }
     }
   }
   if (shift > 0) {
