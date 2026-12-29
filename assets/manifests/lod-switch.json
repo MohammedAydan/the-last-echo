@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "_comment": "One-pixel switch distance per asset and tier: the distance at which this tier's surface error is under one pixel with the game's own camera (68 deg vertical, 1600x900). Measured by tools/assets/src/measure-lod-deviation.ts, which compares every base vertex against the nearest triangle of the lighter tier.",
+  "camera": {
+    "verticalFovDegrees": 68,
+    "heightPixels": 900
+  },
+  "assets": {
+    "env.boulder.desert": {
+      "baseTriangles": 3304,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1200,
+          "maxDeviationM": 0.0164,
+          "switchDistanceM": 10.9
+        },
+        {
+          "level": 2,
+          "triangles": 480,
+          "maxDeviationM": 0.0299,
+          "switchDistanceM": 20
+        }
+      ]
+    },
+    "env.rock.namaqualand_boulder_02": {
+      "baseTriangles": 3997,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1197,
+          "maxDeviationM": 0.0435,
+          "switchDistanceM": 29
+        },
+        {
+          "level": 2,
+          "triangles": 480,
+          "maxDeviationM": 0.0865,
+          "switchDistanceM": 57.7
+        }
+      ]
+    },
+    "env.rock.namaqualand_boulder_04": {
+      "baseTriangles": 4000,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1200,
+          "maxDeviationM": 0.0362,
+          "switchDistanceM": 24.1
+        },
+        {
+          "level": 2,
+          "triangles": 480,
+          "maxDeviationM": 0.0529,
+          "switchDistanceM": 35.3
+        }
+      ]
+    },
+    "env.wood.dead_trunk": {
+      "baseTriangles": 4000,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1200,
+          "maxDeviationM": 0.0116,
+          "switchDistanceM": 7.7
+        },
+        {
+          "level": 2,
+          "triangles": 480,
+          "maxDeviationM": 0.0258,
+          "switchDistanceM": 17.2
+        }
+      ]
+    },
+    "prop.barrel.wooden_01": {
+      "baseTriangles": 3998,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 2016,
+          "maxDeviationM": 0.0217,
+          "switchDistanceM": 14.5
+        }
+      ]
+    },
+    "prop.basket.wicker_02": {
+      "baseTriangles": 2468,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1200,
+          "maxDeviationM": 0.0935,
+          "switchDistanceM": 62.4
+        },
+        {
+          "level": 2,
+          "triangles": 480,
+          "maxDeviationM": 0.0942,
+          "switchDistanceM": 62.9
+        }
+      ]
+    },
+    "prop.broom.wooden_01": {
+      "baseTriangles": 2929,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 2929,
+          "maxDeviationM": 0,
+          "switchDistanceM": 0
+        },
+        {
+          "level": 2,
+          "triangles": 1436,
+          "maxDeviationM": 0.4009,
+          "switchDistanceM": 267.4
+        }
+      ]
+    },
+    "prop.bucket.wooden_01": {
+      "baseTriangles": 1997,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 997,
+          "maxDeviationM": 0.0056,
+          "switchDistanceM": 3.8
+        },
+        {
+          "level": 2,
+          "triangles": 408,
+          "maxDeviationM": 0.14,
+          "switchDistanceM": 93.4
+        }
+      ]
+    },
+    "prop.bucket.wooden_02": {
+      "baseTriangles": 2998,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1198,
+          "maxDeviationM": 0.0055,
+          "switchDistanceM": 3.7
+        },
+        {
+          "level": 2,
+          "triangles": 586,
+          "maxDeviationM": 0.011,
+          "switchDistanceM": 7.3
+        }
+      ]
+    },
+    "prop.can.watering_01": {
+      "baseTriangles": 1999,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 997,
+          "maxDeviationM": 0.003,
+          "switchDistanceM": 2
+        },
+        {
+          "level": 2,
+          "triangles": 503,
+          "maxDeviationM": 0.0304,
+          "switchDistanceM": 20.3
+        }
+      ]
+    },
+    "prop.chest.wooden_01": {
+      "baseTriangles": 4098,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1952,
+          "maxDeviationM": 0.0394,
+          "switchDistanceM": 26.3
+        }
+      ]
+    },
+    "prop.compass.brass_01": {
+      "baseTriangles": 2997,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1125,
+          "maxDeviationM": 0.006,
+          "switchDistanceM": 4
+        }
+      ]
+    },
+    "prop.crate.military_01": {
+      "baseTriangles": 3997,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1632,
+          "maxDeviationM": 0.03,
+          "switchDistanceM": 20
+        }
+      ]
+    },
+    "prop.crate.wooden_01": {
+      "baseTriangles": 3998,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1198,
+          "maxDeviationM": 0.0073,
+          "switchDistanceM": 4.9
+        },
+        {
+          "level": 2,
+          "triangles": 390,
+          "maxDeviationM": 0.0646,
+          "switchDistanceM": 43.1
+        }
+      ]
+    },
+    "prop.crate.wooden_02": {
+      "baseTriangles": 2999,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1198,
+          "maxDeviationM": 0.0051,
+          "switchDistanceM": 3.4
+        },
+        {
+          "level": 2,
+          "triangles": 477,
+          "maxDeviationM": 0.0377,
+          "switchDistanceM": 25.1
+        }
+      ]
+    },
+    "prop.ladder.wooden_01": {
+      "baseTriangles": 2499,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1454,
+          "maxDeviationM": 0.005,
+          "switchDistanceM": 3.3
+        }
+      ]
+    },
+    "prop.plank.board_01": {
+      "baseTriangles": 1500,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 750,
+          "maxDeviationM": 0.0008,
+          "switchDistanceM": 0.5
+        },
+        {
+          "level": 2,
+          "triangles": 300,
+          "maxDeviationM": 0.0026,
+          "switchDistanceM": 1.7
+        }
+      ]
+    },
+    "prop.sandbag.filled_01": {
+      "baseTriangles": 972,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 250,
+          "maxDeviationM": 0.0048,
+          "switchDistanceM": 3.2
+        },
+        {
+          "level": 2,
+          "triangles": 80,
+          "maxDeviationM": 0.0076,
+          "switchDistanceM": 5.1
+        }
+      ]
+    },
+    "prop.sandbag.filled_02": {
+      "baseTriangles": 972,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 250,
+          "maxDeviationM": 0.0028,
+          "switchDistanceM": 1.9
+        },
+        {
+          "level": 2,
+          "triangles": 80,
+          "maxDeviationM": 0.01,
+          "switchDistanceM": 6.7
+        }
+      ]
+    },
+    "prop.sandbag.filled_03": {
+      "baseTriangles": 972,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 250,
+          "maxDeviationM": 0.0028,
+          "switchDistanceM": 1.9
+        },
+        {
+          "level": 2,
+          "triangles": 80,
+          "maxDeviationM": 0.0096,
+          "switchDistanceM": 6.4
+        }
+      ]
+    },
+    "prop.sandbag.filled_04": {
+      "baseTriangles": 972,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 250,
+          "maxDeviationM": 0.0039,
+          "switchDistanceM": 2.6
+        },
+        {
+          "level": 2,
+          "triangles": 80,
+          "maxDeviationM": 0.0117,
+          "switchDistanceM": 7.8
+        }
+      ]
+    },
+    "prop.tool.crowbar_01": {
+      "baseTriangles": 2300,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1150,
+          "maxDeviationM": 0.0001,
+          "switchDistanceM": 0.1
+        },
+        {
+          "level": 2,
+          "triangles": 460,
+          "maxDeviationM": 0.0007,
+          "switchDistanceM": 0.5
+        }
+      ]
+    },
+    "prop.tool.hammer_01": {
+      "baseTriangles": 1500,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 750,
+          "maxDeviationM": 0.0006,
+          "switchDistanceM": 0.4
+        },
+        {
+          "level": 2,
+          "triangles": 300,
+          "maxDeviationM": 0.0016,
+          "switchDistanceM": 1.1
+        }
+      ]
+    },
+    "prop.tool.pickaxe_01": {
+      "baseTriangles": 2000,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1000,
+          "maxDeviationM": 0.0013,
+          "switchDistanceM": 0.9
+        },
+        {
+          "level": 2,
+          "triangles": 400,
+          "maxDeviationM": 0.0035,
+          "switchDistanceM": 2.3
+        }
+      ]
+    },
+    "prop.tool.spade_01": {
+      "baseTriangles": 2000,
+      "tiers": [
+        {
+          "level": 1,
+          "triangles": 1000,
+          "maxDeviationM": 0.0011,
+          "switchDistanceM": 0.7
+        },
+        {
+          "level": 2,
+          "triangles": 400,
+          "maxDeviationM": 0.0045,
+          "switchDistanceM": 3
+        }
+      ]
+    }
+  }
+}
