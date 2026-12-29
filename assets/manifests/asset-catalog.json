@@ -307,25 +307,6 @@
       "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "env.rock.sand_rocks_small_01",
-      "kind": "env",
-      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
-      "creator": "Rob Tuytel, Rico Cilliers",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 14788,
-      "sizeMeters": [
-        4.63,
-        0.53,
-        3.88
-      ],
-      "textureCapPixels": 2048,
-      "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
-      "bytes": 2968052,
-      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
       "assetId": "env.rock.sandstone_01",
       "kind": "env",
       "runtimePath": "assets/runtime/env/rock_sandstone.glb",
@@ -491,25 +472,6 @@
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/env/veg_dead_quiver_trunk_collider.glb",
       "bytes": 306428,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
-    },
-    {
-      "assetId": "env.veg.dead_tree_trunk",
-      "kind": "env",
-      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk.glb",
-      "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk",
-      "creator": "Rob Tuytel",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 4000,
-      "sizeMeters": [
-        3.05,
-        0.29,
-        0.28
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
-      "bytes": 369996,
       "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
     },
     {
@@ -1381,25 +1343,6 @@
       "notes": "A-frame chalkboard. The site register and section numbers."
     },
     {
-      "assetId": "prop.broom.wooden_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/wooden_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/wooden_broom",
-      "creator": "Balen",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 2991,
-      "sizeMeters": [
-        0.49,
-        1.45,
-        0.11
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
-      "bytes": 477816,
-      "notes": "Wooden broom for sweeping the trench edge."
-    },
-    {
       "assetId": "prop.bucket.wooden_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/bucket_wooden.glb",
@@ -1523,14 +1466,14 @@
       "licenceUrl": "https://polyhaven.com/license",
       "triangles": 3997,
       "sizeMeters": [
-        1.24,
-        0.46,
-        0.52
+        1.219,
+        0.762,
+        0.762
       ],
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/crate_military_collider.glb",
-      "bytes": 404684,
-      "notes": "Long stencilled supply crate for expedition stores."
+      "bytes": 404784,
+      "notes": "Stencilled supply crate for expedition stores, fitted to the ULINE standard wood crate 48 x 30 x 30 in (1.219 x 0.762 x 0.762 m)."
     },
     {
       "assetId": "prop.crate.military_02",
@@ -1618,14 +1561,14 @@
       "licenceUrl": "https://polyhaven.com/license",
       "triangles": 4106,
       "sizeMeters": [
-        0.81,
-        0.57,
-        0.54
+        0.51,
+        0.425,
+        0.415
       ],
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/generator_small_collider.glb",
-      "bytes": 543272,
-      "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places."
+      "bytes": 543376,
+      "notes": "Petrol generator behind the work tent, fitted to the Yamaha EF2600 (2.6 kVA open frame): 510 x 415 x 425 mm overall, from the EF2600 owner's manual."
     },
     {
       "assetId": "prop.jug.metal_01",
@@ -1809,13 +1752,13 @@
       "triangles": 856,
       "sizeMeters": [
         0.3,
-        0.15,
-        0.22
+        0.151,
+        0.235
       ],
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/recorder_case_collider.glb",
       "bytes": 942700,
-      "notes": "The recorder. Leather case 30 x 22 x 9 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
+      "notes": "The recorder. Leather case 30 x 23.5 x 15 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
     },
     {
       "assetId": "prop.relief.barley",
@@ -2559,44 +2502,6 @@
       "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures."
     },
     {
-      "assetId": "prop.stool.folding_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/folding_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/folding_wooden_stool",
-      "creator": "Ulan Cabanilla",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 3000,
-      "sizeMeters": [
-        0.53,
-        0.44,
-        0.55
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/folding_01_collider.glb",
-      "bytes": 331276,
-      "notes": "Folding wooden stool for the camp."
-    },
-    {
-      "assetId": "prop.stool.wooden_01",
-      "kind": "prop",
-      "runtimePath": "assets/runtime/props/wooden_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/wooden_stool_01",
-      "creator": "Kuutti Siitonen",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 3000,
-      "sizeMeters": [
-        0.42,
-        0.44,
-        0.44
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
-      "bytes": 328544,
-      "notes": "Wooden stool."
-    },
-    {
       "assetId": "prop.table.field_01",
       "kind": "prop",
       "runtimePath": "assets/runtime/props/table_field.glb",
@@ -3104,6 +3009,25 @@
       "colliderPath": null,
       "bytes": 1033946,
       "notes": "Qwantani Sunrise (Pure Sky), sunrise, clear, low contrast. Sky only, sun 2 deg up. Dome and IBL for sunrise."
+    },
+    {
+      "assetId": "prop.broom.wooden_01",
+      "kind": "prop",
+      "runtimePath": "assets/runtime/props/wooden_broom_01.glb",
+      "sourceUrl": "https://polyhaven.com/a/wooden_broom",
+      "creator": "Balen",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": 2929,
+      "sizeMeters": [
+        0.49,
+        1.454,
+        0.113
+      ],
+      "textureCapPixels": 512,
+      "colliderPath": "assets/runtime/colliders/wooden_broom_01_collider.glb",
+      "bytes": 429516,
+      "notes": "Wooden broom for sweeping the trench edge, re-imported from Poly Haven wooden_broom (CC0, Balen)."
     }
   ]
 }

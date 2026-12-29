@@ -10,7 +10,7 @@
       "sourcePath": "assets/source/polyhaven_portable_generator/portable_generator_1k.gltf",
       "colliderPath": "assets/runtime/colliders/generator_small_collider.glb",
       "triangles": 4106,
-      "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places.",
+      "notes": "Petrol generator behind the work tent, fitted to the Yamaha EF2600 (2.6 kVA open frame): 510 x 415 x 425 mm overall, from the EF2600 owner's manual. Was 1.59 / 1.35 / 1.86 times that set.",
       "lods": []
     },
     {
@@ -21,7 +21,7 @@
       "licenseRecordId": "PROJECT_ORIGINAL_RECORDER",
       "colliderPath": "assets/runtime/colliders/recorder_case_collider.glb",
       "triangles": 856,
-      "notes": "The recorder. Leather case 30 x 22 x 9 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
+      "notes": "The recorder. Leather case 30 x 23.5 x 15 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
     },
     {
       "assetId": "prop.pipeline.probe",
@@ -63,7 +63,7 @@
       "sourcePath": "assets/source/polyhaven_sand_rocks/model.gltf",
       "licenseRecordId": "SAND_ROCKS_01",
       "triangles": 14788,
-      "notes": "Superseded by the rebuilt Poly Haven sand_rocks_small_01: the level keeps this id, but it now points at the 14788 triangle build instead of a 178536 triangle mesh.",
+      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m, for trench floors and the desert floor. Poly Haven CC0 scan, decimated from the published mesh. Kept under the id the level places; the duplicate env.rock.sand_rocks_small_01 row pointed at this same file and was removed.",
       "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
       "lods": [
         {
@@ -81,7 +81,7 @@
       "sourcePath": "assets/source/polyhaven_dead_trunk/model.gltf",
       "licenseRecordId": "DEAD_TRUNK_01",
       "triangles": 4000,
-      "notes": "Superseded by the rebuilt Poly Haven dead_tree_trunk: the level keeps this id, but it now points at the 4000 triangle build instead of 55002.",
+      "notes": "Desert vegetation: a dead tree trunk, Poly Haven CC0, solid geometry with no alpha. Kept under the id the level places; the duplicate env.veg.dead_tree_trunk row pointed at this same file and was removed.",
       "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
       "lods": [
         {
@@ -402,12 +402,12 @@
       "sourcePath": "assets/source/polyhaven_wooden_military_crate/wooden_military_crate_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_military_collider.glb",
       "triangles": 3997,
-      "notes": "Long stencilled supply crate for expedition stores.",
+      "notes": "Stencilled supply crate for expedition stores, fitted to the ULINE standard wood crate 48 x 30 x 30 in (1.219 x 0.762 x 0.762 m). Its length was already right; the cross-section was 40% too shallow.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_military_l1.glb",
-          "triangles": 1610
+          "triangles": 1632
         }
       ]
     },
@@ -2023,24 +2023,24 @@
       "assetId": "prop.broom.wooden_01",
       "kind": "prop",
       "status": "ready",
-      "runtimePath": "assets/runtime/props/wooden_01.glb",
-      "licenseRecordId": "PH_WOODEN_BROOM",
+      "runtimePath": "assets/runtime/props/wooden_broom_01.glb",
       "sourcePath": "assets/source/polyhaven_wooden_broom/wooden_broom_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
-      "triangles": 2991,
-      "notes": "Wooden broom for sweeping the trench edge.",
+      "colliderPath": "assets/runtime/colliders/wooden_broom_01_collider.glb",
+      "triangles": 2929,
+      "notes": "Wooden broom for sweeping the trench edge, re-imported from the Poly Haven source the licence row names (wooden_broom, CC0, Balen): 14,258 -> 2,929 triangles, 512px maps, base on y = 0. The file this entry used to point at was a 0.42 m wooden stool with unknown provenance; it has been removed.",
       "lods": [
         {
           "level": 1,
-          "runtimePath": "assets/runtime/lod/wooden_01_l1.glb",
-          "triangles": 1200
+          "runtimePath": "assets/runtime/lod/wooden_broom_01_l1.glb",
+          "triangles": 1013
         },
         {
           "level": 2,
-          "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
+          "runtimePath": "assets/runtime/lod/wooden_broom_01_l2.glb",
+          "triangles": 592
         }
-      ]
+      ],
+      "licenseRecordId": "PH_WOODEN_BROOM"
     },
     {
       "assetId": "prop.bucket.wooden_02",
@@ -2085,29 +2085,6 @@
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
           "triangles": 373
-        }
-      ]
-    },
-    {
-      "assetId": "prop.stool.wooden_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/wooden_01.glb",
-      "licenseRecordId": "PH_WOODEN_STOOL_01",
-      "sourcePath": "assets/source/polyhaven_wooden_stool_01/wooden_stool_01_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
-      "triangles": 3000,
-      "notes": "Wooden stool.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/wooden_01_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
         }
       ]
     },
@@ -2420,29 +2397,6 @@
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
           "triangles": 300
-        }
-      ]
-    },
-    {
-      "assetId": "env.veg.dead_tree_trunk",
-      "kind": "env",
-      "status": "ready",
-      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk.glb",
-      "licenseRecordId": "PH_DEAD_TREE_TRUNK",
-      "sourcePath": "assets/source/polyhaven_dead_tree_trunk/dead_tree_trunk_1k.gltf",
-      "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
-      "triangles": 4000,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298
         }
       ]
     },
@@ -3296,24 +3250,6 @@
       ]
     },
     {
-      "assetId": "env.rock.sand_rocks_small_01",
-      "kind": "env",
-      "status": "ready",
-      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
-      "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
-      "sourcePath": "assets/source/polyhaven_sand_rocks_small_01/sand_rocks_small_01_1k.gltf",
-      "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
-      "triangles": 14788,
-      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/rock_sand_rocks_small_01_l1.glb",
-          "triangles": 1199
-        }
-      ]
-    },
-    {
       "assetId": "env.rock.namaqualand_cliff_02",
       "kind": "env",
       "status": "ready",
@@ -3601,7 +3537,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/amb_wind_calm_pd.webm",
       "licenseRecordId": "audio.ambience.wind_calm_pd",
-      "notes": "Jean-François CAVRO, Public Domain Mark 1.0. Dune de Zuydcotte — jour de vent. 40-64 s of the take; high-pass 30 Hz; seam cross-folded 0.6 s; stereo 44.1 kHz; normalised to -24 dBFS RMS."
+      "notes": "Jean-Fran\u00e7ois CAVRO, Public Domain Mark 1.0. Dune de Zuydcotte \u2014 jour de vent. 40-64 s of the take; high-pass 30 Hz; seam cross-folded 0.6 s; stereo 44.1 kHz; normalised to -24 dBFS RMS."
     },
     {
       "assetId": "audio.ambience.wind_strong_pd",
@@ -3609,7 +3545,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/amb_wind_strong_pd.webm",
       "licenseRecordId": "audio.ambience.wind_strong_pd",
-      "notes": "andrea, Public Domain Mark 1.0. Cafe Tissardmine, Marokko — Desert Wind (sand storm). 96-120 s of the sand storm; high-pass 30 Hz; seam cross-folded 0.6 s; stereo 44.1 kHz; normalised to -24 dBFS RMS."
+      "notes": "andrea, Public Domain Mark 1.0. Cafe Tissardmine, Marokko \u2014 Desert Wind (sand storm). 96-120 s of the sand storm; high-pass 30 Hz; seam cross-folded 0.6 s; stereo 44.1 kHz; normalised to -24 dBFS RMS."
     },
     {
       "assetId": "audio.ambience.wind_whistle_pd",
@@ -3617,7 +3553,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/amb_wind_whistle_pd.webm",
       "licenseRecordId": "audio.ambience.wind_whistle_pd",
-      "notes": "Jean-François CAVRO, Public Domain Mark 1.0. Dune de Zuydcotte — jour de vent. 16-40 s of the take; high-pass 600 Hz, low-pass 2600 Hz, +12 dB Q6 bell at 1300 Hz; seam cross-folded 0.6 s; stereo 44.1 kHz; normalised to -26 dBFS RMS."
+      "notes": "Jean-Fran\u00e7ois CAVRO, Public Domain Mark 1.0. Dune de Zuydcotte \u2014 jour de vent. 16-40 s of the take; high-pass 600 Hz, low-pass 2600 Hz, +12 dB Q6 bell at 1300 Hz; seam cross-folded 0.6 s; stereo 44.1 kHz; normalised to -26 dBFS RMS."
     },
     {
       "assetId": "audio.ambience.sand_wind_pd",
@@ -3689,7 +3625,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/amb_dawn_desert_pd.webm",
       "licenseRecordId": "audio.ambience.dawn_desert_pd",
-      "notes": "matthias.feuersenger, Public Domain Mark 1.0. Santa Monica Beach, Boa Vista, Kap Verde — Waves and Greater Hoopoe-Larks. 200-230 s; high-pass 30 Hz; seam cross-folded 0.6 s; stereo 48 kHz; normalised to -28 dBFS RMS."
+      "notes": "matthias.feuersenger, Public Domain Mark 1.0. Santa Monica Beach, Boa Vista, Kap Verde \u2014 Waves and Greater Hoopoe-Larks. 200-230 s; high-pass 30 Hz; seam cross-folded 0.6 s; stereo 48 kHz; normalised to -28 dBFS RMS."
     },
     {
       "assetId": "audio.ambience.steppe_insects_pd",
@@ -3697,7 +3633,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/amb_steppe_insects_pd.webm",
       "licenseRecordId": "audio.ambience.steppe_insects_pd",
-      "notes": "matthias.feuersenger, Public Domain Mark 1.0. La Crau — insects, birds and an aeroplane. 200-230 s (plane-free stretch); high-pass 30 Hz; seam cross-folded 0.6 s; stereo 48 kHz; normalised to -30 dBFS RMS."
+      "notes": "matthias.feuersenger, Public Domain Mark 1.0. La Crau \u2014 insects, birds and an aeroplane. 200-230 s (plane-free stretch); high-pass 30 Hz; seam cross-folded 0.6 s; stereo 48 kHz; normalised to -30 dBFS RMS."
     },
     {
       "assetId": "audio.ambience.tent_flap_pd",
@@ -3793,7 +3729,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_bucket_pd_v1.webm",
       "licenseRecordId": "audio.sfx.bucket_pd_v1",
-      "notes": "alas23/sala, Public Domain Mark 1.0. Utena, Lithuania — in the rusty bucket. bucket handling at 8.01 / 171.08 s of the rusty-bucket recording; 50 ms pre-roll, 1.2 s; high-pass 250 Hz x2; 5 ms fade in, 550 ms fade out; mono 44.1 kHz; peak."
+      "notes": "alas23/sala, Public Domain Mark 1.0. Utena, Lithuania \u2014 in the rusty bucket. bucket handling at 8.01 / 171.08 s of the rusty-bucket recording; 50 ms pre-roll, 1.2 s; high-pass 250 Hz x2; 5 ms fade in, 550 ms fade out; mono 44.1 kHz; peak."
     },
     {
       "assetId": "audio.sfx.bucket_pd_v2",
@@ -3801,7 +3737,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_bucket_pd_v2.webm",
       "licenseRecordId": "audio.sfx.bucket_pd_v2",
-      "notes": "alas23/sala, Public Domain Mark 1.0. Utena, Lithuania — in the rusty bucket. bucket handling at 8.01 / 171.08 s of the rusty-bucket recording; 50 ms pre-roll, 1.2 s; high-pass 250 Hz x2; 5 ms fade in, 550 ms fade out; mono 44.1 kHz; peak."
+      "notes": "alas23/sala, Public Domain Mark 1.0. Utena, Lithuania \u2014 in the rusty bucket. bucket handling at 8.01 / 171.08 s of the rusty-bucket recording; 50 ms pre-roll, 1.2 s; high-pass 250 Hz x2; 5 ms fade in, 550 ms fade out; mono 44.1 kHz; peak."
     },
     {
       "assetId": "audio.sfx.chain_pd_v1",
@@ -3825,7 +3761,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_metal_hit_pd_v1.webm",
       "licenseRecordId": "audio.sfx.metal_hit_pd_v1",
-      "notes": "ollivier.moreels, Public Domain Mark 1.0. Saint-Nazaire, France — chocs. impacts at 27.10 / 46.34 / 50.06 / 51.93 s of the \"chocs\" recording; 30 ms pre-roll, 900 ms; high-pass 150 Hz x2; 5 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
+      "notes": "ollivier.moreels, Public Domain Mark 1.0. Saint-Nazaire, France \u2014 chocs. impacts at 27.10 / 46.34 / 50.06 / 51.93 s of the \"chocs\" recording; 30 ms pre-roll, 900 ms; high-pass 150 Hz x2; 5 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
     },
     {
       "assetId": "audio.sfx.metal_hit_pd_v2",
@@ -3833,7 +3769,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_metal_hit_pd_v2.webm",
       "licenseRecordId": "audio.sfx.metal_hit_pd_v2",
-      "notes": "ollivier.moreels, Public Domain Mark 1.0. Saint-Nazaire, France — chocs. impacts at 27.10 / 46.34 / 50.06 / 51.93 s of the \"chocs\" recording; 30 ms pre-roll, 900 ms; high-pass 150 Hz x2; 5 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
+      "notes": "ollivier.moreels, Public Domain Mark 1.0. Saint-Nazaire, France \u2014 chocs. impacts at 27.10 / 46.34 / 50.06 / 51.93 s of the \"chocs\" recording; 30 ms pre-roll, 900 ms; high-pass 150 Hz x2; 5 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
     },
     {
       "assetId": "audio.sfx.metal_hit_pd_v3",
@@ -3841,7 +3777,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_metal_hit_pd_v3.webm",
       "licenseRecordId": "audio.sfx.metal_hit_pd_v3",
-      "notes": "ollivier.moreels, Public Domain Mark 1.0. Saint-Nazaire, France — chocs. impacts at 27.10 / 46.34 / 50.06 / 51.93 s of the \"chocs\" recording; 30 ms pre-roll, 900 ms; high-pass 150 Hz x2; 5 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
+      "notes": "ollivier.moreels, Public Domain Mark 1.0. Saint-Nazaire, France \u2014 chocs. impacts at 27.10 / 46.34 / 50.06 / 51.93 s of the \"chocs\" recording; 30 ms pre-roll, 900 ms; high-pass 150 Hz x2; 5 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
     },
     {
       "assetId": "audio.sfx.metal_hit_pd_v4",
@@ -3849,7 +3785,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_metal_hit_pd_v4.webm",
       "licenseRecordId": "audio.sfx.metal_hit_pd_v4",
-      "notes": "ollivier.moreels, Public Domain Mark 1.0. Saint-Nazaire, France — chocs. impacts at 27.10 / 46.34 / 50.06 / 51.93 s of the \"chocs\" recording; 30 ms pre-roll, 900 ms; high-pass 150 Hz x2; 5 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
+      "notes": "ollivier.moreels, Public Domain Mark 1.0. Saint-Nazaire, France \u2014 chocs. impacts at 27.10 / 46.34 / 50.06 / 51.93 s of the \"chocs\" recording; 30 ms pre-roll, 900 ms; high-pass 150 Hz x2; 5 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
     },
     {
       "assetId": "audio.sfx.metal_pole_pd_v1",
@@ -3905,7 +3841,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_timber_creak_pd_v1.webm",
       "licenseRecordId": "audio.sfx.timber_creak_pd_v1",
-      "notes": "anguscarlyle, Public Domain Mark 1.0. Creaking quay, Tromsø, Norway. creaks at 148.21 / 151.94 / 234.43 s of the creaking-quay recording; 100 ms pre-roll, 2.5 s; high-pass 120 Hz x2; 10 ms fade in, 550 ms fade out; mono 44.1 kHz;."
+      "notes": "anguscarlyle, Public Domain Mark 1.0. Creaking quay, Troms\u00f8, Norway. creaks at 148.21 / 151.94 / 234.43 s of the creaking-quay recording; 100 ms pre-roll, 2.5 s; high-pass 120 Hz x2; 10 ms fade in, 550 ms fade out; mono 44.1 kHz;."
     },
     {
       "assetId": "audio.sfx.timber_creak_pd_v2",
@@ -3913,7 +3849,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_timber_creak_pd_v2.webm",
       "licenseRecordId": "audio.sfx.timber_creak_pd_v2",
-      "notes": "anguscarlyle, Public Domain Mark 1.0. Creaking quay, Tromsø, Norway. creaks at 148.21 / 151.94 / 234.43 s of the creaking-quay recording; 100 ms pre-roll, 2.5 s; high-pass 120 Hz x2; 10 ms fade in, 550 ms fade out; mono 44.1 kHz;."
+      "notes": "anguscarlyle, Public Domain Mark 1.0. Creaking quay, Troms\u00f8, Norway. creaks at 148.21 / 151.94 / 234.43 s of the creaking-quay recording; 100 ms pre-roll, 2.5 s; high-pass 120 Hz x2; 10 ms fade in, 550 ms fade out; mono 44.1 kHz;."
     },
     {
       "assetId": "audio.sfx.timber_creak_pd_v3",
@@ -3921,7 +3857,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_timber_creak_pd_v3.webm",
       "licenseRecordId": "audio.sfx.timber_creak_pd_v3",
-      "notes": "anguscarlyle, Public Domain Mark 1.0. Creaking quay, Tromsø, Norway. creaks at 148.21 / 151.94 / 234.43 s of the creaking-quay recording; 100 ms pre-roll, 2.5 s; high-pass 120 Hz x2; 10 ms fade in, 550 ms fade out; mono 44.1 kHz;."
+      "notes": "anguscarlyle, Public Domain Mark 1.0. Creaking quay, Troms\u00f8, Norway. creaks at 148.21 / 151.94 / 234.43 s of the creaking-quay recording; 100 ms pre-roll, 2.5 s; high-pass 120 Hz x2; 10 ms fade in, 550 ms fade out; mono 44.1 kHz;."
     },
     {
       "assetId": "audio.sfx.wood_creak_pd_v1",
@@ -3929,7 +3865,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_wood_creak_pd_v1.webm",
       "licenseRecordId": "audio.sfx.wood_creak_pd_v1",
-      "notes": "OR poiesis, Public Domain Mark 1.0. fallen tree, Piramida, Slovenia — creaking tree. creaks at 43.87 / 229.03 / 232.92 s of the creaking-tree recording; 150 ms pre-roll, 2.0 s; high-pass 140 Hz x2; 10 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
+      "notes": "OR poiesis, Public Domain Mark 1.0. fallen tree, Piramida, Slovenia \u2014 creaking tree. creaks at 43.87 / 229.03 / 232.92 s of the creaking-tree recording; 150 ms pre-roll, 2.0 s; high-pass 140 Hz x2; 10 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
     },
     {
       "assetId": "audio.sfx.wood_creak_pd_v2",
@@ -3937,7 +3873,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_wood_creak_pd_v2.webm",
       "licenseRecordId": "audio.sfx.wood_creak_pd_v2",
-      "notes": "OR poiesis, Public Domain Mark 1.0. fallen tree, Piramida, Slovenia — creaking tree. creaks at 43.87 / 229.03 / 232.92 s of the creaking-tree recording; 150 ms pre-roll, 2.0 s; high-pass 140 Hz x2; 10 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
+      "notes": "OR poiesis, Public Domain Mark 1.0. fallen tree, Piramida, Slovenia \u2014 creaking tree. creaks at 43.87 / 229.03 / 232.92 s of the creaking-tree recording; 150 ms pre-roll, 2.0 s; high-pass 140 Hz x2; 10 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
     },
     {
       "assetId": "audio.sfx.wood_creak_pd_v3",
@@ -3945,7 +3881,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_wood_creak_pd_v3.webm",
       "licenseRecordId": "audio.sfx.wood_creak_pd_v3",
-      "notes": "OR poiesis, Public Domain Mark 1.0. fallen tree, Piramida, Slovenia — creaking tree. creaks at 43.87 / 229.03 / 232.92 s of the creaking-tree recording; 150 ms pre-roll, 2.0 s; high-pass 140 Hz x2; 10 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
+      "notes": "OR poiesis, Public Domain Mark 1.0. fallen tree, Piramida, Slovenia \u2014 creaking tree. creaks at 43.87 / 229.03 / 232.92 s of the creaking-tree recording; 150 ms pre-roll, 2.0 s; high-pass 140 Hz x2; 10 ms fade in, 450 ms fade out; mono 44.1 kHz; ."
     },
     {
       "assetId": "audio.sfx.wood_knock_pd_v1",
@@ -3953,7 +3889,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_wood_knock_pd_v1.webm",
       "licenseRecordId": "audio.sfx.wood_knock_pd_v1",
-      "notes": "gabrielle.fry, Public Domain Mark 1.0. Thorncombe Woods, Dorset, UK — fence percussion. knocks at 27.41 / 52.28 / 63.79 s of the fence-tapping recording; 30 ms pre-roll, 550 ms body; high-pass 120 Hz x2; 5 ms fade in, 300 ms fade out; mono 44.1 kHz."
+      "notes": "gabrielle.fry, Public Domain Mark 1.0. Thorncombe Woods, Dorset, UK \u2014 fence percussion. knocks at 27.41 / 52.28 / 63.79 s of the fence-tapping recording; 30 ms pre-roll, 550 ms body; high-pass 120 Hz x2; 5 ms fade in, 300 ms fade out; mono 44.1 kHz."
     },
     {
       "assetId": "audio.sfx.wood_knock_pd_v2",
@@ -3961,7 +3897,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_wood_knock_pd_v2.webm",
       "licenseRecordId": "audio.sfx.wood_knock_pd_v2",
-      "notes": "gabrielle.fry, Public Domain Mark 1.0. Thorncombe Woods, Dorset, UK — fence percussion. knocks at 27.41 / 52.28 / 63.79 s of the fence-tapping recording; 30 ms pre-roll, 550 ms body; high-pass 120 Hz x2; 5 ms fade in, 300 ms fade out; mono 44.1 kHz."
+      "notes": "gabrielle.fry, Public Domain Mark 1.0. Thorncombe Woods, Dorset, UK \u2014 fence percussion. knocks at 27.41 / 52.28 / 63.79 s of the fence-tapping recording; 30 ms pre-roll, 550 ms body; high-pass 120 Hz x2; 5 ms fade in, 300 ms fade out; mono 44.1 kHz."
     },
     {
       "assetId": "audio.sfx.wood_knock_pd_v3",
@@ -3969,7 +3905,7 @@
       "status": "ready",
       "runtimePath": "assets/runtime/audio/sfx_wood_knock_pd_v3.webm",
       "licenseRecordId": "audio.sfx.wood_knock_pd_v3",
-      "notes": "gabrielle.fry, Public Domain Mark 1.0. Thorncombe Woods, Dorset, UK — fence percussion. knocks at 27.41 / 52.28 / 63.79 s of the fence-tapping recording; 30 ms pre-roll, 550 ms body; high-pass 120 Hz x2; 5 ms fade in, 300 ms fade out; mono 44.1 kHz."
+      "notes": "gabrielle.fry, Public Domain Mark 1.0. Thorncombe Woods, Dorset, UK \u2014 fence percussion. knocks at 27.41 / 52.28 / 63.79 s of the fence-tapping recording; 30 ms pre-roll, 550 ms body; high-pass 120 Hz x2; 5 ms fade in, 300 ms fade out; mono 44.1 kHz."
     },
     {
       "assetId": "mat.ground.sand_ripples_01",

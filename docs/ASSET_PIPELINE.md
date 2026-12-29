@@ -60,6 +60,33 @@ Do not apply every compression option to every asset. Meshopt, Draco and
 KTX2/Basis differ in decode cost and device support; the result is checked
 visually and by load time on the target GPU before it is accepted.
 
+## 3a. KTX2/Basis and meshopt: the decoder ships, the wasm does not
+
+**Corrected.** An earlier note here said the runtime cannot decode KTX2/Basis. That
+was wrong, and it was written from a load failure nobody diagnosed.
+
+PlayCanvas 2.25.0 has the decoder. Verified against the engine actually installed
+in this repo (`node_modules/.pnpm/playcanvas@2.25.0`):
+
+- `basisInitialize` is exported (`build/playcanvas.d.ts:91205`), with
+  `glueUrl`, `wasmUrl`, `fallbackUrl`, `lazyInit`, `numWorkers`, `rgbPriority`,
+  `rgbaPriority`, `maxRetries`.
+- `KTX2File` is in the build, so KTX2 parsing is present.
+- `meshoptInitialize` and `dracoInitialize` are exported the same way.
+- **No Basis or meshopt wasm ships in the npm package**: nothing matching
+  `*basis*` exists under the package directory.
+
+So a `.ktx2` (or meshopt-compressed) load fails for one reason: the transcoder was
+never initialised. The fix is to ship the wasm next to the engine and call
+`basisInitialize` before the first asset load - `basis/` from the engine's
+`examples/assets/wasm` at the installed tag. Until that is wired, the importer
+strips KTX2 maps and substitutes a project material, which is why
+`tools/assets/scripts/import-sack-scan.mjs` loses a capture's own albedo.
+
+The real Phase 1 item is therefore **ship the wasm and call the initialiser**, not
+"convert KTX2 at import time". Converting at import throws away the reason the
+format exists: the transcoded texture is smaller on disk and in VRAM.
+
 ## 4. The probe asset
 
 `assets/runtime/test/prop_pipeline_probe.glb` is generated, not downloaded:
