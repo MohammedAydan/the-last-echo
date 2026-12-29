@@ -188,4 +188,21 @@ describe("player controller", () => {
     });
     expect(behind.pick()).toBeNull();
   });
+
+  it("reaches an object it can see across a room, not only one it can touch", () => {
+    // Measured on the live build before this: the prompt appeared at 1.2 m and
+    // 1.6 m and vanished at 2.0 m with the recorder case filling the frame,
+    // because the range was measured from the eye to a volume centred 0.6 m
+    // above the floor rather than to the object's own surface.
+    const at = (metres: number) =>
+      new PlayerController({
+        world: course(),
+        spawn: [0, 0, 10 - metres],
+        yaw: Math.PI,
+        interactables: [{ interactionId: "inspect_recorder_case" as never, center: [0, 0.6, 10], radius: 0.6 }],
+      });
+    expect(at(1.2).pick()?.interactionId).toBe("inspect_recorder_case");
+    expect(at(2).pick()?.interactionId).toBe("inspect_recorder_case");
+    expect(at(3.2).pick()).toBeNull();
+  });
 });

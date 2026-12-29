@@ -83,11 +83,20 @@ export const createPlayerRuntime = (options: {
   // the props rest on.
   const world = new CollisionWorld([...authored, ...walls, ...access], ground, surface);
 
+  // The volume a gaze can hit, in world space. The manifest's y is an offset
+  // above the surface the prop stands on - the same rule the props are placed
+  // by - so it is not a height: a chest on the trench floor is authored at 0
+  // like a chest on the plateau, and taking the number literally put its
+  // interaction volume 2.4 m above the chest, where nothing could ever reach it.
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)
     .map((entity) => ({
       interactionId: entity.interactionId as InteractionId,
-      center: [entity.position[0], entity.position[1] + 0.6, entity.position[2]] as const,
+      center: [
+        entity.position[0],
+        entity.position[1] + ground(entity.position[0], entity.position[2]) + 0.6,
+        entity.position[2],
+      ] as const,
       radius: 0.6,
     }));
 
