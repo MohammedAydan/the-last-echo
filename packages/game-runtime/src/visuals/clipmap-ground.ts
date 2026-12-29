@@ -41,6 +41,15 @@ export interface ClipmapGroundOptions {
    * instead of the whole plateau being drawn in whichever set came first.
    */
   readonly surface: (x: number, z: number) => GroundSurface;
+  /**
+   * Colour variation at the scale of tens of metres, as a multiplier at a world
+   * point. The ground tile is 1.2 m, so past about 150 m a tile is smaller than
+   * a pixel and the field averages to one flat brown; this is what keeps the
+   * distance from doing that, and it is what the far ground's macro texture
+   * carries on the other side of the plateau edge. Without it the plateau ends
+   * in a flat tone against a varied one.
+   */
+  readonly tone: (x: number, z: number) => number;
   readonly centre: readonly [number, number];
   readonly config?: ClipmapConfig;
 }
@@ -118,6 +127,9 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     material.normalMapTiling = new Vec2(tiling.x, tiling.y);
     material.diffuseMapOffset = new Vec2(0, 0);
     material.normalMapOffset = new Vec2(0, 0);
+    // The tone rides in the vertex colour, which only ever darkens: the engine
+    // clamps the attribute at 1.0, so the field runs from 1.0 down.
+    material.diffuseVertexColor = true;
     material.update();
     materials.set(surface.kind, material);
     return material;
@@ -130,6 +142,17 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     );
     if (level === null) return;
     const normals = computeNormals(level.positions, level.indices);
+    // One tone per vertex, the same field the slab path multiplied each slab by,
+    // so the plateau and the far ground vary at the same scale across the join.
+    const vertices = level.positions.length / 3;
+    const colours = new Float32Array(vertices * 4);
+    for (let v = 0; v < vertices; v += 1) {
+      const tone = options.tone(level.positions[v * 3] as number, level.positions[v * 3 + 2] as number);
+      colours[v * 4] = tone;
+      colours[v * 4 + 1] = tone * 0.995;
+      colours[v * 4 + 2] = tone * 0.988;
+      colours[v * 4 + 3] = 1;
+    }
 
     // Which ground set each triangle is in, decided at the triangle's own centre
     // so a set's edge falls on a cell boundary instead of on whichever corner
@@ -167,6 +190,7 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
       sub.mesh.setPositions(level.positions, 3, level.positions.length / 3);
       sub.mesh.setUvs(0, level.uvs, 2, level.uvs.length / 2);
       sub.mesh.setNormals(normals, 3, level.positions.length / 3);
+      sub.mesh.setColors(colours, 4, vertices);
       sub.mesh.setIndices(new Uint32Array(bucket.indices));
       sub.mesh.update(PRIMITIVE_TRIANGLES);
       kept.push(sub);

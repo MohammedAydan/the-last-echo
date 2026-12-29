@@ -21,7 +21,7 @@ const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type GroundSurface } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, groundMacro, horizonColour, type GroundSurface } from "./visuals/site.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
@@ -215,6 +215,12 @@ export const buildScene = (
   // the level draws; `?ground=slab` keeps the old grid one query string away in
   // the same build, so a before and after frame come from the same code and the
   // same camera.
+  // `?ground=slab` is the before-reference, not a shipping path. The slab is a
+  // 2 m grid and cannot carry the 0.65 m ripple, so on that path a prop stands
+  // up to 2.5 cm above the ground it is drawn on. That is deliberate: feeding
+  // the ripple to a 2 m grid would alias it into jitter and make the reference
+  // worse, and branching `heightAt` on the ground path would be two answers
+  // again for a path that exists to be compared against.
   const useClipmap = new URLSearchParams(window.location.search).get("ground") !== "slab";
   if (useClipmap) {
     clipmapGround = buildClipmapGround(app, root, {
@@ -222,6 +228,7 @@ export const buildScene = (
       cuts,
       height: plateauHeight,
       surface: surfaceAt,
+      tone: (x, z) => groundMacro(x, z, CAMP_CENTRE),
       centre: CAMP_CENTRE,
     });
   } else {
