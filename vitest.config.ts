@@ -10,6 +10,7 @@ const fromRoot = (path: string): string => fileURLToPath(new URL(path, import.me
  * "@echo/shared-contracts/schemas/*.json" subpath used by the schema registry.
  */
 const aliases = [
+  { find: /^@echo\/terrain$/, replacement: fromRoot("./packages/terrain/src/index.ts") },
   { find: /^@echo\/shared-contracts$/, replacement: fromRoot("./packages/shared-contracts/src/index.ts") },
   { find: /^@echo\/level-loader$/, replacement: fromRoot("./packages/level-loader/src/index.ts") },
   { find: /^@echo\/narrative$/, replacement: fromRoot("./packages/narrative/src/index.ts") },

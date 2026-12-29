@@ -6,7 +6,8 @@
  * instead of a hard line, and ground geometry that can have holes in it.
  */
 import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
-import { createTexture, fbm } from "./textures.js";
+import { createRelief, fbm, type Cut } from "@echo/terrain";
+import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
 
 export const SUN_AZIMUTH_DEG = 14;
@@ -216,20 +217,6 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   };
 };
 
-export interface Cut {
-  readonly x0: number;
-  readonly x1: number;
-  readonly z0: number;
-  readonly z1: number;
-}
-
-/**
- * Broad, slow variation in the sand's value, sampled per ground slab. Texture
- * tiling cannot supply this: a four metre tile is fully mip-blurred by fifteen
- * metres, which is why the plateau read as one flat plane. The wavelength is
- * long enough that neighbouring slabs differ by a few percent and the steps
- * between them stay invisible, and short enough to break the horizon up.
- */
 const MACRO_WAVELENGTH = 47;
 
 const macroNoise = (x: number, z: number): number => {
@@ -283,33 +270,6 @@ const inside = (cut: Cut, x: number, z: number): boolean => x > cut.x0 && x < cu
  * level. Amplitude stays inside 40 cm, which is what a prop can sit on without
  * floating.
  */
-export const RELIEF_SPAN = 512;
-export const RELIEF_WARP = 0.045;
-
-export const groundRelief = (
-  x: number,
-  z: number,
-  cuts: readonly Cut[] = [],
-  bounds: { readonly x: number; readonly z: number } = { x: 1e9, z: 1e9 },
-): number => {
-  const u = x / RELIEF_SPAN;
-  const v = z / RELIEF_SPAN;
-  const warpU = (fbm(u * 5, v * 5, 3, 2, 12.9) - 0.5) * RELIEF_WARP;
-  const warpV = (fbm(u * 5 + 0.37, v * 5 + 0.11, 3, 2, 44.1) - 0.5) * RELIEF_WARP;
-  const field = fbm(u + warpU, v + warpV, 96, 4, 71.3) - 0.5;
-  const tilt = Math.sin(x * 0.021 + z * 0.013);
-  let value = 0.85 * field + 0.06 * tilt;
-  const edge = Math.min(bounds.x / 2 - Math.abs(x), bounds.z / 2 - Math.abs(z));
-  if (edge < 6) value *= Math.max(0, edge) / 6;
-  for (const cut of cuts) {
-    const dx = Math.max(cut.x0 - x, 0, x - cut.x1);
-    const dz = Math.max(cut.z0 - z, 0, z - cut.z1);
-    const distance = Math.hypot(dx, dz);
-    if (distance < 3) value *= distance / 3;
-  }
-  return value;
-};
-
 export interface GroundGrid {
   /** Edge length of one cell in metres. */
   readonly size: number;
@@ -439,6 +399,7 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // box has four. Two metres is the step the ridge wavelength can carry
       // without turning into a terrace; the coarse cells outside the dig are cut
       // at the same two metres so the surface does not step down between them.
+      const relief = createRelief({ bounds, cuts });
       const stepsX = Math.max(1, Math.min(24, Math.ceil(width / 2)));
       const stepsZ = Math.max(1, Math.min(24, Math.ceil(depth / 2)));
       const count = (stepsX + 1) * (stepsZ + 1);
@@ -451,12 +412,12 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
           const at = iy * (stepsX + 1) + ix2;
           const px = x0 + (width * ix2) / stepsX;
           const pz = z0 + (depth * iy) / stepsZ;
-          const py = groundRelief(px, pz, cuts, bounds);
+          const py = relief(px, pz);
           positions[at * 3] = px;
           positions[at * 3 + 1] = py;
           positions[at * 3 + 2] = pz;
-          const dx = (groundRelief(px + 0.35, pz, cuts, bounds) - groundRelief(px - 0.35, pz, cuts, bounds)) / 0.7;
-          const dz = (groundRelief(px, pz + 0.35, cuts, bounds) - groundRelief(px, pz - 0.35, cuts, bounds)) / 0.7;
+          const dx = (relief(px + 0.35, pz) - relief(px - 0.35, pz)) / 0.7;
+          const dz = (relief(px, pz + 0.35) - relief(px, pz - 0.35)) / 0.7;
           const length = Math.hypot(dx, 1, dz);
           normals[at * 3] = -dx / length;
           normals[at * 3 + 1] = 1 / length;

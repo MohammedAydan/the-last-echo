@@ -9,7 +9,7 @@
  *
  * Three surfaces exist, in this order of authority for a given x/z:
  *  1. the floor of a cut (an excavation's displaced floor, a trench's slab),
- *  2. the plateau itself, `groundRelief`, which fades to nothing within three
+ *  2. the plateau itself, `createRelief`, which fades to nothing within three
  *     metres of a cut edge so a trench wall stays a clean cut,
  *  3. nothing: a point inside a cut rectangle but outside its floor is on the
  *     ledge ring, where the visible surface is the cut's upper wall band. That
@@ -17,7 +17,7 @@
  *     rim.
  */
 import type { StructureSpec } from "@echo/shared-contracts";
-import { groundRelief, type Cut } from "./site.js";
+import { createRelief, type Cut } from "@echo/terrain";
 import { pitFloorHeight } from "./structures.js";
 
 export interface Bounds {
@@ -116,6 +116,8 @@ export interface SupportContext {
   readonly bounds: Bounds;
   readonly cuts: readonly Cut[];
   readonly floors: readonly CutFloor[];
+  /** The plateau relief for this world, bound once instead of per query. */
+  readonly relief: (x: number, z: number) => number;
 }
 
 /**
@@ -132,11 +134,12 @@ export const restingY = (authoredY: number, support: number): number => authored
 export const supportContext = (
   structures: readonly StructureSpec[],
   bounds: Bounds,
-): SupportContext => ({
-  bounds,
-  cuts: structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor),
-  floors: cutFloors(structures),
-});
+): SupportContext => {
+  const cuts = structures
+    .filter((spec) => spec.kind === "excavation" || spec.kind === "trench")
+    .map(cutFor);
+  return { bounds, cuts, floors: cutFloors(structures), relief: createRelief({ bounds, cuts }) };
+};
 
 /**
  * Height of the surface directly under a point: a cut floor where one covers
@@ -150,5 +153,5 @@ export const supportAt = (x: number, z: number, context: SupportContext): number
     floor = Math.max(floor, candidate.height(lx, lz));
   }
   if (Number.isFinite(floor)) return floor;
-  return groundRelief(x, z, context.cuts, context.bounds);
+  return context.relief(x, z);
 };

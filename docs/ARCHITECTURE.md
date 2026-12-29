@@ -43,6 +43,12 @@ step.
 The test when choosing: *does this code touch numbers many times per frame, or walk
 a whole scene?* Rust. Does it move data between things? TypeScript.
 
+A package may land in TypeScript and be ported to Rust later. The port keeps the
+test suite unchanged and has to pass against both, and the TypeScript version is
+deleted in the pull request that makes the Rust one green. Moving working code is
+not a rewrite, and the oracle must never change in the same commit as the thing it
+checks. This is how `terrain` and `support` start.
+
 ### The WASM boundary
 
 - Crates build for `wasm32-unknown-unknown` with `wasm-bindgen`, and declare

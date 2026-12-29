@@ -7,7 +7,8 @@
  * orange used on survey markers, lamp housings and painted steel only).
  */
 import { Color, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
-import { colourTexture, fbm, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
+import { fbm } from "@echo/terrain";
+import { colourTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
 
 interface Surface {
   readonly colour: Texture;

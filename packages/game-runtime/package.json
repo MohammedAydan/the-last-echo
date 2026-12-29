@@ -23,6 +23,7 @@
     "@echo/narrative": "workspace:*",
     "@echo/persistence": "workspace:*",
     "@echo/shared-contracts": "workspace:*",
+    "@echo/terrain": "workspace:*",
     "@echo/ui": "workspace:*",
     "playcanvas": "2.25.0"
   },
