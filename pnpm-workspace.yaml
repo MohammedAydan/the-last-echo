@@ -2,6 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
   - "tools/*"
+  - "packages/masonry/src/ci"
 
 # pnpm 12 skips dependency lifecycle scripts unless approved here.
 # esbuild needs its postinstall to place the platform binary that Vite runs on.

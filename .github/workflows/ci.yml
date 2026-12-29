@@ -166,3 +166,29 @@ jobs:
             apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
             apps/desktop/src-tauri/target/release/bundle/msi/*.msi
           retention-days: 14
+
+  masonry-checker:
+    name: Masonry checker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # The checker is its own package with its own tsconfig, so it typechecks
+      # and tests on its own rather than through the kit's `tsc -b`.
+      - name: Typecheck the checker
+        run: pnpm --filter @echo/masonry-ci typecheck
+
+      - name: Nine guards, red then green
+        run: pnpm --filter @echo/masonry-ci test
