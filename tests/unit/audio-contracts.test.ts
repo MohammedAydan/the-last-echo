@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadLevel, validateAgainstSchema } from "@echo/level-loader";
 import { knownStoryTriggerIds } from "@echo/narrative";
 import { createDefaultInteractions } from "@echo/gameplay";
-import type { AssetRegistry } from "@echo/shared-contracts";
+import { audioEventDefinition, type AssetRegistry } from "@echo/shared-contracts";
 import { clone, loadGizaLevel, loadRegistry } from "../helpers/repo.js";
 
 /**
@@ -26,7 +26,7 @@ const issuesFor = (mutate: (manifest: Record<string, unknown>) => void) => {
 
 const emitter = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   id: "camp_bed",
-  event: "audio.ambience.camp",
+  event: "audio.ambience.generator",
   position: [0, 1, 4],
   loop: true,
   ...overrides,
@@ -154,5 +154,17 @@ describe("asset registry triangle counts", () => {
   it("validates the registry the game actually ships", () => {
     const typed: AssetRegistry = loadRegistry();
     expect(validateAgainstSchema("assetRegistry", typed)).toEqual([]);
+  });
+});
+
+describe("the synthesised camp bed stays deleted", () => {
+  it("has no audio.ambience.camp event and no asset behind it", () => {
+    // It was a continuous noise wash with zero events above median +6 dB, and it
+    // sat under a camp that now has a real generator, voices, fire and tent
+    // flaps with their own positions. Removing it is the fix; the guard is so
+    // nobody brings it back by accident.
+    expect(audioEventDefinition("audio.ambience.camp" as never)).toBeUndefined();
+    const registry = loadGizaLevel() as { audioEmitters?: readonly { event: string }[] };
+    expect((registry.audioEmitters ?? []).some((emitter) => emitter.event === "audio.ambience.camp")).toBe(false);
   });
 });

@@ -2110,18 +2110,6 @@
       "maxDistance": 25
     },
     {
-      "id": "camp_air",
-      "event": "audio.ambience.camp",
-      "position": [
-        -6.0,
-        0.6,
-        11.0
-      ],
-      "loop": true,
-      "gainDb": -9,
-      "maxDistance": 30
-    },
-    {
       "id": "wind_over_cut",
       "event": "audio.ambience.wind_open",
       "position": [

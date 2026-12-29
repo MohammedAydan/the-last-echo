@@ -243,16 +243,6 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     loop: true,
   },
   {
-    id: event("audio.ambience.camp"),
-    bus: "ambience",
-    variants: [asset("audio.ambience.camp_v1")],
-    gainDb: -14,
-    pitchJitterCents: 0,
-    spatial: false,
-    maxDistance: 0,
-    loop: true,
-  },
-  {
     id: event("audio.ambience.generator"),
     bus: "ambience",
     variants: [asset("audio.ambience.generator_petrol_pd")],
