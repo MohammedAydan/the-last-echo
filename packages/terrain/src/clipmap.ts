@@ -201,12 +201,19 @@ export const clipmapStats = (levels: readonly LevelGeometry[]): ClipmapStats => 
 /**
  * Which levels a moving viewer has invalidated, and where each one sits.
  *
- * A clipmap follows the viewer by snapping each level to its own cell grid and
- * translating the mesh by the remainder. Snapping every level on every cell
- * crossing would rebuild the whole surface thirty-three times a second at
- * walking pace — the hitch would land exactly when someone sprints — so this
- * tracks the snap per level, reports at most one level to rebuild per update,
- * and hands back the translation that covers the movement in between.
+ * A clipmap follows the viewer by snapping each level to its own cell grid.
+ * Snapping every level on every cell crossing would rebuild the whole surface
+ * thirty-three times a second at walking pace — the hitch would land exactly
+ * when someone sprints — so this tracks the snap per level and reports at most
+ * one level to rebuild per update.
+ *
+ * There is deliberately no translation between rebuilds. The geometry is built
+ * at the snap, so the snap is already where it is drawn; translating a mesh
+ * that is already on the grid moves the ground with the viewer instead of
+ * leaving it where it is. At the outer levels the remainder is up to half a
+ * 19.2 m cell, so the far ground slid 9.6 m and the plateau's edge was drawn
+ * 7.2 m out over the far field — a seam that moved as the player walked. The
+ * sub-cell remainder belongs to the snap, not to the mesh.
  */
 export interface LevelPlacement {
   readonly level: number;
@@ -221,8 +228,6 @@ export interface RecentreResult {
   readonly rebuild: number;
   /** Every level whose snap moved, innermost first. */
   readonly dirty: readonly number[];
-  /** Per-level translation, so the surface follows between rebuilds. */
-  readonly offsets: readonly (readonly [number, number])[];
   readonly placements: readonly LevelPlacement[];
 }
 
@@ -235,7 +240,6 @@ export const placeLevels = (
 ): RecentreResult => {
   const layout = levelLayout(config);
   const placements: LevelPlacement[] = [];
-  const offsets: (readonly [number, number])[] = [];
   let rebuild = -1;
   const dirty: number[] = [];
   for (const [index, { cell }] of layout.entries()) {
@@ -243,7 +247,6 @@ export const placeLevels = (
     const snapZ = snapTo(centre[1], cell);
     const before = previous[index];
     placements.push({ level: index, cell, snapX, snapZ });
-    offsets.push([centre[0] - snapX, centre[1] - snapZ]);
     // The innermost level goes stale first and is the one the player is
     // standing on, so it wins the single rebuild this update is allowed.
     if (before !== undefined && (before.snapX !== snapX || before.snapZ !== snapZ)) {
@@ -251,5 +254,5 @@ export const placeLevels = (
       if (rebuild === -1) rebuild = index;
     }
   }
-  return { rebuild, dirty, offsets, placements };
+  return { rebuild, dirty, placements };
 };
