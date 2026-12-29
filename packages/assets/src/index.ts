@@ -41,3 +41,10 @@ export {
   type DimensionSource,
   type DimensionTable,
 } from "./dimensions.js";
+export {
+  DEFAULT_LOD_HYSTERESIS_METRES,
+  chooseLodTier,
+  type LodSelection,
+  type LodSelectionOptions,
+  type LodTier,
+} from "./lod.js";
