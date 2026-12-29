@@ -14,26 +14,27 @@ import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
 
 /**
- * The yarn, and therefore the UV scale of every cloth surface here.
+ * The UV scale of every cloth surface here, derived from what the map actually
+ * covers rather than from a guess about how many threads it draws.
  *
- * Two things were wrong before this. Every panel mapped 0..1 across itself, so
- * the weave was one size on a 5.6 m canopy and another on a 3 m tent wall: the
- * thread pitch was whatever the panel happened to be. And the pitch itself came
- * out near 30 mm, which is a burlap grid, not canvas.
+ * The canopy's cloth does not render the procedural canvas field. `boot.ts` maps
+ * the `canvas` slot to `mat.fabric.canvas_01` and `adoptMaps` replaces the
+ * generated maps with that scan's, so what a player sees on this roof is the
+ * hessian scan at whatever scale these UVs give it. The scan is Poly Haven's
+ * `hessian_230`: its swatch is 268.75 x 267.20 mm of real cloth across one 0..1
+ * tile, and its weave is 1.09 x 1.55 mm. Provenance is scale.
  *
- * The pitch is the decision, so it is stated in metres and the UV scale is
- * derived from it rather than the other way round. A real tent canvas is finer
- * than this; 3.5 mm is the point where the weave still reads as cloth at the two
- * metres a player walks past a guy line, and stops being a mip-averaged wash.
- * These three numbers are a set: change one and the pitch moves, so the
- * arithmetic is spelled out rather than folded into a magic constant.
+ * The descriptor tiles the canvas map twice, so one repeat covers half the UV
+ * span: at 0.538 m the scan is reproduced at exactly its own physical size, and
+ * a thread on the canopy is the 1.09 mm it is on the cloth. The previous 0.25
+ * gave a 0.125 m repeat, which squeezed a 269 mm swatch into 125 mm and made the
+ * weave a sub-millimetre speckle that the mip chain averaged away — which is why
+ * the canopy had no weave at all to look at.
  */
-const THREAD_METRES = 0.0035;
-/** Threads the canvas height field draws across one tile (see materials.ts). */
-const THREADS_PER_TILE = 96;
+const SCAN_SWATCH_METRES = 0.269;
 /** The canvas descriptor tiles the map twice, so a tile covers half the UV span. */
 const CANVAS_TILING = 2;
-const WEAVE_TILE_METRES = THREAD_METRES * THREADS_PER_TILE * CANVAS_TILING;
+const WEAVE_TILE_METRES = SCAN_SWATCH_METRES * CANVAS_TILING;
 
 
 /**
@@ -1066,6 +1067,11 @@ const clothRoof = (
   }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
   cloth.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
 
@@ -1138,6 +1144,11 @@ const clothGable = (
   }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
   cloth.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
   return 1;
@@ -1186,6 +1197,11 @@ const clothWall = (
   }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
   cloth.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
   const hem: Point[] = [];
@@ -1297,6 +1313,11 @@ const clothValance = (
   }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
   cloth.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
   const hem: Point[] = [];
@@ -1377,6 +1398,11 @@ const canopyRoof = (ctx: StructureContext, parent: Entity, name: string, w: numb
   }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
   cloth.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
   const hem: Point[] = [];
