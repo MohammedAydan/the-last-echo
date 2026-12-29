@@ -12,6 +12,15 @@ import type { MaterialLibrary } from "./materials.js";
 
 export const SUN_AZIMUTH_DEG = 14;
 export const SUN_ELEVATION_DEG = 22;
+/**
+ * How far the sun's shadow map reaches, in metres.
+ *
+ * Exported because it is an invariant, not a taste: the caster budget in
+ * `boot.ts` decides which objects pay for a shadow draw, and a budget that
+ * reaches further than the map is paying for draws the map has no pixels to
+ * show. The two numbers are one number, so they are one constant.
+ */
+export const SUN_SHADOW_DISTANCE = 32;
 // The haze takes the dust colour measured from aarfontein_sunrise one degree
 // above the horizon on the anti-sun side, #c4a898, converted to linear because
 // that is the space the fog and the clear colour are applied in. The sun side
@@ -175,7 +184,7 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     // only source: it is the key, not the whole exposure.
     intensity: 1.05,
     castShadows: true,
-    shadowDistance: 32,
+    shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
     shadowType: SHADOW_PCF3,
     // shadowBias is in normalised depth, so it scales with the shadow camera's
