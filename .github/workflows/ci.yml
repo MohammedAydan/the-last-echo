@@ -44,6 +44,13 @@ jobs:
       - name: glTF validation (Khronos validator)
         run: pnpm validate:gltf
 
+      # The LOD chain and the triangle budget were audited only when someone
+      # remembered to run this: it measures each mesh's simplification floor and
+      # fails anything that cannot reach its budget. The checks were right and
+      # never ran, which is the same as not having them.
+      - name: Library audit (LOD chain and triangle budget)
+        run: pnpm audit:library
+
       - name: Production web build
         run: pnpm build
 

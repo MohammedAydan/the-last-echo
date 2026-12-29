@@ -12,9 +12,16 @@ import { duplicateIdsRule } from "./rules/duplicate-ids.js";
 import { licenceRule } from "./rules/licence.js";
 import { materialOnSurfaceRule } from "./rules/material-on-surface.js";
 import { scaleRule } from "./rules/scale.js";
+import { transformRule } from "./rules/transform.js";
 import type { Issue, Repo, Rule } from "./types.js";
 
-export const RULES: readonly Rule[] = [scaleRule, licenceRule, materialOnSurfaceRule, duplicateIdsRule];
+export const RULES: readonly Rule[] = [
+  scaleRule,
+  licenceRule,
+  materialOnSurfaceRule,
+  duplicateIdsRule,
+  transformRule,
+];
 
 export interface Report {
   readonly issues: readonly Issue[];
@@ -39,6 +46,7 @@ export { duplicateIdsRule } from "./rules/duplicate-ids.js";
 export { licenceRule } from "./rules/licence.js";
 export { materialOnSurfaceRule } from "./rules/material-on-surface.js";
 export { scaleRule } from "./rules/scale.js";
+export { transformRule } from "./rules/transform.js";
 export type {
   CatalogItem,
   DimensionDeclaration,
