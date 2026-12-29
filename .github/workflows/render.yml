@@ -52,7 +52,7 @@ jobs:
       # tents in one message rather than three.
       - name: Capture the viewpoints
         run: |
-          set -eu
+          set -euo pipefail
           for view in 3 6 7; do
             pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
           done
@@ -61,7 +61,7 @@ jobs:
       # is where a person actually stands to judge the relief.
       - name: Capture the wall close up
         run: |
-          set -eu
+          set -euo pipefail
           for view in 19 20; do
             pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
           done
