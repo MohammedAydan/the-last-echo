@@ -10,6 +10,7 @@ import { CollisionWorld, PlayerController, IDLE_INPUT, type PlayerInput, type Pl
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
+import { temporaryAccess, wallColliders } from "@echo/support";
 
 export interface PlayerRuntime {
   readonly controller: PlayerController;
@@ -42,16 +43,40 @@ export const createPlayerRuntime = (options: {
   level: ResolvedLevel;
   camera: Entity;
   interactions: InteractionRegistry;
+  /** The surface under a point: the one the props are placed on. */
+  ground: (x: number, z: number) => number;
 }): PlayerRuntime => {
-  const { app, canvas, level, camera, interactions } = options;
+  const { app, canvas, level, camera, interactions, ground } = options;
 
-  const colliders = (level.manifest.colliders ?? []).map((collider) => ({
+  const authored = (level.manifest.colliders ?? []).map((collider) => ({
     id: collider.id,
     min: collider.min,
     max: collider.max,
     surface: collider.surface,
   }));
-  const world = new CollisionWorld(colliders);
+  // A cut is a hole with a floor and sides. The floor comes from the structure
+  // rectangle through the ground function; the sides are generated from the same
+  // rectangle here, so a new excavation cannot be dug without walls.
+  const walls = wallColliders(level.manifest.structures ?? []).map((box) => ({
+    id: box.id,
+    min: box.min,
+    max: box.max,
+    surface: "stone" as const,
+  }));
+  // A temporary way down into the excavation until the stone stairs land. It is
+  // generated from the level's own structure rectangle and it disappears on its
+  // own the moment the level contains the real stairs.
+  const access = temporaryAccess(level.manifest.structures ?? []).map((box) => ({
+    id: box.id,
+    min: box.min,
+    max: box.max,
+    surface: "stone" as const,
+  }));
+  // The colliders are obstacles: authored ones, the walls of every cut, and the
+  // temporary way in. What is under the feet when nothing is blocking is the
+  // ground, and it comes from the scene so the player walks on the same surface
+  // the props rest on.
+  const world = new CollisionWorld([...authored, ...walls, ...access], ground);
 
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)

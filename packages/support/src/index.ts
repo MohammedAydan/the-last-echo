@@ -152,3 +152,145 @@ export const supportAt = (x: number, z: number, context: SupportContext): number
   if (Number.isFinite(floor)) return floor;
   return context.relief(x, z);
 };
+
+/**
+ * Where the stairs go through the pit's west wall.
+ *
+ * The stone stairs are 1.40 m wide in z, from z 3.90 to 5.30, running along x
+ * from the plateau at 1.40 to the floor at 5.00. The gap is 1.70 m so a 0.35 m
+ * capsule passes with clearance at both edges instead of grazing them, and it
+ * is a constant because the wall and the stairs must agree on it: the stairs
+ * are not in the repository yet, and when they land they sit in this opening.
+ */
+const ACCESS_GAP = { z0: 3.75, z1: 5.45 } as const;
+
+/** A box that blocks movement, in world axes. */
+export interface WallBox {
+  readonly id: string;
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+}
+
+/**
+ * The walls of a cut, generated from the same rectangle its floor comes from.
+ *
+ * A cut is a hole: it has a floor and it has sides. The floor was modelled and
+ * the sides were not, so a player who got down into the excavation could walk
+ * straight out through the wall it was dug into. That is the same class of
+ * defect as the floor being missing from the collision world, and it is worse
+ * to watch: falling through the ground looks broken, walking through a wall
+ * looks like a feature.
+ *
+ * Each wall stands on the floor rectangle, from the floor to the plateau, and
+ * is cut into segments so a rotated cut still gets a wall that follows it: the
+ * collision world only understands boxes in world axes, so a long diagonal wall
+ * is approximated by short ones. A segment is at most `segment` metres of the
+ * wall it replaces.
+ */
+export const wallColliders = (structures: readonly StructureSpec[], segment = 2): readonly WallBox[] => {
+  const boxes: WallBox[] = [];
+  const halfThickness = 0.15;
+  for (const floor of cutFloors(structures)) {
+    const spec = structures.find((candidate) => candidate.id === floor.id);
+    if (spec === undefined) continue;
+    const top = spec.position[1];
+    const bottom = top - spec.size[1] - 0.2;
+    const yaw = (floor.yaw * Math.PI) / 180;
+    const cos = Math.cos(yaw);
+    const sin = Math.sin(yaw);
+    const toWorld = (lx: number, lz: number): readonly [number, number] => [
+      floor.centreX + lx * cos + lz * sin,
+      floor.centreZ - lx * sin + lz * cos,
+    ];
+    // Four sides of the floor rectangle, each in the cut's own frame.
+    const sides: ReadonlyArray<readonly [number, number, number, number]> = [
+      [-floor.halfX, -floor.halfZ, floor.halfX, -floor.halfZ],
+      [-floor.halfX, floor.halfZ, floor.halfX, floor.halfZ],
+      [-floor.halfX, -floor.halfZ, -floor.halfX, floor.halfZ],
+      [floor.halfX, -floor.halfZ, floor.halfX, floor.halfZ],
+    ];
+    sides.forEach(([ax, az, bx, bz], sideIndex) => {
+      // The way in is a gap in the wall, not a wall with steps leaning on it.
+      // The gap is exact rather than a dropped segment: the wall is built over
+      // the ranges of this side that are not the gap, so a 1.70 m opening stays
+      // 1.70 m whatever the segment length is.
+      // The gap is authored in world z and this side is walked in the cut's own
+      // frame, so it is moved into that frame first. The pit is unrotated, and a
+      // rotated cut with a gap would need the gap rotated with it.
+      const gap = sideIndex === 2 && floor.id === "pit_main" && floor.yaw === 0 ? ACCESS_GAP : null;
+      const runs: ReadonlyArray<readonly [number, number]> = gap === null
+        ? [[0, 1]]
+        // Each wall box is halfThickness wider than the run it is built from, so
+        // the run stops halfThickness short of the opening: the gap the player
+        // walks through is the gap in the wall's faces, not the gap in the
+        // numbers that generated it.
+        : [
+            [0, (gap.z0 - halfThickness - floor.centreZ - az) / (bz - az)],
+            [(gap.z1 + halfThickness - floor.centreZ - az) / (bz - az), 1],
+          ];
+      for (const [runStart, runEnd] of runs) {
+        const length = Math.hypot(bx - ax, bz - az) * (runEnd - runStart);
+        if (length <= 0) continue;
+        const count = Math.max(1, Math.ceil(length / segment));
+        for (let index = 0; index < count; index += 1) {
+          const t0 = runStart + ((runEnd - runStart) * index) / count;
+          const t1 = runStart + ((runEnd - runStart) * (index + 1)) / count;
+          const [x0, z0] = toWorld(ax + (bx - ax) * t0, az + (bz - az) * t0);
+          const [x1, z1] = toWorld(ax + (bx - ax) * t1, az + (bz - az) * t1);
+          boxes.push({
+            id: `${floor.id}_wall_${sideIndex}_${index}`,
+            min: [Math.min(x0, x1) - halfThickness, bottom, Math.min(z0, z1) - halfThickness],
+            max: [Math.max(x0, x1) + halfThickness, top, Math.max(z0, z1) + halfThickness],
+          });
+        }
+      }
+    });
+  }
+  return boxes;
+};
+
+/**
+ * A temporary way down into the excavation, and it is meant to look temporary.
+ *
+ * The pit is 2.5 m deep and 13 of the level's interactive props are on its
+ * floor, so a sealed pit is a game whose first real interaction cannot be
+ * walked to. The stone stairs are designed (12 steps, 0.22 rise, 0.30 tread)
+ * and belong to the masonry kit, so this is a staircase of boxes generated from
+ * the same floor rectangle as the walls, named so nobody mistakes it for the
+ * real thing.
+ *
+ * It must not outlive them. `temporaryAccess` returns nothing once the level
+ * contains a structure whose id or model names the real stairs, and a test
+ * fails if both exist at once: a temporary way in that survives the real one is
+ * two ways in, which is how a level ends up with a staircase to nowhere.
+ */
+export const temporaryAccess = (structures: readonly StructureSpec[]): readonly WallBox[] => {
+  const permanent = structures.some((spec) => /stairs?/i.test(spec.id) || /stairs?/i.test(String(spec.model ?? "")));
+  if (permanent) return [];
+  const boxes: WallBox[] = [];
+  for (const floor of cutFloors(structures)) {
+    if (floor.id !== "pit_main") continue;
+    const spec = structures.find((candidate) => candidate.id === floor.id);
+    if (spec === undefined) continue;
+    const top = spec.position[1];
+    const bottom = top - spec.size[1] - 0.2;
+    const rise = 0.22;
+    const tread = 0.3;
+    const steps = Math.max(1, Math.ceil((top - (bottom + 0.2)) / rise));
+    // The same run the stone stairs are designed on: from the plateau at x 1.40
+    // down to the floor at 5.00, through the gap in the west wall, 1.40 m wide
+    // in z. The temporary one is boxes, and it is measured against the same
+    // numbers so the real one drops into the same hole.
+    const startX = 1.4;
+    for (let index = 0; index < steps; index += 1) {
+      const x0 = startX + index * tread;
+      const y = top - (index + 1) * rise;
+      boxes.push({
+        id: `temp_access_pit_step_${index}`,
+        min: [x0, bottom, 3.9],
+        max: [x0 + tread, y, 5.3],
+      });
+    }
+  }
+  return boxes;
+};
