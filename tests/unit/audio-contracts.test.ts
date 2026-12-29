@@ -123,7 +123,7 @@ describe("asset registry triangle counts", () => {
 
   it("accepts a ready audio asset that states no triangle count", () => {
     const data = registry();
-    expect(find(data, "audio.footstep.sand_v1").kind).toBe("audio");
+    expect(find(data, "audio.footstep.sand_cc0_v1").kind).toBe("audio");
     expect(validateAgainstSchema("assetRegistry", data)).toEqual([]);
   });
 

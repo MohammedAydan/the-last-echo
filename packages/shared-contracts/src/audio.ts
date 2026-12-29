@@ -40,9 +40,6 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
       asset("audio.footstep.sand_cc0_v1"),
       asset("audio.footstep.sand_cc0_v2"),
       asset("audio.footstep.sand_cc0_v3"),
-      asset("audio.footstep.sand_v1"),
-      asset("audio.footstep.sand_v2"),
-      asset("audio.footstep.sand_v3"),
     ],
     gainDb: -6,
     pitchJitterCents: 70,
@@ -235,7 +232,10 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.ambience.wind_open"),
     bus: "ambience",
-    variants: [asset("audio.ambience.wind_calm_pd"), asset("audio.ambience.wind_desert_cc0"), asset("audio.ambience.wind_desert_ccby"), asset("audio.ambience.wind_open_v1")],
+    // The synthesised copy is out of the pool: its centroid was 2825 Hz against
+    // 975, 1104 and 254 for the three real beds, so one play in four was a hiss
+    // nearly two octaves too bright in the dominant bed of the level.
+    variants: [asset("audio.ambience.wind_calm_pd"), asset("audio.ambience.wind_desert_cc0"), asset("audio.ambience.wind_desert_ccby")],
     gainDb: -8,
     pitchJitterCents: 0,
     spatial: false,
