@@ -857,15 +857,21 @@ const main = async (): Promise<void> => {
       const scale16 = await pixelsPerMetre();
       await lookDown(8);
       const scale8 = await pixelsPerMetre();
-      const ratio = scale16.value / scale8.value;
+      // Pixels per metre falls as distance rises, so the check is 8 m over 16 m.
+      // The distances are the camera's own eye-to-ground distance, which is the
+      // requested height plus the 1.7 m eye height: the request says 16 and 8 and
+      // the measurement says 17.7 and 9.7, and both are printed so the difference
+      // is visible rather than surprising.
+      const ratio = scale8.value / scale16.value;
       if (!(ratio > 1.8 && ratio < 2.2)) {
         throw new Error(
-          `topdown: the scale is not linear in distance; 16 m over 8 m gave ${ratio.toFixed(3)} where 2 is expected ` +
-            `(${scale16.value.toFixed(2)} px/m at ${scale16.distance} m, ${scale8.value.toFixed(2)} px/m at ${scale8.distance} m)`,
+          `topdown: the scale is not linear in distance; 8 m over 16 m gave ${ratio.toFixed(3)} where 2 is expected ` +
+            `(${scale8.value.toFixed(2)} px/m at ${scale8.distance} m measured for a requested 8, ` +
+            `${scale16.value.toFixed(2)} px/m at ${scale16.distance} m measured for a requested 16)`,
         );
       }
       if (!(scale16.value > 5 && scale16.value < 500)) {
-        throw new Error(`topdown: ${scale16.value.toFixed(1)} px per metre at 16 m is not a plausible scale for a ${scale16.fov} degree camera`);
+        throw new Error(`topdown: ${scale16.value.toFixed(1)} px per metre at ${scale16.distance} m is not a plausible scale for a ${scale16.fov} degree camera`);
       }
 
       await lookDown(16);
