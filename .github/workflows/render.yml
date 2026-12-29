@@ -88,6 +88,13 @@ jobs:
           set -eu
           pnpm shots -- --from 21 --to 21 --probe ground 2>&1 | tee "reports/capture-21-sweep.txt"
 
+      # The kill test for the premise: if the band on the tent's own wall
+      # survives with the sun not casting, it was never a runtime shadow.
+      - name: Capture the tent with the sun not casting
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 21 --to 21 --shadows off 2>&1 | tee "reports/capture-21-noshadow.txt"
+
       - name: Capture the tent with the shadow bias zeroed
         run: |
           set -o pipefail
@@ -102,7 +109,8 @@ jobs:
           for frame in reports/giza-06-camp-wide.png reports/giza-21-tent-shadow.png \
             reports/giza-21-tent-shadow-ground-own-caster.png \
             reports/giza-21-tent-shadow-ground-slab-pit.png \
-            reports/giza-21-tent-shadow-ground-20-plain.png; do
+            reports/giza-21-tent-shadow-ground-20-plain.png \
+            reports/giza-21-tent-shadow-noshadow.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
