@@ -369,6 +369,38 @@ const strataRing = (
  * is: a flat plane of one colour is the single loudest blockout tell in the
  * frame, and it is directly under the camera in every pit shot.
  */
+/**
+ * The dug floor's height at a point in the structure's own frame.
+ *
+ * Exported because placement asks the same question: a bucket authored on the
+ * pit floor has to stand on the surface the mesh draws, undulation and ruts
+ * included, or it hovers a few centimetres over the dips.
+ */
+export const pitFloorHeight = (
+  w: number,
+  d: number,
+  floorY: number,
+  x: number,
+  z: number,
+): number => {
+  const u = x / 5.3;
+  const v = z / 5.3;
+  // A dug floor is uneven at the scale of a spade: eight to ten centimetres
+  // between the high spots and the low, plus the fine chop of the trowel.
+  const swell =
+    Math.sin(u * 2.7) * Math.sin(v * 2.1) * 0.07 +
+    Math.sin(u * 6.3 + 1.2) * 0.035 +
+    Math.sin(v * 8.1 + 0.4) * 0.028 +
+    Math.sin((u + v) * 12.1 + 2.2) * 0.015 +
+    Math.sin((u - v) * 19.7 + 0.9) * 0.008;
+  // Feet and barrow wheels pack the middle of a floor down.
+  const trodden = -0.06 * Math.exp(-((x * x) / (w * w * 0.18) + (z * z) / (d * d * 0.18)));
+  // Two ruts, where the barrow runs to the ramp.
+  const rut =
+    -0.05 * Math.exp(-(((z - 0.85) / 0.22) ** 2)) - 0.05 * Math.exp(-(((z - 1.25) / 0.22) ** 2));
+  return floorY + swell + trodden + rut;
+};
+
 const pitFloor = (
   ctx: StructureContext,
   group: Entity,
@@ -384,24 +416,7 @@ const pitFloor = (
   const indices: number[] = [];
   const colors: number[] = [];
 
-  const height = (x: number, z: number): number => {
-    const u = x / 5.3;
-    const v = z / 5.3;
-    // A dug floor is uneven at the scale of a spade: eight to ten centimetres
-    // between the high spots and the low, plus the fine chop of the trowel.
-    const swell =
-      Math.sin(u * 2.7) * Math.sin(v * 2.1) * 0.07 +
-      Math.sin(u * 6.3 + 1.2) * 0.035 +
-      Math.sin(v * 8.1 + 0.4) * 0.028 +
-      Math.sin((u + v) * 12.1 + 2.2) * 0.015 +
-      Math.sin((u - v) * 19.7 + 0.9) * 0.008;
-    // Feet and barrow wheels pack the middle of a floor down.
-    const trodden = -0.06 * Math.exp(-((x * x) / (w * w * 0.18) + (z * z) / (d * d * 0.18)));
-    // Two ruts, where the barrow runs to the ramp.
-    const rut =
-      -0.05 * Math.exp(-(((z - 0.85) / 0.22) ** 2)) - 0.05 * Math.exp(-(((z - 1.25) / 0.22) ** 2));
-    return floorY + swell + trodden + rut;
-  };
+  const height = (x: number, z: number): number => pitFloorHeight(w, d, floorY, x, z);
 
   const point = (column: number, row: number): readonly [number, number, number] => {
     const x = -w / 2 + (w * column) / columns;

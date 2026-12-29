@@ -20,12 +20,12 @@ import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMa
 const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
-import type { StructureSpec } from "@echo/shared-contracts";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, groundRelief, horizonColour, type Cut, type GroundSurface } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type Cut, type GroundSurface } from "./visuals/site.js";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
+import { cutFor, restingY, supportAt, supportContext } from "./visuals/support.js";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
@@ -84,19 +84,6 @@ const standInMaterial = (colour: Color, emissive: boolean): StandardMaterial => 
   if (emissive) material.emissive = new Color(colour.r * 0.35, colour.g * 0.35, colour.b * 0.35);
   material.update();
   return material;
-};
-
-/** Axis-aligned hole in the plateau for a structure that is cut into it. */
-const cutFor = (spec: StructureSpec): Cut => {
-  const yaw = ((spec.yaw ?? 0) * Math.PI) / 180;
-  const halfW = (Math.abs(Math.cos(yaw)) * spec.size[0] + Math.abs(Math.sin(yaw)) * spec.size[2]) / 2;
-  const halfD = (Math.abs(Math.sin(yaw)) * spec.size[0] + Math.abs(Math.cos(yaw)) * spec.size[2]) / 2;
-  return {
-    x0: spec.position[0] - halfW,
-    x1: spec.position[0] + halfW,
-    z0: spec.position[2] - halfD,
-    z1: spec.position[2] + halfD,
-  };
 };
 
 export const buildScene = (
@@ -218,8 +205,13 @@ export const buildScene = (
   // Everything that stands on the ground asks this, so the relief has to be in
   // it: a prop placed on the flat plane would float over the ridge or sink into
   // it by up to 35 cm.
+  // A prop stands on whatever is under it: the pit floor inside the dig, the
+  // plateau elsewhere, the far ground past the world edge. Before this existed,
+  // every prop was placed on the plateau height even when it stood over the
+  // excavation, which is why the pit's props hung in the air.
+  const support = supportContext(structures, bounds);
   const heightAt = (x: number, z: number): number => {
-    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return groundRelief(x, z, cuts, bounds);
+    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return supportAt(x, z, support);
     return terrain === null ? 0 : terrain.heightAt(x, z);
   };
   // The haze dunes exist to hide the join between a procedural gradient and the
@@ -260,14 +252,13 @@ export const buildScene = (
       // there floats or sinks.
       loaded.setPosition(
         entity.position[0],
-        entity.position[1] + heightAt(entity.position[0], entity.position[2]),
+        restingY(entity.position[1], heightAt(entity.position[0], entity.position[2])),
         entity.position[2],
       );
       // The entity carries the level's id, so per-entity rules (the shadow
       // caster override, for one) can find it by name instead of guessing at
       // whatever name the model file happened to have.
       loaded.name = entity.id;
-      loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
       loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw, 0);
       loaded.setLocalScale(scale, scale, scale);
       loaded.forEach((node) => {
