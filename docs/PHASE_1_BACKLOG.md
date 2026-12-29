@@ -47,3 +47,28 @@ be picked up without re-deriving the problem.
    9 sourced assets carry scalar factors only, and 3 project originals are flat
    by design. No asset that had maps lost them. The flat look of the wall came
    from `diffuseVertexColor` being false, which was fixed in Phase 0.
+
+## Rendering, found in the final Phase 0 render
+
+9. **The sandbags cast no shadow at all.** Measured in frame 20: the stack sits
+   at p25-p75 = 155-162 luminance, a 7-level spread across 86 bags, where a real
+   stack varies far more because the bags touch. The cause is the shadow budget,
+   not ambient occlusion. The four filled bag assets measure 0.50x0.15x0.30,
+   0.48x0.14x0.31, 0.52x0.16x0.29 and 0.50x0.13x0.30 metres, so their thinnest
+   axis is 0.13-0.16 m against the level's `shadowMinExtent` of 0.25 m, and
+   `createShadowBudget` clears `castShadows` on anything smaller
+   (`packages/game-runtime/src/visuals/shadow-budget.ts`, the size rule). The
+   render says the same thing from the other side: frame 20 reports 76 visible
+   casters in total, fewer than the 86 bags alone. AO is not the cause and there
+   is none to wire - the four bag GLBs ship base colour, metallic-roughness and
+   normal only (three images each, no `occlusionTexture`), and the registry's 25
+   AO-carrying assets are not sandbags. The mechanism to fix it already exists:
+   a per-asset `shadowCaster: true`, which the registry currently sets on
+   `prop.sandbag.scan_01..04` - the scans, not the assets the level places.
+   Setting it on `prop.sandbag.filled_01..04`, or lowering `shadowMinExtent`,
+   needs the shadow draw cost measured before either is kept.
+
+10. **Every sandbag is one colour.** Real hessian varies with age, damp and dirt;
+    all 86 bags in frame 20 render at a 7-level luminance spread (p25-p75
+    155-162), which is that baseline to beat. Cheap fix is a per-instance tint
+    or a UV-varied grime pass over the generated hessian. Not started.
