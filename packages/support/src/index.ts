@@ -358,3 +358,28 @@ export const temporaryAccess = (structures: readonly StructureSpec[]): readonly 
   }
   return boxes;
 };
+
+/**
+ * The surface the level draws, and the only one anything samples.
+ *
+ * The plateau carries wind ripples near the camp; a cut floor does not, because
+ * it is a dug floor and the clipmap does not draw over it at all. This is the
+ * one function that knows both, so the mesh, the props and anything else that
+ * asks where the ground is get the same answer.
+ *
+ * It exists because they used to disagree. The clipmap drew `supportAt +
+ * ripples` while props were placed on `supportAt`, so every prop within the
+ * ripple field stood up to 2.5 cm under the ground it was standing on: small
+ * enough to look like nothing, large enough to read as wrong once you notice.
+ */
+export const groundSurface = (
+  context: SupportContext,
+  ripple: (x: number, z: number) => number,
+): ((x: number, z: number) => number) => {
+  const inside = (x: number, z: number): boolean =>
+    context.cuts.some((cut) => x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1);
+  return (x, z) => {
+    const height = supportAt(x, z, context);
+    return inside(x, z) ? height : height + ripple(x, z);
+  };
+};
