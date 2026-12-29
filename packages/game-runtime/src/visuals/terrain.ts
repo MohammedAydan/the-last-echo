@@ -18,7 +18,8 @@
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
 import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
-import { colourTexture, fbm, sampleField } from "./textures.js";
+import { fbm } from "@echo/terrain";
+import { colourTexture, sampleField } from "./textures.js";
 
 export interface HeightField {
   /** Samples along x. */

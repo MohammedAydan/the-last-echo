@@ -1,0 +1,16 @@
+/**
+ * @echo/terrain — heightfield sampling and periodic noise.
+ *
+ * Landed in TypeScript first, with the existing noise moved unchanged, so the
+ * port to `crates/terrain` can be checked against a suite that already passes.
+ * See docs/ARCHITECTURE.md section 2 on landing order.
+ */
+export { fbm, mod } from "./noise.js";
+export {
+  createRelief,
+  RELIEF_SPAN,
+  RELIEF_WARP,
+  type Bounds,
+  type Cut,
+  type ReliefWorld,
+} from "./relief.js";
