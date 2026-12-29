@@ -13,6 +13,7 @@ const base: MaterialDescriptor = {
   id: "test.sand",
   family: "ground",
   surface: "sand",
+  albedoSource: "map",
   tiling: 1,
   gloss: 0.1,
   metalness: 0,
@@ -100,6 +101,28 @@ describe("coverage numbers have to say where they came from", () => {
   });
 });
 
+describe("a surface with no colour is an error, not a white mesh", () => {
+  it("rejects a material with no surface and no albedo reference", () => {
+    const problems = problemsWith(withChanges({ surface: null, albedoSource: "map" }));
+    expect(problems.join(" ")).toMatch(/no surface and no albedo reference|no surface: nothing will be drawn/);
+  });
+
+  it("rejects a pure white reference used as a placeholder", () => {
+    const problems = problemsWith(
+      withChanges({
+        surface: null,
+        albedoSource: "reference",
+        channels: { ...base.channels, albedo: { role: "pigment", reference: { r: 255, g: 255, b: 255 }, note: "x" } },
+      }),
+    );
+    expect(problems.join(" ")).toMatch(/pure white: that is a placeholder/);
+  });
+
+  it("rejects a map on a material that has no surface to map", () => {
+    expect(problemsWith(withChanges({ surface: null, albedoSource: "map" })).join(" ")).toMatch(/no surface/);
+  });
+});
+
 describe("vertex colour", () => {
   it("passes the requirement through for the adapter to honour", () => {
     expect(vertexColourRequirement(withChanges({ vertexColour: "rgb" }))).toBe("rgb");
@@ -107,7 +130,7 @@ describe("vertex colour", () => {
   });
 
   it("accepts vertex colour on a material with no map: it tints the diffuse", () => {
-    expect(problemsWith(withChanges({ vertexColour: "rgb", surface: null }))).toEqual([]);
+    expect(problemsWith(withChanges({ vertexColour: "rgb", surface: null, albedoSource: "reference" }))).toEqual([]);
   });
 });
 

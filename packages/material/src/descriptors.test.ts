@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MATERIALS, materialById, problemsWith, TINTS } from "./index.js";
+import { linearLuminance, MATERIALS, materialById, MIN_REFLECTANCE, problemsWith, TINTS } from "./index.js";
 
 /**
  * The library's own audit.
@@ -10,15 +10,25 @@ import { MATERIALS, materialById, problemsWith, TINTS } from "./index.js";
  * whose known faults are written down is a library that can be trusted about the
  * rest.
  */
-const known: readonly { readonly id: string; readonly match: RegExp; readonly why: string }[] = [
-  {
-    id: "steel",
-    match: /reflectance 0\.0\d+ linear is under the 0\.35 floor/,
-    why:
-      "the steel tint is (78, 82, 86) at metalness 0.72, which is 0.08 linear: the same fault as the compass, " +
-      "and the same fix — a real steel reflectance, raised in the renderer's adapter in the follow-up commit",
-  },
-];
+interface KnownFault {
+  readonly id: string;
+  readonly match: RegExp;
+  /** What the fault is. */
+  readonly why: string;
+  /** What is being done about it, named. */
+  readonly fix: string;
+}
+
+/**
+ * Faults that are understood and waiting on a named fix.
+ *
+ * The list is empty, and that is the point. Steel was on it for one commit — the
+ * same "a metal's albedo is its reflectance" fault as the compass — and it was
+ * fixed rather than parked. An entry here is a promise with a fix attached; the
+ * test below fails on the count, so adding one instead of fixing it does not
+ * pass.
+ */
+const known: readonly KnownFault[] = [];
 
 describe("the material library", () => {
   it("has an id for every entry and no duplicates", () => {
@@ -34,20 +44,36 @@ describe("the material library", () => {
     }
   });
 
-  it("reports exactly the problems it knows about, and no others", () => {
+  it("has no faults at all: the known-fault list is empty", () => {
     const found = MATERIALS.flatMap((material) =>
       problemsWith(material).map((problem) => ({ id: material.id, problem })),
     );
-    const unexpected = found.filter((entry) => !known.some((k) => k.id === entry.id && k.match.test(entry.problem)));
-    expect(unexpected).toEqual([]);
+    expect(known).toHaveLength(0);
+    expect(found).toEqual([]);
+  });
+
+  it("keeps every known fault a promise with a reason and a named fix", () => {
     for (const entry of known) {
-      expect(found.some((f) => f.id === entry.id && entry.match.test(f.problem)), `${entry.id} is no longer flagged`).toBe(true);
+      expect(entry.why.length).toBeGreaterThan(20);
+      expect(entry.fix.length).toBeGreaterThan(10);
     }
   });
 
-  it("has one metal, and it is the one with the known fault", () => {
-    const metals = MATERIALS.filter((material) => material.metalness >= 0.5).map((material) => material.id);
-    expect(metals).toEqual(["steel"]);
+  it("gives its one metal a reflectance it could actually reflect with", () => {
+    const metals = MATERIALS.filter((material) => material.metalness >= 0.5);
+    expect(metals.map((material) => material.id)).toEqual(["steel"]);
+    for (const metal of metals) {
+      expect(metal.channels.albedo.role).toBe("reflectance");
+      expect(linearLuminance(metal.channels.albedo.reference)).toBeGreaterThanOrEqual(MIN_REFLECTANCE);
+    }
+  });
+
+  it("states where every surface gets its colour", () => {
+    for (const material of MATERIALS) {
+      expect(["map", "reference"]).toContain(material.albedoSource);
+      if (material.surface === null) expect(material.albedoSource).toBe("reference");
+      else expect(material.albedoSource).toBe("map");
+    }
   });
 
   it("keeps the far dunes unlit and the lamps emissive", () => {

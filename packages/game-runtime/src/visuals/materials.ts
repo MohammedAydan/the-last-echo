@@ -316,8 +316,14 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
       height: steelHeight,
       normalStrength: 1.2,
       tint: (height, u, v) => {
-        const rust = fbm(u, v, 7, 2, 91.3) > 0.62 ? 1.35 : 1;
-        return scale(STEEL, rust * (0.82 + height * 0.3));
+        const worn = 0.82 + height * 0.3;
+        const base = scale(STEEL, worn);
+        // Rust is darker and warmer than the steel it sits on. The old tint
+        // brightened it, which only looked right while the steel itself was
+        // nearly black: on a real steel reflectance a bright patch reads as
+        // polish, not as corrosion.
+        if (fbm(u, v, 7, 2, 91.3) <= 0.62) return base;
+        return [base[0] * 0.86, base[1] * 0.58, base[2] * 0.44];
       },
     }),
     rope: surface(app, {

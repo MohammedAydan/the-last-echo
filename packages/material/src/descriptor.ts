@@ -74,11 +74,23 @@ export interface CoverageBudget {
 /** What the renderer must do with a descriptor's vertex colour declaration. */
 export type VertexColourChannel = "rgb" | null;
 
+/**
+ * Where the material's colour comes from.
+ *
+ * `map` means a texture carries it and the descriptor's reference is only what
+ * the map was authored to read at. `reference` means the colour is the surface,
+ * with no map at all. Saying which one is not bookkeeping: a material that fell
+ * through to white because nobody had decided was a white mesh two millimetres
+ * above the pit floor for as long as it existed.
+ */
+export type AlbedoSource = "map" | "reference";
+
 export interface MaterialDescriptor {
   readonly id: string;
   readonly family: MaterialFamily;
   /** The surface the material draws on: a generated set or a scanned set. */
   readonly surface: string | null;
+  readonly albedoSource: AlbedoSource;
   /** Texture repeats across one metre of surface, as the material was tuned. */
   readonly tiling: number;
   /** 0 matte to 1 mirror. The engine's glossiness, not its roughness. */
@@ -142,6 +154,18 @@ export const problemsWith = (descriptor: MaterialDescriptor): readonly string[] 
 
   if (descriptor.id.trim() === "") problems.push("id is empty");
   if (!Number.isFinite(descriptor.tiling) || descriptor.tiling <= 0) problems.push("tiling must be greater than 0");
+
+  // Where the colour comes from has to be a decision, not a fall-through.
+  if (descriptor.albedoSource === "map" && descriptor.surface === null) {
+    problems.push('albedo comes from a map but the material has no surface: nothing will be drawn');
+  }
+  if (descriptor.surface === null && descriptor.albedoSource !== "reference") {
+    problems.push('no surface and no albedo reference: the surface would render white');
+  }
+  const { r, g, b } = descriptor.channels.albedo.reference;
+  if (descriptor.albedoSource === "reference" && r === 255 && g === 255 && b === 255) {
+    problems.push("albedo reference is pure white: that is a placeholder, not a colour");
+  }
   if (!isShare(descriptor.gloss)) problems.push("gloss must be between 0 and 1");
   if (!isShare(descriptor.metalness)) problems.push("metalness must be between 0 and 1");
 
