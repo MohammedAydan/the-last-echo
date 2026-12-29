@@ -22,7 +22,7 @@ import {
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
-import { temporaryAccess, wallColliders } from "@echo/support";
+import { supersededColliders, temporaryAccess, wallColliders } from "@echo/support";
 import { createPlayerBody, type PlayerBody } from "./visuals/player-body.js";
 
 /**
@@ -93,21 +93,18 @@ export const createPlayerRuntime = (options: {
 }): PlayerRuntime => {
   const { app, canvas, level, camera, interactions, groundSample, colliders } = options;
 
-  // A structure's collider is generated from the manifest, so an authored box
-  // that describes the same structure is not a second opinion: it is a stale
-  // copy. The level's `tent_a_body` sits at z 8.5-11.5 and `tent_a` is at
-  // z 14.6, so keeping both puts a wall in open ground and leaves the tent
-  // walkable. The generated id is the structure's id plus `_body`, which is
-  // exactly the name the authored colliders were written with.
-  const generated = new Set(colliders.boxes.map((box) => box.id));
-  const authored = (level.manifest.colliders ?? [])
-    .filter((collider) => !generated.has(collider.id))
-    .map((collider) => ({
-      id: collider.id,
-      min: collider.min,
-      max: collider.max,
-      surface: collider.surface,
-    }));
+  // An authored box that a structure's footprint covers is a stale copy of that
+  // structure, not a second opinion. The level's `tent_a_body` sits at z 8.5-11.5
+  // while `tent_a` is at z 14.6, and `spoil_body` would stand in the way of the
+  // ramp that replaced it. Whatever survives the audit is something no structure
+  // describes — a prop's box, the pit rim — and it stays.
+  const audit = supersededColliders(level.manifest.structures ?? [], level.manifest.colliders ?? []);
+  const authored = audit.kept.map((collider) => ({
+    id: collider.id,
+    min: collider.min,
+    max: collider.max,
+    surface: collider.surface,
+  }));
   // A cut is a hole with a floor and sides. The floor comes from the structure
   // rectangle through the ground function; the sides are generated from the same
   // rectangle here, so a new excavation cannot be dug without walls.

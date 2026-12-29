@@ -50,7 +50,8 @@ import {
   type Vec3,
 } from "@echo/shared-contracts";
 import type { ReverbSpaceId } from "@echo/shared-contracts";
-import type { FootstepEvent } from "@echo/gameplay";
+import { stopFootstepEvent } from "@echo/gameplay";
+import type { FootstepEvent, HaltEvent } from "@echo/gameplay";
 import type { SurfaceType } from "@echo/shared-contracts";
 import type { ResolvedLevel } from "@echo/level-loader";
 
@@ -239,6 +240,19 @@ export interface AudioRuntimeOptions {
    */
   readonly audioMeta?: (assetId: string) => { readonly loop?: boolean; readonly eventId?: string } | undefined;
 }
+
+/**
+ * A stop take plays at the level it was recorded at, less a little: the foot is
+ * already down and what is heard is the weight settling, not a second strike.
+ */
+const STOP_TRIM_DB = -3;
+
+/**
+ * A surface with no stop take borrows its own step, quieter and lower, so the
+ * end of a walk is heard as a settle rather than as a missing sound.
+ */
+const STOP_FALLBACK_TRIM_DB = -7;
+const STOP_FALLBACK_PITCH_CENTS = -70;
 
 const HISTORY = 24;
 const OUTPUT_SAMPLE_RATE = 24000;
@@ -950,6 +964,70 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
   };
 
   app.on("echo:footstep", onFootstep);
+
+  /**
+   * The footfall that ends a walk.
+   *
+   * A player who stops is the moment the world has to have weight. The event
+   * arrives with the surface, the foot, the position and the noise of the walk it
+   * ended, so this is the only handler the channel was missing: the controller
+   * emitted it, the audio runtime had nothing listening.
+   *
+   * Not every surface has a stop take — stone and gravel were recorded, sand was
+   * not — so a surface without one falls back to its own step take, quieter and
+   * a little lower. That is a compromise and the record says which path played:
+   * a stop that plays the wrong take is a lie, and a stop that plays nothing is
+   * the footsteps breaking, which is what the player hears either way.
+   */
+  const onHalt = (halt: HaltEvent): void => {
+    const stopId = stopFootstepEvent(halt.surface);
+    const stop = audioEventDefinition(stopId);
+    const hasStopTake = stop !== undefined && stop.variants.length > 0;
+    const target = ensureContext();
+    if (target === null || graph === null) return;
+    const listener = options.listener().position;
+    const occlusion = occlusionFor(halt.position, listener);
+    const resolved = stepPlayback({
+      surface: halt.surface,
+      noise: halt.noise,
+      position: halt.position,
+      listener,
+      occlusion,
+      strideIndex,
+      ...(hasStopTake ? { eventId: stopId } : {}),
+    });
+    if (resolved === null) return;
+    const buffer = buffers.get(resolved.assetId);
+    if (buffer === undefined) {
+      void loadBuffer(resolved.assetId);
+      return;
+    }
+    const trimDb = hasStopTake ? STOP_TRIM_DB : STOP_FALLBACK_TRIM_DB;
+    const scheduled = scheduleBuffer(
+      graph,
+      buffer,
+      resolved.definition,
+      {
+        position: halt.position,
+        gainDb: resolved.gainDb - resolved.definition.gainDb + trimDb,
+        pitchCents: resolved.pitchCents + (hasStopTake ? 0 : STOP_FALLBACK_PITCH_CENTS),
+        occlusion,
+      },
+      target.currentTime + 0.005,
+    );
+    record({
+      eventId: resolved.eventId,
+      assetId: resolved.assetId,
+      gain: scheduled.gain,
+      cutoffHz: scheduled.cutoffHz,
+      distance: scheduled.distance,
+      occlusion: scheduled.occlusion,
+      atMs: performance.now() - startedAt,
+    });
+  };
+
+  app.on("echo:footstep.stop", onHalt);
+
   const onFootstepBed = (step: FootstepEvent): void => {
     startWalkBed(step.surface);
   };
@@ -1284,6 +1362,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     },
     dispose: () => {
       app.off("echo:footstep", onFootstep);
+      app.off("echo:footstep.stop", onHalt);
       app.off("echo:footstep", onFootstepBed);
       fadeOutWalkBed(0.05);
       fadeOutMusic(0.02);

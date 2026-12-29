@@ -47,6 +47,14 @@ export interface StepOptions {
   readonly surface: SurfaceType;
   /** 0..1 from the controller's stepNoise(). */
   readonly noise: number;
+  /**
+   * The event to resolve, when it is not the step for this surface.
+   *
+   * A stop is the same foot on the same ground and a different take: the id is
+   * the only thing that differs, so it is passed rather than the whole resolve
+   * being duplicated for one suffix.
+   */
+  readonly eventId?: AudioEventId;
   readonly position: Vec3;
   readonly listener: Vec3;
   /** 0..1 occlusion between the step and the listener. */
@@ -56,7 +64,7 @@ export interface StepOptions {
 
 /** Resolves one step to a concrete asset and playback values. Null when silent. */
 export const stepPlayback = (options: StepOptions): StepPlayback | null => {
-  const eventId = footstepEventId(options.surface);
+  const eventId = options.eventId ?? footstepEventId(options.surface);
   const definition = audioEventDefinition(eventId);
   if (definition === undefined || definition.variants.length === 0) return null;
 

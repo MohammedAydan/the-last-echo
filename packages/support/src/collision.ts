@@ -21,7 +21,7 @@
  * - A scaffold and a canopy are frames. Their bounding box would wall off the
  *   part of the camp the player is supposed to walk through, so they get posts.
  */
-import type { StructureKind, StructureSpec, SurfaceType } from "@echo/shared-contracts";
+import type { ColliderSpec, StructureKind, StructureSpec, SurfaceType } from "@echo/shared-contracts";
 
 /** A box in the shape a physics engine consumes, yaw in radians. */
 export interface StructureBox {
@@ -168,4 +168,76 @@ export const structureColliders = (structures: readonly StructureSpec[]): Struct
   }
 
   return { boxes, ramps };
+};
+
+/**
+ * Which authored colliders a structure has made obsolete.
+ *
+ * The manifest carries twelve hand-authored boxes beside the structures they
+ * describe, and the two drift: `tent_a_body` is at z 8.5-11.5 while `tent_a`
+ * moved to z 14.6. Keeping both is worse than keeping neither, because the
+ * stale one stops a player in open ground and the live one is not there to stop
+ * them at the tent.
+ *
+ * The rule is coverage, not names: an authored box that a structure's footprint
+ * covers is a copy of that structure, whatever it was called. `spoil_body` and
+ * `spoil_main` share no id, and the box would stand in the way of the ramp that
+ * replaced it.
+ */
+export interface ColliderAudit {
+  readonly kept: readonly ColliderSpec[];
+  readonly dropped: readonly { readonly id: string; readonly supersededBy: string }[];
+}
+
+/** How much of an authored box a structure must cover before it is a copy of it. */
+const SUPERSEDE_COVERAGE = 0.6;
+
+const SAMPLES = 5;
+
+/** True when a point is inside a structure's rotated footprint. */
+const inFootprint = (spec: StructureSpec, x: number, z: number): boolean => {
+  const yaw = radians(spec.yaw ?? 0);
+  const dx = x - spec.position[0];
+  const dz = z - spec.position[2];
+  const localX = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+  const localZ = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+  return Math.abs(localX) <= spec.size[0] / 2 && Math.abs(localZ) <= spec.size[2] / 2;
+};
+
+export const supersededColliders = (
+  structures: readonly StructureSpec[],
+  authored: readonly ColliderSpec[],
+): ColliderAudit => {
+  // A hole generates its walls and nothing else, so it cannot supersede a box
+  // that describes something standing in it.
+  const solid = structures.filter((spec) => RULES[spec.kind].shape !== "none");
+  const kept: ColliderSpec[] = [];
+  const dropped: { id: string; supersededBy: string }[] = [];
+
+  for (const collider of authored) {
+    // Named after the structure it copies: `tent_b_body` is `tent_b`'s box, and
+    // it is two metres from the tent it describes, which coverage alone would
+    // not catch.
+    const named = solid.find((spec) => collider.id.startsWith(`${spec.id}_`));
+    let covering: string | null = named?.id ?? null;
+    for (const spec of solid) {
+      if (covering !== null) break;
+      let inside = 0;
+      for (let i = 0; i < SAMPLES; i += 1) {
+        for (let j = 0; j < SAMPLES; j += 1) {
+          const x = collider.min[0] + ((collider.max[0] - collider.min[0]) * (i + 0.5)) / SAMPLES;
+          const z = collider.min[2] + ((collider.max[2] - collider.min[2]) * (j + 0.5)) / SAMPLES;
+          if (inFootprint(spec, x, z)) inside += 1;
+        }
+      }
+      if (inside / (SAMPLES * SAMPLES) >= SUPERSEDE_COVERAGE) {
+        covering = spec.id;
+        break;
+      }
+    }
+    if (covering === null) kept.push(collider);
+    else dropped.push({ id: collider.id, supersededBy: covering });
+  }
+
+  return { kept, dropped };
 };

@@ -21,7 +21,7 @@ import {
   type GroundSampler,
   type PlayerInput,
 } from "@echo/gameplay";
-import { structureColliders } from "@echo/support";
+import { floorAt, structureColliders, supersededColliders, supportContext } from "@echo/support";
 import { typedGizaLevel } from "../helpers/repo.js";
 
 const level = typedGizaLevel();
@@ -174,5 +174,34 @@ describe("the footfall that ends a walk", () => {
     expect(halt?.noise ?? 0).toBeGreaterThan(0.2);
     // And it is drained once: a second read does not fire it again.
     expect(controller.drainHalt()).toBeNull();
+  });
+});
+
+describe("authored colliders a structure has replaced", () => {
+  it("drops the stale copies and keeps what no structure describes", () => {
+    const audit = supersededColliders(structures, level.colliders ?? []);
+    const dropped = audit.dropped.map((entry) => entry.id);
+    // Named after its tent and three metres away from it.
+    expect(dropped).toContain("tent_a_body");
+    // No shared name at all: `spoil_body` would stand in the way of the ramp.
+    expect(dropped).toContain("spoil_body");
+    // A prop's own box is not a structure's copy and stays.
+    expect(audit.kept.map((collider) => collider.id)).toContain("generator_body");
+    expect(audit.kept.map((collider) => collider.id)).toContain("crates_body");
+  });
+});
+
+describe("a rotated cut's floor", () => {
+  it("is found in the cut's own frame, not in the world's", () => {
+    const rotated = [
+      { id: "rotated_pit", kind: "excavation" as const, position: [0, 0, 0] as const, size: [8, 2, 4] as const, yaw: 90 },
+    ];
+    const context = supportContext(rotated, { x: 100, z: 100 });
+    // Turned 90 degrees the 8 m side runs along z, so a point 3 m out along z is
+    // on the floor and the same distance along x is not. The inverse used to be
+    // the forward rotation, which is the identity only while every cut is
+    // unrotated — and both of Giza's are, so the error was invisible.
+    expect(floorAt(0, 3, context)).not.toBeNull();
+    expect(floorAt(3, 0, context)).toBeNull();
   });
 });
