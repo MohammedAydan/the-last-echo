@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { parseRadiance, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -373,11 +373,22 @@ export interface SkyTextures {
  * The copy matters: the atlas is built from this texture too, so the original
  * stays untouched for anything that reads it later.
  */
-const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number } => {
+/**
+ * Radiance above which a texel of the lighting source is the sun's disc.
+ *
+ * Measured on `qwantani_sunrise_puresky`: the sky's own 99.9th percentile is
+ * 8.1 and the disc peaks at 1050, so 12 keeps every bit of sky and takes the
+ * disc down by two orders of magnitude. The disc's energy is carried by the
+ * directional light; leaving it in the ambient gives every reflective surface
+ * a second sun twenty degrees from the one casting its shadow.
+ */
+const SUN_CLAMP_RADIANCE = 12;
+
+const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number; bytes: Uint8Array; width: number; height: number } => {
   const level = source.lock() as unknown;
   if (!(level instanceof Uint8Array) || level.length < 4) {
     source.unlock();
-    return { texture: source, exposure: 1 };
+    return { texture: source, exposure: 1, bytes: new Uint8Array(0), width: source.width, height: source.height };
   }
   const copy = new Uint8Array(level.length);
   copy.set(level);
@@ -394,6 +405,10 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
   // and rings it. Three stops of headroom above 1.0 keep the sun and its
   // immediate glare and leave the rest of the sky its precision.
   const HEADROOM_STOPS = 3;
+  /** Radiance above which a texel of the lighting source is the sun's disc.
+   *  Measured on `qwantani_sunrise_puresky`: the sky's own 99.9th percentile is
+   *  8.1 and the disc peaks at 1050, so 12 keeps every bit of sky and takes the
+   *  disc down by two orders of magnitude. */
   const shift = Math.max(0, maxExponent - (136 + HEADROOM_STOPS));
   // Ordered dither, applied to the mantissa before the shift. A smooth dawn
   // gradient in 8 bits per channel is a handful of codes across the sky, and a
@@ -440,7 +455,7 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
     magFilter: FILTER_LINEAR,
   });
   texture.upload();
-  return { texture, exposure: 2 ** shift };
+  return { texture, exposure: 2 ** shift, bytes: copy, width: source.width, height: source.height };
 };
 
 /**
@@ -524,7 +539,45 @@ const loadSkyTextures = async (
   // gets the same exposure trim so the two agree on scale.
   const skyboxPre = skyboxSource === equirect ? pre : preExposedSky(skyboxSource, app.graphicsDevice);
   const skybox = EnvLighting.generateSkyboxCubemap(skyboxPre.texture);
-  const lighting = EnvLighting.generateLightingSource(pre.texture);
+  // The sun is measured from the file that lights the scene, because that is
+  // the sun the shadows agree with and the drawn file may not have one at all.
+  let sunRadiance: LinearRgb | null = null;
+  let sunAzimuthDeg = SUN_AZIMUTH_DEG;
+  try {
+    const sun = sampleSun(parseRadiance(new Uint8Array(await (await fetch(requireFile(resolved.value).url)).arrayBuffer())));
+    sunRadiance = sun.radiance;
+    sunAzimuthDeg = sun.azimuthDeg;
+  } catch {
+    sunRadiance = null;
+  }
+  // The ambient is prepared apart from the sky: its sun is turned to the
+  // light's azimuth and its disc is clamped, so the scene is lit by one sun in
+  // one place rather than by three in three.
+  const prepared = pre.bytes.length === pre.width * pre.height * 4
+    ? prepareLightingSky(pre.bytes, pre.width, pre.height, {
+        azimuthShiftDeg: SUN_AZIMUTH_DEG - sunAzimuthDeg,
+        clampRadiance: SUN_CLAMP_RADIANCE,
+      })
+    : null;
+  const lightingTexture = prepared === null ? null : new Texture(app.graphicsDevice, {
+    name: "sky-lighting-prepared",
+    width: pre.width,
+    height: pre.height,
+    levels: [prepared.bytes],
+    format: PIXELFORMAT_RGBA8,
+    type: TEXTURETYPE_RGBE,
+    srgb: false,
+    mipmaps: false,
+    addressU: ADDRESS_REPEAT,
+    addressV: ADDRESS_CLAMP_TO_EDGE,
+    minFilter: FILTER_LINEAR,
+    magFilter: FILTER_LINEAR,
+  });
+  lightingTexture?.upload();
+  const lighting = EnvLighting.generateLightingSource(lightingTexture ?? pre.texture);
+  (globalThis as { __ECHO_SKY_PREP__?: unknown }).__ECHO_SKY_PREP__ = prepared === null
+    ? null
+    : { shiftedDegrees: prepared.shiftedDegrees, clampedTexels: prepared.clampedTexels, sunAzimuthDeg };
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
   // What the air is. The fog colour has to equal the sky it sits under, and
   // the only honest source for that is the file that is drawn: its horizon
@@ -533,7 +586,6 @@ const loadSkyTextures = async (
   // procedural haze colour - but it is recorded, because a silent fallback is
   // how a seam comes back without anyone noticing.
   let horizon: HorizonSample | null = null;
-  let sunRadiance: LinearRgb | null = null;
   if (skyboxUrl !== null) {
     try {
       const response = await fetch(skyboxUrl);
@@ -545,13 +597,6 @@ const loadSkyTextures = async (
     } catch {
       horizon = null;
     }
-  }
-  // The sun is measured from the file that lights the scene, because that is
-  // the sun the shadows agree with and the drawn file may not have one.
-  try {
-    sunRadiance = sampleSun(parseRadiance(new Uint8Array(await (await fetch(requireFile(resolved.value).url)).arrayBuffer()))).radiance;
-  } catch {
-    sunRadiance = null;
   }
   return { skybox, atlas, exposure: pre.exposure, horizon, sunRadiance };
 };

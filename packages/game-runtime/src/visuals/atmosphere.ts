@@ -518,3 +518,75 @@ export const buildSunGlow = (parent: Entity, options: SunGlowOptions): SunGlowHa
     },
   };
 };
+
+export interface LightingPrepOptions {
+  /** How far to turn the sky so its warm side sits behind the light's azimuth. */
+  readonly azimuthShiftDeg: number;
+  /** Radiance above which a texel is treated as the sun's disc and clamped. */
+  readonly clampRadiance: number;
+}
+
+export interface LightingPrep {
+  /** The bytes to hand the environment-atlas bake. */
+  readonly bytes: Uint8Array;
+  /** The rotation actually applied, after rounding to whole texels. */
+  readonly shiftedDegrees: number;
+  /** How many texels were the disc, for the record. */
+  readonly clampedTexels: number;
+}
+
+/**
+ * Prepares the file that lights the scene, as distinct from the one that is drawn.
+ *
+ * Two operations, both byte-level, both because the ambient and the key were
+ * disagreeing in ways nothing in the scene fails on:
+ *
+ * 1. **Rotate.** The environment's sun sits at azimuth 36 and the directional
+ *    light at 14, so the warm quadrant of the ambient is twenty-two degrees
+ *    from the sun that casts. A rotation of u is exact on an equirectangular
+ *    file - the horizon stays horizontal and the gradient is untouched - and it
+ *    puts the warm side where the light is.
+ *
+ * 2. **Clamp the disc.** A specular surface lit by an environment atlas shows a
+ *    sun wherever that atlas has one, so brass reflected a sun twenty degrees
+ *    from the one casting its shadow. The disc's energy is already carried by
+ *    the directional light, so clamping it removes a second sun and costs the
+ *    scene nothing.
+ */
+export const prepareLightingSky = (
+  source: Uint8Array,
+  width: number,
+  height: number,
+  options: LightingPrepOptions,
+): LightingPrep => {
+  const bytes = new Uint8Array(source.length);
+  const shiftPixels = Math.round((options.azimuthShiftDeg / 360) * width);
+  const shiftedDegrees = (shiftPixels / width) * 360;
+  let clampedTexels = 0;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const from = (y * width + x) * 4;
+      const to = (y * width + ((x + shiftPixels) % width + width) % width) * 4;
+      const exponent = source[from + 3] as number;
+      let r = source[from] as number;
+      let g = source[from + 1] as number;
+      let b = source[from + 2] as number;
+      if (exponent > 0) {
+        const scale = 2 ** (exponent - 136);
+        const luminance = (0.2126 * (r + 0.5) + 0.7152 * (g + 0.5) + 0.0722 * (b + 0.5)) * scale;
+        if (luminance > options.clampRadiance) {
+          const factor = options.clampRadiance / luminance;
+          r = Math.max(0, Math.min(255, Math.round((r + 0.5) * factor - 0.5)));
+          g = Math.max(0, Math.min(255, Math.round((g + 0.5) * factor - 0.5)));
+          b = Math.max(0, Math.min(255, Math.round((b + 0.5) * factor - 0.5)));
+          clampedTexels += 1;
+        }
+      }
+      bytes[to] = r;
+      bytes[to + 1] = g;
+      bytes[to + 2] = b;
+      bytes[to + 3] = exponent;
+    }
+  }
+  return { bytes, shiftedDegrees, clampedTexels };
+};

@@ -1,0 +1,210 @@
+/**
+ * The air is arithmetic before it is a picture: a Radiance reader, a horizon
+ * sample and one solved density. These tests pin the arithmetic, because the
+ * parts that need a GPU (whether the fog meets the sky in a frame) cannot be
+ * checked here and the parts that do not should never be the reason a frame
+ * looks wrong.
+ */
+import { describe, expect, it } from "vitest";
+import { configureAir, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun } from "../../packages/game-runtime/src/visuals/atmosphere.js";
+import type { Application } from "playcanvas";
+
+/** Builds a Radiance file: header, resolution line, then the given pixel bytes. */
+const radiance = (width: number, height: number, pixels: number[]): Uint8Array => {
+  const header = `#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${height} +X ${width}\n`;
+  const bytes = new Uint8Array(header.length + pixels.length);
+  for (let index = 0; index < header.length; index += 1) bytes[index] = header.charCodeAt(index);
+  bytes.set(pixels, header.length);
+  return bytes;
+};
+
+/** A pixel's linear value for a mantissa byte and a shared exponent. */
+const value = (mantissa: number, exponent: number): number => (mantissa + 0.5) * 2 ** (exponent - 136);
+
+describe("parseRadiance", () => {
+  it("reads an uncompressed image, which is how the groundclamp sky is stored", () => {
+    // Two rows of four pixels, flat RGBE, no run encoding.
+    const pixels: number[] = [];
+    for (let index = 0; index < 8; index += 1) pixels.push(128, 64, 32, 128);
+    const image = parseRadiance(radiance(4, 2, pixels));
+    expect(image.width).toBe(4);
+    expect(image.height).toBe(2);
+    expect(image.data[0]).toBeCloseTo(value(128, 128), 6);
+    expect(image.data[1]).toBeCloseTo(value(64, 128), 6);
+    expect(image.data[2]).toBeCloseTo(value(32, 128), 6);
+    // The last pixel of the last row, so the row stride is right too.
+    const last = (1 * 4 + 3) * 3;
+    expect(image.data[last]).toBeCloseTo(value(128, 128), 6);
+  });
+
+  it("reads the run-length encoding the pure-sky files use", () => {
+    const width = 8;
+    const pixels: number[] = [2, 2, 0, width];
+    for (let channel = 0; channel < 4; channel += 1) {
+      pixels.push(width);
+      for (let x = 0; x < width; x += 1) pixels.push(channel === 3 ? 128 : 96);
+    }
+    const image = parseRadiance(radiance(width, 1, pixels));
+    expect(image.data[0]).toBeCloseTo(value(96, 128), 6);
+    expect(image.data[(width - 1) * 3]).toBeCloseTo(value(96, 128), 6);
+  });
+
+  it("refuses a file it cannot read rather than returning a black sky", () => {
+    const bytes = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(() => parseRadiance(bytes)).toThrow(/not a Radiance file/);
+  });
+});
+
+describe("sampleHorizon", () => {
+  const flat = (width: number, height: number, rgb: readonly [number, number, number]): ReturnType<typeof parseRadiance> => {
+    const pixels: number[] = [];
+    // Encode each channel as a mantissa and one shared exponent of 128, which
+    // is what a file's own bytes are: nothing here re-quantises.
+    for (let index = 0; index < width * height; index += 1) {
+      pixels.push(
+        Math.round(rgb[0] * 256 - 0.5),
+        Math.round(rgb[1] * 256 - 0.5),
+        Math.round(rgb[2] * 256 - 0.5),
+        128,
+      );
+    }
+    return parseRadiance(radiance(width, height, pixels));
+  };
+
+  it("returns the band's own colour when the whole sky is that colour", () => {
+    const image = flat(16, 8, [0.5, 0.4, 0.3]);
+    const sample = sampleHorizon(image, { sunAzimuthDeg: 14 });
+    expect(sample.mean[0]).toBeCloseTo(0.5, 2);
+    expect(sample.mean[1]).toBeCloseTo(0.4, 2);
+    expect(sample.mean[2]).toBeCloseTo(0.3, 2);
+    expect(sample.sunward[0]).toBeCloseTo(sample.antisun[0] as number, 6);
+  });
+
+  it("splits the warm side from the cool side by azimuth, not by average", () => {
+    // Left half of the equirect is azimuth -180..0, right half 0..180, so a sun
+    // at azimuth 90 puts the warm half on the right.
+    const width = 16;
+    const height = 8;
+    const pixels: number[] = [];
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const bright = x >= width / 2;
+        pixels.push(bright ? 200 : 100, bright ? 200 : 100, bright ? 200 : 100, 128);
+      }
+    }
+    const sample = sampleHorizon(parseRadiance(radiance(width, height, pixels)), { sunAzimuthDeg: 90 });
+    expect(sample.sunward[0]).toBeGreaterThan(sample.antisun[0] as number);
+    // The mean sits between the two, which is the whole reason the gap is
+    // reported rather than averaged away.
+    expect(sample.mean[0]).toBeGreaterThan(sample.antisun[0] as number);
+    expect(sample.mean[0]).toBeLessThan(sample.sunward[0] as number);
+  });
+});
+
+describe("sampleSun", () => {
+  it("finds the brightest pixel and reports where it is", () => {
+    const width = 16;
+    const height = 8;
+    const pixels: number[] = [];
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const sun = x === 12 && y === 2;
+        pixels.push(sun ? 255 : 40, sun ? 200 : 40, sun ? 100 : 40, sun ? 140 : 120);
+      }
+    }
+    const sample = sampleSun(parseRadiance(radiance(width, height, pixels)));
+    expect(sample.radiance[0]).toBeGreaterThan(1);
+    // Column 12 of 16 is 281 degrees around, and row 2 of 8 is 34 degrees up.
+    expect(sample.azimuthDeg).toBeCloseTo(101.25, 1);
+    expect(sample.elevationDeg).toBeCloseTo(33.75, 1);
+  });
+});
+
+describe("configureAir", () => {
+  const application = (): Application =>
+    ({ scene: { fog: { type: "none", color: null, density: 0 } } }) as unknown as Application;
+
+  it("solves the density so the far clip lands at 93% and not at a wall", () => {
+    const air = configureAir(application(), {
+      horizon: null,
+      skyboxIntensity: 1,
+      farClip: 4200,
+      fallback: [0.552, 0.445, 0.314],
+    });
+    // The solve distance is capped at 1800 m, so the density does not thin out
+    // just because a level's far clip is enormous.
+    expect(air.density).toBeCloseTo(Math.sqrt(-Math.log(0.07)) / 1800, 9);
+    const factor = 1 - Math.exp(-((air.density * 1800) ** 2));
+    expect(factor).toBeCloseTo(0.93, 6);
+  });
+
+  it("scales the fog colour by the same intensity the skybox is drawn at", () => {
+    const air = configureAir(application(), {
+      horizon: {
+        mean: [1, 2, 4],
+        sunward: [2, 3, 5],
+        antisun: [0.5, 1, 3],
+        centre: 0.5,
+        rows: 9,
+        spread: 4,
+      },
+      skyboxIntensity: 0.4,
+      farClip: 1200,
+      fallback: [0, 0, 0],
+    });
+    expect(air.fogColor[0]).toBeCloseTo(0.4, 6);
+    expect(air.fogColor[1]).toBeCloseTo(0.8, 6);
+    expect(air.fogColor[2]).toBeCloseTo(1.6, 6);
+    // Luminance, which the sun glow is scaled against.
+    expect(air.horizonLuminance).toBeCloseTo(0.2126 * 0.4 + 0.7152 * 0.8 + 0.0722 * 1.6, 6);
+  });
+});
+
+describe("prepareLightingSky", () => {
+  const width = 8;
+  const height = 2;
+  /** Eight texels in a row: one bright, the rest dim, all at exponent 128. */
+  const source = (): Uint8Array => {
+    const bytes = new Uint8Array(width * height * 4);
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const offset = (y * width + x) * 4;
+        const sun = x === 0;
+        bytes[offset] = sun ? 255 : 64;
+        bytes[offset + 1] = sun ? 255 : 64;
+        bytes[offset + 2] = sun ? 255 : 64;
+        // The sun's texel is 200x the sky's, which is the ratio the real files
+        // show: disc 1050 against a 99.9th percentile of 8.1.
+        bytes[offset + 3] = sun ? 136 : 128;
+      }
+    }
+    return bytes;
+  };
+
+  it("turns the sky by whole texels and keeps every texel", () => {
+    // 90 degrees on an 8 texel row is two texels.
+    const prepared = prepareLightingSky(source(), width, height, { azimuthShiftDeg: 90, clampRadiance: 12 });
+    expect(prepared.shiftedDegrees).toBe(90);
+    // The bright texel was at u = 0 and must now be at u = 2.
+    expect(prepared.bytes[2 * 4 + 3]).toBe(136);
+    expect(prepared.bytes[0 * 4 + 3]).toBe(128);
+  });
+
+  it("clamps the disc and leaves the sky alone", () => {
+    const prepared = prepareLightingSky(source(), width, height, { azimuthShiftDeg: 0, clampRadiance: 12 });
+    expect(prepared.clampedTexels).toBe(height);
+    // The disc's mantissa comes down; its exponent stays, so it is the mantissa
+    // that carries the clamp.
+    const disc = prepared.bytes[0] as number;
+    expect(disc).toBeLessThan(255);
+    expect(disc).toBeGreaterThan(0);
+    // A sky texel is untouched: 64 at exponent 128 is about 0.25, far below 12.
+    expect(prepared.bytes[1 * 4]).toBe(64);
+  });
+
+  it("does not clamp anything when the threshold is above the disc", () => {
+    const prepared = prepareLightingSky(source(), width, height, { azimuthShiftDeg: 0, clampRadiance: 1e9 });
+    expect(prepared.clampedTexels).toBe(0);
+    expect(prepared.bytes[0]).toBe(255);
+  });
+});
