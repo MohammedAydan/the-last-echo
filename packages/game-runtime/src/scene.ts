@@ -59,11 +59,6 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
   mat: new Color(0.5, 0.5, 0.5),
 };
 
-/** The sandbag scan's own height, measured from the GLB's bounds. */
-const SANDBAG_SCAN_HEIGHT = 0.317;
-/** What a sandbag on a revetment measures: 50 x 30 x 15 cm. */
-const SANDBAG_HEIGHT = 0.15;
-
 const STAND_IN_SIZE = 0.6;
 
 /** The camp clearing, where the ground is trampled and dusty. */
@@ -274,16 +269,7 @@ export const buildScene = (
       loaded.name = entity.id;
       loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
       loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw, 0);
-      // The sandbag scan is a tied grain sack: 0.317 m tall with a knot on the
-      // neck. A sandbag on a revetment is 0.15 m tall, so at full height the
-      // row read as foam blocks. The squash is a stopgap until the library has
-      // a real sandbag scan; it fixes the proportion, not the shape.
-      // Scoped to the old scans on purpose: the tied-sack scans are 0.317 m tall
-      // and have to be squashed, and the hessian sandbags that replace them are
-      // already 0.15 m tall with their base at y = 0. A blanket rule would
-      // flatten those to 7 cm the day they land.
-      const squash = entity.asset.assetId.includes("sandbag.scan") ? SANDBAG_HEIGHT / SANDBAG_SCAN_HEIGHT : 1;
-      loaded.setLocalScale(scale, scale * squash, scale);
+      loaded.setLocalScale(scale, scale, scale);
       loaded.forEach((node) => {
         const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
         if (renderable.render !== undefined) {
