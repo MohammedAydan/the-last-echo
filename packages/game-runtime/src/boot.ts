@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
+import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import { requireFile, type ResolvedLevel } from "@echo/level-loader";
@@ -407,8 +407,14 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
     mipmaps: false,
     addressU: ADDRESS_REPEAT,
     addressV: ADDRESS_CLAMP_TO_EDGE,
-    minFilter: FILTER_NEAREST,
-    magFilter: FILTER_NEAREST,
+    // Linear, not nearest. This texture is the source of the cubemap bake, so
+    // its filtering is the filtering of the sky: with nearest, the reprojection
+    // samples a gradient at single texels and every texel boundary that crosses
+    // a cube face becomes a step, which is the vertical banding across the
+    // horizon. `smoothSky` above already made this point for the loaded file,
+    // and then this copy, which is what the bake actually reads, threw it away.
+    minFilter: FILTER_LINEAR,
+    magFilter: FILTER_LINEAR,
   });
   texture.upload();
   return { texture, exposure: 2 ** shift };
