@@ -92,6 +92,23 @@ describe("collision world", () => {
     expect(world.heightAt(0, 6)).toBe(0);
     expect(world.surfaceAt(0, 6)).toBe("sand");
   });
+
+  it("asks the renderer what the ground is made of where no collider sits", () => {
+    // The plateau draws sand, gravel, mud and dusty soil. Before this the
+    // collision world had one answer for all four and it was "sand", so the
+    // step sounded the same everywhere the player actually walks.
+    const world = new CollisionWorld([], () => 0, (x) => (x > 4 ? "gravel" : x < -4 ? "mud" : "sand"));
+    expect(world.surfaceAt(6, 0)).toBe("gravel");
+    expect(world.surfaceAt(-6, 0)).toBe("mud");
+    expect(world.surfaceAt(0, 0)).toBe("sand");
+    // A collider still wins: a plank is a plank wherever it was laid.
+    const withPlank = new CollisionWorld(
+      [{ id: "plank", min: [-1, 0, -1], max: [1, 0.4, 1], surface: "wood" }],
+      () => 0,
+      () => "gravel",
+    );
+    expect(withPlank.surfaceAt(0, 0)).toBe("wood");
+  });
 });
 
 describe("player controller", () => {
@@ -170,5 +187,22 @@ describe("player controller", () => {
       interactables: [{ interactionId: "inspect_recorder_case" as never, center: [0, 0.6, 4.5], radius: 0.6 }],
     });
     expect(behind.pick()).toBeNull();
+  });
+
+  it("reaches an object it can see across a room, not only one it can touch", () => {
+    // Measured on the live build before this: the prompt appeared at 1.2 m and
+    // 1.6 m and vanished at 2.0 m with the recorder case filling the frame,
+    // because the range was measured from the eye to a volume centred 0.6 m
+    // above the floor rather than to the object's own surface.
+    const at = (metres: number) =>
+      new PlayerController({
+        world: course(),
+        spawn: [0, 0, 10 - metres],
+        yaw: Math.PI,
+        interactables: [{ interactionId: "inspect_recorder_case" as never, center: [0, 0.6, 10], radius: 0.6 }],
+      });
+    expect(at(1.2).pick()?.interactionId).toBe("inspect_recorder_case");
+    expect(at(2).pick()?.interactionId).toBe("inspect_recorder_case");
+    expect(at(3.2).pick()).toBeNull();
   });
 });
