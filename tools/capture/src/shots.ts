@@ -130,8 +130,8 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // The far ground. These three exist to check the rings, the ground materials
   // and the scatter: the rim camera the lead asked for, the same camera turned
   // away from the pit onto the terrain, and an eye at 1.7 m on the ground.
-  { name: "16-rim-camera", position: [-120, 11, 42], lookAt: [40, 0, -20] },
-  { name: "17-far-ground", position: [-120, 11, 42], lookAt: [-420, 6, 42] },
+  { name: "16-rim-camera", position: [-120, 9.3, 42], lookAt: [40, 0, -20] },
+  { name: "17-far-ground", position: [-120, 9.3, 42], lookAt: [-420, 6, 42] },
   { name: "18-ground-detail", position: [-150, 0, 30], lookAt: [-156, -0.4, 24], pitch: -22 },
   // The join between the plateau and the far ground: once square on, once at a
   // grazing angle, which is where a clipmap's outer level shows itself.
@@ -142,8 +142,8 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // exactly 0. The north edge is therefore the line z = 60, and both cameras
   // are placed against that line: 20 m south of it at 8 m for the square-on
   // frame, and 6 m inside it at 1.7 m looking along it for the grazing one.
-  { name: "22-seam-normal", position: [0, 8, 40], lookAt: [0, 0, 60] },
-  { name: "23-seam-grazing", position: [-60, 1.7, 54], lookAt: [160, 1.2, 60], pitch: -0.6 },
+  { name: "22-seam-normal", position: [0, 6.3, 40], lookAt: [0, 0, 60] },
+  { name: "23-seam-grazing", position: [-60, 0, 54], lookAt: [160, 1.2, 60], pitch: -0.13 },
   // Three metres off the north face, at the height of a person standing on the
   // floor: close enough to judge the relief rather than the composition.
   { name: "19-wall-close", position: [4.6, 0.9, -1.6], lookAt: [7.6, 0.1, 0.9], pitch: -14 },
@@ -193,7 +193,7 @@ const main = async (): Promise<void> => {
     await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
-    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
+    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 180_000 });
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);
