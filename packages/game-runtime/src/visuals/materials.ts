@@ -8,6 +8,7 @@
  */
 import { Color, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { fbm } from "@echo/terrain";
+import { materialById, TINTS, type MaterialDescriptor, type Rgb as DescriptorRgb } from "@echo/material";
 import { colourTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
 
 interface Surface {
@@ -32,16 +33,23 @@ const surface = (app: Application, spec: SurfaceSpec): Surface => {
 
 const scale = (base: Rgb, factor: number): Rgb => [base[0] * factor, base[1] * factor, base[2] * factor];
 
-const SAND: Rgb = [152, 141, 121];
-const SAND_DEEP: Rgb = [150, 134, 112];
-const MUD: Rgb = [168, 140, 104];
-const STONE: Rgb = [199, 190, 170];
-const TIMBER: Rgb = [134, 116, 92];
-const CANVAS: Rgb = [206, 196, 174];
-const TARP: Rgb = [74, 78, 66];
-const STEEL: Rgb = [78, 82, 86];
-const ROPE: Rgb = [150, 128, 88];
-const ACCENT: Rgb = [158, 74, 42];
+/**
+ * The palette lives with the descriptors, not here: a tint that only the
+ * renderer knows about is a colour no rule can check. The tuple form is what the
+ * texture generator takes.
+ */
+const tuple = (colour: DescriptorRgb): Rgb => [colour.r, colour.g, colour.b];
+
+const SAND: Rgb = tuple(TINTS.sand);
+const SAND_DEEP: Rgb = tuple(TINTS.sandDeep);
+const MUD: Rgb = tuple(TINTS.mud);
+const STONE: Rgb = tuple(TINTS.stone);
+const TIMBER: Rgb = tuple(TINTS.timber);
+const CANVAS: Rgb = tuple(TINTS.canvas);
+const TARP: Rgb = tuple(TINTS.tarp);
+const STEEL: Rgb = tuple(TINTS.steel);
+const ROPE: Rgb = tuple(TINTS.rope);
+const ACCENT: Rgb = tuple(TINTS.accent);
 
 /** Earth layers as they appear in a section: five beds, cut by the pick. */
 const STRATA: readonly Rgb[] = [
@@ -174,41 +182,46 @@ export interface MaterialLibrary {
   dispose(): void;
 }
 
-interface MaterialOptions {
-  readonly tiling: number;
-  readonly gloss: number;
-  readonly metalness?: number;
-  readonly emissive?: Rgb;
-}
-
-const makeMaterial = (surfaceMap: Surface | null, options: MaterialOptions): StandardMaterial => {
+/**
+ * The engine adapter: the one place a descriptor becomes a PlayCanvas material.
+ *
+ * Everything the descriptor states — tiling, gloss, metalness, the albedo it
+ * reads at, whether it consumes vertex colour, whether it is lit, what it emits
+ * — is applied here and nowhere else, so a material cannot drift from its
+ * description. Nothing in this function decides anything.
+ */
+const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor): StandardMaterial => {
   const material = new StandardMaterial();
   material.useMetalness = true;
-  material.metalness = options.metalness ?? 0;
-  material.gloss = options.gloss;
+  material.metalness = descriptor.metalness;
+  material.gloss = descriptor.gloss;
+  const reference = descriptor.channels.albedo.reference;
   if (surfaceMap !== null) {
+    // The map carries the colour, so the tint multiplies it at one.
     material.diffuse = new Color(1, 1, 1);
     material.diffuseMap = surfaceMap.colour;
-    material.diffuseMapTiling = new Vec2(options.tiling, options.tiling);
+    material.diffuseMapTiling = new Vec2(descriptor.tiling, descriptor.tiling);
     material.normalMap = surfaceMap.normal;
-    material.normalMapTiling = new Vec2(options.tiling, options.tiling);
+    material.normalMapTiling = new Vec2(descriptor.tiling, descriptor.tiling);
   } else {
-    material.diffuse = new Color(1, 1, 1);
+    // No map: the descriptor's own reference colour is the surface.
+    material.diffuse = new Color(reference.r / 255, reference.g / 255, reference.b / 255);
   }
-  if (options.emissive !== undefined) {
-    material.emissive = new Color(options.emissive[0], options.emissive[1], options.emissive[2]);
+  if (descriptor.vertexColour !== null) {
+    // A renderer that ignores this multiplies the mesh's tints by nothing, which
+    // is what happened to every bed and joint in the Giza cut for a night.
+    material.diffuseVertexColor = true;
+    material.diffuseVertexColorChannel = descriptor.vertexColour;
   }
+  if (descriptor.emissive !== null) {
+    material.emissive = new Color(descriptor.emissive.r / 255, descriptor.emissive.g / 255, descriptor.emissive.b / 255);
+    material.emissiveIntensity = descriptor.emissiveIntensity;
+  }
+  material.useLighting = descriptor.lit;
   material.update();
   return material;
 };
 
-
-/**
- * Copies a library PBR set's maps onto one of the procedural materials. Only
- * the maps move: tiling, tint and the geometry that carries them are the
- * runtime's, because the ground is a slab with real holes cut in it and the
- * sand is not a quad.
- */
 export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined, trim = 0.58): void => {
   if (source === undefined) return;
   if (source.diffuseMap !== null) {
@@ -303,8 +316,14 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
       height: steelHeight,
       normalStrength: 1.2,
       tint: (height, u, v) => {
-        const rust = fbm(u, v, 7, 2, 91.3) > 0.62 ? 1.35 : 1;
-        return scale(STEEL, rust * (0.82 + height * 0.3));
+        const worn = 0.82 + height * 0.3;
+        const base = scale(STEEL, worn);
+        // Rust is darker and warmer than the steel it sits on. The old tint
+        // brightened it, which only looked right while the steel itself was
+        // nearly black: on a real steel reflectance a bright patch reads as
+        // polish, not as corrosion.
+        if (fbm(u, v, 7, 2, 91.3) <= 0.62) return base;
+        return [base[0] * 0.86, base[1] * 0.58, base[2] * 0.44];
       },
     }),
     rope: surface(app, {
@@ -321,48 +340,36 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     }),
   };
 
-  const sand = makeMaterial(surfaces.sand, { tiling: 1, gloss: 0.08 });
-  const sandBox = makeMaterial(surfaces.sand, { tiling: 5, gloss: 0.08 });
-  const sandCut = makeMaterial(surfaces.sandCut, { tiling: 1, gloss: 0.1 });
-  const sandCutBox = makeMaterial(surfaces.sandCut, { tiling: 4, gloss: 0.1 });
-  const mudbrick = makeMaterial(surfaces.mudbrick, { tiling: 2, gloss: 0.16 });
-  const limestone = makeMaterial(surfaces.limestone, { tiling: 2, gloss: 0.22 });
-  const timber = makeMaterial(surfaces.timber, { tiling: 2, gloss: 0.24 });
-  const canvas = makeMaterial(surfaces.canvas, { tiling: 2, gloss: 0.12 });
-  const tarp = makeMaterial(surfaces.tarp, { tiling: 3, gloss: 0.14 });
-  const steel = makeMaterial(surfaces.steel, { tiling: 1, gloss: 0.42, metalness: 0.72 });
-  const strata = makeMaterial(surfaces.strata, { tiling: 1, gloss: 0.1 });
-  const rope = makeMaterial(surfaces.rope, { tiling: 1, gloss: 0.14 });
-  const accent = makeMaterial(surfaces.accent, { tiling: 1, gloss: 0.36, metalness: 0.2 });
-  const paper = makeMaterial(null, { tiling: 1, gloss: 0.2 });
-  paper.diffuse = new Color(0.86, 0.84, 0.78);
-  paper.update();
-  const interior = makeMaterial(null, { tiling: 1, gloss: 0.05 });
-  interior.diffuse = new Color(0.07, 0.065, 0.06);
-  interior.update();
-  const tentInterior = makeMaterial(null, { tiling: 1, gloss: 0.08 });
-  tentInterior.diffuse = new Color(0.34, 0.3, 0.25);
-  tentInterior.update();
-  const lamp = makeMaterial(null, { tiling: 1, gloss: 0.4, emissive: [1, 0.82, 0.52] });
-  lamp.diffuse = new Color(0.12, 0.11, 0.1);
-  lamp.emissiveIntensity = 2.2;
-  lamp.update();
+  const sand = makeMaterial(surfaces.sand, materialById("sand"));
+  const sandBox = makeMaterial(surfaces.sand, materialById("sandBox"));
+  const sandCut = makeMaterial(surfaces.sandCut, materialById("sandCut"));
+  const sandCutBox = makeMaterial(surfaces.sandCut, materialById("sandCutBox"));
+  const mudbrick = makeMaterial(surfaces.mudbrick, materialById("mudbrick"));
+  const limestone = makeMaterial(surfaces.limestone, materialById("limestone"));
+  const timber = makeMaterial(surfaces.timber, materialById("timber"));
+  const canvas = makeMaterial(surfaces.canvas, materialById("canvas"));
+  const tarp = makeMaterial(surfaces.tarp, materialById("tarp"));
+  const steel = makeMaterial(surfaces.steel, materialById("steel"));
+  const strata = makeMaterial(surfaces.strata, materialById("strata"));
+  const rope = makeMaterial(surfaces.rope, materialById("rope"));
+  const accent = makeMaterial(surfaces.accent, materialById("accent"));
+  const paper = makeMaterial(null, materialById("paper"));
+  const interior = makeMaterial(null, materialById("interior"));
+  const tentInterior = makeMaterial(null, materialById("tentInterior"));
+  const lamp = makeMaterial(null, materialById("lamp"));
   // Distant dunes are haze, not hills: unlit and tinted just under the horizon
   // colour, so they read as a silhouette fading into the sky instead of as a
-  // dark ridge or a bright band.
+  // dark ridge or a bright band. The descriptor says `lit: false` and carries
+  // the colour; the adapter applies it.
+  const dune = makeMaterial(null, materialById("dune"));
   // The pit floor's scan, and its second pass turned ninety degrees. Both are
   // matte: a gloss on dug earth catches the sky and reads as a varnished table.
-  const floorDirt = makeMaterial(null, { tiling: 1, gloss: 0.04 });
+  const floorDirt = makeMaterial(null, materialById("floorDirt"));
   floorDirt.useMetalness = false;
   floorDirt.update();
-  const floorDirtSecond = makeMaterial(null, { tiling: 1, gloss: 0.04 });
+  const floorDirtSecond = makeMaterial(null, materialById("floorDirtSecond"));
   floorDirtSecond.useMetalness = false;
   floorDirtSecond.update();
-  const dune = makeMaterial(null, { tiling: 3, gloss: 0.06 });
-  dune.useLighting = false;
-  dune.useFog = true;
-  dune.emissive = new Color(0.74, 0.68, 0.57);
-  dune.update();
 
   const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond];
   const textures = Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal]);

@@ -30,6 +30,7 @@ jobs:
       matrix:
         package:
           - "@echo/template"
+          - "@echo/material"
           - "@echo/validate"
           - "@echo/terrain"
     steps:
