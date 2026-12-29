@@ -61,3 +61,29 @@ export {
  * sixth kind reaches every consumer the moment the schema gains it.
  */
 export { FOUNDATION_KINDS, type FoundationKind } from "@echo/shared-contracts";
+
+export {
+  MeshBuilder,
+  verifyMesh,
+  planeOf,
+  axesOf,
+  NO_BREAK,
+  type MeshData,
+  type FaceSpec,
+  type UvBreak,
+  type MeshProblem,
+  type Vec3,
+} from "./geometry/mesh.js";
+export {
+  SEKED,
+  BATTER_RUN,
+  BATTER_DEGREES,
+  batterFor,
+  boxFaces,
+  blockFaces,
+  blockMesh,
+  type BlockParams,
+  type BlockSurface,
+} from "./geometry/block.js";
+export { stairBoxes, stairMesh, type StairParams } from "./geometry/step.js";
+export { JOINT, seedOf, runBlocks, runMesh, type RunParams, type RunBlock } from "./geometry/run.js";
