@@ -617,9 +617,11 @@ const pitInterior = (
   // centimetres across, scattered where the floor was last worked, because a
   // floor with no lumps in it is a floor that was swept, not dug.
   for (let index = 0; index < 64; index += 1) {
-    const across = ((index * 37) % 23) / 23 - 0.5;
-    const deep = ((index * 53) % 19) / 19 - 0.5;
-    const size = 0.05 + ((index * 17) % 11) / 11 * 0.1;
+    // Hashed, not a modular walk: at 64 pieces across a floor the player walks,
+    // coprime `%` steps read as a pattern the eye finds.
+    const across = hash(index, 71, 11) - 0.5;
+    const deep = hash(index, 72, 11) - 0.5;
+    const size = 0.05 + hash(index, 73, 11) * 0.1;
     // A clod is a lump, not a disc: nearly as tall as it is wide, so it has a
     // silhouette instead of lying flat on the floor.
     ball(
@@ -724,9 +726,9 @@ const pitInterior = (
 
   // Spoil along the foot of the face, heaviest where the wall is tallest.
   for (let index = 0; index < 18; index += 1) {
-    const along = ((index * 61) % 17) / 17 - 0.5;
+    const along = hash(index, 74, 11) - 0.5;
     const side = index % 2 === 0 ? -1 : 1;
-    const size = 0.16 + ((index * 29) % 7) / 7 * 0.22;
+    const size = 0.16 + hash(index, 75, 11) * 0.22;
     ball(
       group,
       `foot-spoil-${index}`,
@@ -840,9 +842,9 @@ const pitInterior = (
 
   // A rim cut with a spade is not a straight line: spoil sits on it in heaps.
   for (let index = 0; index < 9; index += 1) {
-    const along = ((index * 47) % 19) / 19 - 0.5;
+    const along = hash(index, 76, 11) - 0.5;
     const side = index % 2 === 0 ? -1 : 1;
-    const size = 0.3 + ((index * 13) % 5) / 5 * 0.35;
+    const size = 0.3 + hash(index, 77, 11) * 0.35;
     ball(group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox, false);
     count += 1;
   }
@@ -890,8 +892,8 @@ const pitInterior = (
 
   // Pick marks down the north face, where the sun rakes across it.
   for (let index = 0; index < 14; index += 1) {
-    const along = ((index * 53) % 23) / 23 - 0.5;
-    const up = 0.15 + ((index * 31) % 9) / 9 * 0.6;
+    const along = hash(index, 78, 11) - 0.5;
+    const up = 0.15 + hash(index, 79, 11) * 0.6;
     const mark = box(group, `pick-${index}`, [0.035, 0.22 + (index % 3) * 0.1, 0.02], [along * (floorW + ledge), -depth * up, -floorD / 2 - 0.03], ctx.lib.sandCutBox, false);
     mark.setLocalEulerAngles(0, 0, -12 + (index % 4) * 8);
     count += 1;
@@ -923,8 +925,8 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
     count += 1;
   }
   for (let index = 0; index < 8; index += 1) {
-    const across = ((index * 37) % 11) / 11 - 0.5;
-    const along = ((index * 53) % 7) / 7 - 0.5;
+    const across = hash(index, 80, 11) - 0.5;
+    const along = hash(index, 81, 11) - 0.5;
     ball(
       group,
       `rubble-${index}`,
