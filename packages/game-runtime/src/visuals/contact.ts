@@ -18,7 +18,7 @@
  * Every patch in the scene is one mesh: the falloff lives in the vertex colour's
  * alpha channel, so a hundred props cost one draw call and no texture.
  */
-import { Color, Entity, type Application, type StandardMaterial } from "playcanvas";
+import { BoundingBox, Color, Entity, type Application, type StandardMaterial } from "playcanvas";
 import { meshEntity } from "./mesh.js";
 
 /**
@@ -85,6 +85,8 @@ export class ContactPatches {
   private readonly uvs: number[] = [];
   private readonly indices: number[] = [];
   private readonly colors: number[] = [];
+  /** Grid keys of the patches already placed, so a pile cannot stack them. */
+  private readonly placed = new Set<string>();
   private count = 0;
 
   /**
@@ -130,6 +132,63 @@ export class ContactPatches {
 
   get size(): number {
     return this.count;
+  }
+
+  /**
+   * Adds a patch under every piece in a built group that actually touches the
+   * ground.
+   *
+   * The structures are built in code, so there is no manifest footprint to read:
+   * the footprint has to come from the geometry the builder drew. Each render
+   * node's own mesh box, transformed into the world, gives the piece's real
+   * extent and its real height, and the piece only earns a patch if its bottom
+   * is within `touch` of the ground under it. That one rule is what keeps the
+   * ropes, braces and lamp heads out of it: they are not touching anything.
+   *
+   * The spacing guard matters as much: twenty rubble boxes piled in one place
+   * would otherwise stack twenty patches and blend the sand to black. A piece
+   * whose centre lands within `spacing` of a patch already placed is skipped.
+   */
+  addFromGroup(
+    group: Entity,
+    heightAt: (x: number, z: number) => number,
+    options: { touch?: number; minHalf?: number; spacing?: number } = {},
+  ): number {
+    const touch = options.touch ?? 0.14;
+    const minHalf = options.minHalf ?? 0.035;
+    const spacing = options.spacing ?? 0.4;
+    const placed = this.placed;
+    let added = 0;
+    group.syncHierarchy();
+    group.forEach((node) => {
+      const render = (node as Entity & { render?: { meshInstances: readonly { mesh?: { aabb?: BoundingBox } }[] } }).render;
+      for (const instance of render?.meshInstances ?? []) {
+        const local = instance.mesh?.aabb;
+        if (local === undefined) continue;
+        const world = new BoundingBox();
+        world.setFromTransformedAabb(local, node.getWorldTransform());
+        const halfWidth = (world.halfExtents.x ?? 0);
+        const halfDepth = (world.halfExtents.z ?? 0);
+        if (halfWidth < minHalf || halfDepth < minHalf) continue;
+        // A broad, flat piece is a surface, not an object standing on one: the
+        // pit floor and the plateau slabs are metres across, and a patch sized
+        // to them would darken the whole floor instead of a contact. A wall is
+        // not excluded by this, because a wall's footprint is long and thin.
+        if (halfWidth * halfDepth > 6 || halfWidth > 8 || halfDepth > 8) continue;
+        const centreX = world.center.x;
+        const centreZ = world.center.z;
+        const ground = heightAt(centreX, centreZ);
+        const bottom = world.center.y - (world.halfExtents.y ?? 0);
+        // Touching, not floating and not buried inside a wall.
+        if (bottom - ground > touch || ground - bottom > 0.5) continue;
+        const key = `${Math.round(centreX / spacing)}:${Math.round(centreZ / spacing)}`;
+        if (placed.has(key)) continue;
+        placed.add(key);
+        this.add([centreX, ground, centreZ], contactPatchFor(halfWidth, halfDepth));
+        added += 1;
+      }
+    });
+    return added;
   }
 
   /** Builds the one mesh. A scene with no patches gets no mesh and no draw. */

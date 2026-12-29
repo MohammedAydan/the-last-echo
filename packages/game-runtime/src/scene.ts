@@ -45,6 +45,8 @@ export interface SceneHandle {
   readonly camera: Entity;
   readonly entityCount: number;
   readonly structureNodeCount: number;
+  /** Contact patches drawn, split by where their footprint came from. */
+  readonly contactPatches: { readonly props: number; readonly structures: number };
   /** Far ground beyond worldBounds, null when no terrain was delivered. */
   readonly terrain: TerrainHandle | null;
   /**
@@ -261,7 +263,23 @@ export const buildScene = (
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
   if (skyTextures === null) buildDunes(root, bounds, materials);
+  // Every piece that stands on the ground gets a soft dark patch under it. One
+  // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
+  // costs one draw call and no texture.
+  const contactPatches = new ContactPatches();
+  const patchMaterial = contactPatchMaterial(materials.contactShadow);
+
   const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
+  // The code-built pieces get their patches here, before the merge pass welds
+  // them: after welding there is no per-piece box left to measure. Their
+  // footprint comes from the geometry the builder drew, one level down from the
+  // props' AABB, because a structure has no manifest footprint to read.
+  let structurePatchCount = 0;
+  for (const spec of structures) {
+    const group = root.findByName(`structure:${spec.id}`) as Entity | null;
+    if (group === null) continue;
+    structurePatchCount += contactPatches.addFromGroup(group, heightAt);
+  }
 
   // The excavations are authored as hundreds of small boxes and balls: one
   // draw each. They never move, so each is welded per material inside a spatial
@@ -279,12 +297,6 @@ export const buildScene = (
     if (draws >= 0) mergedStructureDraws += draws;
   }
   void mergedStructureDraws;
-
-  // Every piece that stands on the ground gets a soft dark patch under it. One
-  // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
-  // costs one draw call and no texture.
-  const contactPatches = new ContactPatches();
-  const patchMaterial = contactPatchMaterial(materials.contactShadow);
 
   const standInMaterials: StandardMaterial[] = [];
   const propGroups = new Map<string, Entity[]>();
@@ -422,6 +434,7 @@ export const buildScene = (
     mergeStaticGroup(app, group, { chunkSize: mergeChunk });
   }
 
+  const propPatchCount = contactPatches.size;
   contactPatches.flush(app, root, patchMaterial);
 
   const camera = new Entity("player-camera");
@@ -515,6 +528,7 @@ export const buildScene = (
     camera,
     entityCount: level.entities.length,
     structureNodeCount,
+    contactPatches: { props: propPatchCount, structures: structurePatchCount },
     terrain,
     ground: heightAt,
     scatter,
