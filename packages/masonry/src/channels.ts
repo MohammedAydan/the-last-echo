@@ -22,8 +22,14 @@
  * a different tile, and the row says which.
  */
 
-/** The only two things a face may be. A third value would need a check to go with it. */
-export const FACE_TAGS = ["plain", "carved"] as const;
+/**
+ * What a face may be. `plain` is flat to the mesh's amplitude, `carved` is the one
+ * thing allowed off its plane, and `strip` is a chamfer band: a ring, not a face,
+ * whose UVs measure the face it was projected from while its geometry measures
+ * the band. A strip owes a different check, which is why it is a kind and not a
+ * tolerance on the other two.
+ */
+export const FACE_TAGS = ["plain", "carved", "strip"] as const;
 export type FaceTag = (typeof FACE_TAGS)[number];
 
 /**

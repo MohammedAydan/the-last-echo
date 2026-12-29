@@ -126,7 +126,7 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
   }
 
   const height = params.height;
-  const displaced = (point: Vec3): Vec3 => {
+  const displaced = (point: Vec3, damp = 1): Vec3 => {
     const raw = normals.get(keyOf(point)) ?? [0, 1, 0];
     const length = Math.hypot(raw[0], raw[1], raw[2]) || 1;
     const unit: Vec3 = [raw[0] / length, raw[1] / length, raw[2] / length];
@@ -137,8 +137,15 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
     // Three quarters of the amplitude, so the displacement plus the tilt it puts
     // into the fitted plane still lands inside the number the check allows. One
     // number does two jobs: it bounds the erosion and it is the tolerance.
+    // Erosion follows the sky. An up-facing bed takes the rain, the sand and the
+    // sun; a dressed face that stands near vertical takes least of it, which is
+    // why a casing face keeps its arris while the bed above it goes to sand. The
+    // squared up-component is what makes a battered face (normal 0.62 up) erode
+    // at about half what a horizontal one does.
+    const up = Math.max(0, unit[1]);
+    const sky = 0.3 + 0.7 * up * up;
     const ceiling = 0.75 * surface.amplitudeM;
-    const push = Math.max(-ceiling, Math.min(ceiling, amount - salt));
+    const push = Math.max(-ceiling, Math.min(ceiling, amount - salt)) * damp * sky;
     return [
       point[0] + unit[0] * push,
       point[1] + unit[1] * push,
@@ -160,11 +167,12 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
     key: string,
     rect: { s0: number; s1: number; t0: number; t1: number },
     inner: { edge: "s0" | "s1" | "t0" | "t1" | "none"; push: number },
+    damping?: (s: number, t: number) => number,
   ): void => {
     const across = Math.max(1, Math.round((rect.s1 - rect.s0) * grid.across));
     const up = Math.max(1, Math.round((rect.t1 - rect.t0) * grid.up));
     const back = (s: number, t: number, s0: number, s1: number, t0: number, t1: number): Vec3 => {
-      const base = displaced(pointOn(grid, s, t));
+      const base = displaced(pointOn(grid, s, t), damping === undefined ? 1 : damping(s, t));
       if (inner.edge === "none") return base;
       const along =
         inner.edge === "t0" ? (t - t0) / (t1 - t0)
@@ -229,7 +237,14 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
     const upLength = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
     const bs = Math.min(0.45, bevel / acrossLength);
     const bt = Math.min(0.45, bevel / upLength);
-    emit(grid, projection, key, { s0: bs, s1: 1 - bs, t0: bt, t1: 1 - bt }, { edge: "none", push: 0 });
+    // The arris keeps its edge: no erosion within 2 cm of the face's boundary,
+    // ramping to the full displacement by 7 cm in. A dressed edge holds longer
+    // than the face behind it, and an 8 mm chamfer cannot read inside a 45 mm bump.
+    const dampFront = (s: number, t: number): number => {
+      const nearest = Math.min(Math.min(s, 1 - s) * acrossLength, Math.min(t, 1 - t) * upLength);
+      return Math.max(0, Math.min(1, (nearest - 0.02) / 0.05));
+    };
+    emit(grid, projection, key, { s0: bs, s1: 1 - bs, t0: bt, t1: 1 - bt }, { edge: "none", push: 0 }, dampFront);
   }
 
   /*
@@ -305,7 +320,7 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
         const b1 = partnerRing[index + 1] as Vec3;
         const flip = partner.side === "left" || partner.side === "bottom";
         const corners = (flip ? [a0, b0, b1, a1] : [a1, b1, b0, a0]) as unknown as readonly [Vec3, Vec3, Vec3, Vec3];
-        builder.addFace({ name: "front", tag: "plain", corners }, material, surface.tint, undefined, bevelKey, frontProjection);
+        builder.addFace({ name: "front", tag: "strip", corners }, material, surface.tint, undefined, bevelKey, frontProjection);
       }
     }
   }

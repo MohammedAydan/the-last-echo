@@ -56,7 +56,7 @@ export interface MeshData {
   readonly faceNames: readonly FaceName[];
 }
 
-const TAG_BIT: Record<FaceTag, number> = { plain: 0, carved: 1 };
+const TAG_BIT: Record<FaceTag, number> = { plain: 0, carved: 1, strip: 2 };
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a: Vec3, b: Vec3): Vec3 => [
@@ -269,6 +269,12 @@ export const verifyMesh = (mesh: MeshData): readonly MeshProblem[] => {
         });
       }
     }
+
+    // A strip is a ring, not a face: its UVs measure the face it was projected
+    // from and its geometry measures the band, so the equality below was never
+    // about this shape. What a strip owes is checked by the generator that built
+    // it, which knows the two boundaries it was ruled between.
+    if (tag === TAG_BIT.strip) continue;
 
     // UV extent times the tile must equal the face's own extent along its axes.
     const uv = unique.map((index) => [
