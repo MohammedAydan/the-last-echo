@@ -174,6 +174,38 @@ It was diagnosed as a bad texture, then as an aliasing bug, before anyone read t
 
 **And the second half of the same defect:** a rounded lump of sand reads **40–50 luminance above a flat raked floor beside it**, because its top faces the sun square-on while the floor is at a grazing angle. **That is why there were more bright points than there were pale chips**, and it is true of any prop added to a lit surface.
 
+### 24. A constant tuned against the fallback path
+
+The cloth's yarn pitch was set to 3.5 mm from a procedural canvas field that was generated in code. **That field never renders.** The canvas slot is bound to a scanned material and `adoptMaps` swaps in the scan's maps, so the procedural field is only the fallback when the library is absent. The constant was derived from a map that is not the map that draws.
+
+The correct number came from the scan's own published swatch: **269 mm across the tile, so the UV scale has to be 0.538 m.** The old constant made the weave 1.25× too coarse; the one before it made it 2.15× too fine, which is why the canopy had no visible weave at all.
+
+**The tell:** a constant with a derivation that names a code path rather than an asset. **Ask which map actually binds, not which map exists.** A fallback path is the most dangerous thing to measure against, because it is real code, it produces a plausible number, and nothing renders it.
+
+### 25. A property of the rendered thing that is not a property of any single file
+
+The tent's cloth was **2.0× too coarse** and its lining **4.2× too coarse**. Both numbers were knowable, and neither was recorded anywhere, because:
+
+**the cloth's physical scale is the runtime material's UV tiling multiplied by the mesh's UV span** — one number in a shader, one number in a GLB, and neither file alone tells you what the cloth looks like. The GLB carries no textures at all; every material in it is a name with no maps.
+
+So the answer to "is the tent coarse?" was in two places at once, and nobody could say.
+
+**The tell:** any property of the rendered result that is computed from two files. **It cannot be validated by reading either one.** Record the derived number somewhere — a physical scale, a metres-per-tile figure — so the next person checks a fact instead of multiplying two guesses.
+
+### 26. A record of provenance is also a record of scale
+
+The same texture's physical size looked unrecorded: no bake size in the catalogue, no dimension in the GLB. It was recorded — **in the licence record**, which named the source asset as a specific published scan whose own metadata gives the photographed surface as 26.9 × 26.7 cm and the master as 8129 × 8082. The odd 1024 × 1018 was never a crop; it is that master's exact 1k downsample.
+
+**So the fix is not "record the scale", it is "record the provenance"** — and provenance is a much easier habit to keep, because it pays twice: it tells you where the asset came from and how big it is.
+
+**The tell:** an asset with a name and a licence but no lineage. **A licence record that names the source is a measurement waiting to be looked up.**
+
+### 27. A primitive with no UVs does not fail, it renders flat
+
+The tent's guy ropes were **256 triangles with `POSITION` only** — no `TEXCOORD_0`. No rope material could ever map onto them, so they rendered as flat dark wires, and everyone who looked at them concluded the material was wrong.
+
+**The tell:** a surface that reads as flat colour and a material that reads as fine. **The defect hides inside the material's apparent failure**, which is why it survives so long. Check the mesh has UVs before blaming the shader.
+
 ---
 
 ## The rules, collected
@@ -198,6 +230,10 @@ It was diagnosed as a bad texture, then as an aliasing bug, before anyone read t
 18. **`git add -A` is a write.** Stage by name. It stages what you decided to hold, not only what you decided to send.
 19. **A modulus is a cycle, not a hash.** `(i * k) % n` produces a lattice. For a scatter, hash the index.
 20. **A rounded object on a flat lit surface is a bright point.** Its top faces the light square-on; the surface beside it does not.
+21. **A constant tuned against a fallback path is a guess about a map that does not render.** Ask which map binds, not which map exists.
+22. **If a property of the rendered result is computed from two files, neither one validates it.** Record the derived number.
+23. **Record provenance, not just scale.** A licence record that names the source is a measurement waiting to be looked up.
+24. **Check the mesh has UVs before blaming the shader.** A primitive without UVs renders flat, and flat reads as a bad material.
 
 ---
 
@@ -205,7 +241,7 @@ It was diagnosed as a bad texture, then as an aliasing bug, before anyone read t
 
 Look at the split honestly:
 
-- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19, 20, 22, 23.
+- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19, 20, 22, 23, 24, 26, 27.
 - **Found by looking at a frame:** 8, 10, 11, 12, 16, 21.
 
 The second list is shorter and it is the one that matters, because **not one of those five was findable by reading code.** A gloss map that reads backwards compiles. A detail normal doing the wrong thing is a valid texture. A canvas that premultiplies alpha is a texture that loads. A camera inside a wall renders a frame. An SSAO radius at the wrong scale is an effect that runs.
