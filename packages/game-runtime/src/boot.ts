@@ -6,7 +6,7 @@
 import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
-import type { ResolvedLevel } from "@echo/level-loader";
+import { requireFile, type ResolvedLevel } from "@echo/level-loader";
 import { loadRuntimeData, createResolver } from "./level-source.js";
 import { createDefaultInteractions } from "@echo/gameplay";
 import { buildScene, type SceneHandle } from "./scene.js";
@@ -103,7 +103,10 @@ const loadEntityAssets = async (app: Application, level: ResolvedLevel): Promise
   for (const entity of level.entities) {
     if (entity.asset.status !== "ready") continue;
     if (entity.asset.kind !== "prop" && entity.asset.kind !== "env") continue;
-    const asset = new Asset(`asset:${entity.asset.assetId}`, "container", { url: entity.asset.url });
+    // A kit piece is built from parameters, not fetched. There is no file to
+    // load, and `requireFile` would throw here by design if one slipped through.
+    if (entity.asset.source !== "file") continue;
+    const asset = new Asset(`asset:${entity.asset.assetId}`, "container", { url: requireFile(entity.asset).url });
     app.assets.add(asset);
     pending.push({ id: entity.id, asset });
   }
@@ -151,18 +154,18 @@ const loadStructureAssets = async (
     if (!resolved.ok) {
       throw new GameBootError(`structure "${structure.id}": ${resolved.error.message}`, []);
     }
-    const asset = new Asset(`asset:${structure.model}`, "container", { url: resolved.value.url });
+    const asset = new Asset(`asset:${structure.model}`, "container", { url: requireFile(resolved.value).url });
     await new Promise<void>((resolve, reject) => {
       asset.once("load", () => resolve());
       asset.once("error", (error: unknown) =>
-        reject(new GameBootError(`structure "${structure.id}": could not load ${resolved.value.url}: ${String(error)}`, [])),
+        reject(new GameBootError(`structure "${structure.id}": could not load ${requireFile(resolved.value).url}: ${String(error)}`, [])),
       );
       app.assets.add(asset);
       app.assets.load(asset);
     });
     const container = asset.resource as { instantiateRenderEntity?: () => Entity };
     if (typeof container.instantiateRenderEntity !== "function") {
-      throw new GameBootError(`structure "${structure.id}": ${resolved.value.url} is not a scene container`, []);
+      throw new GameBootError(`structure "${structure.id}": ${requireFile(resolved.value).url} is not a scene container`, []);
     }
     instances.set(structure.id, container.instantiateRenderEntity());
   }
@@ -212,7 +215,7 @@ const loadMaterialAssets = async (app: Application, registry: AssetRegistry): Pr
   for (const [slot, assetId] of Object.entries(MATERIAL_SLOTS) as [keyof typeof MATERIAL_SLOTS, string][]) {
     const resolved = resolver.resolve(assetId as AssetId, { requireReady: true });
     if (!resolved.ok) continue;
-    const asset = new Asset(`asset:${assetId}`, "container", { url: resolved.value.url });
+    const asset = new Asset(`asset:${assetId}`, "container", { url: requireFile(resolved.value).url });
     await new Promise<void>((resolve, reject) => {
       asset.once("load", () => resolve());
       asset.once("error", (error: unknown) => reject(new GameBootError(`material ${assetId}: could not load: ${String(error)}`, [])));
@@ -253,7 +256,7 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
 
   // One mesh, one URL. The far ground used to be three rings; they overlapped
   // and read as pale strips, so the asset is a single variable-density surface.
-  const urls = [resolved.value.url];
+  const urls = [requireFile(resolved.value).url];
 
   const rings: Entity[] = [];
   for (const [index, url] of urls.entries()) {
@@ -276,7 +279,7 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
       fields.push(null);
       continue;
     }
-    const asset = new Asset(`asset:${assetId}`, "json", { url: fieldUrl.value.url });
+    const asset = new Asset(`asset:${assetId}`, "json", { url: requireFile(fieldUrl.value).url });
     await new Promise<void>((resolve, reject) => {
       asset.once("load", () => resolve());
       asset.once("error", (error: unknown) => reject(new GameBootError(`${assetId}: could not load: ${String(error)}`, [])));
@@ -306,7 +309,7 @@ const loadScatterPieces = async (app: Application, registry: AssetRegistry): Pro
   for (const spec of SCATTER_PIECES) {
     const resolved = resolver.resolve(spec.assetId, { requireReady: true });
     if (!resolved.ok) continue;
-    const asset = new Asset(`asset:${spec.assetId}`, "container", { url: resolved.value.url });
+    const asset = new Asset(`asset:${spec.assetId}`, "container", { url: requireFile(resolved.value).url });
     await new Promise<void>((resolve, reject) => {
       asset.once("load", () => resolve());
       asset.once("error", (error: unknown) => reject(new GameBootError(`${spec.assetId}: could not load: ${String(error)}`, [])));
@@ -420,7 +423,7 @@ const loadSkyTextures = async (
   const resolver = createResolver(registry);
   const resolved = resolver.resolve(environment.skyAsset as AssetId, { requireReady: true });
   if (!resolved.ok) return null;
-  const asset = new Asset(`asset:${environment.skyAsset}`, "texture", { url: resolved.value.url });
+  const asset = new Asset(`asset:${environment.skyAsset}`, "texture", { url: requireFile(resolved.value).url });
   await new Promise<void>((resolve, reject) => {
     asset.once("load", () => resolve());
     asset.once("error", (error: unknown) => reject(new GameBootError(`sky ${environment.skyAsset}: ${String(error)}`, [])));
@@ -462,7 +465,7 @@ const loadSkyTextures = async (
   if (skyboxAsset !== null && skyboxAsset !== undefined && skyboxAsset !== environment.skyAsset) {
     const skyResolved = resolver.resolve(skyboxAsset as AssetId, { requireReady: true });
     if (skyResolved.ok) {
-      const skyboxTexture = new Asset(`asset:${skyboxAsset}`, "texture", { url: skyResolved.value.url });
+      const skyboxTexture = new Asset(`asset:${skyboxAsset}`, "texture", { url: requireFile(skyResolved.value).url });
       await new Promise<void>((resolve, reject) => {
         skyboxTexture.once("load", () => resolve());
         skyboxTexture.once("error", (error: unknown) => reject(new GameBootError(`skybox ${skyboxAsset}: ${String(error)}`, [])));
@@ -562,7 +565,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // asset. A rebuilt scene inherits the mechanism, not the numbers.
   const overrides = new Map<string, boolean>();
   for (const entity of data.value.level.entities) {
-    if (entity.asset.shadowCaster !== undefined) overrides.set(entity.id, entity.asset.shadowCaster);
+    if (entity.asset.source === "file" && entity.asset.shadowCaster !== undefined) overrides.set(entity.id, entity.asset.shadowCaster);
   }
   const shadows = createShadowBudget({
     root: scene.root,
@@ -640,7 +643,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     level: data.value.level,
     assetUrl: (assetId: string) => {
       const resolved = resolver.resolve(assetId as AssetId);
-      return resolved.ok ? resolved.value.url : null;
+      return resolved.ok && resolved.value.source === "file" ? resolved.value.url : null;
     },
     listener: () => ({
       position: [scene.camera.getPosition().x, scene.camera.getPosition().y, scene.camera.getPosition().z] as const,
