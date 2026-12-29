@@ -131,22 +131,48 @@ export const timberHeight: Sample = (u, v) => {
 
 /** Woven canvas: a fine cross weave with dirt mottling. */
 export const canvasHeight: Sample = (u, v) => {
-  // Two crossed sines are a printed grid: on a sandbag they read as a regular
-  // weave pasted onto a loaf. Real burlap has yarns of varying thickness, a
-  // wander in the weave and slubs where a thread is doubled, so the phase of
-  // each sine is jittered by a slow field and the amplitude by a faster one.
-  // The canvas descriptor tiles at 2 repeats a metre, so 96 threads is a 5 mm
-  // yarn; the map has to be 512 pixels for that to be five samples a thread
-  // rather than two and a half, which is where the aliasing came from.
-  const wander = fbm(u, v, 6, 2, 21.7) * 6.283;
+  const threads = 96;
+  const cellU = u * threads;
+  const cellV = v * threads;
+  const iu = Math.floor(cellU);
+  const iv = Math.floor(cellV);
+  // Position across one yarn: 0 at its edge, 0.5 at its crown. A yarn is round,
+  // so the crown is the high point and the gap between two yarns is the low one.
+  const acrossU = cellU - iu;
+  const acrossV = cellV - iv;
+  // A yarn is round: a narrow crown and a deep gap either side. sin^1.5 rather
+  // than sin, because a plain sine gives a fat flat-topped bar and the weave reads
+  // as a brick wall instead of as threads.
+  const warp = Math.pow(Math.sin(Math.PI * acrossU), 1.5);
+  const weft = Math.pow(Math.sin(Math.PI * acrossV), 1.5);
+  // Plain weave, over and under. Two multiplied sines cannot do this at any
+  // pitch: sin(u)*sin(v) is separable, so every crossing looks identical and the
+  // field reads as a checkerboard of bumps. A real weave alternates which yarn is
+  // on top in the next cell, so the selector is the parity of the cell, not a
+  // product of the two axes.
+  const warpOnTop = (iu + iv) % 2 === 0;
+  // The yarn that is under is not a fainter copy of the one on top: it is the
+  // same yarn, dropped by most of the other one's thickness. Taking the higher of
+  // the two levels is what makes a crossing a crossing - the surface at each cell
+  // centre is the crown of whichever yarn is up, and the ridge runs along that
+  // yarn's axis. Adding a scaled copy of the under yarn instead put every cell
+  // centre at the same height, which is a grid of identical bumps wearing a
+  // weave's clothes.
+  const underDrop = 0.45;
+  const warpLevel = warp - (warpOnTop ? 0 : underDrop);
+  const weftLevel = weft - (warpOnTop ? underDrop : 0);
+  // Slubs where a thread is doubled, and a slow wander in the weave, so it is not
+  // a printed grid. Both periodic in the tile, like every field here.
   const slub = fbm(u * 2, v * 2, 32, 2, 88.3);
-  const weaveU = Math.sin(u * Math.PI * 2 * 96 + wander) * 0.5 + 0.5;
-  const weaveV = Math.sin(v * Math.PI * 2 * 96 + wander * 1.3) * 0.5 + 0.5;
-  const thread = 0.6 + slub * 0.4;
+  const wander = fbm(u, v, 6, 2, 21.7);
+  const thread = 0.82 + slub * 0.18;
+  const weave = Math.max(warpLevel, weftLevel) * thread;
   const dirt = fbm(u, v, 5, 3, 63.1);
-  return weaveU * weaveV * 0.16 * thread + slub * 0.06 + dirt * 0.78;
+  // The weave is the majority of the field now. It used to be 18% of it, which is
+  // why a tent read as a painted box with a faint pattern: the structure was the
+  // minor term in its own map.
+  return weave * 0.62 + dirt * 0.3 + wander * 0.08;
 };
-
 /**
  * Twisted hemp: strands running diagonally, three plies to the rope.
  *
