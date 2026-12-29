@@ -17,7 +17,7 @@ describe("the channels the checks read", () => {
   it("names three per-triangle channels and one per mesh", () => {
     expect(TRIANGLE_CHANNELS).toEqual(["faceGroup", "faceTag", "faceMaterial"]);
     expect(MESH_CHANNELS).toEqual(["amplitude"]);
-    expect(FACE_TAGS).toEqual(["plain", "carved"]);
+    expect(FACE_TAGS).toEqual(["plain", "carved", "strip"]);
   });
 
   it("has a surface row for every asset a placement uses", () => {

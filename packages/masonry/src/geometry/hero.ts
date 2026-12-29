@@ -232,32 +232,12 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
       continue;
     }
 
-    // The face beside an arris keeps the edge too. Without this the chamfer's
-    // outer ring erodes and its inner ring does not, and an 8 mm strip becomes
-    // anything between 6 and 90 mm wide along its length: the chamfer is only as
-    // wide as the calmest of the two rings it is ruled between.
-    const shared: Record<string, "s0" | "s1" | "t0" | "t1"> = {
-      top: "t0",
-      bottom: "t1",
-      left: "s1",
-      right: "s0",
-    };
-    const edge = shared[grid.face];
-    const dampEdge = (s: number, t: number): number => {
-      if (edge === undefined) return 1;
-      const nearest =
-        edge === "s0" ? s * acrossLength
-        : edge === "s1" ? (1 - s) * acrossLength
-        : edge === "t0" ? t * upLength
-        : (1 - t) * upLength;
-      return Math.max(0, Math.min(1, (nearest - 0.02) / 0.05));
-    };
-
     const [a, b, , d] = grid.corners;
     const acrossLength = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const upLength = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
     const bs = Math.min(0.45, bevel / acrossLength);
     const bt = Math.min(0.45, bevel / upLength);
+
     // The arris keeps its edge: no erosion within 2 cm of the face's boundary,
     // ramping to the full displacement by 7 cm in. A dressed edge holds longer
     // than the face behind it, and an 8 mm chamfer cannot read inside a 45 mm bump.
@@ -308,7 +288,6 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
     const frontBs = Math.min(0.45, bevelWidth / frontAcross);
     const frontBt = Math.min(0.45, bevelWidth / frontUp);
     const frontProjection = projectionOf({ name: "front", tag: "plain", corners: frontGrid.corners });
-    const frontKey = `${params.groupPrefix ?? "block"}:front`;
     // The strips get their own group so smoothNormals does not average them with
     // the face: a chamfer whose normal is blended into the face beside it is a
     // rounded edge, and the point of a chamfer is that it has a normal of its own.

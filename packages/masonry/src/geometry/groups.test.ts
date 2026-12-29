@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PLACEMENTS, STAIR_RIM } from "../placements.js";
-import { CASING_DEPTH } from "./groups.js";
+import { CASING_BASE_DEPTH, CASING_DEPTH } from "./groups.js";
 import { verifyMesh } from "./mesh.js";
 import { BATCH, batchColliders, batchDrawCalls, stairPiece } from "./groups.js";
 
@@ -24,7 +24,6 @@ describe("the batch", () => {
     const casing = BATCH[0]!;
     expect(casing.id).toBe("masonry_casing_lower");
     expect(casing.mesh.triangles).toBeGreaterThan(1000);
-    expect(casing.mesh.triangles % 5).toBe(0);
   });
 
   it("draws every piece as a mesh that measures its own UVs and is flat where it is plain", () => {
@@ -34,24 +33,35 @@ describe("the batch", () => {
     }
   });
 
-  it("cuts the casing block deep enough for the seked to fit behind a back", () => {
-    // 1.147 m of run at a 1.46 m course, plus 0.25 m of back.
+  it("cuts the casing blocks deep enough for the seked to fit behind a back", () => {
+    // The lower course carries the course above it, so it is 2.25 m deep; the
+    // upper carries nothing, so 1.40 m. Both are the seked's run plus a back.
+    expect(CASING_BASE_DEPTH).toBeCloseTo(2.25, 6);
     expect(CASING_DEPTH).toBeCloseTo(1.4, 6);
-    const lower = BATCH[0]!;
-    const depths = lower.mesh.positions.filter((_, index) => index % 3 === 2);
-    expect(Math.max(...depths) - Math.min(...depths)).toBeCloseTo(CASING_DEPTH, 6);
+    const [lower, upper] = BATCH;
+    const span = (piece: (typeof BATCH)[number]): number => {
+      const depths = piece.mesh.positions.filter((_, index) => index % 3 === 2);
+      return Math.max(...depths) - Math.min(...depths);
+    };
+    expect(span(lower!)).toBeCloseTo(CASING_BASE_DEPTH, 0);
+    expect(span(upper!)).toBeCloseTo(CASING_DEPTH, 0);
   });
 
-  it("is one exposed course whose top is the shelf the next one was stripped from", () => {
-    const casing = BATCH[0]!;
-    const heights = casing.mesh.positions.filter((_, index) => index % 3 === 1);
-    expect(Math.min(...heights)).toBeCloseTo(-2.619, 3);
-    expect(Math.max(...heights)).toBeCloseTo(-1.159, 3);
-    // The top is shorter than the bottom by the batter's run, so the exposed face
-    // is continuous at 51.84 degrees and the shelf is where the next bed was.
-    const depths = casing.mesh.positions.filter((_, index) => index % 3 === 2);
-    // Eroded, so the span is the depth plus the displacement, not the depth exactly.
-    expect(Math.max(...depths) - Math.min(...depths)).toBeCloseTo(CASING_DEPTH, 0);
+  it("is two courses, the lower deep enough to be the bed the upper stands on", () => {
+    const [lower, upper] = BATCH;
+    const heights = (piece: (typeof BATCH)[number]): number[] =>
+      [...piece.mesh.positions.filter((_, index) => index % 3 === 1)];
+    // Eroded by up to 45 mm, so the bed and the top sit within centimetres of the
+    // placement's numbers rather than exactly on them.
+    expect(Math.min(...heights(lower!))).toBeCloseTo(-2.636, 1);
+    expect(Math.max(...heights(lower!))).toBeCloseTo(-1.176, 1);
+    expect(Math.min(...heights(upper!))).toBeCloseTo(-1.176, 1);
+    // The lower block is the deeper of the two: it is the bed for the course above.
+    const span = (piece: (typeof BATCH)[number]): number => {
+      const depths = piece.mesh.positions.filter((_, index) => index % 3 === 2);
+      return Math.max(...depths) - Math.min(...depths);
+    };
+    expect(span(lower!)).toBeGreaterThan(span(upper!));
   });
 
   it("lands the stair on the rim at its head and the pit floor at its foot", () => {

@@ -26,7 +26,10 @@ describe("the block", () => {
   it("stores UVs in tile units, so a face's UV extent times the tile is the face", () => {
     const mesh = blockMesh({ length: 2.4, height: 1.2, depth: 0.6 }, SURFACE);
     const front = mesh.uvs.slice(0, 8);
-    const uSpan = Math.max(front[0], front[2], front[4], front[6]) - Math.min(front[0], front[2], front[4], front[6]);
+    // The u components of the first four vertices, read as numbers: the buffer is
+    // typed as possibly-undefined at an index, and a test knows these exist.
+    const us = [0, 2, 4, 6].map((index) => front[index] as number);
+    const uSpan = Math.max(...us) - Math.min(...us);
     expect(uSpan * mesh.uvTileM).toBeCloseTo(2.4, 6);
   });
 
