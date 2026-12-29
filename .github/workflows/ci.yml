@@ -88,6 +88,10 @@ jobs:
   package-windows:
     name: Tauri Windows bundle
     runs-on: windows-latest
+    # The Rust build takes nine to eleven minutes on a shared Windows runner.
+    # The job had no cap at all, so a build that hung would sit there for the
+    # six hours the default allows before anything reported it.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
