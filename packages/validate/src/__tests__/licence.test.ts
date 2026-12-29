@@ -13,11 +13,26 @@ const repo = loadRepo();
 const errors = licenceRule.run(repo).filter((issue) => issue.severity === "error");
 
 describe("licence", () => {
-  it("reports the registry entries whose licence record the CSV does not contain", () => {
+  it("finds no registry entry whose licence record the CSV does not contain", () => {
+    // This was 37 entries when the rule was written; the project-original row
+    // closed all of them. The rule is proved below on a doctored row, because a
+    // test that only reads the live data goes green when the data is fixed and
+    // says nothing about the rule.
     const missing = errors.filter((issue) => issue.message.includes("the licence CSV does not contain"));
-    expect(missing.length).toBeGreaterThanOrEqual(30);
-    expect(missing.length).toBeLessThan(60);
-    expect(missing.map((issue) => issue.message).join("\n")).toMatch(/audio\.ambience|prop\.pipeline\.probe/);
+    expect(missing).toEqual([]);
+  });
+
+  it("still reports a record the CSV does not contain", () => {
+    const target = repo.registry.find((asset) => asset.licenseRecordId.length > 0 && asset.status === "ready");
+    expect(target).toBeDefined();
+    const doctored: Repo = {
+      ...repo,
+      licenceRows: repo.licenceRows.filter((row) => row.asset_id !== target?.licenseRecordId),
+    };
+    const issues = licenceRule.run(doctored);
+    expect(
+      issues.some((issue) => issue.message.includes("the licence CSV does not contain")),
+    ).toBe(true);
   });
 
   it("reports the CSV's own template row as an unreferenced row", () => {
