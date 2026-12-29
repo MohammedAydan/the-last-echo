@@ -3,8 +3,7 @@
   "compilerOptions": {
     "rootDir": ".",
     "outDir": ".types",
-    "tsBuildInfoFile": ".types/.tsbuildinfo",
-    "noUncheckedIndexedAccess": false
+    "tsBuildInfoFile": ".types/.tsbuildinfo"
   },
   "include": [
     "src/**/*.ts",
