@@ -1,0 +1,44 @@
+name: Capture on a GPU
+
+# One command, on demand, on a machine that is not the author's: prove that
+# `pnpm capture:gpu` builds the runtime, boots it, screenshots viewpoint 21 and
+# prints the frame table, so the same command can be handed to someone with a
+# real GPU without surprises. On a GitHub runner this is SwiftShader, and the
+# renderer string in the log says so.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  capture:
+    name: Capture viewpoint 21
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Capture on this machine
+        run: pnpm capture:gpu
+
+      - name: Upload the frame
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpu-frame
+          path: reports/*.png
+          retention-days: 7
+          if-no-files-found: ignore
