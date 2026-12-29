@@ -16,6 +16,15 @@ import { groundMacroTone } from "./ground-tone.js";
 
 export const SUN_AZIMUTH_DEG = 14;
 export const SUN_ELEVATION_DEG = 22;
+/**
+ * How far the sun's shadow map reaches, in metres.
+ *
+ * Exported because it is an invariant, not a taste: the caster budget in
+ * `boot.ts` decides which objects pay for a shadow draw, and a budget that
+ * reaches further than the map is paying for draws the map has no pixels to
+ * show. The two numbers are one number, so they are one constant.
+ */
+export const SUN_SHADOW_DISTANCE = 32;
 // The haze takes the dust colour measured from aarfontein_sunrise one degree
 // above the horizon on the anti-sun side, #c4a898, converted to linear because
 // that is the space the fog and the clear colour are applied in. The sun side
@@ -179,7 +188,7 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     // only source: it is the key, not the whole exposure.
     intensity: 1.05,
     castShadows: true,
-    shadowDistance: 32,
+    shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
     shadowType: SHADOW_PCF3,
     // shadowBias is in normalised depth, so it scales with the shadow camera's
@@ -188,7 +197,16 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     shadowBias: 0.2,
     normalOffsetBias: 0.05,
   });
-  sun.setEulerAngles(-SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
+  // PlayCanvas aims a directional light along its node's -Y, not its -Z: the
+  // renderer takes the world matrix's Y column and negates it
+  // (`wtm.getY(directional._direction).mulScalar(-1)` in the engine). Aiming
+  // this node with the sun's elevation as a pitch therefore put the light at
+  // 90 - elevation, which is 68 degrees above the horizon instead of 22: the
+  // scene was lit from almost overhead, the sky's own sun disc sat where the
+  // light was not, and no shadow ever fell where the sun said it should. The
+  // pitch that puts -Y along the sun is 90 - elevation, and the azimuth is
+  // unchanged because it is a rotation about the axis the engine reads.
+  sun.setEulerAngles(90 - SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
   sun.setLocalPosition(0, 40, 0);
   parent.addChild(sun);
 
@@ -199,7 +217,11 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     intensity: 0.12,
     castShadows: false,
   });
-  fill.setEulerAngles(-38, SUN_AZIMUTH_DEG + 165, 0);
+  // The same convention as the sun above: a directional light points along its
+  // node's -Y, so the pitch is 90 minus the elevation it should have. At -38 it
+  // was sitting at 52 degrees instead of 38, which is a fill from closer to
+  // overhead than intended.
+  fill.setEulerAngles(90 - 38, SUN_AZIMUTH_DEG + 165, 0);
   parent.addChild(fill);
 
   // The air is not set here any more: it is solved from the sky's own horizon
