@@ -18,7 +18,15 @@
  * every arris, which is the classic way a subdivided cube stops being a cube.
  */
 import type { FaceName } from "../channels.js";
-import { MeshBuilder, projectionOf, type FaceSpec, type MeshData, type UvProjection, type Vec3 } from "./mesh.js";
+import {
+  MeshBuilder,
+  projectionOf,
+  smoothNormals,
+  type FaceSpec,
+  type MeshData,
+  type UvProjection,
+  type Vec3,
+} from "./mesh.js";
 import { blockFaces, type BlockParams, type BlockSurface } from "./block.js";
 
 export interface HeroParams extends BlockParams {
@@ -229,7 +237,10 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
     emit(grid, projection, key, { s0: 0, s1: bs, t0: bt, t1: 1 - bt }, { edge: "s1", push });
     emit(grid, projection, key, { s0: 1 - bs, s1: 1, t0: bt, t1: 1 - bt }, { edge: "s0", push });
   }
-  return builder.build();
+  // A displaced face shades as a surface, not as its triangulation: the quads
+  // each carry their own plane normal until this averages them at every shared
+  // position, and without it the erosion renders as facets.
+  return smoothNormals(builder.build());
 };
 
 const normalOf = (face: FaceSpec): Vec3 => {

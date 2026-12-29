@@ -397,3 +397,51 @@ export const mergeMeshes = (meshes: readonly MeshData[]): MeshData => {
     faceNames,
   };
 };
+
+/**
+ * Averaged normals across a displaced face, so the surface shades as a surface.
+ *
+ * A box wants one normal per face: its edges are real and a rounded corner would
+ * be a lie. An eroded face wants the opposite. The generator emits a quad at a
+ * time, so every quad carries its own plane normal and the erosion renders as
+ * facets, which reads as crumpled card rather than stone. This averages the
+ * normals of the triangles that meet at each position within a face group, so a
+ * face keeps its own orientation and loses the triangulation.
+ *
+ * A weld is a position *and* a face group: two faces meeting at an arris keep
+ * their own normals, which is what keeps an arris an arris.
+ */
+export const smoothNormals = (mesh: MeshData): MeshData => {
+  const keyOf = (index: number, group: number): string =>
+    `${group}:${Math.round((mesh.positions[index * 3] as number) * 10000)}:${Math.round((mesh.positions[index * 3 + 1] as number) * 10000)}:${Math.round((mesh.positions[index * 3 + 2] as number) * 10000)}`;
+
+  const accumulated = new Map<string, Vec3>();
+  for (let triangle = 0; triangle < mesh.triangles; triangle += 1) {
+    const group = mesh.faceGroup[triangle] as number;
+    const corners = [0, 1, 2].map((corner) => mesh.indices[triangle * 3 + corner] as number);
+    const [a, b, c] = corners.map((index): Vec3 => [
+      mesh.positions[index * 3] as number,
+      mesh.positions[index * 3 + 1] as number,
+      mesh.positions[index * 3 + 2] as number,
+    ]) as [Vec3, Vec3, Vec3];
+    const normal = cross(sub(b, a), sub(c, a));
+    for (const index of corners) {
+      const key = keyOf(index, group);
+      const existing = accumulated.get(key) ?? [0, 0, 0];
+      accumulated.set(key, [existing[0] + normal[0], existing[1] + normal[1], existing[2] + normal[2]]);
+    }
+  }
+
+  const normals = new Float32Array(mesh.normals.length);
+  for (let triangle = 0; triangle < mesh.triangles; triangle += 1) {
+    const group = mesh.faceGroup[triangle] as number;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const index = mesh.indices[triangle * 3 + corner] as number;
+      const unit = norm(accumulated.get(keyOf(index, group)) ?? [0, 1, 0]);
+      normals[index * 3] = unit[0];
+      normals[index * 3 + 1] = unit[1];
+      normals[index * 3 + 2] = unit[2];
+    }
+  }
+  return { ...mesh, normals };
+};
