@@ -202,6 +202,41 @@ const main = async (): Promise<void> => {
       };
     });
 
+    // The four reads that decide whether a surface can receive a shadow at all.
+    // The plateau is the only surface in the scene whose mesh instance is built
+    // without a node, so the same four reads are taken on it and on a surface
+    // that demonstrably receives (the tent, and the merged pit floor).
+    const receivers = await page.evaluate(() => {
+      const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      if (engine === undefined) return { error: "engine not exposed" };
+      const wanted: Record<string, any> = {};
+      const take = (label: string, node: any): void => {
+        if (wanted[label] !== undefined) return;
+        const render = node?.render;
+        const instance = render?.meshInstances?.[0];
+        if (instance === undefined) return;
+        const material = instance.material;
+        wanted[label] = {
+          entity: node.name,
+          instanceNode: instance.node?.name ?? null,
+          hasNode: instance.node !== undefined && instance.node !== null,
+          receiveShadows: instance.receiveShadows ?? null,
+          componentReceiveShadows: render.receiveShadows ?? null,
+          useLighting: material?.useLighting ?? null,
+          noShadowBit: ((instance.shaderDefs ?? 0) & 1) !== 0,
+          castShadows: instance.castShadows ?? null,
+        };
+      };
+      engine.root.forEach((node: any) => {
+        const name = String(node.name ?? "");
+        if (name.startsWith("ground-slab-")) take("ground-slab", node);
+        if (name.startsWith("far-ground-")) take("far-ground", node);
+        if (name === "tent_bell") take("tent", node);
+        if (name.includes("pit_main")) take("pit-floor-or-wall", node);
+      });
+      return wanted;
+    });
+
     // The component exposes `type` as a string ("omni", "directional"); the
     // internal Light object behind `light.light` carries a numeric enum, which
     // is why an earlier probe compared against "omni" and found none.
@@ -241,6 +276,7 @@ const main = async (): Promise<void> => {
     });
     console.error(`light probe: ${JSON.stringify(lightProbe)}`);
     console.error(`shadow diagnostics: ${JSON.stringify(diagnostics)}`);
+    console.error(`shadow receivers: ${JSON.stringify(receivers)}`);
     const skyState = await page.evaluate(() => ({ resolve: (window as unknown as Record<string, any>)["__ECHO_SKY_RESOLVE__"], asset: (window as unknown as Record<string, any>)["__ECHO_SKY_ASSET__"], state: (window as unknown as Record<string, any>)["__ECHO_SKY__"] }));
     const skyApplied = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
