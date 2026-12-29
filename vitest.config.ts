@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 
@@ -17,10 +19,27 @@ const aliases = [
   { find: /^@echo\/ui$/, replacement: fromRoot("./packages/ui/src/index.ts") },
 ];
 
+/**
+ * Library packages are excluded from the root run on purpose: each one has its
+ * own named job in the Libraries workflow, and a test that runs in two places
+ * costs twice and tells you once. A package declares itself with
+ * `"library": true` in its package.json, which is also what the matrix guard
+ * reads, so there is one place to get it right.
+ */
+const libraryPackages = readdirSync(new URL("./packages", import.meta.url), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `packages/${entry.name}`)
+  .filter((dir) => {
+    const manifest = join(fileURLToPath(new URL(".", import.meta.url)), dir, "package.json");
+    if (!existsSync(manifest)) return false;
+    return JSON.parse(readFileSync(manifest, "utf8")).library === true;
+  });
+
 export default defineConfig({
   resolve: { alias: aliases },
   test: {
     include: ["tests/**/*.test.ts", "packages/**/src/**/*.test.ts"],
+    exclude: ["**/node_modules/**", ...libraryPackages.map((dir) => `${dir}/**`)],
     environment: "node",
     reporters: ["default"],
   },
