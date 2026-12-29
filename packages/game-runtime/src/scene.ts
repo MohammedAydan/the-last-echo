@@ -72,6 +72,20 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 
 const STAND_IN_SIZE = 0.6;
 
+/**
+ * A deterministic 0-1 from a string, so a per-entity variation is stable across
+ * runs and identical in a capture and in a session.
+ */
+const hash01 = (key: string): number => {
+  let hash = 2166136261;
+  for (let index = 0; index < key.length; index += 1) {
+    hash ^= key.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return ((hash >>> 0) % 10000) / 10000;
+};
+
+
 /** The camp clearing, where the ground is trampled and dusty. */
 const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
 
@@ -313,7 +327,14 @@ export const buildScene = (
       // caster override, for one) can find it by name instead of guessing at
       // whatever name the model file happened to have.
       loaded.name = entity.id;
-      loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw, 0);
+      // A course of eighty-six bags laid from one asset reads as a course of
+      // copies unless each is turned a little. The manifest's yaw is the
+      // placement's intent - which way the bag lies in the row - so the jitter is
+      // small and deterministic: enough to break the repeat, not enough to break
+      // the row. Derived from the entity id, so a capture and a session show the
+      // same bag turned the same way.
+      const bagJitter = entity.asset.assetId.startsWith("prop.sandbag") ? hash01(entity.id) * 16 - 8 : 0;
+      loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw + bagJitter, 0);
       loaded.setLocalScale(scale, scale, scale);
       loaded.forEach((node) => {
         const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
