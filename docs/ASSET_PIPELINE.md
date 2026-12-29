@@ -60,6 +60,20 @@ Do not apply every compression option to every asset. Meshopt, Draco and
 KTX2/Basis differ in decode cost and device support; the result is checked
 visually and by load time on the target GPU before it is accepted.
 
+## 3a. KTX2/Basis is not decoded at runtime (Phase 1 item)
+
+The runtime cannot decode KTX2/Basis textures. That is why
+`tools/assets/scripts/import-sack-scan.mjs` strips a scan's KTX2 maps and hangs
+the project hessian on it instead: the capture's own albedo is lost, and with it
+the surface detail the scan was worth.
+
+Sketchfab exports KTX2 by default, so this is not one asset's problem. Phase 1
+fix, cheapest first: convert KTX2 to PNG/WebP **at import time**, in the asset
+pipeline, never at runtime. Nothing ships to the player and the runtime keeps
+its current decoder surface. `finalize-scan.mjs` already keeps a scan's own base
+colour (capped at 512), so the general import path is sound; only the KTX2 case
+substitutes a material.
+
 ## 4. The probe asset
 
 `assets/runtime/test/prop_pipeline_probe.glb` is generated, not downloaded:
