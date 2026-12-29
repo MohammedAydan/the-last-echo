@@ -32,6 +32,9 @@ export interface GroupPiece {
   readonly colliders: readonly Aabb[];
 }
 
+/** The casing block's depth: 1.147 m of batter at a 1.46 m course, plus a 0.25 m back. */
+export const CASING_DEPTH = 1.4;
+
 const placementById = (id: string): MasonryPlacement => {
   const found = PLACEMENTS.find((piece) => piece.id === id);
   if (found === undefined) throw new Error(`groups: no placement named ${id}`);
@@ -108,13 +111,14 @@ export const stairPiece = (): GroupPiece => {
 /**
  * The batch: the two casing courses, the three ashlar runs and the stair.
  *
- * The casing's upper course is battered from the course below it rather than
- * from the ground, which is why it is `stacked` and why its base is the lower
- * course's top rather than a sample.
+ * The casing is one course, not two. A second course set back by the batter's
+ * 1.147 m run would sit at z 1.59-2.99, inside the cut wall whose face is at
+ * z 2.64: there is 0.10 m between the lower course's back and the wall, so the
+ * pit has no room for a second course. What stands is the face the stripping
+ * left behind, and the vertical cut rises the remaining 1.34 m above its shelf.
  */
 export const BATCH: readonly GroupPiece[] = [
   coursePiece("masonry_casing_lower", 0, "casing-lower"),
-  coursePiece("masonry_casing_upper", 1, "casing-upper"),
   coursePiece("masonry_ashlar_a", 0, "ashlar-a", false),
   coursePiece("masonry_ashlar_b", 0, "ashlar-b", false),
   coursePiece("masonry_ashlar_c", 0, "ashlar-c", false),

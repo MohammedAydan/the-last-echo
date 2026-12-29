@@ -5,16 +5,15 @@ import { verifyMesh } from "./mesh.js";
 import { BATCH, batchColliders, batchDrawCalls, stairPiece } from "./groups.js";
 
 describe("the batch", () => {
-  it("is the six pieces of this PR, in six merge groups", () => {
+  it("is the five pieces of this PR, in five merge groups", () => {
     expect(BATCH.map((piece) => piece.id)).toEqual([
       "masonry_casing_lower",
-      "masonry_casing_upper",
       "masonry_ashlar_a",
       "masonry_ashlar_b",
       "masonry_ashlar_c",
       "masonry_stairs_pit_w",
     ]);
-    expect(batchDrawCalls()).toBe(6);
+    expect(batchDrawCalls()).toBe(5);
   });
 
   it("draws every piece as a mesh that measures its own UVs and is flat where it is plain", () => {
@@ -32,18 +31,15 @@ describe("the batch", () => {
     expect(Math.max(...depths) - Math.min(...depths)).toBeCloseTo(CASING_DEPTH, 6);
   });
 
-  it("stands the upper casing course on the lower one and sets it back by the batter's run", () => {
-    const lower = BATCH[0]!;
-    const upper = BATCH[1]!;
-    const topOfLower = Math.max(...lower.mesh.positions.filter((_, index) => index % 3 === 1));
-    const baseOfUpper = Math.min(...upper.mesh.positions.filter((_, index) => index % 3 === 1));
-    expect(baseOfUpper).toBeCloseTo(topOfLower, 5);
-    expect(baseOfUpper).toBeCloseTo(-1.159, 3);
-
-    const frontOfLower = Math.max(...lower.mesh.positions.filter((_, index) => index % 3 === 2));
-    const frontOfUpper = Math.max(...upper.mesh.positions.filter((_, index) => index % 3 === 2));
-    // The upper course's bed starts where the lower course's face ends: 1.147 m back.
-    expect(frontOfLower - frontOfUpper).toBeCloseTo(1.1471, 3);
+  it("is one exposed course whose top is the shelf the next one was stripped from", () => {
+    const casing = BATCH[0]!;
+    const heights = casing.mesh.positions.filter((_, index) => index % 3 === 1);
+    expect(Math.min(...heights)).toBeCloseTo(-2.619, 3);
+    expect(Math.max(...heights)).toBeCloseTo(-1.159, 3);
+    // The top is shorter than the bottom by the batter's run, so the exposed face
+    // is continuous at 51.84 degrees and the shelf is where the next bed was.
+    const depths = casing.mesh.positions.filter((_, index) => index % 3 === 2);
+    expect(Math.max(...depths) - Math.min(...depths)).toBeCloseTo(CASING_DEPTH, 6);
   });
 
   it("lands the stair on the rim at its head and the pit floor at its foot", () => {
@@ -57,8 +53,8 @@ describe("the batch", () => {
 
 describe("the colliders", () => {
   it("are one per step and one per block, and nothing else", () => {
-    // 5 + 5 blocks of casing, 1 + 2 + 1 ashlar blocks, 12 steps.
-    expect(batchColliders()).toHaveLength(26);
+    // 5 blocks of casing, 1 + 2 + 1 ashlar blocks, 12 steps.
+    expect(batchColliders()).toHaveLength(21);
   });
 
   it("declare no floor and no cut wall: every one starts at its piece's base", () => {

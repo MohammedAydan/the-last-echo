@@ -86,4 +86,5 @@ export {
   type BlockSurface,
 } from "./geometry/block.js";
 export { stairBoxes, stairMesh, type StairParams } from "./geometry/step.js";
+export { heroBlockMesh, HERO_EDGE, type HeroParams } from "./geometry/hero.js";
 export { JOINT, seedOf, runBlocks, runMesh, type RunParams, type RunBlock } from "./geometry/run.js";

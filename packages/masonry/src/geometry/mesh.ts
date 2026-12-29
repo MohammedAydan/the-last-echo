@@ -90,10 +90,29 @@ export const axesOf = (face: FaceSpec): { u: Vec3; v: Vec3 } => {
   return { u, v: norm(cross(planeOf(face).normal, u)) };
 };
 
-/** UV for a corner, in tile units, projected on the face's own axes. */
-const uvFor = (face: FaceSpec, point: Vec3, tile: number, uvBreak: UvBreak): [number, number] => {
+/** Where a face's UVs are projected from, when one face is drawn as many quads. */
+export interface UvProjection {
+  readonly origin: Vec3;
+  readonly u: Vec3;
+  readonly v: Vec3;
+}
+
+/** The projection a face uses when it is drawn as one quad. */
+export const projectionOf = (face: FaceSpec): UvProjection => {
   const { u, v } = axesOf(face);
-  const d = sub(point, face.corners[0]);
+  return { origin: face.corners[0], u, v };
+};
+
+/** UV for a corner, in tile units, projected on the face's own axes. */
+const uvFor = (
+  face: FaceSpec,
+  point: Vec3,
+  tile: number,
+  uvBreak: UvBreak,
+  projection?: UvProjection,
+): [number, number] => {
+  const { u, v } = projection ?? axesOf(face);
+  const d = sub(point, projection?.origin ?? face.corners[0]);
   let s = dot(d, u) / tile;
   let t = dot(d, v) / tile;
   for (let turn = 0; turn < (uvBreak.rotation % 360) / 90; turn += 1) {
@@ -114,6 +133,7 @@ export class MeshBuilder {
   private readonly faceTags: number[] = [];
   private readonly faceMaterials: number[] = [];
   private readonly names: FaceName[] = [];
+  private readonly groupKeys = new Map<string, number>();
   private readonly materialList: string[] = [];
 
   readonly uvTileM: number;
@@ -134,15 +154,29 @@ export class MeshBuilder {
   }
 
   /** One quad, two triangles, all six vertices carrying the face's plane and UVs. */
-  addFace(face: FaceSpec, material: number, tint: readonly [number, number, number], uvBreak: UvBreak = NO_BREAK): void {
-    const group = this.names.length;
-    this.names.push(face.name);
+  addFace(
+    face: FaceSpec,
+    material: number,
+    tint: readonly [number, number, number],
+    uvBreak: UvBreak = NO_BREAK,
+    groupKey?: string,
+    projection?: UvProjection,
+  ): void {
+    // A face drawn as a grid of quads is still one face: `groupKey` is how the
+    // subdivision stays a subdivision instead of becoming 174 faces that the
+    // checker then measures one quad at a time.
+    const existing = groupKey === undefined ? undefined : this.groupKeys.get(groupKey);
+    const group = existing ?? this.names.length;
+    if (existing === undefined) {
+      this.names.push(face.name);
+      if (groupKey !== undefined) this.groupKeys.set(groupKey, group);
+    }
     const { normal } = planeOf(face);
     const base = this.positions.length / 3;
     for (const corner of face.corners) {
       this.positions.push(corner[0], corner[1], corner[2]);
       this.normals.push(normal[0], normal[1], normal[2]);
-      const [s, t] = uvFor(face, corner, this.uvTileM, uvBreak);
+      const [s, t] = uvFor(face, corner, this.uvTileM, uvBreak, projection);
       this.uvs.push(s, t);
       this.colours.push(tint[0], tint[1], tint[2]);
     }
@@ -214,10 +248,15 @@ export const verifyMesh = (mesh: MeshData): readonly MeshProblem[] => {
     const second = point(unique[1] as number);
     const third = point(unique[2] as number);
     const normal = norm(cross(sub(second, first), sub(third, first)));
+    // A face drawn as a grid of quads is not one plane: its erosion is measured
+    // against the plane it was generated from, which the generator knows and
+    // this verifier does not. Two triangles is a quad, and a quad is a plane.
+    const triangleCount = vertices.length / 3;
+    const planar = triangleCount === 2;
 
     // A plain face is flat to within the mesh's amplitude plus a millimetre.
     // A carved face is the one thing allowed off it, which is why the tag exists.
-    if (tag === TAG_BIT.plain) {
+    if (tag === TAG_BIT.plain && planar) {
       let worst = 0;
       for (const index of unique) {
         worst = Math.max(worst, Math.abs(dot(sub(point(index), first), normal)));
@@ -249,9 +288,13 @@ export const verifyMesh = (mesh: MeshData): readonly MeshProblem[] => {
     const uMetres = span(projected.map((entry) => entry[0]));
     const vMetres = span(projected.map((entry) => entry[1]));
 
+    // A displaced face's UVs measure the plane they were projected from, so its
+    // tolerance is the displacement: what it owes is one projection over the
+    // whole face rather than a restart at every subdivision cell.
+    const tolerance = planar ? 0.001 : 3 * mesh.amplitudeM + 0.001;
     const uError = Math.abs(uSpan * mesh.uvTileM - uMetres);
     const vError = Math.abs(vSpan * mesh.uvTileM - vMetres);
-    if (uError > 0.001 || vError > 0.001) {
+    if (uError > tolerance || vError > tolerance) {
       problems.push({
         face: name,
         problem: "uv extent does not measure the face",

@@ -49,16 +49,6 @@ export const PLACEMENTS: readonly MasonryPlacement[] = [
     note: "In the pit's -z wall face at z 2.74, 0.10 m clear of the floor rectangle's edge at 2.64: the 1.32 m between the cut edge and the wall is a ledge at plateau height. Depth 1.40 m, not 0.93, so the block can be battered at the seked and still keep a 0.25 m back; it runs z 2.74-4.14 and the pit floor carries it the whole way (floor rectangle z 2.64-11.36: 8.72 m of room against the 1.40 m needed). Base re-sampled on a 1 m perimeter: -2.619, not -2.604.",
   },
   {
-    id: "masonry_casing_upper",
-    asset: "env.masonry.casing_block",
-    position: [12, -1.159, 2.29],
-    yaw: 0,
-    footprint: [5, 1.59, 19, 2.99],
-    foundation: "stacked",
-    surface: { lowest: -2.619, highest: -2.41 },
-    note: "Base is the lower course's base plus one course height: -2.619 + 1.46 = -1.159, not -1.144. Set back by the batter's run, 1.147 m, so its face continues the lower course's face at 51.84 degrees instead of overhanging it: the front edge of its bed lands on the front edge of the course below. Its back, z 1.59-2.64, is inside the cut wall, which is where a battered face against a vertical cut has to be.",
-  },
-  {
     id: "masonry_relief_panel",
     asset: "env.masonry.relief_panel",
     position: [12.5, -1.105, 2.8],
