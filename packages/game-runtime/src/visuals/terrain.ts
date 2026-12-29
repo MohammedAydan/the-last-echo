@@ -126,6 +126,15 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number): StandardMat
   const material = source.clone();
   material.diffuseMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
   material.normalMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
+  // The same second sample the plateau carries, at the same 2.7x period and the
+  // same rotation: the far ground is the same sand continuing, not a different
+  // surface, so it gets the same two samples and the same overlay.
+  if (material.diffuseMap !== null) {
+    material.diffuseDetailMap = material.diffuseMap;
+    material.diffuseDetailMapTiling = new Vec2(1 / (tileMetres * 2.7), 1 / (tileMetres * 2.7));
+    material.diffuseDetailMapRotation = 90;
+    material.diffuseDetailMode = "overlay";
+  }
   // The distance variation is the mesh's own vertex colour now, the same field
   // and the same weights the plateau uses. The overlay detail map it replaced
   // varied at a different period and by a different mechanism, which is why the

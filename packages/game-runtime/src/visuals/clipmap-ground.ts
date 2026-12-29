@@ -127,6 +127,16 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     material.normalMapTiling = new Vec2(tiling.x, tiling.y);
     material.diffuseMapOffset = new Vec2(0, 0);
     material.normalMapOffset = new Vec2(0, 0);
+    // A second sample of the same albedo, rotated 90 degrees and 2.7x larger, so
+    // the two periods never line up and the tile stops reading as a grid. The
+    // slab path has carried this from the start and the clipmap did not, which
+    // is a whole layer of the surface missing rather than a lighting difference.
+    if (material.diffuseMap !== null) {
+      material.diffuseDetailMap = material.diffuseMap;
+      material.diffuseDetailMapTiling = new Vec2(1 / (surface.tileMetres * 2.7), 1 / (surface.tileMetres * 2.7));
+      material.diffuseDetailMapRotation = 90;
+      material.diffuseDetailMode = "overlay";
+    }
     // The tone rides in the vertex colour, which only ever darkens: the engine
     // clamps the attribute at 1.0, so the field runs from 1.0 down.
     material.diffuseVertexColor = true;
