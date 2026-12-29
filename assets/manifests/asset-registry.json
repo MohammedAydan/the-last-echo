@@ -2022,25 +2022,25 @@
     {
       "assetId": "prop.broom.wooden_01",
       "kind": "prop",
-      "status": "pending",
-      "runtimePath": "assets/runtime/props/wooden_01.glb",
+      "status": "ready",
+      "runtimePath": "assets/runtime/props/wooden_broom_01.glb",
       "sourcePath": "assets/source/polyhaven_wooden_broom/wooden_broom_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
-      "triangles": 2991,
-      "notes": "WITHDRAWN: the file at this path is a 0.42 x 0.44 x 0.44 m wooden stool (its node is named wooden_stool_01), not the 1.45 m Poly Haven broom the licence row names, and its real source is unknown. It cannot ship until the broom is re-imported from Poly Haven wooden_broom (CC0, Balen, 14,258 tris) or the stool's provenance is established.",
+      "colliderPath": "assets/runtime/colliders/wooden_broom_01_collider.glb",
+      "triangles": 2929,
+      "notes": "Wooden broom for sweeping the trench edge, re-imported from the Poly Haven source the licence row names (wooden_broom, CC0, Balen): 14,258 -> 2,929 triangles, 512px maps, base on y = 0. The file this entry used to point at was a 0.42 m wooden stool with unknown provenance; it has been removed.",
       "lods": [
         {
           "level": 1,
-          "runtimePath": "assets/runtime/lod/wooden_01_l1.glb",
-          "triangles": 1200
+          "runtimePath": "assets/runtime/lod/wooden_broom_01_l1.glb",
+          "triangles": 1013
         },
         {
           "level": 2,
-          "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
+          "runtimePath": "assets/runtime/lod/wooden_broom_01_l2.glb",
+          "triangles": 592
         }
       ],
-      "licenseRecordId": "pending-review"
+      "licenseRecordId": "PH_WOODEN_BROOM"
     },
     {
       "assetId": "prop.bucket.wooden_02",
@@ -2085,29 +2085,6 @@
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
           "triangles": 373
-        }
-      ]
-    },
-    {
-      "assetId": "prop.stool.wooden_01",
-      "kind": "prop",
-      "status": "ready",
-      "runtimePath": "assets/runtime/props/wooden_01.glb",
-      "licenseRecordId": "PH_WOODEN_STOOL_01",
-      "sourcePath": "assets/source/polyhaven_wooden_stool_01/wooden_stool_01_1k.gltf",
-      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
-      "triangles": 3000,
-      "notes": "Wooden stool.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/wooden_01_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
         }
       ]
     },

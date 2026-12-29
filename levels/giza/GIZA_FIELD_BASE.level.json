@@ -1373,6 +1373,18 @@
       "interactive": false
     },
     {
+      "id": "broom_floor_01",
+      "asset": "prop.broom.wooden_01",
+      "position": [
+        9.7,
+        0,
+        8.9
+      ],
+      "yaw": 118,
+      "scale": 1,
+      "interactive": false
+    },
+    {
       "id": "can_floor_01",
       "asset": "prop.can.watering_01",
       "position": [

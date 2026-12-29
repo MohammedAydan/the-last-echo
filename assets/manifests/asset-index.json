@@ -4,9 +4,9 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 363,
+    "assets": 362,
     "byKind": {
-      "prop": 80,
+      "prop": 79,
       "env": 51,
       "audio": 181,
       "sky": 22,
@@ -5062,14 +5062,10 @@
       "attributionRequired": false,
       "attributionText": "not-required",
       "triangles": 3000,
-      "sizeMeters": [
-        0.53,
-        0.44,
-        0.55
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 512,
-      "bytes": 331276,
+      "sizeMeters": null,
+      "sizeNote": "not recorded",
+      "textureCapPixels": null,
+      "bytes": null,
       "tags": [
         "prop",
         "stool",
@@ -5305,32 +5301,36 @@
       "assetId": "prop.broom.wooden_01",
       "name": "Broom Wooden 01",
       "kind": "prop",
-      "status": "pending",
-      "libraryPath": "assets/runtime/props/wooden_01.glb",
-      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/wooden_broom_01.glb",
+      "colliderPath": "assets/runtime/colliders/wooden_broom_01_collider.glb",
       "lods": [
         {
           "level": 1,
-          "runtimePath": "assets/runtime/lod/wooden_01_l1.glb",
-          "triangles": 1200
+          "runtimePath": "assets/runtime/lod/wooden_broom_01_l1.glb",
+          "triangles": 1013
         },
         {
           "level": 2,
-          "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
+          "runtimePath": "assets/runtime/lod/wooden_broom_01_l2.glb",
+          "triangles": 592
         }
       ],
-      "owner": "",
-      "sourceUrl": "",
-      "licence": "project-original",
-      "licenceUrl": "",
+      "owner": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/wooden_broom",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
       "attributionRequired": false,
-      "attributionText": "",
-      "triangles": 2991,
-      "sizeMeters": null,
-      "sizeNote": "not recorded",
-      "textureCapPixels": null,
-      "bytes": null,
+      "attributionText": "not-required",
+      "triangles": 2929,
+      "sizeMeters": [
+        0.49,
+        1.454,
+        0.113
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 512,
+      "bytes": 429516,
       "tags": [
         "prop",
         "broom",
@@ -5415,46 +5415,6 @@
         "prop",
         "ladder",
         "wooden_04"
-      ]
-    },
-    {
-      "assetId": "prop.stool.wooden_01",
-      "name": "Stool Wooden 01",
-      "kind": "prop",
-      "status": "ready",
-      "libraryPath": "assets/runtime/props/wooden_01.glb",
-      "colliderPath": "assets/runtime/colliders/wooden_01_collider.glb",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/wooden_01_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/wooden_01_l2.glb",
-          "triangles": 300
-        }
-      ],
-      "owner": "Poly Haven",
-      "sourceUrl": "https://polyhaven.com/a/wooden_stool_01",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "attributionRequired": false,
-      "attributionText": "not-required",
-      "triangles": 3000,
-      "sizeMeters": [
-        0.42,
-        0.44,
-        0.44
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 512,
-      "bytes": 328544,
-      "tags": [
-        "prop",
-        "stool",
-        "wooden_01"
       ]
     },
     {
