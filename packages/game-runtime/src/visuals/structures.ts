@@ -5,12 +5,89 @@
  * footprint is centred on the origin and y = 0 is the ground. The structure's
  * position, yaw and size come from the manifest, so the layout stays data.
  */
-import { CULLFACE_NONE, Color, Entity, Vec2, type Application } from "playcanvas";
+import { CULLFACE_NONE, Color, Entity, Vec2, type Application, type Material } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
 import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
+import { cord, cordAlong } from "./cord.js";
+import { clothWear, creaseOcclusion, fallLine } from "./cloth-wear.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
+
+/**
+ * The UV scale of every cloth surface here, derived from what the map actually
+ * covers rather than from a guess about how many threads it draws.
+ *
+ * The canopy's cloth does not render the procedural canvas field. `boot.ts` maps
+ * the `canvas` slot to `mat.fabric.canvas_01` and `adoptMaps` replaces the
+ * generated maps with that scan's, so what a player sees on this roof is the
+ * hessian scan at whatever scale these UVs give it. The scan is Poly Haven's
+ * `hessian_230`: its swatch is 268.75 x 267.20 mm of real cloth across one 0..1
+ * tile, and its weave is 1.09 x 1.55 mm. Provenance is scale.
+ *
+ * The descriptor tiles the canvas map twice, so one repeat covers half the UV
+ * span: at 0.538 m the scan is reproduced at exactly its own physical size, and
+ * a thread on the canopy is the 1.09 mm it is on the cloth. The previous 0.25
+ * gave a 0.125 m repeat, which squeezed a 269 mm swatch into 125 mm and made the
+ * weave a sub-millimetre speckle that the mip chain averaged away — which is why
+ * the canopy had no weave at all to look at.
+ */
+const SCAN_SWATCH_METRES = 0.269;
+/** The canvas descriptor tiles the map twice, so a tile covers half the UV span. */
+const CANVAS_TILING = 2;
+const WEAVE_TILE_METRES = SCAN_SWATCH_METRES * CANVAS_TILING;
+
+
+/**
+ * The rolled hem round a cloth panel.
+ *
+ * A canvas panel does not end in a razor edge: it is folded over and stitched,
+ * and the fold is a roll of cloth about 15 mm across. At arm's length that roll
+ * is most of what says "fabric" rather than "sheet", and it is the only thing
+ * that gives the silhouette any thickness at all.
+ */
+const hemLoop = (
+  app: Application,
+  parent: Entity,
+  name: string,
+  path: readonly Point[],
+  material: Material,
+  radius = 0.008,
+): void => {
+  if (path.length < 2) return;
+  cordAlong(app, parent, name, path, radius, material, { segments: 6 });
+};
+
+/**
+ * The seams in a canvas roof.
+ *
+ * Canvas does not come in 5 m widths: a roof this size is sewn from strips about
+ * 0.85 m wide, and every join is a welt with a stitch line beside it, slightly
+ * proud of the sheet and slightly puckered. Four seams across a canopy roof are
+ * the difference between a stretched sheet and a made object, and they cost one
+ * thin tube each.
+ */
+const clothSeams = (
+  app: Application,
+  parent: Entity,
+  name: string,
+  w: number,
+  d: number,
+  material: Material,
+  surface: (x: number, z: number) => number,
+): void => {
+  const strips = Math.max(1, Math.round(w / 0.85));
+  const steps = Math.max(2, Math.ceil(d / 0.25));
+  for (let index = 1; index < strips; index += 1) {
+    const x = -w / 2 + (w * index) / strips;
+    const seam: Point[] = [];
+    for (let step = 0; step <= steps; step += 1) {
+      const z = -d / 2 + (d * step) / steps;
+      seam.push([x, surface(x, z) + 0.002, z]);
+    }
+    hemLoop(app, parent, `${name}-seam-${index}`, seam, material, 0.005);
+  }
+};
 
 export interface StructureContext {
   readonly app: Application;
@@ -870,7 +947,7 @@ const scaffold = (ctx: StructureContext, group: Entity, spec: StructureSpec): nu
   // Hoist over the open cut: drum, rope and a spoil bucket hanging into the pit.
   const drum = cylinder(group, "drum", 0.16, 0.5, [0, h + 0.24, 0], ctx.lib.steel);
   drum.setLocalEulerAngles(0, 0, 90);
-  beam(group, "hoist-rope", [0, h + 0.2, 0], [0, 1.1, 0], 0.03, ctx.lib.rope);
+  cord(ctx.app, group, "hoist-rope", [0, h + 0.2, 0], [0, 1.1, 0], 0.015, ctx.lib.rope, { sag: 0.02, ringMetres: 0.25 });
   cylinder(group, "bucket", 0.22, 0.34, [0, 0.92, 0], ctx.lib.steel);
   beam(group, "bucket-handle", [-0.18, 1.1, 0], [0.18, 1.1, 0], 0.03, ctx.lib.steel);
   count += 4;
@@ -906,10 +983,11 @@ const ropeBarrier = (ctx: StructureContext, group: Entity, spec: StructureSpec):
     for (let index = 0; index < spans; index += 1) {
       const x0 = -w / 2 + (w * index) / spans;
       const x1 = -w / 2 + (w * (index + 1)) / spans;
-      const sag: Point = [(x0 + x1) / 2, y - 0.12, 0];
-      beam(group, "rope-a", [x0, y, 0], sag, 0.028, ctx.lib.rope, false);
-      beam(group, "rope-b", sag, [x1, y, 0], 0.028, ctx.lib.rope, false);
-      count += 2;
+      // One cord per span, falling in a catenary. Two beams meeting at a lowered
+      // midpoint read as a bent batten: the kink is the tell, and a square
+      // section with a flat top face catches the sun in one hard line.
+      cord(ctx.app, group, "rope", [x0, y, 0], [x1, y, 0], 0.014, ctx.lib.rope, { sag: 0.1, ringMetres: 0.3 });
+      count += 1;
     }
   }
   return count;
@@ -951,6 +1029,7 @@ const clothRoof = (
   const normals: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
+  const colors: number[] = [];
 
   const heightAt = (x: number, z: number): number => {
     const across = 1 - Math.min(1, Math.abs(x) / (w / 2));
@@ -968,13 +1047,37 @@ const clothRoof = (
     const z = -d / 2 + (d * iz) / nz;
     for (let ix = 0; ix <= nx; ix += 1) {
       const x = -w / 2 + (w * ix) / nx;
-      positions.push(x, heightAt(x, z), z);
-      uvs.push(ix / nx, iz / nz);
+      const y = heightAt(x, z);
+      positions.push(x, y, z);
+      // u and v in metres, not in panel fractions: the weave has one physical
+      // size on every cloth surface in the site.
+      uvs.push(x / WEAVE_TILE_METRES, z / WEAVE_TILE_METRES);
       const epsilon = 0.05;
       const dx = heightAt(x + epsilon, z) - heightAt(x - epsilon, z);
       const dz = heightAt(x, z + epsilon) - heightAt(x, z - epsilon);
       const length = Math.hypot(dx, 2 * epsilon, dz);
-      normals.push(-dx / length, (2 * epsilon) / length, -dz / length);
+      const nx = -dx / length;
+      const ny = (2 * epsilon) / length;
+      const nz = -dz / length;
+      normals.push(nx, ny, nz);
+      // What this point of the cloth has been through, from the surface itself:
+      // the hem and the ties are where it is touched, the drop below the ridge
+      // and the fall line are where the weather runs, and the Laplacian of the
+      // height field is where a fold traps light.
+      const tint = clothWear({
+        normal: [nx, ny, nz],
+        hemDistance: Math.min(w / 2 - Math.abs(x), d / 2 - Math.abs(z)),
+        tieDistance: Math.min(
+          Math.hypot(x - w / 2, z - d / 2),
+          Math.hypot(x + w / 2, z - d / 2),
+          Math.hypot(x - w / 2, z + d / 2),
+          Math.hypot(x + w / 2, z + d / 2),
+        ),
+        ridgeDrop: Math.max(0, h - y),
+        slope: fallLine(heightAt, x, z),
+        occlusion: creaseOcclusion(heightAt, x, z),
+      });
+      colors.push(tint[0], tint[1], tint[2]);
     }
   }
   for (let iz = 0; iz < nz; iz += 1) {
@@ -988,8 +1091,38 @@ const clothRoof = (
   }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
   cloth.update();
-  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices, colors }, cloth);
+
+  // The hem follows the panel's own edge, sampled at the same height function,
+  // so it rolls over the folds instead of cutting across them.
+  const hem: Point[] = [];
+  const hemX = Math.max(2, Math.ceil(w / 0.25));
+  const hemZ = Math.max(2, Math.ceil(d / 0.25));
+  for (let index = 0; index <= hemX; index += 1) {
+    const x = -w / 2 + (w * index) / hemX;
+    hem.push([x, heightAt(x, -d / 2), -d / 2]);
+  }
+  for (let index = 1; index <= hemZ; index += 1) {
+    const z = -d / 2 + (d * index) / hemZ;
+    hem.push([w / 2, heightAt(w / 2, z), z]);
+  }
+  for (let index = 1; index <= hemX; index += 1) {
+    const x = w / 2 - (w * index) / hemX;
+    hem.push([x, heightAt(x, d / 2), d / 2]);
+  }
+  for (let index = 1; index < hemZ; index += 1) {
+    const z = d / 2 - (d * index) / hemZ;
+    hem.push([-w / 2, heightAt(-w / 2, z), z]);
+  }
+  hem.push(hem[0] as Point);
+  hemLoop(ctx.app, parent, `${name}-hem`, hem, cloth);
+  clothSeams(ctx.app, parent, name, w, d, cloth, heightAt);
   return 1;
 };
 
@@ -1023,7 +1156,7 @@ const clothGable = (
       const x = column === 0 ? -halfWidth : halfWidth;
       positions.push(x, y, z);
       normals.push(0, 0, z < 0 ? 1 : -1);
-      uvs.push(column, t);
+      uvs.push(x / WEAVE_TILE_METRES, y / WEAVE_TILE_METRES);
     }
   }
   for (let row = 0; row < steps; row += 1) {
@@ -1035,6 +1168,11 @@ const clothGable = (
   }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
   cloth.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
   return 1;
@@ -1069,7 +1207,7 @@ const clothWall = (
       const fold = 0.018 * Math.cos(x * 2.7 + y * 0.8);
       positions.push(x, y, z + outward * (sag + fold));
       normals.push(0, 0, outward);
-      uvs.push(ix / nx, iy / ny);
+      uvs.push(x / WEAVE_TILE_METRES, y / WEAVE_TILE_METRES);
     }
   }
   for (let iy = 0; iy < ny; iy += 1) {
@@ -1083,8 +1221,20 @@ const clothWall = (
   }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
   cloth.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  const hem: Point[] = [];
+  const hemSteps = Math.max(4, Math.ceil(w / 0.25));
+  for (let index = 0; index <= hemSteps; index += 1) {
+    const x = -w / 2 + (w * index) / hemSteps;
+    hem.push([x, 0, z + outward * 0.018 * Math.cos(x * 2.7)]);
+  }
+  hemLoop(ctx.app, parent, `${name}-hem`, hem, cloth);
   return 1;
 };
 
@@ -1132,13 +1282,78 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   count += 2;
 
   for (const sx of [-1, 1]) {
-    beam(group, "guy-n", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, -0.7], 0.02, ctx.lib.rope, false);
-    beam(group, "guy-s", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, 0.7], 0.02, ctx.lib.rope, false);
+    cord(ctx.app, group, "guy-n", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, -0.7], 0.011, ctx.lib.rope, { sag: 0.05 });
+    cord(ctx.app, group, "guy-s", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, 0.7], 0.011, ctx.lib.rope, { sag: 0.05 });
     count += 2;
   }
   return count;
 };
 
+
+/**
+ * A hanging valance: the strip of canvas that drops from a canopy's edge.
+ *
+ * It used to be a box 0.26 m tall and 5.6 m long, which is a board. A strip of
+ * cloth hangs, so its hem scallops between the points it is tied at, the strip
+ * swings a little at the bottom, and it has the same metre-scale weave as every
+ * other cloth surface here.
+ */
+const clothValance = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  height: number,
+  z: number,
+  top: number,
+): number => {
+  const nx = 28;
+  const ny = 4;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let iy = 0; iy <= ny; iy += 1) {
+    const t = iy / ny;
+    for (let ix = 0; ix <= nx; ix += 1) {
+      const x = -w / 2 + (w * ix) / nx;
+      // Three scallops along the hem, deepest between the ties.
+      const hem = 1 - 0.28 * (0.5 + 0.5 * Math.cos((x / w) * Math.PI * 6));
+      const swing = 0.022 * Math.sin((x / w) * Math.PI * 4) * t;
+      positions.push(x, top - height * t * hem, z + swing);
+      normals.push(0, 0, z < 0 ? -1 : 1);
+      uvs.push(x / WEAVE_TILE_METRES, (top - height * t * hem) / WEAVE_TILE_METRES);
+    }
+  }
+  for (let iy = 0; iy < ny; iy += 1) {
+    for (let ix = 0; ix < nx; ix += 1) {
+      const a = iy * (nx + 1) + ix;
+      const b = a + 1;
+      const c = a + nx + 1;
+      const corner = c + 1;
+      indices.push(a, c, b, b, c, corner);
+    }
+  }
+  const cloth = ctx.lib.canvas.clone();
+  cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
+  cloth.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  const hem: Point[] = [];
+  const hemSteps = 24;
+  for (let index = 0; index <= hemSteps; index += 1) {
+    const x = -w / 2 + (w * index) / hemSteps;
+    const wave = 1 - 0.28 * (0.5 + 0.5 * Math.cos((x / w) * Math.PI * 6));
+    hem.push([x, top - height * wave, z + 0.022 * Math.sin((x / w) * Math.PI * 4)]);
+  }
+  hemLoop(ctx.app, parent, `${name}-hem`, hem, cloth);
+  return 1;
+};
 
 /**
  * A canopy roof: canvas stretched between four posts, sagging in the middle
@@ -1153,14 +1368,34 @@ const canopyRoof = (ctx: StructureContext, parent: Entity, name: string, w: numb
   const uvs: number[] = [];
   const indices: number[] = [];
 
+  // The four corners are where the canvas is gathered round the post head, and
+  // every wrinkle in the sheet runs away from one of them.
+  const ties: readonly (readonly [number, number])[] = [
+    [-w / 2, -d / 2],
+    [w / 2, -d / 2],
+    [-w / 2, d / 2],
+    [w / 2, d / 2],
+  ];
   const heightAt = (x: number, z: number): number => {
     const nxNorm = (2 * x) / w;
     const nzNorm = (2 * z) / d;
-    const sag = 0.14 * (1 - nxNorm * nxNorm) * (1 - nzNorm * nzNorm);
-    const fold = 0.03 * Math.cos(x * 1.7 + z * 1.1) * (1 - Math.abs(nxNorm));
-    // The edge dips between the posts rather than running dead straight.
-    const scallop = 0.05 * Math.cos(nxNorm * Math.PI * 1.5) * Math.max(0, Math.abs(nzNorm) - 0.55) * 2;
-    return h + 0.02 - sag - scallop + fold;
+    // A canvas roof between four posts is not a slab with a dip in it. It hangs
+    // from its ties: 0.14 m of sag over 5.2 m was invisible, and a real span of
+    // canvas this size drops a third of a metre in the middle.
+    const sag = 0.3 * (1 - nxNorm * nxNorm) * (1 - nzNorm * nzNorm);
+    // Between two posts the edge falls, lowest halfway: a catenary along the
+    // edge, zero at the corners where it is tied.
+    const edgeZ = Math.max(0, (Math.abs(nzNorm) - 0.4) / 0.6);
+    const edgeX = Math.max(0, (Math.abs(nxNorm) - 0.4) / 0.6);
+    const scallop = 0.11 * edgeZ * (1 - nxNorm * nxNorm) + 0.11 * edgeX * (1 - nzNorm * nzNorm);
+    // Ripples running out from each tie, dying away over about a metre. The
+    // sine starts at zero at the tie so the corner itself is not a spike.
+    let wrinkle = 0;
+    for (const [tx, tz] of ties) {
+      const reach = Math.hypot(x - tx, z - tz);
+      wrinkle += 0.022 * Math.exp(-reach / 1.1) * Math.sin(reach * 9.5);
+    }
+    return h + 0.02 - sag - scallop + wrinkle;
   };
 
   for (let iz = 0; iz <= nz; iz += 1) {
@@ -1168,7 +1403,7 @@ const canopyRoof = (ctx: StructureContext, parent: Entity, name: string, w: numb
     for (let ix = 0; ix <= nx; ix += 1) {
       const x = -w / 2 + (w * ix) / nx;
       positions.push(x, heightAt(x, z), z);
-      uvs.push(ix / nx, iz / nz);
+      uvs.push(x / WEAVE_TILE_METRES, z / WEAVE_TILE_METRES);
       const epsilon = 0.05;
       const dx = heightAt(x + epsilon, z) - heightAt(x - epsilon, z);
       const dz = heightAt(x, z + epsilon) - heightAt(x, z - epsilon);
@@ -1187,8 +1422,35 @@ const canopyRoof = (ctx: StructureContext, parent: Entity, name: string, w: numb
   }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
+  // A cloth surface is seen from both sides and its normals only face one way,
+  // so without this the inside of the canopy wall is lit as a face turned away
+  // from the sun and reads as a dark board. It is one flag, and it is the whole
+  // difference between a canvas wall and a painted panel.
+  cloth.twoSidedLighting = true;
   cloth.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  const hem: Point[] = [];
+  const hemX = Math.max(2, Math.ceil(w / 0.25));
+  const hemZ = Math.max(2, Math.ceil(d / 0.25));
+  for (let index = 0; index <= hemX; index += 1) {
+    const x = -w / 2 + (w * index) / hemX;
+    hem.push([x, heightAt(x, -d / 2), -d / 2]);
+  }
+  for (let index = 1; index <= hemZ; index += 1) {
+    const z = -d / 2 + (d * index) / hemZ;
+    hem.push([w / 2, heightAt(w / 2, z), z]);
+  }
+  for (let index = 1; index <= hemX; index += 1) {
+    const x = w / 2 - (w * index) / hemX;
+    hem.push([x, heightAt(x, d / 2), d / 2]);
+  }
+  for (let index = 1; index < hemZ; index += 1) {
+    const z = d / 2 - (d * index) / hemZ;
+    hem.push([-w / 2, heightAt(-w / 2, z), z]);
+  }
+  hem.push(hem[0] as Point);
+  hemLoop(ctx.app, parent, `${name}-hem`, hem, cloth);
+  clothSeams(ctx.app, parent, name, w, d, cloth, heightAt);
   return 1;
 };
 
@@ -1203,10 +1465,19 @@ const canopy = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
     }
   }
   count += canopyRoof(ctx, group, "roof", w + 0.4, h, d + 0.4);
-  box(group, "valance-n", [w + 0.4, 0.26, 0.03], [0, h - 0.1, -d / 2 - 0.2], ctx.lib.canvas, false);
-  box(group, "valance-s", [w + 0.4, 0.26, 0.03], [0, h - 0.1, d / 2 + 0.2], ctx.lib.canvas, false);
-  box(group, "wall-w", [0.03, h - 0.1, d], [-w / 2 + 0.02, (h - 0.1) / 2, 0], ctx.lib.canvas, false);
-  count += 4;
+  // Valances as hanging cloth, not as boards: this is the edge a person walks
+  // up to, and a flat slab along the top of a canopy is the loudest thing in
+  // the camp.
+  count += clothValance(ctx, group, "valance-n", w + 0.4, 0.3, -d / 2 - 0.2, h + 0.01);
+  count += clothValance(ctx, group, "valance-s", w + 0.4, 0.3, d / 2 + 0.2, h + 0.01);
+  // The west side is closed with a canvas wall. clothWall builds in the x-y
+  // plane, so it hangs on an entity turned a quarter turn about y.
+  const westWall = new Entity("wall-w");
+  westWall.setLocalPosition(-w / 2 + 0.02, 0, 0);
+  westWall.setLocalEulerAngles(0, 90, 0);
+  group.addChild(westWall);
+  count += clothWall(ctx, westWall, "wall-w-cloth", d, h - 0.1, 0);
+  count += 2;
   return count;
 };
 
