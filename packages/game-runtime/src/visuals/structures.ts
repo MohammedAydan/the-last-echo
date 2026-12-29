@@ -23,15 +23,15 @@ export interface StructureContext {
  * Limestone with its sheen taken off.
  *
  * The limestone set is scanned from a dressed stone surface, and its gloss (0.22)
- * puts a specular highlight on anything rounded that uses it: on the cut face it
+ * puts a specular highlight on anything rounded that uses it — on the cut face it
  * read at 249, brighter than any sand in the frame, and on a 5 cm chip on the pit
  * floor it reads as a bright dot with a soft halo. One definition, used by the
  * face and by the chips, so neither can drift back.
  */
 const matteStone = (source: StandardMaterial): StandardMaterial => {
   const material = source.clone();
-  // Gloss and specular come from `matteStone`; they are set there so that a
-  // chip on the floor and a face of the cut cannot disagree about it.
+  material.gloss = 0.05;
+  material.specular = new Color(0.02, 0.02, 0.02);
   material.update();
   return material;
 };
@@ -664,23 +664,94 @@ const pitInterior = (
     count += 1;
   }
 
-  // The floor dried and cracked into plates that lifted at the edges. They are
-  // lumps of set clay, not boards: a flattened irregular body with a real
-  // section, tilted, because a straight-edged rectangle on a dug floor reads as
-  // a sheet of plywood laid on it.
-  for (let index = 0; index < 7; index += 1) {
-    const x = (((index * 43) % 13) / 13 - 0.5) * floorW * 0.8;
-    const z = (((index * 71) % 11) / 11 - 0.5) * floorD * 0.8;
-    const plate = ball(
-      group,
-      `floor-plate-${index}`,
-      [0.9 + (index % 3) * 0.4, 0.16 + (index % 2) * 0.08, 0.7 + (index % 2) * 0.5],
-      [x, floorY + 0.06, z],
-      ctx.lib.sandCutBox,
-      false,
-    );
-    plate.setLocalEulerAngles((index % 3) * 2.5 - 2.5, (index * 37) % 180, (index % 2) * 2 - 1);
-    count += 1;
+  // The floor dried and cracked into plates that lifted at the edges.
+  //
+  // These are slabs of set mud with a broken outline and one side standing
+  // proud, built as an irregular polygon prism. They used to be squashed
+  // spheres, and a squashed sphere is a lens: a smooth elliptical silhouette
+  // with a rounded edge all the way round, which reads as a manufactured disc
+  // lying on the sand. The edge is the thing that says a plate lifted, so the
+  // edge is the thing that has to be built. Unequal side counts, unequal side
+  // lengths, unequal spacing, one side 5-8 degrees up, and every plate sampling
+  // the floor's relief at its own position so the low edge goes under the sand
+  // instead of hovering over it.
+  {
+    const positions: number[] = [];
+    const normals: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    for (let index = 0; index < 7; index += 1) {
+      const sides = 7 + Math.floor(hash(index, 41, 61) * 3);
+      const radius = 0.3 + hash(index, 42, 61) * 0.25; // 0.60-1.10 m across
+      const thickness = 0.1 + hash(index, 43, 61) * 0.06;
+      const lift = ((5 + hash(index, 44, 61) * 3) * Math.PI) / 180;
+      const yaw = hash(index, 45, 61) * Math.PI * 2;
+      const cx = (hash(index, 46, 61) - 0.5) * floorW * 0.8;
+      const cz = (hash(index, 47, 61) - 0.5) * floorD * 0.8;
+      const groundY = pitFloorHeight(floorW, floorD, floorY, cx, cz);
+      const top: [number, number, number][] = [];
+      for (let side = 0; side < sides; side += 1) {
+        const angle = (side / sides) * Math.PI * 2 + (hash(index * 31 + side, 48, 61) - 0.5) * 0.6 + yaw;
+        const reach = radius * (0.72 + hash(index * 17 + side, 49, 61) * 0.56);
+        const lx = Math.cos(angle) * reach;
+        const lz = Math.sin(angle) * reach;
+        // The +x side is the lifted one; the -x side goes under the sand.
+        top.push([cx + lx, thickness * 0.5 + Math.tan(lift) * lx, cz + lz]);
+      }
+      let lowest = Number.POSITIVE_INFINITY;
+      for (const point of top) lowest = Math.min(lowest, point[1] - thickness);
+      // Two centimetres under: the low edge has to be in the sand, not on it,
+      // or the plate reads as a disc resting on the floor again.
+      const shift = groundY - lowest - 0.02;
+      const push = (point: readonly [number, number, number]): number => {
+        const base = positions.length / 3;
+        positions.push(point[0], point[1] + shift, point[2]);
+        uvs.push(point[0] * 0.5, point[2] * 0.5);
+        return base;
+      };
+      const flat = (a: number[], b: number[], c: number[]): void => {
+        const ux = b[0]! - a[0]!;
+        const uy = b[1]! - a[1]!;
+        const uz = b[2]! - a[2]!;
+        const vx = c[0]! - a[0]!;
+        const vy = c[1]! - a[1]!;
+        const vz = c[2]! - a[2]!;
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const length = Math.hypot(nx, ny, nz) || 1;
+        nx /= length;
+        ny /= length;
+        nz /= length;
+        normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+      };
+      // The top face, as a fan from the plate's own centre.
+      const centre: [number, number, number] = [
+        top.reduce((sum, point) => sum + point[0], 0) / sides,
+        top.reduce((sum, point) => sum + point[1], 0) / sides + 0.004,
+        top.reduce((sum, point) => sum + point[2], 0) / sides,
+      ];
+      const centreBase = push(centre);
+      const topBases = top.map((point) => push(point));
+      for (let side = 0; side < sides; side += 1) {
+        const next = (side + 1) % sides;
+        indices.push(centreBase, topBases[side]!, topBases[next]!);
+        flat([centre[0], centre[1] + shift, centre[2]], [top[side]![0], top[side]![1] + shift, top[side]![2]], [top[next]![0], top[next]![1] + shift, top[next]![2]]);
+      }
+      // The broken edge: a wall down to the underside, one quad per side.
+      const bottomBases = top.map((point) => push([point[0], point[1] - thickness, point[2]]));
+      for (let side = 0; side < sides; side += 1) {
+        const next = (side + 1) % sides;
+        indices.push(topBases[side]!, bottomBases[side]!, topBases[next]!);
+        indices.push(topBases[next]!, bottomBases[side]!, bottomBases[next]!);
+        const a = top[side]!;
+        const b = top[next]!;
+        flat([a[0], a[1] + shift, a[2]], [b[0], b[1] + shift, b[2]], [b[0], b[1] - thickness + shift, b[2]]);
+        flat([a[0], a[1] + shift, a[2]], [b[0], b[1] - thickness + shift, b[2]], [a[0], a[1] - thickness + shift, a[2]]);
+      }
+      count += 1;
+    }
+    meshEntity(ctx.app, group, "floor-plates", { positions, normals, uvs, indices }, ctx.lib.sandCutBox);
   }
 
   // The spade line: a dark cut a couple of centimetres wide just inside the rim.
