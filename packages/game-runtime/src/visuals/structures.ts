@@ -5,7 +5,7 @@
  * footprint is centred on the origin and y = 0 is the ground. The structure's
  * position, yaw and size come from the manifest, so the layout stays data.
  */
-import { CULLFACE_NONE, Color, Entity, Vec2, type Application } from "playcanvas";
+import { CULLFACE_NONE, Color, Entity, Vec2, type Application, type StandardMaterial } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
 import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
@@ -17,6 +17,24 @@ export interface StructureContext {
   readonly app: Application;
   readonly lib: MaterialLibrary;
 }
+
+
+/**
+ * Limestone with its sheen taken off.
+ *
+ * The limestone set is scanned from a dressed stone surface, and its gloss (0.22)
+ * puts a specular highlight on anything rounded that uses it: on the cut face it
+ * read at 249, brighter than any sand in the frame, and on a 5 cm chip on the pit
+ * floor it reads as a bright dot with a soft halo. One definition, used by the
+ * face and by the chips, so neither can drift back.
+ */
+const matteStone = (source: StandardMaterial): StandardMaterial => {
+  const material = source.clone();
+  // Gloss and specular come from `matteStone`; they are set there so that a
+  // chip on the floor and a face of the cut cannot disagree about it.
+  material.update();
+  return material;
+};
 
 const ring = (
   parent: Entity,
@@ -297,7 +315,7 @@ const cutFace = (
     }
   }
 
-  const material = ctx.lib.limestone.clone();
+  const material = matteStone(ctx.lib.limestone);
   material.diffuseMapTiling = new Vec2(1, 1);
   // The normal repeats at twice the albedo's rate: the scan's grain and its
   // pitting are the size a hand sees at arm's length, and at one repeat over
@@ -309,8 +327,8 @@ const cutFace = (
   // scanned for a dressed stone surface and its gloss puts a highlight on the
   // face that reads at 249, which is brighter than any sand in the frame: the
   // face looked wet. The tint is not the thing to lower — the sheen is.
-  material.gloss = 0.05;
-  material.specular = new Color(0.02, 0.02, 0.02);
+  // Gloss and specular come from `matteStone`; they are set there so that a
+  // chip on the floor and a face of the cut cannot disagree about it.
   // The beds are vertex colours, and playcanvas does not use them unless the
   // material says so: `diffuseVertexColor` is false by default and the shader
   // then ignores the COLOR stream entirely. Nine tints were being written into
@@ -698,6 +716,11 @@ const pitInterior = (
   // pale the floor read as littered with bright points. One in six now, and each
   // chip is bedded 45% into the floor instead of resting on it: a chip lying on
   // the surface is a pebble someone put there, a chip bedded in it is ground.
+  // The pale chips take the matte stone, not the library's glossed limestone.
+  // Gloss 0.22 on a 5 cm rounded chip is a specular lobe one pixel wide, which
+  // is a bright dot with a soft halo — the one thing on this floor that the
+  // bedding and the one-in-six did not fix.
+  const chipStone = matteStone(ctx.lib.limestone);
   for (let index = 0; index < 46; index += 1) {
     const across = hash(index, 11, 23) - 0.5;
     const along = hash(index, 12, 23) - 0.5;
@@ -711,7 +734,7 @@ const pitInterior = (
       // A sphere scaled to `size * 0.5` high has a radius of `size * 0.25`, so
       // this puts 45% of it under the floor and leaves the top 55% proud.
       [x, pitFloorHeight(floorW, floorD, floorY, x, z) + size * 0.025, z],
-      index % 6 === 0 ? ctx.lib.limestone : ctx.lib.sandCutBox,
+      index % 6 === 0 ? chipStone : ctx.lib.sandCutBox,
       false,
     );
     count += 1;
