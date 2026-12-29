@@ -113,6 +113,9 @@ export interface TerrainHandle {
   dispose(): void;
 }
 
+/** Period of the terrain's macro layer: large enough to survive at 2 km. */
+export const TERRAIN_MACRO_METRES = 60;
+
 /** The ground material with the two-sample tiling a ring needs. */
 const ringMaterial = (source: StandardMaterial, tileMetres: number): StandardMaterial => {
   const material = source.clone();
@@ -122,7 +125,11 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number): StandardMat
   // stops the ring reading as a grid: the two periods never line up.
   if (material.diffuseMap !== null) {
     material.diffuseDetailMap = material.diffuseMap;
-    material.diffuseDetailMapTiling = new Vec2(1 / (tileMetres * 2.7), 1 / (tileMetres * 2.7));
+    // The second sample is the macro layer, not a second grain. At 2.7 tiles it
+    // was a 3.2 m pattern, which minifies to its own mean past about a hundred
+    // metres and left the far ground one flat value; at sixty metres it is a
+    // variation the distance cannot average away.
+    material.diffuseDetailMapTiling = new Vec2(1 / TERRAIN_MACRO_METRES, 1 / TERRAIN_MACRO_METRES);
     material.diffuseDetailMapRotation = 90;
     material.diffuseDetailMode = "overlay";
   }
