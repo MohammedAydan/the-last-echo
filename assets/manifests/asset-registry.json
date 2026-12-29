@@ -5674,22 +5674,8 @@
       "runtimePath": "assets/runtime/props/sandbag_01.glb",
       "licenseRecordId": "TLE_ORIGINAL_SANDBAG_01",
       "colliderPath": "assets/runtime/colliders/sandbag_01_collider.glb",
-      "triangles": 972,
-      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 5% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 500 x 150 x 300 mm, 972 triangles.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/sandbag_01_l1.glb",
-          "triangles": 250,
-          "switchDistanceM": 3.2
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/sandbag_01_l2.glb",
-          "triangles": 80,
-          "switchDistanceM": 5.1
-        }
-      ]
+      "triangles": 350,
+      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 5% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 500 x 150 x 300 mm, 350 triangles."
     },
     {
       "assetId": "prop.sandbag.filled_02",
@@ -5698,22 +5684,8 @@
       "runtimePath": "assets/runtime/props/sandbag_02.glb",
       "licenseRecordId": "TLE_ORIGINAL_SANDBAG_02",
       "colliderPath": "assets/runtime/colliders/sandbag_02_collider.glb",
-      "triangles": 972,
-      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 8% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 480 x 140 x 310 mm, 972 triangles.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/sandbag_02_l1.glb",
-          "triangles": 250,
-          "switchDistanceM": 1.9
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/sandbag_02_l2.glb",
-          "triangles": 80,
-          "switchDistanceM": 6.7
-        }
-      ]
+      "triangles": 350,
+      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 8% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 480 x 140 x 310 mm, 350 triangles."
     },
     {
       "assetId": "prop.sandbag.filled_03",
@@ -5722,22 +5694,8 @@
       "runtimePath": "assets/runtime/props/sandbag_03.glb",
       "licenseRecordId": "TLE_ORIGINAL_SANDBAG_03",
       "colliderPath": "assets/runtime/colliders/sandbag_03_collider.glb",
-      "triangles": 972,
-      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 4% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 520 x 160 x 290 mm, 972 triangles.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/sandbag_03_l1.glb",
-          "triangles": 250,
-          "switchDistanceM": 1.9
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/sandbag_03_l2.glb",
-          "triangles": 80,
-          "switchDistanceM": 6.4
-        }
-      ]
+      "triangles": 350,
+      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 4% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 520 x 160 x 290 mm, 350 triangles."
     },
     {
       "assetId": "prop.sandbag.filled_04",
@@ -5746,56 +5704,8 @@
       "runtimePath": "assets/runtime/props/sandbag_04.glb",
       "licenseRecordId": "TLE_ORIGINAL_SANDBAG_04",
       "colliderPath": "assets/runtime/colliders/sandbag_04_collider.glb",
-      "triangles": 972,
-      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 9% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 500 x 130 x 300 mm, 972 triangles.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/sandbag_04_l1.glb",
-          "triangles": 250,
-          "switchDistanceM": 2.6
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/sandbag_04_l2.glb",
-          "triangles": 80,
-          "switchDistanceM": 7.8
-        }
-      ]
-    },
-    {
-      "assetId": "audio.surface.sand_walk_pd",
-      "kind": "audio",
-      "status": "ready",
-      "runtimePath": "assets/runtime/audio/walk_sand_bed_pd.webm",
-      "sourcePath": "assets/source/audio/walk_sand_bed_pd.wav",
-      "licenseRecordId": "audio.surface.sand_walk",
-      "notes": "Sand under the player: the Gronant beach walk, folded to 20 strides. Public Domain Mark 1.0.",
-      "audio": {
-        "bytes": 77342,
-        "durationSec": 10.408,
-        "channels": 1,
-        "codec": "opus",
-        "loop": true,
-        "eventId": "audio.surface.sand_walk"
-      }
-    },
-    {
-      "assetId": "audio.surface.stone_walk_ccby",
-      "kind": "audio",
-      "status": "ready",
-      "runtimePath": "assets/runtime/audio/walk_stone_bed_ccby.webm",
-      "sourcePath": "assets/source/audio/walk_stone_bed_ccby.wav",
-      "licenseRecordId": "audio.surface.stone_walk",
-      "notes": "Stone under the player: steps at the Acropolis gate, folded to 20 strides. CC BY 3.0, attributed in CREDITS.md.",
-      "audio": {
-        "bytes": 66283,
-        "durationSec": 8.808,
-        "channels": 1,
-        "codec": "opus",
-        "loop": true,
-        "eventId": "audio.surface.stone_walk"
-      }
+      "triangles": 350,
+      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 9% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 500 x 130 x 300 mm, 350 triangles."
     },
     {
       "assetId": "audio.ambience.sand_hiss_pd",
@@ -5812,91 +5722,6 @@
         "codec": "opus",
         "loop": true,
         "eventId": "audio.ambience.sand_hiss"
-      }
-    },
-    {
-      "assetId": "audio.step.stone_stop_ccby",
-      "kind": "audio",
-      "status": "ready",
-      "runtimePath": "assets/runtime/audio/step_stone_stop_ccby.webm",
-      "sourcePath": "assets/source/audio/step_stone_stop_ccby.wav",
-      "licenseRecordId": "audio.step.stone_stop",
-      "notes": "The footfall that ends a walk on stone. CC BY 3.0, attributed in CREDITS.md.",
-      "audio": {
-        "bytes": 2488,
-        "durationSec": 0.428,
-        "channels": 1,
-        "codec": "opus",
-        "loop": false,
-        "eventId": "audio.step.stone_stop"
-      }
-    },
-    {
-      "assetId": "audio.step.gravel_stop_ccby",
-      "kind": "audio",
-      "status": "ready",
-      "runtimePath": "assets/runtime/audio/step_gravel_stop_ccby.webm",
-      "sourcePath": "assets/source/audio/step_gravel_stop_ccby.wav",
-      "licenseRecordId": "audio.step.gravel_stop",
-      "notes": "The footfall that ends a walk on gravel. CC BY 3.0, attributed in CREDITS.md.",
-      "audio": {
-        "bytes": 2238,
-        "durationSec": 0.428,
-        "channels": 1,
-        "codec": "opus",
-        "loop": false,
-        "eventId": "audio.step.gravel_stop"
-      }
-    },
-    {
-      "assetId": "audio.ambience.generator_petrol_pd",
-      "kind": "audio",
-      "status": "ready",
-      "runtimePath": "assets/runtime/audio/amb_generator_petrol_pd.webm",
-      "sourcePath": "assets/source/audio/amb_generator_petrol_pd.wav",
-      "licenseRecordId": "audio.ambience.generator_petrol_pd",
-      "notes": "A real portable petrol generator, 45.24 Hz firing, 8.0017 s = 362 firing cycles so the loop does not beat. Public Domain Mark 1.0.",
-      "audio": {
-        "bytes": 66975,
-        "durationSec": 8.009,
-        "channels": 1,
-        "codec": "opus",
-        "loop": true,
-        "eventId": "audio.ambience.generator"
-      }
-    },
-    {
-      "assetId": "audio.ambience.camp_voice_pd_v1",
-      "kind": "audio",
-      "status": "ready",
-      "runtimePath": "assets/runtime/audio/voice_camp_arabic_pd_v1.webm",
-      "sourcePath": "assets/source/audio/voice_camp_arabic_pd_v1.wav",
-      "licenseRecordId": "audio.ambience.camp_voice_pd_v1",
-      "notes": "Arabic conversation at a camp, 2.00 s, verified as speech. Public Domain Mark 1.0.",
-      "audio": {
-        "bytes": 8828,
-        "durationSec": 2.008,
-        "channels": 1,
-        "codec": "opus",
-        "loop": false,
-        "eventId": "audio.ambience.camp_voice"
-      }
-    },
-    {
-      "assetId": "audio.ambience.camp_voice_pd_v2",
-      "kind": "audio",
-      "status": "ready",
-      "runtimePath": "assets/runtime/audio/voice_camp_arabic_pd_v2.webm",
-      "sourcePath": "assets/source/audio/voice_camp_arabic_pd_v2.wav",
-      "licenseRecordId": "audio.ambience.camp_voice_pd_v2",
-      "notes": "Arabic conversation at a camp, 2.00 s, verified as speech. Public Domain Mark 1.0.",
-      "audio": {
-        "bytes": 9480,
-        "durationSec": 2.008,
-        "channels": 1,
-        "codec": "opus",
-        "loop": false,
-        "eventId": "audio.ambience.camp_voice"
       }
     },
     {
@@ -5934,20 +5759,54 @@
       }
     },
     {
-      "assetId": "audio.foley.crackle_fire_pd_v2",
+      "assetId": "audio.ambience.camp_voice_pd_v1",
       "kind": "audio",
       "status": "ready",
-      "runtimePath": "assets/runtime/audio/crackle_fire_pd_v2.webm",
-      "sourcePath": "assets/source/audio/crackle_fire_pd_v2.wav",
-      "licenseRecordId": "audio.foley.fire.crackle_pd_v2",
-      "notes": "A single crackle. Public Domain Mark 1.0.",
+      "runtimePath": "assets/runtime/audio/voice_camp_arabic_pd_v1.webm",
+      "sourcePath": "assets/source/audio/voice_camp_arabic_pd_v1.wav",
+      "licenseRecordId": "audio.ambience.camp_voice_pd_v1",
+      "notes": "Arabic conversation at a camp, 2.00 s, verified as speech. Public Domain Mark 1.0.",
       "audio": {
-        "bytes": 1828,
-        "durationSec": 0.358,
+        "bytes": 8828,
+        "durationSec": 2.008,
+        "channels": 1,
+        "codec": "opus",
+        "loop": false,
+        "eventId": "audio.ambience.camp_voice"
+      }
+    },
+    {
+      "assetId": "audio.step.gravel_stop_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_gravel_stop_ccby.webm",
+      "sourcePath": "assets/source/audio/step_gravel_stop_ccby.wav",
+      "licenseRecordId": "audio.step.gravel_stop",
+      "notes": "The footfall that ends a walk on gravel. CC BY 3.0, attributed in CREDITS.md.",
+      "audio": {
+        "bytes": 2238,
+        "durationSec": 0.428,
+        "channels": 1,
+        "codec": "opus",
+        "loop": false,
+        "eventId": "audio.step.gravel_stop"
+      }
+    },
+    {
+      "assetId": "audio.surface.sand_walk_pd",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/walk_sand_bed_pd.webm",
+      "sourcePath": "assets/source/audio/walk_sand_bed_pd.wav",
+      "licenseRecordId": "audio.surface.sand_walk",
+      "notes": "Sand under the player: the Gronant beach walk, folded to 20 strides. Public Domain Mark 1.0.",
+      "audio": {
+        "bytes": 77342,
+        "durationSec": 10.408,
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.fire_camp"
+        "eventId": "audio.surface.sand_walk"
       }
     },
     {
@@ -5965,6 +5824,91 @@
         "codec": "opus",
         "loop": true,
         "eventId": "audio.ambience.fire_camp"
+      }
+    },
+    {
+      "assetId": "audio.ambience.generator_petrol_pd",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/amb_generator_petrol_pd.webm",
+      "sourcePath": "assets/source/audio/amb_generator_petrol_pd.wav",
+      "licenseRecordId": "audio.ambience.generator_petrol_pd",
+      "notes": "A real portable petrol generator, 45.24 Hz firing, 8.0017 s = 362 firing cycles so the loop does not beat. Public Domain Mark 1.0.",
+      "audio": {
+        "bytes": 66975,
+        "durationSec": 8.009,
+        "channels": 1,
+        "codec": "opus",
+        "loop": true,
+        "eventId": "audio.ambience.generator"
+      }
+    },
+    {
+      "assetId": "audio.foley.crackle_fire_pd_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/crackle_fire_pd_v2.webm",
+      "sourcePath": "assets/source/audio/crackle_fire_pd_v2.wav",
+      "licenseRecordId": "audio.foley.fire.crackle_pd_v2",
+      "notes": "A single crackle. Public Domain Mark 1.0.",
+      "audio": {
+        "bytes": 1828,
+        "durationSec": 0.358,
+        "channels": 1,
+        "codec": "opus",
+        "loop": true,
+        "eventId": "audio.ambience.fire_camp"
+      }
+    },
+    {
+      "assetId": "audio.step.stone_stop_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/step_stone_stop_ccby.webm",
+      "sourcePath": "assets/source/audio/step_stone_stop_ccby.wav",
+      "licenseRecordId": "audio.step.stone_stop",
+      "notes": "The footfall that ends a walk on stone. CC BY 3.0, attributed in CREDITS.md.",
+      "audio": {
+        "bytes": 2488,
+        "durationSec": 0.428,
+        "channels": 1,
+        "codec": "opus",
+        "loop": false,
+        "eventId": "audio.step.stone_stop"
+      }
+    },
+    {
+      "assetId": "audio.surface.stone_walk_ccby",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/walk_stone_bed_ccby.webm",
+      "sourcePath": "assets/source/audio/walk_stone_bed_ccby.wav",
+      "licenseRecordId": "audio.surface.stone_walk",
+      "notes": "Stone under the player: steps at the Acropolis gate, folded to 20 strides. CC BY 3.0, attributed in CREDITS.md.",
+      "audio": {
+        "bytes": 66283,
+        "durationSec": 8.808,
+        "channels": 1,
+        "codec": "opus",
+        "loop": true,
+        "eventId": "audio.surface.stone_walk"
+      }
+    },
+    {
+      "assetId": "audio.ambience.camp_voice_pd_v2",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/voice_camp_arabic_pd_v2.webm",
+      "sourcePath": "assets/source/audio/voice_camp_arabic_pd_v2.wav",
+      "licenseRecordId": "audio.ambience.camp_voice_pd_v2",
+      "notes": "Arabic conversation at a camp, 2.00 s, verified as speech. Public Domain Mark 1.0.",
+      "audio": {
+        "bytes": 9480,
+        "durationSec": 2.008,
+        "channels": 1,
+        "codec": "opus",
+        "loop": false,
+        "eventId": "audio.ambience.camp_voice"
       }
     }
   ]

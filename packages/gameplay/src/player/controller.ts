@@ -197,7 +197,18 @@ export class PlayerController {
     return [this.x, this.y + this.eyeHeight + bob, this.z];
   }
 
-  /** Nearest interactable in front of the player within `range` metres. */
+  /**
+   * Nearest interactable in front of the player within `range` metres.
+   *
+   * `range` is reach *beyond the volume's own surface*, not from the eye to its
+   * centre. It was the centre, and that made the reach a third shorter than it
+   * read: a crate's volume sits 0.6 m above the floor, the eye is 1.7 m up, so
+   * the 2.2 m sphere shrank to about 1.9 m of horizontal reach and a player
+   * standing two metres from the recorder case got nothing at all. Measured on
+   * the live build: the prompt appeared at 1.2 m and 1.6 m and vanished at 2.0 m
+   * with the case in the middle of the frame. An object you can see across a
+   * small room should be reachable.
+   */
   pick(range = 2.2): PickResult | null {
     const [ex, ey, ez] = this.cameraEye();
     const forwardX = -Math.sin(this.yaw) * Math.cos(this.pitch);
@@ -210,7 +221,7 @@ export class PlayerController {
       const dy = volume.center[1] - ey;
       const dz = volume.center[2] - ez;
       const distance = Math.hypot(dx, dy, dz);
-      if (distance > range) continue;
+      if (distance - volume.radius > range) continue;
       const facing = (dx * forwardX + dy * forwardY + dz * forwardZ) / Math.max(distance, 0.0001);
       if (facing < 0.5) continue;
       if (best === null || distance < best.distance) best = { interactionId: volume.interactionId, distance };

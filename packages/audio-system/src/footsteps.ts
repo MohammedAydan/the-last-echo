@@ -17,8 +17,15 @@ import { occlusionCutoffHz, occlusionGain } from "./occlusion.js";
 
 export const footstepEventId = (surface: SurfaceType): AudioEventId => `audio.step.${surface}` as AudioEventId;
 
-/** Above this step noise the player is running, and a run take is the right one. */
-export const RUN_NOISE = 0.55;
+/**
+ * Above this step noise the player is running, and a run take is the right one.
+ *
+ * The threshold sits between the two speeds the controller actually has: a walk
+ * is 2.6 m/s, which is a noise of 0.59, and a jog is 4.4 m/s, which is 1.0. Set
+ * any lower and every normal walk is served a running footfall, which is exactly
+ * the wrong take this partition exists to prevent.
+ */
+export const RUN_NOISE = 0.75;
 
 /**
  * The takes that belong to a gait.

@@ -35,7 +35,7 @@ describe("footstep gait", () => {
     const run = variantsForGait(sand!.variants, "run");
     expect(run.length).toBeGreaterThan(0);
     expect(run.every((variant) => variant.includes("_run_"))).toBe(true);
-    const played = play("sand", RUN_NOISE + 0.2, 7);
+    const played = play("sand", Math.min(1, RUN_NOISE + 0.2), 7);
     expect(played?.assetId.includes("_run_")).toBe(true);
   });
 
@@ -60,5 +60,15 @@ describe("surfaces are not aliases of each other", () => {
     }
     const shared = [...bySignature.values()].filter((surfaces) => surfaces.length > 1);
     expect(shared, `surfaces sharing one take set: ${shared.map((s) => s.join("+")).join(", ")}`).toEqual([]);
+  });
+});
+
+describe("the gait threshold matches the speeds the controller has", () => {
+  it("calls a normal walk a walk and a jog a run", () => {
+    // SPEEDS: stand:walk 2.6 m/s, stand:jog 4.4 m/s, and stepNoise is speed/4.4.
+    const walkNoise = Math.min(1, 2.6 / 4.4);
+    const jogNoise = Math.min(1, 4.4 / 4.4);
+    expect(walkNoise).toBeLessThan(RUN_NOISE);
+    expect(jogNoise).toBeGreaterThanOrEqual(RUN_NOISE);
   });
 });
