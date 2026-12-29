@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LevelManifest } from "@echo/shared-contracts";
-import { ledgeBandFor, ledgeBands, restingY, supportAt, supportContext } from "./index.js";
+import { buildClipmapLevel, createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
+import { groundSurface, ledgeBandFor, ledgeBands, restingY, supportAt, supportContext } from "./index.js";
 import { fixture } from "./fixture.js";
 
 /** How far a prop may sit above the surface it claims to rest on, in metres. */
@@ -221,5 +222,63 @@ describe("the ledge band of a cut", () => {
     expect(ledgeBandFor(trench, context.relief)).toBeNull();
     expect(ledgeBands([pit, trench], context.relief).map((b) => b.id)).toEqual(["pit_main"]);
     expect(context.ledges.map((b) => b.id)).toEqual(["pit_main"]);
+  });
+});
+
+/**
+ * The props and the mesh have to be on the same surface.
+ *
+ * The clipmap drew `supportAt + ripples` and props were placed on `supportAt`,
+ * so inside the ripple field every prop stood up to 2.5 cm under the ground it
+ * was standing on. Nothing failed, because nothing compared the two. This does:
+ * it samples the vertices the mesh actually built and asks the surface the
+ * props use for the same points.
+ */
+describe("the surface the level draws", () => {
+  const CAMP: readonly [number, number] = [-2.5, 12];
+  const bounds = {
+    x0: -fixture.worldBounds.x / 2,
+    x1: fixture.worldBounds.x / 2,
+    z0: -fixture.worldBounds.z / 2,
+    z1: fixture.worldBounds.z / 2,
+  };
+  const structures = fixture.structures as never;
+  const context = supportContext(structures, fixture.worldBounds);
+  const ripple = createRipples(() => 0, { ...DEFAULT_RIPPLES, centre: CAMP });
+  const drawn = groundSurface(context, ripple);
+  const inCut = (x: number, z: number): boolean =>
+    context.cuts.some((cut) => x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1);
+
+  it("agrees with the mesh within a millimetre, and the old path did not", () => {
+    let worstNow = 0;
+    let worstBefore = 0;
+    let samples = 0;
+    // The finest level over the camp: 0.15 m cells across the ripple field,
+    // which is where the two answers used to differ.
+    const level = buildClipmapLevel({ centre: CAMP, bounds, height: drawn }, 0);
+    expect(level).not.toBeNull();
+    const p = level!.positions;
+    for (let v = 0; v < p.length; v += 3) {
+      const x = p[v] as number;
+      const z = p[v + 2] as number;
+      const y = p[v + 1] as number;
+      if (inCut(x, z)) continue;
+      if (x < bounds.x0 || x > bounds.x1 || z < bounds.z0 || z > bounds.z1) continue;
+      samples += 1;
+      worstNow = Math.max(worstNow, Math.abs(drawn(x, z) - y));
+      worstBefore = Math.max(worstBefore, Math.abs(supportAt(x, z, context) - y));
+    }
+    console.log(`drawn surface vs mesh: ${samples} vertices, worst ${worstNow.toFixed(5)} m; the old prop path was off by ${worstBefore.toFixed(4)} m`);
+    expect(samples).toBeGreaterThan(100);
+    expect(worstNow).toBeLessThan(0.001);
+    // The defect this replaced: the old prop path missed the ripple entirely.
+    expect(worstBefore).toBeGreaterThan(0.02);
+  });
+
+  it("puts no ripple on a dug floor, which is not the plateau", () => {
+    const pit = context.cuts[0]!;
+    const x = (pit.x0 + pit.x1) / 2;
+    const z = (pit.z0 + pit.z1) / 2;
+    expect(drawn(x, z)).toBeCloseTo(supportAt(x, z, context), 9);
   });
 });

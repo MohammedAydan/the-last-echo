@@ -28,7 +28,7 @@ import type { Cut } from "@echo/terrain";
 import { buildTerrain, terrainMacroTexture, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
-import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
+import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
@@ -204,7 +204,10 @@ export const buildScene = (
   // same surface the props will rest on instead of a second copy of it.
   const support = supportContext(structures, bounds);
   const rippleOnly = createRipples(() => 0, { ...DEFAULT_RIPPLES, centre: CAMP_CENTRE });
-  const plateauHeight = (x: number, z: number): number => supportAt(x, z, support) + rippleOnly(x, z);
+  // One surface for the whole level: the clipmap draws it and every prop is
+  // placed on it. Two answers to "where is the ground" is how a prop ends up
+  // 2.5 cm under the mesh it is standing on.
+  const plateauHeight = groundSurface(support, rippleOnly);
 
   const groundCells = level.manifest.environment?.groundCells;
   // Two ground paths, one switch: a clipmap that spends vertices where the
@@ -218,8 +221,7 @@ export const buildScene = (
       bounds: { x0: -bounds.x / 2, x1: bounds.x / 2, z0: -bounds.z / 2, z1: bounds.z / 2 },
       cuts,
       height: plateauHeight,
-      material: groundSets.ripples.material,
-      tileMetres: groundSets.ripples.tileMetres,
+      surface: surfaceAt,
       centre: CAMP_CENTRE,
     });
   } else {
@@ -247,14 +249,7 @@ export const buildScene = (
   // every prop was placed on the plateau height even when it stood over the
   // excavation, which is why the pit's props hung in the air.
   const heightAt = (x: number, z: number): number => {
-    // The surface a prop rests on has to be the surface that is drawn. The
-    // clipmap displaces the ground by the ripple term and the slab path does
-    // not, so this follows the same switch the ground itself follows: with the
-    // clipmap on, a prop that asked for supportAt alone would sit up to 2.5 cm
-    // under the ground it is standing on.
-    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) {
-      return useClipmap ? plateauHeight(x, z) : supportAt(x, z, support);
-    }
+    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return plateauHeight(x, z);
     return terrain === null ? 0 : terrain.heightAt(x, z);
   };
   // The haze dunes exist to hide the join between a procedural gradient and the
