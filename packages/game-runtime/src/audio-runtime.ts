@@ -970,6 +970,10 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
    * surface alone: sending a halt down the footstep channel would play a walk
    * take. Only surfaces with a recorded stop accent answer, and the same
    * rotating pick keeps two accents from repeating.
+   *
+   * WIRED BUT NOT LIVE: `echo:footstep.stop` is emitted by the player patch on
+   * `feat/player-body`, which is not in this branch. Until that lands, this
+   * handler is never called: it is wired, not working.
    */
   const onHalt = (halt: { readonly surface: string; readonly position: readonly [number, number, number] }): void => {
     const eventId = `audio.step.${halt.surface}_stop`;
