@@ -196,7 +196,13 @@ describe("level manifest contract", () => {
   it("rejects an interaction id on a non-interactive entity", () => {
     const issues = issuesFor((manifest) => {
       const entities = manifest["entities"] as Record<string, unknown>[];
-      entities[0]!["interactionId"] = "inspect_recorder_case";
+      // A boulder, by id rather than by position: the position of the first
+      // non-interactive entity moves every time a prop is wired, and a test that
+      // says "entity 0" quietly stops testing anything the day entity 0 becomes
+      // interactive.
+      const boulder = entities.find((entity) => entity["id"] === "boulder_01");
+      expect(boulder).toBeDefined();
+      boulder!["interactionId"] = "inspect_recorder_case";
     });
     expect(issues.some((problem) => problem.code === "schema.not")).toBe(true);
   });

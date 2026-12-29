@@ -9,6 +9,8 @@
 import type { InteractionId } from "@echo/shared-contracts";
 import { InteractionRegistry, type IInteractable, type InteractionResult } from "../interaction.js";
 import { createPhase0Interactions } from "../phase0-interactions.js";
+import { createSiteInteractions } from "../site/interactions.js";
+import { createInteractionLedger, type InteractionLedger } from "../site/ledger.js";
 
 export const RECORDER_INTERACTION_IDS = [
   "puzzle_wall_calibration",
@@ -51,9 +53,16 @@ export const createRecorderInteractions = (): InteractionRegistry => {
   return registry;
 };
 
-/** Every handler the shipping game registers: Phase 0 plus the recorder. */
-export const createDefaultInteractions = (): InteractionRegistry => {
+/**
+ * Every handler the shipping game registers: Phase 0, the recorder, and the
+ * site props. The ledger is passed in when a caller wants to read what the
+ * player has picked up or opened; the runtime can ignore it.
+ */
+export const createDefaultInteractions = (
+  ledger: InteractionLedger = createInteractionLedger(),
+): InteractionRegistry => {
   const registry = createPhase0Interactions();
   for (const interactable of createRecorderInteractions().all()) registry.register(interactable);
+  for (const interactable of createSiteInteractions(ledger).all()) registry.register(interactable);
   return registry;
 };
