@@ -23,7 +23,7 @@ jobs:
   frames:
     name: Capture the level's viewpoints
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     env:
       # Google Chrome is preinstalled on the runner image. The capture tool
       # reads this so it never has to guess which browser is on the box.
