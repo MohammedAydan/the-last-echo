@@ -19,6 +19,8 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
+import { parseRadiance, sampleHorizon, type HorizonSample } from "./visuals/atmosphere.js";
+import { SUN_AZIMUTH_DEG } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
@@ -342,6 +344,12 @@ export interface SkyTextures {
    * scene can multiply it back. 1 means the sky fitted in range as it was.
    */
   readonly exposure: number;
+  /**
+   * The horizon band of the file that is actually drawn, in linear radiance.
+   * The air takes its colour from this, so a fogged silhouette converges on
+   * the sky above it instead of on a colour someone remembered.
+   */
+  readonly horizon: HorizonSample | null;
 }
 
 /**
@@ -461,11 +469,13 @@ const loadSkyTextures = async (
   // HDR still lights the scene, so the bounce and the reflections are the ones
   // the shot actually had.
   let skyboxSource = equirect;
+  let skyboxUrl: string | null = null;
   const skyboxAsset = environment.skyboxAsset;
   if (skyboxAsset !== null && skyboxAsset !== undefined && skyboxAsset !== environment.skyAsset) {
     const skyResolved = resolver.resolve(skyboxAsset as AssetId, { requireReady: true });
     if (skyResolved.ok) {
-      const skyboxTexture = new Asset(`asset:${skyboxAsset}`, "texture", { url: requireFile(skyResolved.value).url });
+      skyboxUrl = requireFile(skyResolved.value).url;
+      const skyboxTexture = new Asset(`asset:${skyboxAsset}`, "texture", { url: skyboxUrl });
       await new Promise<void>((resolve, reject) => {
         skyboxTexture.once("load", () => resolve());
         skyboxTexture.once("error", (error: unknown) => reject(new GameBootError(`skybox ${skyboxAsset}: ${String(error)}`, [])));
@@ -487,7 +497,26 @@ const loadSkyTextures = async (
   const skybox = EnvLighting.generateSkyboxCubemap(skyboxPre.texture);
   const lighting = EnvLighting.generateLightingSource(pre.texture);
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
-  return { skybox, atlas, exposure: pre.exposure };
+  // What the air is. The fog colour has to equal the sky it sits under, and
+  // the only honest source for that is the file that is drawn: its horizon
+  // band, read in linear radiance, sampled here because this is where the URL
+  // is known. A parse failure is not fatal - the air falls back to the
+  // procedural haze colour - but it is recorded, because a silent fallback is
+  // how a seam comes back without anyone noticing.
+  let horizon: HorizonSample | null = null;
+  if (skyboxUrl !== null) {
+    try {
+      const response = await fetch(skyboxUrl);
+      if (response.ok) {
+        horizon = sampleHorizon(parseRadiance(new Uint8Array(await response.arrayBuffer())), {
+          sunAzimuthDeg: SUN_AZIMUTH_DEG,
+        });
+      }
+    } catch {
+      horizon = null;
+    }
+  }
+  return { skybox, atlas, exposure: pre.exposure, horizon };
 };
 
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
