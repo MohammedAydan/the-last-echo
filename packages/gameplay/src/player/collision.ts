@@ -35,6 +35,16 @@ export class CollisionWorld {
   constructor(
     private readonly colliders: readonly Collider[],
     private readonly ground: (x: number, z: number) => number = () => 0,
+    /**
+     * The surface the renderer draws at a point, when no collider covers it.
+     *
+     * Without it this world knew one surface and its name was "sand": the
+     * plateau draws four of them - wind-rippled sand, the gravel apron, cracked
+     * mud, the camp's dusty soil - and every one of them sounded like sand under
+     * a foot. Injected, not imported, for the same reason `ground` is: the
+     * renderer owns which surface is where, and there must be one answer.
+     */
+    private readonly surfaceUnder?: (x: number, z: number) => SurfaceType,
   ) {}
 
   get all(): readonly Collider[] {
@@ -111,7 +121,7 @@ export class CollisionWorld {
   }
 
   surfaceAt(x: number, z: number): SurfaceType {
-    let surface: SurfaceType = "sand";
+    let surface: SurfaceType = this.surfaceUnder?.(x, z) ?? "sand";
     let best = -Infinity;
     for (const collider of this.colliders) {
       if (x < collider.min[0] || x > collider.max[0]) continue;

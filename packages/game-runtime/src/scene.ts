@@ -29,6 +29,7 @@ import { buildTerrain, terrainMacroTexture, type TerrainAssets, type TerrainHand
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
+import type { SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
@@ -50,6 +51,14 @@ export interface SceneHandle {
    * props and the player read this same function, so they cannot disagree.
    */
   readonly ground: (x: number, z: number) => number;
+  /**
+   * What that surface is made of, in the footstep model's own words. The
+   * renderer draws four ground materials and this is the only place that knows
+   * which one is under a point, so the player asks here instead of guessing
+   * "sand" everywhere: walking off the sand onto the gravel apron changes what
+   * the step sounds like.
+   */
+  readonly surface: (x: number, z: number) => SurfaceType;
   /** Instanced ground debris for the first 50 m, null when none was delivered. */
   readonly scatter: ScatterHandle | null;
   /** The clipmap ground, null when the slab path drew the plateau. */
@@ -198,6 +207,16 @@ export const buildScene = (
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
     return groundSets.ripples;
   };
+  // The four drawn surfaces, named for the footstep model. The camp's dusty
+  // soil is sand under a foot: same grain, dry and walked over, and the library
+  // has no separate soil step.
+  const SURFACE_NAMES: Readonly<Record<string, SurfaceType>> = {
+    ripples: "sand",
+    gravel: "gravel",
+    mud: "mud",
+    dust: "sand",
+  };
+  const surfaceUnder = (x: number, z: number): SurfaceType => SURFACE_NAMES[surfaceAt(x, z).kind] ?? "sand";
 
   // A prop stands on whatever is under it: the pit floor inside the dig, the
   // plateau elsewhere. Defined before the ground so the clipmap can sample the
@@ -479,6 +498,7 @@ export const buildScene = (
     structureNodeCount,
     terrain,
     ground: heightAt,
+    surface: surfaceUnder,
     scatter,
     clipmap: clipmapGround,
     environment: {
