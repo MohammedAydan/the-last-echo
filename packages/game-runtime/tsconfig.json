@@ -5,7 +5,8 @@
     "outDir": ".types",
     "tsBuildInfoFile": ".types/.tsbuildinfo",
     "types": [
-      "vite/client"
+      "vite/client",
+      "node"
     ]
   },
   "include": [
