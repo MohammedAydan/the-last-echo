@@ -8,7 +8,7 @@
 import { CULLFACE_NONE, Color, Entity, Vec2, type Application } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
-import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
+import { ball, beam, bevelBox, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
 
@@ -781,12 +781,14 @@ const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): n
       const length = h * (0.72 + ((index * 37) % 11) / 11 * 0.28);
       const lean = (((index * 53) % 7) / 7 - 0.5) * 3.2;
       const gap = index % 5 === 0 ? 0.06 : 0;
-      const board = box(
+      const board = bevelBox(
+        ctx.app,
         group,
         `board-${index}`,
         [width - 0.02 - gap, length, d * 0.9],
         [x, length / 2, -0.02 - (index % 3) * 0.01],
         rough,
+        0.012,
       );
       board.setLocalEulerAngles(lean, 0, 0);
       shored += 1;
@@ -1198,7 +1200,7 @@ const canopy = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
   let count = 0;
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      box(group, "post", [post, h, post], [sx * (w / 2 - post), h / 2, sz * (d / 2 - post)], ctx.lib.timber);
+      bevelBox(ctx.app, group, "post", [post, h, post], [sx * (w / 2 - post), h / 2, sz * (d / 2 - post)], ctx.lib.timber);
       count += 1;
     }
   }
@@ -1212,10 +1214,10 @@ const canopy = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
 
 const crate = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
-  box(group, "body", [w, h, d], [0, h / 2, 0], ctx.lib.timber);
-  box(group, "rim", [w + 0.03, 0.07, d + 0.03], [0, h - 0.035, 0], ctx.lib.timber);
+  bevelBox(ctx.app, group, "body", [w, h, d], [0, h / 2, 0], ctx.lib.timber);
+  bevelBox(ctx.app, group, "rim", [w + 0.03, 0.07, d + 0.03], [0, h - 0.035, 0], ctx.lib.timber);
   for (const sx of [-1, 1]) {
-    box(group, "batten", [0.07, h, d + 0.02], [sx * (w / 2 - 0.05), h / 2, 0], ctx.lib.timber);
+    bevelBox(ctx.app, group, "batten", [0.07, h, d + 0.02], [sx * (w / 2 - 0.05), h / 2, 0], ctx.lib.timber);
   }
   box(group, "stencil", [w * 0.42, 0.13, 0.02], [0, h * 0.6, d / 2 + 0.02], ctx.lib.accent, false);
   return 5;
@@ -1223,16 +1225,19 @@ const crate = (ctx: StructureContext, group: Entity, spec: StructureSpec): numbe
 
 const table = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
-  box(group, "top", [w, 0.07, d], [0, h, 0], ctx.lib.timber);
+  // A table is the one thing a player stands right against: chamfered, because
+  // a sawn edge with a highlight on it is most of the difference between timber
+  // and a box with a wood texture.
+  bevelBox(ctx.app, group, "top", [w, 0.07, d], [0, h, 0], ctx.lib.timber);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      box(group, "leg", [0.07, h, 0.07], [sx * (w / 2 - 0.1), h / 2, sz * (d / 2 - 0.1)], ctx.lib.timber);
+      bevelBox(ctx.app, group, "leg", [0.07, h, 0.07], [sx * (w / 2 - 0.1), h / 2, sz * (d / 2 - 0.1)], ctx.lib.timber);
     }
   }
   box(group, "paper-a", [0.42, 0.01, 0.3], [-w * 0.18, h + 0.04, 0.02], ctx.lib.paper, false);
   box(group, "paper-b", [0.36, 0.01, 0.26], [-w * 0.12, h + 0.05, 0.04], ctx.lib.paper, false);
   cylinder(group, "mug", 0.045, 0.1, [w * 0.26, h + 0.08, -0.08], ctx.lib.steel, false);
-  box(group, "case", [0.34, 0.12, 0.24], [w * 0.2, h + 0.09, 0.16], ctx.lib.steel, false);
+  bevelBox(ctx.app, group, "case", [0.34, 0.12, 0.24], [w * 0.2, h + 0.09, 0.16], ctx.lib.steel, 0.008, false);
   return 9;
 };
 
@@ -1289,7 +1294,9 @@ const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
         if ((row === 1 && column === 2) || (row === 3 && column === 0)) continue;
         const width = (w * 0.9) / blocks;
         const x = -w * 0.45 + width * (column + 0.5) + (row % 2 === 0 ? 0 : width * 0.15);
-        box(group, "blocking", [width - 0.04, h * 0.17, 0.12], [x, h * 0.09 + row * h * 0.19, d / 2 + 0.04], ctx.lib.limestone);
+        // The blocking is what a player faces at the end of the trench, at arm's
+        // length: chamfered courses, not a wall of dominoes.
+        bevelBox(ctx.app, group, "blocking", [width - 0.04, h * 0.17, 0.12], [x, h * 0.09 + row * h * 0.19, d / 2 + 0.04], ctx.lib.limestone, 0.014);
         nodes += 1;
       }
     }
@@ -1298,12 +1305,12 @@ const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
     return nodes;
   }
 
-  box(group, "board", [w, h * 0.6, 0.05], [0, h * 0.62, 0], ctx.lib.canvas);
+  bevelBox(ctx.app, group, "board", [w, h * 0.6, 0.05], [0, h * 0.62, 0], ctx.lib.canvas, 0.01);
   box(group, "stripe", [w, 0.09, 0.06], [0, h * 0.78, 0.01], ctx.lib.accent, false);
   for (const sx of [-1, 1]) {
-    box(group, "post", [0.07, h * 0.65, 0.07], [sx * (w / 2 - 0.12), h * 0.32, 0], ctx.lib.timber);
+    bevelBox(ctx.app, group, "post", [0.07, h * 0.65, 0.07], [sx * (w / 2 - 0.12), h * 0.32, 0], ctx.lib.timber, 0.01);
   }
-  box(group, "foot", [w, 0.08, d], [0, 0.04, 0], ctx.lib.timber, false);
+  bevelBox(ctx.app, group, "foot", [w, 0.08, d], [0, 0.04, 0], ctx.lib.timber, 0.01, false);
   return 5;
 };
 
