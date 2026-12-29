@@ -245,6 +245,41 @@ const main = async (): Promise<void> => {
         shadowCasterAabbValid: data?.shadowCasterAabbValid ?? null,
         shadowOrthoHeight: data?.shadowCamera?.orthoHeight ?? null,
         shadowCameraNear: data?.shadowCamera?.nearClip ?? null,
+        // Where known ground points land in the shadow map. A point outside
+        // [0,1] in x/y is outside the map, whatever the settings say; a point
+        // inside it but with depth past the far clip is outside in z. This is
+        // the difference between "the map does not cover the camp" and "the map
+        // covers it and the lookup is being thrown away".
+        shadowProbe: (() => {
+          const m = data?.shadowMatrix;
+          if (m === undefined || m === null) return null;
+          const at = [m.data[0], m.data[1], m.data[2], m.data[3], m.data[4], m.data[5], m.data[6], m.data[7],
+                      m.data[8], m.data[9], m.data[10], m.data[11], m.data[12], m.data[13], m.data[14], m.data[15]];
+          const points: [number, number, number, string][] = [
+            [-10.2, 0.05, 14.6, "tent A base"],
+            [-11.7, 0.05, 8.4, "tent A shadow guess -z"],
+            [-8.7, 0.05, 20.8, "tent A shadow guess +z"],
+            [-14.0, 0.05, 6.2, "tent B base"],
+            [12.0, -2.8, 7.0, "pit floor centre"],
+            [-2.5, 0.05, -7.0, "under the camera"],
+          ];
+          return points.map(([x, y, z, label]) => {
+            const cx = at[0] * x + at[4] * y + at[8] * z + at[12];
+            const cy = at[1] * x + at[5] * y + at[9] * z + at[13];
+            const cz = at[2] * x + at[6] * y + at[10] * z + at[14];
+            const cw = at[3] * x + at[7] * y + at[11] * z + at[15];
+            const u = (cx / cw) * 0.5 + 0.5;
+            const v = (cy / cw) * 0.5 + 0.5;
+            const d = cz / cw;
+            return {
+              label,
+              u: Math.round(u * 1000) / 1000,
+              v: Math.round(v * 1000) / 1000,
+              depth: Math.round(d * 1000) / 1000,
+              inside: u >= 0 && u <= 1 && v >= 0 && v <= 1 && d >= -1 && d <= 1,
+            };
+          });
+        })(),
         shadowCameraFar: data?.shadowCamera?.farClip ?? null,
         // Which objects are in the map, by name. A count says shadows exist
         // somewhere; the names say whether the tent is one of them.
