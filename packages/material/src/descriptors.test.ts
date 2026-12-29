@@ -82,8 +82,12 @@ describe("the material library", () => {
   });
 
   it("declares vertex colour only where the mesh carries it", () => {
+    // Every entry here is a mesh that writes a colour buffer, checked against
+    // `mesh.ts`: the pit floor, and the tent cloth, whose five wear terms are per
+    // vertex. A descriptor added here without a mesh behind it makes the source
+    // of truth false.
     const tinted = MATERIALS.filter((material) => material.vertexColour === "rgb").map((material) => material.id);
-    expect(tinted).toEqual(["floorDirt"]);
+    expect(tinted).toEqual(["floorDirt", "canvasCloth"]);
   });
 
   it("keeps the reference colours the surfaces are generated from", () => {

@@ -102,6 +102,8 @@ export interface MaterialLibrary {
   readonly limestone: StandardMaterial;
   readonly timber: StandardMaterial;
   readonly canvas: StandardMaterial;
+  /** The same cloth, for a mesh that carries per-vertex wear. */
+  readonly canvasCloth: StandardMaterial;
   readonly tarp: StandardMaterial;
   readonly steel: StandardMaterial;
   readonly rope: StandardMaterial;
@@ -458,6 +460,10 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const limestone = makeMaterial(surfaces.limestone, materialById("limestone"), detailForSurface("limestone"));
   const timber = makeMaterial(surfaces.timber, materialById("timber"), detailForSurface("timber"));
   const canvas = makeMaterial(surfaces.canvas, materialById("canvas"), detailForSurface("canvas"));
+  // The same map and the same surface; the difference is that this descriptor
+  // declares a vertex-colour channel, so a cloth mesh that carries wear binds to
+  // a descriptor instead of the renderer overriding one at the clone.
+  const canvasCloth = makeMaterial(surfaces.canvas, materialById("canvasCloth"), detailForSurface("canvas"));
   const tarp = makeMaterial(surfaces.tarp, materialById("tarp"), detailForSurface("tarp"));
   const steel = makeMaterial(surfaces.steel, materialById("steel"), detailForSurface("steel"));
   const strata = makeMaterial(surfaces.strata, materialById("strata"), detailForSurface("strata"));
@@ -481,7 +487,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   floorDirtSecond.useMetalness = false;
   floorDirtSecond.update();
 
-  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond];
+  const materials = [sand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond];
   const textures = [...Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal, entry.gloss]), detail.grain, detail.fibre, detail.sand];
 
   return {
@@ -494,6 +500,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     limestone,
     timber,
     canvas,
+    canvasCloth,
     tarp,
     steel,
     rope,
