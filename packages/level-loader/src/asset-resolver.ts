@@ -7,10 +7,15 @@
  */
 import { err, issue, ok, type AssetId, type AssetRegistry, type AssetRegistryEntry, type ContractIssue, type Result } from "@echo/shared-contracts";
 
-export interface ResolvedAsset {
+interface ResolvedAssetCommon {
   readonly assetId: AssetId;
   readonly kind: AssetRegistryEntry["kind"];
   readonly status: AssetRegistryEntry["status"];
+}
+
+/** An asset the registry names a file for. */
+export interface ResolvedFileAsset extends ResolvedAssetCommon {
+  readonly source: "file";
   /** URL the runtime fetches, relative to the served asset root. */
   readonly url: string;
   /** Whether this asset casts a shadow, when the registry says so explicitly. */
@@ -21,6 +26,26 @@ export interface ResolvedAsset {
   readonly lods?: readonly { readonly level: number; readonly url: string; readonly triangles?: number }[];
   readonly triangles?: number;
 }
+
+/**
+ * An asset built in code. There is no file, so there is no `url` field at all:
+ * a caller that reaches for one gets a type error rather than a fetch that
+ * fails at the far end. `requireFile` is the way back for the code that knows
+ * it is holding a file.
+ */
+export interface ResolvedGeneratedAsset extends ResolvedAssetCommon {
+  readonly source: "generated";
+}
+
+export type ResolvedAsset = ResolvedFileAsset | ResolvedGeneratedAsset;
+
+/** Narrows to a file asset, and throws rather than inventing a URL for a generated one. */
+export const requireFile = (asset: ResolvedAsset): ResolvedFileAsset => {
+  if (asset.source !== "file") {
+    throw new Error(`asset "${asset.assetId}" is generated in code and has no file to fetch`);
+  }
+  return asset;
+};
 
 export interface ResolveOptions {
   /** Builds and release checks set this; dev tooling can resolve pending assets to report on them. */
@@ -72,11 +97,31 @@ export const buildAssetIndex = (registry: AssetRegistry): AssetIndex => {
   return { entries, duplicateIds: duplicates };
 };
 
+/**
+ * Assets built in code rather than fetched.
+ *
+ * The registry is a list of files, and a kit piece has none: it is generated at
+ * load time from parameters the level carries. Rather than invent registry
+ * entries for things with no bytes, or split entities into two shapes, or claim
+ * a reserved id prefix, the caller injects the set of ids it knows are
+ * generated. An id that is not in the set resolves exactly as it always did, so
+ * a typo fails loudly as an unknown asset instead of quietly becoming geometry.
+ *
+ * Nothing here imports the kit: the loader stays free of the packages that
+ * generate geometry, and the set arrives from the one place that has both.
+ */
 export class AssetResolver {
   private readonly index: AssetIndex;
+  private readonly generated: ReadonlySet<string>;
 
-  constructor(registry: AssetRegistry) {
+  constructor(registry: AssetRegistry, generated: readonly AssetId[] = []) {
     this.index = buildAssetIndex(registry);
+    this.generated = new Set<string>(generated);
+  }
+
+  /** True when the id is one the caller declared as built in code. */
+  isGenerated(assetId: AssetId): boolean {
+    return this.generated.has(assetId);
   }
 
   get duplicates(): readonly string[] {
@@ -93,6 +138,13 @@ export class AssetResolver {
   }
 
   resolve(assetId: AssetId, options: ResolveOptions = {}): Result<ResolvedAsset, ContractIssue> {
+    if (this.generated.has(assetId)) {
+      // The id grammar already carries the namespace, so the kind is read from
+      // the id rather than assumed. There is no file, so there is no url, and a
+      // caller that reads one gets a type error instead of a failed fetch.
+      const namespace = assetId.split(".")[0] as AssetRegistryEntry["kind"];
+      return ok({ assetId, kind: namespace, status: "ready", source: "generated" });
+    }
     const entry = this.index.entries.get(assetId);
     if (entry === undefined) {
       return err(issue("asset", "asset.unknown", `asset "${assetId}" is not registered in the asset registry`));
@@ -103,10 +155,11 @@ export class AssetResolver {
     const url = toRuntimeUrl(entry.runtimePath);
     if (!url.ok) return url;
 
-    const resolved: ResolvedAsset = {
+    const resolved: ResolvedFileAsset = {
       assetId: entry.assetId,
       kind: entry.kind,
       status: entry.status,
+      source: "file",
       url: url.value,
       ...(entry.triangles === undefined ? {} : { triangles: entry.triangles }),
       ...(entry.shadowCaster === undefined ? {} : { shadowCaster: entry.shadowCaster }),
