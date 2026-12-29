@@ -18,6 +18,7 @@
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
 import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
+import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
 import { colourTexture } from "./textures.js";
 import { toneTileValue } from "./tone-tile.js";
 
@@ -159,14 +160,22 @@ export const terrainToneTexture = (
 /** The ground material with the two-sample tiling a ring needs. */
 const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Texture, toneMetres = 1): StandardMaterial => {
   const material = source.clone();
-  material.diffuseMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
-  material.normalMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
+  // The far ground is the same sand continuing, so its metres come from the one
+  // function the plateau uses: the gloss tiling, the detail normal and the
+  // nine-tile second colour sample come with it.
+  setSurfaceMetres(material, tileMetres);
   // The distance variation, per pixel, from the plateau's own field: a multiply,
   // the same operation the plateau's vertex colour performs. It takes the detail
-  // slot, so the far ground gives up the 3.24 m albedo sample the plateau keeps:
-  // at four hundred metres that sample is smaller than a pixel, and the tone is
-  // the layer that still has something to say at that distance.
-  if (tone !== undefined) {
+  // slot, so the far ground gives up the plateau's nine-tile second colour
+  // sample: at four hundred metres a 10.8 m band is four pixels of a field that
+  // is already varying at 1280 m, and the tone is the layer that still has
+  // something to say at that distance.
+  //
+  // Not on a two-set material: that chunk reads the detail texture as the second
+  // set's albedo, so the tone would be sampled as sand. The scene hands the far
+  // ground the library's sand for exactly this reason, and the guard is here so a
+  // later caller cannot quietly get it wrong. Same rule the slab builder follows.
+  if (tone !== undefined && !isTwoSetGround(material)) {
     material.diffuseDetailMap = tone;
     material.diffuseDetailMapTiling = new Vec2(1 / toneMetres, 1 / toneMetres);
     material.diffuseDetailMapRotation = 0;
