@@ -27,6 +27,7 @@
     "tauri:dev": "pnpm --filter @echo/desktop tauri:dev",
     "walk": "tsx tools/capture/src/walk.ts",
     "shots": "tsx tools/capture/src/shots.ts",
+    "shots:player": "tsx tools/capture/src/player-shots.ts",
     "generate:audio": "tsx tools/audio/src/generate-audio.ts",
     "audio:check": "tsx tools/capture/src/audio-check.ts",
     "recorder:check": "tsx tools/capture/src/recorder-check.ts",
