@@ -112,6 +112,12 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // actually stands to look at a cut, and the eye height is the rim's, not a
   // guessed pit-floor height.
   { name: "20-wall-from-rim", position: [9.6, 0, -0.2], lookAt: [11.8, -1.7, 3.0], pitch: -24 },
+  // The tent from the side its shadow falls on. The sun sits at 22 degrees of
+  // elevation on an azimuth of 14, so a 2.6 m tent throws about 6.5 m of shadow
+  // toward 194 degrees: to the south and slightly west of it. From the camera
+  // that frames the camp the shadow lands behind the tent, which is why the
+  // camp reads as unshadowed while the pit edge clearly is not.
+  { name: "21-tent-shadow", position: [-13.5, 0, 1.0], lookAt: [-10.2, 0.6, 14.6], pitch: -8 },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {

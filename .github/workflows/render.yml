@@ -69,6 +69,11 @@ jobs:
       # The same camera with the lights not casting, for the A/B that settles
       # whether the shadow pass reaches the ground at all. Both frames are kept:
       # a picture of a fault is worth more than a description of one.
+      - name: Capture the tent from the side its shadow falls on
+        run: |
+          set -eu
+          pnpm shots -- --from 21 --to 21 2>&1 | tee "reports/capture-21.txt"
+
       - name: Capture the camp with the shadow pass off
         run: |
           set -eu
