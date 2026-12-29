@@ -88,3 +88,17 @@ export {
 export { stairBoxes, stairMesh, type StairParams } from "./geometry/step.js";
 export { heroBlockMesh, HERO_EDGE, type HeroParams } from "./geometry/hero.js";
 export { JOINT, seedOf, runBlocks, runMesh, type RunParams, type RunBlock } from "./geometry/run.js";
+export { placeMesh, projectionOf, smoothNormals, type UvProjection } from "./geometry/mesh.js";
+export {
+  CASING_DEPTH,
+  CASING_BASE_DEPTH,
+  BATCH,
+  batchDrawCalls,
+  batchColliders,
+  stairPiece,
+  entityPiece,
+  isKitPiece,
+  generatedAssetIds,
+  type Aabb,
+  type GroupPiece,
+} from "./geometry/groups.js";

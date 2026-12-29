@@ -161,3 +161,30 @@ export const batchDrawCalls = (): number => new Set(BATCH.map((piece) => piece.g
 
 /** Every collider in the batch, flattened. */
 export const batchColliders = (): readonly Aabb[] => BATCH.flatMap((piece) => piece.colliders);
+
+/**
+ * The piece a level entity asks for, or nothing.
+ *
+ * A generated piece has no file, so a level cannot point at one through the asset
+ * registry. It points at it by name instead: an entity whose id is one of the
+ * kit's placements gets the mesh and the colliders the kit measured, and every
+ * other id is left alone for the loader to resolve as it always has. That keeps
+ * the scene hook a lookup rather than a schema, and it means the answer to "is
+ * this a kit piece" lives in one place.
+ *
+ * Returns `undefined` rather than throwing: a scene asks this for every entity it
+ * meets, and a prop is not an error.
+ */
+export const entityPiece = (id: string): GroupPiece | undefined => BATCH.find((piece) => piece.id === id);
+
+/** True when the kit owns this id. What a scene hook guards on before anything else. */
+export const isKitPiece = (id: string): boolean => entityPiece(id) !== undefined;
+
+/**
+ * The asset ids the kit generates, for whoever builds the loader's resolver.
+ *
+ * A resolver that takes this set can skip file resolution for a piece that has no
+ * file, without importing the kit and without a prefix rule: an id that is not in
+ * the set is an unknown asset and fails loudly, which is what a typo should do.
+ */
+export const generatedAssetIds = (): readonly string[] => [...new Set(PLACEMENTS.map((piece) => piece.asset))].sort();
