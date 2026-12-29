@@ -315,6 +315,9 @@ importers:
       '@echo/persistence':
         specifier: workspace:*
         version: link:../persistence
+      '@echo/scene':
+        specifier: workspace:*
+        version: link:../scene
       '@echo/shared-contracts':
         specifier: workspace:*
         version: link:../shared-contracts
