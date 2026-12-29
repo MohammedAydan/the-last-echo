@@ -251,6 +251,12 @@ const cutFace = (
   // geometry and the tint, so the finer normal does not fight it.
   material.normalMapTiling = new Vec2(2.2, 2.2);
   material.aoMapTiling = new Vec2(1, 1);
+  // A cut face in dry sun does not have a specular sheen. The limestone set is
+  // scanned for a dressed stone surface and its gloss puts a highlight on the
+  // face that reads at 249, which is brighter than any sand in the frame: the
+  // face looked wet. The tint is not the thing to lower — the sheen is.
+  material.gloss = 0.05;
+  material.specular = new Color(0.02, 0.02, 0.02);
   material.cull = CULLFACE_NONE;
   material.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices, colors }, material);

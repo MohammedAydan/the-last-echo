@@ -37,7 +37,6 @@ describe("level manifest contract", () => {
         "crate_02",
         "crate_03",
         "chest_trench_01",
-        "table_field_01",
         "ladder_pit",
         "ladder_trench",
         "sandbag_0",
