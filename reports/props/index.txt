@@ -1,1 +1,1 @@
-sandbag_04 - /workspace/repo-fresh/reports/props/sandbag_04_close.png
+crate_military - /workspace/repo-fresh/reports/props/crate_military_close.png

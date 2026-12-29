@@ -6206,7 +6206,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_military_l1.glb",
-          "triangles": 1536
+          "triangles": 1632
         }
       ],
       "owner": "Poly Haven",
@@ -6217,13 +6217,13 @@
       "attributionText": "not-required",
       "triangles": 3997,
       "sizeMeters": [
-        1.24,
-        0.46,
-        0.52
+        1.219,
+        0.762,
+        0.762
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 512,
-      "bytes": 404684,
+      "bytes": 404784,
       "tags": [
         "prop",
         "crate",
@@ -6401,13 +6401,13 @@
       "attributionText": "not-required",
       "triangles": 4106,
       "sizeMeters": [
-        0.81,
-        0.57,
-        0.54
+        0.51,
+        0.425,
+        0.415
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 512,
-      "bytes": 543272,
+      "bytes": 543376,
       "tags": [
         "prop",
         "generator",

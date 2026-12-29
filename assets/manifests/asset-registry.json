@@ -2505,12 +2505,12 @@
       "sourcePath": "assets/source/polyhaven_wooden_military_crate/wooden_military_crate_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_military_collider.glb",
       "triangles": 3997,
-      "notes": "Long stencilled supply crate for expedition stores. Small prop: cull at 35 m instead of shipping LOD tiers, because at that distance it covers a few pixels.",
+      "notes": "Stencilled supply crate for expedition stores, fitted to the ULINE standard wood crate 48 x 30 x 30 in (1.219 x 0.762 x 0.762 m). Length was already right; it was 40% too shallow.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/crate_military_l1.glb",
-          "triangles": 1536
+          "triangles": 1632
         }
       ],
       "cullDistance": 35
@@ -2614,7 +2614,7 @@
       "sourcePath": "assets/source/polyhaven_portable_generator/portable_generator_1k.gltf",
       "colliderPath": "assets/runtime/colliders/generator_small_collider.glb",
       "triangles": 4106,
-      "notes": "Petrol generator behind the work tent. Replaces the stand-in volume the level already places.",
+      "notes": "Petrol generator behind the work tent, fitted to the Yamaha EF2600 (2.6 kVA open frame): 510 x 415 x 425 mm overall, from the EF2600 owner's manual. Was 1.59 / 1.35 / 1.86 times that set.",
       "lods": []
     },
     {
