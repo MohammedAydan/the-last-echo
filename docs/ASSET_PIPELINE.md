@@ -60,19 +60,32 @@ Do not apply every compression option to every asset. Meshopt, Draco and
 KTX2/Basis differ in decode cost and device support; the result is checked
 visually and by load time on the target GPU before it is accepted.
 
-## 3a. KTX2/Basis is not decoded at runtime (Phase 1 item)
+## 3a. KTX2/Basis and meshopt: the decoder ships, the wasm does not
 
-The runtime cannot decode KTX2/Basis textures. That is why
-`tools/assets/scripts/import-sack-scan.mjs` strips a scan's KTX2 maps and hangs
-the project hessian on it instead: the capture's own albedo is lost, and with it
-the surface detail the scan was worth.
+**Corrected.** An earlier version of this section said the runtime cannot decode
+KTX2/Basis. That was wrong, and it came from a load failure nobody diagnosed.
 
-Sketchfab exports KTX2 by default, so this is not one asset's problem. Phase 1
-fix, cheapest first: convert KTX2 to PNG/WebP **at import time**, in the asset
-pipeline, never at runtime. Nothing ships to the player and the runtime keeps
-its current decoder surface. `finalize-scan.mjs` already keeps a scan's own base
-colour (capped at 512), so the general import path is sound; only the KTX2 case
-substitutes a material.
+Checked against the engine installed in this repo, playcanvas 2.25.0
+(`node_modules/.pnpm/playcanvas@2.25.0`):
+
+- `basisInitialize` is exported (`build/playcanvas.d.ts:91205`) with `glueUrl`,
+  `wasmUrl`, `fallbackUrl`, `lazyInit`, `numWorkers`, `rgbPriority`,
+  `rgbaPriority`, `maxRetries`.
+- `KTX2File` is in the build, so KTX2 parsing is present.
+- `meshoptInitialize` and `dracoInitialize` are exported the same way.
+- **No Basis or meshopt wasm ships in the npm package**: nothing matching
+  `*basis*` exists under the package directory.
+
+So a `.ktx2` or meshopt-compressed load fails because the transcoder was never
+initialised. The fix is to ship the wasm beside the engine (`basis/` from the
+engine's `examples/assets/wasm` at the installed tag) and call
+`basisInitialize` before the first asset load. Until that is wired,
+`tools/assets/scripts/import-sack-scan.mjs` strips KTX2 maps and substitutes a
+project material, which is why a capture's own albedo is lost.
+
+The Phase 1 item is therefore **ship the wasm and call the initialiser**, not
+"convert KTX2 at import time": converting at import throws away the format's
+whole point, which is a smaller texture on disk and in VRAM.
 
 ## 4. The probe asset
 
