@@ -74,10 +74,12 @@ export const buildMasonry = (
       },
       stoneMaterial(ctx.lib),
     );
-    // The placement is already in world space: the kit measured it against the
-    // ground, so the node sits where the level says and asks the terrain nothing.
-    node.setPosition(entity.position[0], entity.position[1], entity.position[2]);
-    node.setLocalEulerAngles(0, entity.yaw ?? 0, 0);
+    // The mesh arrives already placed: the kit measured every vertex against the
+    // ground and turned it by the placement's yaw, so the node stays at the
+    // origin. Setting the node to the entity's position as well would apply the
+    // same offset twice and float the piece 2.6 m out of the pit; a kit piece must
+    // not go through restingY(..., heightAt(...)) either, because its placements
+    // are already measured against the ground and re-resting moves the base.
     nodes += 1;
   }
   return nodes;
