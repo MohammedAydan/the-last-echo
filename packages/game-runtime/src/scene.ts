@@ -25,7 +25,7 @@ import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, 
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
-import { buildTerrain, terrainMacroTexture, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
+import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
@@ -240,13 +240,14 @@ export const buildScene = (
 
   // The far ground starts exactly where the plateau ends, so it goes in before
   // anything is placed on the ground and everything can ask it for a height.
-  const terrainMacro = terrainMacroTexture(app);
   const terrain = terrainAssets === null
     ? null
     : buildTerrain(root, terrainAssets.rings, terrainAssets.fields, {
         material: groundSets.ripples.material,
         tileMetres: groundSets.ripples.tileMetres,
-        macro: terrainMacro.texture,
+        // The same field the plateau carries, so the two sides of the join vary
+        // by the same amount for the same reason.
+        tone: (x, z) => groundMacro(x, z, CAMP_CENTRE),
       });
   // Everything that stands on the ground asks this, so the relief has to be in
   // it: a prop placed on the flat plane would float over the ridge or sink into
