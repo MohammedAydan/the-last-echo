@@ -490,6 +490,65 @@ const main = async (): Promise<void> => {
       }
     });
 
+    // The plain repro in the same CI proves the engine can cast a shadow, so the
+    // bisect runs from the level side now: take one feature away at a time until
+    // the shadow appears. Image-based lighting first, because the level is lit by
+    // an environment atlas and the repro is not, and that is the largest lighting
+    // difference between the two scenes.
+    if (argument("probe", "off") === "env") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(800);
+      const shoot = async (label: string): Promise<void> => {
+        const path = resolve(REPORTS_DIR, `${prefix}-21-tent-shadow-${label}.png`);
+        await page.screenshot({ path });
+        console.error(`frame stats ${label}: ${JSON.stringify(await measureFrame(path))}`);
+      };
+      const before = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const scene = engine?.scene;
+        if (scene === undefined) return { error: "no scene" };
+        return {
+          envAtlas: scene.envAtlas?.name ?? null,
+          ambient: scene.ambientLight === null ? null : [scene.ambientLight.r, scene.ambientLight.g, scene.ambientLight.b],
+          fog: scene.fog?.type ?? null,
+        };
+      });
+      console.error(`level lighting before: ${JSON.stringify(before)}`);
+      await shoot("env-on");
+      const off = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const scene = engine?.scene;
+        if (scene === undefined) return { error: "no scene" };
+        (window as unknown as Record<string, any>)["__ENV_SAVED__"] = scene.envAtlas;
+        scene.envAtlas = null;
+        return { envAtlasNow: scene.envAtlas?.name ?? null };
+      });
+      console.error(`env atlas removed: ${JSON.stringify(off)}`);
+      await page.waitForTimeout(900);
+      await shoot("no-env");
+      const fogOff = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const scene = engine?.scene;
+        if (scene === undefined) return { error: "no scene" };
+        const saved = { type: scene.fog?.type };
+        if (scene.fog !== undefined && scene.fog !== null) scene.fog.type = "none";
+        (window as unknown as Record<string, any>)["__FOG_SAVED__"] = saved;
+        return saved;
+      });
+      console.error(`fog off: ${JSON.stringify(fogOff)}`);
+      await page.waitForTimeout(900);
+      await shoot("no-env-no-fog");
+    }
+
     // Which graphics device are we actually on, and does it have a depth-texture
     // path at all? A WebGL1 context without WEBGL_depth_texture and a WebGL2
     // context look identical from the receiver's side, and only one of them can
