@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application } from "playcanvas";
+import { Asset, BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -37,6 +37,7 @@ import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
+import { chooseLodTier, lodLadder } from "@echo/assets";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { buildMergedRow, createRowSwitch, rowPivots, type RowSwitch } from "./visuals/row-merge.js";
 import {
@@ -605,6 +606,37 @@ export const buildScene = (
   // materials, so grading the first one already covers the other eighty-five.
   const graded = new Set<string>();
 
+  // A scan arrives with its own white balance. Where the registry grades it, the
+  // albedo comes down toward the ground it stands on before anything is drawn.
+  // A tier is the same surface simplified, so it takes the same grade: without
+  // this a prop changes colour the moment the switch hands it a lighter copy.
+  const applyAlbedoGrade = (node: Entity, grade: readonly [number, number, number]): void => {
+    node.forEach((child) => {
+      const render = (child as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+      for (const instance of render?.meshInstances ?? []) {
+        const material = instance.material as StandardMaterial;
+        const base = material.diffuse;
+        material.diffuse = new Color(base.r * grade[0], base.g * grade[1], base.b * grade[2]);
+        material.update();
+      }
+    });
+  };
+
+  // Level of detail. An asset that ships lighter copies keeps its own entities
+  // (see the weld rule below), so each one gets a holder that swaps between the
+  // base mesh and its tiers as the camera moves. The tiers are fetched in the
+  // background and the base mesh keeps drawing until one arrives: a prop that
+  // vanishes while its lighter copy downloads is worse than a prop at full
+  // detail for another second.
+  interface LodSubject {
+    readonly entityId: string;
+    readonly holder: Entity;
+    readonly base: Entity;
+    readonly tiers: { readonly level: number; readonly node: Entity; readonly triangles?: number; readonly switchDistanceM?: number }[];
+    current: number;
+  }
+  const lodSubjects: LodSubject[] = [];
+
   for (const entity of level.entities) {
     const loaded = instances.get(entity.id);
     if (loaded !== undefined) {
@@ -654,15 +686,7 @@ export const buildScene = (
       const grade = entity.asset.source === "file" ? entity.asset.albedoGrade : undefined;
       if (grade !== undefined && !graded.has(entity.asset.assetId)) {
         graded.add(entity.asset.assetId);
-        loaded.forEach((node) => {
-          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
-          for (const instance of render?.meshInstances ?? []) {
-            const material = instance.material as StandardMaterial;
-            const base = material.diffuse;
-            material.diffuse = new Color(base.r * grade[0], base.g * grade[1], base.b * grade[2]);
-            material.update();
-          }
-        });
+        applyAlbedoGrade(loaded, grade);
       }
       // A woven scan arrives at whatever UV density the prop was authored at,
       // and this one was authored at four repeats across a half-metre bag: the
@@ -762,6 +786,57 @@ export const buildScene = (
         continue;
       }
       if (keepOwnShadow) rowBags.push(loaded);
+      const tierList = entity.asset.source === "file" ? (entity.asset.lods ?? []) : [];
+      if (tierList.length > 0) {
+        // The holder carries the level's transform so a tier can be dropped in
+        // beside the base mesh without repeating it. The base keeps its name,
+        // which is how per-entity rules find it.
+        const holder = new Entity(`lod:${entity.id}`);
+        holder.setPosition(
+          entity.position[0],
+          restingY(entity.position[1], heightAt(entity.position[0], entity.position[2])),
+          entity.position[2],
+        );
+        holder.setEulerAngles(entity.pitch ?? 0, entity.yaw, 0);
+        holder.setLocalScale(scale, scale, scale);
+        holder.addChild(loaded);
+        loaded.setLocalPosition(0, 0, 0);
+        loaded.setLocalEulerAngles(0, 0, 0);
+        loaded.setLocalScale(1, 1, 1);
+        root.addChild(holder);
+        const subject: LodSubject = { entityId: entity.id, holder, base: loaded, tiers: [], current: 0 };
+        lodSubjects.push(subject);
+        for (const tier of tierList) {
+          const tierAsset = new Asset(`lod:${entity.id}:${tier.level}`, "container", { url: tier.url });
+          app.assets.add(tierAsset);
+          tierAsset.once("load", () => {
+            const container = tierAsset.resource as { instantiateRenderEntity?: () => Entity };
+            // A tier that will not instantiate is dropped, not fatal: the base
+            // mesh still draws and the switch keeps asking for a tier it has.
+            if (typeof container.instantiateRenderEntity !== "function") return;
+            const node = container.instantiateRenderEntity();
+            node.name = `${entity.id}:lod${tier.level}`;
+            node.enabled = false;
+            node.forEach((child) => {
+              const renderable = child as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
+              if (renderable.render !== undefined) {
+                renderable.render.castShadows = true;
+                renderable.render.receiveShadows = true;
+              }
+            });
+            if (grade !== undefined) applyAlbedoGrade(node, grade);
+            holder.addChild(node);
+            subject.tiers.push({
+              level: tier.level,
+              node,
+              ...(tier.triangles === undefined ? {} : { triangles: tier.triangles }),
+              ...(tier.switchDistanceM === undefined ? {} : { switchDistanceM: tier.switchDistanceM }),
+            });
+          });
+          app.assets.load(tierAsset);
+        }
+        continue;
+      }
       root.addChild(loaded);
       continue;
     }
@@ -906,6 +981,35 @@ export const buildScene = (
     printMaterial: materials.footprint,
     dustMaterial: materials.dust,
     seed: marks.marks,
+  });
+
+  // The switch. Distance is the only input, the asset's own measured surface
+  // error sets the bands, and hysteresis keeps a boundary from flapping as the
+  // camera walks. Only assets that ship tiers are here: a welded group is one
+  // merged mesh per asset per chunk and has no per-entity mesh to swap, so the
+  // weld rule and this switch cannot fight over the same entity.
+  const tierScope = globalThis as unknown as { __ECHO_TIER_OF__?: Record<string, number> };
+  const tierOf: Record<string, number> = {};
+  tierScope.__ECHO_TIER_OF__ = tierOf;
+  app.on("update", () => {
+    const eye = camera.getPosition();
+    for (const subject of lodSubjects) {
+      const position = subject.holder.getPosition();
+      const distance = Math.hypot(position.x - eye.x, position.y - eye.y, position.z - eye.z);
+      const ladder = lodLadder(subject.tiers);
+      const selection = ladder.tiers.length === 0
+        ? { level: 0, culled: false }
+        : chooseLodTier(ladder.tiers, distance, {
+            currentLevel: subject.current,
+            ...(ladder.switchDistancesM === undefined ? {} : { switchDistancesM: ladder.switchDistancesM }),
+          });
+      if (selection.level !== subject.current) {
+        subject.current = selection.level;
+        subject.base.enabled = selection.level === 0;
+        for (const tier of subject.tiers) tier.node.enabled = tier.level === selection.level;
+      }
+      tierOf[subject.entityId] = subject.current;
+    }
   });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the

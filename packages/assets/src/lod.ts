@@ -110,6 +110,28 @@ export const carrySwitchDistances = (
       tier.switchDistanceM !== undefined && !changedLevels.includes(tier.level))
     .map((tier) => ({ level: tier.level, switchDistanceM: tier.switchDistanceM }));
 
+/**
+ * The ladder the switch draws from: the tiers in level order, and their measured
+ * one-pixel distances in the same order.
+ *
+ * The distances only mean anything as a ladder — `chooseLodTier` counts how many
+ * thresholds a distance has passed, so a threshold that arrives without the tier
+ * it belongs to would shift every band below it. One tier with no measurement
+ * therefore takes the whole asset back to even bands, which is the honest
+ * fallback: a guessed threshold is worse than no threshold.
+ */
+export const lodLadder = (
+  tiers: readonly (LodTier & { readonly switchDistanceM?: number })[],
+): { readonly tiers: readonly LodTier[]; readonly switchDistancesM?: readonly number[] } => {
+  const ladder = [...tiers].sort((a, b) => a.level - b.level);
+  const measured = ladder.map((tier) => tier.switchDistanceM);
+  const complete = ladder.length > 0 && measured.every((distance) => typeof distance === "number");
+  return {
+    tiers: ladder.map((tier) => ({ level: tier.level, ...(tier.triangles === undefined ? {} : { triangles: tier.triangles }) })),
+    ...(complete ? { switchDistancesM: measured as number[] } : {}),
+  };
+};
+
 /** Metres of hysteresis that keep a boundary from flapping as the camera walks. */
 export const DEFAULT_LOD_HYSTERESIS_METRES = 4;
 

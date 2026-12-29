@@ -46,6 +46,13 @@ export interface FrameCost {
    * frame count wearing a tier's name, and it survived in reports for a day.
    */
   readonly tiers: Readonly<Record<string, number>> | null;
+  /**
+   * Which tier each entity is drawing, by entity id. The histogram above says
+   * how many props sit at each tier; this says which ones, so a claim about a
+   * named asset ("the rocks are on L1") can be read off the frame instead of
+   * inferred from a count.
+   */
+  readonly tierOf: Readonly<Record<string, number>> | null;
 }
 
 /** How many frames the ring keeps. At 60 fps that is ten seconds. */
@@ -258,6 +265,7 @@ export const attachCostProbe = (app: {
       shadowCasters: shadowCasterGroups(app.root),
       trianglesByGroup: trianglesByGroup(app.root),
       tiers,
+      tierOf: tierOf === undefined ? null : { ...tierOf },
     };
     scope.__ECHO_COST__ = cost;
     frames.push(cost);

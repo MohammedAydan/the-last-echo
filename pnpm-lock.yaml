@@ -297,6 +297,9 @@ importers:
 
   packages/game-runtime:
     dependencies:
+      '@echo/assets':
+        specifier: workspace:*
+        version: link:../assets
       '@echo/audio-system':
         specifier: workspace:*
         version: link:../audio-system

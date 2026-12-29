@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carrySwitchDistances, chooseLodTier } from "./lod.js";
+import { carrySwitchDistances, chooseLodTier, lodLadder } from "./lod.js";
 
 const tiers = [{ level: 1, triangles: 250 }, { level: 2, triangles: 80 }];
 
@@ -56,5 +56,37 @@ describe("measurements across a rebuild", () => {
     expect(carrySwitchDistances([{ level: 1 }, { level: 2, switchDistanceM: 5.1 }], [])).toEqual([
       { level: 2, switchDistanceM: 5.1 },
     ]);
+  });
+});
+
+describe("the ladder the scene hands the switch", () => {
+  it("keeps the tiers in level order with their measured distances", () => {
+    // The registry lists tiers in whatever order the pipeline wrote them; the
+    // switch counts thresholds, so the order is the contract.
+    const ladder = lodLadder([
+      { level: 2, triangles: 80, switchDistanceM: 5.1 },
+      { level: 1, triangles: 250, switchDistanceM: 3.2 },
+    ]);
+    expect(ladder.tiers.map((tier) => tier.level)).toEqual([1, 2]);
+    expect(ladder.switchDistancesM).toEqual([3.2, 5.1]);
+  });
+
+  it("takes one unmeasured tier back to even bands rather than shifting the rest", () => {
+    // A missing distance is not a zero: passing [3.2] against two tiers would
+    // make chooseLodTier read it as "L2 from 3.2 m" and switch the asset two
+    // tiers early.
+    const ladder = lodLadder([
+      { level: 1, triangles: 250, switchDistanceM: 3.2 },
+      { level: 2, triangles: 80 },
+    ]);
+    expect(ladder.switchDistancesM).toBeUndefined();
+    // Even bands, not a half-measured ladder: at 4 m the asset is still L0,
+    // where a complete sandbag ladder would already have handed it L1.
+    expect(chooseLodTier(ladder.tiers, 4, ladder.switchDistancesM === undefined ? {} : { switchDistancesM: ladder.switchDistancesM }).level).toBe(0);
+    expect(chooseLodTier(ladder.tiers, 4, { switchDistancesM: [3.2, 5.1] }).level).toBe(1);
+  });
+
+  it("reports no distances for an asset with no tiers", () => {
+    expect(lodLadder([]).switchDistancesM).toBeUndefined();
   });
 });
