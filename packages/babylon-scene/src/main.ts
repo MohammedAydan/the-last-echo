@@ -27,7 +27,7 @@ import type { BenchmarkReport, FrameStats, MemoryStats, RenderEnvironment } from
 import { BENCHMARK_SCHEMA_VERSION } from "@echo/shared-contracts";
 
 const DATA_BASE = "./data";
-const LEVEL_FILE = "giza/GIZA_FIELD_BASE.level.json";
+const LEVEL_FILE = "giza/GIZA_FIELD_BASE.bake.json";
 
 interface LevelEntity {
   readonly id: string;

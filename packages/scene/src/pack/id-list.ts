@@ -5,10 +5,14 @@
  * their order carries no meaning today. They share one implementation because they
  * share one rule; two copies would be two places to forget.
  *
- * They are sorted rather than left in authoring order. Inserting a trigger in the
- * middle of a level then changes one line of the baked file instead of renumbering
- * the rest — and if a consumer ever needs order to mean something, it needs a
- * different field, not this one.
+ * They keep authoring order, and that is a reversal. They were sorted so that
+ * inserting a trigger changed one line instead of renumbering the rest, on the
+ * argument that order carries no meaning. The round-trip test disagreed: the
+ * decoded level has to equal the level the old path resolves, and `ResolvedLevel`
+ * hands `manifest.assetPack` and `manifest.storyTriggers` to consumers as they
+ * were written. A sorted list is a different value, whatever the contract intends,
+ * and "order carries no meaning" was an assumption rather than something the
+ * contract states. Stable diffs are worth less than a level that decodes to itself.
  *
  * The bake does not check for duplicates: the schema forbids them and validation
  * runs before the bake. Re-checking would be a second opinion on a question that
@@ -37,5 +41,5 @@ export const packIdList = (
   });
 
   if (issues.length > 0) return err(issues);
-  return ok(ids.sort());
+  return ok(ids);
 };

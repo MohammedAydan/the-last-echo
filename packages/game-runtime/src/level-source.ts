@@ -10,12 +10,9 @@ import {
   type ContractIssue,
   type Result,
 } from "@echo/shared-contracts";
-import {
-  AssetResolver,
-  loadLevel,
-  validateAgainstSchema,
-  type ResolvedLevel,
-} from "@echo/level-loader";
+import { AssetResolver, validateAgainstSchema, type ResolvedLevel } from "@echo/level-loader";
+import { loadBakedLevel } from "@echo/scene";
+import { resolveBakedLevel } from "./baked-decode.js";
 import { knownStoryTriggerIds } from "@echo/narrative";
 import type { InteractionRegistry } from "@echo/gameplay";
 
@@ -44,18 +41,35 @@ const fetchJson = async (url: string): Promise<Result<unknown, readonly Contract
   }
 };
 
+const fetchText = async (url: string): Promise<Result<string, readonly ContractIssue[]>> => {
+  let response: Response;
+  try {
+    response = await fetch(url, { cache: "no-store" });
+  } catch (cause) {
+    return err([issue(url, "data.fetch_failed", `could not fetch ${url}: ${String(cause)}`)]);
+  }
+  if (!response.ok) {
+    return err([issue(url, "data.http_error", `${url} answered ${response.status} ${response.statusText}`)]);
+  }
+  try {
+    return ok(await response.text());
+  } catch (cause) {
+    return err([issue(url, "data.read_failed", `could not read ${url}: ${String(cause)}`)]);
+  }
+};
+
 export interface LoadOptions {
   readonly levelFile: string;
   readonly interactions: InteractionRegistry;
   readonly requireReadyAssets?: boolean;
 }
 
-const SAFE_LEVEL_PATH = /^[a-z0-9_]+\/[A-Za-z0-9_.]+\.level\.json$/;
+const SAFE_LEVEL_PATH = /^[a-z0-9_]+\/[A-Za-z0-9_.]+\.bake\.json$/;
 
 export const loadRuntimeData = async (options: LoadOptions): Promise<Result<RuntimeData, readonly ContractIssue[]>> => {
   if (!SAFE_LEVEL_PATH.test(options.levelFile)) {
     return err([
-      issue("levelFile", "data.unsafe_path", `level file "${options.levelFile}" must be <chapter>/<LEVEL_ID>.level.json`),
+      issue("levelFile", "data.unsafe_path", `level file "${options.levelFile}" must be <chapter>/<LEVEL_ID>.bake.json`),
     ]);
   }
   const registryRaw = await fetchJson(`${DATA_BASE}/manifests/asset-registry.json`);
@@ -65,18 +79,23 @@ export const loadRuntimeData = async (options: LoadOptions): Promise<Result<Runt
   if (registryIssues.length > 0) return err(registryIssues);
   const registry = registryRaw.value as AssetRegistry;
 
-  const levelRaw = await fetchJson(`${DATA_BASE}/levels/${options.levelFile}`);
-  if (!levelRaw.ok) return levelRaw;
+  // The artifact, not the storage form. The loader is the same seam the build
+  // fills; what changes behind it is the encoding, never the caller.
+  const levelText = await fetchText(`${DATA_BASE}/levels-baked/${options.levelFile}`);
+  if (!levelText.ok) return levelText;
 
-  const loaded = loadLevel(levelRaw.value, {
+  const loaded = loadBakedLevel(levelText.value);
+  if (!loaded.ok) return err([issue(options.levelFile, "data.baked_level", loaded.error)]);
+
+  const resolved = resolveBakedLevel(loaded.level, {
     registry,
     knownStoryTriggers: knownStoryTriggerIds,
     knownInteractions: options.interactions.ids(),
     ...(options.requireReadyAssets === undefined ? {} : { requireReadyAssets: options.requireReadyAssets }),
   });
-  if (!loaded.ok) return err(loaded.error);
+  if (!resolved.ok) return err(resolved.error);
 
-  return ok({ level: loaded.value.level, registry, warnings: loaded.value.warnings });
+  return ok({ level: resolved.value, registry, warnings: resolved.value.warnings });
 };
 
 export const createResolver = (registry: AssetRegistry): AssetResolver => new AssetResolver(registry);

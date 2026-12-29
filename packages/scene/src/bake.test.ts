@@ -39,18 +39,19 @@ describe("bakeLevel", () => {
     expect(serializeBakedLevel(first.value)).toBe(serializeBakedLevel(second.value));
   });
 
-  it("applies defaults so the runtime never branches on an absence", () => {
+  it("leaves an absence absent, because a default here is a key the level never had", () => {
     const result = bakeLevel(storage);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const sandbag = result.value.entities.find((entity) => entity.id === "sandbag_01");
+    // The resolver applies scale 1 and treats a missing pitch as upright. Writing
+    // those into the artifact would make the decode hand back a level the author
+    // did not write, and the round-trip test catches exactly that.
     expect(sandbag).toEqual({
       id: "sandbag_01",
       asset: result.value.assets.indexOf("prop.sandbag.filled_01"),
       position: [2, 0, 1],
       yaw: 0,
-      pitch: 0,
-      scale: 1,
       interactive: false,
     });
   });
@@ -87,15 +88,13 @@ describe("bakeLevel", () => {
     expect(a?.asset).toBe(b?.asset);
   });
 
-  it("sorts by id so inserting a prop does not renumber the file", () => {
+  it("keeps entities in authoring order, so the level decodes to itself", () => {
     const result = bakeLevel(storage);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.entities.map((entity) => entity.id)).toEqual([
-      "ladder_01",
-      "sandbag_01",
-      "sandbag_02",
-    ]);
+    expect(result.value.entities.map((entity) => entity.id)).toEqual(
+      storage.entities.map((entity) => entity.id),
+    );
   });
 
   it("reports how much is still unpacked, so the number cannot grow unnoticed", () => {
@@ -150,7 +149,7 @@ describe("bakeLevel", () => {
     expect(result.value.audioZones[0]?.shape).toBe("sphere");
   });
 
-  it("sorts zones by id, like every other collection", () => {
+  it("keeps zones in authoring order, like every other collection", () => {
     const many = {
       ...storage,
       audioZones: [
@@ -161,7 +160,7 @@ describe("bakeLevel", () => {
     const result = bakeLevel(many);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.audioZones.map((zone) => zone.id)).toEqual(["a_first", "z_last"]);
+    expect(result.value.audioZones.map((zone) => zone.id)).toEqual(["z_last", "a_first"]);
   });
 
   it("rejects a zone whose shape is not box or sphere", () => {
@@ -175,7 +174,7 @@ describe("bakeLevel", () => {
     expect(result.error[0]?.code).toBe("bake.bad-shape");
   });
 
-  it("packs colliders and sorts them by id", () => {
+  it("packs colliders in authoring order", () => {
     const level = {
       ...storage,
       colliders: [
@@ -186,7 +185,7 @@ describe("bakeLevel", () => {
     const result = bakeLevel(level);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.colliders.map((collider) => collider.id)).toEqual(["pit_rim_n", "pit_rim_s"]);
+    expect(result.value.colliders.map((collider) => collider.id)).toEqual(["pit_rim_s", "pit_rim_n"]);
     expect(result.value.colliders[0]?.surface).toBe("stone");
   });
 
@@ -242,7 +241,7 @@ describe("bakeLevel", () => {
     expect(b === undefined ? "missing" : "maxDistance" in b).toBe(false);
   });
 
-  it("keeps a written gain and sorts emitters by id", () => {
+  it("keeps a written gain and keeps emitters in authoring order", () => {
     const level = {
       ...storage,
       audioEmitters: [
@@ -253,8 +252,8 @@ describe("bakeLevel", () => {
     const result = bakeLevel(level);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.audioEmitters.map((emitter) => emitter.id)).toEqual(["a_first", "z_second"]);
-    expect(result.value.audioEmitters[1]?.gainDb).toBe(-9);
+    expect(result.value.audioEmitters.map((emitter) => emitter.id)).toEqual(["z_second", "a_first"]);
+    expect(result.value.audioEmitters[0]?.gainDb).toBe(-9);
   });
 
   it("rejects an emitter with no loop flag, which the contract requires", () => {
@@ -279,7 +278,7 @@ describe("bakeLevel", () => {
     expect(result.error[0]?.code).toBe("bake.bad-max-distance");
   });
 
-  it("packs the two id lists as sorted sets", () => {
+  it("packs the two id lists in authoring order", () => {
     const level = {
       ...storage,
       storyTriggers: ["giza_arrival", "first_echo_test"],
@@ -288,9 +287,10 @@ describe("bakeLevel", () => {
     const result = bakeLevel(level);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    // Both are uniqueItems in the contract, so order carries no meaning; sorting
-    // means inserting a trigger changes one line instead of renumbering the rest.
-    expect(result.value.storyTriggers).toEqual(["first_echo_test", "giza_arrival"]);
+    // uniqueItems makes these sets, but a set that comes back reordered is a
+    // different value to whoever reads the manifest, and the round-trip test
+    // caught the sort doing exactly that.
+    expect(result.value.storyTriggers).toEqual(["giza_arrival", "first_echo_test"]);
     expect(result.value.assetPack).toEqual(["pack.core", "pack.giza"]);
   });
 

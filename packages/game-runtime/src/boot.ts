@@ -60,7 +60,7 @@ export class GameBootError extends Error {
 
 export interface BootOptions {
   readonly canvas: HTMLCanvasElement;
-  /** Path inside data/levels/, default giza/GIZA_FIELD_BASE.level.json. */
+  /** Path inside data/levels-baked/, default giza/GIZA_FIELD_BASE.bake.json. */
   readonly levelFile?: string;
   /** Release builds set this so a pending asset fails the boot. */
   readonly requireReadyAssets?: boolean;
@@ -509,7 +509,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   const interactions = createDefaultInteractions();
   const data = await loadRuntimeData({
-    levelFile: options.levelFile ?? "giza/GIZA_FIELD_BASE.level.json",
+    levelFile: options.levelFile ?? "giza/GIZA_FIELD_BASE.bake.json",
     interactions,
     ...(options.requireReadyAssets === undefined ? {} : { requireReadyAssets: options.requireReadyAssets }),
   });

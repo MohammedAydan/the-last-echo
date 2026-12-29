@@ -23,6 +23,7 @@
     "@echo/material": "workspace:*",
     "@echo/narrative": "workspace:*",
     "@echo/persistence": "workspace:*",
+    "@echo/scene": "workspace:*",
     "@echo/shared-contracts": "workspace:*",
     "@echo/support": "workspace:*",
     "@echo/terrain": "workspace:*",

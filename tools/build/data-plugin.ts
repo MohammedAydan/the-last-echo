@@ -26,6 +26,11 @@ const SAFE_SEGMENT = /^[A-Za-z0-9_.-]+$/;
 export const echoDataPlugin = (options: DataPluginOptions): Plugin => {
   const prefix = options.prefix ?? "data";
   const levelsDir = join(options.repoRoot, "levels");
+  // The baked levels the runtime actually fetches. Served in dev and copied into
+  // the build by the same plugin as the storage levels, because the one thing that
+  // must not happen is a build that serves the artifact while `vite dev` serves
+  // something else.
+  const bakedLevelsDir = join(options.repoRoot, "levels-baked");
   const manifestsDir = join(options.repoRoot, "assets", "manifests");
   const runtimeAssetsDir = join(options.repoRoot, "assets", "runtime");
 
@@ -39,7 +44,13 @@ export const echoDataPlugin = (options: DataPluginOptions): Plugin => {
       return null;
     }
     const root =
-      segments[0] === "levels" ? levelsDir : segments[0] === "manifests" ? manifestsDir : null;
+      segments[0] === "levels"
+        ? levelsDir
+        : segments[0] === "levels-baked"
+          ? bakedLevelsDir
+          : segments[0] === "manifests"
+            ? manifestsDir
+            : null;
     if (root === null) return null;
     const candidate = resolve(root, segments.slice(1).join(sep));
     const normalizedRoot = normalize(root + sep);
@@ -75,6 +86,9 @@ export const echoDataPlugin = (options: DataPluginOptions): Plugin => {
       if (outDir === undefined) return;
       const dataRoot = join(outDir, prefix);
       cpSync(levelsDir, join(dataRoot, "levels"), { recursive: true });
+      // Fails the build loudly when the bake has not run, rather than shipping a
+      // build whose every level request 404s.
+      cpSync(bakedLevelsDir, join(dataRoot, "levels-baked"), { recursive: true });
       cpSync(manifestsDir, join(dataRoot, "manifests"), { recursive: true });
       cpSync(runtimeAssetsDir, join(outDir, "assets", "runtime"), { recursive: true });
     },

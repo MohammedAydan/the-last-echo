@@ -54,7 +54,7 @@ const MIME: Readonly<Record<string, string>> = {
 /** The two things the packaged app cannot start without. */
 const REQUIRED = [
   join(DIST, "data", "manifests", "asset-registry.json"),
-  join(DIST, "data", "levels", "giza", "GIZA_FIELD_BASE.level.json"),
+  join(DIST, "data", "levels-baked", "giza", "GIZA_FIELD_BASE.bake.json"),
   join(DIST, "assets", "runtime", "materials", "sand_desert.glb"),
 ];
 

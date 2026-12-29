@@ -73,9 +73,6 @@ const PACKED = new Set([
   "lightingProfile",
 ]);
 
-const compareIds = (a: { id: string }, b: { id: string }): number =>
-  a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-
 /**
  * Bakes a level document.
  *
@@ -219,13 +216,18 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
       continue;
     }
 
+    // Typed locals, not a spread off `unknown`: a spread of `unknown` widens to
+    // `{}` and the artifact stops type-checking at the one place that matters.
+    const pitch = typeof entity.pitch === "number" ? entity.pitch : undefined;
+    const scale = typeof entity.scale === "number" ? entity.scale : undefined;
+
     bakedEntities.push({
       id,
       asset: assetIndex.get(entity.asset as string) as number,
       position: [entity.position[0], entity.position[1], entity.position[2]],
       yaw: numberOf(entity.yaw, 0),
-      pitch: numberOf(entity.pitch, 0),
-      scale: numberOf(entity.scale, 1),
+      ...(pitch === undefined ? {} : { pitch }),
+      ...(scale === undefined ? {} : { scale }),
       interactive: entity.interactive === true,
       // Absent means "not interactable"; an empty string would mean something else.
       ...(interactionId === undefined ? {} : { interactionId }),
@@ -264,6 +266,7 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
         );
       }
     }
+    const yaw = typeof structure.yaw === "number" ? structure.yaw : undefined;
     const variant = structure.variant;
     if (variant !== undefined && typeof variant !== "string") {
       issues.push(issue(joinPath(path, "variant"), "bake.bad-variant", "variant must be a string"));
@@ -284,7 +287,7 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
       kind,
       position: [structure.position[0], structure.position[1], structure.position[2]],
       size: [structure.size[0], structure.size[1], structure.size[2]],
-      yaw: numberOf(structure.yaw, 0),
+      ...(yaw === undefined ? {} : { yaw }),
       ...(variant === undefined ? {} : { variant }),
       ...(modelIndex === undefined ? {} : { model: modelIndex }),
     });
@@ -292,10 +295,11 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
 
   if (issues.length > 0) return err(issues);
 
-  // Fixed order is half of determinism; the other half is never emitting a key
-  // whose value depends on anything but the input.
-  bakedEntities.sort(compareIds);
-  bakedStructures.sort(compareIds);
+  // Authoring order, like every other collection. The bake sorted these by id for
+  // stable diffs, and the round-trip test showed why that cannot hold: the decode
+  // has to reproduce the manifest the level was written as, and ResolvedLevel hands
+  // that manifest to consumers unchanged. Determinism is the same input giving the
+  // same output, which preserving order already gives.
 
   const rest: Record<string, unknown> = {};
   for (const key of Object.keys(document).sort()) {

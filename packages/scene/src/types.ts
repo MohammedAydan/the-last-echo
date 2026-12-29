@@ -22,21 +22,22 @@ export interface BakedEntity {
   readonly asset: number;
   readonly position: readonly [number, number, number];
   readonly yaw: number;
-  readonly pitch: number;
-  readonly scale: number;
+  readonly pitch?: number | undefined;
+  /** Absent when the level omitted it; the resolver applies 1, not the bake. */
+  readonly scale?: number | undefined;
   readonly interactive: boolean;
   /**
    * The interaction this entity answers to. Left absent when the level did not set
    * one: absent means "not interactable", which is a different thing from an empty
    * string, and the bake dropped this field once already.
    */
-  readonly interactionId?: string;
+  readonly interactionId?: string | undefined;
   /**
    * How this placement met the ground. The contract allows it and no level uses it
    * yet, so without this the dropped-field guard would fail the first level that
    * did — loudly, and about a field nobody meant to drop.
    */
-  readonly foundation?: string;
+  readonly foundation?: string | undefined;
 }
 
 export type BakedAudioZoneShape = "box" | "sphere";
@@ -95,11 +96,12 @@ export interface BakedStructure {
   readonly kind: string;
   readonly position: readonly [number, number, number];
   readonly size: readonly [number, number, number];
-  readonly yaw: number;
+  /** Absent when the level omitted it, which is not the same as an authored 0. */
+  readonly yaw?: number | undefined;
   /** Which built variant of the structure; absent means the kind's default. */
-  readonly variant?: string;
+  readonly variant?: string | undefined;
   /** Index into `assets` of the model to build; absent means the procedural builder. */
-  readonly model?: number;
+  readonly model?: number | undefined;
 }
 
 export interface BakedLevel {
@@ -131,5 +133,5 @@ export interface BakedLevel {
    * The field is **absent** when everything is packed: an empty `rest` would be a
    * promise that something else goes in it.
    */
-  readonly rest?: Readonly<Record<string, unknown>>;
+  readonly rest?: Readonly<Record<string, unknown>> | undefined;
 }

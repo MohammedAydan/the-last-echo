@@ -69,5 +69,11 @@ export const packAudioZones = (
   });
 
   if (issues.length > 0) return err(issues);
-  return ok(zones.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+// Authoring order, not sorted. The bake used to sort every collection by id so that
+  // inserting a prop changed one line. The round-trip test made that untenable:
+  // ResolvedLevel hands manifest.audioZones and the rest to consumers exactly as the
+  // level wrote them, so a reordered collection is a different level. Determinism
+  // does not need sorting; it needs the same input to give the same output, which
+  // preserving order does more simply.
+  return ok(zones);
 };
