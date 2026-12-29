@@ -132,7 +132,30 @@ const cutFace = (
   // geometry has to carry: the gouges, the drag lines and the grain are the
   // normal map's and the baked occlusion's job, and they cost nothing.
   const across = Math.max(8, Math.round(length / 0.2));
-  const up = Math.max(6, Math.round(height / 0.2));
+  // The rows come from the beds, not from a uniform grid. A bed is one flat
+  // colour over its whole height and the boundary between two beds is a step,
+  // not a ramp: a uniform grid puts a vertex either side of the boundary half a
+  // metre apart and the colour interpolates across that whole gap, which is how
+  // nine beds came out as one smooth gradient. Each boundary gets a doubled row
+  // so nothing can interpolate across it, and a 1.6 cm joint between the two
+  // rows so the seam reads as a groove cut in the stone.
+  const jointHalf = 0.008;
+  const rows: { readonly y: number; readonly bed: number; readonly joint: boolean }[] = [];
+  let bedStart = bottom;
+  for (let index = 0; index < STRATA_BANDS.length; index += 1) {
+    const band = STRATA_BANDS[index]!;
+    const bedEnd = index === STRATA_BANDS.length - 1 ? top : Math.min(top, bedStart + height * band.thickness);
+    const inner = Math.max(1, Math.round(Math.max(0.02, bedEnd - bedStart - jointHalf * 2) / 0.2));
+    for (let step = 0; step <= inner; step += 1) {
+      rows.push({ y: bedStart + jointHalf + ((bedEnd - bedStart - jointHalf * 2) * step) / inner, bed: index, joint: false });
+    }
+    if (index < STRATA_BANDS.length - 1) {
+      rows.push({ y: bedEnd - jointHalf, bed: index, joint: true });
+      rows.push({ y: bedEnd + jointHalf, bed: index + 1, joint: true });
+    }
+    bedStart = bedEnd;
+  }
+  const rowCount = rows.length;
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
@@ -185,61 +208,90 @@ const cutFace = (
   const point = (column: number, row: number): readonly [number, number, number] => {
     const t = column / across;
     const along = t * length;
-    const y = bottom + (height * row) / up;
+    const y = rows[Math.min(rowCount - 1, Math.max(0, row))]?.y ?? bottom;
     const fromBottom = (y - bottom) / height;
     const depth = relief(along, y) - batter * (1 - fromBottom);
     return [from[0] + dx * t + normal[0] * depth, y, from[1] + dz * t + normal[1] * depth];
   };
 
-  for (let row = 0; row <= up; row += 1) {
+  for (let row = 0; row < rowCount; row += 1) {
     for (let column = 0; column <= across; column += 1) {
       const [x, y, z] = point(column, row);
       positions.push(x, y, z);
-      const a = point(Math.max(0, column - 1), row);
-      const b = point(Math.min(across, column + 1), row);
-      const c = point(column, Math.max(0, row - 1));
-      const d = point(column, Math.min(up, row + 1));
-      const tx: readonly [number, number, number] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-      const ty: readonly [number, number, number] = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
-      const nx = ty[1] * tx[2] - ty[2] * tx[1];
-      const ny = ty[2] * tx[0] - ty[0] * tx[2];
-      const nz = ty[0] * tx[1] - ty[1] * tx[0];
-      const len = Math.hypot(nx, ny, nz) || 1;
-      const sign = nx * normal[0] + nz * normal[1] < 0 ? -1 : 1;
-      const normalY = (ny / len) * sign;
-      normals.push((nx / len) * sign, normalY, (nz / len) * sign);
-      // Dust settles on anything facing up: the ledges, the shelf of a tool
-      // mark, the top of a ledge. It is paler and drier than the face, and it
-      // is the one thing that separates a rock surface from a wet one.
-      const dust = Math.max(0, normalY);
-      const band = strataBand((y - bottom) / height);
-      // Within one bed the stone is not flat: grain, patches and hairline
-      // cracks move it a few per cent either way.
-      const along = (column / across) * length;
-      const grain = Math.sin(along * 3.1 + y * 7.3) * 0.03 + Math.sin(along * 11.7 - y * 3.9) * 0.02;
-      // The joint is a recess, not a hole, and it reads at the same value
-      // whether the bed above it is pale or dark: it is set as an absolute
-      // tint rather than a fraction of the bed's own, so a joint in a pale bed
-      // does not turn into a bright line.
-      const joint = band.edge < 0.02 ? Math.min(1, 0.4 / band.tint) : 1;
-      // Nothing on the face goes over the value that reads 200: the pale beds
-      // sit close to it already, and dust on a ledge would push them past it.
-      const tint = Math.min(0.94, (1 + dust * 0.12) * band.tint * (1 + grain) * joint);
-      // The chert band is cooler: grey-black, not brown-black.
-      const cool = band.tint < 0.42 ? 0.97 : 1;
-      colors.push(tint * cool, tint * 0.99, tint * (0.95 / cool));
+      normals.push(0, 0, 0);
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
       uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
     }
   }
-  for (let row = 0; row < up; row += 1) {
+  for (let row = 0; row < rowCount - 1; row += 1) {
     for (let column = 0; column < across; column += 1) {
       const a = row * (across + 1) + column;
       const b = a + 1;
       const c = a + across + 1;
       const d = c + 1;
       indices.push(a, c, b, b, c, d);
+    }
+  }
+  // Normals from the triangles that use each vertex. Neighbouring grid entries
+  // cannot give them here: the doubled rows at a bed boundary have no height
+  // between them, so the cross product there is zero and the seam would come
+  // out unlit.
+  for (let triangle = 0; triangle < indices.length; triangle += 3) {
+    const ia = (indices[triangle] ?? 0) * 3;
+    const ib = (indices[triangle + 1] ?? 0) * 3;
+    const ic = (indices[triangle + 2] ?? 0) * 3;
+    const ux = (positions[ib] ?? 0) - (positions[ia] ?? 0);
+    const uy = (positions[ib + 1] ?? 0) - (positions[ia + 1] ?? 0);
+    const uz = (positions[ib + 2] ?? 0) - (positions[ia + 2] ?? 0);
+    const vx = (positions[ic] ?? 0) - (positions[ia] ?? 0);
+    const vy = (positions[ic + 1] ?? 0) - (positions[ia + 1] ?? 0);
+    const vz = (positions[ic + 2] ?? 0) - (positions[ia + 2] ?? 0);
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    for (const vertex of [ia, ib, ic]) {
+      normals[vertex] = (normals[vertex] ?? 0) + nx;
+      normals[vertex + 1] = (normals[vertex + 1] ?? 0) + ny;
+      normals[vertex + 2] = (normals[vertex + 2] ?? 0) + nz;
+    }
+  }
+  for (let index = 0; index < normals.length; index += 3) {
+    const nx = normals[index] ?? 0;
+    const ny = normals[index + 1] ?? 0;
+    const nz = normals[index + 2] ?? 0;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    // The face is a wall: a normal that points into the ground is the wrong way
+    // round, and the whole wall would be lit from behind.
+    const sign = nx * normal[0] + nz * normal[1] < 0 ? -1 : 1;
+    normals[index] = (nx / len) * sign;
+    normals[index + 1] = (ny / len) * sign;
+    normals[index + 2] = (nz / len) * sign;
+  }
+  // Colour last, because dust depends on the normal and the bed depends on the
+  // row. One flat tint per bed, a joint row at the boundary, and the grain and
+  // dust on top as fine detail that never moves the bed's own value.
+  for (let row = 0; row < rowCount; row += 1) {
+    const entry = rows[row] ?? { y: bottom, bed: 0, joint: false };
+    const bedTint = STRATA_BANDS[entry.bed]?.tint ?? 1;
+    for (let column = 0; column <= across; column += 1) {
+      const vertex = (row * (across + 1) + column) * 3;
+      const y = entry.y;
+      const along = (column / across) * length;
+      const dust = Math.max(0, normals[vertex + 1] ?? 0);
+      const grain = Math.sin(along * 3.1 + y * 7.3) * 0.03 + Math.sin(along * 11.7 - y * 3.9) * 0.02;
+      // 0.26 of the material's own value reads at about 115 next to a face at
+      // 133-201: darker than every bed, which is what makes the seam read as a
+      // groove. The 0.40 this started at came from a model that assumed the
+      // tints were live when they were not, and it read at 139 — lighter than
+      // the chert bed, so the joint disappeared inside it.
+      const joint = entry.joint ? 0.26 : 1;
+      // Nothing on the face goes over the value that reads 200: the pale beds
+      // sit close to it already, and dust on a ledge would push them past it.
+      const tint = Math.min(0.9, (1 + dust * 0.12) * bedTint * (1 + grain) * joint);
+      // The chert band is cooler: grey-black, not brown-black.
+      const cool = bedTint < 0.42 ? 0.97 : 1;
+      colors.push(tint * cool, tint * 0.99, tint * (0.95 / cool));
     }
   }
 
