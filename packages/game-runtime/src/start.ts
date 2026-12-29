@@ -2,9 +2,11 @@
  * DOM wiring shared by the browser dev entry and the Tauri shell. Both call
  * this, so the two builds run identical code against the same markup ids.
  */
-import { GameBootError, mountGame } from "./boot.js";
+import { GameBootError, mountGame, type GameHandle } from "./boot.js";
+import { createUiRuntime, type UiRuntime } from "./ui-runtime.js";
 import { startBasisTranscoder } from "./basis.js";
 import { detectSoftwareRenderer } from "./bench/collector.js";
+import { speakerLabelAr } from "@echo/ui";
 
 /**
  * The boot signal the installed-build smoke waits for.
@@ -86,6 +88,26 @@ const softwareRenderer = (canvas: HTMLCanvasElement): string | null => {
   return detectSoftwareRenderer(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
 };
 
+/** The commit the build was made from, when the build stamped one. */
+const buildLabel = (): string => {
+  const meta = document.querySelector('meta[name="echo-build"]')?.getAttribute("content");
+  return meta ?? "dev";
+};
+
+const startHudFeed = (ui: UiRuntime, game: GameHandle): number =>
+  window.setInterval(() => {
+    const snapshot = game.recorder?.snapshot();
+    const status = game.status;
+    ui.hud.setStatus(`${status.levelId ?? "—"} · ${status.frameCount} f · ${snapshot?.recorder.state ?? "idle"}`);
+    const prompt = game.interaction?.prompt();
+    if (prompt === null || prompt === undefined) ui.hud.prompt.hide();
+    else {
+      ui.hud.prompt.show("E", prompt.ar);
+      ui.hud.subtitles.hide();
+    }
+    void speakerLabelAr;
+  }, 250);
+
 export const startRuntime = (): void => {
   const canvas = document.getElementById("echo-canvas");
   if (!(canvas instanceof HTMLCanvasElement)) {
@@ -98,6 +120,32 @@ export const startRuntime = (): void => {
   // `?capture` turned it off for screenshots - which put a frame counter and an
   // entity count on a player's screen in the shipped build. `?hud` turns it on.
   const hudRequested = params.has("hud");
+  // Capture mode is for screenshots: the interface is driven explicitly through
+  // `?ui=<screen>` so a frame of a screen is the screen itself.
+  const captureMode = params.has("capture");
+  const requestedScreen = params.get("ui");
+
+  let feed = 0;
+  let game: GameHandle | null = null;
+  const ui = createUiRuntime({
+    build: buildLabel(),
+    onStart: () => {
+      ui.setScreen("playing");
+      void canvas.requestPointerLock?.();
+    },
+    onResume: () => {
+      void canvas.requestPointerLock?.();
+    },
+    onPauseChange: (paused) => {
+      document.body.dataset["echoPaused"] = paused ? "true" : "false";
+    },
+    onSettingsChange: (settings) => {
+      document.documentElement.style.setProperty("--echo-ui-scale", String(settings.uiScale));
+    },
+    onSelectClip: (index) => {
+      game?.recorder?.selectClip(index);
+    },
+  });
   // Before the first asset loads, not after: a KTX2 that arrives before the
   // transcoder has a worker is queued forever, because the engine hands the job
   // to a client that does not exist yet and never re-checks. It is also silent -
@@ -105,13 +153,18 @@ export const startRuntime = (): void => {
   // in the console.
   startBasisTranscoder();
   mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
-    .then((game) => {
+    .then((handle) => {
+      game = handle;
       // The level is built and the render loop is running: this is the moment the
       // outside check has been waiting for, and it is a fact the app knows and a
       // clock does not.
       reportBoot("ready");
-      if (hudRequested) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount, softwareRenderer(canvas));
-      if (game.status.warnings.length > 0) console.warn("level warnings", game.status.warnings);
+      if (hudRequested) startHud(handle.status.levelId ?? "unknown", handle.status.entityCount, () => handle.status.frameCount, softwareRenderer(canvas));
+      ui.setScreen(captureMode ? (requestedScreen === null ? "playing" : (requestedScreen as never)) : "title");
+      // The feed runs in capture mode too: a capture of the HUD must be the
+      // HUD the player gets, prompt and all, not a HUD with its prompt missing.
+      feed = startHudFeed(ui, handle);
+      if (handle.status.warnings.length > 0) console.warn("level warnings", handle.status.warnings);
     })
     .catch((error: unknown) => {
       if (error instanceof GameBootError) {
@@ -128,4 +181,9 @@ export const startRuntime = (): void => {
       showError("The runtime failed to start", [String(error)]);
       console.error(error);
     });
+
+  window.addEventListener("beforeunload", () => {
+    if (feed !== 0) window.clearInterval(feed);
+    ui.dispose();
+  });
 };
