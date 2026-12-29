@@ -251,6 +251,19 @@ const cutFace = (
   // geometry and the tint, so the finer normal does not fight it.
   material.normalMapTiling = new Vec2(2.2, 2.2);
   material.aoMapTiling = new Vec2(1, 1);
+  // A cut face in dry sun does not have a specular sheen. The limestone set is
+  // scanned for a dressed stone surface and its gloss puts a highlight on the
+  // face that reads at 249, which is brighter than any sand in the frame: the
+  // face looked wet. The tint is not the thing to lower — the sheen is.
+  material.gloss = 0.05;
+  material.specular = new Color(0.02, 0.02, 0.02);
+  // The beds are vertex colours, and playcanvas does not use them unless the
+  // material says so: `diffuseVertexColor` is false by default and the shader
+  // then ignores the COLOR stream entirely. Nine tints were being written into
+  // the mesh every build and multiplied by nothing, which is why the face came
+  // out one flat cream colour with no bands at all.
+  material.diffuseVertexColor = true;
+  material.diffuseVertexColorChannel = "rgb";
   material.cull = CULLFACE_NONE;
   material.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices, colors }, material);
@@ -392,6 +405,10 @@ const pitFloor = (
   material.gloss = 0.02;
   material.specular = new Color(0.02, 0.02, 0.02);
   material.useMetalness = false;
+  // The waves and the damp patch in the middle are vertex colours, and a
+  // material that does not opt in ignores them.
+  material.diffuseVertexColor = true;
+  material.diffuseVertexColorChannel = "rgb";
   material.cull = CULLFACE_NONE;
   material.update();
   meshEntity(ctx.app, group, "floor-ground", { positions, normals, uvs, indices, colors }, material);
@@ -1541,6 +1558,10 @@ const spoilCone = (
   // a material property.
   material.useMetalness = false;
   material.metalness = 0;
+  // Same reason as the cut face: the streaks, the damp toe and the clod tints
+  // are vertex colours, and a material that does not opt in ignores them.
+  material.diffuseVertexColor = true;
+  material.diffuseVertexColorChannel = "rgb";
   material.cull = CULLFACE_NONE;
   material.update();
 
