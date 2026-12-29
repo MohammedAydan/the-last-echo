@@ -92,10 +92,17 @@ jobs:
           retention-days: 14
 
   # Windows packaging cannot run on a Linux runner. This is the only place a
-  # Windows build can be produced, so it runs for every pull request and on
-  # demand. It is the slow job; if it is red, the reason is in its log.
+  # Windows build can be produced, and it takes nine to eleven minutes, so it is
+  # off the pull-request path on purpose: it runs on main after a merge, where a
+  # break is visible in the main history, and on demand before a release. Its
+  # own concurrency group means a second merge does not cancel it, because a
+  # cancelled run is a break nobody sees.
   package-windows:
     name: Tauri Windows bundle
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    concurrency:
+      group: windows-bundle-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: windows-latest
     # The Rust build takes nine to eleven minutes on a shared Windows runner.
     # The job had no cap at all, so a build that hung would sit there for the
