@@ -2,7 +2,9 @@
  * DOM wiring shared by the browser dev entry and the Tauri shell. Both call
  * this, so the two builds run identical code against the same markup ids.
  */
-import { GameBootError, mountGame } from "./boot.js";
+import { GameBootError, mountGame, type GameHandle } from "./boot.js";
+import { createUiRuntime, type UiRuntime } from "./ui-runtime.js";
+import { speakerLabelAr } from "@echo/ui";
 
 const showError = (title: string, lines: readonly string[]): void => {
   const panel = document.getElementById("echo-error");
@@ -21,21 +23,40 @@ const showError = (title: string, lines: readonly string[]): void => {
   panel.append(list);
 };
 
-const startHud = (levelId: string, entityCount: number, frameCounter: () => number): void => {
-  const hud = document.getElementById("echo-hud");
-  if (hud === null) return;
-  hud.hidden = false;
-  let lastFrames = frameCounter();
-  let lastSample = performance.now();
-  window.setInterval(() => {
-    const now = performance.now();
-    const frames = frameCounter();
-    const fps = ((frames - lastFrames) * 1000) / (now - lastSample);
-    lastFrames = frames;
-    lastSample = now;
-    hud.textContent = `${levelId} · ${entityCount} entities · ${fps.toFixed(1)} fps`;
-  }, 500);
+/** The commit the build was made from, when the build stamped one. */
+const buildLabel = (): string => {
+  const meta = document.querySelector('meta[name="echo-build"]')?.getAttribute("content");
+  return meta ?? "dev";
 };
+
+const startHudFeed = (ui: UiRuntime, game: GameHandle): number =>
+  window.setInterval(() => {
+    const snapshot = game.recorder?.snapshot();
+    const status = game.status;
+    ui.hud.setStatus(`${status.levelId ?? "—"} · ${status.frameCount} f · ${snapshot?.recorder.state ?? "idle"}`);
+    const prompt = game.interaction?.prompt();
+    if (prompt === null || prompt === undefined) ui.hud.prompt.hide();
+    else {
+      ui.hud.prompt.show("E", prompt.ar);
+      ui.hud.subtitles.hide();
+    }
+    if (snapshot !== undefined) {
+      const labels = snapshot.recorder.clips.map((clip, index) => `مقطع ${index + 1}`);
+      ui.hud.setRecorder({
+        label: snapshot.recorder.state,
+        level: snapshot.recorder.clips.at(-1)?.peak ?? 0.1,
+        clips: labels.length === 0 ? ["فاضي"] : labels,
+        selected: snapshot.recorder.clips.findIndex((clip) => clip.id === snapshot.recorder.selected),
+        help: [
+          { key: "R", label: "سجّل" },
+          { key: "P", label: "شغّل" },
+          { key: "F", label: "فلتر" },
+          { key: "E", label: "تفاعل" },
+        ],
+      });
+    }
+    void speakerLabelAr;
+  }, 250);
 
 export const startRuntime = (): void => {
   const canvas = document.getElementById("echo-canvas");
@@ -45,12 +66,40 @@ export const startRuntime = (): void => {
 
   const params = new URLSearchParams(window.location.search);
   const requestedLevel = params.get("level");
-  // Capture mode is for screenshots: the HUD would be baked into the frame.
+  // Capture mode is for screenshots: the interface is driven explicitly through
+  // `?ui=<screen>` so a frame of a screen is the screen itself.
   const captureMode = params.has("capture");
+  const requestedScreen = params.get("ui");
+
+  let feed = 0;
+  const ui = createUiRuntime({
+    build: buildLabel(),
+    onStart: () => {
+      ui.setScreen("playing");
+      void canvas.requestPointerLock?.();
+    },
+    onResume: () => {
+      void canvas.requestPointerLock?.();
+    },
+    onPauseChange: (paused) => {
+      document.body.dataset["echoPaused"] = paused ? "true" : "false";
+    },
+    onSettingsChange: (settings) => {
+      document.documentElement.style.setProperty("--echo-ui-scale", String(settings.uiScale));
+    },
+    onSelectClip: (index) => {
+      game?.recorder?.selectClip(index);
+    },
+  });
+
+  let game: GameHandle | null = null;
+
   mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
-    .then((game) => {
-      if (!captureMode) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);
-      if (game.status.warnings.length > 0) console.warn("level warnings", game.status.warnings);
+    .then((handle) => {
+      game = handle;
+      ui.setScreen(captureMode ? (requestedScreen === null ? "playing" : (requestedScreen as never)) : "title");
+      if (!captureMode) feed = startHudFeed(ui, handle);
+      if (handle.status.warnings.length > 0) console.warn("level warnings", handle.status.warnings);
     })
     .catch((error: unknown) => {
       if (error instanceof GameBootError) {
@@ -67,4 +116,9 @@ export const startRuntime = (): void => {
       showError("The runtime failed to start", [String(error)]);
       console.error(error);
     });
+
+  window.addEventListener("beforeunload", () => {
+    if (feed !== 0) window.clearInterval(feed);
+    ui.dispose();
+  });
 };
