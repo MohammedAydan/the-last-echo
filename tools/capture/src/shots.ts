@@ -84,7 +84,7 @@ const from = Number(argument("from", "1"));
 const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
-const ground = argument("ground", "slab");
+const ground = argument("ground", "clipmap");
 const groundQuery = `&ground=${ground}`;
 const to = Number(argument("to", "99"));
 // A software rasteriser on a small box cannot always hold a 1600x900 frame in
