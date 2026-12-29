@@ -119,3 +119,15 @@
         z-index: 20;
       }
       #echo-audio-gate.is-hidden { opacity: 0; }
+
+/* The runtime page chrome above is what the page had before the interface
+   package. The screens now come from @echo/ui; these ids stay in the document
+   because tools and hosts query them, and they stay invisible so there is only
+   ever one interface on screen. */
+#echo-hud, #echo-prompt { display: none !important; }
+/* The recorder's own panel is the mechanic's interface and is being ported to
+   the library; until it is, it is not shown beside the new one. Two interfaces
+   on one screen is worse than one that is not finished. */
+.recorder-panel, #echo-audio-gate { display: none !important; }
+/* The ported recorder panel is an @echo/ui surface and carries .e-recorder;
+   it needs no rule here, and an !important display would defeat `hidden`. */
