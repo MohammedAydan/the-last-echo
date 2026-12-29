@@ -87,3 +87,24 @@ Two runs died that way with the probe still pending, and both were read as
 
 If a step is last in a long chain, it is the step that will never run. Give a
 single question its own workflow.
+
+## A check that runs only on main is a check nobody sees
+
+The capture checks are gated `if: github.ref == 'refs/heads/main'`, because they
+do not behave on a shared runner and PRs keep the checks that do work. The
+consequence is not that they are slow: it is that **a pull request can be fully
+green and turn main red the moment it merges**, and nothing says so until the
+next main run. `bed-offset-check` failed on every main run from 17:28 to 22:16
+because a level's ambience profile was renamed in a merge and the check kept
+asking for the old name; every PR in that window was green.
+
+A check that only main can run needs a way to be seen before it gates main —
+a nightly against a known head, or a dispatchable run on the branch — or it is
+a check that reports on the past.
+
+The family this belongs to, from the same night: `set -eu` without `pipefail`
+took `tee`'s exit code, so a probe that threw reported success with a 481-byte
+artifact; a `find` returned a node and the count that followed counted
+collections rather than objects; and a pixel counter counted a global 2.4-level
+shift as a shadow patch. **In each case the instrument reported a result it
+could not have produced.**
