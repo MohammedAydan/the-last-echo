@@ -633,13 +633,15 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   // delivered and never peak-normalised: a peak-normalised fire would sit 15 dB
   // over the wind it is meant to sit under.
   {
+    // A real fire: 124 crackle events per minute, where the two files it replaces
+    // measured zero above median +6 dB and were rumbles named fire.
     id: event("audio.ambience.fire_camp"),
     bus: "ambience",
-    variants: [asset("audio.ambience.fire_camp_cc0"), asset("audio.ambience.fire_close_ccby")],
-    gainDb: -10,
-    pitchJitterCents: 0,
-    spatial: false,
-    maxDistance: 0,
+    variants: [asset("audio.ambience.fire_camp_pd"), asset("audio.foley.crackle_fire_pd_v1"), asset("audio.foley.crackle_fire_pd_v2"), asset("audio.foley.crackle_fire_pd_v3")],
+    gainDb: -12,
+    pitchJitterCents: 40,
+    spatial: true,
+    maxDistance: 20,
     loop: true,
   },
   {
