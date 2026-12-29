@@ -23,7 +23,7 @@ jobs:
   frames:
     name: Capture the level's viewpoints
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       # Google Chrome is preinstalled on the runner image. The capture tool
       # reads this so it never has to guess which browser is on the box.
@@ -78,6 +78,14 @@ jobs:
           for view in 3 6 7 22 23; do
             pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
           done
+
+      # The player, from four sides while it walks. 1280x720 because a figure is
+      # the one thing a small frame cannot show: at 480x360 the body is forty
+      # pixels tall and every judgement about it is a judgement about noise.
+      - name: Capture the player from four sides
+        run: |
+          set -euo pipefail
+          pnpm player:shots -- --width 1280 --height 720 --post 1 2>&1 | tee reports/capture-player.txt
 
       # The cut faces, close up: 19 from inside the pit, 20 from the rim, which
       # is where a person actually stands to judge the relief.
