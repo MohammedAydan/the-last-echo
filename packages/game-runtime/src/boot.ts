@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { parseRadiance, sampleHorizon, type HorizonSample } from "./visuals/atmosphere.js";
+import { parseRadiance, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -350,6 +350,11 @@ export interface SkyTextures {
    * the sky above it instead of on a colour someone remembered.
    */
   readonly horizon: HorizonSample | null;
+  /**
+   * The sun's measured radiance from the file that lights the scene. The glow
+   * is scaled from it, because the file that is drawn may not contain the sun.
+   */
+  readonly sunRadiance: LinearRgb | null;
 }
 
 /**
@@ -390,6 +395,24 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
   // immediate glare and leave the rest of the sky its precision.
   const HEADROOM_STOPS = 3;
   const shift = Math.max(0, maxExponent - (136 + HEADROOM_STOPS));
+  // Ordered dither, applied to the mantissa before the shift. A smooth dawn
+  // gradient in 8 bits per channel is a handful of codes across the sky, and a
+  // handful of codes is what a band is: the dither trades a step for noise at
+  // one code of amplitude, which the eye reads as a gradient and a screenshot
+  // reads as nothing. The pattern is fixed, not random, so two builds of the
+  // same file are identical.
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const dither = (x: number, y: number): number => ((BAYER[(y & 3) * 4 + (x & 3)] as number) / 16 - 0.5);
+  const width = source.width;
+  for (let pixel = 0; pixel < copy.length / 4; pixel += 1) {
+    const offset = pixel * 4;
+    if (copy[offset + 3] === 0) continue;
+    const bias = dither(pixel % width, Math.floor(pixel / width));
+    for (let channel = 0; channel < 3; channel += 1) {
+      const value = (copy[offset + channel] as number) + bias;
+      copy[offset + channel] = value < 0 ? 0 : value > 255 ? 255 : Math.round(value);
+    }
+  }
   if (shift > 0) {
     for (let i = 3; i < copy.length; i += 4) {
       const exponent = (copy[i] as number) - shift;
@@ -510,6 +533,7 @@ const loadSkyTextures = async (
   // procedural haze colour - but it is recorded, because a silent fallback is
   // how a seam comes back without anyone noticing.
   let horizon: HorizonSample | null = null;
+  let sunRadiance: LinearRgb | null = null;
   if (skyboxUrl !== null) {
     try {
       const response = await fetch(skyboxUrl);
@@ -522,7 +546,14 @@ const loadSkyTextures = async (
       horizon = null;
     }
   }
-  return { skybox, atlas, exposure: pre.exposure, horizon };
+  // The sun is measured from the file that lights the scene, because that is
+  // the sun the shadows agree with and the drawn file may not have one.
+  try {
+    sunRadiance = sampleSun(parseRadiance(new Uint8Array(await (await fetch(requireFile(resolved.value).url)).arrayBuffer()))).radiance;
+  } catch {
+    sunRadiance = null;
+  }
+  return { skybox, atlas, exposure: pre.exposure, horizon, sunRadiance };
 };
 
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
