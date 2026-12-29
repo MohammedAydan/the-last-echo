@@ -21,7 +21,8 @@ const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type GroundSurface } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
+import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
@@ -111,6 +112,11 @@ export const buildScene = (
   let clipmapGround: ClipmapGround | null = null;
 
   const bounds = level.manifest.worldBounds;
+  // The far ground reaches 2 km. A far clip of 1.1 km cut it off and left the
+  // sky filling the gap: the horizon showed the skybox, not the terrain, and
+  // whatever the sky had below its own horizon read as landscape. It is named
+  // here because the air is solved against it rather than picked by eye.
+  const farClip = Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200);
   const lighting = buildLighting(app, root);
   // A real HDR sky replaces the procedural dome, and lights the scene as an
   // environment: that is what gives metal and cloth their reflections and the
@@ -141,6 +147,16 @@ export const buildScene = (
     // sand out and flattens every shadow.
     app.scene.ambientLight = new Color(0.072, 0.076, 0.086);
   }
+  // The air: one colour, taken from the sky's own horizon band and scaled by the
+  // same intensity the skybox is drawn at, with the density solved from the far
+  // clip. Before this, the fog was a remembered sand colour at a density that
+  // saturated by 800 m, so the far ground ended in a warm wall under a cool sky.
+  const air = configureAir(app, {
+    horizon: skyTextures?.horizon ?? null,
+    skyboxIntensity: skyTextures === null ? 1 : app.scene.skyboxIntensity,
+    farClip,
+    fallback: [HORIZON_COLOUR.r, HORIZON_COLOUR.g, HORIZON_COLOUR.b],
+  });
   const materials = createMaterialLibrary(app);
   // A library PBR set replaces the procedural one on the surfaces it belongs
   // to, while the geometry, the tiling and the cut holes stay exactly as they
@@ -403,10 +419,7 @@ export const buildScene = (
     clearColor: horizonColour(),
     fov: 68,
     nearClip: 0.05,
-    // The far ground reaches 2 km. A far clip of 1.1 km cut it off and left the
-    // sky filling the gap: the horizon showed the skybox, not the terrain, and
-    // whatever the sky had below its own horizon read as landscape.
-    farClip: Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200),
+    farClip,
     toneMapping: TONEMAP_ACES,
   });
   // Two cameras matter for a frame budget: the spawn the player starts from, and
@@ -452,6 +465,7 @@ export const buildScene = (
   const forced = new URLSearchParams(window.location.search).get("post") === "1";
   const softwareRenderer = detectSoftwareRenderer(rendererName) !== null && !forced;
   const frame = cameraComponent === undefined || softwareRenderer ? null : new CameraFrame(app, cameraComponent);
+  let volumetricAir: ReturnType<typeof configureVolumetricAir> | null = null;
   if (frame !== null && cameraComponent !== undefined) {
     // The frame tonemaps in its own pass, so the camera hands it linear light.
     // With both set to ACES the highlights were squeezed twice and the sky
@@ -468,6 +482,19 @@ export const buildScene = (
     frame.bloom.intensity = 0.05;
     frame.bloom.blurLevel = 8;
     frame.taa.enabled = true;
+    // Air with the sun in it, and shafts from the lamp heads: opt-in, because
+    // `AGENTS.md` forbids high-cost volumetrics as a default and the capture
+    // checks that judge a frame run on a software rasteriser. `?fog=volumetric`.
+    const volumetric = new URLSearchParams(window.location.search).get("fog") === "volumetric";
+    volumetricAir = volumetric && frame !== null
+      ? configureVolumetricAir(app, frame, {
+          light: lighting.sun.light ?? null,
+          horizon: skyTextures?.horizon ?? null,
+          fallback: [HORIZON_COLOUR.r, HORIZON_COLOUR.g, HORIZON_COLOUR.b],
+          sunAzimuthDeg: SUN_AZIMUTH_DEG,
+          farClip,
+        })
+      : null;
     frame.update();
     cameraComponent.framePasses = [frame.createRenderPass()];
   }
@@ -496,6 +523,8 @@ export const buildScene = (
       if (frame !== null && cameraComponent !== undefined) cameraComponent.framePasses = [];
       frame?.destroy();
       materials.dispose();
+      air.dispose();
+      volumetricAir?.dispose();
       sky?.dispose();
       lighting.dispose();
       for (const material of standInMaterials) material.destroy();
