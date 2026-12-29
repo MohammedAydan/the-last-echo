@@ -6,7 +6,7 @@
  * game holding the mouse or the keys down (plan Phase 1 acceptance).
  */
 import type { Application, Entity } from "playcanvas";
-import { CollisionWorld, PlayerController, IDLE_INPUT, type PlayerInput, type PlayerSnapshot } from "@echo/gameplay";
+import { CollisionWorld, PlayerController, IDLE_INPUT, type PlayerInput, type PlayerSnapshot, type SurfaceType } from "@echo/gameplay";
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
@@ -45,8 +45,13 @@ export const createPlayerRuntime = (options: {
   interactions: InteractionRegistry;
   /** The surface under a point: the one the props are placed on. */
   ground: (x: number, z: number) => number;
+  /**
+   * What the ground is made of at a point: the same four surfaces the renderer
+   * draws. A footstep asks this, so gravel sounds like gravel.
+   */
+  surface?: (x: number, z: number) => SurfaceType;
 }): PlayerRuntime => {
-  const { app, canvas, level, camera, interactions, ground } = options;
+  const { app, canvas, level, camera, interactions, ground, surface } = options;
 
   const authored = (level.manifest.colliders ?? []).map((collider) => ({
     id: collider.id,
@@ -76,7 +81,7 @@ export const createPlayerRuntime = (options: {
   // temporary way in. What is under the feet when nothing is blocking is the
   // ground, and it comes from the scene so the player walks on the same surface
   // the props rest on.
-  const world = new CollisionWorld([...authored, ...walls, ...access], ground);
+  const world = new CollisionWorld([...authored, ...walls, ...access], ground, surface);
 
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)

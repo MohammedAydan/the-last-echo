@@ -611,6 +611,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
           camera: scene.camera,
           interactions,
           ground: scene.ground,
+          surface: scene.surface,
         })
       : null;
 
