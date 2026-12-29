@@ -615,6 +615,66 @@ const main = async (): Promise<void> => {
       await page.screenshot({ path: withoutCaster });
       const diff = await measureShadowDelta(withCaster, withoutCaster);
       console.error(`shadow delta: ${JSON.stringify(diff)}`);
+
+      // Is the band on the tent a runtime shadow at all? This was measured at
+      // 16:14 and the band survived with every light's casting off, which means
+      // it is baked shading or texture and the shadow pass produces nothing in
+      // this scene. That result was then forgotten and "the tent samples the map
+      // correctly" was built on top of it. This settles it in the same run as
+      // the guard: the caster back on, casting off, compared against the frame
+      // with casting on. If nothing moves, the band is not a shadow.
+      const casting = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const tent = engine.root.findByName("structure:tent_a");
+        if (tent !== null && tent !== undefined) tent.enabled = true;
+        const lights: any[] = [];
+        engine.root.forEach((node: any) => {
+          if (node.light !== undefined && node.light !== null) lights.push(node);
+        });
+        for (const node of lights) node.light.castShadows = false;
+        return { lights: lights.map((node) => node.name), count: lights.length };
+      });
+      console.error(`casting off: ${JSON.stringify(casting)}`);
+      await page.waitForTimeout(1200);
+      const noCasting = resolve(REPORTS_DIR, `${prefix}-21-shadow-nocast.png`);
+      await page.screenshot({ path: noCasting });
+      const baked = await measureShadowDelta(withCaster, noCasting);
+      console.error(`shadow band delta (casting on vs off): ${JSON.stringify(baked)}`);
+
+      // And if the pass produces nothing in the level but does in the repro, the
+      // difference is the rig, not the material or the geometry. The level runs
+      // five lights; the repro runs one. This keeps the sun exactly as shipped,
+      // turns its casting back on, and removes every other light from the scene.
+      const rig = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const lights: any[] = [];
+        engine.root.forEach((node: any) => {
+          if (node.light !== undefined && node.light !== null) lights.push(node);
+        });
+        const sun = engine.root.findByName("sun-light");
+        for (const node of lights) {
+          if (node !== sun) node.enabled = false;
+        }
+        if (sun !== null && sun !== undefined) sun.light.castShadows = true;
+        return { kept: sun?.name ?? null, removed: lights.filter((node) => node !== sun).map((node) => node.name) };
+      });
+      console.error(`rig: ${JSON.stringify(rig)}`);
+      await page.waitForTimeout(1200);
+      const sunOnly = resolve(REPORTS_DIR, `${prefix}-21-shadow-sunonly.png`);
+      await page.screenshot({ path: sunOnly });
+      // The rig comparison has to hide the caster again, or it measures the
+      // omni lamps going out rather than a shadow arriving.
+      await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const tent = engine.root.findByName("structure:tent_a");
+        if (tent !== null && tent !== undefined) tent.enabled = false;
+      });
+      await page.waitForTimeout(1200);
+      const sunOnlyNoCaster = resolve(REPORTS_DIR, `${prefix}-21-shadow-sunonly-nocaster.png`);
+      await page.screenshot({ path: sunOnlyNoCaster });
+      const rigged = await measureShadowDelta(sunOnly, sunOnlyNoCaster);
+      console.error(`shadow delta with the sun alone: ${JSON.stringify(rigged)}`);
+
       if (diff.fractionDarker < 0.005 || diff.meanDrop < 0.5) {
         throw new Error(
           `no cast shadow on the ground: hiding the caster changed ${(diff.fractionDarker * 100).toFixed(2)}% of pixels by a mean of ${diff.meanDrop.toFixed(2)} levels`,
