@@ -35,6 +35,14 @@ export interface AssetRegistryEntry {
   readonly licenseRecordId: string;
   readonly triangles?: number;
   readonly lods?: readonly LodLevel[];
+  // Audio assets carry the facts the mixer and the budget need, so the file is
+  // the record and no consumer has to re-measure it.
+  readonly bytes?: number;
+  readonly durationSec?: number;
+  readonly channels?: number;
+  readonly codec?: string;
+  readonly loop?: boolean;
+  readonly eventId?: string;
   /** Simplified collision mesh, inside assets/runtime/. */
   readonly colliderPath?: string;
   /**

@@ -461,6 +461,14 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
       const resolved = resolver.resolve(assetId as AssetId);
       return resolved.ok ? resolved.value.url : null;
     },
+    audioMeta: (assetId: string) => {
+      const entry = data.value.registry.assets.find((asset) => asset.assetId === assetId);
+      if (entry === undefined) return undefined;
+      return {
+        ...(entry.loop === undefined ? {} : { loop: entry.loop }),
+        ...(entry.eventId === undefined ? {} : { eventId: entry.eventId }),
+      };
+    },
     listener: () => ({
       position: [scene.camera.getPosition().x, scene.camera.getPosition().y, scene.camera.getPosition().z] as const,
       forward: [scene.camera.forward.x, scene.camera.forward.y, scene.camera.forward.z] as const,

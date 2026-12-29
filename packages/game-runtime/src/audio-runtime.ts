@@ -26,6 +26,10 @@ import {
 } from "@echo/audio-system";
 import {
   DEFAULT_MIX_PROFILES,
+  crossfadeLoopSamples,
+  loopFadeSamples,
+  loopTrimRange,
+  trimIsWorthwhile,
   OFFSET_BED_GAIN_DB,
   offsetVoicesFor,
   WALK_BED_FADE_SECONDS,
@@ -87,6 +91,8 @@ export interface AudioSnapshot {
   readonly failedAssets: readonly string[];
   /** Catalog variants that are neither decoded nor failed: not asked for yet. */
   readonly undecodedAssets: readonly string[];
+  /** Loops whose codec padding was trimmed, and by how much. */
+  readonly loopTrims: readonly { readonly assetId: string; readonly trimmedStartSamples: number; readonly trimmedEndSamples: number; readonly total: number }[];
 }
 
 export interface ProbeRequest {
@@ -115,6 +121,15 @@ export interface AudioRuntime {
   playEvent(eventId: string, options?: PlayOptions): PlayedEvent | null;
   /** Plays a recording (a clip captured from the world) at a position. */
   playRecording(options: { assetId: string; position: Vec3; gainDb: number }): PlayedEvent | null;
+  /**
+   * Renders a looped bed offline and measures the wrap.
+   *
+   * Proof, not a claim: the same buffer the runtime would loop, rendered through
+   * Web Audio for `seconds`, with the largest sample-to-sample jump at each wrap
+   * compared against the material's own. A wrap that is no worse than the
+   * recording is inaudible; anything above it is a click.
+   */
+  loopProof(assetId: string, seconds?: number): Promise<LoopProof | null>;
   /** Loads every asset the catalog can play; resolves with the ones that failed. */
   preloadAll(): Promise<readonly string[]>;
   /** The surface bed under the player while they move, or null when standing still. */
@@ -130,6 +145,20 @@ export interface AudioRuntime {
   measureLive(milliseconds: number): Promise<{ rms: number; peak: number }>;
   setPreset(preset: DynamicRangePreset): void;
   dispose(): void;
+}
+
+export interface LoopProof {
+  readonly assetId: string;
+  readonly seconds: number;
+  readonly samplesPerLoop: number;
+  readonly wraps: number;
+  /** Largest |x[n] - x[n-1]| at a wrap, raw buffer and trimmed buffer. */
+  readonly rawWrapDelta: number;
+  readonly trimmedWrapDelta: number;
+  /** The 99th percentile of |x[n] - x[n-1]| inside the material itself. */
+  readonly internalP99: number;
+  readonly trimmedStartSamples: number;
+  readonly trimmedEndSamples: number;
 }
 
 export interface WalkBedSnapshot {
@@ -178,6 +207,12 @@ export interface AudioRuntimeOptions {
   readonly assetUrl: (assetId: string) => string | null;
   readonly listener: () => { readonly position: Vec3; readonly forward: Vec3 };
   readonly preset?: DynamicRangePreset;
+  /**
+   * What the registry says about an asset: its loop flag and the event it belongs
+   * to. The registry is the record of the file; the catalog is the record of the
+   * event, and reading the loop flag from the file keeps the two from drifting.
+   */
+  readonly audioMeta?: (assetId: string) => { readonly loop?: boolean; readonly eventId?: string } | undefined;
 }
 
 const HISTORY = 24;
@@ -492,6 +527,36 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     return entry;
   };
 
+  // ---- loop trim: a decoded loop wraps audio into audio, not silence into audio ----
+  const loopBuffers = new Map<string, AudioBuffer>();
+  const loopTrims: { assetId: string; trimmedStartSamples: number; trimmedEndSamples: number; total: number }[] = [];
+
+  /** The buffer a looping source should use: the decoded one, trimmed of codec padding. */
+  const loopBufferFor = (assetId: string, buffer: AudioBuffer, target: BaseAudioContext): AudioBuffer => {
+    const cached = loopBuffers.get(assetId);
+    if (cached !== undefined) return cached;
+    const trim = loopTrimRange(buffer.getChannelData(0), { sampleRate: buffer.sampleRate });
+    const body = trimIsWorthwhile(trim)
+      ? buffer.getChannelData(0).subarray(trim.start, trim.end)
+      : buffer.getChannelData(0);
+    const fade = loopFadeSamples(body.length, buffer.sampleRate);
+    if (fade <= 0) {
+      loopBuffers.set(assetId, buffer);
+      return buffer;
+    }
+    // Fold the tail into the head so the wrap continues the waveform.
+    const looped = target.createBuffer(buffer.numberOfChannels, body.length - fade, buffer.sampleRate);
+    for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+      const source = trimIsWorthwhile(trim)
+        ? buffer.getChannelData(channel).subarray(trim.start, trim.end)
+        : buffer.getChannelData(channel);
+      looped.copyToChannel(crossfadeLoopSamples(source, fade) as Float32Array<ArrayBuffer>, channel);
+    }
+    loopBuffers.set(assetId, looped);
+    loopTrims.push({ assetId, trimmedStartSamples: trim.trimmedStartSamples, trimmedEndSamples: trim.trimmedEndSamples, total: trim.total });
+    return looped;
+  };
+
   // ---- walk beds: the surface underfoot while the player is moving ----
   interface WalkBedVoice {
     readonly source: AudioBufferSourceNode;
@@ -544,7 +609,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     gain.gain.value = 0;
     gain.connect(graph.buses.get(definition.bus) ?? graph.master);
     const source = target.createBufferSource();
-    source.buffer = buffer;
+    source.buffer = loopBufferFor(assetId, buffer, target);
     source.loop = true;
     source.connect(gain);
     const start = target.currentTime + 0.01;
@@ -600,7 +665,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void loadBuffer(variant);
       return null;
     }
-    const wantedLoop = loop ?? definition.loop;
+    const wantedLoop = loop ?? options.audioMeta?.(variant)?.loop ?? definition.loop;
     const existing = musicVoice;
     if (existing !== null && existing.eventId === eventId && existing.loop === wantedLoop && existing.playing) {
       return { eventId, assetId: existing.assetId, loop: wantedLoop, startedAtMs: existing.startedAtMs };
@@ -612,7 +677,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     gain.gain.value = 0;
     gain.connect(graph.buses.get("music") ?? graph.master);
     const source = target.createBufferSource();
-    source.buffer = buffer;
+    source.buffer = wantedLoop ? loopBufferFor(variant, buffer, target) : buffer;
     source.loop = wantedLoop;
     source.connect(gain);
     const start = target.currentTime + 0.02;
@@ -764,7 +829,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
         continue;
       }
       const source = target.createBufferSource();
-      source.buffer = buffer;
+      source.buffer = loopBufferFor(assetId, buffer, target);
       source.loop = true;
       const gain = target.createGain();
       const distance = distanceTo(emitter.position);
@@ -1023,6 +1088,68 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void unlocked;
     },
     playEvent,
+    loopProof: async (assetId: string, seconds = 60) => {
+      const buffer = buffers.get(assetId) ?? (await loadBuffer(assetId));
+      if (buffer === null || buffer === undefined) return null;
+      const rate = buffer.sampleRate;
+      const render = async (source: AudioBuffer): Promise<{ maxWrap: number; internalP99: number; wraps: number }> => {
+        const offline = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
+        const node = offline.createBufferSource();
+        node.buffer = source;
+        node.loop = true;
+        node.connect(offline.destination);
+        node.start();
+        const rendered = await offline.startRendering();
+        const data = rendered.getChannelData(0);
+        const deltas: number[] = [];
+        for (let index = 1; index < data.length; index += 1) {
+          deltas.push(Math.abs((data[index] as number) - (data[index - 1] as number)));
+        }
+        const sorted = [...deltas].sort((left, right) => left - right);
+        const p99 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))] ?? 0;
+        let maxWrap = 0;
+        let wraps = 0;
+        for (let boundary = source.length; boundary < data.length; boundary += source.length) {
+          wraps += 1;
+          const before = data[boundary - 1] as number;
+          const after = data[boundary] as number;
+          maxWrap = Math.max(maxWrap, Math.abs(after - before));
+        }
+        return { maxWrap, internalP99: p99, wraps };
+      };
+      const raw = await render(buffer);
+      const trim = loopTrimRange(buffer.getChannelData(0), { sampleRate: rate });
+      const body = trimIsWorthwhile(trim)
+        ? buffer.getChannelData(0).subarray(trim.start, trim.end)
+        : buffer.getChannelData(0);
+      const fade = loopFadeSamples(body.length, rate);
+      let trimmedBuffer = buffer;
+      if (fade > 0) {
+        trimmedBuffer = new OfflineAudioContext(1, 1, rate).createBuffer(
+          buffer.numberOfChannels,
+          body.length - fade,
+          rate,
+        );
+        for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+          const source = trimIsWorthwhile(trim)
+            ? buffer.getChannelData(channel).subarray(trim.start, trim.end)
+            : buffer.getChannelData(channel);
+          trimmedBuffer.copyToChannel(crossfadeLoopSamples(source, fade) as Float32Array<ArrayBuffer>, channel);
+        }
+      }
+      const trimmed = await render(trimmedBuffer);
+      return {
+        assetId,
+        seconds,
+        samplesPerLoop: trimmedBuffer.length,
+        wraps: trimmed.wraps,
+        rawWrapDelta: raw.maxWrap,
+        trimmedWrapDelta: trimmed.maxWrap,
+        internalP99: trimmed.internalP99,
+        trimmedStartSamples: trim.trimmedStartSamples,
+        trimmedEndSamples: trim.trimmedEndSamples,
+      };
+    },
     preloadAll: async () => {
       const wanted = [...new Set(AUDIO_VARIANT_ASSET_IDS)];
       await Promise.all(wanted.map((assetId) => loadBuffer(assetId)));
@@ -1065,6 +1192,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       listener: options.listener().position,
       decodedAssets: buffers.size,
       failedAssets: [...failed],
+      loopTrims: [...loopTrims],
       undecodedAssets: [...new Set<string>(AUDIO_VARIANT_ASSET_IDS)].filter(
         (assetId) => !buffers.has(assetId) && !failed.has(assetId),
       ),

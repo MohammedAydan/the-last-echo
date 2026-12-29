@@ -62,6 +62,27 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "durationSec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "channels": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "codec": {
+            "type": "string"
+          },
+          "loop": {
+            "type": "boolean"
+          },
+          "eventId": {
+            "type": "string"
+          },
           "triangles": {
             "type": "integer",
             "minimum": 0

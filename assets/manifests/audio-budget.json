@@ -1,0 +1,11 @@
+{
+  "note": "Measured audio payload. The ratchet fails when a change grows these numbers; the design's target ceilings are libraryBytes 8388608 and gizaBytes 2621440, which today's library exceeds.",
+  "measuredOn": "2026-12-29",
+  "libraryBytes": 15791746,
+  "gizaBytes": 3881967,
+  "gizaAssetCount": 21,
+  "designCeiling": {
+    "libraryBytes": 8388608,
+    "gizaBytes": 2621440
+  }
+}

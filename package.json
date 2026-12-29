@@ -50,7 +50,8 @@
     "audit:library": "tsx tools/assets/src/audit-library.ts",
     "walk:check": "tsx tools/capture/src/walk-bed-check.ts",
     "audio:offset": "tsx tools/capture/src/bed-offset-check.ts",
-    "audio:demand": "tsx tools/capture/src/audio-demand-check.ts"
+    "audio:demand": "tsx tools/capture/src/audio-demand-check.ts",
+    "audio:loop": "tsx tools/capture/src/loop-wrap-check.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
