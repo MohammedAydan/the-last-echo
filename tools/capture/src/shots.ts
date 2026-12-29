@@ -146,6 +146,10 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "23-seam-grazing", position: [-60, 1.7, 54], lookAt: [160, 1.2, 60], pitch: -0.6 },
   // Three metres off the north face, at the height of a person standing on the
   // floor: close enough to judge the relief rather than the composition.
+  // The rope barrier. Not in the set until the soft-goods work, because the
+  // square section of a beam reads worst along a span seen from a person's eye
+  // at the corner of the camp. y is 0: the eye height is added by the harness.
+  { name: "24-rope-barrier", position: [8, 0, 2.2], lookAt: [12.6, -2.75, -6.68], pitch: -15.4 },
   { name: "19-wall-close", position: [4.6, 0.9, -1.6], lookAt: [7.6, 0.1, 0.9], pitch: -14 },
   // The same face seen from outside the pit, at the rim: this is where a person
   // actually stands to look at a cut, and the eye height is the rim's, not a
