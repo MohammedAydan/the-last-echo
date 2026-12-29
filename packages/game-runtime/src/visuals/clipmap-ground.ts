@@ -6,9 +6,9 @@
  * world-metre UVs, so the grain is continuous across levels and a cell edge
  * cannot show as a change of scale.
  *
- * This is a second path, not a replacement: `?ground=clipmap` selects it and the
- * slab path stays for comparison, so a before and after frame come from the same
- * build.
+ * This is the ground the level draws. The slab grid it replaced is still built
+ * behind `?ground=slab`, so a before and after frame come from the same build
+ * and the same camera.
  *
  * Following the viewer is the part that has to be got right. Each level is
  * snapped to its own cell grid and the mesh is translated by the remainder, so

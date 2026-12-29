@@ -207,10 +207,12 @@ export const buildScene = (
   const plateauHeight = (x: number, z: number): number => supportAt(x, z, support) + rippleOnly(x, z);
 
   const groundCells = level.manifest.environment?.groundCells;
-  // Two ground paths, one switch: the slab grid this level has always used, and
-  // a clipmap that spends vertices where the viewer is. Both stay in the build
-  // so a before and after frame come from the same code and the same camera.
-  const useClipmap = new URLSearchParams(window.location.search).get("ground") === "clipmap";
+  // Two ground paths, one switch: a clipmap that spends vertices where the
+  // viewer is, and the slab grid this level used before it. The clipmap is what
+  // the level draws; `?ground=slab` keeps the old grid one query string away in
+  // the same build, so a before and after frame come from the same code and the
+  // same camera.
+  const useClipmap = new URLSearchParams(window.location.search).get("ground") !== "slab";
   if (useClipmap) {
     clipmapGround = buildClipmapGround(app, root, {
       bounds: { x0: -bounds.x / 2, x1: bounds.x / 2, z0: -bounds.z / 2, z1: bounds.z / 2 },
