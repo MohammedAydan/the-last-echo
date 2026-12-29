@@ -148,7 +148,8 @@
               "cut-edge",
               "cut-floor",
               "sampled",
-              "fallback-0.44"
+              "fallback-0.44",
+              "stacked"
             ]
           }
         },
@@ -341,7 +342,7 @@
               "lamp",
               "sign",
               "spoil",
-                  "stairs"
+              "stairs"
             ]
           },
           "position": {
