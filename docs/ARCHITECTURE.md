@@ -241,3 +241,41 @@ Libraries land bottom-up, because each one is tested against the ones below it:
 
 A library is finished when its own tests pass, its README is true, and nothing above
 it is needed to test it.
+
+## 7. The merge gate
+
+`main` is protected. A merge needs every required check green **on the current
+tree**: the protection is strict, so a branch that is behind `main` is rebased
+first and its checks run again. Admins are included, which is the point — a gate
+the person merging can walk through has never been trusted.
+
+Required contexts, by name:
+
+- `typecheck, tests, data and assets`
+- `lib matrix`, `lib boundary`
+- one `lib ts @echo/<name>` per TypeScript library, one `lib rust`/`lib wasm` per crate
+
+`build the web bundle` and `deploy to Pages` are not required: they only report on
+`main` pushes, and a required check that never reports on a pull request blocks
+every pull request forever.
+
+**The Windows bundle is not required and does not run on pull requests.** It
+takes nine to eleven minutes and it blocked the work, so it runs on `main` after
+a merge and on demand. Its own concurrency group means the next merge cannot
+cancel a run in flight: a cancelled run is a break nobody sees.
+
+That leaves one hole, and it is a process rule rather than a setting: **a red
+`Tauri Windows bundle` on `main` stops the queue.** It is reported the moment it
+is seen, it is fixed before the next merge, and it runs manually before any
+release. A Windows break that rides along unnoticed across several merges is the
+failure this rule exists to prevent.
+
+Two habits that keep the gate honest:
+
+- Rebase onto `main`; do not merge `main` into a branch. Never hand-merge
+  `pnpm-lock.yaml` — regenerate it with `pnpm install --lockfile-only`, then
+  prove it with `--frozen-lockfile`. A hand-merged lockfile takes down every job
+  in both workflows.
+- A fuzzy patch that "applies" is not a patch that landed. `patch -F` can drop a
+  hunk into a place that compiles and does not work; apply strictly, and when a
+  patch conflicts, resolve it by hand against what it meant.
