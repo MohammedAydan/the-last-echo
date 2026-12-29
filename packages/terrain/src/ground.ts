@@ -33,7 +33,14 @@ export interface CutSurface {
  */
 export type GroundSample =
   | { readonly kind: "plateau"; readonly height: number }
-  | { readonly kind: "cut"; readonly height: number; readonly cut: Cut };
+  | { readonly kind: "cut"; readonly height: number; readonly cut: Cut }
+  /**
+   * A cut with no floor registered under it. There is no height, and the type
+   * says so: a caller cannot read one without having matched on a kind that
+   * tells it there is nothing there. A plausible zero here would be the same
+   * lie that put a player on the number 0 over the excavation for a day.
+   */
+  | { readonly kind: "cut-no-floor"; readonly height: null; readonly cut: Cut };
 
 export interface GroundWorld {
   readonly bounds: Bounds;
@@ -58,7 +65,7 @@ export const createGround = (world: GroundWorld): ((x: number, z: number) => Gro
     // A cut with no floor registered is still a cut: saying "plateau" there would
     // be the same lie in a new place.
     const cut = cuts.find((candidate) => inside(x, z, candidate));
-    if (cut !== undefined) return { kind: "cut", height: 0, cut };
+    if (cut !== undefined) return { kind: "cut-no-floor", height: null, cut };
     return { kind: "plateau", height: relief(x, z) };
   };
 };
@@ -77,9 +84,14 @@ export interface FootprintSample {
   readonly straddles: boolean;
   readonly allCut: boolean;
   readonly allPlateau: boolean;
-  /** Lowest and highest surface under the footprint. */
-  readonly lowest: number;
-  readonly highest: number;
+  /**
+   * Lowest and highest surface under the footprint, from the samples that have
+   * one. Null when no sample does.
+   */
+  readonly lowest: number | null;
+  readonly highest: number | null;
+  /** True when any sample sits in a cut that declares no floor. */
+  readonly hasMissingFloor: boolean;
   readonly samples: readonly GroundSample[];
 }
 
@@ -100,13 +112,14 @@ export const sampleFootprint = (
   }
   const anyCut = samples.some((sample) => sample.kind === "cut");
   const anyPlateau = samples.some((sample) => sample.kind === "plateau");
-  const heights = samples.map((sample) => sample.height);
+  const heights = samples.map((sample) => sample.height).filter((height): height is number => height !== null);
   return {
     straddles: anyCut && anyPlateau,
     allCut: anyCut && !anyPlateau,
     allPlateau: anyPlateau && !anyCut,
-    lowest: Math.min(...heights),
-    highest: Math.max(...heights),
+    lowest: heights.length === 0 ? null : Math.min(...heights),
+    highest: heights.length === 0 ? null : Math.max(...heights),
+    hasMissingFloor: samples.some((sample) => sample.kind === "cut-no-floor"),
     samples,
   };
 };

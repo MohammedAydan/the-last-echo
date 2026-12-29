@@ -14,6 +14,17 @@ import { launch, waitForReady } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
 
+/**
+ * The profile the field level ships its open-desert zone with.
+ *
+ * It was `desert_open` until #111 moved the level to `desert_field`, the same
+ * open desert without the distant city, because the field level has no city on
+ * its horizon and the city hum is the heaviest bed in the library. This check
+ * still asked for the old name and had been failing on main ever since, unseen
+ * because the capture checks run only on main.
+ */
+const DESERT_PROFILE = "desert_field";
+
 interface Zone {
   readonly id: string;
   readonly profile: string;
@@ -50,13 +61,13 @@ const main = async (): Promise<void> => {
       const snapshot = window.__ECHO_AUDIO__!.snapshot();
       return { decodedAssets: snapshot.decodedAssets, failedAssets: snapshot.failedAssets, contextState: snapshot.contextState };
     });
-    const desert = zones.find((zone) => zone.profile === "desert_open");
+    const desert = zones.find((zone) => zone.profile === DESERT_PROFILE);
     await page.screenshot({ path: resolve(REPORTS_DIR, "bed-offset.png") });
 
     const summary = { audioState, zones, desert, consoleErrors };
     console.log(JSON.stringify(summary, null, 2));
 
-    if (desert === undefined) failures.push(`no desert_open zone among ${zones.map((zone) => zone.profile).join(",")}`);
+    if (desert === undefined) failures.push(`no ${DESERT_PROFILE} zone among ${zones.map((zone) => zone.profile).join(",")}`);
     else {
       if (!desert.playing) failures.push("the desert zone is not playing");
       // Three of its layers are long beds: each should be running two sources.

@@ -28,30 +28,42 @@ describe("ground sample", () => {
     // The plateau edge fades to exactly zero; that is ground, not a cut.
     const atEdge = ground(-400, 0);
     expect(atEdge.kind).toBe("plateau");
-    expect(Math.abs(atEdge.height)).toBe(0);
+    expect(Math.abs(atEdge.height ?? Number.NaN)).toBe(0);
     // Same height, different answer: this is the whole point of the tag.
     const inCut = createGround({ bounds, cuts: [pit] })(0, 0);
-    expect(inCut.kind).toBe("cut");
-    expect(inCut.height).toBe(0);
+    expect(inCut.kind).toBe("cut-no-floor");
+    expect(inCut.height).toBeNull();
     expect(inCut.kind).not.toBe(atEdge.kind);
   });
 
-  it("reports a cut even when no floor has been registered for it", () => {
+  it("reports a cut with no floor as having no height at all", () => {
+    // Not "cut at zero": a caller that reads a height without matching on the
+    // kind has to fail to compile rather than stand a player on nothing.
     const bare = createGround({ bounds, cuts: [pit] })(0, 0);
-    expect(bare.kind).toBe("cut");
+    expect(bare.kind).toBe("cut-no-floor");
+    expect(bare.height).toBeNull();
+  });
+
+  it("says so in a footprint that touches a cut with no floor", () => {
+    const sampled = sampleFootprint(createGround({ bounds, cuts: [pit] }), -2, -2, 2, 2, 4);
+    expect(sampled.hasMissingFloor).toBe(true);
   });
 
   it("returns the plateau relief outside every cut", () => {
     const sample = ground(60, 20);
     expect(sample.kind).toBe("plateau");
-    expect(Math.abs(sample.height)).toBeLessThan(0.5);
+    expect(Math.abs(sample.height ?? Number.NaN)).toBeLessThan(0.5);
   });
 
   it("gives the same height as the relief sampler it wraps", () => {
     const reliefOnly = createGround({ bounds });
     const withCuts = createGround({ bounds, cuts: [pit], surfaces: [floor] });
     for (const [x, z] of [[200, 40], [-300, -50], [30, 10]] as const) {
-      expect(withCuts(x, z).height).toBeCloseTo(reliefOnly(x, z).height, 9);
+      const relief = reliefOnly(x, z).height;
+      const withCut = withCuts(x, z).height;
+      expect(relief).not.toBeNull();
+      expect(withCut).not.toBeNull();
+      expect(withCut as number).toBeCloseTo(relief as number, 9);
     }
   });
 });

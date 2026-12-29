@@ -70,7 +70,20 @@ export interface AudioEmitter {
  * asset type. The masonry owner fills it when it places pieces; nothing
  * generates it.
  */
-export const FOUNDATION_KINDS = ["cut-edge", "cut-floor", "sampled", "fallback-0.44"] as const;
+export const FOUNDATION_KINDS = [
+  "cut-edge",
+  "cut-floor",
+  "sampled",
+  "fallback-0.44",
+  /**
+   * The piece rests on another placed piece, not on the ground: a second course
+   * of shoring, a lintel, a cap. It is authored, not derived, because no ground
+   * sample can tell you what is standing on what. Without it a stacked course
+   * has to claim a ground label it does not have, which is how a 1.46 m high
+   * block came to be recorded as resting on a pit floor 1.3 m below it.
+   */
+  "stacked",
+] as const;
 export type FoundationKind = (typeof FOUNDATION_KINDS)[number];
 
 export interface PlacedEntity {
