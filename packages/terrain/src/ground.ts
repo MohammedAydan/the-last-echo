@@ -33,6 +33,13 @@ export interface CutSurface {
  */
 export type GroundSample =
   | { readonly kind: "plateau"; readonly height: number }
+  /**
+   * Solid ground at the top of a cut: the ledge an excavation leaves between
+   * its opening and its floor. It is not the void — something standing entirely
+   * on it is on ground — and it is not the plateau either, because it is
+   * bounded by the cut on both sides.
+   */
+  | { readonly kind: "ledge"; readonly height: number; readonly cut: Cut }
   | { readonly kind: "cut"; readonly height: number; readonly cut: Cut };
 
 export interface GroundWorld {
@@ -40,12 +47,15 @@ export interface GroundWorld {
   readonly cuts?: readonly Cut[];
   /** Cut floors, innermost first. The first that covers the point wins. */
   readonly surfaces?: readonly CutSurface[];
+  /** Ledge bands: solid ground inside a cut rectangle, above its floor. */
+  readonly ledges?: readonly CutSurface[];
 }
 
 export const createGround = (world: GroundWorld): ((x: number, z: number) => GroundSample) => {
   const relief = createRelief(world.cuts === undefined ? { bounds: world.bounds } : { bounds: world.bounds, cuts: world.cuts });
   const cuts = world.cuts ?? [];
   const surfaces = world.surfaces ?? [];
+  const ledges = world.ledges ?? [];
   const inside = (x: number, z: number, cut: Cut): boolean =>
     x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1;
 
@@ -55,10 +65,17 @@ export const createGround = (world: GroundWorld): ((x: number, z: number) => Gro
       const cut = cuts.find((candidate) => inside(x, z, candidate));
       return { kind: "cut", height: surface.height(x, z), cut: cut ?? { x0: x, x1: x, z0: z, z1: z } };
     }
-    // A cut with no floor registered is still a cut: saying "plateau" there would
-    // be the same lie in a new place.
+    // The ledge is ground, at the height of the plateau it was cut into, and it
+    // sits inside the cut rectangle. Naming it separately is what stops "solid
+    // ground at the top of the excavation" and "nothing measured here" from
+    // being the same answer.
     const cut = cuts.find((candidate) => inside(x, z, candidate));
-    if (cut !== undefined) return { kind: "cut", height: 0, cut };
+    if (cut !== undefined) {
+      for (const ledge of ledges) {
+        if (ledge.covers(x, z)) return { kind: "ledge", height: ledge.height(x, z), cut };
+      }
+      return { kind: "cut", height: 0, cut };
+    }
     return { kind: "plateau", height: relief(x, z) };
   };
 };
@@ -77,6 +94,10 @@ export interface FootprintSample {
   readonly straddles: boolean;
   readonly allCut: boolean;
   readonly allPlateau: boolean;
+  /** Every sample is on a ledge: solid ground at the top of a cut. */
+  readonly allLedge: boolean;
+  /** The kinds found under the footprint, so a caller can name the mix. */
+  readonly kinds: readonly string[];
   /** Lowest and highest surface under the footprint. */
   readonly lowest: number;
   readonly highest: number;
@@ -100,11 +121,14 @@ export const sampleFootprint = (
   }
   const anyCut = samples.some((sample) => sample.kind === "cut");
   const anyPlateau = samples.some((sample) => sample.kind === "plateau");
+  const anyLedge = samples.some((sample) => sample.kind === "ledge");
   const heights = samples.map((sample) => sample.height);
   return {
     straddles: anyCut && anyPlateau,
-    allCut: anyCut && !anyPlateau,
-    allPlateau: anyPlateau && !anyCut,
+    allCut: anyCut && !anyPlateau && !anyLedge,
+    allPlateau: anyPlateau && !anyCut && !anyLedge,
+    allLedge: anyLedge && !anyCut && !anyPlateau,
+    kinds: [...new Set(samples.map((sample) => sample.kind))].sort(),
     lowest: Math.min(...heights),
     highest: Math.max(...heights),
     samples,

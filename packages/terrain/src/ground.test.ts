@@ -92,3 +92,51 @@ describe("footprint across a cut edge", () => {
     expect(clear.straddles).toBe(false);
   });
 });
+
+describe("the ledge inside a cut", () => {
+  // The ledge is derived from the geometry that makes it: the ring between the
+  // cut's opening rectangle and the floor the excavation leaves inside it.
+  const cut: Cut = { x0: -9, x1: 9, z0: -6, z1: 6 };
+  const floorRect = { x0: -7, x1: 7, z0: -4, z1: 4 };
+  const onFloor = (x: number, z: number): boolean =>
+    x > floorRect.x0 && x < floorRect.x1 && z > floorRect.z0 && z < floorRect.z1;
+  const inCut = (x: number, z: number): boolean => x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1;
+  const ground = createGround({
+    bounds,
+    cuts: [cut],
+    surfaces: [{ covers: onFloor, height: () => -2.8 }],
+    ledges: [{ covers: (x, z) => inCut(x, z) && !onFloor(x, z), height: () => 0 }],
+  });
+
+  it("names the ledge as its own surface, not as the void", () => {
+    expect(ground(0, 0).kind).toBe("cut");
+    expect(ground(8, 0).kind).toBe("ledge");
+    expect(ground(0, 5).kind).toBe("ledge");
+    expect(ground(20, 0).kind).toBe("plateau");
+  });
+
+  it("puts the ledge at the height of the ground it was cut into", () => {
+    const sample = ground(8, 0);
+    expect(sample.kind).toBe("ledge");
+    expect(Math.abs(sample.height)).toBeLessThan(0.5);
+  });
+
+  it("labels a footprint entirely on the ledge as ledge, which it could not before", () => {
+    const onLedge = sampleFootprint(ground, 7.4, -1, 8.4, 1);
+    expect(onLedge.allLedge).toBe(true);
+    expect(onLedge.allCut).toBe(false);
+    expect(onLedge.kinds).toEqual(["ledge"]);
+    // Before this kind existed the same footprint came back as cut — the same
+    // answer as a place with nothing measured in it.
+    const withoutLedges = createGround({ bounds, cuts: [cut], surfaces: [{ covers: onFloor, height: () => -2.8 }] });
+    const before = sampleFootprint(withoutLedges, 7.4, -1, 8.4, 1);
+    expect(before.allCut).toBe(true);
+    expect(before.allLedge).toBe(false);
+  });
+
+  it("keeps a footprint that reaches the floor mixed, not ledge", () => {
+    const straddling = sampleFootprint(ground, 5, -1, 8.4, 1);
+    expect(straddling.allLedge).toBe(false);
+    expect(straddling.kinds).toEqual(["cut", "ledge"]);
+  });
+});
