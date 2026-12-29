@@ -143,9 +143,14 @@ const build = (definition: SiteInteractionDefinition, ledger: InteractionLedger)
         ledger.record(definition.id);
         return { kind: "handled", events: definition.events ?? [] };
       }
-      case "climb":
+      case "climb": {
+        ledger.record(definition.id);
+        // The runtime moves the player: this handler knows what was climbed,
+        // not where the ground is.
+        return { kind: "handled", events: definition.events ?? [], climb: true };
+      }
       case "inspect": {
-        if (definition.behaviour === "inspect") ledger.markExamined(definition.id);
+        ledger.markExamined(definition.id);
         ledger.record(definition.id);
         return { kind: "handled", events: definition.events ?? [] };
       }
