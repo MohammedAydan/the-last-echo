@@ -43,6 +43,11 @@ export interface SceneHandle {
   readonly structureNodeCount: number;
   /** Far ground beyond worldBounds, null when no terrain was delivered. */
   readonly terrain: TerrainHandle | null;
+  /**
+   * The surface under a point, for anything that stands or walks on it. The
+   * props and the player read this same function, so they cannot disagree.
+   */
+  readonly ground: (x: number, z: number) => number;
   /** Instanced ground debris for the first 50 m, null when none was delivered. */
   readonly scatter: ScatterHandle | null;
   readonly environment: SceneEnvironment;
@@ -440,6 +445,7 @@ export const buildScene = (
     entityCount: level.entities.length,
     structureNodeCount,
     terrain,
+    ground: heightAt,
     scatter,
     environment: {
       materials,
