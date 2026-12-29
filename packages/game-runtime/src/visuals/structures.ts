@@ -65,13 +65,15 @@ const ring = (
  * material alone cannot give that: the scan is one patch of one bed.
  */
 const STRATA_BANDS: readonly { readonly thickness: number; readonly tint: number }[] = [
-  { thickness: 0.19, tint: 0.84 },
-  { thickness: 0.07, tint: 0.58 },
-  { thickness: 0.14, tint: 1.04 },
-  { thickness: 0.05, tint: 0.66 },
-  { thickness: 0.22, tint: 1.12 },
-  { thickness: 0.11, tint: 0.78 },
-  { thickness: 0.22, tint: 1.0 },
+  { thickness: 0.13, tint: 0.92 },
+  { thickness: 0.08, tint: 0.80 },
+  { thickness: 0.11, tint: 1.0 },
+  { thickness: 0.07, tint: 0.86 },
+  { thickness: 0.14, tint: 0.95 },
+  { thickness: 0.09, tint: 0.78 },
+  { thickness: 0.12, tint: 1.02 },
+  { thickness: 0.10, tint: 0.9 },
+  { thickness: 0.16, tint: 0.97 },
 ];
 
 /** Which bed a height falls in, and how close it is to that bed's edge. */
@@ -142,13 +144,19 @@ const cutFace = (
     // it, and the seam between them is a groove the sun rakes across. Without
     // this the beds are a colour change on a flat wall, which reads as paint.
     const band = strataBand(fromBottom);
-    const bedStep = (band.tint - 1) * 0.06;
-    const seam = band.edge < 0.06 ? (0.06 - band.edge) * 0.9 : 0;
+    const bedStep = (band.tint - 1) * 0.05;
+    // A joint between two beds is a shadowed groove a centimetre and a half
+    // deep, not a slot. At five centimetres it went black, and a black line
+    // across a wall reads as a drawn line.
+    const seam = band.edge < 0.04 ? (0.04 - band.edge) * 0.38 : 0;
     // Corners of a dug hole are not square: the edges spall where the face
     // turns, so the last half metre at each end falls away.
     const t = length === 0 ? 0 : along / length;
     const toEnd = Math.min(t, 1 - t);
-    const spall = toEnd < 0.07 ? (0.07 - toEnd) * (2.6 + wander(along * 5.3) * 1.6) : 0;
+    // Blocks, not teeth: the break runs in half-metre lumps, so the edge reads
+    // as broken rock rather than as a saw blade.
+    const lump = wander(Math.floor(along / 0.55) * 1.7) * 0.5 + 0.5;
+    const spall = toEnd < 0.07 ? (0.07 - toEnd) * (0.65 + lump * 0.5) : 0;
     // The top thirty centimetres break away, and unevenly: a dug edge spalls in
     // lumps, so the break wanders along the face in half-metre steps.
     const broken = 0.3 / height;
@@ -195,9 +203,16 @@ const cutFace = (
       // is the one thing that separates a rock surface from a wet one.
       const dust = Math.max(0, normalY);
       const band = strataBand((y - bottom) / height);
-      const tint = (1 + dust * 0.3) * band.tint;
+      // Within one bed the stone is not flat: grain, patches and hairline
+      // cracks move it a few per cent either way.
+      const along = (column / across) * length;
+      const grain = Math.sin(along * 3.1 + y * 7.3) * 0.03 + Math.sin(along * 11.7 - y * 3.9) * 0.02;
+      // The joint is shaded, not black: at a sixth of the bed's own brightness
+      // it reads as a recess instead of a hole.
+      const joint = band.edge < 0.02 ? 0.72 + band.edge * 14 : 1;
+      const tint = (1 + dust * 0.12) * band.tint * (1 + grain) * joint;
       // The dark beds are cooler: a chert band is grey-black, not brown-black.
-      const cool = band.tint < 0.7 ? 0.96 : 1;
+      const cool = band.tint < 0.85 ? 0.97 : 1;
       colors.push(tint * cool, tint * 0.99, tint * (0.95 / cool));
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
@@ -216,7 +231,11 @@ const cutFace = (
 
   const material = ctx.lib.limestone.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
-  material.normalMapTiling = new Vec2(1, 1);
+  // The normal repeats at twice the albedo's rate: the scan's grain and its
+  // pitting are the size a hand sees at arm's length, and at one repeat over
+  // 2.7 m they are too coarse to read as grit. The bedding comes from the
+  // geometry and the tint, so the finer normal does not fight it.
+  material.normalMapTiling = new Vec2(2.2, 2.2);
   material.aoMapTiling = new Vec2(1, 1);
   material.cull = CULLFACE_NONE;
   material.update();
@@ -238,12 +257,20 @@ const strataRing = (
   // The cap is the ground the cut passes through, not a kerb: it takes the cut
   // sand, which is darker and matte, instead of the pale ground surface that
   // read as a concrete edge around every wall.
-  ring(parent, `${name}-cap`, outerW, outerD, innerW, innerD, top - capHeight, top, ctx.lib.sandCutBox);
+  // The cap stands a centimetre proud of the ground it meets. The plateau's
+  // hole edge and the rim's outer face land on the same line, so the two
+  // surfaces are coplanar: at the grazing angle of a camera at the rim that
+  // hairline opens into a sliver of sky. A centimetre of overlap closes it and
+  // is too small to read as a kerb.
+  const capLift = 0.012;
+  ring(parent, `${name}-cap`, outerW, outerD, innerW, innerD, top - capHeight + capLift, top + capLift, ctx.lib.sandCutBox);
   // A skirt hangs below the rim, just outside the opening. The plateau is
   // terrain now and its surface is not flat, so the rim and the ground meet at
   // a seam that can open by a few centimetres and show the sky through it.
-  // The skirt closes that seam wherever the ground sits.
-  ring(parent, `${name}-skirt`, outerW + 0.12, outerD + 0.12, outerW - 0.28, outerD - 0.28, top - 2.2, top - capHeight, ctx.lib.sandCutBox);
+  // The skirt closes that seam wherever the ground sits: it starts a few
+  // millimetres under the ground plane so it never z-fights with it, and it
+  // reaches half a metre out, past any dip the relief puts at the rim.
+  ring(parent, `${name}-skirt`, outerW + 0.5, outerD + 0.5, outerW - 0.28, outerD - 0.28, top - 2.2, top - 0.004, ctx.lib.sandCutBox);
   const halfW = innerW / 2;
   const halfD = innerD / 2;
   const wallTop = top - capHeight;
@@ -586,26 +613,60 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
 const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
 
-  // Timber shoring: the working face of a cut is held up with planks, walings
+  // Timber shoring: the working face of a cut is held up with boards, walings
   // and props before anyone stands under it.
+  //
+  // Not a picket fence. The boards are different lengths, they lean back into
+  // the face at slightly different angles, they are set with gaps where the
+  // ground has run, and they are darker and rougher than the camp's timber: a
+  // shored cut is a working surface, and a row of equal planks reads as a fence
+  // standing in front of a wall.
   if (spec.variant === "timber") {
     let shored = 0;
-    const planks = Math.max(2, Math.round(w / 0.3));
-    for (let index = 0; index < planks; index += 1) {
-      const width = w / planks;
-      box(group, `plank-${index}`, [width - 0.02, h, d], [-w / 2 + width * (index + 0.5), h / 2, 0], ctx.lib.timber);
+    const boardWidth = 0.32;
+    const boards = Math.max(2, Math.round(w / boardWidth));
+    const rough = ctx.lib.timber.clone();
+    rough.diffuse = new Color(0.62, 0.58, 0.52);
+    rough.gloss = 0.12;
+    rough.update();
+    for (let index = 0; index < boards; index += 1) {
+      const width = w / boards;
+      const x = -w / 2 + width * (index + 0.5);
+      // Each board is its own length: cut to what was needed, not to a rule.
+      const length = h * (0.72 + ((index * 37) % 11) / 11 * 0.28);
+      const lean = (((index * 53) % 7) / 7 - 0.5) * 3.2;
+      const gap = index % 5 === 0 ? 0.06 : 0;
+      const board = box(
+        group,
+        `board-${index}`,
+        [width - 0.02 - gap, length, d * 0.9],
+        [x, length / 2, -0.02 - (index % 3) * 0.01],
+        rough,
+      );
+      board.setLocalEulerAngles(lean, 0, 0);
       shored += 1;
     }
-    for (const level of [0.22, 0.62]) {
-      box(group, "waling", [w, 0.12, 0.12], [0, h * level, d / 2 + 0.08], ctx.lib.timber);
+    // Walers: the horizontal members that hold the boards against the face,
+    // and the wedges behind them.
+    for (const level of [0.18, 0.58, 0.86]) {
+      box(group, "waling", [w, 0.13, 0.13], [0, h * level, d / 2 + 0.06], rough);
       shored += 1;
+      const wedges = Math.max(2, Math.round(w / 2.2));
+      for (let index = 0; index < wedges; index += 1) {
+        const x = -w / 2 + (w * (index + 0.5)) / wedges;
+        const wedge = box(group, "wedge", [0.09, 0.16, 0.07], [x, h * level + 0.14, d / 2 + 0.05], rough, false);
+        wedge.setLocalEulerAngles(0, 0, ((index * 29) % 5) * 3 - 6);
+        shored += 1;
+      }
     }
+    // Props raking back to a sole plate, and the pegs that pin them.
     const props = Math.max(1, Math.round(w / 3.2));
     for (let index = 0; index < props; index += 1) {
       const x = -w / 2 + (w * (index + 0.5)) / props;
-      beam(group, "prop", [x, h * 0.86, d / 2 + 0.1], [x, 0.08, d / 2 + 1.3], 0.11, ctx.lib.timber);
-      box(group, "sole", [0.5, 0.08, 0.5], [x, 0.04, d / 2 + 1.25], ctx.lib.timber, false);
-      shored += 2;
+      beam(group, "prop", [x, h * 0.82, d / 2 + 0.1], [x, 0.08, d / 2 + 1.3], 0.1, rough);
+      box(group, "sole", [0.5, 0.08, 0.5], [x, 0.04, d / 2 + 1.25], rough, false);
+      cylinder(group, "peg", 0.02, 0.18, [x + 0.1, h * 0.82, d / 2 + 0.12], rough, false);
+      shored += 3;
     }
     return shored;
   }
@@ -1129,49 +1190,95 @@ const spoilCone = (
   const noise = (a: number, ring: number): number =>
     Math.sin(a * 3.1 + seed) * 0.06 + Math.sin(a * 7.7 + ring * 1.3 + seed) * 0.035 + Math.sin(a * 17.3 + seed * 2.1) * 0.015;
 
+  // A barrow load is tipped out, not poured to a point: it keeps a small flat
+  // top where the last of it slid off, and its slope bulges out before it
+  // reaches the toe. A true cone reads as a tent.
+  const topRadius = 0.16;
   for (let ring = 0; ring <= rings; ring += 1) {
     const level = ring / rings;
-    // Concave profile: the slope steepens toward the toe, which is how a tipped
-    // load actually settles.
-    const y = height * (1 - Math.pow(level, 1.25));
+    const y = height * (1 - Math.pow(level, 1.6));
     for (let segment = 0; segment <= segments; segment += 1) {
       const angle = (segment / segments) * Math.PI * 2;
       const wobble = 1 + noise(angle, ring);
-      const r = radius * level * wobble;
+      const r = radius * (topRadius + (1 - topRadius) * Math.pow(level, 0.85)) * wobble;
       positions.push(Math.cos(angle) * r, y, Math.sin(angle) * r);
       normals.push(0, 1, 0);
       uvs.push((Math.cos(angle) * r) / 1.2, (Math.sin(angle) * r) / 1.2);
     }
   }
+  // Both ends are closed. The top ring is nineteen vertices with no face
+  // across it, so a camera above the pile looks into an interior that no light
+  // reaches: every heap read as a black hole in the ground. The base is under
+  // the ground and closed for the same reason - it costs one vertex.
+  const topCentre = positions.length / 3;
+  positions.push(0, height, 0);
+  normals.push(0, 1, 0);
+  uvs.push(0.5, 0.5);
+  const bottomRing = rings * (segments + 1);
+  const bottomCentre = positions.length / 3;
+  positions.push(0, 0, 0);
+  normals.push(0, -1, 0);
+  uvs.push(0.5, 0.5);
   for (let ring = 0; ring < rings; ring += 1) {
     for (let segment = 0; segment < segments; segment += 1) {
       const a = ring * (segments + 1) + segment;
       const b = a + 1;
       const c = a + segments + 1;
       const d = c + 1;
-      indices.push(a, c, b, b, c, d);
+      // Wound the same way round as the normals computed below. The other way
+      // round is a heap lit from behind, which renders black.
+      indices.push(a, b, c, b, d, c);
     }
   }
-  // Face normals, so the slope catches the low sun.
-  for (let index = 0; index < positions.length; index += 9) {
-    const ax = positions[index] ?? 0, ay = positions[index + 1] ?? 0, az = positions[index + 2] ?? 0;
-    const bx = positions[index + 3] ?? 0, by = positions[index + 4] ?? 0, bz = positions[index + 5] ?? 0;
-    const cx = positions[index + 6] ?? 0, cy = positions[index + 7] ?? 0, cz = positions[index + 8] ?? 0;
-    const ux = bx - ax, uy = by - ay, uz = bz - az;
-    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+  for (let segment = 0; segment < segments; segment += 1) {
+    // Fans, wound so the top faces up and the base faces down.
+    indices.push(topCentre, segment + 1, segment);
+    indices.push(bottomCentre, bottomRing + segment, bottomRing + segment + 1);
+  }
+  // Normals accumulated from the triangles that actually use each vertex.
+  // Reading them off consecutive entries of the position array instead — as
+  // this did — averages unrelated corners of the grid, and the heap comes out
+  // unlit whatever the winding is.
+  for (let index = 0; index < positions.length; index += 3) {
+    normals[index] = 0;
+    normals[index + 1] = 0;
+    normals[index + 2] = 0;
+  }
+  for (let triangle = 0; triangle < indices.length; triangle += 3) {
+    const ia = (indices[triangle] ?? 0) * 3;
+    const ib = (indices[triangle + 1] ?? 0) * 3;
+    const ic = (indices[triangle + 2] ?? 0) * 3;
+    const ux = (positions[ib] ?? 0) - (positions[ia] ?? 0);
+    const uy = (positions[ib + 1] ?? 0) - (positions[ia + 1] ?? 0);
+    const uz = (positions[ib + 2] ?? 0) - (positions[ia + 2] ?? 0);
+    const vx = (positions[ic] ?? 0) - (positions[ia] ?? 0);
+    const vy = (positions[ic + 1] ?? 0) - (positions[ia + 1] ?? 0);
+    const vz = (positions[ic + 2] ?? 0) - (positions[ia + 2] ?? 0);
     const nx = uy * vz - uz * vy;
     const ny = uz * vx - ux * vz;
     const nz = ux * vy - uy * vx;
-    const len = Math.hypot(nx, ny, nz) || 1;
-    for (let vertex = 0; vertex < 3; vertex += 1) {
-      normals[index + vertex * 3] = nx / len;
-      normals[index + vertex * 3 + 1] = ny / len;
-      normals[index + vertex * 3 + 2] = nz / len;
+    for (const vertex of [ia, ib, ic]) {
+      normals[vertex] = (normals[vertex] ?? 0) + nx;
+      normals[vertex + 1] = (normals[vertex + 1] ?? 0) + ny;
+      normals[vertex + 2] = (normals[vertex + 2] ?? 0) + nz;
     }
   }
+  for (let index = 0; index < normals.length; index += 3) {
+    const len = Math.hypot(normals[index] ?? 0, normals[index + 1] ?? 0, normals[index + 2] ?? 0) || 1;
+    normals[index] = (normals[index] ?? 0) / len;
+    normals[index + 1] = (normals[index + 1] ?? 0) / len;
+    normals[index + 2] = (normals[index + 2] ?? 0) / len;
+  }
+
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
+  // A metalness material with no environment atlas renders black, and a heap is
+  // not metal: the excavated sand set's own metalness map is a photograph, not
+  // a material property.
+  material.useMetalness = false;
+  material.metalness = 0;
+  material.cull = CULLFACE_NONE;
   material.update();
   const node = meshEntity(ctx.app, group, name, { positions, normals, uvs, indices }, material);
   node.setLocalPosition(position[0], position[1], position[2]);

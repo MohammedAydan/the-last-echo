@@ -142,6 +142,8 @@ describe("level manifest contract", () => {
         "can_floor_01",
         "basket_floor_01",
         "rod_floor_01",
+        "spade_floor_01",
+        "pickaxe_floor_01",
       ]);
     }
   });
