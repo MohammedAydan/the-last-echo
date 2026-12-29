@@ -4,10 +4,10 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 362,
+    "assets": 360,
     "byKind": {
       "prop": 79,
-      "env": 51,
+      "env": 49,
       "audio": 181,
       "sky": 22,
       "mat": 29
@@ -61,8 +61,8 @@
       "triangles": 856,
       "sizeMeters": [
         0.3,
-        0.15,
-        0.22
+        0.151,
+        0.235
       ],
       "sizeNote": "measured from the built GLB",
       "textureCapPixels": 512,
@@ -5998,47 +5998,6 @@
       ]
     },
     {
-      "assetId": "env.veg.dead_tree_trunk",
-      "name": "Veg Dead Tree Trunk",
-      "kind": "env",
-      "status": "ready",
-      "libraryPath": "assets/runtime/env/veg_dead_tree_trunk.glb",
-      "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298
-        }
-      ],
-      "owner": "Poly Haven",
-      "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "attributionRequired": false,
-      "attributionText": "not-required",
-      "triangles": 4000,
-      "sizeMeters": [
-        3.05,
-        0.29,
-        0.28
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 512,
-      "bytes": 369996,
-      "tags": [
-        "env",
-        "veg",
-        "dead_tree_trunk",
-        "environment"
-      ]
-    },
-    {
       "assetId": "env.veg.dead_tree_trunk_02",
       "name": "Veg Dead Tree Trunk 02",
       "kind": "env",
@@ -7629,42 +7588,6 @@
         "env",
         "rock",
         "moon_06",
-        "environment"
-      ]
-    },
-    {
-      "assetId": "env.rock.sand_rocks_small_01",
-      "name": "Rock Sand Rocks Small 01",
-      "kind": "env",
-      "status": "ready",
-      "libraryPath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
-      "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/rock_sand_rocks_small_01_l1.glb",
-          "triangles": 1199
-        }
-      ],
-      "owner": "Poly Haven",
-      "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "attributionRequired": false,
-      "attributionText": "not-required",
-      "triangles": 14788,
-      "sizeMeters": [
-        4.63,
-        0.53,
-        3.88
-      ],
-      "sizeNote": "measured from the built GLB",
-      "textureCapPixels": 2048,
-      "bytes": 2968052,
-      "tags": [
-        "env",
-        "rock",
-        "sand_rocks_small_01",
         "environment"
       ]
     },

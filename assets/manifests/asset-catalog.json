@@ -307,25 +307,6 @@
       "notes": "Scattered small stones, 1.0 m across: scatter for the dig surface. Poly Haven CC0 scan, decimated from the published mesh. Graded to the plateau palette: saturation 0.5 and brightness 1.08, the same correction the desert sand needed. The source is Namaqualand rock with a rust-orange cast that fights the pale limestone."
     },
     {
-      "assetId": "env.rock.sand_rocks_small_01",
-      "kind": "env",
-      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
-      "sourceUrl": "https://polyhaven.com/a/sand_rocks_small_01",
-      "creator": "Rob Tuytel, Rico Cilliers",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 14788,
-      "sizeMeters": [
-        4.63,
-        0.53,
-        3.88
-      ],
-      "textureCapPixels": 2048,
-      "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
-      "bytes": 2968052,
-      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh."
-    },
-    {
       "assetId": "env.rock.sandstone_01",
       "kind": "env",
       "runtimePath": "assets/runtime/env/rock_sandstone.glb",
@@ -491,25 +472,6 @@
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/env/veg_dead_quiver_trunk_collider.glb",
       "bytes": 306428,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
-    },
-    {
-      "assetId": "env.veg.dead_tree_trunk",
-      "kind": "env",
-      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk.glb",
-      "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk",
-      "creator": "Rob Tuytel",
-      "licence": "CC0",
-      "licenceUrl": "https://polyhaven.com/license",
-      "triangles": 4000,
-      "sizeMeters": [
-        3.05,
-        0.29,
-        0.28
-      ],
-      "textureCapPixels": 512,
-      "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
-      "bytes": 369996,
       "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed."
     },
     {
@@ -1790,13 +1752,13 @@
       "triangles": 856,
       "sizeMeters": [
         0.3,
-        0.15,
-        0.22
+        0.151,
+        0.235
       ],
       "textureCapPixels": 512,
       "colliderPath": "assets/runtime/colliders/recorder_case_collider.glb",
       "bytes": 942700,
-      "notes": "The recorder. Leather case 30 x 22 x 9 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
+      "notes": "The recorder. Leather case 30 x 23.5 x 15 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
     },
     {
       "assetId": "prop.relief.barley",

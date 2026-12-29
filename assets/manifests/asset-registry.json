@@ -21,7 +21,7 @@
       "licenseRecordId": "PROJECT_ORIGINAL_RECORDER",
       "colliderPath": "assets/runtime/colliders/recorder_case_collider.glb",
       "triangles": 856,
-      "notes": "The recorder. Leather case 30 x 22 x 9 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
+      "notes": "The recorder. Leather case 30 x 23.5 x 15 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
     },
     {
       "assetId": "prop.pipeline.probe",
@@ -63,7 +63,7 @@
       "sourcePath": "assets/source/polyhaven_sand_rocks/model.gltf",
       "licenseRecordId": "SAND_ROCKS_01",
       "triangles": 14788,
-      "notes": "Superseded by the rebuilt Poly Haven sand_rocks_small_01: the level keeps this id, but it now points at the 14788 triangle build instead of a 178536 triangle mesh.",
+      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m, for trench floors and the desert floor. Poly Haven CC0 scan, decimated from the published mesh. Kept under the id the level places; the duplicate env.rock.sand_rocks_small_01 row pointed at this same file and was removed.",
       "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
       "lods": [
         {
@@ -81,7 +81,7 @@
       "sourcePath": "assets/source/polyhaven_dead_trunk/model.gltf",
       "licenseRecordId": "DEAD_TRUNK_01",
       "triangles": 4000,
-      "notes": "Superseded by the rebuilt Poly Haven dead_tree_trunk: the level keeps this id, but it now points at the 4000 triangle build instead of 55002.",
+      "notes": "Desert vegetation: a dead tree trunk, Poly Haven CC0, solid geometry with no alpha. Kept under the id the level places; the duplicate env.veg.dead_tree_trunk row pointed at this same file and was removed.",
       "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
       "lods": [
         {
@@ -2401,29 +2401,6 @@
       ]
     },
     {
-      "assetId": "env.veg.dead_tree_trunk",
-      "kind": "env",
-      "status": "ready",
-      "runtimePath": "assets/runtime/env/veg_dead_tree_trunk.glb",
-      "licenseRecordId": "PH_DEAD_TREE_TRUNK",
-      "sourcePath": "assets/source/polyhaven_dead_tree_trunk/dead_tree_trunk_1k.gltf",
-      "colliderPath": "assets/runtime/env/veg_dead_tree_trunk_collider.glb",
-      "triangles": 4000,
-      "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l1.glb",
-          "triangles": 1200
-        },
-        {
-          "level": 2,
-          "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298
-        }
-      ]
-    },
-    {
       "assetId": "env.veg.dead_tree_trunk_02",
       "kind": "env",
       "status": "ready",
@@ -3269,24 +3246,6 @@
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l2.glb",
           "triangles": 300
-        }
-      ]
-    },
-    {
-      "assetId": "env.rock.sand_rocks_small_01",
-      "kind": "env",
-      "status": "ready",
-      "runtimePath": "assets/runtime/env/rock_sand_rocks_small_01.glb",
-      "licenseRecordId": "PH_SAND_ROCKS_SMALL_01",
-      "sourcePath": "assets/source/polyhaven_sand_rocks_small_01/sand_rocks_small_01_1k.gltf",
-      "colliderPath": "assets/runtime/env/rock_sand_rocks_small_01_collider.glb",
-      "triangles": 14788,
-      "notes": "Sand bed with loose limestone cobbles, 4.6 x 3.9 m. Trench floors and the desert floor between structures. Poly Haven CC0 scan, decimated from the published mesh.",
-      "lods": [
-        {
-          "level": 1,
-          "runtimePath": "assets/runtime/lod/rock_sand_rocks_small_01_l1.glb",
-          "triangles": 1199
         }
       ]
     },
