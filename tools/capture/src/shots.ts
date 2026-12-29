@@ -184,6 +184,13 @@ const main = async (): Promise<void> => {
         cameraLayers: cameraComponent?.camera?.layers ?? null,
         lightLayers: lightComponent?.layers ?? null,
         visibleCasters: Array.isArray(data?.visibleCasters) ? data.visibleCasters.length : null,
+        // Which objects are in the map, by name. A count says shadows exist
+        // somewhere; the names say whether the tent is one of them.
+        casterNames: Array.isArray(data?.visibleCasters)
+          ? data.visibleCasters
+              .map((instance: { node?: { name?: string } }) => instance?.node?.name ?? "?")
+              .slice(0, 200)
+          : null,
       };
     });
 
