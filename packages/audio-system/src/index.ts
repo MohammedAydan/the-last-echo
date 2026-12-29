@@ -13,3 +13,5 @@ export * from "./footsteps.js";
 export * from "./reverb.js";
 export * from "./music-cues.js";
 export * from "./walk-beds.js";
+export * from "./audio-payload.js";
+export * from "./stereo-widener.js";
