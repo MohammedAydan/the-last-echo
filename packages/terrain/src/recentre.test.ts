@@ -1,0 +1,169 @@
+import { describe, expect, it } from "vitest";
+import { buildClipmapLevel, DEFAULT_CLIPMAP, levelLayout, placeLevels, type LevelGeometry, type LevelPlacement } from "./clipmap.js";
+import { createRelief } from "./relief.js";
+import { createRipples, DEFAULT_RIPPLES } from "./ripples.js";
+
+const bounds = { x0: -400, x1: 400, z0: -60, z1: 60 };
+const height = createRipples(createRelief({ bounds: { x: 800, z: 120 } }), { ...DEFAULT_RIPPLES, centre: [0, 0] });
+
+/** The height the drawn surface actually shows at a point, interpolated. */
+const surfaceAt = (
+  levels: ReadonlyMap<number, LevelGeometry>,
+  offsets: ReadonlyMap<number, readonly [number, number]>,
+  x: number,
+  z: number,
+): number | null => {
+  for (let index = 0; index < levelLayout(DEFAULT_CLIPMAP).length; index += 1) {
+    const level = levels.get(index);
+    if (level === undefined) continue;
+    const [ox, oz] = offsets.get(index) ?? [0, 0];
+    const p = level.positions;
+    const idx = level.indices;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let v = 0; v < p.length; v += 3) {
+      const vx = (p[v] as number) + ox;
+      const vz = (p[v + 2] as number) + oz;
+      if (vx < minX) minX = vx;
+      if (vx > maxX) maxX = vx;
+      if (vz < minZ) minZ = vz;
+      if (vz > maxZ) maxZ = vz;
+    }
+    if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+    for (let i = 0; i < idx.length; i += 3) {
+      const a = (idx[i] as number) * 3;
+      const b = (idx[i + 1] as number) * 3;
+      const c = (idx[i + 2] as number) * 3;
+      const ax = (p[a] as number) + ox, az = (p[a + 2] as number) + oz;
+      const bx = (p[b] as number) + ox, bz = (p[b + 2] as number) + oz;
+      const cx = (p[c] as number) + ox, cz = (p[c + 2] as number) + oz;
+      const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+      if (Math.abs(det) < 1e-12) continue;
+      const l1 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / det;
+      const l2 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / det;
+      const l3 = 1 - l1 - l2;
+      if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) continue;
+      return l1 * (p[a + 1] as number) + l2 * (p[b + 1] as number) + l3 * (p[c + 1] as number);
+    }
+  }
+  return null;
+};
+
+/**
+ * Walks the viewer across the plateau the way the runtime does, and measures
+ * what the drawn surface says against what the height field says underneath it.
+ */
+const walk = (metres: number, useRecentre: boolean) => {
+  const speed = 5;
+  const dt = 1 / 60;
+  const steps = Math.ceil(metres / (speed * dt));
+  const levels = new Map<number, LevelGeometry>();
+  const offsets = new Map<number, readonly [number, number]>();
+  let placements: readonly LevelPlacement[] = [];
+  const pending = new Set<number>();
+  let rebuilds = 0;
+  let worstRebuildsPerStep = 0;
+  let worstError = 0;
+  let uncovered = 0;
+  let coveringCell = 0;
+
+  for (let step = 0; step <= steps; step += 1) {
+    const x = Math.min(metres, step * speed * dt);
+    const centre = [x, 0] as const;
+    let rebuiltThisStep = 0;
+    if (!useRecentre) {
+      if (levels.size === 0) {
+        for (const [index] of levelLayout(DEFAULT_CLIPMAP).entries()) {
+          const level = buildClipmapLevel({ centre: [0, 0], bounds, height }, index);
+          if (level !== null) levels.set(index, level);
+          offsets.set(index, [0, 0]);
+        }
+      }
+    } else {
+      const placed = placeLevels(DEFAULT_CLIPMAP, centre, placements);
+      placements = placed.placements;
+      for (const [index, offset] of placed.offsets.entries()) offsets.set(index, offset);
+      // The shipping policy: one rebuild per update, innermost dirty level
+      // first, the rest carried over to the next update.
+      for (const index of placed.dirty) pending.add(index);
+      const next = [...pending].sort((a, b) => a - b)[0];
+      if (next !== undefined) {
+        pending.delete(next);
+        const level = buildClipmapLevel({ centre, bounds, height }, next);
+        if (level !== null) levels.set(next, level);
+        rebuilds += 1;
+        rebuiltThisStep += 1;
+      }
+      for (const placement of placed.placements) {
+        if (!levels.has(placement.level)) {
+          const level = buildClipmapLevel({ centre, bounds, height }, placement.level);
+          if (level !== null) levels.set(placement.level, level);
+        }
+      }
+      worstRebuildsPerStep = Math.max(worstRebuildsPerStep, rebuiltThisStep);
+    }
+
+    if (step > 0) worstRebuildsPerStep = Math.max(worstRebuildsPerStep, rebuiltThisStep);
+    if (step % 60 !== 0) continue;
+    // Which level is under the viewer: that is the resolution the player sees.
+    const qx = x;
+    const qz = 0;
+    for (let index = 0; index < levelLayout(DEFAULT_CLIPMAP).length; index += 1) {
+      const level = levels.get(index);
+      if (level === undefined) continue;
+      const [ox, oz] = offsets.get(index) ?? [0, 0];
+      const p = level.positions;
+      let inside = false;
+      for (let i = 0; i < level.indices.length && !inside; i += 3) {
+        const a = (level.indices[i] as number) * 3;
+        const b = (level.indices[i + 1] as number) * 3;
+        const c = (level.indices[i + 2] as number) * 3;
+        const ax = (p[a] as number) + ox, az = (p[a + 2] as number) + oz;
+        const bx = (p[b] as number) + ox, bz = (p[b + 2] as number) + oz;
+        const cx = (p[c] as number) + ox, cz = (p[c + 2] as number) + oz;
+        const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+        if (Math.abs(det) < 1e-12) continue;
+        const l1 = ((bz - cz) * (qx - cx) + (cx - bx) * (qz - cz)) / det;
+        const l2 = ((cz - az) * (qx - cx) + (ax - cx) * (qz - cz)) / det;
+        if (l1 >= -1e-6 && l2 >= -1e-6 && 1 - l1 - l2 >= -1e-6) inside = true;
+      }
+      if (inside) { coveringCell = Math.max(coveringCell, level.cell); break; }
+    }
+    for (const dz of [-4, 0, 4]) {
+      const px = x + 4;
+      const pz = dz;
+      const drawn = surfaceAt(levels, offsets, px, pz);
+      if (drawn === null) {
+        uncovered += 1;
+        continue;
+      }
+      worstError = Math.max(worstError, Math.abs(drawn - height(px, pz)));
+    }
+  }
+  return { rebuilds, worstRebuildsPerStep, worstError, uncovered, coveringCell, steps };
+};
+
+const rebuiltFor = new Map<number, string>();
+
+describe("re-centring the clipmap", () => {
+  it("keeps the finest level under the viewer while they walk 60 m", () => {
+    rebuiltFor.clear();
+    const result = walk(60, true);
+    console.log("with recentre:", JSON.stringify(result));
+    expect(result.uncovered).toBe(0);
+    expect(result.coveringCell).toBeLessThanOrEqual(DEFAULT_CLIPMAP.cell);
+    expect(result.worstError).toBeLessThan(0.12);
+  }, 60_000);
+
+  it("never rebuilds the whole surface in one update", () => {
+    rebuiltFor.clear();
+    const result = walk(60, true);
+    expect(result.worstRebuildsPerStep).toBeLessThanOrEqual(1);
+  }, 60_000);
+
+  it("drifts off the field when re-centring is disabled, so the test can see the defect", () => {
+    rebuiltFor.clear();
+    const result = walk(60, false);
+    console.log("without recentre:", JSON.stringify(result));
+    expect(result.coveringCell).toBeGreaterThan(1);
+  }, 60_000);
+});
