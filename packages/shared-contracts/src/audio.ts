@@ -1012,6 +1012,7 @@ export const AMBIENCE_PROFILE_IDS = [
   "stone_interior",
   "street_night",
   "test_room",
+  "desert_field",
 ] as const;
 export type AmbienceProfileId = (typeof AMBIENCE_PROFILE_IDS)[number];
 

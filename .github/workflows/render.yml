@@ -30,6 +30,27 @@ jobs:
       ECHO_CHROME_PATH: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: the staleness check below is an ancestry test, and a
+          # shallow clone cannot answer one. It would fail closed, turning every
+          # render red rather than quietly passing.
+          fetch-depth: 0
+
+      # A frame from a tree that is behind main is a frame about code nobody is
+      # playing. The pull_request path renders GitHub's merge commit, which
+      # contains main by construction, so it cannot be stale; a workflow_dispatch
+      # run checks out the branch alone, and that is the path this refuses. The
+      # capture stamps every frame with its commit for the same reason: the pit
+      # interior was once read as evidence about main while rendered from a
+      # branch forty commits behind it.
+      - name: Refuse a base that is behind main
+        run: |
+          set -eu
+          git fetch origin main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "::error::HEAD $(git rev-parse --short HEAD) does not contain origin/main; this render would describe a stale tree"
+            exit 1
+          fi
 
       - uses: pnpm/action-setup@v4
         with:
@@ -66,6 +87,41 @@ jobs:
           for view in 19 20; do
             pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
           done
+
+      # The ground as a clipmap, and the seam it makes with the far ground.
+      # Both ground paths are in the same build, so each pair below is the same
+      # code and the same camera with one query string between them: a
+      # comparison across two builds is not a comparison.
+      - name: Capture the clipmap ground and the seam
+        run: |
+          set -euo pipefail
+          for ground in slab clipmap; do
+            for view in 6 22 23; do
+              pnpm shots -- --from "$view" --to "$view" --ground "$ground" --prefix "ground-$ground" 2>&1 | tee "reports/capture-ground-$ground-$view.txt"
+            done
+          done
+
+      # Six frames, two ground paths and three viewpoints. The names are not
+      # listed here: the first version of this step hard-coded
+      # `ground-slab-22-seam-normal.png` and the capture writes
+      # `ground-slab-20-wall-from-rim.png`, because a frame is named for the
+      # viewpoint, not for the number that selects it. The step then failed on a
+      # filename that could never exist while all six frames were produced, which
+      # is a guard that can only fail. It counts the files instead, and requires
+      # each to be non-empty, so it cannot go stale against a renamed viewpoint.
+      - name: Assert the clipmap frames exist
+        run: |
+          set -eu
+          for ground in slab clipmap; do
+            count=$(find reports -maxdepth 1 -name "ground-$ground-*.png" -size +0c | wc -l)
+            echo "$ground: $count frame(s)"
+            if [ "$count" -lt 3 ]; then
+              echo "expected 3 non-empty $ground frames, found $count"
+              ls -la reports | grep "ground-$ground" || true
+              exit 1
+            fi
+          done
+          find reports -maxdepth 1 -name "ground-*.png" -printf "%f %s bytes\n" | sort
 
       # A capture that produced no file is a failed capture, whatever the exit
       # code said. Assert on the artefacts, not on the process.

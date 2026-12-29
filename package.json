@@ -53,10 +53,14 @@
     "build:cut-face": "tsx tools/assets/src/build-cut-face.ts",
     "audio:offset": "tsx tools/capture/src/bed-offset-check.ts",
     "audio:demand": "tsx tools/capture/src/audio-demand-check.ts",
+    "audio:loop": "tsx tools/capture/src/loop-wrap-check.ts",
+    "audio:budget": "tsx tools/audio/src/audio-budget.ts",
+    "audio:width": "tsx tools/capture/src/width-check.ts",
     "audio:unlock": "tsx tools/capture/src/audio-unlock-check.ts",
     "bench:babylon": "tsx tools/capture/src/babylon-run.ts",
     "bake:levels": "tsx tools/bake/src/bake-levels.ts",
-    "check:bake": "tsx tools/bake/src/check-bake.ts"
+    "check:bake": "tsx tools/bake/src/check-bake.ts",
+    "audio:refresh": "tsx tools/audio/src/refresh-audio-meta.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

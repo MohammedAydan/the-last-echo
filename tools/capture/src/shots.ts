@@ -82,6 +82,10 @@ const from = Number(argument("from", "1"));
 // on so a capture shows what a GPU build looks like. Still not a hardware
 // measurement, only a picture.
 const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
+// Which ground path draws the plateau: the slab grid this level has always had,
+// or the clipmap. Both live in the same build so the frames are comparable.
+const ground = argument("ground", "slab");
+const groundQuery = `&ground=${ground}`;
 const to = Number(argument("to", "99"));
 // A software rasteriser on a small box cannot always hold a 1600x900 frame in
 // memory long enough to screenshot it. The size is a capture setting, never a
@@ -129,6 +133,17 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "16-rim-camera", position: [-120, 11, 42], lookAt: [40, 0, -20] },
   { name: "17-far-ground", position: [-120, 11, 42], lookAt: [-420, 6, 42] },
   { name: "18-ground-detail", position: [-150, 0, 30], lookAt: [-156, -0.4, 24], pitch: -22 },
+  // The join between the plateau and the far ground: once square on, once at a
+  // grazing angle, which is where a clipmap's outer level shows itself.
+  //
+  // Aimed from the geometry, not guessed. `edge-probe.mts` builds the clipmap
+  // for this level's bounds and prints what it actually covers: x -400 to 400,
+  // z -60 to 60, 580 vertices on the boundary, every one of them at height
+  // exactly 0. The north edge is therefore the line z = 60, and both cameras
+  // are placed against that line: 20 m south of it at 8 m for the square-on
+  // frame, and 6 m inside it at 1.7 m looking along it for the grazing one.
+  { name: "22-seam-normal", position: [0, 8, 40], lookAt: [0, 0, 60] },
+  { name: "23-seam-grazing", position: [-60, 1.7, 54], lookAt: [160, 1.2, 60], pitch: -0.6 },
   // Three metres off the north face, at the height of a person standing on the
   // floor: close enough to judge the relief rather than the composition.
   { name: "19-wall-close", position: [4.6, 0.9, -1.6], lookAt: [7.6, 0.1, 0.9], pitch: -14 },
@@ -171,7 +186,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
@@ -275,8 +290,15 @@ const main = async (): Promise<void> => {
     if (consoleErrors.length > 0) console.error(`console errors before capture: ${JSON.stringify(consoleErrors.slice(0, 8))}`);
     const shots: string[] = [];
     const started = Date.now();
-    for (const [index, viewpoint] of VIEWPOINTS.entries()) {
-      if (index + 1 < from || index + 1 > to) continue;
+    for (const viewpoint of VIEWPOINTS) {
+      // `--from` and `--to` select by the viewpoint's own number, not by its
+      // position in the list. They were positions, and the list has grown
+      // entries out of order and two pairs of duplicate numbers, so a workflow
+      // asking for `--from 19 --to 19` was capturing the nineteenth entry,
+      // which is `22-seam-normal`, and writing a frame whose name no guard was
+      // looking for.
+      const number = Number(viewpoint.name.split("-")[0]);
+      if (!Number.isFinite(number) || number < from || number > to) continue;
       const yaw = yawTo(viewpoint.position, viewpoint.lookAt);
       const pitch = viewpoint.pitch ?? pitchTo(viewpoint.position, viewpoint.lookAt);
       await page.evaluate(
