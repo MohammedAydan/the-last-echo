@@ -19,6 +19,7 @@
  */
 import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { colourTexture } from "./textures.js";
+import { toneTileValue } from "./tone-tile.js";
 
 export interface HeightField {
   /** Samples along x. */
@@ -142,20 +143,10 @@ export const terrainToneTexture = (
   metres: number,
 ): Texture => {
   const size = 256;
+  const value = toneTileValue(tone, metres);
   const values = new Float32Array(size * size);
   for (let j = 0; j < size; j += 1) {
-    for (let i = 0; i < size; i += 1) {
-      const u = i / size;
-      const v = j / size;
-      const x = u * metres;
-      const z = v * metres;
-      const value =
-        tone(x, z) * (1 - u) * (1 - v) +
-        tone(x - metres, z) * u * (1 - v) +
-        tone(x, z - metres) * (1 - u) * v +
-        tone(x - metres, z - metres) * u * v;
-      values[j * size + i] = value;
-    }
+    for (let i = 0; i < size; i += 1) values[j * size + i] = value(i / size, j / size);
   }
   const scaled = new Float32Array(values.length);
   for (let i = 0; i < values.length; i += 1) scaled[i] = Math.max(0, Math.min(255, (values[i] as number) * 255));
