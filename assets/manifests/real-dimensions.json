@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "_comment": "Real-world sizes, each with where the number came from. The validator measures the GLB against these; the source is what makes a number arguable instead of a magic constant.",
+  "assets": {
+    "prop.sandbag.filled_01": {
+      "meters": [
+        0.5,
+        0.15,
+        0.3
+      ],
+      "source": "sandbag authoring files (chore/sandbag-authoring-files): filled hessian sandbag 50 x 15 x 30 cm"
+    },
+    "prop.sandbag.filled_02": {
+      "meters": [
+        0.48,
+        0.14,
+        0.31
+      ],
+      "source": "sandbag authoring files: variant 2, 48 x 14 x 31 cm"
+    },
+    "prop.sandbag.filled_03": {
+      "meters": [
+        0.52,
+        0.16,
+        0.29
+      ],
+      "source": "sandbag authoring files: variant 3, 52 x 16 x 29 cm"
+    },
+    "prop.sandbag.filled_04": {
+      "meters": [
+        0.5,
+        0.13,
+        0.3
+      ],
+      "source": "sandbag authoring files: variant 4, 50 x 13 x 30 cm"
+    },
+    "prop.generator.small": {
+      "meters": [
+        0.509,
+        0.426,
+        0.289
+      ],
+      "source": "2 kW portable generator set, manufacturer dimension sheet for the class of set the prop represents"
+    },
+    "prop.broom.wooden_01": {
+      "meters": [
+        0.49,
+        1.45,
+        0.11
+      ],
+      "source": "Poly Haven wooden_broom as measured when the library was built (asset-catalog.json): a 1.45 m besom"
+    }
+  }
+}
