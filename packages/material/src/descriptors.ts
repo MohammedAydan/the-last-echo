@@ -64,6 +64,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.sand, "drifted ground: dry on the crests, darker where the wind has cut it"),
       roughness: authored(0.85, 0.95, "sand is matte; a gloss here catches the sky and reads as water"),
@@ -83,6 +85,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.sand, "the same ground, tiled for the small boxes it is mapped onto"),
       roughness: authored(0.85, 0.95, "as sand"),
@@ -102,6 +106,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.sandDeep, "excavated ground: damper and deeper than the surface it came out of"),
       roughness: authored(0.8, 0.92, "freshly cut sand is matte"),
@@ -121,6 +127,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.sandDeep, "cut ground on the boxes the pit and trench are built from"),
       roughness: authored(0.8, 0.92, "as cut sand"),
@@ -140,6 +148,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(rgb(146, 132, 110), "the middle bed of the section: five bands, cut by the pick"),
       roughness: authored(0.8, 0.9, "worked ground, not dressed stone"),
@@ -159,6 +169,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.mud, "mudbrick: earth and straw, paler than the ground it stands on"),
       roughness: authored(0.72, 0.86, "sun-dried brick is matte with a faint sheen where it is worn"),
@@ -178,6 +190,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.stone, "Mokattam limestone: the pale bed the site is cut through"),
       roughness: authored(0.7, 0.85, "dressed stone carries a faint sheen; the cut face lowers this to 0.05 because a sheen there read as wet"),
@@ -197,6 +211,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.timber, "weathered timber, sun-bleached and dusty"),
       roughness: authored(0.6, 0.8, "a board left out on a dig is dry, not polished"),
@@ -216,6 +232,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.canvas, "tent canvas: bleached, dusty, and lighter than anything else in the camp"),
       roughness: authored(0.8, 0.92, "cloth scatters light; there is no sheen on a canvas ridge"),
@@ -235,6 +253,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.tarp, "a tarpaulin: dark, green-grey, the only cool cloth on the site"),
       roughness: authored(0.78, 0.9, "as canvas, slightly tighter weave"),
@@ -254,6 +274,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: reflectance(
       TINTS.steel,
@@ -277,6 +299,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.rope, "hemp rope: pale, dry, dusty"),
       roughness: authored(0.82, 0.94, "fibre"),
@@ -296,6 +320,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.accent, "faded signal orange: survey markers, lamp housings, painted steel"),
       roughness: authored(0.55, 0.7, "paint over metal"),
@@ -315,6 +341,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(rgb(219, 214, 199), "the survey sheets on the table"),
       roughness: authored(0.75, 0.88, "paper"),
@@ -334,6 +362,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(rgb(18, 17, 15), "the inside of a sealed space: near-black, so a lit opening reads as an opening"),
       roughness: authored(0.9, 1, "nothing in there to catch a highlight"),
@@ -353,6 +383,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(rgb(87, 77, 64), "inside a lit tent: dim warm canvas, not the near-black of a sealed room"),
       roughness: authored(0.85, 0.95, "cloth"),
@@ -372,6 +404,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: rgb(255, 209, 133),
     emissiveIntensity: 2.2,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(rgb(31, 28, 26), "the housing, dark so the flame is the only thing that reads"),
       roughness: authored(0.5, 0.65, "the housing"),
@@ -391,6 +425,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: false,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(rgb(189, 173, 145), "the far dunes are haze: unlit and just under the horizon colour, so they fade into the sky"),
       roughness: authored(1, 1, "unlit, so roughness never applies"),
@@ -410,12 +446,35 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.sandDeep, "the pit floor: dug earth, matte, with its own damp patches"),
       roughness: authored(0.9, 1, "dug earth is the mattest surface on the site"),
       normal: normal(1.0, "the spade and the trowel"),
     },
     coverage: wholeFace(),
+  },
+  {
+    id: "contactShadow",
+    family: "shadow",
+    surface: null,
+    albedoSource: "reference",
+    tiling: 1,
+    gloss: 1,
+    metalness: 0,
+    vertexColour: "a",
+    emissive: null,
+    emissiveIntensity: 0,
+    lit: false,
+    opacity: 0.32,
+    blended: true,
+    channels: {
+      albedo: pigment(rgb(34, 29, 24), "the dark a surface takes where another surface meets it: not black, because sand in shade is still sand"),
+      roughness: authored(1, 1, "unlit, so roughness never applies"),
+      normal: normal(0, "no relief: it is a shadow, not a surface"),
+    },
+    coverage: unbudgeted("a contact patch is a few centimetres of ground, not a covering; its size is set by the object it sits under"),
   },
   {
     id: "floorDirtSecond",
@@ -429,6 +488,8 @@ export const MATERIALS: readonly MaterialDescriptor[] = [
     emissive: null,
     emissiveIntensity: 0,
     lit: true,
+    opacity: 1,
+    blended: false,
     channels: {
       albedo: pigment(TINTS.sandDeep, "the same floor two millimetres higher, turned ninety degrees to break the tiling"),
       roughness: authored(0.9, 1, "as the floor"),
