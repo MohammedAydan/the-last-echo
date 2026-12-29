@@ -18,7 +18,7 @@
  * a person stands from it, and the ring count it would cost is better spent on
  * the sag being smooth.
  */
-import type { Entity, Material } from "playcanvas";
+import type { Application, Entity, Material } from "playcanvas";
 import { meshEntity, type MeshData, type Point } from "./mesh.js";
 
 /** One full turn of the strands, in metres. A 28 mm three-strand rope lays at about this. */
@@ -158,6 +158,7 @@ export const tubeGeometry = (path: readonly Point[], radius: number, options: Co
 
 /** One cord along a known path, as a render node. */
 export const cordAlong = (
+  app: Application,
   parent: Entity,
   name: string,
   path: readonly Point[],
@@ -165,7 +166,7 @@ export const cordAlong = (
   material: Material,
   options: CordOptions = {},
 ): Entity => {
-  const node = meshEntity(parent, name, tubeGeometry(path, radius, options), material);
+  const node = meshEntity(app, parent, name, tubeGeometry(path, radius, options), material);
   const render = (node as Entity & { render?: { castShadows: boolean } }).render;
   if (render !== undefined) render.castShadows = false;
   return node;
@@ -173,6 +174,7 @@ export const cordAlong = (
 
 /** One cord between two tie points, as a render node. */
 export const cord = (
+  app: Application,
   parent: Entity,
   name: string,
   from: Point,
@@ -181,7 +183,7 @@ export const cord = (
   material: Material,
   options: CordOptions = {},
 ): Entity => {
-  const node = meshEntity(parent, name, cordGeometry(from, to, radius, options), material);
+  const node = meshEntity(app, parent, name, cordGeometry(from, to, radius, options), material);
   const render = (node as Entity & { render?: { castShadows: boolean } }).render;
   if (render !== undefined) render.castShadows = false;
   return node;

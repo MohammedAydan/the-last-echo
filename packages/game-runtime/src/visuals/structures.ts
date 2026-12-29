@@ -14,16 +14,26 @@ import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
 
 /**
- * Metres of cloth per texture tile, before the material's own tiling.
+ * The yarn, and therefore the UV scale of every cloth surface here.
  *
- * Every cloth panel used to map 0..1 across itself, so the weave was one size on
- * a 5.6 m canopy and another on a 3 m tent wall: the thread pitch was whatever
- * the panel happened to be. Cloth does not do that. With this, and the canvas
- * map's 96 threads per tile, a thread is about 1.3 mm on every panel on the site,
- * which is what canvas actually is and what reads as cloth rather than as a
- * printed grid at arm's length.
+ * Two things were wrong before this. Every panel mapped 0..1 across itself, so
+ * the weave was one size on a 5.6 m canopy and another on a 3 m tent wall: the
+ * thread pitch was whatever the panel happened to be. And the pitch itself came
+ * out near 30 mm, which is a burlap grid, not canvas.
+ *
+ * The pitch is the decision, so it is stated in metres and the UV scale is
+ * derived from it rather than the other way round. A real tent canvas is finer
+ * than this; 3.5 mm is the point where the weave still reads as cloth at the two
+ * metres a player walks past a guy line, and stops being a mip-averaged wash.
+ * These three numbers are a set: change one and the pitch moves, so the
+ * arithmetic is spelled out rather than folded into a magic constant.
  */
-const WEAVE_TILE_METRES = 0.25;
+const THREAD_METRES = 0.0035;
+/** Threads the canvas height field draws across one tile (see materials.ts). */
+const THREADS_PER_TILE = 96;
+/** The canvas descriptor tiles the map twice, so a tile covers half the UV span. */
+const CANVAS_TILING = 2;
+const WEAVE_TILE_METRES = THREAD_METRES * THREADS_PER_TILE * CANVAS_TILING;
 
 
 /**
@@ -35,6 +45,7 @@ const WEAVE_TILE_METRES = 0.25;
  * that gives the silhouette any thickness at all.
  */
 const hemLoop = (
+  app: Application,
   parent: Entity,
   name: string,
   path: readonly Point[],
@@ -42,7 +53,7 @@ const hemLoop = (
   radius = 0.008,
 ): void => {
   if (path.length < 2) return;
-  cordAlong(parent, name, path, radius, material, { segments: 6 });
+  cordAlong(app, parent, name, path, radius, material, { segments: 6 });
 };
 
 /**
@@ -55,6 +66,7 @@ const hemLoop = (
  * thin tube each.
  */
 const clothSeams = (
+  app: Application,
   parent: Entity,
   name: string,
   w: number,
@@ -71,7 +83,7 @@ const clothSeams = (
       const z = -d / 2 + (d * step) / steps;
       seam.push([x, surface(x, z) + 0.002, z]);
     }
-    hemLoop(parent, `${name}-seam-${index}`, seam, material, 0.005);
+    hemLoop(app, parent, `${name}-seam-${index}`, seam, material, 0.005);
   }
 };
 
@@ -933,7 +945,7 @@ const scaffold = (ctx: StructureContext, group: Entity, spec: StructureSpec): nu
   // Hoist over the open cut: drum, rope and a spoil bucket hanging into the pit.
   const drum = cylinder(group, "drum", 0.16, 0.5, [0, h + 0.24, 0], ctx.lib.steel);
   drum.setLocalEulerAngles(0, 0, 90);
-  cord(group, "hoist-rope", [0, h + 0.2, 0], [0, 1.1, 0], 0.015, ctx.lib.rope, { sag: 0.02, ringMetres: 0.25 });
+  cord(ctx.app, group, "hoist-rope", [0, h + 0.2, 0], [0, 1.1, 0], 0.015, ctx.lib.rope, { sag: 0.02, ringMetres: 0.25 });
   cylinder(group, "bucket", 0.22, 0.34, [0, 0.92, 0], ctx.lib.steel);
   beam(group, "bucket-handle", [-0.18, 1.1, 0], [0.18, 1.1, 0], 0.03, ctx.lib.steel);
   count += 4;
@@ -972,7 +984,7 @@ const ropeBarrier = (ctx: StructureContext, group: Entity, spec: StructureSpec):
       // One cord per span, falling in a catenary. Two beams meeting at a lowered
       // midpoint read as a bent batten: the kink is the tell, and a square
       // section with a flat top face catches the sun in one hard line.
-      cord(group, "rope", [x0, y, 0], [x1, y, 0], 0.014, ctx.lib.rope, { sag: 0.1, ringMetres: 0.3 });
+      cord(ctx.app, group, "rope", [x0, y, 0], [x1, y, 0], 0.014, ctx.lib.rope, { sag: 0.1, ringMetres: 0.3 });
       count += 1;
     }
   }
@@ -1079,8 +1091,8 @@ const clothRoof = (
     hem.push([-w / 2, heightAt(-w / 2, z), z]);
   }
   hem.push(hem[0] as Point);
-  hemLoop(parent, `${name}-hem`, hem, cloth);
-  clothSeams(parent, name, w, d, cloth, heightAt);
+  hemLoop(ctx.app, parent, `${name}-hem`, hem, cloth);
+  clothSeams(ctx.app, parent, name, w, d, cloth, heightAt);
   return 1;
 };
 
@@ -1182,7 +1194,7 @@ const clothWall = (
     const x = -w / 2 + (w * index) / hemSteps;
     hem.push([x, 0, z + outward * 0.018 * Math.cos(x * 2.7)]);
   }
-  hemLoop(parent, `${name}-hem`, hem, cloth);
+  hemLoop(ctx.app, parent, `${name}-hem`, hem, cloth);
   return 1;
 };
 
@@ -1230,8 +1242,8 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   count += 2;
 
   for (const sx of [-1, 1]) {
-    cord(group, "guy-n", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, -0.7], 0.011, ctx.lib.rope, { sag: 0.05 });
-    cord(group, "guy-s", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, 0.7], 0.011, ctx.lib.rope, { sag: 0.05 });
+    cord(ctx.app, group, "guy-n", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, -0.7], 0.011, ctx.lib.rope, { sag: 0.05 });
+    cord(ctx.app, group, "guy-s", [sx * (w / 2), h - 0.02, 0], [sx * (w / 2 + 0.9), 0.05, 0.7], 0.011, ctx.lib.rope, { sag: 0.05 });
     count += 2;
   }
   return count;
@@ -1294,7 +1306,7 @@ const clothValance = (
     const wave = 1 - 0.28 * (0.5 + 0.5 * Math.cos((x / w) * Math.PI * 6));
     hem.push([x, top - height * wave, z + 0.022 * Math.sin((x / w) * Math.PI * 4)]);
   }
-  hemLoop(parent, `${name}-hem`, hem, cloth);
+  hemLoop(ctx.app, parent, `${name}-hem`, hem, cloth);
   return 1;
 };
 
@@ -1387,8 +1399,8 @@ const canopyRoof = (ctx: StructureContext, parent: Entity, name: string, w: numb
     hem.push([-w / 2, heightAt(-w / 2, z), z]);
   }
   hem.push(hem[0] as Point);
-  hemLoop(parent, `${name}-hem`, hem, cloth);
-  clothSeams(parent, name, w, d, cloth, heightAt);
+  hemLoop(ctx.app, parent, `${name}-hem`, hem, cloth);
+  clothSeams(ctx.app, parent, name, w, d, cloth, heightAt);
   return 1;
 };
 
