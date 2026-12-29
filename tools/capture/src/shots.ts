@@ -234,9 +234,8 @@ const main = async (): Promise<void> => {
       // The decisive case first: the level's own slab wearing the pit floor's
       // material. If a shadow appears there, the material is the whole cause.
       const cases: ReadonlyArray<readonly [number, string]> = [
+        [0, "caster"],
         [0, "slabswap"],
-        [20, "pit"],
-        [20, "slab"],
         [20, "plain"],
       ];
       const look = async (label: string): Promise<void> => {
@@ -253,6 +252,53 @@ const main = async (): Promise<void> => {
         console.error(`frame stats ground-${label}: ${JSON.stringify(frameStats)}`);
       };
       for (const [size, which] of cases) {
+        if (which === "caster") {
+          const built = await page.evaluate(() => {
+            const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+            if (engine === undefined) return { error: "not exposed" };
+            let slab: any = null;
+            let tent: any = null;
+            engine.root.forEach((node: any) => {
+              const name = String(node.name ?? "");
+              if (slab === null && name.startsWith("ground-slab-")) slab = node;
+              if (tent === null && name === "tent_bell") tent = node;
+            });
+            if (slab === null || tent === null) return { error: "no slab or no tent" };
+            const slabMaterial = slab.render?.meshInstances?.[0]?.material;
+            if (slabMaterial === undefined) return { error: "no slab material" };
+            const Ctor = slabMaterial.constructor;
+            const material = new Ctor();
+            material.diffuse = new (slabMaterial.diffuse?.constructor ?? Object)(0.9, 0.2, 0.2);
+            material.useMetalness = false;
+            material.update();
+            const base = tent.getPosition();
+            const node = new (engine.root.constructor as any)("shadow-caster-probe");
+            node.addComponent("render", { type: "box", material });
+            node.setLocalScale(6, 0.3, 6);
+            node.setPosition(base.x, base.y + 4, base.z - 4);
+            node.render.castShadows = true;
+            node.render.receiveShadows = false;
+            engine.root.addChild(node);
+            return { at: [base.x, base.y + 4, base.z - 4], material: String(material.name ?? "(unnamed)") };
+          });
+          console.error(`own caster above the ground: ${JSON.stringify(built)}`);
+          await page.waitForTimeout(600);
+          await look("own-caster");
+          const gone = await page.evaluate(() => {
+            const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+            if (engine === undefined) return false;
+            let victim: any = null;
+            engine.root.forEach((node: any) => {
+              if (String(node.name ?? "") === "shadow-caster-probe") victim = node;
+            });
+            if (victim === null) return false;
+            victim.destroy();
+            return true;
+          });
+          console.error(`own caster removed: ${gone}`);
+          await page.waitForTimeout(300);
+          continue;
+        }
         if (which === "slabswap") {
           const swapped = await page.evaluate(() => {
             const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
@@ -319,10 +365,13 @@ const main = async (): Promise<void> => {
             material = pitInstance.material;
           }
           if (source === "plain") {
-            const Ctor = pc.StandardMaterial ?? pc.Material;
-            if (Ctor === undefined) return { error: "no material constructor on the exposed pc" };
+            // The page does not expose StandardMaterial, so take the constructor
+            // off a material that exists: a fresh instance, compiled for the
+            // first time here, long after the sun was created.
+            const Ctor = slabInstance.material?.constructor;
+            if (Ctor === undefined) return { error: "no material constructor" };
             material = new Ctor();
-            material.diffuse = new pc.Color(0.45, 0.42, 0.38);
+            material.diffuse = new (slabInstance.material.diffuse?.constructor ?? Object)(0.45, 0.42, 0.38);
             material.useMetalness = false;
             material.update();
           }
