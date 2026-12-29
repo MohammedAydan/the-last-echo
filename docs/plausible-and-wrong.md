@@ -128,6 +128,12 @@ Three times in one night, from three different agents:
 
 **The tell:** a name that is never asserted to exist. **A patch is not verified because it applies; it is verified because it applies and then builds from a clean tree.** The author's working directory is the one environment that cannot test this.
 
+### 19. An abort that discarded more than the step it was undoing
+
+A rebase refused to start. The reflex was `git rebase --abort`. It moved `HEAD` back to a stale fixup commit and **four of six commits vanished from the branch** — silently, with no error, on a machine whose only copy was that clone. They were recoverable from the reflog, and that is luck rather than design.
+
+**The tell:** **an abort is a write.** It is not an undo, and it does not restore "the state before the command I just ran" — it restores whatever the repository thinks the operation started from, which may be older than the thing you were protecting. **Before any abort or reset, know the SHA you are standing on and the SHA you want to end on.** On a branch with no remote to compare against, `git log` is the only witness, and it has to be read before the write, not after.
+
 ---
 
 ## The rules, collected
@@ -146,6 +152,7 @@ Three times in one night, from three different agents:
 12. **"The write landed" is not "the write isolated the effect."** Landing a change and proving which field caused the result are two different jobs.
 13. **A patch is a fix only when it is on the branch that will merge.** Name the SHA and confirm it is the head.
 14. **Assert the difference, not the presence.** A map, a shadow, a normal — check that turning it off changes the pixel, and by how much. Presence is a statistic; difference is evidence.
+15. **An abort is a write.** Before an abort or a reset, know the SHA you are on and the SHA you want to end on. A branch with no remote has `git log` as its only witness, and it must be read before the write.
 
 ---
 
@@ -153,7 +160,7 @@ Three times in one night, from three different agents:
 
 Look at the split honestly:
 
-- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18.
+- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19.
 - **Found by looking at a frame:** 8, 10, 11, 12, 16.
 
 The second list is shorter and it is the one that matters, because **not one of those five was findable by reading code.** A gloss map that reads backwards compiles. A detail normal doing the wrong thing is a valid texture. A canvas that premultiplies alpha is a texture that loads. A camera inside a wall renders a frame. An SSAO radius at the wrong scale is an effect that runs.
