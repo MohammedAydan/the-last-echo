@@ -20,6 +20,7 @@
     "@echo/audio-system": "workspace:*",
     "@echo/gameplay": "workspace:*",
     "@echo/level-loader": "workspace:*",
+    "@echo/material": "workspace:*",
     "@echo/narrative": "workspace:*",
     "@echo/persistence": "workspace:*",
     "@echo/shared-contracts": "workspace:*",

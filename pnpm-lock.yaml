@@ -293,6 +293,9 @@ importers:
       '@echo/level-loader':
         specifier: workspace:*
         version: link:../level-loader
+      '@echo/material':
+        specifier: workspace:*
+        version: link:../material
       '@echo/narrative':
         specifier: workspace:*
         version: link:../narrative
@@ -344,6 +347,15 @@ importers:
       typescript:
         specifier: 7.1.2
         version: 7.1.2
+
+  packages/material:
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
 
   packages/narrative:
     dependencies:
