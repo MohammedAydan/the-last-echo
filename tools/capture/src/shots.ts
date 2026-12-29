@@ -209,6 +209,15 @@ const main = async (): Promise<void> => {
       // One frame per extent, same camera, same material, one quad in the scene
       // at a time: extent is the only variable. A single frame holding all four
       // quads answers nothing, because the largest one covers the rest.
+      //
+      // The recorder panel is hidden here as well as below, because the sweep
+      // captures before that point: the panel covered the region being measured
+      // and the diff against the control frame was the panel, not the ground.
+      await page.evaluate(() => {
+        for (const panel of Array.from(document.querySelectorAll(".recorder-panel"))) {
+          (panel as HTMLElement).style.display = "none";
+        }
+      });
       const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
       if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
       const tentYaw = yawTo(tentShot.position, tentShot.lookAt);
@@ -234,8 +243,11 @@ const main = async (): Promise<void> => {
           const material = instance.material;
           const base = tent.getPosition();
           const half = extent / 2;
+          // Four metres south of the tent, on open ground: the shadow falls that
+          // way and a 2 m quad centred under the tent is hidden by the tent, so
+          // it would answer nothing at the smallest size.
           const cx = base.x;
-          const cz = base.z;
+          const cz = base.z - 4;
           const y = base.y + 0.02;
           const positions = new Float32Array([
             cx - half, y, cz - half, cx + half, y, cz - half, cx + half, y, cz + half, cx - half, y, cz + half,
