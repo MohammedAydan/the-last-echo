@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
+import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -593,6 +593,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // renderer actually did (shadow map state, draw counts) instead of guessing.
   if (captureMode) {
     (window as unknown as Record<string, unknown>)["__ECHO_ENGINE__"] = app;
+    // Capture probes build throwaway geometry (a receiver of a given size, for
+    // one) and need the constructors the app does not carry. Capture mode only.
+    (window as unknown as Record<string, unknown>)["__ECHO_PC__"] = { Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES };
   }
 
   // `?player=off` is a measurement switch: the player runtime owns the camera, so

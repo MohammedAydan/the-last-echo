@@ -68,6 +68,10 @@ const shadowsOff = argument("shadows", "on") === "off";
 // variable is the depth comparison itself: a bias large enough to push the
 // receiver in front of the caster erases a shadow with no error anywhere.
 const biasZeroed = argument("shadows", "on") === "bias0";
+// A small receiver of the same material next to the tent, to separate "the map
+// has no caster there" from "this 240 m slab cannot receive". Same material,
+// same receiveShadows, 2 m across instead of 240.
+const smallProbe = argument("probe", "off") === "ground";
 // The ground-material bisect. The plateau slabs are the only surfaces in the
 // scene that do not receive a shadow, and their reported shadow state is
 // identical to the pit floor's, so the difference has to be in the material.
@@ -200,6 +204,50 @@ const main = async (): Promise<void> => {
       }, groundVariant);
       console.error(`ground variant ${groundVariant}: ${swapped} slab instance(s) re-materialled`);
       await page.waitForTimeout(1200);
+    }
+    if (smallProbe) {
+      const made = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const pc = (window as unknown as Record<string, any>)["__ECHO_PC__"];
+        if (engine === undefined || pc === undefined) return { error: "not exposed" };
+        let source: any = null;
+        engine.root.forEach((node: any) => {
+          if (source === null && String(node.name ?? "").startsWith("ground-slab-")) source = node;
+        });
+        if (source === null) return { error: "no ground slab" };
+        const instance = source.render?.meshInstances?.[0];
+        if (instance === undefined) return { error: "no slab instance" };
+        const material = instance.material;
+        // Same material for every probe. Only the extent changes.
+        const built: number[] = [];
+        for (const size of [2, 20, 60, 240]) {
+          const half = size / 2;
+          const cx = -10.2;
+          const cz = 14.6 + 3 + half;
+          const y = 0.02;
+          const positions = new Float32Array([
+            cx - half, y, cz - half, cx + half, y, cz - half, cx + half, y, cz + half, cx - half, y, cz + half,
+          ]);
+          const normals = new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]);
+          const uvs = new Float32Array([0, 0, size, 0, size, size, 0, size]);
+          const indices = new Uint32Array([0, 2, 1, 0, 3, 2]);
+          const mesh = new pc.Mesh(engine.graphicsDevice);
+          mesh.setPositions(positions);
+          mesh.setNormals(normals);
+          mesh.setUvs(0, uvs);
+          mesh.setIndices(indices);
+          mesh.update(pc.PRIMITIVE_TRIANGLES);
+          const node = new pc.Entity(`ground-probe-${size}`);
+          node.addComponent("render", { meshInstances: [new pc.MeshInstance(mesh, material, node)] });
+          node.render.receiveShadows = true;
+          node.render.castShadows = false;
+          engine.root.addChild(node);
+          built.push(size);
+        }
+        return { built };
+      });
+      console.error(`ground size sweep: ${JSON.stringify(made)}`);
+      await page.waitForTimeout(1500);
     }
     if (biasZeroed) {
       const changed = await page.evaluate(() => {

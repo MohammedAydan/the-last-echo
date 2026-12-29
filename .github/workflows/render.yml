@@ -80,6 +80,11 @@ jobs:
           set -eu
           true
 
+      - name: Capture the tent with a ground receiver size sweep
+        run: |
+          set -eu
+          pnpm shots -- --from 21 --to 21 --probe ground 2>&1 | tee "reports/capture-21-sweep.txt"
+
       - name: Capture the tent with the shadow bias zeroed
         run: |
           set -eu
