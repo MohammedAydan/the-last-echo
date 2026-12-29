@@ -32,7 +32,12 @@ const probe = (path: string): AudioStream => {
   // WebM keeps its duration on the container, not on the stream, so reading a
   // stream duration gives 0 for every file in the library.
   const parsed = JSON.parse(out) as { streams?: AudioStream[]; format?: { duration?: string } };
-  return { ...(parsed.streams?.[0] ?? {}), duration: parsed.format?.duration };
+  // `duration` is left off rather than set to undefined when the container does
+  // not report one: with exactOptionalPropertyTypes an explicit undefined is not
+  // the same as an absent property, and "no duration" is an absent fact.
+  const stream = parsed.streams?.[0] ?? {};
+  const duration = parsed.format?.duration;
+  return duration === undefined ? { ...stream } : { ...stream, duration };
 };
 
 const main = (): void => {
