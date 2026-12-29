@@ -60,6 +60,11 @@ const from = Number(argument("from", "1"));
 // on so a capture shows what a GPU build looks like. Still not a hardware
 // measurement, only a picture.
 const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
+// A capture with the shadow pass turned off, for the A/B that says whether the
+// shadows reach the ground at all. It is a capture setting: the level is built
+// exactly as it is, and only the lights stop casting after the scene is ready.
+const shadowsOff = argument("shadows", "on") === "off";
+const frameSuffix = shadowsOff ? "-noshadow" : "";
 const to = Number(argument("to", "99"));
 // A software rasteriser on a small box cannot always hold a 1600x900 frame in
 // memory long enough to screenshot it. The size is a capture setting, never a
@@ -133,6 +138,22 @@ const main = async (): Promise<void> => {
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);
+    if (shadowsOff) {
+      const turnedOff = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        if (engine === undefined) return 0;
+        let count = 0;
+        engine.root.forEach((node: any) => {
+          if (node.light !== undefined && node.light !== null) {
+            node.light.castShadows = false;
+            count += 1;
+          }
+        });
+        return count;
+      });
+      console.error(`shadows off: ${turnedOff} light(s) stopped casting`);
+      await page.waitForTimeout(1200);
+    }
     // The recorder panel belongs to the player's UI, not to a place: hide it so
     // a capture shows the level.
     await page.evaluate(() => {
@@ -226,7 +247,7 @@ const main = async (): Promise<void> => {
         [viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], yaw, pitch] as const,
       );
       await page.waitForTimeout(600);
-      const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
+      const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}${frameSuffix}.png`);
       await page.screenshot({ path });
       // An eye inside geometry renders a flat wash of one surface: no depth, no
       // edges, almost no variance. Measure the saved frame rather than trust the

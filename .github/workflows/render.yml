@@ -66,6 +66,14 @@ jobs:
             pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
           done
 
+      # The same camera with the lights not casting, for the A/B that settles
+      # whether the shadow pass reaches the ground at all. Both frames are kept:
+      # a picture of a fault is worth more than a description of one.
+      - name: Capture the camp with the shadow pass off
+        run: |
+          set -eu
+          pnpm shots -- --from 6 --to 6 --shadows off 2>&1 | tee "reports/capture-6-noshadow.txt"
+
       # A capture that produced no file is a failed capture, whatever the exit
       # code said. Assert on the artefacts, not on the process.
       - name: Assert the frames exist
