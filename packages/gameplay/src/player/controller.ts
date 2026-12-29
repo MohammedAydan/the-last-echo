@@ -52,6 +52,23 @@ export interface FootstepEvent {
   readonly eventId: string;
 }
 
+/**
+ * The footfall that ends a walk.
+ *
+ * A step that starts and never finishes is what makes a world feel mechanical:
+ * weight is sold by the stop, not by the step. The audio side already carries
+ * stop takes; nothing fired them, because the controller had no way to say "the
+ * player has come to rest". This is that event, in the same shape as a footstep
+ * so it travels the same path.
+ */
+export interface HaltEvent {
+  readonly surface: SurfaceType;
+  readonly position: readonly [number, number, number];
+  readonly side: Foot;
+  /** `audio.step.<surface>_stop`, the id the stop takes are registered under. */
+  readonly eventId: string;
+}
+
 export interface PickResult {
   readonly interactionId: InteractionId;
   readonly distance: number;
@@ -98,6 +115,10 @@ export class PlayerController {
   private planted: Foot = "left";
   /** Time since the last step, so an idle figure breathes instead of freezing. */
   private sinceStep = 0;
+  /** True while the player is moving, so the change to rest can be noticed once. */
+  private wasMoving = false;
+  /** The footfall that ended the last walk, until something reads it. */
+  private pendingHalt: HaltEvent | null = null;
 
   constructor(options: {
     world: CollisionWorld;
@@ -180,6 +201,20 @@ export class PlayerController {
     const distance = speed * dt;
     this.travelled += distance;
 
+    // Coming to rest. `speed > 0.25` is the same threshold the step itself uses,
+    // so the stop is the other end of the same condition rather than a second
+    // idea of what moving means.
+    if (this.wasMoving && speed <= 0.25) {
+      const surface = this.world.surfaceAt(this.x, this.z);
+      this.pendingHalt = {
+        surface,
+        position: this.footPosition(this.planted),
+        side: this.planted,
+        eventId: `audio.step.${surface}_stop`,
+      };
+    }
+    this.wasMoving = speed > 0.25;
+
     const stride = gait === "jog" ? STRIDE_JOG : STRIDE_WALK;
     this.strideAccumulator += distance;
     this.sinceStep += dt;
@@ -222,6 +257,13 @@ export class PlayerController {
   gaitPhase(): number {
     const stride = this.speed() > 3.5 ? STRIDE_JOG : STRIDE_WALK;
     return Math.max(0, Math.min(1, this.strideAccumulator / stride));
+  }
+
+  /** Takes the footfall that ended the last walk, if there is one. */
+  drainHalt(): HaltEvent | null {
+    const halt = this.pendingHalt;
+    this.pendingHalt = null;
+    return halt;
   }
 
   /** The foot that will plant at the end of this step. */

@@ -6,6 +6,7 @@
  * figure's pose does not jump on the frame a foot lands.
  */
 import { describe, expect, it } from "vitest";
+import { CollisionWorld, PlayerController } from "@echo/gameplay";
 import {
   CROUCH,
   FIXED_STEP_SECONDS,
@@ -172,6 +173,34 @@ describe("gaitPose", () => {
     const a = gaitPose(walking({ speed: 0, idleSeconds: 0 }));
     const b = gaitPose(walking({ speed: 0, idleSeconds: 1.1 }));
     expect(Math.abs(a.torsoLean - b.torsoLean)).toBeGreaterThan(0.001);
+  });
+});
+
+describe("PlayerController halt", () => {
+  const controller = (): PlayerController =>
+    new PlayerController({ world: new CollisionWorld([], () => 0), spawn: [0, 0, 0] });
+
+  it("emits the footfall that ends a walk, once, with the surface under it", () => {
+    const player = controller();
+    const walk = { forward: 1, strafe: 0, jog: false, crouch: false, lookX: 0, lookY: 0 };
+    const still = { ...walk, forward: 0 };
+    for (let step = 0; step < 120; step += 1) player.update(1 / 60, walk);
+    expect(player.drainHalt()).toBeNull();
+    for (let step = 0; step < 40; step += 1) player.update(1 / 60, still);
+    const halt = player.drainHalt();
+    expect(halt).not.toBeNull();
+    expect(halt?.surface).toBe("sand");
+    expect(halt?.eventId).toBe("audio.step.sand_stop");
+    // Read once: the same halt must not fire again on the next frame.
+    expect(player.drainHalt()).toBeNull();
+  });
+
+  it("does not emit a halt for a player that never moved", () => {
+    const player = controller();
+    for (let step = 0; step < 60; step += 1) {
+      player.update(1 / 60, { forward: 0, strafe: 0, jog: false, crouch: false, lookX: 0, lookY: 0 });
+    }
+    expect(player.drainHalt()).toBeNull();
   });
 });
 

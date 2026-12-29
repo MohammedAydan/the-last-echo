@@ -304,6 +304,11 @@ export const createPlayerRuntime = (options: {
         // Phase 2 turns this into audio; the event is already the audio contract's.
         app.fire("echo:footstep", step);
       }
+      const halt = controller.drainHalt();
+      // A separate channel, not a footstep with a flag: the audio side has stop
+      // takes registered under their own ids, and a step that ended is not a
+      // step that happened.
+      if (halt !== null) app.fire("echo:footstep.stop", halt);
     }
     poseBody(input);
     if (viewFree) return;
