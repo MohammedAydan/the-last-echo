@@ -28,6 +28,12 @@ export interface HeroParams extends BlockParams {
   readonly edge?: number;
   /** Keeps two blocks' faces apart when several are merged into one group. */
   readonly groupPrefix?: string;
+  /**
+   * Width of the arris bevel on the exposed face's four edges, in metres. The
+   * spec asks for 3-8 mm as geometry on the hero pieces, on the edges that catch
+   * light rather than on all twelve: the arrises of the face the player sees.
+   */
+  readonly bevel?: number;
 }
 
 /** 0.30 m is the spec's subdivision: fine enough to carry a 2 cm bump, coarse enough to stay cheap. */
@@ -134,6 +140,65 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
 
   const builder = new MeshBuilder(surface.uvTileM, surface.amplitudeM, [surface.texture]);
   const material = builder.material(surface.texture);
+  /**
+   * One sub-rectangle of a face, in the face's own (s, t), with an optional extra
+   * push along the face normal on one edge. That push is the bevel: the outer
+   * edge stays on the silhouette and the inner edge goes back by the bevel width,
+   * so the strip between them is a chamfer that catches a raking light.
+   */
+  const emit = (
+    grid: Grid,
+    projection: UvProjection,
+    key: string,
+    rect: { s0: number; s1: number; t0: number; t1: number },
+    inner: { edge: "s0" | "s1" | "t0" | "t1" | "none"; push: number },
+  ): void => {
+    const across = Math.max(1, Math.round((rect.s1 - rect.s0) * grid.across));
+    const up = Math.max(1, Math.round((rect.t1 - rect.t0) * grid.up));
+    const back = (s: number, t: number, s0: number, s1: number, t0: number, t1: number): Vec3 => {
+      const base = displaced(pointOn(grid, s, t));
+      if (inner.edge === "none") return base;
+      const along =
+        inner.edge === "t0" ? (t - t0) / (t1 - t0)
+        : inner.edge === "t1" ? (t1 - t) / (t1 - t0)
+        : inner.edge === "s0" ? (s - s0) / (s1 - s0)
+        : (s1 - s) / (s1 - s0);
+      if (!(along > 0)) return base;
+      const raw = normals.get(keyOf(pointOn(grid, s, t))) ?? [0, 1, 0];
+      const length = Math.hypot(raw[0], raw[1], raw[2]) || 1;
+      return [
+        base[0] - (raw[0] / length) * inner.push * along,
+        base[1] - (raw[1] / length) * inner.push * along,
+        base[2] - (raw[2] / length) * inner.push * along,
+      ];
+    };
+    for (let i = 0; i < across; i += 1) {
+      for (let j = 0; j < up; j += 1) {
+        const s0 = rect.s0 + ((rect.s1 - rect.s0) * i) / across;
+        const s1 = rect.s0 + ((rect.s1 - rect.s0) * (i + 1)) / across;
+        const t0 = rect.t0 + ((rect.t1 - rect.t0) * j) / up;
+        const t1 = rect.t0 + ((rect.t1 - rect.t0) * (j + 1)) / up;
+        builder.addFace(
+          {
+            name: grid.face,
+            tag: "plain",
+            corners: [
+              back(s0, t0, rect.s0, rect.s1, rect.t0, rect.t1),
+              back(s1, t0, rect.s0, rect.s1, rect.t0, rect.t1),
+              back(s1, t1, rect.s0, rect.s1, rect.t0, rect.t1),
+              back(s0, t1, rect.s0, rect.s1, rect.t0, rect.t1),
+            ],
+          },
+          material,
+          surface.tint,
+          undefined,
+          key,
+          projection,
+        );
+      }
+    }
+  };
+
   for (const grid of grids) {
     // One projection for the whole face: a per-quad projection would restart the
     // UVs at every 0.30 m cell, so the face would carry a 0.30 m tile whatever
@@ -143,28 +208,26 @@ export const heroBlockMesh = (params: HeroParams, surface: BlockSurface): MeshDa
       tag: "plain",
       corners: grid.corners,
     });
-    for (let i = 0; i < grid.across; i += 1) {
-      for (let j = 0; j < grid.up; j += 1) {
-        const s0 = i / grid.across;
-        const s1 = (i + 1) / grid.across;
-        const t0 = j / grid.up;
-        const t1 = (j + 1) / grid.up;
-        const quad: FaceSpec = {
-          name: grid.face,
-          tag: "plain",
-          corners: [
-            displaced(pointOn(grid, s0, t0)),
-            displaced(pointOn(grid, s1, t0)),
-            displaced(pointOn(grid, s1, t1)),
-            displaced(pointOn(grid, s0, t1)),
-          ],
-        };
-        // One group per face of the block: the subdivision is how the face is
-        // drawn, not how many faces there are, and the checker measures a face.
-        const key = `${params.groupPrefix ?? "block"}:${grid.face}`;
-        builder.addFace(quad, material, surface.tint, undefined, key, projection);
-      }
+    const key = `${params.groupPrefix ?? "block"}:${grid.face}`;
+    const bevel = grid.face === "front" ? (params.bevel ?? 0) : 0;
+
+    if (bevel <= 0) {
+      emit(grid, projection, key, { s0: 0, s1: 1, t0: 0, t1: 1 }, { edge: "none", push: 0 });
+      continue;
     }
+
+    const [a, b, , d] = grid.corners;
+    const acrossLength = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const upLength = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
+    const bs = Math.min(0.45, bevel / acrossLength);
+    const bt = Math.min(0.45, bevel / upLength);
+    const push = bevel * 0.7;
+
+    emit(grid, projection, key, { s0: bs, s1: 1 - bs, t0: bt, t1: 1 - bt }, { edge: "none", push: 0 });
+    emit(grid, projection, key, { s0: 0, s1: 1, t0: 0, t1: bt }, { edge: "t1", push });
+    emit(grid, projection, key, { s0: 0, s1: 1, t0: 1 - bt, t1: 1 }, { edge: "t0", push });
+    emit(grid, projection, key, { s0: 0, s1: bs, t0: bt, t1: 1 - bt }, { edge: "s1", push });
+    emit(grid, projection, key, { s0: 1 - bs, s1: 1, t0: bt, t1: 1 - bt }, { edge: "s0", push });
   }
   return builder.build();
 };
