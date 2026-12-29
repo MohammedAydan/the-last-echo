@@ -186,6 +186,14 @@ const main = async (): Promise<void> => {
         visibleCasters: Array.isArray(data?.visibleCasters) ? data.visibleCasters.length : null,
         // Which objects are in the map, by name. A count says shadows exist
         // somewhere; the names say whether the tent is one of them.
+        // Where the shadow camera actually sits, next to where the render
+        // camera sits. If they are metres apart the map covers somewhere else,
+        // and no amount of caster bookkeeping will put a shadow under the tent.
+        renderCameraPosition: cameraComponent?.camera?.node?.getPosition?.() ?? null,
+        shadowCameraPosition: data?.shadowCamera?.node?.getPosition?.() ?? null,
+        shadowCameraProjection: data?.shadowCamera?.projection ?? null,
+        shadowCameraOrthoHeight: data?.shadowCamera?.orthoHeight ?? null,
+        shadowCameraFarClip: data?.shadowCamera?.farClip ?? null,
         casterNames: Array.isArray(data?.visibleCasters)
           ? data.visibleCasters
               .map((instance: { node?: { name?: string } }) => instance?.node?.name ?? "?")
