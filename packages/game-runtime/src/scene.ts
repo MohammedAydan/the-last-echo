@@ -278,7 +278,11 @@ export const buildScene = (
       // neck. A sandbag on a revetment is 0.15 m tall, so at full height the
       // row read as foam blocks. The squash is a stopgap until the library has
       // a real sandbag scan; it fixes the proportion, not the shape.
-      const squash = entity.asset.assetId.includes("sandbag") ? SANDBAG_HEIGHT / SANDBAG_SCAN_HEIGHT : 1;
+      // Scoped to the old scans on purpose: the tied-sack scans are 0.317 m tall
+      // and have to be squashed, and the hessian sandbags that replace them are
+      // already 0.15 m tall with their base at y = 0. A blanket rule would
+      // flatten those to 7 cm the day they land.
+      const squash = entity.asset.assetId.includes("sandbag.scan") ? SANDBAG_HEIGHT / SANDBAG_SCAN_HEIGHT : 1;
       loaded.setLocalScale(scale, scale * squash, scale);
       loaded.forEach((node) => {
         const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
