@@ -64,12 +64,22 @@ const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
 // shadows reach the ground at all. It is a capture setting: the level is built
 // exactly as it is, and only the lights stop casting after the scene is ready.
 const shadowsOff = argument("shadows", "on") === "off";
+// The lookup coordinates are inside the map and the flags are right, so the last
+// variable is the depth comparison itself: a bias large enough to push the
+// receiver in front of the caster erases a shadow with no error anywhere.
+const biasZeroed = argument("shadows", "on") === "bias0";
 // The ground-material bisect. The plateau slabs are the only surfaces in the
 // scene that do not receive a shadow, and their reported shadow state is
 // identical to the pit floor's, so the difference has to be in the material.
 // Each variant removes one part of it, in the order that narrows fastest.
 const groundVariant = argument("ground", "full");
-const frameSuffix = shadowsOff ? "-noshadow" : groundVariant !== "full" ? `-ground-${groundVariant}` : "";
+const frameSuffix = shadowsOff
+  ? "-noshadow"
+  : biasZeroed
+    ? "-bias0"
+    : groundVariant !== "full"
+      ? `-ground-${groundVariant}`
+      : "";
 
 const to = Number(argument("to", "99"));
 // A software rasteriser on a small box cannot always hold a 1600x900 frame in
@@ -189,6 +199,23 @@ const main = async (): Promise<void> => {
         return count;
       }, groundVariant);
       console.error(`ground variant ${groundVariant}: ${swapped} slab instance(s) re-materialled`);
+      await page.waitForTimeout(1200);
+    }
+    if (biasZeroed) {
+      const changed = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        if (engine === undefined) return 0;
+        let count = 0;
+        engine.root.forEach((node: any) => {
+          if (node.light !== undefined && node.light !== null) {
+            node.light.shadowBias = 0;
+            node.light.normalOffsetBias = 0;
+            count += 1;
+          }
+        });
+        return count;
+      });
+      console.error(`bias zeroed on ${changed} light(s)`);
       await page.waitForTimeout(1200);
     }
     if (shadowsOff) {

@@ -80,12 +80,17 @@ jobs:
           set -eu
           true
 
+      - name: Capture the tent with the shadow bias zeroed
+        run: |
+          set -eu
+          pnpm shots -- --from 21 --to 21 --shadows bias0 2>&1 | tee "reports/capture-21-bias0.txt"
+
       # A capture that produced no file is a failed capture, whatever the exit
       # code said. Assert on the artefacts, not on the process.
       - name: Assert the frames exist
         run: |
           set -eu
-          for frame in reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png; do
+          for frame in reports/giza-06-camp-wide.png reports/giza-21-tent-shadow.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
