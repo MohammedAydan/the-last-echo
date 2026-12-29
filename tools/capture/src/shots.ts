@@ -284,6 +284,23 @@ const main = async (): Promise<void> => {
           useLighting: material?.useLighting ?? null,
           noShadowBit: ((instance.shaderDefs ?? 0) & 1) !== 0,
           castShadows: instance.castShadows ?? null,
+          // The fields that could differ between a slab that receives and one
+          // that does not. The material is ruled out; these are what is left.
+          primitive: instance.mesh?.primitive?.map((p: number) => p) ?? null,
+          meshAabb: instance.mesh?.aabb === null || instance.mesh?.aabb === undefined
+            ? null
+            : { min: instance.mesh.aabb.getMin(), max: instance.mesh.aabb.getMax() },
+          count: instance.count ?? null,
+          visible: instance.visible ?? null,
+          layer: instance.layer ?? null,
+          mask: instance.mask ?? null,
+          shaderDefs: instance.shaderDefs ?? null,
+          materialBlend: material?.blendType ?? null,
+          materialDepthTest: material?.depthTest ?? null,
+          materialDepthWrite: material?.depthWrite ?? null,
+          materialUseMetalness: material?.useMetalness ?? null,
+          materialCull: material?.cull ?? null,
+          shaderVariant: material?.shader?.variantKey ?? material?.shader?.name ?? null,
         };
       });
       return wanted;
