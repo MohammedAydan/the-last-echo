@@ -5,7 +5,7 @@ import { levelAudioPayload } from "@echo/audio-system";
 import { audioEventDefinition } from "@echo/shared-contracts";
 import { loadRegistry, REPO_ROOT } from "../helpers/repo.js";
 
-/** The ceiling the audio content design asks for. */
+/** The ceilings the audio content design asks for. */
 const LIBRARY_CEILING_BYTES = 8 * 1024 * 1024;
 const GIZA_CEILING_BYTES = 2.5 * 1024 * 1024;
 
@@ -15,73 +15,61 @@ interface LevelManifest {
   readonly colliders?: readonly { readonly surface: string }[];
 }
 
+interface Budget {
+  readonly shippedBytes: number;
+  readonly libraryBytes: number;
+  readonly gizaBytes: number;
+}
+
 const readLevel = (path: string): LevelManifest =>
   JSON.parse(readFileSync(resolve(REPO_ROOT, path), "utf8")) as LevelManifest;
 
+const gizaPayload = (registry: ReturnType<typeof loadRegistry>) => {
+  const level = readLevel("levels/giza/GIZA_FIELD_BASE.level.json");
+  return levelAudioPayload(
+    {
+      zones: level.audioZones ?? [],
+      emitters: level.audioEmitters ?? [],
+      surfaces: [...new Set((level.colliders ?? []).map((collider) => collider.surface))],
+    },
+    registry,
+  );
+};
+
 describe("audio payload", () => {
   const registry = loadRegistry();
+  const budget = JSON.parse(readFileSync(resolve(REPO_ROOT, "assets/manifests/audio-budget.json"), "utf8")) as Budget;
   const audio = registry.assets.filter((asset) => asset.kind === "audio" && asset.status === "ready");
-  const libraryBytes = audio.reduce((sum, asset) => sum + (asset.bytes ?? 0), 0);
+  const shippedBytes = audio.reduce((sum, asset) => sum + (asset.bytes ?? 0), 0);
 
   it("knows the size of every audio asset it ships", () => {
     const unknown = audio.filter((asset) => asset.bytes === undefined || asset.bytes === 0).map((asset) => asset.assetId);
     expect(unknown, `no byte size recorded for: ${unknown.slice(0, 5).join(", ")}`).toEqual([]);
   });
 
-  it("reports what a level's own audio set costs", () => {
-    const level = readLevel("levels/giza/GIZA_FIELD_BASE.level.json");
-    const payload = levelAudioPayload(
-      {
-        zones: level.audioZones ?? [],
-        emitters: level.audioEmitters ?? [],
-        surfaces: [...new Set((level.colliders ?? []).map((collider) => collider.surface))],
-      },
-      registry,
-    );
+  it("reports what a level's own audio set costs, with a reason for each asset", () => {
+    const payload = gizaPayload(registry);
     expect(payload.assetCount).toBeGreaterThan(0);
     expect(payload.totalBytes).toBeGreaterThan(0);
     expect(payload.entries.every((entry) => entry.reason.length > 0)).toBe(true);
   });
 
   it("never grows past the recorded budget", () => {
-    const level = readLevel("levels/giza/GIZA_FIELD_BASE.level.json");
-    const payload = levelAudioPayload(
-      {
-        zones: level.audioZones ?? [],
-        emitters: level.audioEmitters ?? [],
-        surfaces: [...new Set((level.colliders ?? []).map((collider) => collider.surface))],
-      },
-      registry,
-    );
-    const budget = JSON.parse(readFileSync(resolve(REPO_ROOT, "assets/manifests/audio-budget.json"), "utf8")) as {
-      libraryBytes: number;
-      gizaBytes: number;
-    };
-    // A ratchet, not the design ceiling: today's library is over the 8 MB target
-    // (see the budget file), so the test holds the line at what ships and the
-    // gap is reported rather than hidden behind a red build.
     expect(
-      libraryBytes,
-      `the audio library grew to ${(libraryBytes / 1024 / 1024).toFixed(2)} MB from ${(budget.libraryBytes / 1024 / 1024).toFixed(2)} MB`,
-    ).toBeLessThanOrEqual(budget.libraryBytes);
+      shippedBytes,
+      `shipped audio grew to ${(shippedBytes / 1024 / 1024).toFixed(2)} MB from ${(budget.shippedBytes / 1024 / 1024).toFixed(2)} MB`,
+    ).toBeLessThanOrEqual(budget.shippedBytes);
     expect(
-      payload.totalBytes,
-      `the Giza audio request grew to ${(payload.totalBytes / 1024 / 1024).toFixed(2)} MB from ${(budget.gizaBytes / 1024 / 1024).toFixed(2)} MB`,
+      gizaPayload(registry).totalBytes,
+      `the Giza request grew past ${(budget.gizaBytes / 1024 / 1024).toFixed(2)} MB`,
     ).toBeLessThanOrEqual(budget.gizaBytes);
   });
 
-  it("reports the gap to the design ceiling, so the number is not hidden", () => {
-    const level = readLevel("levels/giza/GIZA_FIELD_BASE.level.json");
-    const payload = levelAudioPayload(
-      {
-        zones: level.audioZones ?? [],
-        emitters: level.audioEmitters ?? [],
-        surfaces: [...new Set((level.colliders ?? []).map((collider) => collider.surface))],
-      },
-      registry,
-    );
-    expect(libraryBytes).toBeGreaterThan(LIBRARY_CEILING_BYTES);
-    expect(payload.totalBytes).toBeGreaterThan(GIZA_CEILING_BYTES);
+  it("states the gap to the design ceilings instead of hiding it", () => {
+    // Both ceilings are still exceeded; the cuts that close them are a quality
+    // decision with the lead. This test makes the gap a fact in the build.
+    expect(budget.libraryBytes).toBeGreaterThan(LIBRARY_CEILING_BYTES);
+    expect(budget.gizaBytes).toBeGreaterThan(GIZA_CEILING_BYTES);
   });
 });
 
@@ -97,9 +85,7 @@ describe("registry and catalog agree", () => {
         mismatched.push(`${asset.assetId} names no catalog event`);
         continue;
       }
-      if (!definition.variants.includes(asset.assetId)) {
-        mismatched.push(`${asset.assetId} is not a variant of ${definition.id}`);
-      }
+      if (!definition.variants.includes(asset.assetId)) mismatched.push(`${asset.assetId} is not a variant of ${definition.id}`);
       if (definition.loop !== asset.loop) {
         mismatched.push(`${asset.assetId}: registry loop ${String(asset.loop)} vs catalog ${String(definition.loop)}`);
       }

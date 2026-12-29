@@ -366,6 +366,13 @@ importers:
         version: 7.1.2
 
   tools/audio:
+    dependencies:
+      '@echo/audio-system':
+        specifier: workspace:*
+        version: link:../../packages/audio-system
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../../packages/shared-contracts
     devDependencies:
       '@types/node':
         specifier: 26.6.12
