@@ -10,7 +10,7 @@ import { CollisionWorld, PlayerController, IDLE_INPUT, type PlayerInput, type Pl
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
-import { wallColliders } from "@echo/support";
+import { temporaryAccess, wallColliders } from "@echo/support";
 
 export interface PlayerRuntime {
   readonly controller: PlayerController;
@@ -53,7 +53,16 @@ export const createPlayerRuntime = (options: {
     max: box.max,
     surface: "stone" as const,
   }));
-  const colliders = [...authored, ...walls];
+  // A temporary way down into the excavation until the stone stairs land. It is
+  // generated from the level's own structure rectangle and it disappears on its
+  // own the moment the level contains the real stairs.
+  const access = temporaryAccess(level.manifest.structures ?? []).map((box) => ({
+    id: box.id,
+    min: box.min,
+    max: box.max,
+    surface: "stone" as const,
+  }));
+  const colliders = [...authored, ...walls, ...access];
   const world = new CollisionWorld(colliders);
 
   const interactables = level.entities

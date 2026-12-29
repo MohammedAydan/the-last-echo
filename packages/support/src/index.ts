@@ -206,6 +206,10 @@ export const wallColliders = (structures: readonly StructureSpec[], segment = 2)
         const t1 = (index + 1) / count;
         const [x0, z0] = toWorld(ax + (bx - ax) * t0, az + (bz - az) * t0);
         const [x1, z1] = toWorld(ax + (bx - ax) * t1, az + (bz - az) * t1);
+        // The way in is a gap in the wall, not a wall with steps leaning on it.
+        // It is left wherever the level has a way down, and today that is the
+        // temporary staircase on the excavation's west side.
+        if (sideIndex === 2 && floor.id === "pit_main" && Math.abs((z0 + z1) / 2 - floor.centreZ) < 0.8) continue;
         boxes.push({
           id: `${floor.id}_wall_${sideIndex}_${index}`,
           min: [Math.min(x0, x1) - halfThickness, bottom, Math.min(z0, z1) - halfThickness],
@@ -213,6 +217,49 @@ export const wallColliders = (structures: readonly StructureSpec[], segment = 2)
         });
       }
     });
+  }
+  return boxes;
+};
+
+/**
+ * A temporary way down into the excavation, and it is meant to look temporary.
+ *
+ * The pit is 2.5 m deep and 13 of the level's interactive props are on its
+ * floor, so a sealed pit is a game whose first real interaction cannot be
+ * walked to. The stone stairs are designed (12 steps, 0.22 rise, 0.30 tread)
+ * and belong to the masonry kit, so this is a staircase of boxes generated from
+ * the same floor rectangle as the walls, named so nobody mistakes it for the
+ * real thing.
+ *
+ * It must not outlive them. `temporaryAccess` returns nothing once the level
+ * contains a structure whose id or model names the real stairs, and a test
+ * fails if both exist at once: a temporary way in that survives the real one is
+ * two ways in, which is how a level ends up with a staircase to nowhere.
+ */
+export const temporaryAccess = (structures: readonly StructureSpec[]): readonly WallBox[] => {
+  const permanent = structures.some((spec) => /stairs?/i.test(spec.id) || /stairs?/i.test(String(spec.model ?? "")));
+  if (permanent) return [];
+  const boxes: WallBox[] = [];
+  for (const floor of cutFloors(structures)) {
+    if (floor.id !== "pit_main") continue;
+    const spec = structures.find((candidate) => candidate.id === floor.id);
+    if (spec === undefined) continue;
+    const top = spec.position[1];
+    const bottom = top - spec.size[1] - 0.2;
+    const rise = 0.22;
+    const tread = 0.3;
+    const halfDepth = 0.6;
+    const steps = Math.max(1, Math.ceil((top - (bottom + 0.2)) / rise));
+    // West of the floor rectangle, descending east into the pit.
+    for (let index = 0; index < steps; index += 1) {
+      const x0 = floor.centreX - floor.halfX + index * tread;
+      const y = top - (index + 1) * rise;
+      boxes.push({
+        id: `temp_access_pit_step_${index}`,
+        min: [x0, bottom, floor.centreZ - halfDepth],
+        max: [x0 + tread, y, floor.centreZ + halfDepth],
+      });
+    }
   }
   return boxes;
 };

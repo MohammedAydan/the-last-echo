@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CollisionWorld } from "@echo/gameplay";
-import { cutFloors, supportContext, supportAt, wallColliders } from "@echo/support";
+import { cutFloors, supportContext, supportAt, temporaryAccess, wallColliders } from "@echo/support";
 import { typedGizaLevel } from "../helpers/repo.js";
 
 const level = typedGizaLevel();
@@ -60,5 +60,33 @@ describe("cut walls", () => {
     const floorY = supportAt(trench.centreX, trench.centreZ, support);
     expect(world.blocked(trench.centreX, trench.centreZ, 0.35, floorY, 1.8)).toBe(false);
     expect(world.blocked(trench.centreX, trench.centreZ - trench.halfZ + 0.1, 0.35, floorY, 1.8)).toBe(true);
+  });
+});
+
+describe("the temporary way into the pit", () => {
+  const access = temporaryAccess(structures);
+
+  it("descends in steps a player can walk down", () => {
+    expect(access.length).toBeGreaterThan(8);
+    const tops = access.map((box) => box.max[1]);
+    for (let index = 1; index < tops.length; index += 1) {
+      expect(tops[index] as number).toBeLessThan(tops[index - 1] as number);
+      expect((tops[index - 1] as number) - (tops[index] as number)).toBeLessThanOrEqual(0.3);
+    }
+    // The first step is a step, not a drop from the ledge, and the last one is
+    // the floor.
+    expect(Math.abs((tops[0] as number) - 0)).toBeLessThanOrEqual(0.3);
+    const pit = cutFloors(structures).find((floor) => floor.id === "pit_main");
+    if (pit === undefined) throw new Error("no pit");
+    // The last step meets the floor where the step actually is, not where the
+    // pit's centre is: the floor is a bowl, so those are different heights.
+    const last = access[access.length - 1]!;
+    const floorThere = supportAt((last.min[0] + last.max[0]) / 2, pit.centreZ, support);
+    expect(Math.abs((last.max[1] as number) - floorThere)).toBeLessThan(0.35);
+  });
+
+  it("is not there once the real stairs exist", () => {
+    const withStairs = [...structures, { ...structures[0]!, id: "stairs_pit_stone" } as (typeof structures)[number]];
+    expect(temporaryAccess(withStairs)).toHaveLength(0);
   });
 });
