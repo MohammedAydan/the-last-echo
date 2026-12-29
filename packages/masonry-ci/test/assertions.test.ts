@@ -14,7 +14,7 @@ import {
   assertNormalsOutward,
   assertPiece,
   assertUvDensityPerFace
-} from '../src/assertions.js';
+} from '@echo/masonry-ci';
 import { cloneMesh, generateBox, makeBox, makePiece, makeStepped } from './fixtures.js';
 
 /** The real set, from @echo/shared-contracts' level-manifest.ts. */

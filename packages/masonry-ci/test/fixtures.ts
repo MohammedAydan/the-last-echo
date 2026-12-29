@@ -4,7 +4,7 @@
 // tagged plain, one sandstone material. It is manifold after welding, has
 // positive volume, and its LOD chain hits the required ratios.
 
-import type { Piece, PieceMesh } from '../src/types.js';
+import type { Piece, PieceMesh } from '@echo/masonry-ci';
 
 export interface BoxOptions {
   id?: string;

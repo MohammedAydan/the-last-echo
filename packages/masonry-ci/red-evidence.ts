@@ -13,8 +13,8 @@ import {
   assertNormalsOutward,
   assertPiece,
   assertUvDensityPerFace
-} from '../src/assertions.js';
-import { cloneMesh, generateBox, makeBox, makePiece, makeStepped } from '../test/fixtures.js';
+} from '@echo/masonry-ci';
+import { cloneMesh, generateBox, makeBox, makePiece, makeStepped } from './test/fixtures.js';
 
 /** The real set: @echo/shared-contracts' level-manifest.ts, re-exported from @echo/masonry. */
 const KINDS = ['cut-edge', 'cut-floor', 'sampled', 'fallback-0.44', 'stacked'];

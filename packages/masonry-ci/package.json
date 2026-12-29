@@ -3,7 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The masonry kit's CI assertions: nine guards, every one proved red against a deliberately broken input before it goes green. Its own package because it is a checker of the kit's output, not part of the kit.",
+  "description": "The masonry kit's CI assertions: nine guards, every one proved red against a deliberately broken input before it goes green. A checker of the kit's output, not part of the kit.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@echo/masonry": "workspace:*"
+  },
   "scripts": {
     "typecheck": "tsc -b",
     "test": "vitest run",
