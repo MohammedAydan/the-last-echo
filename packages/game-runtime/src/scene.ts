@@ -230,7 +230,21 @@ export const buildScene = (
   // One surface for the whole level: the clipmap draws it and every prop is
   // placed on it. Two answers to "where is the ground" is how a prop ends up
   // 2.5 cm under the mesh it is standing on.
-  const plateauHeight = groundSurface(support, rippleOnly);
+  const surfaceHeight = groundSurface(support, rippleOnly);
+  // A dune lip just inside the rim, so the plateau edge reads as a ridge rather
+  // than as a rule. It is exactly zero at the boundary, so the far ground still
+  // meets the plateau at y = 0 on the line it is supposed to meet it on, and it
+  // fades out by 34 m in. Nothing in the level stands nearer than |x| 29 or
+  // |z| 19, so no placement and no support query can be moved by it.
+  const edgeRidge = (x: number, z: number): number => {
+    const inside = Math.min(bounds.x / 2 - Math.abs(x), bounds.z / 2 - Math.abs(z));
+    if (inside <= 0 || inside > 34) return 0;
+    const rise = smoothstep(0, 5, inside);
+    const fall = 1 - smoothstep(18, 34, inside);
+    const along = fbm(x / 60, z / 60, 3, 2, 71.9);
+    return (1.2 + 2.4 * along) * rise * fall;
+  };
+  const plateauHeight = (x: number, z: number): number => surfaceHeight(x, z) + edgeRidge(x, z);
 
   const groundCells = level.manifest.environment?.groundCells;
   // Two ground paths, one switch: a clipmap that spends vertices where the
