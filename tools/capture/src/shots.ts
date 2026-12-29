@@ -86,6 +86,10 @@ const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "slab");
 const groundQuery = `&ground=${ground}`;
+// The sun-tinted volumetric fog lives in the camera frame, so it only exists
+// with the post stack on; the material fog is drawn either way.
+const fog = argument("fog", "");
+const fogQuery = fog === "" ? "" : `&fog=${fog}`;
 const to = Number(argument("to", "99"));
 // A software rasteriser on a small box cannot always hold a 1600x900 frame in
 // memory long enough to screenshot it. The size is a capture setting, never a
@@ -186,7 +190,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${fogQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
