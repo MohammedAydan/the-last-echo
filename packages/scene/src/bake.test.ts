@@ -193,6 +193,83 @@ describe("bakeLevel", () => {
     expect(result.error[0]?.message).toContain("x");
   });
 
+  it("packs audio emitters, applying zero gain where absent meant zero", () => {
+    const level = {
+      ...storage,
+      audioEmitters: [
+        { id: "generator_hum", event: "audio.ambience.generator", position: [-6.4, 0.9, 12.6], loop: true },
+      ],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.audioEmitters).toEqual([
+      {
+        id: "generator_hum",
+        event: "audio.ambience.generator",
+        position: [-6.4, 0.9, 12.6],
+        loop: true,
+        gainDb: 0,
+      },
+    ]);
+  });
+
+  it("leaves maxDistance absent, because absent means inherit and a number does not", () => {
+    const withDistance = {
+      ...storage,
+      audioEmitters: [
+        { id: "a", event: "audio.ambience.wind", position: [0, 0, 0], loop: false, maxDistance: 26 },
+        { id: "b", event: "audio.ambience.wind", position: [0, 0, 0], loop: false },
+      ],
+    };
+    const result = bakeLevel(withDistance);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const a = result.value.audioEmitters.find((emitter) => emitter.id === "a");
+    const b = result.value.audioEmitters.find((emitter) => emitter.id === "b");
+    expect(a?.maxDistance).toBe(26);
+    // The runtime reads `emitter.maxDistance ?? definition.maxDistance`: filling in a
+    // number here would cut the sound off at a range the level never asked for.
+    expect(b === undefined ? "missing" : "maxDistance" in b).toBe(false);
+  });
+
+  it("keeps a written gain and sorts emitters by id", () => {
+    const level = {
+      ...storage,
+      audioEmitters: [
+        { id: "z_second", event: "audio.ambience.camp", position: [0, 0, 0], loop: false, gainDb: -9 },
+        { id: "a_first", event: "audio.ambience.camp", position: [0, 0, 0], loop: false },
+      ],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.audioEmitters.map((emitter) => emitter.id)).toEqual(["a_first", "z_second"]);
+    expect(result.value.audioEmitters[1]?.gainDb).toBe(-9);
+  });
+
+  it("rejects an emitter with no loop flag, which the contract requires", () => {
+    const level = {
+      ...storage,
+      audioEmitters: [{ id: "x", event: "audio.ambience.camp", position: [0, 0, 0] }],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.missing-loop");
+  });
+
+  it("rejects a maxDistance of zero or less", () => {
+    const level = {
+      ...storage,
+      audioEmitters: [{ id: "x", event: "audio.ambience.camp", position: [0, 0, 0], loop: false, maxDistance: 0 }],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.bad-max-distance");
+  });
+
   it("leaves rest out entirely when everything is packed", () => {
     const result = bakeLevel(storage);
     expect(result.ok).toBe(true);

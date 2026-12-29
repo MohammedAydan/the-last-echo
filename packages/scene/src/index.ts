@@ -10,6 +10,7 @@ export { loadBakedLevel, type LoadBakedResult } from "./load.js";
 export { summarizeUnpacked, type UnpackedSummary } from "./unpacked.js";
 export {
   BAKED_FORMAT_VERSION,
+  type BakedAudioEmitter,
   type BakedAudioZone,
   type BakedAudioZoneShape,
   type BakedCollider,

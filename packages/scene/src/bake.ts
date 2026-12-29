@@ -14,6 +14,7 @@
 import { err, issue, joinPath, ok, type ContractIssue, type Result } from "@echo/shared-contracts";
 import { migrateStorage } from "@echo/level-loader";
 import { packAudioZones } from "./pack/audio-zones.js";
+import { packAudioEmitters } from "./pack/audio-emitters.js";
 import { packColliders } from "./pack/colliders.js";
 import {
   BAKED_FORMAT_VERSION,
@@ -33,7 +34,7 @@ const numberOf = (value: unknown, fallback: number): number =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
 /** Keys the bake owns. Everything else is carried through in `rest`. */
-const PACKED = new Set(["entities", "structures", "audioZones", "colliders"]);
+const PACKED = new Set(["entities", "structures", "audioZones", "colliders", "audioEmitters"]);
 
 const compareIds = (a: { id: string }, b: { id: string }): number =>
   a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
@@ -73,6 +74,9 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
 
   const colliders = packColliders(document.colliders);
   if (!colliders.ok) issues.push(...colliders.error);
+
+  const emitters = packAudioEmitters(document.audioEmitters);
+  if (!emitters.ok) issues.push(...emitters.error);
 
   const rawStructures = document.structures ?? [];
   if (!Array.isArray(rawStructures)) {
@@ -195,6 +199,7 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
     structures: bakedStructures,
     audioZones: zones.ok ? zones.value : [],
     colliders: colliders.ok ? colliders.value : [],
+    audioEmitters: emitters.ok ? emitters.value : [],
     // Absent, not empty: an empty object is a promise that something goes in it.
     ...(Object.keys(rest).length === 0 ? {} : { rest }),
   });

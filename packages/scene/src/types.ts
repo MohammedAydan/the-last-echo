@@ -39,6 +39,22 @@ export interface BakedAudioZone {
   readonly profile: string;
 }
 
+export interface BakedAudioEmitter {
+  readonly id: string;
+  /** A catalog id from the audio contract, never a file. */
+  readonly event: string;
+  readonly position: readonly [number, number, number];
+  readonly loop: boolean;
+  /** Offset from the catalog gain in dB; already zero, which is what absent meant. */
+  readonly gainDb: number;
+  /**
+   * Left absent on purpose when the level did not set it: absent means "inherit
+   * the distance from the event definition", which is a different thing from a
+   * number, and filling one in would cut the sound off at a range nobody chose.
+   */
+  readonly maxDistance?: number;
+}
+
 export interface BakedCollider {
   readonly id: string;
   readonly min: readonly [number, number, number];
@@ -67,9 +83,10 @@ export interface BakedLevel {
   readonly structures: readonly BakedStructure[];
   readonly audioZones: readonly BakedAudioZone[];
   readonly colliders: readonly BakedCollider[];
+  readonly audioEmitters: readonly BakedAudioEmitter[];
   /**
-   * Collections the bake does not pack yet: story triggers, emitters and the
-   * environment block. Carried through unchanged so nothing is lost, and
+   * Collections the bake does not pack yet: story triggers, the asset pack list
+   * and the level header. Carried through unchanged so nothing is lost, and
    * each one leaves this field in its own commit as its packing rules are written.
    * The field is **absent** when everything is packed: an empty `rest` would be a
    * promise that something else goes in it.
