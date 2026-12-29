@@ -256,6 +256,19 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
 
+  packages/assets:
+    dependencies:
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
   packages/audio-system:
     dependencies:
       '@echo/shared-contracts':
@@ -453,6 +466,9 @@ importers:
 
   tools/assets:
     dependencies:
+      '@echo/assets':
+        specifier: workspace:*
+        version: link:../../packages/assets
       '@echo/shared-contracts':
         specifier: workspace:*
         version: link:../../packages/shared-contracts
