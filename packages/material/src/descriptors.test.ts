@@ -87,7 +87,11 @@ describe("the material library", () => {
     // vertex. A descriptor added here without a mesh behind it makes the source
     // of truth false.
     const tinted = MATERIALS.filter((material) => material.vertexColour === "rgb").map((material) => material.id);
-    expect(tinted).toEqual(["floorDirt", "canvasCloth"]);
+    // Sorted, because the assertion is about which materials declare a channel
+    // and not about the order they appear in the library. The unsorted form
+    // passed until the library gained a material ahead of these two and then
+    // failed on the ordering rather than on the fact.
+    expect(tinted.sort()).toEqual(["canvasCloth", "floorDirt"]);
   });
 
   it("keeps the reference colours the surfaces are generated from", () => {
