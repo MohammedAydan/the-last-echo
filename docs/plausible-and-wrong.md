@@ -134,6 +134,28 @@ A rebase refused to start. The reflex was `git rebase --abort`. It moved `HEAD` 
 
 **The tell:** **an abort is a write.** It is not an undo, and it does not restore "the state before the command I just ran" — it restores whatever the repository thinks the operation started from, which may be older than the thing you were protecting. **Before any abort or reset, know the SHA you are standing on and the SHA you want to end on.** On a branch with no remote to compare against, `git log` is the only witness, and it has to be read before the write, not after.
 
+### 20. A signature that returns the answer minus what the caller needs
+
+`CollisionWorld.surfaceAt` returned a surface kind. Anything that was not a collider returned `"sand"` — including the pit floor, the spoil heap and the trench floor. The cause was one type: the scene's ground was `(x, z) => number`, a height function, so **the surface kind was discarded at the boundary** even though the renderer already had `GroundSurface { kind, material }` regions for the plateau, the trampled clearing and the mud pools.
+
+Nothing errored. Every caller got a plausible string.
+
+**The tell:** a function whose return type is narrower than the question its callers are asking. **A height is not a ground sample.** When the answer a caller needs is being reduced to the one field someone happened to have at hand, the fallback is silently plausible — which is the worst kind of fallback. Pass the sample, not the field.
+
+### 21. Two textures at a commensurate ratio read as one texture
+
+The ground's detail normal sat at exactly **four** repeats of the base tile. Two textures, two scales, and the eye saw **one texture at the base period** — a countable 1.2 m repeat across the whole foreground, which was the loudest defect in every frame.
+
+Move the detail to **3.7×** and the grids coincide every tenth tile instead of every one: the countable repeat goes to **12 m**. The detail size barely moves, 0.30 → 0.32 m.
+
+**The tell:** an integer ratio between two procedural scales. **Commensurate scales are the same scale wearing a disguise.** Where the engine offers no rotation, an incommensurate ratio is the lever.
+
+### 22. `git add -A` swept a held file into a commit
+
+A file that was deliberately being held back was staged and committed by a `git add -A`, three commits before the commit that would have justified it. It was dead code, so nothing behaved wrongly — but the file landed early and the reason for holding it was lost.
+
+**The tell:** **`git add -A` is a write, and it stages everything, including what you decided not to send.** Stage by name. An abort and a `add -A` are both writes that reach further than the step they appear to be.
+
 ---
 
 ## The rules, collected
@@ -153,6 +175,9 @@ A rebase refused to start. The reflex was `git rebase --abort`. It moved `HEAD` 
 13. **A patch is a fix only when it is on the branch that will merge.** Name the SHA and confirm it is the head.
 14. **Assert the difference, not the presence.** A map, a shadow, a normal — check that turning it off changes the pixel, and by how much. Presence is a statistic; difference is evidence.
 15. **An abort is a write.** Before an abort or a reset, know the SHA you are on and the SHA you want to end on. A branch with no remote has `git log` as its only witness, and it must be read before the write.
+16. **A return type narrower than the caller's question is a silent fallback.** Pass the sample, not the one field that was handy.
+17. **Two procedural scales at an integer ratio are one scale.** Break the ratio or accept a repeat.
+18. **`git add -A` is a write.** Stage by name. It stages what you decided to hold, not only what you decided to send.
 
 ---
 
@@ -160,8 +185,8 @@ A rebase refused to start. The reflex was `git rebase --abort`. It moved `HEAD` 
 
 Look at the split honestly:
 
-- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19.
-- **Found by looking at a frame:** 8, 10, 11, 12, 16.
+- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19, 20, 22.
+- **Found by looking at a frame:** 8, 10, 11, 12, 16, 21.
 
 The second list is shorter and it is the one that matters, because **not one of those five was findable by reading code.** A gloss map that reads backwards compiles. A detail normal doing the wrong thing is a valid texture. A canvas that premultiplies alpha is a texture that loads. A camera inside a wall renders a frame. An SSAO radius at the wrong scale is an effect that runs.
 
