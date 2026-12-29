@@ -44,6 +44,14 @@ export interface RunParams {
   readonly name: string;
   /** Which way the run is laid; -1 starts at the far end. */
   readonly direction?: 1 | -1;
+  /** Run of each block's outer face over its height; 0 is an ashlar run. */
+  readonly batter?: number;
+  /**
+   * Front-to-back depth of each block, when the placement's footprint knows it
+   * better than the course does: a casing block is cut 1.40 m deep so the seked
+   * fits behind a 0.25 m back, where the course's own depth is 0.93 m.
+   */
+  readonly depth?: number;
 }
 
 export interface RunBlock {
@@ -75,7 +83,7 @@ export const runBlocks = (params: RunParams): readonly RunBlock[] => {
       centreX: direction * (laid + wanted / 2),
       length: wanted,
       height: course.height,
-      depth: course.depth,
+      depth: params.depth ?? course.depth,
       index,
     });
     laid += wanted + JOINT;
@@ -103,7 +111,12 @@ export const runMesh = (params: RunParams, surface: BlockSurface): MeshData => {
   const builder = new MeshBuilder(surface.uvTileM, surface.amplitudeM, [surface.texture]);
   const material = builder.material(surface.texture);
   for (const block of runBlocks(params)) {
-    const faces = blockFaces({ length: block.length, height: block.height, depth: block.depth });
+    const faces = blockFaces({
+      length: block.length,
+      height: block.height,
+      depth: block.depth,
+      batter: params.batter ?? 0,
+    });
     for (const face of faces) {
       builder.addFace(
         {

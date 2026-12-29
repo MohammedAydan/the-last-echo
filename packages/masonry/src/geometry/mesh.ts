@@ -262,3 +262,32 @@ export const verifyMesh = (mesh: MeshData): readonly MeshProblem[] => {
 
   return problems;
 };
+
+/**
+ * A built mesh moved into the world: translated, and yawed about its own y.
+ *
+ * The kit's pieces sit at yaw 0 or 90 degrees because the collision world has no
+ * oriented boxes, so the transform is one quarter turn at most and the normals
+ * move with it.
+ */
+export const placeMesh = (mesh: MeshData, offset: Vec3, yawDegrees = 0): MeshData => {
+  const turn = ((yawDegrees % 360) + 360) % 360;
+  const cos = Math.round(Math.cos((turn * Math.PI) / 180));
+  const sin = Math.round(Math.sin((turn * Math.PI) / 180));
+  const positions = new Float32Array(mesh.positions.length);
+  const normals = new Float32Array(mesh.normals.length);
+  for (let index = 0; index < mesh.positions.length; index += 3) {
+    const x = mesh.positions[index] as number;
+    const y = mesh.positions[index + 1] as number;
+    const z = mesh.positions[index + 2] as number;
+    positions[index] = x * cos + z * sin + offset[0];
+    positions[index + 1] = y + offset[1];
+    positions[index + 2] = -x * sin + z * cos + offset[2];
+    const nx = mesh.normals[index] as number;
+    const nz = mesh.normals[index + 2] as number;
+    normals[index] = nx * cos + nz * sin;
+    normals[index + 1] = mesh.normals[index + 1] as number;
+    normals[index + 2] = -nx * sin + nz * cos;
+  }
+  return { ...mesh, positions, normals };
+};

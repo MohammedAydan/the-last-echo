@@ -1,0 +1,128 @@
+/**
+ * The batch's pieces, placed where they were measured and grouped for merging.
+ *
+ * Every number here comes from `PLACEMENTS`, which came from sampling the ground
+ * at each footprint. Nothing in this file decides where a piece stands; it turns
+ * a placement and a course into a mesh and the boxes a collider needs.
+ *
+ * Colliders are generated from the piece's own parameters and sit on top of the
+ * cut floors and walls that already exist: no kit collider is a floor and none
+ * is a cut wall, and the lowest one is the base of the piece it belongs to.
+ */
+import { coursesFor, type Course } from "../course.js";
+import { PLACEMENTS, STAIR_RISER, type MasonryPlacement } from "../placements.js";
+import { surfaceFor, type PieceSurface } from "../channels.js";
+import { batterFor, type BlockSurface } from "./block.js";
+import { placeMesh, type MeshData, type Vec3 } from "./mesh.js";
+import { runBlocks, runMesh } from "./run.js";
+import { stairBoxes, stairMesh } from "./step.js";
+
+export interface Aabb {
+  readonly min: Vec3;
+  readonly max: Vec3;
+}
+
+export interface GroupPiece {
+  /** The placement's id, so a draw call can be traced back to a measured piece. */
+  readonly id: string;
+  /** Which merged mesh this piece is drawn in. One group is one draw call. */
+  readonly group: string;
+  /** World space, ready to merge. */
+  readonly mesh: MeshData;
+  readonly colliders: readonly Aabb[];
+}
+
+const placementById = (id: string): MasonryPlacement => {
+  const found = PLACEMENTS.find((piece) => piece.id === id);
+  if (found === undefined) throw new Error(`groups: no placement named ${id}`);
+  return found;
+};
+
+const blockSurface = (surface: PieceSurface, uvBreakOffset = 0): BlockSurface => ({
+  texture: surface.texture,
+  uvTileM: surface.uvTileM,
+  amplitudeM: surface.amplitudeM ?? 0,
+  tint: [0.78 + uvBreakOffset, 0.75, 0.67],
+});
+
+/** A run of one course filling a placement's footprint, and the boxes it collides with. */
+const coursePiece = (
+  id: string,
+  courseIndex: number,
+  group: string,
+  batter = true,
+): GroupPiece => {
+  const placement = placementById(id);
+  const surface = surfaceFor(placement.asset);
+  const course: Course = coursesFor(2.8)[courseIndex] as Course;
+  const [x0, z0, x1, z1] = placement.footprint;
+  const length = x1 - x0;
+  // The footprint is the measured truth for how deep a piece is: the casing's
+  // 1.40 m carries the seked's 1.147 m of run and a 0.25 m back behind it.
+  const depth = z1 - z0;
+  const slope = batter ? batterFor(course.height, depth) : { run: 0 };
+  const mesh = runMesh({ length, course, name: id, batter: slope.run, depth }, blockSurface(surface));
+  const blocks = runBlocks({ length, course, name: id });
+  const base = placement.position[1];
+  const centreZ = z1 - depth / 2;
+
+  return {
+    id,
+    group,
+    mesh: placeMesh(mesh, [x0, base, centreZ], placement.yaw),
+    colliders: blocks.map((block) => {
+      const from = x0 + (block.centreX - block.length / 2);
+      return {
+        min: [from, base, z1 - depth] as Vec3,
+        max: [from + block.length, base + block.height, z1] as Vec3,
+      };
+    }),
+  };
+};
+
+/** The stair: one mesh for the flight, one collider per step. */
+export const stairPiece = (): GroupPiece => {
+  const placement = placementById("masonry_stairs_pit_w");
+  const surface = surfaceFor(placement.asset);
+  const [x0, z0, x1, z1] = placement.footprint;
+  const width = z1 - z0;
+  const rise = STAIR_RISER;
+  const count = 12;
+  const tread = (x1 - x0) / count;
+  const params = { width, rise, tread, count };
+  const mesh = stairMesh(params, blockSurface(surface));
+  const base = placement.position[1];
+  const centreZ = (z0 + z1) / 2;
+
+  return {
+    id: placement.id,
+    group: "steps",
+    mesh: placeMesh(mesh, [x0, base, centreZ], placement.yaw),
+    colliders: stairBoxes(params).map((box) => ({
+      min: [x0 + box.min[0], base + box.min[1], centreZ + box.min[2]] as Vec3,
+      max: [x0 + box.max[0], base + box.max[1], centreZ + box.max[2]] as Vec3,
+    })),
+  };
+};
+
+/**
+ * The batch: the two casing courses, the three ashlar runs and the stair.
+ *
+ * The casing's upper course is battered from the course below it rather than
+ * from the ground, which is why it is `stacked` and why its base is the lower
+ * course's top rather than a sample.
+ */
+export const BATCH: readonly GroupPiece[] = [
+  coursePiece("masonry_casing_lower", 0, "casing-lower"),
+  coursePiece("masonry_casing_upper", 1, "casing-upper"),
+  coursePiece("masonry_ashlar_a", 0, "ashlar-a", false),
+  coursePiece("masonry_ashlar_b", 0, "ashlar-b", false),
+  coursePiece("masonry_ashlar_c", 0, "ashlar-c", false),
+  stairPiece(),
+];
+
+/** How many draw calls the batch costs: one per merge group, before chert splits. */
+export const batchDrawCalls = (): number => new Set(BATCH.map((piece) => piece.group)).size;
+
+/** Every collider in the batch, flattened. */
+export const batchColliders = (): readonly Aabb[] => BATCH.flatMap((piece) => piece.colliders);
