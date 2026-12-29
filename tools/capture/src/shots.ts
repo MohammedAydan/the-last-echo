@@ -290,8 +290,15 @@ const main = async (): Promise<void> => {
     if (consoleErrors.length > 0) console.error(`console errors before capture: ${JSON.stringify(consoleErrors.slice(0, 8))}`);
     const shots: string[] = [];
     const started = Date.now();
-    for (const [index, viewpoint] of VIEWPOINTS.entries()) {
-      if (index + 1 < from || index + 1 > to) continue;
+    for (const viewpoint of VIEWPOINTS) {
+      // `--from` and `--to` select by the viewpoint's own number, not by its
+      // position in the list. They were positions, and the list has grown
+      // entries out of order and two pairs of duplicate numbers, so a workflow
+      // asking for `--from 19 --to 19` was capturing the nineteenth entry,
+      // which is `22-seam-normal`, and writing a frame whose name no guard was
+      // looking for.
+      const number = Number(viewpoint.name.split("-")[0]);
+      if (!Number.isFinite(number) || number < from || number > to) continue;
       const yaw = yawTo(viewpoint.position, viewpoint.lookAt);
       const pitch = viewpoint.pitch ?? pitchTo(viewpoint.position, viewpoint.lookAt);
       await page.evaluate(
