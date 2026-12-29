@@ -64,7 +64,13 @@ const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
 // shadows reach the ground at all. It is a capture setting: the level is built
 // exactly as it is, and only the lights stop casting after the scene is ready.
 const shadowsOff = argument("shadows", "on") === "off";
-const frameSuffix = shadowsOff ? "-noshadow" : "";
+// The ground-material bisect. The plateau slabs are the only surfaces in the
+// scene that do not receive a shadow, and their reported shadow state is
+// identical to the pit floor's, so the difference has to be in the material.
+// Each variant removes one part of it, in the order that narrows fastest.
+const groundVariant = argument("ground", "full");
+const frameSuffix = shadowsOff ? "-noshadow" : groundVariant !== "full" ? `-ground-${groundVariant}` : "";
+
 const to = Number(argument("to", "99"));
 // A software rasteriser on a small box cannot always hold a 1600x900 frame in
 // memory long enough to screenshot it. The size is a capture setting, never a
@@ -144,6 +150,47 @@ const main = async (): Promise<void> => {
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);
+    if (groundVariant !== "full") {
+      const swapped = await page.evaluate((variant: string) => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        if (engine === undefined) return -1;
+        let count = 0;
+        engine.root.forEach((node: any) => {
+          const name = String(node.name ?? "");
+          if (!name.startsWith("ground-slab-")) return;
+          const render = node.render;
+          const instances = render?.meshInstances ?? [];
+          for (const instance of instances) {
+            const source = instance.material;
+            const material = source.clone();
+            if (variant === "plain") {
+              material.diffuseMap = null;
+              material.normalMap = null;
+              material.glossMap = null;
+              material.metalnessMap = null;
+              material.aoMap = null;
+              material.diffuseDetailMap = null;
+              material.diffuseVertexColor = false;
+              material.diffuse = source.diffuse.clone();
+            } else if (variant === "base") {
+              material.diffuseDetailMap = null;
+              material.diffuseVertexColor = false;
+            } else if (variant === "detail") {
+              material.diffuseVertexColor = false;
+            } else if (variant === "vertex") {
+              material.diffuseDetailMap = null;
+              material.diffuseVertexColor = true;
+            }
+            material.update();
+            instance.material = material;
+            count += 1;
+          }
+        });
+        return count;
+      }, groundVariant);
+      console.error(`ground variant ${groundVariant}: ${swapped} slab instance(s) re-materialled`);
+      await page.waitForTimeout(1200);
+    }
     if (shadowsOff) {
       const turnedOff = await page.evaluate(() => {
         const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];

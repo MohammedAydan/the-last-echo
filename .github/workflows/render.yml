@@ -74,6 +74,16 @@ jobs:
           set -eu
           pnpm shots -- --from 21 --to 21 2>&1 | tee "reports/capture-21.txt"
 
+      # The ground-material bisect, one frame per step: plain, then the base
+      # maps, then the detail layer, then the vertex colours. The step where the
+      # tent's shadow disappears names the culprit.
+      - name: Bisect the ground material
+        run: |
+          set -eu
+          for variant in plain base detail vertex; do
+            pnpm shots -- --from 21 --to 21 --ground "$variant" 2>&1 | tee "reports/capture-21-$variant.txt"
+          done
+
       - name: Capture the camp with the shadow pass off
         run: |
           set -eu
