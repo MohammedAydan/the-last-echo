@@ -59,7 +59,7 @@ export const typeScale = {
   title: "1.25rem",
   heading: "1.5rem",
   display: "2.25rem",
-  displayLarge: "clamp(3rem, 6vw, 5.5rem)",
+  displayLarge: "clamp(2.4rem, 4.2vw, 4.2rem)",
 } as const;
 
 export const space = {

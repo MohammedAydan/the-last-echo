@@ -82,8 +82,9 @@ export const createTitleScreen = (
   root.append(scrim(doc));
   const wrap = el(doc, "div", "e-title-screen");
   wrap.style.cssText =
-    "position:absolute; inset:0; display:grid; grid-template-rows:1fr auto; padding:clamp(2rem,6vh,5rem); align-items:end;";
+    "position:absolute; inset:0; display:grid; grid-template-rows:1fr auto; padding-block-start:clamp(2rem,7vh,5rem); padding-block-end:clamp(3rem,11vh,8rem); padding-inline:clamp(2rem,7vw,7rem); align-items:end; justify-items:start;";
   const mark = el(doc, "div", "e-title");
+  mark.style.maxWidth = "100%";
   mark.append(
     el(doc, "h1", "e-title__ar", options.strings.gameTitle),
     el(doc, "div", "e-title__rule"),
@@ -97,7 +98,7 @@ export const createTitleScreen = (
   const menu = createButton(doc, { label: options.strings.menu, variant: "quiet", onClick: options.onMenu });
   actions.append(begin, cont, settings, menu);
   const bottom = el(doc, "div");
-  bottom.style.cssText = "display:grid; gap:1rem; max-width:34rem;";
+  bottom.style.cssText = "display:grid; gap:1rem; max-width:min(34rem, 72vw);";
   bottom.append(mark, actions);
   wrap.append(bottom);
   root.append(wrap);
@@ -138,9 +139,7 @@ export const createMenuScreen = (
     { id: "back", label: options.strings.back },
   ];
   const menu = createMenu(doc, { items, onSelect: options.onSelect });
-  const back = createButton(doc, { label: options.strings.back, variant: "quiet", onClick: options.onBack });
-  back.style.marginBlockStart = "0.5rem";
-  panel.body.append(menu.element, back);
+  panel.body.append(menu.element);
   root.append(panel.element);
   return {
     element: root,
@@ -165,7 +164,7 @@ export const createPauseScreen = (
   root.append(scrim(doc));
   const panel = createPanel(doc, { title: options.strings.paused, ticks: true });
   panel.element.style.cssText =
-    "position:absolute; inset-block-start:50%; inset-inline-start:50%; transform:translate(-50%,-50%); width:min(24rem,80vw);";
+    "position:absolute; inset:0; margin:auto; width:min(24rem,80vw); height:fit-content;";
   const items: MenuItem[] = [
     { id: "resume", label: options.strings.resume },
     { id: "settings", label: options.strings.settings },
@@ -221,7 +220,7 @@ export const createSettingsScreen = (
   root.append(scrim(doc));
   const panel = createPanel(doc, { title: strings.settings, ticks: true });
   panel.element.style.cssText =
-    "position:absolute; inset:clamp(1.5rem,7vh,5rem) clamp(1.5rem,7vw,7rem); align-content:start; overflow:auto;";
+    "position:absolute; inset:0; margin:auto; width:min(54rem,92vw); height:fit-content; max-height:88vh; align-content:start; overflow:auto;";
   const tabs = createTabs(doc, {
     items: [
       { id: "video", label: strings.sectionVideo },

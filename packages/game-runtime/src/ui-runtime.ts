@@ -123,6 +123,9 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
 
   const render = (): void => {
     clear();
+    // The HUD lives on the root for the whole session; every other screen has
+    // to take it off screen or it shows through the title and the menus.
+    hud.element.remove();
     const screen = state.screen;
     if (screen === "loading") {
       loading ??= createLoadingScreen(doc, { strings: t(), locale: settings.locale, build: options.build });

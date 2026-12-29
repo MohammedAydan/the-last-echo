@@ -125,3 +125,7 @@
    because tools and hosts query them, and they stay invisible so there is only
    ever one interface on screen. */
 #echo-hud, #echo-prompt { display: none !important; }
+/* The recorder's own panel is the mechanic's interface and is being ported to
+   the library; until it is, it is not shown beside the new one. Two interfaces
+   on one screen is worse than one that is not finished. */
+.recorder-panel, #echo-audio-gate { display: none !important; }

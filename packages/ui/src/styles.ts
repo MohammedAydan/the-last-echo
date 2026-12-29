@@ -174,6 +174,8 @@ const COMPONENT_CSS = `
   transform-origin: center;
   transition: transform var(--e-base) var(--e-enter);
 }
+.e-menu__item:focus-visible { outline: 1px solid var(--e-amber); outline-offset: -1px; }
+.e-menu__item:focus { outline: none; }
 .e-menu__item[data-focused="true"], .e-menu__item:hover { color: var(--e-bone); background: rgba(232, 223, 202, 0.05); }
 .e-menu__item[data-focused="true"]::before { transform: scaleY(1); }
 .e-menu__index { font-size: var(--e-text-micro); color: var(--e-bone-muted); letter-spacing: 0.08em; }
