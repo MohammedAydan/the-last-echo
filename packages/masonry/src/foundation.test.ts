@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FootprintSample, GroundSample } from "@echo/terrain";
-import { baseFor, keepsInset, labelFor, MIN_INSET } from "./foundation.js";
+import { baseFor, keepsInset, labelFor, MIN_INSET, MissingFloorError, missingFloorsIn } from "./foundation.js";
 
 const sample = (kinds: readonly ("plateau" | "cut")[], heights: readonly number[]): FootprintSample => {
   const samples: GroundSample[] = heights.map((height, index) =>
@@ -16,7 +16,28 @@ const sample = (kinds: readonly ("plateau" | "cut")[], heights: readonly number[
     allPlateau: anyPlateau && !anyCut,
     lowest: Math.min(...heights),
     highest: Math.max(...heights),
+    // Every sample here has a height, so nothing stands in a void. The field is
+    // required rather than optional for exactly that reason: a fixture that could
+    // leave it out would let the void case go unstated.
+    hasMissingFloor: false,
     samples,
+  };
+};
+
+/** A footprint standing over a cut that declares no floor. */
+const voidSample = (): FootprintSample => {
+  const cut = { x0: 4.64, x1: 19.36, z0: 2.64, z1: 11.36 };
+  return {
+    straddles: false,
+    allCut: true,
+    allPlateau: false,
+    lowest: null,
+    highest: null,
+    hasMissingFloor: true,
+    samples: [
+      { kind: "cut-no-floor", height: null, cut },
+      { kind: "cut-no-floor", height: null, cut },
+    ],
   };
 };
 
@@ -39,6 +60,20 @@ describe("labelFor", () => {
 
   it("does not treat the ledge as a floor just because its height is near zero", () => {
     expect(labelFor(sample(["cut"], [0]), [-2.5])).toBe("cut-edge");
+  });
+
+  // The red proof. Before `cut-no-floor` existed this footprint came back as
+  // `cut-edge` with a height of zero, which is how a piece ended up described by
+  // a floor nobody measured. It must refuse, and it must say which void.
+  it("refuses a footprint over a cut with no floor, and names the cut", () => {
+    expect(() => labelFor(voidSample(), [-2.5, -2.155])).toThrow(MissingFloorError);
+    expect(() => labelFor(voidSample(), [-2.5, -2.155])).toThrow(/x 4\.64-19\.36, z 2\.64-11\.36/);
+    expect(() => labelFor(voidSample(), [-2.5, -2.155])).toThrow(/2 of its 2 samples stand in the void/);
+  });
+
+  it("reports the void it refused on, so a caller can name it too", () => {
+    expect(missingFloorsIn(voidSample())).toHaveLength(1);
+    expect(missingFloorsIn(sample(["cut"], [-2.5]))).toHaveLength(0);
   });
 });
 

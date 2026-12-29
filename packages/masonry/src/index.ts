@@ -22,6 +22,8 @@ export {
   FALLBACK_SINK,
   onFloor,
   labelFor,
+  MissingFloorError,
+  missingFloorsIn,
   baseFor,
   keepsInset,
 } from "./foundation.js";
