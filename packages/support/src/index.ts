@@ -20,6 +20,7 @@ import type { StructureSpec } from "@echo/shared-contracts";
 import { createRelief, pitFloorHeight, type Bounds, type Cut } from "@echo/terrain";
 
 export type { Bounds } from "@echo/terrain";
+export * from "./collision.js";
 
 
 /** The ledge an excavation leaves between its opening and its floor. */
@@ -97,8 +98,17 @@ export const floorFor = (spec: StructureSpec): CutFloor | null => {
 export const cutFloors = (structures: readonly StructureSpec[]): readonly CutFloor[] =>
   structures.map(floorFor).filter((floor): floor is CutFloor => floor !== null);
 
+/**
+ * World point in the cut's own frame: the inverse of the rotation `wallColliders`
+ * uses to place the walls.
+ *
+ * It used to apply the forward rotation again, which is the identity only while
+ * every cut in the level is unrotated — and both of Giza's are, so the error was
+ * invisible. A rotated cut would have reported points on its floor that are not
+ * on its floor, and the player would have stood on the plateau inside the hole.
+ */
 const localOf = (floor: CutFloor, x: number, z: number): readonly [number, number] => {
-  const yaw = (-floor.yaw * Math.PI) / 180;
+  const yaw = (floor.yaw * Math.PI) / 180;
   const dx = x - floor.centreX;
   const dz = z - floor.centreZ;
   return [dx * Math.cos(yaw) - dz * Math.sin(yaw), dx * Math.sin(yaw) + dz * Math.cos(yaw)];
@@ -142,6 +152,29 @@ export const supportContext = (
  * Height of the surface directly under a point: a cut floor where one covers
  * it, the plateau otherwise. Never returns a point's own prop: this is terrain.
  */
+/**
+ * The cut floor covering a point, or null for the plateau.
+ *
+ * `supportAt` returns the height and throws the floor away, which is enough for
+ * a prop and not enough for a footstep: a player standing on a dug floor is
+ * standing on something the ground mesh does not paint, and the surface has to
+ * come from the same place the height does.
+ */
+export const floorAt = (x: number, z: number, context: SupportContext): CutFloor | null => {
+  let best: CutFloor | null = null;
+  let height = Number.NEGATIVE_INFINITY;
+  for (const candidate of context.floors) {
+    if (!onFloor(candidate, x, z)) continue;
+    const [lx, lz] = localOf(candidate, x, z);
+    const at = candidate.height(lx, lz);
+    if (at > height) {
+      height = at;
+      best = candidate;
+    }
+  }
+  return best;
+};
+
 export const supportAt = (x: number, z: number, context: SupportContext): number => {
   let floor = Number.NEGATIVE_INFINITY;
   for (const candidate of context.floors) {

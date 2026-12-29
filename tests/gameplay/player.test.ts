@@ -14,6 +14,7 @@ import {
   headBobOffset,
   sanitizePlayerSettings,
   speedFor,
+  heightOnlyGround,
   type PlayerInput,
 } from "@echo/gameplay";
 
@@ -23,7 +24,7 @@ const course = (): CollisionWorld =>
     { id: "step_low", min: [2, 0, -2], max: [4.5, 0.2, -0.5], surface: "stone" },
     { id: "platform", min: [2, 0, -3.4], max: [4.5, 0.9, -2.85], surface: "wood" },
     { id: "low_ceiling", min: [-4, 1.2, 2], max: [-2, 2.4, 4], surface: "stone" },
-  ]);
+  ], heightOnlyGround(() => 0, "sand"));
 
 const input = (overrides: Partial<PlayerInput> = {}): PlayerInput => ({ ...IDLE_INPUT, ...overrides });
 

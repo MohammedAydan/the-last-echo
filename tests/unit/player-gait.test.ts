@@ -6,7 +6,7 @@
  * figure's pose does not jump on the frame a foot lands.
  */
 import { describe, expect, it } from "vitest";
-import { CollisionWorld, PlayerController } from "@echo/gameplay";
+import { CollisionWorld, PlayerController, heightOnlyGround } from "@echo/gameplay";
 import { loft } from "../../packages/game-runtime/src/visuals/loft.js";
 import {
   CROUCH,
@@ -179,7 +179,7 @@ describe("gaitPose", () => {
 
 describe("PlayerController halt", () => {
   const controller = (): PlayerController =>
-    new PlayerController({ world: new CollisionWorld([], () => 0), spawn: [0, 0, 0] });
+    new PlayerController({ world: new CollisionWorld([], heightOnlyGround(() => 0, "sand")), spawn: [0, 0, 0] });
 
   it("emits the footfall that ends a walk, once, with the surface under it", () => {
     const player = controller();

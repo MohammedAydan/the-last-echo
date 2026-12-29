@@ -602,17 +602,23 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // a capture from a pose nobody walks to needs it out of the way. It is off in
   // play; only a capture tool asks for it.
   const measurementCamera = new URLSearchParams(window.location.search).get("player") === "off";
-  const player =
-    !measurementCamera && (data.value.level.manifest.colliders ?? []).length > 0
-      ? createPlayerRuntime({
-          app,
-          canvas: options.canvas,
-          level: data.value.level,
-          camera: scene.camera,
-          interactions,
-          ground: scene.ground,
-        })
-      : null;
+  // The player exists unless a measurement camera asked for it to be out of the
+  // way. It used to also require the level to author colliders, which meant a
+  // level whose geometry is all structures and props — which is every level this
+  // project has — got a camera that flew and no player at all. The colliders are
+  // generated from the manifest now, so the question the gate was asking no
+  // longer exists.
+  const player = !measurementCamera
+    ? createPlayerRuntime({
+        app,
+        canvas: options.canvas,
+        level: data.value.level,
+        camera: scene.camera,
+        interactions,
+        groundSample: scene.groundSample,
+        colliders: scene.colliders,
+      })
+    : null;
 
   const interaction =
     player === null

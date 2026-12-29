@@ -5,13 +5,14 @@
  */
 import type { InteractionId } from "@echo/shared-contracts";
 import { CollisionWorld } from "./collision.js";
-import { STRIDE_JOG, STRIDE_WALK, footstepEvent, stepNoise, type SurfaceType } from "../audio/footsteps.js";
+import { STRIDE_JOG, STRIDE_WALK, footstepEvent, stepNoise, stopFootstepEvent, type SurfaceType } from "../audio/footsteps.js";
 import {
   CROUCH_TRANSITION_PER_SECOND,
   EYE_HEIGHT_STAND,
   GRAVITY,
   PLAYER_RADIUS,
   STEP_HEIGHT,
+  SLIDE_ACCELERATION,
   ACCELERATION,
   DECELERATION,
   MAX_PITCH,
@@ -63,6 +64,8 @@ export interface FootstepEvent {
  */
 export interface HaltEvent {
   readonly surface: SurfaceType;
+  /** How loud the walk it ended was: a stop is as loud as the step before it. */
+  readonly noise: number;
   readonly position: readonly [number, number, number];
   readonly side: Foot;
   /** `audio.step.<surface>_stop`, the id the stop takes are registered under. */
@@ -117,6 +120,15 @@ export class PlayerController {
   private sinceStep = 0;
   /** True while the player is moving, so the change to rest can be noticed once. */
   private wasMoving = false;
+  /**
+   * How loud the walk was, remembered while it happened.
+   *
+   * The halt is noticed on the frame the speed has already fallen below the
+   * threshold, so reading the current speed would make every stop as quiet as
+   * the moment it was detected — 0.1 of full noise on a walk that was 0.6. The
+   * noise of the walk it ended is a fact about the walk, and it is kept.
+   */
+  private lastWalkNoise = 0;
   /** The footfall that ended the last walk, until something reads it. */
   private pendingHalt: HaltEvent | null = null;
 
@@ -197,6 +209,19 @@ export class PlayerController {
       this.onGround = true;
     }
 
+    // A slope steeper than the player can stand on: gravity wins and the body
+    // slides down it. Without this, "walkable" would only be a word the ground
+    // was checked against, and a player who stepped onto the spoil face would
+    // stand on it as if it were a floor.
+    if (this.onGround && !this.world.isWalkable(this.x, this.z)) {
+      const downhill = this.world.downhillAt(this.x, this.z);
+      if (downhill !== null) {
+        const slide = SLIDE_ACCELERATION * dt;
+        this.velocityX += downhill.x * slide;
+        this.velocityZ += downhill.z * slide;
+      }
+    }
+
     const speed = Math.hypot(this.velocityX, this.velocityZ);
     const distance = speed * dt;
     this.travelled += distance;
@@ -205,15 +230,19 @@ export class PlayerController {
     // so the stop is the other end of the same condition rather than a second
     // idea of what moving means.
     if (this.wasMoving && speed <= 0.25) {
-      const surface = this.world.surfaceAt(this.x, this.z);
+      const surface = this.world.surfaceAt(this.x, this.z, this.y);
       this.pendingHalt = {
         surface,
+        noise: Math.max(this.lastWalkNoise, stepNoise(speed, this.stance)),
         position: this.footPosition(this.planted),
         side: this.planted,
-        eventId: `audio.step.${surface}_stop`,
+        eventId: stopFootstepEvent(surface),
       };
     }
     this.wasMoving = speed > 0.25;
+    // The peak of the walk, not its last frame: deceleration passes through the
+    // quiet end of the range, so the last moving frame is always the quietest one.
+    this.lastWalkNoise = this.wasMoving ? Math.max(this.lastWalkNoise, stepNoise(speed, this.stance)) : 0;
 
     const stride = gait === "jog" ? STRIDE_JOG : STRIDE_WALK;
     this.strideAccumulator += distance;
@@ -221,7 +250,7 @@ export class PlayerController {
     if (speed > 0.25 && this.strideAccumulator >= stride) {
       this.strideAccumulator -= stride;
       this.sinceStep = 0;
-      const surface = this.world.surfaceAt(this.x, this.z);
+      const surface = this.world.surfaceAt(this.x, this.z, this.y);
       const foot = this.planted;
       // The step is taken on the foot that is about to land, and then the other
       // foot is the next one: the cycle and the events are the same clock.
@@ -325,13 +354,30 @@ export class PlayerController {
   }
 
   /**
+   * Whether the capsule may occupy a point at the current height.
+   *
+   * Two different questions, and they were one: a box in the way is an
+   * obstacle, and ground too steep to stand on is a wall the player cannot
+   * climb. The step height answers the first, the slope limit the second, and a
+   * single `blocked` call could only answer the first — which is why the spoil
+   * face was walkable and the pit wall was a wall only because a box was put
+   * there.
+   */
+  private canEnter(x: number, z: number, height: number): boolean {
+    if (this.world.blocked(x, z, PLAYER_RADIUS, this.y, height)) return false;
+    if (this.world.isWalkable(x, z)) return true;
+    const destination = this.world.supportHeight(x, z, PLAYER_RADIUS, this.y + STEP_HEIGHT);
+    return destination <= this.y + 0.02;
+  }
+
+  /**
    * Axis-separated resolution: try X, then Z, then a single step-up. Moving into
    * a wall stops that axis and keeps the other, so the player slides along it
    * instead of sticking.
    */
   private moveWithCollision(dx: number, dz: number): void {
     const height = this.eyeHeight;
-    if (!this.world.blocked(this.x + dx, this.z, PLAYER_RADIUS, this.y, height)) {
+    if (this.canEnter(this.x + dx, this.z, height)) {
       this.x += dx;
     } else {
       const top = this.world.blockingTop(this.x + dx, this.z, PLAYER_RADIUS, this.y, height);
@@ -345,7 +391,7 @@ export class PlayerController {
         this.y = top;
       }
     }
-    if (!this.world.blocked(this.x, this.z + dz, PLAYER_RADIUS, this.y, height)) {
+    if (this.canEnter(this.x, this.z + dz, height)) {
       this.z += dz;
     } else {
       const top = this.world.blockingTop(this.x, this.z + dz, PLAYER_RADIUS, this.y, height);

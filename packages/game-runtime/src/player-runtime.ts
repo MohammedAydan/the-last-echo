@@ -13,8 +13,11 @@ import {
   FIXED_STEP_SECONDS,
   gaitPose,
   planSteps,
+  type BoxCollider,
+  type GroundSampler,
   type PlayerInput,
   type PlayerSnapshot,
+  type RampCollider,
 } from "@echo/gameplay";
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
@@ -79,17 +82,32 @@ export const createPlayerRuntime = (options: {
   level: ResolvedLevel;
   camera: Entity;
   interactions: InteractionRegistry;
-  /** The surface under a point: the one the props are placed on. */
-  ground: (x: number, z: number) => number;
+  /**
+   * The ground under the player, with the surface it presents. The same function
+   * the props are placed on, so a footstep cannot disagree with the mesh under
+   * the boot.
+   */
+  groundSample: GroundSampler;
+  /** Every structure that meets a body, generated from the level's own manifest. */
+  colliders: { readonly boxes: readonly BoxCollider[]; readonly ramps: readonly RampCollider[] };
 }): PlayerRuntime => {
-  const { app, canvas, level, camera, interactions, ground } = options;
+  const { app, canvas, level, camera, interactions, groundSample, colliders } = options;
 
-  const authored = (level.manifest.colliders ?? []).map((collider) => ({
-    id: collider.id,
-    min: collider.min,
-    max: collider.max,
-    surface: collider.surface,
-  }));
+  // A structure's collider is generated from the manifest, so an authored box
+  // that describes the same structure is not a second opinion: it is a stale
+  // copy. The level's `tent_a_body` sits at z 8.5-11.5 and `tent_a` is at
+  // z 14.6, so keeping both puts a wall in open ground and leaves the tent
+  // walkable. The generated id is the structure's id plus `_body`, which is
+  // exactly the name the authored colliders were written with.
+  const generated = new Set(colliders.boxes.map((box) => box.id));
+  const authored = (level.manifest.colliders ?? [])
+    .filter((collider) => !generated.has(collider.id))
+    .map((collider) => ({
+      id: collider.id,
+      min: collider.min,
+      max: collider.max,
+      surface: collider.surface,
+    }));
   // A cut is a hole with a floor and sides. The floor comes from the structure
   // rectangle through the ground function; the sides are generated from the same
   // rectangle here, so a new excavation cannot be dug without walls.
@@ -108,11 +126,16 @@ export const createPlayerRuntime = (options: {
     max: box.max,
     surface: "stone" as const,
   }));
-  // The colliders are obstacles: authored ones, the walls of every cut, and the
-  // temporary way in. What is under the feet when nothing is blocking is the
+  // The colliders are obstacles: the level's structures, the walls of every cut,
+  // the temporary way in, and whatever the manifest still authors that no
+  // structure generates. What is under the feet when nothing is blocking is the
   // ground, and it comes from the scene so the player walks on the same surface
   // the props rest on.
-  const world = new CollisionWorld([...authored, ...walls, ...access], ground);
+  const world = new CollisionWorld(
+    [...colliders.boxes, ...authored, ...walls, ...access],
+    groundSample,
+    { ramps: colliders.ramps },
+  );
 
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)
@@ -264,7 +287,7 @@ export const createPlayerRuntime = (options: {
       const y = pivotY - forwardY * t;
       const z = pivotZ - forwardZ * t;
       if (world.blocked(x, z, 0.24, y - 0.24, 0.48)) break;
-      if (y < ground(x, z) + 0.2) break;
+      if (y < groundSample(x, z).height + 0.2) break;
       reach = t;
     }
     // Pull in at once, ease back out: a camera that snaps back after a corner

@@ -10,7 +10,7 @@
  * excavation cannot be dug without them.
  */
 import { describe, expect, it } from "vitest";
-import { CollisionWorld } from "@echo/gameplay";
+import { CollisionWorld, heightOnlyGround } from "@echo/gameplay";
 import { cutFloors, supportContext, supportAt, temporaryAccess, wallColliders } from "@echo/support";
 import { typedGizaLevel } from "../helpers/repo.js";
 
@@ -25,7 +25,7 @@ const walls = wallColliders(structures).map((box) => ({
   surface: "stone" as const,
 }));
 
-const world = new CollisionWorld(walls);
+const world = new CollisionWorld(walls, heightOnlyGround(() => 0, "stone"));
 
 describe("cut walls", () => {
   it("gives every cut four sides", () => {

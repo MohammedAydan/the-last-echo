@@ -28,10 +28,12 @@ import type { Cut } from "@echo/terrain";
 import { buildTerrain, terrainMacroTexture, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
-import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
+import { cutFor, floorAt, restingY, structureColliders, supportAt, supportContext } from "@echo/support";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
+import type { GroundSample, GroundSampler } from "@echo/gameplay";
+import type { SurfaceType } from "@echo/shared-contracts";
 
 export interface SceneEnvironment {
   readonly materials: MaterialLibrary;
@@ -50,6 +52,10 @@ export interface SceneHandle {
    * props and the player read this same function, so they cannot disagree.
    */
   readonly ground: (x: number, z: number) => number;
+  /** The same ground with the surface it presents, for the player's feet. */
+  readonly groundSample: GroundSampler;
+  /** Every structure that meets a body, and the one slope that is walkable. */
+  readonly colliders: { readonly boxes: ReturnType<typeof structureColliders>["boxes"]; readonly ramps: ReturnType<typeof structureColliders>["ramps"] };
   /** Instanced ground debris for the first 50 m, null when none was delivered. */
   readonly scatter: ScatterHandle | null;
   /** The clipmap ground, null when the slab path drew the plateau. */
@@ -77,7 +83,24 @@ const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
 /** A PBR set adopted onto a copy of the procedural sand material. */
-const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: string): GroundSurface => {
+/** The parts of the plateau the ground mesh is drawn with, one material each. */
+type GroundKind = "ripples" | "gravel" | "mud" | "dust";
+
+/**
+ * Which footstep surface each painted region presents.
+ *
+ * The record is total over `GroundKind`, so a region added to the ground without
+ * a decision here is a compile error rather than a footstep that falls back to
+ * sand. The fallback is how every surface in the level came to sound like sand.
+ */
+const SURFACE_OF_GROUND: Readonly<Record<GroundKind, SurfaceType>> = {
+  ripples: "sand",
+  dust: "sand",
+  gravel: "gravel",
+  mud: "mud",
+};
+
+const groundSet = <K extends GroundKind>(base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: K): GroundSurface & { readonly kind: K } => {
   const material = base.clone();
   adoptMaps(material, maps);
   return { kind, material, tileMetres };
@@ -176,24 +199,28 @@ export const buildScene = (
 
   const structures = level.manifest.structures ?? [];
   const cuts = structures.filter((spec) => spec.kind === "excavation" || spec.kind === "trench").map(cutFor);
+  // Every structure that meets a body, generated from the manifest rather than
+  // authored beside it. A hand-authored collider drifts: the level's own
+  // `tent_a_body` still sits three metres from where `tent_a` moved to.
+  const structureCollision = structureColliders(structures);
 
   // Four ground sets, one per surface the player crosses: wind-rippled sand
   // over most of the plateau, gravel on the rim apron where the spoil and the
   // feet are, cracked mud in the dried pools, dusty soil in the camp clearing.
   // They share one palette, so a change between them reads as a change of
   // surface rather than a change of colour.
-  const groundSets = {
+  const groundSets: Readonly<Record<GroundKind, GroundSurface & { readonly kind: GroundKind }>> = {
     ripples: { kind: "ripples", material: materials.sand, tileMetres: 1.2 },
     gravel: groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel"),
     mud: groundSet(materials.sand, materialOverrides.mud, 1.5, "mud"),
     dust: groundSet(materials.sand, materialOverrides.dust, 2.0, "dust"),
-  } as const;
+  };
   // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
   // a 38 m by 18 m pool on an 8 m grid, and on a 2 m grid inside its box, still
   // ends on cell edges, and at a grazing angle a dark flat patch with straight
   // edges reads as a hole in the ground. A dried pool needs its own mesh with
   // its own soft edge, not a material swap in the grid.
-  const surfaceAt = (x: number, z: number): GroundSurface => {
+  const surfaceAt = (x: number, z: number): GroundSurface & { readonly kind: GroundKind } => {
     if (Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]) < 16) return groundSets.dust;
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
     return groundSets.ripples;
@@ -255,6 +282,20 @@ export const buildScene = (
     }
     return terrain === null ? 0 : terrain.heightAt(x, z);
   };
+  /**
+   * The ground, as the one function the player and the props both read.
+   *
+   * It carries the surface, not only the height, because a footstep needs to
+   * know what it landed on and the answer is a property of the same regions the
+   * ground is painted with. The pit floor is the exception the region table
+   * cannot see: it is drawn by the excavation builder, so it is asked of the cut
+   * floors, which is also where its height comes from.
+   */
+  const groundSample = (x: number, z: number): GroundSample => ({
+    height: heightAt(x, z),
+    surface: floorAt(x, z, support) === null ? SURFACE_OF_GROUND[surfaceAt(x, z).kind] : "rubble",
+  });
+
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
@@ -479,6 +520,8 @@ export const buildScene = (
     structureNodeCount,
     terrain,
     ground: heightAt,
+    groundSample,
+    colliders: structureCollision,
     scatter,
     clipmap: clipmapGround,
     environment: {

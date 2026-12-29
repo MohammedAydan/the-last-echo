@@ -19,14 +19,14 @@
  * the old `let best = 0` before the fix to confirm it fails there.
  */
 import { describe, expect, it } from "vitest";
-import { CollisionWorld, PlayerController, IDLE_INPUT, type PlayerInput } from "@echo/gameplay";
+import { CollisionWorld, PlayerController, IDLE_INPUT, heightOnlyGround, type PlayerInput } from "@echo/gameplay";
 import { restingY, supportAt, supportContext } from "@echo/support";
 import { typedGizaLevel } from "../helpers/repo.js";
 
 const level = typedGizaLevel();
 const bounds = level.worldBounds;
 const support = supportContext(level.structures ?? [], bounds);
-const ground = (x: number, z: number): number => supportAt(x, z, support);
+const ground = heightOnlyGround((x, z) => supportAt(x, z, support), "sand");
 
 const colliders = (level.colliders ?? []).map((collider) => ({
   id: collider.id,
