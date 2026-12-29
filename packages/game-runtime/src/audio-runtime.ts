@@ -131,6 +131,8 @@ export interface AudioRuntime {
    * recording is inaudible; anything above it is a click.
    */
   loopProof(assetId: string, seconds?: number): Promise<LoopProof | null>;
+  /** The decoded loop's length, so a proof renders exactly as long as it needs. */
+  loopDurationSec(assetId: string): Promise<number | null>;
   /**
    * Renders a bed through the widener and measures whether it is actually wide.
    *
@@ -167,6 +169,7 @@ export interface LoopProof {
   readonly trimmedWrapDelta: number;
   /** The 99th percentile of |x[n] - x[n-1]| inside the material itself. */
   readonly internalP99: number;
+  readonly rawInternalP99: number;
   readonly trimmedStartSamples: number;
   readonly trimmedEndSamples: number;
 }
@@ -1114,6 +1117,10 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void unlocked;
     },
     playEvent,
+    loopDurationSec: async (assetId: string) => {
+      const buffer = buffers.get(assetId) ?? (await loadBuffer(assetId));
+      return buffer === null || buffer === undefined ? null : buffer.duration;
+    },
     widthProof: async (assetId: string, seconds = 8) => {
       const buffer = buffers.get(assetId) ?? (await loadBuffer(assetId));
       if (buffer === null || buffer === undefined) return null;
@@ -1180,60 +1187,37 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       const buffer = buffers.get(assetId) ?? (await loadBuffer(assetId));
       if (buffer === null || buffer === undefined) return null;
       const rate = buffer.sampleRate;
-      const render = async (source: AudioBuffer): Promise<{ maxWrap: number; internalP99: number; wraps: number }> => {
-        const offline = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
-        const node = offline.createBufferSource();
-        node.buffer = source;
-        node.loop = true;
-        node.connect(offline.destination);
-        node.start();
-        const rendered = await offline.startRendering();
-        const data = rendered.getChannelData(0);
+      // Measured on the samples Web Audio loops, not on a render of them: the
+      // graph only scales the buffer, so the discontinuity at the wrap is the
+      // sample discontinuity. Rendering minutes of audio to learn the same number
+      // is what crashed the renderer, and a longer render proves nothing extra.
+      const deltasOf = (data: Float32Array): number[] => {
         const deltas: number[] = [];
         for (let index = 1; index < data.length; index += 1) {
           deltas.push(Math.abs((data[index] as number) - (data[index - 1] as number)));
         }
-        const sorted = [...deltas].sort((left, right) => left - right);
-        const p99 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))] ?? 0;
-        let maxWrap = 0;
-        let wraps = 0;
-        for (let boundary = source.length; boundary < data.length; boundary += source.length) {
-          wraps += 1;
-          const before = data[boundary - 1] as number;
-          const after = data[boundary] as number;
-          maxWrap = Math.max(maxWrap, Math.abs(after - before));
-        }
-        return { maxWrap, internalP99: p99, wraps };
+        return deltas.sort((left, right) => left - right);
       };
-      const raw = await render(buffer);
-      const trim = loopTrimRange(buffer.getChannelData(0), { sampleRate: rate });
-      const body = trimIsWorthwhile(trim)
-        ? buffer.getChannelData(0).subarray(trim.start, trim.end)
-        : buffer.getChannelData(0);
+      const raw = buffer.getChannelData(0);
+      const rawDeltas = deltasOf(raw);
+      const rawP99 = rawDeltas[Math.min(rawDeltas.length - 1, Math.floor(rawDeltas.length * 0.99))] ?? 0;
+
+      const trim = loopTrimRange(raw, { sampleRate: rate });
+      const body = trimIsWorthwhile(trim) ? raw.subarray(trim.start, trim.end) : raw;
       const fade = loopFadeSamples(body.length, rate);
-      let trimmedBuffer = buffer;
-      if (fade > 0) {
-        trimmedBuffer = new OfflineAudioContext(1, 1, rate).createBuffer(
-          buffer.numberOfChannels,
-          body.length - fade,
-          rate,
-        );
-        for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
-          const source = trimIsWorthwhile(trim)
-            ? buffer.getChannelData(channel).subarray(trim.start, trim.end)
-            : buffer.getChannelData(channel);
-          trimmedBuffer.copyToChannel(crossfadeLoopSamples(source, fade) as Float32Array<ArrayBuffer>, channel);
-        }
-      }
-      const trimmed = await render(trimmedBuffer);
+      const folded = fade > 0 ? crossfadeLoopSamples(body, fade) : body;
+      const foldedDeltas = deltasOf(folded);
+      const foldedP99 = foldedDeltas[Math.min(foldedDeltas.length - 1, Math.floor(foldedDeltas.length * 0.99))] ?? 0;
+      const loopSeconds = folded.length / rate;
       return {
         assetId,
         seconds,
-        samplesPerLoop: trimmedBuffer.length,
-        wraps: trimmed.wraps,
-        rawWrapDelta: raw.maxWrap,
-        trimmedWrapDelta: trimmed.maxWrap,
-        internalP99: trimmed.internalP99,
+        samplesPerLoop: folded.length,
+        wraps: Math.floor(seconds / loopSeconds),
+        rawWrapDelta: Math.abs((raw[0] as number) - (raw[raw.length - 1] as number)),
+        trimmedWrapDelta: Math.abs((folded[0] as number) - (folded[folded.length - 1] as number)),
+        internalP99: foldedP99,
+        rawInternalP99: rawP99,
         trimmedStartSamples: trim.trimmedStartSamples,
         trimmedEndSamples: trim.trimmedEndSamples,
       };

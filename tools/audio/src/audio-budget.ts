@@ -52,7 +52,7 @@ for (const file of levelFiles) {
       emitters: data.audioEmitters ?? [],
       surfaces: [...new Set((data.colliders ?? []).map((collider) => collider.surface))],
     },
-    registry,
+    { assets: registry.assets.map((asset) => ({ assetId: asset.assetId, bytes: bytesOf.get(asset.assetId) ?? 0 })) },
   );
   perLevel.push({ level: file, bytes: payload.totalBytes, assets: payload.assetCount });
   for (const entry of payload.entries) used.set(entry.assetId, file);

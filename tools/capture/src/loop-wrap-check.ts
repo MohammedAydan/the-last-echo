@@ -57,8 +57,15 @@ const main = async (): Promise<void> => {
 
     const proofs: LoopProof[] = [];
     for (const assetId of BEDS) {
-      // Long enough that even the 47 s wind bed wraps more than twice.
-      const proof = (await page.evaluate((id) => window.__ECHO_AUDIO__!.loopProof(id, 150), assetId)) as LoopProof | null;
+      // Long enough for two wraps of that bed and no longer: rendering 150 s of
+      // every bed at once is what crashed the renderer, and a longer render
+      // proves nothing extra.
+      const duration = (await page.evaluate((id) => window.__ECHO_AUDIO__!.loopDurationSec(id), assetId)) as number | null;
+      const seconds = Math.min(120, Math.max(30, Math.ceil((duration ?? 30) * 2 + 4)));
+      const proof = (await page.evaluate(
+        (args) => window.__ECHO_AUDIO__!.loopProof(args.id, args.seconds),
+        { id: assetId, seconds },
+      )) as LoopProof | null;
       if (proof === null) {
         failures.push(`${assetId} could not be rendered`);
         continue;

@@ -645,9 +645,14 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     audioMeta: (assetId: string) => {
       const entry = data.value.registry.assets.find((asset) => asset.assetId === assetId);
       if (entry === undefined) return undefined;
+      // Main's registry carries these in an audio block; the flat fields are the
+      // older shape and stay as a fallback so both read the same way.
+      const meta = (entry as { audio?: { loop?: boolean; eventId?: string }; loop?: boolean; eventId?: string });
+      const loop = meta.audio?.loop ?? meta.loop;
+      const eventId = meta.audio?.eventId ?? meta.eventId;
       return {
-        ...(entry.loop === undefined ? {} : { loop: entry.loop }),
-        ...(entry.eventId === undefined ? {} : { eventId: entry.eventId }),
+        ...(loop === undefined ? {} : { loop }),
+        ...(eventId === undefined || eventId === "" ? {} : { eventId }),
       };
     },
     listener: () => ({

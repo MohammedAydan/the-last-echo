@@ -87,6 +87,7 @@ interface EchoAudioApi {
   playEvent(eventId: string, options?: { position?: readonly [number, number, number]; gainDb?: number }): unknown;
   snapshot(): EchoAudioSnapshot;
   preloadAll(): Promise<readonly string[]>;
+  loopDurationSec(assetId: string): Promise<number | null>;
   widthProof(
     assetId: string,
     seconds?: number,

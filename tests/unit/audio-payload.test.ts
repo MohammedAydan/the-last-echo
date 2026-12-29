@@ -24,7 +24,7 @@ interface Budget {
 const readLevel = (path: string): LevelManifest =>
   JSON.parse(readFileSync(resolve(REPO_ROOT, path), "utf8")) as LevelManifest;
 
-const gizaPayload = (registry: ReturnType<typeof loadRegistry>) => {
+const gizaPayload = (registry: { assets: readonly { assetId: string; bytes?: number }[] }) => {
   const level = readLevel("levels/giza/GIZA_FIELD_BASE.level.json");
   return levelAudioPayload(
     {
@@ -41,6 +41,9 @@ describe("audio payload", () => {
   const budget = JSON.parse(readFileSync(resolve(REPO_ROOT, "assets/manifests/audio-budget.json"), "utf8")) as Budget;
   const audio = registry.assets.filter((asset) => asset.kind === "audio" && asset.status === "ready");
   const shippedBytes = audio.reduce((sum, asset) => sum + (asset.audio?.bytes ?? asset.bytes ?? 0), 0);
+  const withBytes = {
+    assets: registry.assets.map((asset) => ({ assetId: asset.assetId, bytes: asset.audio?.bytes ?? asset.bytes ?? 0 })),
+  };
 
   it("knows the size of every audio asset it ships", () => {
     const unknown = audio
@@ -50,7 +53,7 @@ describe("audio payload", () => {
   });
 
   it("reports what a level's own audio set costs, with a reason for each asset", () => {
-    const payload = gizaPayload(registry);
+    const payload = gizaPayload(withBytes);
     expect(payload.assetCount).toBeGreaterThan(0);
     expect(payload.totalBytes).toBeGreaterThan(0);
     expect(payload.entries.every((entry) => entry.reason.length > 0)).toBe(true);
@@ -91,14 +94,17 @@ describe("registry and catalog agree", () => {
     const audio = registry.assets.filter((asset) => asset.kind === "audio" && asset.status === "ready");
     const mismatched: string[] = [];
     for (const asset of audio) {
-      const definition = asset.eventId === undefined ? undefined : audioEventDefinition(asset.eventId);
+        const meta = (asset as { audio?: { eventId?: string; loop?: boolean }; eventId?: string; loop?: boolean }).audio ?? asset;
+      const eventId = meta.eventId;
+      const loop = meta.loop;
+      const definition = eventId === undefined || eventId === "" ? undefined : audioEventDefinition(eventId);
       if (definition === undefined) {
         mismatched.push(`${asset.assetId} names no catalog event`);
         continue;
       }
       if (!definition.variants.includes(asset.assetId)) mismatched.push(`${asset.assetId} is not a variant of ${definition.id}`);
-      if (definition.loop !== asset.loop) {
-        mismatched.push(`${asset.assetId}: registry loop ${String(asset.loop)} vs catalog ${String(definition.loop)}`);
+      if (definition.loop !== loop) {
+        mismatched.push(`${asset.assetId}: registry loop ${String(loop)} vs catalog ${String(definition.loop)}`);
       }
     }
     expect(mismatched).toEqual([]);
