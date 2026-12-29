@@ -20,7 +20,17 @@ import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
  * identical numbers for different frames. The screenshot is what a person
  * actually sees, so the screenshot is what gets measured.
  */
-const measureFrame = async (path: string): Promise<{ mean: number; stdev: number; dark: number }> => {
+interface FrameStats {
+  readonly mean: number;
+  readonly stdev: number;
+  readonly dark: number;
+  /** Mean luminance of the bottom half of the frame, where the ground is. */
+  readonly lowerMean: number;
+  /** Percentage of the whole frame darker than 60, the band a shadow lands in. */
+  readonly darkUnder60: number;
+}
+
+const measureFrame = async (path: string): Promise<FrameStats> => {
   const { data, info } = await sharp(path)
     .resize(160, 90, { fit: "fill" })
     .removeAlpha()
@@ -30,12 +40,22 @@ const measureFrame = async (path: string): Promise<{ mean: number; stdev: number
   let sum = 0;
   let sumSquares = 0;
   let dark = 0;
+  let lowerSum = 0;
+  let lowerCount = 0;
+  let under60 = 0;
+  const halfRow = Math.floor(info.height / 2);
   for (let index = 0; index < data.length; index += info.channels) {
     const luminance =
       0.2126 * (data[index] ?? 0) + 0.7152 * (data[index + 1] ?? 0) + 0.0722 * (data[index + 2] ?? 0);
     sum += luminance;
     sumSquares += luminance * luminance;
     if (luminance < 24) dark += 1;
+    if (luminance < 60) under60 += 1;
+    const pixel = index / info.channels;
+    if (Math.floor(pixel / info.width) >= halfRow) {
+      lowerSum += luminance;
+      lowerCount += 1;
+    }
   }
   const mean = sum / count;
   const variance = Math.max(0, sumSquares / count - mean * mean);
@@ -43,6 +63,8 @@ const measureFrame = async (path: string): Promise<{ mean: number; stdev: number
     mean: Math.round(mean * 10) / 10,
     stdev: Math.round(Math.sqrt(variance) * 10) / 10,
     dark: Math.round((dark / count) * 100),
+    lowerMean: Math.round((lowerSum / Math.max(1, lowerCount)) * 10) / 10,
+    darkUnder60: Math.round((under60 / count) * 1000) / 10,
   };
 };
 
@@ -60,13 +82,29 @@ const from = Number(argument("from", "1"));
 // on so a capture shows what a GPU build looks like. Still not a hardware
 // measurement, only a picture.
 const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
+// Which ground path draws the plateau: the slab grid this level has always had,
+// or the clipmap. Both live in the same build so the frames are comparable.
+const ground = argument("ground", "slab");
+const groundQuery = `&ground=${ground}`;
 const to = Number(argument("to", "99"));
+// A software rasteriser on a small box cannot always hold a 1600x900 frame in
+// memory long enough to screenshot it. The size is a capture setting, never a
+// game setting: it changes how big the picture is, not how the level is built.
+const width = Number(argument("width", "1600"));
+const height = Number(argument("height", "900"));
 
 interface Viewpoint {
   readonly name: string;
   readonly position: readonly [number, number, number];
   readonly lookAt: readonly [number, number, number];
   readonly pitch?: number;
+  /**
+   * Capture the frame with the camera set directly instead of through the
+   * player. Needed where the controller's ground model would move the eye:
+   * supportHeight() returns 0 wherever no collider sits under the capsule, so a
+   * foot position below the plateau is snapped back to it on the first update.
+   */
+  readonly freeCamera?: boolean;
 }
 
 /**
@@ -89,6 +127,46 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "13-trench-interior", position: [-6.4, -2.4, 8.5], lookAt: [-1.6, -2.3, 8.4] },
   { name: "14-doorway", position: [-5.2, -2.4, 8.5], lookAt: [-8.2, -0.6, 8.5] },
   { name: "15-trench-from-rim", position: [-3.0, 0, 4.6], lookAt: [-6.0, -1.8, 8.5] },
+  // The far ground. These three exist to check the rings, the ground materials
+  // and the scatter: the rim camera the lead asked for, the same camera turned
+  // away from the pit onto the terrain, and an eye at 1.7 m on the ground.
+  { name: "16-rim-camera", position: [-120, 11, 42], lookAt: [40, 0, -20] },
+  { name: "17-far-ground", position: [-120, 11, 42], lookAt: [-420, 6, 42] },
+  { name: "18-ground-detail", position: [-150, 0, 30], lookAt: [-156, -0.4, 24], pitch: -22 },
+  // The join between the plateau and the far ground: once square on, once at a
+  // grazing angle, which is where a clipmap's outer level shows itself.
+  //
+  // Aimed from the geometry, not guessed. `edge-probe.mts` builds the clipmap
+  // for this level's bounds and prints what it actually covers: x -400 to 400,
+  // z -60 to 60, 580 vertices on the boundary, every one of them at height
+  // exactly 0. The north edge is therefore the line z = 60, and both cameras
+  // are placed against that line: 20 m south of it at 8 m for the square-on
+  // frame, and 6 m inside it at 1.7 m looking along it for the grazing one.
+  { name: "22-seam-normal", position: [0, 8, 40], lookAt: [0, 0, 60] },
+  { name: "23-seam-grazing", position: [-60, 1.7, 54], lookAt: [160, 1.2, 60], pitch: -0.6 },
+  // Three metres off the north face, at the height of a person standing on the
+  // floor: close enough to judge the relief rather than the composition.
+  { name: "19-wall-close", position: [4.6, 0.9, -1.6], lookAt: [7.6, 0.1, 0.9], pitch: -14 },
+  // The same face seen from outside the pit, at the rim: this is where a person
+  // actually stands to look at a cut, and the eye height is the rim's, not a
+  // guessed pit-floor height.
+  { name: "20-wall-from-rim", position: [9.6, 0, -0.2], lookAt: [11.8, -1.7, 3.0], pitch: -24 },
+  // The tent from the side its shadow falls on. The sun sits at 22 degrees of
+  // elevation on an azimuth of 14, so a 2.6 m tent throws about 6.5 m of shadow
+  // toward 194 degrees: to the south and slightly west of it. This is the frame
+  // a GPU run compares against the software renderer.
+  { name: "21-tent-shadow", position: [-13.5, 0, 1.0], lookAt: [-10.2, 0.6, 14.6], pitch: -8 },
+  // The broom on the pit floor. It is here because this asset was visibly wrong
+  // once - a 0.42 m stool stood at a 1.45 m broom's id - and a render is the
+  // only check that would have caught it. The manifest y of a prop is an offset
+  // above the surface (scene.ts places every prop with restingY), so the broom
+  // rests on the pit floor near -2.5, not on the plateau: the camera stands on
+  // that floor and looks slightly down at it.
+  { name: "22-broom", position: [6.6, -2.5, 6.4], lookAt: [9.7, -1.9, 8.9], freeCamera: true },
+  // The same entity from the plateau, looking down into the pit. If the broom
+  // shows here and not in 22 the placement is wrong; if it shows in neither it
+  // is not drawing at all, which is a loader fault and not a level one.
+  { name: "23-broom-from-rim", position: [6.0, 0, 4.6], lookAt: [9.7, -2.0, 8.9], freeCamera: true },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
@@ -105,11 +183,13 @@ const pitchTo = (from: readonly [number, number, number], to: readonly [number, 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
-  const { browser, page, consoleErrors } = await launch({ width: 1600, height: 900 });
+  const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 60_000 });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    // A software renderer loading a level of this size needs longer than a
+    // minute to reach ready; the wait is a capture setting, not a game one.
+    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);
@@ -120,6 +200,21 @@ const main = async (): Promise<void> => {
         (panel as HTMLElement).style.display = "none";
       }
     });
+
+    // Which renderer produced this frame. Without it a software capture and a
+    // hardware capture print the same table and cannot be told apart.
+    const device = await page.evaluate(() => {
+      const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const gl = engine?.graphicsDevice?.gl;
+      if (gl === undefined || gl === null) return { error: "no gl context" };
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      return {
+        isWebGL2: engine.graphicsDevice.isWebGL2 ?? null,
+        glVersion: gl.getParameter(gl.VERSION),
+        renderer: ext === null ? null : gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+      };
+    });
+    console.error(`device: ${JSON.stringify(device)}`);
 
     const diagnostics = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
@@ -192,17 +287,30 @@ const main = async (): Promise<void> => {
     });
     console.error(`sky state: ${JSON.stringify({ skyState, skyApplied })}`);
 
+    if (consoleErrors.length > 0) console.error(`console errors before capture: ${JSON.stringify(consoleErrors.slice(0, 8))}`);
     const shots: string[] = [];
     const started = Date.now();
-    for (const [index, viewpoint] of VIEWPOINTS.entries()) {
-      if (index + 1 < from || index + 1 > to) continue;
+    for (const viewpoint of VIEWPOINTS) {
+      // `--from` and `--to` select by the viewpoint's own number, not by its
+      // position in the list. They were positions, and the list has grown
+      // entries out of order and two pairs of duplicate numbers, so a workflow
+      // asking for `--from 19 --to 19` was capturing the nineteenth entry,
+      // which is `22-seam-normal`, and writing a frame whose name no guard was
+      // looking for.
+      const number = Number(viewpoint.name.split("-")[0]);
+      if (!Number.isFinite(number) || number < from || number > to) continue;
       const yaw = yawTo(viewpoint.position, viewpoint.lookAt);
       const pitch = viewpoint.pitch ?? pitchTo(viewpoint.position, viewpoint.lookAt);
       await page.evaluate(
-        ([x, y, z, yawDegrees, pitchDegrees]) => {
-          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        ([x, y, z, yawDegrees, pitchDegrees, free]) => {
+          const player = window.__ECHO_PLAYER__!;
+          if (free === true && player.setViewFree !== undefined) {
+            player.setViewFree([x, y, z], yawDegrees, pitchDegrees);
+          } else {
+            player.setView([x, y, z], yawDegrees, pitchDegrees);
+          }
         },
-        [viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], yaw, pitch] as const,
+        [viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], yaw, pitch, viewpoint.freeCamera === true] as const,
       );
       await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
@@ -218,6 +326,13 @@ const main = async (): Promise<void> => {
 
     console.log(JSON.stringify({ level, shots, consoleErrors }, null, 2));
     if (consoleErrors.length > 0) process.exitCode = 1;
+    // A capture that produced nothing is a failed capture. `--from 21 --to 21`
+    // against a list that has no 21 matches every viewpoint and skips them all,
+    // and the tool used to report success with an empty set.
+    if (shots.length === 0) {
+      console.error(`no viewpoint matched --from ${from} --to ${to}; the set has ${VIEWPOINTS.length}`);
+      process.exitCode = 1;
+    }
   } finally {
     await browser.close();
     server.stop();

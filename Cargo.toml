@@ -1,0 +1,21 @@
+# One workspace for the Rust crates, so they share a lockfile and a target dir and
+# `cargo test --workspace` runs all of them.
+#
+# `apps/desktop/src-tauri` is excluded on purpose: it is a Tauri application with
+# its own release profile and its own lockfile, and pulling it in here would make
+# every crate build depend on the desktop shell's dependency tree.
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+exclude = ["apps/desktop/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.97"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2"
+wasm-bindgen-test = "0.3"

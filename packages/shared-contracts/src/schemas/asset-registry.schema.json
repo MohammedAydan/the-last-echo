@@ -136,9 +136,84 @@
           },
           "shadowCaster": {
             "type": "boolean"
+          },
+          "albedoGrade": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Per-channel multiplier on the asset's albedo at load, for a scan whose white balance does not match the ground it stands on. 1 leaves the texture alone."
+          },
+          "audio": {
+            "type": "object",
+            "description": "Required for kind audio: the measured file, not a guess.",
+            "additionalProperties": false,
+            "required": [
+              "bytes",
+              "durationSec",
+              "channels",
+              "codec",
+              "loop",
+              "eventId"
+            ],
+            "properties": {
+              "bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8388608
+              },
+              "durationSec": {
+                "type": "number",
+                "minimum": 0
+              },
+              "channels": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "codec": {
+                "const": "opus"
+              },
+              "loop": {
+                "type": "boolean"
+              },
+              "eventId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^audio\\.[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+              }
+            }
           }
         },
         "allOf": [
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "audio"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "audio"
+              ],
+              "properties": {
+                "audio": {}
+              }
+            },
+            "description": "An audio asset must carry its measured file: bytes, durationSec, channels, codec, loop and eventId. Added here; the triangle clause beside it is unchanged."
+          },
           {
             "description": "A ready mesh asset must state its triangle count; audio and UI assets have none.",
             "if": {

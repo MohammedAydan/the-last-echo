@@ -114,12 +114,8 @@ at a 2 m tile, library limestone material.
 
 Giza plateau terrain: United States 3DEP (formerly NED) and global GMTED2010 and
 SRTM terrain data courtesy of the U.S. Geological Survey.
-<<<<<<< HEAD
 
 
-
-=======
->>>>>>> refs/remotes/origin/perf/lod-tiers
 
 ## Audio — CC BY 3.0 (field recordings)
 

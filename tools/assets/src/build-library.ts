@@ -104,6 +104,11 @@ interface LibraryItem {
    */
   readonly alphaFromLuminance?: number;
   readonly textureCap?: number;
+  /**
+   * Rotates the quad's UVs, so a bedded stone's layers can run with the
+   * horizon instead of across it. 0, 90, 180 or 270 degrees.
+   */
+  readonly uvRotate?: number;
   readonly notes?: string;
 }
 
@@ -621,10 +626,21 @@ const buildMaterialGlb = async (
     .createAccessor("Normal")
     .setType("VEC3")
     .setArray(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]));
+  // The quad's four corners, rotated so the material's grain can be turned to
+  // follow the surface it lands on.
+  const corners: readonly (readonly [number, number])[] = [[0, 1], [1, 1], [1, 0], [0, 0]];
+  const uvArray = corners.flatMap(([u, v]) => {
+    switch (item.uvRotate ?? 0) {
+      case 90: return [v, 1 - u];
+      case 180: return [1 - u, 1 - v];
+      case 270: return [1 - v, u];
+      default: return [u, v];
+    }
+  });
   const uv = document
     .createAccessor("TexCoord")
     .setType("VEC2")
-    .setArray(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]));
+    .setArray(new Float32Array(uvArray));
   const indices = document.createAccessor("Indices").setType("SCALAR").setArray(new Uint16Array([0, 1, 2, 0, 2, 3]));
 
   const graded = await gradeAlbedo(
@@ -793,15 +809,19 @@ const main = async (): Promise<void> => {
         const gltf = entry.files.find((file) => file.path.endsWith(".gltf"));
         sourcePath = gltf ? `${item.sourceDir}/${gltf.path}` : undefined;
       } else if (item.fetch.type === "texture") {
+        // Poly Haven names the maps by resolution, so the match follows the
+        // entry: a 4k fetch lands as _diff_4k.jpg, not _Diffuse_1k.jpg.
+        const res = item.fetch.resolution;
+        const albedoName = findFile(entry, new RegExp(`_(?:Diffuse|diff)_${res}\\.jpg$`, "i"));
         const result = await buildMaterialGlb(item, {
-          albedo: findFile(entry, /_Diffuse_1k\.jpg$/i),
-          normal: findFile(entry, /_nor_gl_1k\.jpg$/i),
-          orm: findFile(entry, /_arm_1k\.jpg$/i),
+          albedo: albedoName,
+          normal: findFile(entry, new RegExp(`_nor_gl_${res}\\.jpg$`, "i")),
+          orm: findFile(entry, new RegExp(`_arm_${res}\\.jpg$`, "i")),
         });
         triangles = result.triangles;
         size = result.size;
         modifications = result.modifications;
-        sourcePath = `${item.sourceDir}/${findFile(entry, /_Diffuse_1k\.jpg$/i)}`;
+        sourcePath = `${item.sourceDir}/${albedoName}`;
       } else if (item.fetch.type === "ambientcg-material") {
         const images = await packAmbientCg(item, entry);
         const result = await buildMaterialGlb(item, images);

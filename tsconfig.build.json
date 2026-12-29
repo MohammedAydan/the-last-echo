@@ -5,6 +5,9 @@
       "path": "./packages/shared-contracts"
     },
     {
+      "path": "./packages/assets"
+    },
+    {
       "path": "./packages/level-loader"
     },
     {
@@ -36,6 +39,12 @@
     },
     {
       "path": "./tools/capture"
+    },
+    {
+      "path": "./packages/babylon-scene"
+    },
+    {
+      "path": "./tools/bake"
     }
   ]
 }

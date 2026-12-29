@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "_comment": "Real-world sizes, each with where the number came from. The validator measures the GLB against these; the source is what makes a number arguable instead of a magic constant.",
+  "assets": {
+    "prop.sandbag.filled_01": {
+      "meters": [
+        0.5,
+        0.15,
+        0.3
+      ],
+      "source": "sandbag authoring files (chore/sandbag-authoring-files): filled hessian sandbag 50 x 15 x 30 cm",
+      "sourceKind": "pinned"
+    },
+    "prop.sandbag.filled_02": {
+      "meters": [
+        0.48,
+        0.14,
+        0.31
+      ],
+      "source": "sandbag authoring files: variant 2, 48 x 14 x 31 cm",
+      "sourceKind": "pinned"
+    },
+    "prop.sandbag.filled_03": {
+      "meters": [
+        0.52,
+        0.16,
+        0.29
+      ],
+      "source": "sandbag authoring files: variant 3, 52 x 16 x 29 cm",
+      "sourceKind": "pinned"
+    },
+    "prop.sandbag.filled_04": {
+      "meters": [
+        0.5,
+        0.13,
+        0.3
+      ],
+      "source": "sandbag authoring files: variant 4, 50 x 13 x 30 cm",
+      "sourceKind": "pinned"
+    },
+    "prop.generator.small": {
+      "meters": [
+        0.51,
+        0.425,
+        0.415
+      ],
+      "source": "Yamaha EF2600 owner's manual, LIT-19626-01-82: overall length 510 mm, width 415 mm, height 425 mm",
+      "sourceKind": "published",
+      "url": "https://pdf.lowes.com/operatingguides/810856030089_oper.pdf"
+    },
+    "prop.broom.wooden_01": {
+      "meters": [
+        0.49,
+        1.454,
+        0.113
+      ],
+      "source": "Poly Haven wooden_broom (CC0, Balen) re-imported at 1k: measured from the built GLB",
+      "sourceKind": "pinned",
+      "url": "https://polyhaven.com/a/wooden_broom"
+    }
+  }
+}

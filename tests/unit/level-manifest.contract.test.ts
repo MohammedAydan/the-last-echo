@@ -37,7 +37,6 @@ describe("level manifest contract", () => {
         "crate_02",
         "crate_03",
         "chest_trench_01",
-        "table_field_01",
         "ladder_pit",
         "ladder_trench",
         "sandbag_0",
@@ -126,6 +125,24 @@ describe("level manifest contract", () => {
         "sandbag_slump_0",
         "sandbag_slump_1",
         "sandbag_slump_2",
+        "crate_plain_01",
+        "crate_plain_02",
+        "barrel_01",
+        "crowbar_01",
+        "trowel_01",
+        "hammer_01",
+        "compass_01",
+        "ladder_01",
+        "ladder_02",
+        "bucket_floor_01",
+        "bucket_floor_02",
+        "trowel_floor_01",
+        "broom_floor_01",
+        "can_floor_01",
+        "basket_floor_01",
+        "rod_floor_01",
+        "spade_floor_01",
+        "pickaxe_floor_01",
       ]);
     }
   });
@@ -179,7 +196,13 @@ describe("level manifest contract", () => {
   it("rejects an interaction id on a non-interactive entity", () => {
     const issues = issuesFor((manifest) => {
       const entities = manifest["entities"] as Record<string, unknown>[];
-      entities[0]!["interactionId"] = "inspect_recorder_case";
+      // A boulder, by id rather than by position: the position of the first
+      // non-interactive entity moves every time a prop is wired, and a test that
+      // says "entity 0" quietly stops testing anything the day entity 0 becomes
+      // interactive.
+      const boulder = entities.find((entity) => entity["id"] === "boulder_01");
+      expect(boulder).toBeDefined();
+      boulder!["interactionId"] = "inspect_recorder_case";
     });
     expect(issues.some((problem) => problem.code === "schema.not")).toBe(true);
   });

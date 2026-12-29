@@ -39,6 +39,7 @@ interface EchoInteractionApi {
 
 interface EchoPlayerApi {
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  setViewFree?(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
   snapshot(): EchoPlayerSnapshot;
   prompt(): { ar: string; en: string; interactionId: string } | null;
 }
@@ -134,6 +135,7 @@ declare global {
     __ECHO_INTERACTION__?: EchoInteractionApi;
     __ECHO_THREAT__?: EchoThreatApi;
     __ECHO_AUDIO__?: EchoAudioApi;
+  __ECHO_AUDIO_GATE__?: { readonly element: HTMLElement; unlocks(): number };
   __ECHO_MUSIC__?: {
     snapshot(): {
       cue: string | null;

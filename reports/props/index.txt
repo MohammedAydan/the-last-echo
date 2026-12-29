@@ -1,1 +1,1 @@
-sandbag_slumped - /workspace/repo-fresh/reports/props/sandbag_slumped_close.png
+wooden_broom_01 - /workspace/repo-fresh/reports/props/wooden_broom_01_close.png
