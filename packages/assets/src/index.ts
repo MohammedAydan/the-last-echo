@@ -14,6 +14,7 @@ export {
   type RegistryErrorCode,
   type RegistryLookup,
 } from "./registry.js";
+export { AUDIO_BYTE_CEILING, checkAudioRegistry, type AudioProblem } from "./audio.js";
 export { auditLicences, parseCsv, parseLicenceRows, type LicenceAuditReport, type LicenceRow } from "./licences.js";
 export {
   LOD_FLOOR_TRIANGLES,

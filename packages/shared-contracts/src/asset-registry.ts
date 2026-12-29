@@ -6,7 +6,7 @@
  * reference assets that exist here, and a build may only ship assets whose
  * status is "ready".
  */
-import type { AssetId, AssetNamespace } from "./ids.js";
+import type { AssetId, AssetNamespace, AudioEventId } from "./ids.js";
 
 export const ASSET_REGISTRY_SCHEMA_VERSION = 1 as const;
 
@@ -21,6 +21,24 @@ export interface LodLevel {
   readonly runtimePath: string;
   /** Triangles in this tier, so the switch can reason about cost without loading it. */
   readonly triangles?: number;
+}
+
+/**
+ * The measured half of an audio asset, so the registry can answer what the
+ * runtime will actually download. `bytes` is here because the 8 MB ceiling
+ * cannot be asserted without a number, and `eventId` because the binding
+ * between a file and the event that plays it otherwise lives only in
+ * packages/shared-contracts/src/audio.ts and drifts silently.
+ */
+export interface AssetAudio {
+  readonly bytes: number;
+  readonly durationSec: number;
+  readonly channels: 1 | 2;
+  /** The shipped format is WebM/Opus only. */
+  readonly codec: "opus";
+  readonly loop: boolean;
+  /** The event that plays this file, or null when nothing does yet. */
+  readonly eventId: AudioEventId | null;
 }
 
 export interface AssetRegistryEntry {
@@ -45,6 +63,8 @@ export interface AssetRegistryEntry {
   readonly shadowCaster?: boolean;
   /** Per-channel albedo multiplier applied at load; absent leaves the texture alone. */
   readonly albedoGrade?: readonly [number, number, number];
+  /** Required for kind "audio": measured from the shipped file. */
+  readonly audio?: AssetAudio;
 }
 
 export interface AssetRegistry {

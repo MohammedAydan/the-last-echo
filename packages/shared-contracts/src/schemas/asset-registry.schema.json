@@ -126,39 +126,69 @@
             "minItems": 3,
             "maxItems": 3,
             "description": "Per-channel multiplier on the asset's albedo at load, for a scan whose white balance does not match the ground it stands on. 1 leaves the texture alone."
+          },
+          "audio": {
+            "type": "object",
+            "description": "Required for kind audio: the measured file, not a guess.",
+            "additionalProperties": false,
+            "required": [
+              "bytes",
+              "durationSec",
+              "channels",
+              "codec",
+              "loop",
+              "eventId"
+            ],
+            "properties": {
+              "bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8388608
+              },
+              "durationSec": {
+                "type": "number",
+                "minimum": 0
+              },
+              "channels": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "codec": {
+                "const": "opus"
+              },
+              "loop": {
+                "type": "boolean"
+              },
+              "eventId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^audio\\.[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+              }
+            }
           }
         },
         "allOf": [
           {
-            "description": "A ready mesh asset must state its triangle count; audio and UI assets have none.",
             "if": {
-              "properties": {
-                "status": {
-                  "const": "ready"
-                },
-                "kind": {
-                  "enum": [
-                    "prop",
-                    "env",
-                    "char",
-                    "vfx"
-                  ]
-                }
-              },
               "required": [
-                "status",
                 "kind"
-              ]
+              ],
+              "properties": {
+                "kind": {
+                  "const": "audio"
+                }
+              }
             },
             "then": {
               "required": [
-                "triangles"
+                "audio"
               ],
               "properties": {
-                "triangles": {
-                  "type": "integer",
-                  "minimum": 0
-                }
+                "audio": {}
               }
             }
           }
