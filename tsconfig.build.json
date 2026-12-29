@@ -23,9 +23,6 @@
       "path": "./packages/ui"
     },
     {
-      "path": "./packages/material"
-    },
-    {
       "path": "./packages/game-runtime"
     },
     {

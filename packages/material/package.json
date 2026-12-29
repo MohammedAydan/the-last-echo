@@ -2,9 +2,12 @@
   "name": "@echo/material",
   "version": "0.1.0",
   "private": true,
+  "library": true,
   "type": "module",
   "description": "Material descriptors, texture channel intent and surface assignment policy. Data only: it never creates an engine material and never samples a texture.",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc -b",
     "test": "vitest run"
