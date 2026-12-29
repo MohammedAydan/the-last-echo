@@ -32,7 +32,8 @@
         12.6
       ],
       "yaw": 35,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "use_generator"
     },
     {
       "id": "recorder_case_01",
@@ -139,7 +140,8 @@
         6.34
       ],
       "yaw": 8,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_crate_supply"
     },
     {
       "id": "crate_02",
@@ -150,7 +152,8 @@
         6.64
       ],
       "yaw": -14,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_crate_finds"
     },
     {
       "id": "crate_03",
@@ -161,7 +164,8 @@
         6.39
       ],
       "yaw": 26,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_crate_military"
     },
     {
       "id": "chest_trench_01",
@@ -172,7 +176,8 @@
         9.2
       ],
       "yaw": 12,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_chest_trench"
     },
     {
       "id": "ladder_pit",
@@ -183,7 +188,8 @@
         11.31
       ],
       "yaw": 180,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "climb_ladder_pit"
     },
     {
       "id": "ladder_trench",
@@ -194,7 +200,8 @@
         8.5
       ],
       "yaw": 90,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "climb_ladder_trench"
     },
     {
       "id": "sandbag_0",
@@ -1238,7 +1245,8 @@
       ],
       "yaw": 48,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_crate_plain_a"
     },
     {
       "id": "crate_plain_02",
@@ -1250,7 +1258,8 @@
       ],
       "yaw": 9,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_crate_plain_b"
     },
     {
       "id": "barrel_01",
@@ -1262,7 +1271,8 @@
       ],
       "yaw": 0,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_barrel"
     },
     {
       "id": "crowbar_01",
@@ -1274,7 +1284,8 @@
       ],
       "yaw": 112,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "use_crowbar"
     },
     {
       "id": "trowel_01",
@@ -1286,7 +1297,8 @@
       ],
       "yaw": 40,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "take_trowel"
     },
     {
       "id": "hammer_01",
@@ -1298,7 +1310,8 @@
       ],
       "yaw": 130,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "take_hammer"
     },
     {
       "id": "compass_01",
@@ -1310,7 +1323,8 @@
       ],
       "yaw": 0,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "inspect_compass"
     },
     {
       "id": "ladder_01",
@@ -1322,7 +1336,8 @@
       ],
       "yaw": 68,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "climb_ladder_a"
     },
     {
       "id": "ladder_02",
@@ -1334,7 +1349,8 @@
       ],
       "yaw": 40,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "climb_ladder_b"
     },
     {
       "id": "bucket_floor_01",
@@ -1346,7 +1362,8 @@
       ],
       "yaw": 22,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_bucket_a"
     },
     {
       "id": "bucket_floor_02",
@@ -1358,7 +1375,8 @@
       ],
       "yaw": -35,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_bucket_b"
     },
     {
       "id": "trowel_floor_01",
@@ -1370,7 +1388,8 @@
       ],
       "yaw": 64,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "take_trowel_floor"
     },
     {
       "id": "broom_floor_01",
@@ -1382,7 +1401,8 @@
       ],
       "yaw": 118,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "use_broom"
     },
     {
       "id": "can_floor_01",
@@ -1394,7 +1414,8 @@
       ],
       "yaw": -12,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "use_watering_can"
     },
     {
       "id": "basket_floor_01",
@@ -1406,7 +1427,8 @@
       ],
       "yaw": 40,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "open_basket"
     },
     {
       "id": "rod_floor_01",
@@ -1418,7 +1440,8 @@
       ],
       "yaw": 8,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "inspect_plank"
     },
     {
       "id": "spade_floor_01",
@@ -1430,7 +1453,8 @@
       ],
       "yaw": -24,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "take_spade"
     },
     {
       "id": "pickaxe_floor_01",
@@ -1442,7 +1466,8 @@
       ],
       "yaw": 142,
       "scale": 1,
-      "interactive": false
+      "interactive": true,
+      "interactionId": "take_pickaxe"
     }
   ],
   "structures": [
