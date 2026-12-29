@@ -168,6 +168,21 @@ const main = async (): Promise<void> => {
       }
     });
 
+    // Which renderer produced this frame. Without it a software capture and a
+    // hardware capture print the same table and cannot be told apart.
+    const device = await page.evaluate(() => {
+      const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const gl = engine?.graphicsDevice?.gl;
+      if (gl === undefined || gl === null) return { error: "no gl context" };
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      return {
+        isWebGL2: engine.graphicsDevice.isWebGL2 ?? null,
+        glVersion: gl.getParameter(gl.VERSION),
+        renderer: ext === null ? null : gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+      };
+    });
+    console.error(`device: ${JSON.stringify(device)}`);
+
     const diagnostics = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       if (engine === undefined) return { error: "engine not exposed" };
