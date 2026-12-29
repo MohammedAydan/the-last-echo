@@ -102,6 +102,15 @@ jobs:
           done
           find reports -maxdepth 1 -name "ground-*.png" -printf "%f %s bytes\n" | sort
 
+      # Which tier the scene actually draws, at two distances per entity. The
+      # answer has to be a measurement: the cost harness reports a tiers
+      # histogram that falls back to "tier 0" when nothing sets it, which looks
+      # like an answer and is not one.
+      - name: Probe the drawn LOD tier
+        run: |
+          set -euo pipefail
+          pnpm lod:probe 2>&1 | tee reports/lod-probe.txt
+
       # A capture that produced no file is a failed capture, whatever the exit
       # code said. Assert on the artefacts, not on the process.
       - name: Assert the frames exist
