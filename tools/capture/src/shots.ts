@@ -42,6 +42,7 @@ interface FrameStats {
 const measureShadowDelta = async (
   withCaster: string,
   withoutCaster: string,
+  threshold = 3,
 ): Promise<{
   pixels: number;
   fractionDarker: number;
@@ -70,7 +71,7 @@ const measureShadowDelta = async (
     const la = 0.2126 * (a[index] ?? 0) + 0.7152 * (a[index + 1] ?? 0) + 0.0722 * (a[index + 2] ?? 0);
     const lb = 0.2126 * (b[index] ?? 0) + 0.7152 * (b[index + 1] ?? 0) + 0.0722 * (b[index + 2] ?? 0);
     const delta = lb - la;
-    if (delta > 3) {
+    if (delta > threshold) {
       darker += 1;
       drop += delta;
       if (delta > maxDrop) maxDrop = delta;
@@ -691,104 +692,202 @@ const main = async (): Promise<void> => {
     // square metres as well as pixels: the scale comes from projecting two ground
     // points one metre apart through the live camera, not from a field of view
     // guess, so "39 pixels" becomes a real area.
+    // The top-down probe, second version.
+    //
+    // The first version had two defects and both were in the instrument.
+    //
+    // 1. The scale came from CameraComponent.worldToScreen, which writes into and
+    //    returns the vector it is handed; the two projections compared through
+    //    that path came back equal, so pxPerMetre was 0 and every metre figure in
+    //    the report was 0 by arithmetic while the pixel counts were real. The
+    //    scale is now derived from the camera's own vertical field of view and
+    //    asserted, and it is derived twice from two camera heights: a metre at
+    //    8 m must be twice as many pixels as a metre at 16 m. Two independent
+    //    numbers that agree are a scale; one number is a guess.
+    //
+    // 2. The comparison was "casting" against "not casting" only. If that flag
+    //    removes the mesh's contribution to more than the shadow pass, every
+    //    with/without probe ever run measured the difference between a mesh being
+    //    in the scene and not. So four frames per case:
+    //
+    //      A  present, casting          the real scene
+    //      B  present, not casting      what the flag changes
+    //      C  absent entirely           what removing the mesh changes
+    //      D  A again, nothing touched  the noise floor
+    //
+    //    The test is B against A and C: if B is closer to C than to A, the flag
+    //    is not a shadow switch and the measurement is not about a shadow. And
+    //    the threshold is set from D rather than chosen: a pixel counts as
+    //    changed when it moves by more than the worst the noise floor produced,
+    //    so a global shift cannot masquerade as a patch.
     if (argument("probe", "off") === "topdown") {
       const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
       if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
-      const report = async (label: string): Promise<void> => {
-        const info = await page.evaluate(() => {
+
+      const framePath = (label: string, state: string): string =>
+        resolve(REPORTS_DIR, `${prefix}-21-topdown-${label}-${state}.png`);
+
+      /** Puts the camera straight down over the tent from `height` metres. */
+      const lookDown = async (height: number): Promise<void> => {
+        await page.evaluate(
+          ([x, y, z]) => {
+            window.__ECHO_PLAYER__!.setView([x, y, z], 0, -88);
+          },
+          [tentShot.lookAt[0], height, tentShot.lookAt[2]] as const,
+        );
+        await page.waitForTimeout(1000);
+      };
+
+      /**
+       * Pixels per metre on the ground under the camera, from the camera's own
+       * vertical field of view: the visible height at distance d is
+       * 2 d tan(fov/2) metres, spread over the framebuffer's height in pixels.
+       * No projection call, so there is nothing here that can return a silent 0.
+       */
+      const pixelsPerMetre = async (): Promise<{ value: number; distance: number; fov: number; height: number }> => {
+        const measured = await page.evaluate(() => {
           const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
-          const camComponent = engine.root.findByName("player-camera")?.camera;
-          const tent = engine.root.findByName("structure:tent_a");
-          if (camComponent === undefined || camComponent === null) return { error: "no camera" };
-          if (tent === undefined || tent === null) return { error: "no tent" };
-          const Vec = tent.getPosition().constructor;
-          const origin = tent.getPosition().clone();
-          origin.y = 0;
-          const metre = new Vec(origin.x + 1, origin.y, origin.z);
-          const screenOrigin = camComponent.worldToScreen(origin.clone(), camComponent);
-          const screenMetre = camComponent.worldToScreen(metre, camComponent);
+          const camEntity = engine.root.findByName("player-camera");
+          const cam = camEntity?.camera?.camera;
+          if (cam === undefined || cam === null || camEntity === undefined || camEntity === null) return { error: "no camera" };
+          const device = engine.graphicsDevice;
+          const groundY = 0;
+          const distance = camEntity.getPosition().y - groundY;
+          const fovRadians = (cam.fov * Math.PI) / 180;
           return {
-            tent: [tent.getPosition().x, tent.getPosition().y, tent.getPosition().z],
-            pxPerMetre: Math.abs((screenMetre?.x ?? 0) - (screenOrigin?.x ?? 0)),
-            device: [engine.graphicsDevice.width, engine.graphicsDevice.height],
-            camera: [camComponent.camera.fov, camComponent.camera.nearClip, camComponent.camera.farClip],
+            fov: cam.fov,
+            deviceHeight: device.height,
+            distance,
+            metresPerPixel: (2 * distance * Math.tan(fovRadians / 2)) / device.height,
           };
         });
-        await page.waitForTimeout(700);
-        const withCaster = resolve(REPORTS_DIR, `${prefix}-21-topdown-${label}-with.png`);
-        await page.screenshot({ path: withCaster });
-        await page.evaluate(() => {
+        if (typeof measured.metresPerPixel !== "number" || !(measured.metresPerPixel > 0) || !(measured.distance > 0)) {
+          throw new Error(`topdown: no usable scale: ${JSON.stringify(measured)}`);
+        }
+        return {
+          value: 1 / measured.metresPerPixel,
+          distance: measured.distance,
+          fov: measured.fov,
+          height: measured.deviceHeight,
+        };
+      };
+
+      /**
+       * Sets how the caster is present. `absent` disables the node rather than
+       * turning its shadow off, because those are the two things this probe has
+       * to tell apart.
+       */
+      const setCaster = async (mode: "casting" | "not-casting" | "absent"): Promise<void> => {
+        await page.evaluate((wanted: string) => {
           const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
           const tent = engine.root.findByName("structure:tent_a");
-          if (tent === null || tent === undefined) return;
+          if (tent === null || tent === undefined) throw new Error("topdown: no structure:tent_a");
+          tent.enabled = wanted !== "absent";
           const stack: any[] = [tent];
           while (stack.length > 0) {
             const node = stack.pop();
             const list = node.render?.meshInstances;
-            if (Array.isArray(list)) for (const instance of list) instance.castShadow = false;
+            if (Array.isArray(list)) for (const instance of list) instance.castShadow = wanted === "casting";
             for (const child of node.children ?? []) stack.push(child);
           }
-        });
-        await page.waitForTimeout(700);
-        const withoutCaster = resolve(REPORTS_DIR, `${prefix}-21-topdown-${label}-without.png`);
-        await page.screenshot({ path: withoutCaster });
-        await page.evaluate(() => {
-          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
-          const tent = engine.root.findByName("structure:tent_a");
-          if (tent === null || tent === undefined) return;
-          const stack: any[] = [tent];
-          while (stack.length > 0) {
-            const node = stack.pop();
-            const list = node.render?.meshInstances;
-            if (Array.isArray(list)) for (const instance of list) instance.castShadow = true;
-            for (const child of node.children ?? []) stack.push(child);
-          }
-        });
-        const delta = await measureShadowDelta(withCaster, withoutCaster);
-        const deviceWidth = Array.isArray(info.device) ? (info.device[0] as number) : 0;
-        const pxPerMetre = typeof info.pxPerMetre === "number" ? info.pxPerMetre : 0;
-        // The measurement runs on a 400 wide copy of the frame, so the camera's
-        // scale has to be brought into the same space before it means anything.
-        const measurementScale = deviceWidth === 0 ? 0 : 400 / deviceWidth;
-        const metresPerPixel = pxPerMetre === 0 || measurementScale === 0 ? 0 : 1 / (pxPerMetre * measurementScale);
-        const darkerPixels = Math.round(delta.fractionDarker * delta.pixels);
+        }, mode);
+        await page.waitForTimeout(800);
+      };
+
+      const shoot = async (label: string, state: string): Promise<string> => {
+        const path = framePath(label, state);
+        await page.screenshot({ path });
+        return path;
+      };
+
+      const report = async (label: string, pixelsPerMetreAtGround: number): Promise<void> => {
+        const metresPerPixel = 1 / pixelsPerMetreAtGround;
+
+        await setCaster("casting");
+        const a = await shoot(label, "A-casting");
+        await setCaster("not-casting");
+        const b = await shoot(label, "B-not-casting");
+        await setCaster("absent");
+        const c = await shoot(label, "C-absent");
+        await setCaster("casting");
+        const d = await shoot(label, "D-repeat");
+
+        // The noise floor first: same scene, same state, two frames. Whatever
+        // moves between them is not an effect, so nothing smaller counts.
+        const floor = await measureShadowDelta(a, d);
+        const threshold = Math.max(3, Math.ceil(floor.maxDrop) + 1);
+
+        const aToB = await measureShadowDelta(a, b, threshold);
+        const aToC = await measureShadowDelta(a, c, threshold);
+
+        // Which of A and C is B nearer, in changed pixels: the whole question.
+        const bNearerTo =
+          aToB.fractionDarker <= aToC.fractionDarker ? "A" : "C";
+        const flagIsShadowOnly = bNearerTo === "A";
+
         console.error(
           `topdown ${label}: ${JSON.stringify({
-            ...info,
-            darkerPixels,
-            bbox: delta.bbox,
-            centroid: delta.centroid,
-            meanDrop: Number(delta.meanDrop.toFixed(2)),
-            maxDrop: Number(delta.maxDrop.toFixed(2)),
-            metresPerPixel: Number(metresPerPixel.toFixed(4)),
-            patchAreaM2: Number((darkerPixels * metresPerPixel * metresPerPixel).toFixed(3)),
-            bboxWidthM: delta.bbox === null ? null : Number(((delta.bbox[2] - delta.bbox[0] + 1) * metresPerPixel).toFixed(2)),
-            bboxHeightM: delta.bbox === null ? null : Number(((delta.bbox[3] - delta.bbox[1] + 1) * metresPerPixel).toFixed(2)),
+            pixelsPerMetre: Number(pixelsPerMetreAtGround.toFixed(2)),
+            metresPerPixel: Number(metresPerPixel.toFixed(5)),
+            threshold,
+            noiseFloor: { pixels: Math.round(floor.fractionDarker * floor.pixels), maxDrop: Number(floor.maxDrop.toFixed(2)) },
+            flagChange: {
+              pixels: Math.round(aToB.fractionDarker * aToB.pixels),
+              areaM2: Number((aToB.fractionDarker * aToB.pixels * metresPerPixel * metresPerPixel).toFixed(3)),
+              meanDrop: Number(aToB.meanDrop.toFixed(2)),
+              maxDrop: Number(aToB.maxDrop.toFixed(2)),
+            },
+            meshChange: {
+              pixels: Math.round(aToC.fractionDarker * aToC.pixels),
+              areaM2: Number((aToC.fractionDarker * aToC.pixels * metresPerPixel * metresPerPixel).toFixed(3)),
+              meanDrop: Number(aToC.meanDrop.toFixed(2)),
+              maxDrop: Number(aToC.maxDrop.toFixed(2)),
+            },
+            flagIsShadowOnly,
+            verdict: flagIsShadowOnly
+              ? "the flag changes far less than removing the mesh, so it is switching the shadow and the patch above is a shadow"
+              : "the flag changes about as much as removing the mesh, so it is not a shadow switch and this measurement is not about a shadow",
           })}`,
         );
       };
 
-      // 1: straight down from 16 m. The whole 6.4 m the sun should throw fits in
-      // frame at a usable scale, and nothing can hide behind the caster.
-      await page.evaluate(
-        ([x, y, z]) => {
-          window.__ECHO_PLAYER__!.setView([x, y, z], 0, -88);
-        },
-        [tentShot.lookAt[0], 16, tentShot.lookAt[2]] as const,
-      );
-      await page.waitForTimeout(1200);
-      await report("16m");
+      // Scale from two heights, and the ratio is the check: 16 m must give half
+      // the pixels per metre that 8 m gives, because the projection is linear.
+      await lookDown(16);
+      const scale16 = await pixelsPerMetre();
+      await lookDown(8);
+      const scale8 = await pixelsPerMetre();
+      const ratio = scale16.value / scale8.value;
+      if (!(ratio > 1.8 && ratio < 2.2)) {
+        throw new Error(
+          `topdown: the scale is not linear in distance; 16 m over 8 m gave ${ratio.toFixed(3)} where 2 is expected ` +
+            `(${scale16.value.toFixed(2)} px/m at ${scale16.distance} m, ${scale8.value.toFixed(2)} px/m at ${scale8.distance} m)`,
+        );
+      }
+      if (!(scale16.value > 5 && scale16.value < 500)) {
+        throw new Error(`topdown: ${scale16.value.toFixed(1)} px per metre at 16 m is not a plausible scale for a ${scale16.fov} degree camera`);
+      }
 
-      // 2: the shipped viewpoint, measured the same way, so the new numbers can be
-      // read against the 39 pixels the frustum run reported.
+      await lookDown(16);
+      await report("16m", scale16.value);
+
+      // The shipped viewpoint, measured the same way, so the numbers can be read
+      // against the earlier runs.
       await page.evaluate(
         ([x, y, z, yawDegrees, pitchDegrees]) => {
           window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
         },
-        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yawTo(tentShot.position, tentShot.lookAt), tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt)] as const,
+        [
+          tentShot.position[0],
+          tentShot.position[1],
+          tentShot.position[2],
+          yawTo(tentShot.position, tentShot.lookAt),
+          tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt),
+        ] as const,
       );
       await page.waitForTimeout(1200);
-      await report("shipped");
+      const shippedScale = await pixelsPerMetre();
+      await report("shipped", shippedScale.value);
     }
 
     // Two frames of the same camera with one variable between them: which source
