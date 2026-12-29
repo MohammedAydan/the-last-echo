@@ -2156,6 +2156,90 @@
       "loop": true,
       "gainDb": -14,
       "maxDistance": 14
+    },
+    {
+      "id": "camp_voices",
+      "event": "audio.ambience.camp_murmur",
+      "position": [
+        -4.0,
+        1.2,
+        15.0
+      ],
+      "loop": true,
+      "gainDb": -16,
+      "maxDistance": 30
+    },
+    {
+      "id": "tent_a_flap",
+      "event": "audio.ambience.tent_flap",
+      "position": [
+        -10.2,
+        1.4,
+        14.6
+      ],
+      "loop": true,
+      "gainDb": -20,
+      "maxDistance": 18
+    },
+    {
+      "id": "tent_b_flap",
+      "event": "audio.ambience.tent_flap",
+      "position": [
+        -14.0,
+        1.4,
+        6.2
+      ],
+      "loop": true,
+      "gainDb": -20,
+      "maxDistance": 18
+    },
+    {
+      "id": "camp_fire",
+      "event": "audio.ambience.fire_camp",
+      "position": [
+        -6.0,
+        0.4,
+        12.0
+      ],
+      "loop": true,
+      "gainDb": -12,
+      "maxDistance": 20
+    },
+    {
+      "id": "table_paper",
+      "event": "audio.foley.paper",
+      "position": [
+        -1.6,
+        0.9,
+        12.0
+      ],
+      "loop": true,
+      "gainDb": -22,
+      "maxDistance": 12
+    },
+    {
+      "id": "camp_voice_a",
+      "event": "audio.ambience.camp_voice",
+      "position": [
+        -5.5,
+        1.2,
+        15.0
+      ],
+      "loop": false,
+      "gainDb": -18,
+      "maxDistance": 28
+    },
+    {
+      "id": "camp_voice_b",
+      "event": "audio.ambience.camp_voice",
+      "position": [
+        -2.5,
+        1.2,
+        15.0
+      ],
+      "loop": false,
+      "gainDb": -18,
+      "maxDistance": 32
     }
   ],
   "environment": {

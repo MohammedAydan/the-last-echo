@@ -263,6 +263,18 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     loop: true,
   },
   {
+    // Two takes, both verified as Arabic speech by a recogniser. Four more were
+    // delivered and left out: two were not speech and two could not be checked.
+    id: event("audio.ambience.camp_voice"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.camp_voice_pd_v1"), asset("audio.ambience.camp_voice_pd_v2")],
+    gainDb: -18,
+    pitchJitterCents: 60,
+    spatial: true,
+    maxDistance: 30,
+    loop: false,
+  },
+  {
     id: event("audio.ambience.room_tone"),
     bus: "ambience",
     variants: [asset("audio.ambience.room_tone_v1")],

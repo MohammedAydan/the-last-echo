@@ -501,12 +501,20 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     return { gain, cutoffHz, distance, occlusion };
   };
 
+  const lastVariant = new Map<string, number>();
+
   const playEvent = (eventId: string, playOptions: PlayOptions = {}): PlayedEvent | null => {
     const definition = audioEventDefinition(eventId);
     if (definition === undefined) return null;
     const target = ensureContext();
     if (target === null || graph === null) return null;
-    const variant = definition.variants[0];
+    // A rotating pick, not a fixed one: an event with two recorded takes must
+    // not play the same take twice in a row, and a fixed variants[0] would play
+    // only one of them for the life of the session.
+    const previous = lastVariant.get(eventId) ?? -1;
+    const index = definition.variants.length === 0 ? 0 : (previous + 1) % definition.variants.length;
+    lastVariant.set(eventId, index);
+    const variant = definition.variants[index];
     if (variant === undefined) return null;
 
     // Buffers are decoded once; the first play of a new event is silent if the
@@ -955,6 +963,21 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
   };
   app.on("echo:footstep", onFootstepBed);
 
+  /**
+   * The footfall that ends a walk.
+   *
+   * A halt arrives on its own channel because a step is resolved from the
+   * surface alone: sending a halt down the footstep channel would play a walk
+   * take. Only surfaces with a recorded stop accent answer, and the same
+   * rotating pick keeps two accents from repeating.
+   */
+  const onHalt = (halt: { readonly surface: string; readonly position: readonly [number, number, number] }): void => {
+    const eventId = `audio.step.${halt.surface}_stop`;
+    if (audioEventDefinition(eventId) === undefined) return;
+    playEvent(eventId, { position: halt.position });
+  };
+  app.on("echo:footstep.stop", onHalt);
+
   const tick = (dt: number): void => {
     if (graph === null) return;
     updateListener();
@@ -1285,6 +1308,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     dispose: () => {
       app.off("echo:footstep", onFootstep);
       app.off("echo:footstep", onFootstepBed);
+      app.off("echo:footstep.stop", onHalt);
       fadeOutWalkBed(0.05);
       fadeOutMusic(0.02);
       app.off("update", tick);
