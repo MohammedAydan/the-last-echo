@@ -89,7 +89,7 @@ const ring = (
  * with a several-metre wavelength, and one bed in the section that runs out
  * across the face instead of reaching the far end.
  */
-interface BedBoundary {
+export interface BedBoundary {
   /** Height at the middle of the face, metres. */
   readonly y: number;
   /** Rise per metre along the face: the dip, and the pinch. */
@@ -194,6 +194,11 @@ export const makeSection = (bottom: number, top: number, seed: number): CutSecti
     tints.push(Math.min(0.95, Math.max(0.4, 0.66 + normal() * 0.24)));
   }
   add(top, 0, 0, 1, 0);
+  // The two ends of the section are the face's own edges, cut flat. A wave on
+  // either of them would carry the mesh's top row above the rim and its bottom
+  // row below the floor, and would push the ramp's v past 1 at the top.
+  boundaries[0] = { ...boundaries[0]!, waveAmp: 0 };
+  boundaries[boundaries.length - 1] = { ...boundaries[boundaries.length - 1]!, waveAmp: 0 };
 
   // One bed runs out across the face. Its top boundary closes on its bottom one
   // at a slope far steeper than any dip, so the bed thins to a hairline and stops
@@ -210,6 +215,46 @@ export const makeSection = (bottom: number, top: number, seed: number): CutSecti
   }
   return { bottom, top, boundaries, tints };
 };
+
+/**
+ * Where bedding plane `index` sits at a point along a face, in metres of world Y.
+ *
+ * Exported with `bedAt` below because the colour layer asks the same two
+ * questions the mesh does. A material indexing a ramp by height has to know where
+ * this face's beds actually are and must get the same answer as the geometry, or
+ * the colour and the relief disagree about where a bed ends. One definition,
+ * called from both sides.
+ */
+export const boundaryHeight = (section: CutSection, index: number, along: number, length: number): number => {
+  const boundary = section.boundaries[index];
+  if (boundary === undefined) return index <= 0 ? section.bottom : section.top;
+  return (
+    boundary.y +
+    boundary.slope * (along - length / 2) +
+    boundary.waveAmp * Math.sin((along / boundary.waveLength) * Math.PI * 2 + boundary.phase)
+  );
+};
+
+/** Which bed a point on a face falls in, counting from the foot of the section. */
+export const bedAt = (section: CutSection, along: number, y: number, length: number): number => {
+  let found = 0;
+  for (let index = 1; index < section.boundaries.length - 1; index += 1) {
+    if (y >= boundaryHeight(section, index, along, length)) found = index;
+    else break;
+  }
+  return Math.min(Math.max(0, section.boundaries.length - 2), found);
+};
+
+/**
+ * A height on the section as the ramp reads it: 0 at the foot, 1 at the top.
+ *
+ * Normalised over the whole section, not over the face being built. The pit's
+ * wall is two rings, and a v normalised per ring would restart the ramp at the
+ * junction; a ramp indexes the section, so this is the only normalisation that
+ * keeps the beds continuous across that seam.
+ */
+export const sectionV = (section: CutSection, y: number): number =>
+  (y - section.bottom) / Math.max(1e-6, section.top - section.bottom);
 
 /**
  * A cut face in section: the wall is built as beds, each with its own thickness,
@@ -238,15 +283,7 @@ const cutFace = (
 
   // Where a boundary sits at a point along the face. Every row of the mesh asks
   // this, so the beds dip and wander together instead of stepping in flat lines.
-  const boundaryY = (index: number, along: number): number => {
-    const boundary = section.boundaries[index];
-    if (boundary === undefined) return index <= 0 ? bottom : top;
-    return (
-      boundary.y +
-      boundary.slope * (along - length / 2) +
-      boundary.waveAmp * Math.sin((along / boundary.waveLength) * Math.PI * 2 + boundary.phase)
-    );
-  };
+  const boundaryY = (index: number, along: number): number => boundaryHeight(section, index, along, length);
 
   // Rows come from the beds, not from a uniform grid: a bed is one colour over
   // its height and the boundary between two beds is a step, not a ramp. Each
@@ -291,15 +328,6 @@ const cutFace = (
 
   const wander = (t: number): number => Math.sin(t * 3.1) * 0.5 + Math.sin(t * 7.7 + 1.9) * 0.3 + Math.sin(t * 17.3 + 4.1) * 0.2;
 
-  /** Which bed a point on the face falls in. */
-  const bedAt = (along: number, y: number): number => {
-    let found = 0;
-    for (let index = 1; index < section.boundaries.length - 1; index += 1) {
-      if (y >= boundaryY(index, along)) found = index;
-      else break;
-    }
-    return Math.min(beds - 1, found);
-  };
 
   const relief = (along: number, y: number): number => {
     const u = along / CUT_FACE_TILE_METERS;
@@ -311,7 +339,7 @@ const cutFace = (
     // it. Centred on the middle of the range, not on 1.0: with the beds darker
     // than the material every one of them would otherwise recede, and the
     // section would have no ledges at all.
-    const bedStep = ((section.tints[bedAt(along, y)] ?? 0.66) - 0.66) * 0.06;
+    const bedStep = ((section.tints[bedAt(section, along, y, length)] ?? 0.66) - 0.66) * 0.06;
     // The groove a parting leaves, as deep as that parting is wide: a hairline
     // is a stain on a flat wall, a 14 cm parting is a shelf. This is what the
     // eye reads as a joint, so it must not be one depth everywhere.
@@ -355,6 +383,11 @@ const cutFace = (
     return [from[0] + dx * t + normal[0] * depth, y, from[1] + dz * t + normal[1] * depth];
   };
 
+  // The second UV set is the height on the section, 0 at its foot and 1 at its
+  // top, normalised over the section rather than over this face so the two rings
+  // of a pit share one ramp. A ramp built from this section indexes it directly,
+  // and the colour layer then reads the beds instead of guessing a count.
+  const uvs1: number[] = [];
   for (let row = 0; row < rowCount; row += 1) {
     for (let column = 0; column <= across; column += 1) {
       const [x, y, z] = point(column, row);
@@ -363,6 +396,7 @@ const cutFace = (
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
       uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
+      uvs1.push(0.5, sectionV(section, y));
     }
   }
   for (let row = 0; row < rowCount - 1; row += 1) {
@@ -461,7 +495,7 @@ const cutFace = (
   material.diffuseVertexColorChannel = "rgb";
   material.cull = CULLFACE_NONE;
   material.update();
-  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices, colors }, material);
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, uvs1, indices, colors }, material);
 };
 
 const strataRing = (

@@ -68,6 +68,17 @@ export interface MeshData {
   readonly positions: readonly number[];
   readonly normals: readonly number[];
   readonly uvs: readonly number[];
+  /**
+   * Optional second UV set, normalised rather than in metres.
+   *
+   * Additive: the first set stays exactly as it was, because the normal map
+   * reads it and every material in the scene is tuned against it. This one
+   * carries whatever a material needs to index a per-object ramp by — for a cut
+   * face, the height up the wall from 0 at the foot to 1 at the rim, so a ramp
+   * built from that face's own beds can be sampled without knowing how deep the
+   * hole is.
+   */
+  readonly uvs1?: readonly number[];
   readonly indices: readonly number[];
   /**
    * Optional per-vertex tint, three components per vertex.
@@ -84,6 +95,7 @@ export const meshEntity = (app: Application, parent: Entity, name: string, data:
   mesh.setPositions(new Float32Array(data.positions));
   mesh.setNormals(new Float32Array(data.normals));
   mesh.setUvs(0, new Float32Array(data.uvs));
+  if (data.uvs1 !== undefined) mesh.setUvs(1, new Float32Array(data.uvs1));
   if (data.colors !== undefined) mesh.setColors(new Float32Array(data.colors), 3);
   mesh.setIndices(new Uint32Array(data.indices));
   mesh.update(PRIMITIVE_TRIANGLES);
