@@ -146,6 +146,7 @@
             "description": "How this placement met the ground. Filled by whoever places the piece, never generated.",
             "enum": [
               "cut-edge",
+              "cut-floor",
               "sampled",
               "fallback-0.44"
             ]
