@@ -9,6 +9,7 @@ import type { SaveStore } from "@echo/persistence";
 import { requireFile, type ResolvedLevel } from "@echo/level-loader";
 import { loadRuntimeData, createResolver } from "./level-source.js";
 import { createDefaultInteractions } from "@echo/gameplay";
+import { generatedAssetIds } from "@echo/masonry";
 import { buildScene, type SceneHandle } from "./scene.js";
 import { installBenchApi, type BenchApi } from "./bench/harness.js";
 import { createPlayerRuntime, type PlayerRuntime } from "./player-runtime.js";
@@ -637,7 +638,11 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // The recorder and any later station write story events through this hook.
   if (interaction !== null) window.__ECHO_STORY__ = interaction.story;
 
-  const resolver = createResolver(data.value.registry);
+  // The kit's pieces have no file to fetch: they are built from measurements in
+  // `@echo/masonry`, so the resolver needs their ids up front or each one fails as
+  // an unknown asset. An id outside this set still fails loudly, which is what a
+  // typo in a level should do.
+  const resolver = createResolver(data.value.registry, generatedAssetIds());
   const audio = createAudioRuntime({
     app,
     level: data.value.level,
