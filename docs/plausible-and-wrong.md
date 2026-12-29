@@ -156,6 +156,24 @@ A file that was deliberately being held back was staged and committed by a `git 
 
 **The tell:** **`git add -A` is a write, and it stages everything, including what you decided not to send.** Stage by name. An abort and a `add -A` are both writes that reach further than the step they appear to be.
 
+### 23. A modular walk that reads as random in the source and is a lattice on the ground
+
+The pit floor placed 46 gravel chips with:
+
+```
+across = ((i * 73) % 31) / 31 - 0.5
+along  = ((i * 47) % 29) / 29 - 0.5
+size   = 0.04 + ((i * 19) % 7) / 7 * 0.09
+```
+
+Three modular walks with coprime multipliers. **In the source it reads as a scatter. On the ground it is a quasi-grid**: the steps are fixed, so the points tile the space evenly and the eye finds the regularity immediately. The sizes cycled through exactly **seven** values, and every third chip was the palest material in the scene, so the floor read as evenly littered with bright points.
+
+It was diagnosed as a bad texture, then as an aliasing bug, before anyone read the loop. **Both of those were plausible and both were wrong.**
+
+**The tell:** `%` used to fake randomness. **A modulus is a cycle, not a hash.** If you want a scatter, hash the index — and use the hash that already exists in the project rather than writing a second one.
+
+**And the second half of the same defect:** a rounded lump of sand reads **40–50 luminance above a flat raked floor beside it**, because its top faces the sun square-on while the floor is at a grazing angle. **That is why there were more bright points than there were pale chips**, and it is true of any prop added to a lit surface.
+
 ---
 
 ## The rules, collected
@@ -178,6 +196,8 @@ A file that was deliberately being held back was staged and committed by a `git 
 16. **A return type narrower than the caller's question is a silent fallback.** Pass the sample, not the one field that was handy.
 17. **Two procedural scales at an integer ratio are one scale.** Break the ratio or accept a repeat.
 18. **`git add -A` is a write.** Stage by name. It stages what you decided to hold, not only what you decided to send.
+19. **A modulus is a cycle, not a hash.** `(i * k) % n` produces a lattice. For a scatter, hash the index.
+20. **A rounded object on a flat lit surface is a bright point.** Its top faces the light square-on; the surface beside it does not.
 
 ---
 
@@ -185,7 +205,7 @@ A file that was deliberately being held back was staged and committed by a `git 
 
 Look at the split honestly:
 
-- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19, 20, 22.
+- **Found by asking where a number came from:** 1, 2, 3, 4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19, 20, 22, 23.
 - **Found by looking at a frame:** 8, 10, 11, 12, 16, 21.
 
 The second list is shorter and it is the one that matters, because **not one of those five was findable by reading code.** A gloss map that reads backwards compiles. A detail normal doing the wrong thing is a valid texture. A canvas that premultiplies alpha is a texture that loads. A camera inside a wall renders a frame. An SSAO radius at the wrong scale is an effect that runs.
