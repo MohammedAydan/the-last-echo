@@ -33,6 +33,7 @@ import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } fr
 import { createFootprintLayer } from "./visuals/footprints.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
+import type { SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps, blendGroundSets } from "./visuals/materials.js";
 import { trimFor } from "./visuals/surface-exposure.js";
@@ -57,6 +58,14 @@ export interface SceneHandle {
    * props and the player read this same function, so they cannot disagree.
    */
   readonly ground: (x: number, z: number) => number;
+  /**
+   * What that surface is made of, in the footstep model's own words. The
+   * renderer draws four ground materials and this is the only place that knows
+   * which one is under a point, so the player asks here instead of guessing
+   * "sand" everywhere: walking off the sand onto the gravel apron changes what
+   * the step sounds like.
+   */
+  readonly surface: (x: number, z: number) => SurfaceType;
   /** Instanced ground debris for the first 50 m, null when none was delivered. */
   readonly scatter: ScatterHandle | null;
   /** The clipmap ground, null when the slab path drew the plateau. */
@@ -301,6 +310,16 @@ export const buildScene = (
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
     return groundSets.ripples;
   };
+  // The four drawn surfaces, named for the footstep model. The camp's dusty
+  // soil is sand under a foot: same grain, dry and walked over, and the library
+  // has no separate soil step.
+  const SURFACE_NAMES: Readonly<Record<string, SurfaceType>> = {
+    ripples: "sand",
+    gravel: "gravel",
+    mud: "mud",
+    dust: "sand",
+  };
+  const surfaceUnder = (x: number, z: number): SurfaceType => SURFACE_NAMES[surfaceAt(x, z).kind] ?? "sand";
 
   // A prop stands on whatever is under it: the pit floor inside the dig, the
   // plateau elsewhere. Defined before the ground so the clipmap can sample the
@@ -398,7 +417,10 @@ export const buildScene = (
   const contactPatches = new ContactPatches();
   const patchMaterial = contactPatchMaterial(materials.contactShadow);
 
-  const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
+  // The ground function goes in: a structure's manifest y is an offset above
+  // the surface it stands on for the kinds that stand on the ground, and the
+  // builder adds it here rather than reading the number as a world height.
+  const structureNodeCount = buildStructures({ app, lib: materials, ground: heightAt }, root, structures, structureInstances);
   // The code-built pieces get their patches here, before the merge pass welds
   // them: after welding there is no per-piece box left to measure. Their
   // footprint comes from the geometry the builder drew, one level down from the
@@ -738,6 +760,7 @@ export const buildScene = (
     contactPatches: { props: propPatchCount, structures: structurePatchCount },
     terrain,
     ground: heightAt,
+    surface: surfaceUnder,
     scatter,
     clipmap: clipmapGround,
     environment: {
