@@ -134,9 +134,9 @@
       "id": "crate_01",
       "asset": "prop.crate.wooden_01",
       "position": [
-        -3.4,
+        -3.637,
         0,
-        5.9
+        6.34
       ],
       "yaw": 8,
       "interactive": false
@@ -145,9 +145,9 @@
       "id": "crate_02",
       "asset": "prop.crate.wooden_02",
       "position": [
-        -2.4,
+        -2.637,
         0,
-        6.2
+        6.64
       ],
       "yaw": -14,
       "interactive": false
@@ -156,9 +156,9 @@
       "id": "crate_03",
       "asset": "prop.crate.military_01",
       "position": [
-        -3.3,
+        -3.537,
         0.35,
-        5.95
+        6.39
       ],
       "yaw": 26,
       "interactive": false

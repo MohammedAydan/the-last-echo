@@ -63,17 +63,24 @@ const ring = (
  * different thickness, some of them pale, some darker where the clay content
  * rises, and one or two almost black where a chert band runs through. The
  * material alone cannot give that: the scan is one patch of one bed.
+ *
+ * The tints are not decoration, they are the section. Measured against the
+ * built frame, the face reads at about 176 for a tint of 0.78 and 211 for 1.02,
+ * so a bed of 0.46 lands near 125 and one of 0.92 near 197: a spread of seventy
+ * values between the darkest bed and the palest, which is what makes the wall
+ * read as beds of stone rather than one wall of one colour. The chert band at
+ * 0.36 sits near 105.
  */
 const STRATA_BANDS: readonly { readonly thickness: number; readonly tint: number }[] = [
-  { thickness: 0.13, tint: 0.92 },
-  { thickness: 0.08, tint: 0.80 },
-  { thickness: 0.11, tint: 1.0 },
-  { thickness: 0.07, tint: 0.86 },
-  { thickness: 0.14, tint: 0.95 },
-  { thickness: 0.09, tint: 0.78 },
-  { thickness: 0.12, tint: 1.02 },
-  { thickness: 0.10, tint: 0.9 },
-  { thickness: 0.16, tint: 0.97 },
+  { thickness: 0.13, tint: 0.64 },
+  { thickness: 0.08, tint: 0.51 },
+  { thickness: 0.11, tint: 0.92 },
+  { thickness: 0.07, tint: 0.57 },
+  { thickness: 0.14, tint: 0.76 },
+  { thickness: 0.09, tint: 0.36 },
+  { thickness: 0.12, tint: 0.9 },
+  { thickness: 0.1, tint: 0.46 },
+  { thickness: 0.16, tint: 0.7 },
 ];
 
 /** Which bed a height falls in, and how close it is to that bed's edge. */
@@ -144,7 +151,10 @@ const cutFace = (
     // it, and the seam between them is a groove the sun rakes across. Without
     // this the beds are a colour change on a flat wall, which reads as paint.
     const band = strataBand(fromBottom);
-    const bedStep = (band.tint - 1) * 0.05;
+    // Centred on the middle bed, not on 1.0: with the beds darker than the
+    // material every one of them would otherwise recede, and the section would
+    // have no ledges at all.
+    const bedStep = (band.tint - 0.66) * 0.06;
     // A joint between two beds is a shadowed groove a centimetre and a half
     // deep, not a slot. At five centimetres it went black, and a black line
     // across a wall reads as a drawn line.
@@ -207,12 +217,16 @@ const cutFace = (
       // cracks move it a few per cent either way.
       const along = (column / across) * length;
       const grain = Math.sin(along * 3.1 + y * 7.3) * 0.03 + Math.sin(along * 11.7 - y * 3.9) * 0.02;
-      // The joint is shaded, not black: at a sixth of the bed's own brightness
-      // it reads as a recess instead of a hole.
-      const joint = band.edge < 0.02 ? 0.72 + band.edge * 14 : 1;
-      const tint = (1 + dust * 0.12) * band.tint * (1 + grain) * joint;
-      // The dark beds are cooler: a chert band is grey-black, not brown-black.
-      const cool = band.tint < 0.85 ? 0.97 : 1;
+      // The joint is a recess, not a hole, and it reads at the same value
+      // whether the bed above it is pale or dark: it is set as an absolute
+      // tint rather than a fraction of the bed's own, so a joint in a pale bed
+      // does not turn into a bright line.
+      const joint = band.edge < 0.02 ? Math.min(1, 0.4 / band.tint) : 1;
+      // Nothing on the face goes over the value that reads 200: the pale beds
+      // sit close to it already, and dust on a ledge would push them past it.
+      const tint = Math.min(0.94, (1 + dust * 0.12) * band.tint * (1 + grain) * joint);
+      // The chert band is cooler: grey-black, not brown-black.
+      const cool = band.tint < 0.42 ? 0.97 : 1;
       colors.push(tint * cool, tint * 0.99, tint * (0.95 / cool));
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
@@ -412,12 +426,83 @@ const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): 
   // Timber edge board along the east rim only. The north rim carries the
   // sandbag revetment instead: a board under that row read as a shelf the bags
   // were resting on rather than a wall they were stacked against.
+  //
+  // Boards, not one beam. A single box twelve metres long puts one texture tile
+  // over the whole run, and one tile with no visible end is a polished plank
+  // whatever the map is: the grain has to be at a size the eye can find, and a
+  // run of boards has joints in it. Each board is set a little differently,
+  // because they were laid one at a time.
   const boardY = 0.06;
-  box(group, "edge-e", [0.18, 0.12, d], [w / 2 - 0.09, boardY, 0], ctx.lib.timber);
+  const rim = ctx.lib.timber.clone();
+  // One tile per 0.9 m along the board's length, and a satin, not a polish: a
+  // board left out on a dig is dry and dusty.
+  rim.diffuseMapTiling = new Vec2(2.7, 1);
+  rim.normalMapTiling = new Vec2(2.7, 1);
+  rim.gloss = 0.1;
+  rim.useMetalness = false;
+  rim.metalness = 0;
+  rim.cull = CULLFACE_NONE;
+  rim.update();
+  const stain = ctx.lib.timber.clone();
+  stain.diffuse = new Color(0.42, 0.38, 0.32);
+  stain.gloss = 0.05;
+  stain.useMetalness = false;
+  stain.metalness = 0;
+  stain.cull = CULLFACE_NONE;
+  stain.update();
+  const split = ctx.lib.timber.clone();
+  split.diffuse = new Color(0.2, 0.18, 0.15);
+  split.gloss = 0.02;
+  split.useMetalness = false;
+  split.metalness = 0;
+  split.cull = CULLFACE_NONE;
+  split.update();
+  const rimBoards = Math.max(2, Math.round(d / 2.4));
+  let rimParts = 0;
+  for (let index = 0; index < rimBoards; index += 1) {
+    const length = d / rimBoards;
+    const z = -d / 2 + length * (index + 0.5);
+    const wide = 0.17 + (index % 3) * 0.011;
+    const tall = 0.11 + (index % 2) * 0.012;
+    const x = w / 2 - wide / 2 - (index % 2) * 0.008;
+    // Built long-side along x and turned a quarter turn, so the top face's grain
+    // runs the length of the board instead of across it.
+    const board = box(group, `edge-e-${index}`, [length * 0.995, tall, wide], [x, boardY + (index % 3) * 0.004, z], rim);
+    board.setLocalEulerAngles(0, 90 + (index % 4) * 0.5 - 0.75, 0);
+    rimParts += 1;
+    // A split along the grain, opening at one end.
+    const splits = index % 2 === 0 ? 2 : 1;
+    for (let s2 = 0; s2 < splits; s2 += 1) {
+      const at = -length / 2 + length * (0.2 + 0.5 * s2);
+      box(
+        group,
+        "edge-e-split",
+        [length * 0.3, 0.006, 0.012],
+        [x + ((s2 % 2) * 2 - 1) * wide * 0.18, boardY + tall + 0.001, z + at],
+        split,
+        false,
+      );
+      rimParts += 1;
+    }
+    // Damp and oil where things were set down on it: flat patches, not a band.
+    const patches = 1 + (index % 3);
+    for (let s2 = 0; s2 < patches; s2 += 1) {
+      const at = -length / 2 + length * (0.15 + 0.22 * s2);
+      box(
+        group,
+        "edge-e-stain",
+        [0.028 + 0.02 * ((index + s2) % 3), 0.004, 0.18 + 0.12 * (s2 % 2)],
+        [x + wide * 0.16 * (s2 % 2 === 0 ? -1 : 1), boardY + tall + 0.002, z + at],
+        stain,
+        false,
+      );
+      rimParts += 1;
+    }
+  }
 
   // A spoil pile in the corner, where the barrow tips it.
   spoilCone(ctx, group, "spoil", 1.3, 1.0, [-floorW * 0.3, -depth + 0.3, -floorD * 0.28], 12, 2.9);
-  return 10 + pitInterior(ctx, group, w, d, depth, floorW, floorD, ledge);
+  return 9 + rimParts + pitInterior(ctx, group, w, d, depth, floorW, floorD, ledge);
 };
 
 /**
@@ -1155,13 +1240,17 @@ const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
 };
 
 /**
- * A spoil heap is a cone, not a dome.
+ * One heap of tipped spoil.
  *
  * Tip a barrow out and the material runs down until it reaches its angle of
  * repose, about 35 degrees for damp sand and gravel. That gives a heap with a
  * slightly concave slope, a rim that is never a circle, and a toe that spills
  * further on one side than the other. Overlapping spheres gave a smooth brown
  * loaf, which is what the frame showed.
+ *
+ * Two meshes: the heap, and the detail on it. The heap carries the shape, the
+ * clods, gravel and drag marks carry what the heap is made of — at the size this
+ * sits in the frame, a smooth slope reads as a loaf whatever its silhouette.
  */
 const spoilCone = (
   ctx: StructureContext,
@@ -1173,29 +1262,70 @@ const spoilCone = (
   yaw: number,
   seed: number,
 ): Entity => {
-  const rings = 7;
-  const segments = 18;
+  const rings = 14;
+  const segments = 40;
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
+  const colors: number[] = [];
   const indices: number[] = [];
+
+  // Deterministic jitter: the same heap every run, so a frame can be compared
+  // with the one before it.
+  const hash = (n: number): number => {
+    const s = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453;
+    return s - Math.floor(s);
+  };
   const noise = (a: number, ring: number): number =>
     Math.sin(a * 3.1 + seed) * 0.06 + Math.sin(a * 7.7 + ring * 1.3 + seed) * 0.035 + Math.sin(a * 17.3 + seed * 2.1) * 0.015;
 
-  // A barrow load is tipped out, not poured to a point: it keeps a small flat
-  // top where the last of it slid off, and its slope bulges out before it
-  // reaches the toe. A true cone reads as a tent.
-  const topRadius = 0.16;
+  // A barrow load is tipped out, not poured to a point. It keeps a flat crown
+  // where the last of it slid off — the tip of a heap is the one thing that
+  // never comes to a point — and the slope runs out flat where it meets the
+  // ground, so the toe is a line the eye can find instead of the heap melting
+  // into the sand.
+  const crownRadius = 0.3;
+  const flare = 0.2;
+  const profile = (level: number): { readonly y: number; readonly r: number } => {
+    // The top eight per cent is the crown: no rise, a little spread.
+    const t = Math.max(0, (level - 0.08) / 0.92);
+    const y = height * (1 - Math.pow(t, 1.35));
+    // The slope is steepest under the crown and flattens all the way to the
+    // toe: a heap pours out from the top down, so the angle of the face runs
+    // from 67 degrees at the shoulder to 29 at the ground. Measured on the ring
+    // heights, not guessed.
+    const spill = t > 0.72 ? Math.pow((t - 0.72) / 0.28, 2) * flare : 0;
+    const r = radius * (crownRadius + (1 - crownRadius) * Math.pow(t, 1.6) * (1 + spill));
+    return { y, r };
+  };
+  const wobbleAt = (angle: number, level: number): number => 1 + noise(angle, Math.round(level * rings));
+  const surfacePoint = (angle: number, level: number): readonly [number, number, number] => {
+    const { y, r } = profile(level);
+    const rr = r * wobbleAt(angle, level);
+    return [Math.cos(angle) * rr, y, Math.sin(angle) * rr];
+  };
+
   for (let ring = 0; ring <= rings; ring += 1) {
     const level = ring / rings;
-    const y = height * (1 - Math.pow(level, 1.6));
+    const { y, r } = profile(level);
+    // The bottom ring sits below the ground so the toe has no gap to the sand.
+    const drop = ring === rings ? -0.05 : 0;
     for (let segment = 0; segment <= segments; segment += 1) {
       const angle = (segment / segments) * Math.PI * 2;
-      const wobble = 1 + noise(angle, ring);
-      const r = radius * (topRadius + (1 - topRadius) * Math.pow(level, 0.85)) * wobble;
-      positions.push(Math.cos(angle) * r, y, Math.sin(angle) * r);
+      const rr = r * wobbleAt(angle, level);
+      positions.push(Math.cos(angle) * rr, y + drop, Math.sin(angle) * rr);
       normals.push(0, 1, 0);
-      uvs.push((Math.cos(angle) * r) / 1.2, (Math.sin(angle) * r) / 1.2);
+      uvs.push((Math.cos(angle) * rr) / 1.2, (Math.sin(angle) * rr) / 1.2);
+      // One colour for the whole heap is a plastic bag of one colour. The loads
+      // went down in runs, the barrow's edge and the rake dragged lines down the
+      // fall, and the toe is damper than the crown.
+      const drag =
+        Math.sin(angle * 23 + seed) * 0.5 + Math.sin(angle * 41 + seed * 1.7) * 0.3 + Math.sin(angle * 67 + seed * 0.3) * 0.2;
+      const load = Math.sin(angle * 5.3 + level * 6.1 + seed) * 0.5 + Math.sin(angle * 2.1 - level * 3.7 + seed * 2.3) * 0.5;
+      const damp = level > 0.8 ? -(level - 0.8) * 0.35 : 0;
+      const dry = level < 0.1 ? (0.1 - level) * 0.6 : 0;
+      const shade = 1 + drag * 0.055 + load * 0.045 + damp + dry;
+      colors.push(shade, shade * 0.995, shade * 0.985);
     }
   }
   for (let ring = 0; ring < rings; ring += 1) {
@@ -1244,6 +1374,139 @@ const spoilCone = (
     normals[index + 2] = (normals[index + 2] ?? 0) / len;
   }
 
+  // The detail mesh: clods, gravel, the toe apron and the drag marks, all in one
+  // buffer so the whole heap is two draw calls instead of two hundred.
+  const dPositions: number[] = [];
+  const dNormals: number[] = [];
+  const dUvs: number[] = [];
+  const dColors: number[] = [];
+  const dIndices: number[] = [];
+
+  // One clod: a box with its eight corners pushed about, so it is angular at ten
+  // centimetres and has flat faces for the sun to catch. Winding is checked
+  // against the face's own normal rather than assumed, because a clod lit from
+  // the inside is a black speck.
+  const clod = (
+    centre: readonly [number, number, number],
+    size: readonly [number, number, number],
+    turn: number,
+    shade: number,
+  ): void => {
+    const base = dPositions.length / 3;
+    const jitter: number[] = [];
+    for (let corner = 0; corner < 8; corner += 1) jitter.push(0.66 + hash(base * 3.7 + corner * 1.3) * 0.62);
+    const corner = (index: number): readonly [number, number, number] => {
+      const j = jitter[index] ?? 1;
+      const lx = ((index & 1) === 0 ? -1 : 1) * size[0] * 0.5 * j;
+      const ly = ((index & 2) === 0 ? -1 : 1) * size[1] * 0.5 * j;
+      const lz = ((index & 4) === 0 ? -1 : 1) * size[2] * 0.5 * j;
+      return [centre[0] + lx * Math.cos(turn) + lz * Math.sin(turn), centre[1] + ly, centre[2] - lx * Math.sin(turn) + lz * Math.cos(turn)];
+    };
+    const quads: readonly (readonly [number, number, number, number])[] = [
+      [0, 2, 6, 4],
+      [1, 5, 7, 3],
+      [0, 4, 5, 1],
+      [2, 3, 7, 6],
+      [0, 1, 3, 2],
+      [4, 6, 7, 5],
+    ];
+    for (const quad of quads) {
+      const p0 = corner(quad[0]);
+      const p1 = corner(quad[1]);
+      const p2 = corner(quad[2]);
+      const p3 = corner(quad[3]);
+      const points = [p0, p1, p2, p3] as const;
+      const ux = p1[0] - p0[0];
+      const uy = p1[1] - p0[1];
+      const uz = p1[2] - p0[2];
+      const vx = p2[0] - p0[0];
+      const vy = p2[1] - p0[1];
+      const vz = p2[2] - p0[2];
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      const length = Math.hypot(nx, ny, nz) || 1;
+      nx /= length;
+      ny /= length;
+      nz /= length;
+      // Outward from the clod's own centre, or the face is inside out.
+      const outward = (p0[0] - centre[0]) * nx + (p0[1] - centre[1]) * ny + (p0[2] - centre[2]) * nz < 0;
+      const order = outward ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+      const sign = outward ? 1 : -1;
+      for (const index of order) {
+        const point = points[index] ?? p0;
+        dPositions.push(point[0], point[1], point[2]);
+        dNormals.push(nx * sign, ny * sign, nz * sign);
+        dUvs.push((point[0] + point[2]) / 1.2, point[1] / 1.2);
+        const face = 0.94 + hash(base + index * 2.1) * 0.12;
+        dColors.push(shade * face, shade * face * 0.99, shade * face * 0.975);
+      }
+      const at = dPositions.length / 3 - 6;
+      for (let index = 0; index < 6; index += 1) dIndices.push(at + index);
+    }
+  };
+
+  // Clods: bigger and denser towards the toe, where the load ran out, and a few
+  // sitting proud on the crown.
+  const clods = Math.round(16 + radius * radius * 7);
+  for (let index = 0; index < clods; index += 1) {
+    const angle = hash(index * 3.1 + 1) * Math.PI * 2;
+    const level = Math.min(0.99, 0.1 + Math.pow(hash(index * 5.7 + 2), 0.55) * 0.92);
+    const [cx, cy, cz] = surfacePoint(angle, level);
+    const size = 0.05 + hash(index * 9.3 + 3) * 0.1;
+    clod([cx * 0.985, cy - size * 0.3, cz * 0.985], [size, size * 0.72, size], angle + hash(index * 2.3) * 3, 0.88 + hash(index * 4.1) * 0.26);
+  }
+  // Gravel mixed through it, and gathered where it rolled.
+  const gravel = Math.round(40 + radius * radius * 24);
+  for (let index = 0; index < gravel; index += 1) {
+    const angle = hash(index * 7.3 + 11) * Math.PI * 2;
+    const level = Math.min(1, 0.35 + Math.pow(hash(index * 1.9 + 12), 0.7) * 0.65);
+    const [cx, cy, cz] = surfacePoint(angle, level);
+    const size = 0.02 + hash(index * 3.3 + 13) * 0.032;
+    clod([cx * 0.99, cy - size * 0.35, cz * 0.99], [size, size * 0.8, size], angle * 2.1, 0.82 + hash(index * 5.1) * 0.34);
+  }
+  // The toe apron: what rolled off the heap and stopped at the bottom of it.
+  const apron = Math.round(18 + radius * 14);
+  for (let index = 0; index < apron; index += 1) {
+    const angle = hash(index * 2.7 + 21) * Math.PI * 2;
+    const spread = 1 + hash(index * 6.1 + 22) * 0.38;
+    const size = 0.025 + hash(index * 8.3 + 23) * 0.06;
+    const [cx, cy, cz] = surfacePoint(angle, 1);
+    clod([cx * spread, Math.max(0.004, cy + 0.01) + size * 0.1, cz * spread], [size, size * 0.55, size], angle + 1.1, 0.86 + hash(index * 4.7) * 0.3);
+  }
+  // Drag marks: where the rake and the barrow's edge ran down the face.
+  const marks = Math.round(6 + radius * 3);
+  for (let index = 0; index < marks; index += 1) {
+    const angle = hash(index * 11.7 + 31) * Math.PI * 2;
+    const from = 0.18 + hash(index * 2.1 + 32) * 0.3;
+    const to = from + 0.25 + hash(index * 3.7 + 33) * 0.3;
+    const width = 0.022 + hash(index * 5.3 + 34) * 0.018;
+    const steps = 4;
+    const start = dPositions.length / 3;
+    for (let step = 0; step <= steps; step += 1) {
+      const level = from + ((to - from) * step) / steps;
+      const [px, py, pz] = surfacePoint(angle, level);
+      const [qx, qy, qz] = surfacePoint(angle + width / Math.max(0.2, Math.hypot(px, pz)), level);
+      // Lifted a few millimetres off the face so it is a mark, not a hole.
+      dPositions.push(px * 1.004, py + 0.004, pz * 1.004, qx * 1.004, qy + 0.004, qz * 1.004);
+      // Out of the face, tilted up a little: a mark on a slope catches the sun
+      // the way the slope does.
+      const nl = Math.hypot(Math.cos(angle), 0.5, Math.sin(angle));
+      const nx = Math.cos(angle) / nl;
+      const ny = 0.5 / nl;
+      const nz = Math.sin(angle) / nl;
+      for (let side = 0; side < 2; side += 1) {
+        dNormals.push(nx, ny, nz);
+        dUvs.push((px + pz) / 1.2, py / 1.2);
+        dColors.push(0.66, 0.65, 0.63);
+      }
+    }
+    for (let step = 0; step < steps; step += 1) {
+      const a = start + step * 2;
+      dIndices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+  }
+
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
@@ -1254,9 +1517,28 @@ const spoilCone = (
   material.metalness = 0;
   material.cull = CULLFACE_NONE;
   material.update();
-  const node = meshEntity(ctx.app, group, name, { positions, normals, uvs, indices }, material);
+
+  const castShadow = (entity: Entity): void => {
+    const render = (entity as unknown as { render?: { castShadows: boolean; meshInstances: { castShadows: boolean }[] } }).render;
+    if (render === undefined) return;
+    render.castShadows = true;
+    for (const instance of render.meshInstances) instance.castShadows = true;
+  };
+
+  const node = meshEntity(ctx.app, group, name, { positions, normals, uvs, colors, indices }, material);
   node.setLocalPosition(position[0], position[1], position[2]);
   node.setLocalEulerAngles(0, yaw, 0);
+  castShadow(node);
+  const detail = meshEntity(
+    ctx.app,
+    group,
+    `${name}-detail`,
+    { positions: dPositions, normals: dNormals, uvs: dUvs, colors: dColors, indices: dIndices },
+    material,
+  );
+  detail.setLocalPosition(position[0], position[1], position[2]);
+  detail.setLocalEulerAngles(0, yaw, 0);
+  castShadow(detail);
   return node;
 };
 
@@ -1269,18 +1551,6 @@ const spoil = (ctx: StructureContext, group: Entity, spec: StructureSpec): numbe
   count += 1;
   spoilCone(ctx, group, "spoil-second", Math.min(w, d) * 0.3, h * 0.62, [w * 0.32, 0, d * 0.16], 28, 4.3);
   count += 1;
-  for (let index = 0; index < 5; index += 1) {
-    const angle = (index / 5) * Math.PI * 2 + 0.6;
-    ball(
-      group,
-      "spill",
-      [w * 0.16, h * 0.1, d * 0.15],
-      [Math.cos(angle) * w * 0.45, h * 0.03, Math.sin(angle) * d * 0.45],
-      ctx.lib.sandCutBox,
-      false,
-    );
-    count += 1;
-  }
   return count;
 };
 
