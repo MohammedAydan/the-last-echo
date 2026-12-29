@@ -4,15 +4,15 @@
   "libraryRoot": "assets/runtime",
   "note": "The library lives inside the game repository: the runtime files are the ones the game loads, resolved through packages/level-loader/src/asset-resolver.ts. There is no copy step.",
   "counts": {
-    "assets": 359,
+    "assets": 363,
     "byKind": {
-      "prop": 76,
+      "prop": 80,
       "env": 51,
       "audio": 181,
       "sky": 22,
       "mat": 29
     },
-    "attributionRequired": 50
+    "attributionRequired": 54
   },
   "entries": [
     {
@@ -10614,6 +10614,166 @@
         "sky",
         "dawn",
         "desert_01_ibl"
+      ]
+    },
+    {
+      "assetId": "prop.sandbag.filled_01",
+      "name": "Sandbag Filled 01",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/sandbag_01.glb",
+      "colliderPath": "assets/runtime/colliders/sandbag_01_collider.glb",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/sandbag_01_l1.glb",
+          "triangles": 250
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/sandbag_01_l2.glb",
+          "triangles": 80
+        }
+      ],
+      "owner": "n",
+      "sourceUrl": "n/a",
+      "licence": "project-owned",
+      "licenceUrl": "n/a",
+      "attributionRequired": true,
+      "attributionText": "Original geometry, project-owned. Weave texture is Poly Haven hessian_230 (CC0).",
+      "triangles": 972,
+      "sizeMeters": [
+        0.5,
+        0.15,
+        0.3
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1173092,
+      "tags": [
+        "prop",
+        "sandbag",
+        "filled_01"
+      ]
+    },
+    {
+      "assetId": "prop.sandbag.filled_02",
+      "name": "Sandbag Filled 02",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/sandbag_02.glb",
+      "colliderPath": "assets/runtime/colliders/sandbag_02_collider.glb",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/sandbag_02_l1.glb",
+          "triangles": 250
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/sandbag_02_l2.glb",
+          "triangles": 80
+        }
+      ],
+      "owner": "n",
+      "sourceUrl": "n/a",
+      "licence": "project-owned",
+      "licenceUrl": "n/a",
+      "attributionRequired": true,
+      "attributionText": "Original geometry, project-owned. Weave texture is Poly Haven hessian_230 (CC0).",
+      "triangles": 972,
+      "sizeMeters": [
+        0.48,
+        0.14,
+        0.31
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1173120,
+      "tags": [
+        "prop",
+        "sandbag",
+        "filled_02"
+      ]
+    },
+    {
+      "assetId": "prop.sandbag.filled_03",
+      "name": "Sandbag Filled 03",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/sandbag_03.glb",
+      "colliderPath": "assets/runtime/colliders/sandbag_03_collider.glb",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/sandbag_03_l1.glb",
+          "triangles": 250
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/sandbag_03_l2.glb",
+          "triangles": 80
+        }
+      ],
+      "owner": "n",
+      "sourceUrl": "n/a",
+      "licence": "project-owned",
+      "licenceUrl": "n/a",
+      "attributionRequired": true,
+      "attributionText": "Original geometry, project-owned. Weave texture is Poly Haven hessian_230 (CC0).",
+      "triangles": 972,
+      "sizeMeters": [
+        0.52,
+        0.16,
+        0.29
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1173120,
+      "tags": [
+        "prop",
+        "sandbag",
+        "filled_03"
+      ]
+    },
+    {
+      "assetId": "prop.sandbag.filled_04",
+      "name": "Sandbag Filled 04",
+      "kind": "prop",
+      "status": "ready",
+      "libraryPath": "assets/runtime/props/sandbag_04.glb",
+      "colliderPath": "assets/runtime/colliders/sandbag_04_collider.glb",
+      "lods": [
+        {
+          "level": 1,
+          "runtimePath": "assets/runtime/lod/sandbag_04_l1.glb",
+          "triangles": 250
+        },
+        {
+          "level": 2,
+          "runtimePath": "assets/runtime/lod/sandbag_04_l2.glb",
+          "triangles": 80
+        }
+      ],
+      "owner": "n",
+      "sourceUrl": "n/a",
+      "licence": "project-owned",
+      "licenceUrl": "n/a",
+      "attributionRequired": true,
+      "attributionText": "Original geometry, project-owned. Weave texture is Poly Haven hessian_230 (CC0).",
+      "triangles": 972,
+      "sizeMeters": [
+        0.5,
+        0.13,
+        0.3
+      ],
+      "sizeNote": "measured from the built GLB",
+      "textureCapPixels": 1024,
+      "bytes": 1173092,
+      "tags": [
+        "prop",
+        "sandbag",
+        "filled_04"
       ]
     }
   ]
