@@ -16,6 +16,7 @@ import { migrateStorage } from "@echo/level-loader";
 import { packAudioZones } from "./pack/audio-zones.js";
 import { packAudioEmitters } from "./pack/audio-emitters.js";
 import { packColliders } from "./pack/colliders.js";
+import { packEnvironment, packProfileName, packSpawn } from "./pack/header.js";
 import { packIdList } from "./pack/id-list.js";
 import {
   BAKED_FORMAT_VERSION,
@@ -43,6 +44,10 @@ const PACKED = new Set([
   "audioEmitters",
   "storyTriggers",
   "assetPack",
+  "spawn",
+  "environment",
+  "environmentProfile",
+  "lightingProfile",
 ]);
 
 const compareIds = (a: { id: string }, b: { id: string }): number =>
@@ -92,6 +97,18 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
 
   const assetPack = packIdList("assetPack", document.assetPack);
   if (!assetPack.ok) issues.push(...assetPack.error);
+
+  const spawn = packSpawn(document.spawn);
+  if (!spawn.ok) issues.push(...spawn.error);
+
+  const environment = packEnvironment(document.environment);
+  if (!environment.ok) issues.push(...environment.error);
+
+  const environmentProfile = packProfileName("environmentProfile", document.environmentProfile);
+  if (!environmentProfile.ok) issues.push(...environmentProfile.error);
+
+  const lightingProfile = packProfileName("lightingProfile", document.lightingProfile);
+  if (!lightingProfile.ok) issues.push(...lightingProfile.error);
 
   const rawStructures = document.structures ?? [];
   if (!Array.isArray(rawStructures)) {
@@ -217,6 +234,10 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
     audioEmitters: emitters.ok ? emitters.value : [],
     storyTriggers: storyTriggers.ok ? storyTriggers.value : [],
     assetPack: assetPack.ok ? assetPack.value : [],
+    spawn: spawn.ok ? spawn.value : { position: [0, 0, 0], rotationY: 0 },
+    environment: environment.ok ? environment.value : null,
+    environmentProfile: environmentProfile.ok ? environmentProfile.value : null,
+    lightingProfile: lightingProfile.ok ? lightingProfile.value : null,
     // Absent, not empty: an empty object is a promise that something goes in it.
     ...(Object.keys(rest).length === 0 ? {} : { rest }),
   });

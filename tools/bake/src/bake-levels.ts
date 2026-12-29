@@ -50,7 +50,8 @@ for (const file of files) {
     `${relativePath} -> ${relative(outRoot, target)}  ` +
       `${baked.value.entities.length} entities, ${baked.value.structures.length} structures, ` +
       `${baked.value.assets.length} assets, ${(bytes.length / 1024).toFixed(1)} KB, ` +
-      `unpacked: ${unpacked.items} item(s) in ${unpacked.collections.join(", ") || "nothing"}`,
+      `unpacked: ${unpacked.items} item(s) in ${unpacked.collections.join(", ") || "nothing"}` +
+      (unpacked.fields.length === 0 ? "" : `, carried fields: ${unpacked.fields.join(", ")}`),
   );
 }
 

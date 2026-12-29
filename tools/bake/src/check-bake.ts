@@ -60,7 +60,8 @@ for (const file of levels) {
 
   console.log(
     `ok ${relative(outRoot, target)}  ${loaded.level.entities.length} entities, ` +
-      `unpacked: ${loaded.unpacked.items} item(s)`,
+      `unpacked: ${loaded.unpacked.items} item(s)` +
+      (loaded.unpacked.fields.length === 0 ? "" : `, carried fields: ${loaded.unpacked.fields.join(", ")}`),
   );
 }
 

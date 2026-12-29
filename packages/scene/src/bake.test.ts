@@ -13,6 +13,7 @@ const storage = {
   levelId: "test_field",
   displayName: "Test Field",
   worldBounds: { x: 200, y: 40, z: 120 },
+  spawn: { position: [0, 1, 0], rotationY: 90 },
   entities: [
     { id: "sandbag_02", asset: "prop.sandbag.filled_01", position: [4, 0, 1], yaw: 12 },
     { id: "sandbag_01", asset: "prop.sandbag.filled_01", position: [2, 0, 1] },
@@ -100,6 +101,7 @@ describe("bakeLevel", () => {
     // slips back into `rest` fails here.
     expect(unpacked.collections).toEqual([]);
     expect(unpacked.items).toBe(0);
+    expect(unpacked.fields).toEqual([]);
   });
 
   it("reports the unpacked count from the loader too, not only from the bake", () => {
@@ -109,7 +111,7 @@ describe("bakeLevel", () => {
     const loaded = loadBakedLevel(serializeBakedLevel(baked.value));
     expect(loaded.ok).toBe(true);
     if (!loaded.ok) return;
-    expect(loaded.unpacked).toEqual({ collections: [], items: 0 });
+    expect(loaded.unpacked).toEqual({ collections: [], items: 0, fields: [] });
   });
 
   it("packs audio zones, and stops carrying them in rest", () => {
@@ -300,6 +302,48 @@ describe("bakeLevel", () => {
     if (!result.ok) return;
     expect(result.value.storyTriggers).toEqual([]);
     expect(result.value.assetPack).toEqual([]);
+  });
+
+  it("packs the header: spawn is typed, and an absent environment stays absent", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.spawn).toEqual({ position: [0, 1, 0], rotationY: 90 });
+    // Absent means "the runtime's procedural sky". An empty object would claim the
+    // level has no sky instead of saying nothing, which is a different thing.
+    expect(result.value.environment).toBeNull();
+    expect(result.value.environmentProfile).toBeNull();
+    expect(result.value.lightingProfile).toBeNull();
+  });
+
+  it("copies an environment the level did write, without inventing its defaults", () => {
+    const lit = {
+      ...storage,
+      environment: { skyAsset: null, fallback: "flat", shadowMinExtent: 0.25 },
+      environmentProfile: "giza_field",
+      lightingProfile: "dawn",
+    };
+    const result = bakeLevel(lit);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.environment).toEqual({ skyAsset: null, fallback: "flat", shadowMinExtent: 0.25 });
+    expect(result.value.environmentProfile).toBe("giza_field");
+    expect(result.value.lightingProfile).toBe("dawn");
+  });
+
+  it("rejects a level with no spawn", () => {
+    const { spawn: _dropped, ...withoutSpawn } = storage;
+    const result = bakeLevel(withoutSpawn);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.missing-spawn");
+  });
+
+  it("rejects an environment with no skyAsset, which the contract requires", () => {
+    const result = bakeLevel({ ...storage, environment: { fallback: "flat" } });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.bad-sky-asset");
   });
 
   it("leaves rest out entirely when everything is packed", () => {

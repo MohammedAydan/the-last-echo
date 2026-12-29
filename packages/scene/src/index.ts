@@ -14,8 +14,10 @@ export {
   type BakedAudioZone,
   type BakedAudioZoneShape,
   type BakedCollider,
+  type BakedEnvironment,
   type BakedEntity,
   type BakedLevel,
+  type BakedSpawn,
   type BakedStructure,
   type BakedWorldBounds,
 } from "./types.js";

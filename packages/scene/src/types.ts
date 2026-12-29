@@ -39,6 +39,21 @@ export interface BakedAudioZone {
   readonly profile: string;
 }
 
+export interface BakedSpawn {
+  readonly position: readonly [number, number, number];
+  readonly rotationY: number;
+}
+
+/**
+ * The environment block as the level wrote it. Its defaults are the runtime's, so
+ * the bake copies the object rather than filling fields in; `null` means the level
+ * said nothing, which is different from an object that says nothing.
+ */
+export interface BakedEnvironment {
+  readonly skyAsset: string | null;
+  readonly [key: string]: unknown;
+}
+
 export interface BakedAudioEmitter {
   readonly id: string;
   /** A catalog id from the audio contract, never a file. */
@@ -88,9 +103,14 @@ export interface BakedLevel {
   readonly storyTriggers: readonly string[];
   /** A set: sorted, because order carries no meaning. */
   readonly assetPack: readonly string[];
+  readonly spawn: BakedSpawn;
+  readonly environment: BakedEnvironment | null;
+  readonly environmentProfile: string | null;
+  readonly lightingProfile: string | null;
   /**
-   * What the bake does not pack yet: the level header — spawn, environment and the
-   * two profile names. Carried through unchanged so nothing is lost, and
+   * Nothing is left in `rest` today: every collection and the header are packed.
+   * The field stays in the type because the next collection the contract grows will
+   * land here first, and it is absent when it is empty. Carried through unchanged so nothing is lost, and
    * each one leaves this field in its own commit as its packing rules are written.
    * The field is **absent** when everything is packed: an empty `rest` would be a
    * promise that something else goes in it.
