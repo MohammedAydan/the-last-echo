@@ -18,6 +18,7 @@
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
 import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
+import { setSurfaceMetres } from "./materials.js";
 import { fbm } from "@echo/terrain";
 import { colourTexture, sampleField } from "./textures.js";
 
@@ -162,8 +163,7 @@ export const terrainMacroTexture = (app: Application): { texture: Texture; min: 
 /** The ground material with the two-sample tiling a ring needs. */
 const ringMaterial = (source: StandardMaterial, tileMetres: number, macro?: Texture): StandardMaterial => {
   const material = source.clone();
-  material.diffuseMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
-  material.normalMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
+  setSurfaceMetres(material, tileMetres);
   // A second sample of the same map, rotated 90 degrees and 2.7x larger, is what
   // stops the ring reading as a grid: the two periods never line up.
   if (material.diffuseMap !== null) {
