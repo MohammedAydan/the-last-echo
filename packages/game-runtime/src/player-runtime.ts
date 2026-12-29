@@ -22,6 +22,15 @@ export interface PlayerRuntime {
    * simulates; nothing reads its eye until clearViewFree() is called.
    */
   setViewFree(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  /**
+   * Capture-only. Sets the camera to an absolute world eye position and
+   * suspends the per-frame camera sync. No eye height is added here: the caller
+   * owns the height, so the capture path has exactly one convention and it is
+   * metres above the surface under the point.
+   */
+  setEye(eye: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  /** The surface under a point, from the same function the props and the player rest on. */
+  groundAt(x: number, z: number): number;
   clearViewFree(): void;
   snapshot(): PlayerSnapshot;
   prompt(): { ar: string; en: string; interactionId: InteractionId } | null;
@@ -212,6 +221,12 @@ export const createPlayerRuntime = (options: {
       camera.setPosition(position[0], position[1] + 1.7, position[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
     },
+    setEye: (eye, yawDegrees, pitchDegrees) => {
+      viewFree = true;
+      camera.setPosition(eye[0], eye[1], eye[2]);
+      camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
+    },
+    groundAt: (x, z) => ground(x, z),
     clearViewFree: () => {
       viewFree = false;
     },

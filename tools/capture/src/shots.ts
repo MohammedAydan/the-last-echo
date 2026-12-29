@@ -95,44 +95,51 @@ const height = Number(argument("height", "900"));
 
 interface Viewpoint {
   readonly name: string;
-  readonly position: readonly [number, number, number];
+  /** Ground plan position: x and z only. The height is not authored here. */
+  readonly at: readonly [number, number];
+  /** Metres above the surface under `at`. A person standing on it is 1.7. */
+  readonly eyeAbove: number;
   readonly lookAt: readonly [number, number, number];
+  /** Optional fixed pitch in degrees; otherwise the camera is aimed at `lookAt`. */
   readonly pitch?: number;
-  /**
-   * Capture the frame with the camera set directly instead of through the
-   * player. Needed where the controller's ground model would move the eye:
-   * supportHeight() returns 0 wherever no collider sits under the capsule, so a
-   * foot position below the plateau is snapped back to it on the first update.
-   */
-  readonly freeCamera?: boolean;
 }
 
 /**
- * Ground-level y is 0; the camera adds eye height. A viewpoint inside the pit
- * passes the pit floor instead.
+ * Every viewpoint states a ground plan position and a height above the surface
+ * under it, and the eye is derived at pose time from the runtime's own ground
+ * function. Nothing in this file adds eye height and nothing states an absolute
+ * y. The previous `position` field mixed two conventions: some entries held a
+ * ground height and some held an eye height, and a single +1.7 was applied to
+ * both, so every entry authored as an eye height was captured 1.7 m too high
+ * and the pit entries were off by a different amount. One field, one unit, and
+ * the unit is in the name.
  */
 const VIEWPOINTS: readonly Viewpoint[] = [
-  { name: "01-arrival", position: [-2.5, 0, -7], lookAt: [8, 0.6, 6] },
-  { name: "02-dig-overview", position: [1, 0, -3], lookAt: [13, -1.2, 7] },
-  { name: "03-pit-edge", position: [11.5, 0, 0.0], lookAt: [12, -2.2, 7], pitch: -19 },
-  { name: "04-pit-floor", position: [15, -2.8, 9.5], lookAt: [7, -1.6, 3.5], pitch: -4 },
-  { name: "05-scaffold", position: [4.5, 0, 6.5], lookAt: [10, 2.6, 2.6] },
-  { name: "06-camp-wide", position: [-2.5, 0, 4.5], lookAt: [-6, 1.0, 11] },
-  { name: "07-tents", position: [-10, 0, 14.5], lookAt: [-6.5, 1.2, 9] },
-  { name: "08-survey-table", position: [0.2, 0, 9.2], lookAt: [-1.8, 0.9, 12], pitch: -12 },
-  { name: "09-spoil-and-horizon", position: [16, 0, 19], lookAt: [30, 2.5, 10] },
-  { name: "10-pit-low-angle", position: [5, -2.6, 11], lookAt: [14, 2.2, 3], pitch: 5 },
-  { name: "11-trench", position: [1, 0, 5.5], lookAt: [-6, -1.2, 8.5] },
-  { name: "12-camp-lamp", position: [-4.5, 0, 6.0], lookAt: [-1.2, 1.6, 8.6] },
-  { name: "13-trench-interior", position: [-6.4, -2.4, 8.5], lookAt: [-1.6, -2.3, 8.4] },
-  { name: "14-doorway", position: [-5.2, -2.4, 8.5], lookAt: [-8.2, -0.6, 8.5] },
-  { name: "15-trench-from-rim", position: [-3.0, 0, 4.6], lookAt: [-6.0, -1.8, 8.5] },
+  { name: "01-arrival", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [8, 0.6, 6] },
+  { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
+  { name: "03-pit-edge", at: [11.5, 0.0], eyeAbove: 1.7, lookAt: [12, -2.2, 7], pitch: -19 },
+  { name: "04-pit-floor", at: [15, 9.5], eyeAbove: 1.7, lookAt: [7, -1.6, 3.5], pitch: -4 },
+  { name: "05-scaffold", at: [4.5, 6.5], eyeAbove: 1.7, lookAt: [10, 2.6, 2.6] },
+  { name: "06-camp-wide", at: [-2.5, 4.5], eyeAbove: 1.7, lookAt: [-6, 1.0, 11] },
+  // The old point stood inside the tent volume, which is why every frame of 07
+  // was a flat canvas weave and why three capture runs timed out on it. This is
+  // the cloth agent's pose: in the camp between the tents and the canopy, six or
+  // seven metres from both.
+  { name: "07-tents", at: [-6.5, 11.5], eyeAbove: 1.7, lookAt: [-12.5, 1.3, 10] },
+  { name: "08-survey-table", at: [0.2, 9.2], eyeAbove: 1.7, lookAt: [-1.8, 0.9, 12], pitch: -12 },
+  { name: "09-spoil-and-horizon", at: [16, 19], eyeAbove: 1.7, lookAt: [30, 2.5, 10] },
+  { name: "10-pit-low-angle", at: [5, 11], eyeAbove: 1.7, lookAt: [14, 2.2, 3], pitch: 5 },
+  { name: "11-trench", at: [1, 5.5], eyeAbove: 1.7, lookAt: [-6, -1.2, 8.5] },
+  { name: "12-camp-lamp", at: [-4.5, 6.0], eyeAbove: 1.7, lookAt: [-1.2, 1.6, 8.6] },
+  { name: "13-trench-interior", at: [-6.4, 8.5], eyeAbove: 1.7, lookAt: [-1.6, -2.3, 8.4] },
+  { name: "14-doorway", at: [-5.2, 8.5], eyeAbove: 1.7, lookAt: [-8.2, -0.6, 8.5] },
+  { name: "15-trench-from-rim", at: [-3.0, 4.6], eyeAbove: 1.7, lookAt: [-6.0, -1.8, 8.5] },
   // The far ground. These three exist to check the rings, the ground materials
   // and the scatter: the rim camera the lead asked for, the same camera turned
   // away from the pit onto the terrain, and an eye at 1.7 m on the ground.
-  { name: "16-rim-camera", position: [-120, 11, 42], lookAt: [40, 0, -20] },
-  { name: "17-far-ground", position: [-120, 11, 42], lookAt: [-420, 6, 42] },
-  { name: "18-ground-detail", position: [-150, 0, 30], lookAt: [-156, -0.4, 24], pitch: -22 },
+  { name: "16-rim-camera", at: [-120, 42], eyeAbove: 11, lookAt: [40, 0, -20] },
+  { name: "17-far-ground", at: [-120, 42], eyeAbove: 11, lookAt: [-420, 6, 42] },
+  { name: "18-ground-detail", at: [-150, 30], eyeAbove: 1.7, lookAt: [-156, -0.4, 24], pitch: -22 },
   // The join between the plateau and the far ground: once square on, once at a
   // grazing angle, which is where a clipmap's outer level shows itself.
   //
@@ -142,43 +149,37 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // exactly 0. The north edge is therefore the line z = 60, and both cameras
   // are placed against that line: 20 m south of it at 8 m for the square-on
   // frame, and 6 m inside it at 1.7 m looking along it for the grazing one.
-  { name: "22-seam-normal", position: [0, 8, 40], lookAt: [0, 0, 60] },
-  { name: "23-seam-grazing", position: [-60, 1.7, 54], lookAt: [160, 1.2, 60], pitch: -0.6 },
+  { name: "22-seam-normal", at: [0, 40], eyeAbove: 8, lookAt: [0, 0, 60] },
+  { name: "23-seam-grazing", at: [-60, 54], eyeAbove: 1.7, lookAt: [160, 1.2, 60] },
   // Three metres off the north face, at the height of a person standing on the
   // floor: close enough to judge the relief rather than the composition.
-  { name: "19-wall-close", position: [4.6, 0.9, -1.6], lookAt: [7.6, 0.1, 0.9], pitch: -14 },
+  { name: "19-wall-close", at: [4.6, -1.6], eyeAbove: 1.7, lookAt: [7.6, 0.1, 0.9] },
   // The same face seen from outside the pit, at the rim: this is where a person
   // actually stands to look at a cut, and the eye height is the rim's, not a
   // guessed pit-floor height.
-  { name: "20-wall-from-rim", position: [9.6, 0, -0.2], lookAt: [11.8, -1.7, 3.0], pitch: -24 },
+  { name: "20-wall-from-rim", at: [9.6, -0.2], eyeAbove: 1.7, lookAt: [11.8, -1.7, 3.0], pitch: -24 },
   // The tent from the side its shadow falls on. The sun sits at 22 degrees of
   // elevation on an azimuth of 14, so a 2.6 m tent throws about 6.5 m of shadow
   // toward 194 degrees: to the south and slightly west of it. This is the frame
   // a GPU run compares against the software renderer.
-  { name: "21-tent-shadow", position: [-13.5, 0, 1.0], lookAt: [-10.2, 0.6, 14.6], pitch: -8 },
+  { name: "21-tent-shadow", at: [-13.5, 1.0], eyeAbove: 1.7, lookAt: [-10.2, 0.6, 14.6], pitch: -8 },
   // The broom on the pit floor. It is here because this asset was visibly wrong
   // once - a 0.42 m stool stood at a 1.45 m broom's id - and a render is the
   // only check that would have caught it. The manifest y of a prop is an offset
   // above the surface (scene.ts places every prop with restingY), so the broom
   // rests on the pit floor near -2.5, not on the plateau: the camera stands on
   // that floor and looks slightly down at it.
-  { name: "22-broom", position: [6.6, -2.5, 6.4], lookAt: [9.7, -1.9, 8.9], freeCamera: true },
+  { name: "22-broom", at: [6.6, 6.4], eyeAbove: 1.7, lookAt: [9.7, -1.9, 8.9] },
   // The same entity from the plateau, looking down into the pit. If the broom
   // shows here and not in 22 the placement is wrong; if it shows in neither it
   // is not drawing at all, which is a loader fault and not a level one.
-  { name: "23-broom-from-rim", position: [6.0, 0, 4.6], lookAt: [9.7, -2.0, 8.9], freeCamera: true },
+  { name: "23-broom-from-rim", at: [6.0, 4.6], eyeAbove: 1.7, lookAt: [9.7, -2.0, 8.9] },
+  // The sandbag row on the north lip, at the distance a person stands to judge a
+  // bag rather than a row of pixels. Until this existed the bags only ever
+  // appeared at the edge of frame 03, where nothing can be judged.
+  { name: "24-sandbag-row", at: [7.0, -2.2], eyeAbove: 1.7, lookAt: [7.6, 0.12, 0.85] },
 ];
 
-const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
-  const dx = to[0] - from[0];
-  const dz = to[2] - from[2];
-  return (Math.atan2(-dx, -dz) * 180) / Math.PI;
-};
-
-const pitchTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
-  const horizontal = Math.hypot(to[0] - from[0], to[2] - from[2]);
-  return (Math.atan2(to[1] - (from[1] + 1.7), horizontal) * 180) / Math.PI;
-};
 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
@@ -299,19 +300,21 @@ const main = async (): Promise<void> => {
       // looking for.
       const number = Number(viewpoint.name.split("-")[0]);
       if (!Number.isFinite(number) || number < from || number > to) continue;
-      const yaw = yawTo(viewpoint.position, viewpoint.lookAt);
-      const pitch = viewpoint.pitch ?? pitchTo(viewpoint.position, viewpoint.lookAt);
-      await page.evaluate(
-        ([x, y, z, yawDegrees, pitchDegrees, free]) => {
+      // The eye is derived here, from the surface the runtime itself uses, so a
+      // viewpoint cannot disagree with the level about where the floor is.
+      const pose = await page.evaluate(
+        (v: { at: readonly [number, number]; above: number; look: readonly [number, number, number]; pitch: number | null }) => {
           const player = window.__ECHO_PLAYER__!;
-          if (free === true && player.setViewFree !== undefined) {
-            player.setViewFree([x, y, z], yawDegrees, pitchDegrees);
-          } else {
-            player.setView([x, y, z], yawDegrees, pitchDegrees);
-          }
+          const surface = player.groundAt!(v.at[0], v.at[1]);
+          const eye: [number, number, number] = [v.at[0], surface + v.above, v.at[1]];
+          const yawDegrees = (Math.atan2(-(v.look[0] - eye[0]), -(v.look[2] - eye[2])) * 180) / Math.PI;
+          const pitchDegrees = v.pitch ?? (Math.atan2(v.look[1] - eye[1], Math.hypot(v.look[0] - eye[0], v.look[2] - eye[2])) * 180) / Math.PI;
+          player.setEye!(eye, yawDegrees, pitchDegrees);
+          return { eye, surface, yawDegrees, pitchDegrees };
         },
-        [viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], yaw, pitch, viewpoint.freeCamera === true] as const,
+        { at: viewpoint.at, above: viewpoint.eyeAbove, look: viewpoint.lookAt, pitch: viewpoint.pitch ?? null },
       );
+      console.error(`pose ${viewpoint.name}: ${JSON.stringify(pose)}`);
       await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
       await page.screenshot({ path });

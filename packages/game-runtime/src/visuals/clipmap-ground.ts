@@ -10,9 +10,10 @@
  * slab path stays for comparison, so a before and after frame come from the same
  * build.
  */
-import { Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, StandardMaterial, Vec2, type Application } from "playcanvas";
+import { Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, StandardMaterial, type Application } from "playcanvas";
 import { buildClipmap, clipmapStats, DEFAULT_CLIPMAP, type ClipmapConfig, type ClipmapStats, type Rect } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
+import { setSurfaceMetres } from "./materials.js";
 
 export interface ClipmapGroundOptions {
   readonly bounds: Rect;
@@ -50,11 +51,7 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
       const material = existing?.material ?? (() => {
         const cloned = options.material.clone();
         // World-metre UVs, so one repeat is `tileMetres` across every level.
-        cloned.diffuseMapTiling = new Vec2(1 / options.tileMetres, 1 / options.tileMetres);
-        cloned.normalMapTiling = new Vec2(1 / options.tileMetres, 1 / options.tileMetres);
-        cloned.diffuseMapOffset = new Vec2(0, 0);
-        cloned.normalMapOffset = new Vec2(0, 0);
-        cloned.update();
+        setSurfaceMetres(cloned, options.tileMetres);
         return cloned;
       })();
 
