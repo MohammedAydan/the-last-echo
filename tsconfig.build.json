@@ -5,6 +5,9 @@
       "path": "./packages/shared-contracts"
     },
     {
+      "path": "./packages/assets"
+    },
+    {
       "path": "./packages/level-loader"
     },
     {

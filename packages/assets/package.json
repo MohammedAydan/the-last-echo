@@ -1,0 +1,22 @@
+{
+  "name": "@echo/assets",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Asset ids, registry lookup, licence records, LOD choice, manifest diffing and the structural checks a GLB has to pass. No fetching, no decoding, no runtime network IO, no engine import.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./data/*": "./src/data/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@echo/shared-contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

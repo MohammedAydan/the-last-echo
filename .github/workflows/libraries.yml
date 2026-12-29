@@ -29,6 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         package:
+          - "@echo/assets"
           - "@echo/template"
           - "@echo/material"
           - "@echo/scene"
