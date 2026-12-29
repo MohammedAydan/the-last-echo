@@ -134,6 +134,10 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // toward 194 degrees: to the south and slightly west of it. This is the frame
   // a GPU run compares against the software renderer.
   { name: "21-tent-shadow", position: [-13.5, 0, 1.0], lookAt: [-10.2, 0.6, 14.6], pitch: -8 },
+  // The sandbag row on the north lip, at the distance a person stands to judge a
+  // bag rather than a row of pixels. Until this existed the bags only ever
+  // appeared at the edge of frame 03, where nothing can be judged.
+  { name: "22-sandbag-row", position: [7.0, 0, -2.2], lookAt: [7.6, 0.12, 0.85] },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
