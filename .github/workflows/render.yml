@@ -79,6 +79,43 @@ jobs:
             pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
           done
 
+      # The post-processing pair. Every capture before this one ran with the
+      # whole post stack switched off, because scene.ts disables it on a software
+      # rasteriser and the harness runs SwiftShader. `--post 1` forces it on, so
+      # these two frames are the same camera, the same level and the same build
+      # with one query string between them: the image the game actually draws,
+      # and the stripped one it has been judged by.
+      - name: Capture the post-processing pair
+        run: |
+          set -euo pipefail
+          for post in 0 1; do
+            pnpm shots -- --from 6 --to 6 --post "$post" --prefix "post-$post" 2>&1 | tee "reports/capture-post-$post.txt"
+          done
+
+      # The sand, at arm's length and at the seam, with the post stack on. 18
+      # looks at the ground a person stands on; 23 is the join between the
+      # plateau and the far ground seen along it, which is the angle a tone step
+      # reads at. Both ground paths, because the seam only exists between them.
+      - name: Capture the sand detail, post on
+        run: |
+          set -euo pipefail
+          for ground in slab clipmap; do
+            for view in 18 23; do
+              pnpm shots -- --from "$view" --to "$view" --post 1 --ground "$ground" --prefix "sand-$ground-post1" 2>&1 | tee "reports/capture-sand-$ground-$view.txt"
+            done
+          done
+
+      # The structures, with the post stack on. 12 looks up at the camp lamp,
+      # which stood 2.15 m in the air over a trench; 07 and 06 hold the tents,
+      # which were buried to their skirts; 11 and 13 are the trench, whose
+      # interior objects were the other half of the same defect.
+      - name: Capture the placement views, post on
+        run: |
+          set -euo pipefail
+          for view in 06 07 11 12 13; do
+            pnpm shots -- --from "$view" --to "$view" --post 1 --prefix "place-post1" 2>&1 | tee "reports/capture-place-$view.txt"
+          done
+
       # The cut faces, close up: 19 from inside the pit, 20 from the rim, which
       # is where a person actually stands to judge the relief.
       - name: Capture the wall close up
