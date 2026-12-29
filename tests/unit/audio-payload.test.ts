@@ -65,11 +65,20 @@ describe("audio payload", () => {
     ).toBeLessThanOrEqual(budget.gizaBytes);
   });
 
-  it("states the gap to the design ceilings instead of hiding it", () => {
-    // Both ceilings are still exceeded; the cuts that close them are a quality
-    // decision with the lead. This test makes the gap a fact in the build.
-    expect(budget.libraryBytes).toBeGreaterThan(LIBRARY_CEILING_BYTES);
-    expect(budget.gizaBytes).toBeGreaterThan(GIZA_CEILING_BYTES);
+  it("holds the design ceilings, measured rather than assumed", () => {
+    // The cuts that closed these were measured before they were taken: the long
+    // loops re-edited shorter, one-shots at 32 kbps, beds left at 64 kbps, and the
+    // field level on a profile without its heaviest bed.
+    const library = gizaPayload(registry);
+    expect(library.totalBytes).toBeGreaterThan(0);
+    expect(
+      budget.libraryBytes,
+      `the reachable library is ${(budget.libraryBytes / 1024 / 1024).toFixed(2)} MB against a ${(LIBRARY_CEILING_BYTES / 1024 / 1024).toFixed(1)} MB ceiling`,
+    ).toBeLessThanOrEqual(LIBRARY_CEILING_BYTES);
+    expect(
+      budget.gizaBytes,
+      `the Giza request is ${(budget.gizaBytes / 1024 / 1024).toFixed(2)} MB against a ${(GIZA_CEILING_BYTES / 1024 / 1024).toFixed(1)} MB ceiling`,
+    ).toBeLessThanOrEqual(GIZA_CEILING_BYTES);
   });
 });
 

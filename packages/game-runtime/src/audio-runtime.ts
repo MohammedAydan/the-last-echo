@@ -26,6 +26,7 @@ import {
 } from "@echo/audio-system";
 import {
   DEFAULT_MIX_PROFILES,
+  createStereoWidener,
   crossfadeLoopSamples,
   loopFadeSamples,
   loopTrimRange,
@@ -130,6 +131,15 @@ export interface AudioRuntime {
    * recording is inaudible; anything above it is a click.
    */
   loopProof(assetId: string, seconds?: number): Promise<LoopProof | null>;
+  /**
+   * Renders a bed through the widener and measures whether it is actually wide.
+   *
+   * Width is not a claim, it is a correlation: two identical channels correlate
+   * at 1 and sound like a point. The proof renders the bed twice, once straight
+   * and once through the widener, and reports the correlation and the side energy
+   * of each.
+   */
+  widthProof(assetId: string, seconds?: number): Promise<WidthProof | null>;
   /** Loads every asset the catalog can play; resolves with the ones that failed. */
   preloadAll(): Promise<readonly string[]>;
   /** The surface bed under the player while they move, or null when standing still. */
@@ -159,6 +169,18 @@ export interface LoopProof {
   readonly internalP99: number;
   readonly trimmedStartSamples: number;
   readonly trimmedEndSamples: number;
+}
+
+export interface WidthProof {
+  /** How much quieter the bed gets when the two channels are summed to mono, in dB. */
+  readonly monoSumDropDb: number;
+  readonly assetId: string;
+  /** Left/right correlation, 1 means the two channels are identical. */
+  readonly monoCorrelation: number;
+  readonly widenedCorrelation: number;
+  readonly monoSideRms: number;
+  readonly widenedSideRms: number;
+  readonly delayMs: number;
 }
 
 export interface WalkBedSnapshot {
@@ -778,7 +800,11 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       if (voice === undefined && weight > 0.01) {
         const gain = context.createGain();
         gain.gain.value = 0;
-        gain.connect(graph.buses.get("ambience") ?? graph.master);
+        // A mono bed goes through the widener, so the space is wide without a
+        // second channel in the file.
+        const widener = createStereoWidener(context, { delayMs: 8 + (zoneVoices.size % 3) * 4 });
+        gain.connect(widener.input);
+        widener.output.connect(graph.buses.get("ambience") ?? graph.master);
         const sources: AudioBufferSourceNode[] = [];
         for (const layer of profile.layers) {
           const definition = audioEventDefinition(layer.event);
@@ -1088,6 +1114,68 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void unlocked;
     },
     playEvent,
+    widthProof: async (assetId: string, seconds = 8) => {
+      const buffer = buffers.get(assetId) ?? (await loadBuffer(assetId));
+      if (buffer === null || buffer === undefined) return null;
+      const rate = buffer.sampleRate;
+      const render = async (widen: boolean): Promise<{ correlation: number; sideRms: number; midRms: number; sumRms: number }> => {
+        const offline = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
+        const node = offline.createBufferSource();
+        node.buffer = buffer;
+        node.loop = true;
+        let tail: AudioNode = node;
+        if (widen) {
+          const widener = createStereoWidener(offline, { delayMs: 12 });
+          node.connect(widener.input);
+          tail = widener.output;
+        }
+        tail.connect(offline.destination);
+        node.start();
+        const rendered = await offline.startRendering();
+        const left = rendered.getChannelData(0);
+        const right = rendered.getChannelData(1);
+        let sumLR = 0;
+        let sumLL = 0;
+        let sumRR = 0;
+        let side = 0;
+        let mid = 0;
+        let sum = 0;
+        for (let index = 0; index < left.length; index += 1) {
+          const l = left[index] as number;
+          const r = right[index] as number;
+          sumLR += l * r;
+          sumLL += l * l;
+          sumRR += r * r;
+          side += ((l - r) / 2) ** 2;
+          mid += ((l + r) / 2) ** 2;
+          sum += ((l + r) / 2) ** 2;
+        }
+        const count = Math.max(1, left.length);
+        const correlation = sumLL > 0 && sumRR > 0 ? sumLR / Math.sqrt(sumLL * sumRR) : 1;
+        return {
+          correlation,
+          sideRms: Math.sqrt(side / count),
+          midRms: Math.sqrt(mid / count),
+          sumRms: Math.sqrt(sum / count),
+        };
+      };
+      const mono = await render(false);
+      const widened = await render(true);
+      // What a laptop speaker hears: the two channels summed. It is compared with
+      // the straight mono render, so the number is what the widener costs. 
+      // A bed that disappears when a laptop sums it to mono is worse than a narrow
+      // one, so the drop from full to summed is part of the proof.
+      const monoSumDropDb = 20 * Math.log10(Math.max(widened.sumRms, 1e-9) / Math.max(mono.midRms, 1e-9));
+      return {
+        assetId,
+        monoSumDropDb,
+        monoCorrelation: mono.correlation,
+        widenedCorrelation: widened.correlation,
+        monoSideRms: mono.sideRms,
+        widenedSideRms: widened.sideRms,
+        delayMs: 12,
+      };
+    },
     loopProof: async (assetId: string, seconds = 60) => {
       const buffer = buffers.get(assetId) ?? (await loadBuffer(assetId));
       if (buffer === null || buffer === undefined) return null;

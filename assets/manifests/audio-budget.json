@@ -1,9 +1,9 @@
 {
-  "note": "Measured audio payload. Beds stay at 64 kbps, one-shots are re-encoded at 32 kbps. shippedBytes is every audio file the repository ships; libraryBytes is what the shipped levels can actually reach (zones, emitters, surfaces, walk beds, music cues). The ratchet fails when either grows. Design ceilings: 8 MB library, 2.5 MB for the Giza level's request; both are still exceeded and the cuts are with the lead.",
+  "note": "Measured audio payload. Beds stay at 64 kbps (three of them stereo, from masters that really carry two channels), one-shots at 32 kbps. shippedBytes is every audio file the repository ships; libraryBytes is what the shipped levels can actually reach. Ceilings: 8 MB library, 2.5 MB Giza; both are now met. The ratchet fails when either grows.",
   "measuredOn": "2026-12-29",
-  "shippedBytes": 15574491,
-  "libraryBytes": 8497754,
-  "gizaBytes": 3881967,
+  "shippedBytes": 14444457,
+  "libraryBytes": 7147150,
+  "gizaBytes": 2520426,
   "designCeiling": {
     "libraryBytes": 8388608,
     "gizaBytes": 2621440
