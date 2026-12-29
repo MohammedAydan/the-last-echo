@@ -1,0 +1,271 @@
+/**
+ * The interface runtime: one root, one state machine, six screens.
+ *
+ * The UI is a DOM overlay above the canvas rather than PlayCanvas Element
+ * components, and that is a deliberate choice: the screens are type-heavy,
+ * right-to-left Arabic with mixed Latin, and they need hairline borders,
+ * backdrop blur and text that reflows. Element components draw their text into a
+ * texture atlas, which cannot hint glyphs at the device's pixel grid, cannot
+ * flow a paragraph, and would put every one of these screens through the renderer
+ * to gain nothing. The overlay costs no draw calls and never touches the frame
+ * budget, which is the one thing the UI must not do.
+ */
+import {
+  createHudScreen,
+  createLoadingScreen,
+  createMenuScreen,
+  createPauseScreen,
+  createSettingsScreen,
+  createTitleScreen,
+  directionOf,
+  initialUiState,
+  installStyles,
+  reduceUiState,
+  strings,
+  type SettingsScreen,
+  type UiScreen,
+  type UiStrings,
+  type UiSettingsValues,
+  type Screen,
+  type HudScreen,
+  type LoadingScreen,
+} from "@echo/ui";
+
+export interface UiSettings extends UiSettingsValues {}
+
+export const DEFAULT_SETTINGS: UiSettings = {
+  master: 0.85,
+  footsteps: 1,
+  music: 0.7,
+  sensitivity: 1,
+  invertY: false,
+  subtitles: true,
+  subtitleSize: 1,
+  locale: "ar",
+  uiScale: 1,
+  reduceMotion: false,
+  highContrast: false,
+};
+
+const STORAGE_KEY = "echo.ui.settings.v1";
+
+export interface UiRuntimeOptions {
+  readonly document?: Document;
+  readonly build: string;
+  readonly onStart: () => void;
+  readonly onResume: () => void;
+  readonly onPauseChange: (paused: boolean) => void;
+  readonly onSettingsChange: (settings: UiSettings) => void;
+  readonly onSelectClip: (index: number) => void;
+}
+
+export interface UiRuntime {
+  readonly state: () => ReturnType<typeof initialUiState>;
+  setScreen(screen: UiScreen): void;
+  setLoading(step: string, progress: number | null): void;
+  readonly hud: HudScreen;
+  setLocale(locale: "ar" | "en"): void;
+  settings(): UiSettings;
+  dispose(): void;
+}
+
+const loadSettings = (doc: Document): UiSettings => {
+  try {
+    const raw = doc.defaultView?.localStorage.getItem(STORAGE_KEY);
+    if (raw === null || raw === undefined) return DEFAULT_SETTINGS;
+    const parsed = JSON.parse(raw) as Partial<UiSettings>;
+    return { ...DEFAULT_SETTINGS, ...parsed };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+};
+
+export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
+  const doc = options.document ?? document;
+  installStyles(doc);
+
+  let settings = loadSettings(doc);
+  let state = initialUiState();
+  state = reduceUiState(state, { type: "setLocale", locale: settings.locale });
+
+  const root = doc.createElement("div");
+  root.className = "e-root";
+  root.id = "echo-ui";
+  root.dir = directionOf(settings.locale);
+  root.lang = settings.locale;
+  doc.body.append(root);
+
+  const applyScale = (): void => {
+    root.style.fontSize = `calc(clamp(14px, 0.62vw + 8px, 20px) * ${settings.uiScale})`;
+    root.toggleAttribute("data-reduce-motion", settings.reduceMotion);
+    root.toggleAttribute("data-contrast", settings.highContrast);
+  };
+  applyScale();
+
+  const persist = (): void => {
+    try {
+      doc.defaultView?.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    } catch {
+      // A browser with storage disabled still gets a working interface.
+    }
+    options.onSettingsChange(settings);
+  };
+
+  let loading: LoadingScreen | null = null;
+  let current: Screen | null = null;
+  const t = (): UiStrings => strings[settings.locale];
+
+  const hud = createHudScreen(doc);
+
+  const clear = (): void => {
+    current?.dispose();
+    current = null;
+  };
+
+  const render = (): void => {
+    clear();
+    // The recorder panel belongs to the world, not to the menus: it is on screen
+    // only while the player is in the game.
+    const recorder = doc.getElementById("echo-recorder");
+    if (recorder !== null) recorder.hidden = state.screen !== "playing";
+    // The HUD lives on the root for the whole session; every other screen has
+    // to take it off screen or it shows through the title and the menus.
+    hud.element.remove();
+    const screen = state.screen;
+    if (screen === "loading") {
+      loading ??= createLoadingScreen(doc, { strings: t(), locale: settings.locale, build: options.build });
+      current = loading;
+      root.append(loading.element);
+      return;
+    }
+    if (screen === "title") {
+      const title = createTitleScreen(doc, {
+        strings: t(),
+        onBegin: () => options.onStart(),
+        onContinue: () => options.onStart(),
+        onMenu: () => dispatch({ type: "openMenu" }),
+        onSettings: () => dispatch({ type: "openSettings" }),
+      });
+      current = title;
+      root.append(title.element);
+      title.setHasSave(false);
+      return;
+    }
+    if (screen === "menu") {
+      const menu = createMenuScreen(doc, {
+        strings: t(),
+        hasSave: false,
+        onSelect: (id) => {
+          if (id === "settings") dispatch({ type: "openSettings" });
+          else if (id === "back") dispatch({ type: "closeMenu" });
+          else options.onStart();
+        },
+        onBack: () => dispatch({ type: "closeMenu" }),
+      });
+      current = menu;
+      root.append(menu.element);
+      menu.focus();
+      return;
+    }
+    if (screen === "paused") {
+      const pause = createPauseScreen(doc, {
+        strings: t(),
+        onResume: () => dispatch({ type: "resume" }),
+        onSettings: () => dispatch({ type: "openSettings" }),
+        onRestart: () => options.onStart(),
+        onTitle: () => dispatch({ type: "toTitle" }),
+      });
+      current = pause;
+      root.append(pause.element);
+      pause.focus();
+      return;
+    }
+    if (screen === "settings") {
+      const panel: SettingsScreen = createSettingsScreen(doc, {
+        strings: t(),
+        values: settings,
+        onChange: (next) => {
+          settings = { ...settings, ...next };
+          persist();
+          applyScale();
+          if (next.locale !== undefined) {
+            root.dir = directionOf(next.locale);
+            root.lang = next.locale;
+          }
+          // Rebuild so every control shows the value it just wrote.
+          render();
+        },
+        onClose: () => dispatch({ type: "closeSettings" }),
+      });
+      current = panel;
+      root.append(panel.element);
+      panel.focus();
+      return;
+    }
+    if (screen === "playing") {
+      root.append(hud.element);
+      return;
+    }
+  };
+
+  const dispatch = (event: Parameters<typeof reduceUiState>[1]): void => {
+    const before = state;
+    state = reduceUiState(state, event);
+    if (state === before) return;
+    if (before.screen !== "playing" && state.screen === "playing") options.onResume();
+    options.onPauseChange(state.screen === "paused" || state.screen === "settings");
+    render();
+  };
+
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.code !== "Escape") return;
+    if (state.screen === "playing") dispatch({ type: "pause" });
+    else if (state.screen === "paused") dispatch({ type: "resume" });
+    else if (state.screen === "settings") dispatch({ type: "closeSettings" });
+  };
+  doc.addEventListener("keydown", onKey);
+
+  render();
+
+  // The capture harness drives the interface through this handle: a screenshot of
+  // a screen must be the same screen the player gets, not a mock-up of it.
+  const handle = {
+    state: () => ({ ...state }),
+    setScreen: (screen: UiScreen) => {
+      state = { ...state, screen };
+      render();
+    },
+    setLoading: (step: string, progress: number | null) => loading?.setStep(step, progress),
+    setLocale: (locale: "ar" | "en") => {
+      settings = { ...settings, locale };
+      persist();
+      root.dir = directionOf(locale);
+      root.lang = locale;
+      render();
+    },
+  };
+  (doc.defaultView as unknown as Record<string, unknown>)["__ECHO_UI__"] = handle;
+
+  return {
+    state: () => ({ ...state }),
+    setScreen: (screen: UiScreen) => {
+      state = { ...state, screen };
+      render();
+    },
+    setLoading: (step: string, progress: number | null) => loading?.setStep(step, progress),
+    hud,
+    setLocale: (locale: "ar" | "en") => {
+      settings = { ...settings, locale };
+      persist();
+      root.dir = directionOf(locale);
+      root.lang = locale;
+      render();
+    },
+    settings: () => ({ ...settings }),
+    dispose: () => {
+      doc.removeEventListener("keydown", onKey);
+      clear();
+      root.remove();
+    },
+  };
+};
