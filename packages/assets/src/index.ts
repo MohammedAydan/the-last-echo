@@ -44,6 +44,7 @@ export {
 } from "./dimensions.js";
 export {
   DEFAULT_LOD_HYSTERESIS_METRES,
+  carrySwitchDistances,
   chooseLodTier,
   type LodSelection,
   type LodSelectionOptions,
