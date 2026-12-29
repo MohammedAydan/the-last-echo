@@ -42,15 +42,30 @@ interface FrameStats {
 const measureShadowDelta = async (
   withCaster: string,
   withoutCaster: string,
-): Promise<{ pixels: number; fractionDarker: number; meanDrop: number; maxDrop: number }> => {
+): Promise<{
+  pixels: number;
+  fractionDarker: number;
+  meanDrop: number;
+  maxDrop: number;
+  bbox: readonly [number, number, number, number] | null;
+  centroid: readonly [number, number] | null;
+}> => {
+  const WIDTH = 400;
+  const HEIGHT = 225;
   const read = async (path: string): Promise<Buffer> =>
-    sharp(path).resize(400, 225, { fit: "fill" }).removeAlpha().raw().toBuffer();
+    sharp(path).resize(WIDTH, HEIGHT, { fit: "fill" }).removeAlpha().raw().toBuffer();
   const [a, b] = await Promise.all([read(withCaster), read(withoutCaster)]);
   const length = Math.min(a.length, b.length);
   const pixels = length / 3;
   let darker = 0;
   let drop = 0;
   let maxDrop = 0;
+  let minX = WIDTH;
+  let minY = HEIGHT;
+  let maxX = -1;
+  let maxY = -1;
+  let sumX = 0;
+  let sumY = 0;
   for (let index = 0; index + 2 < length; index += 3) {
     const la = 0.2126 * (a[index] ?? 0) + 0.7152 * (a[index + 1] ?? 0) + 0.0722 * (a[index + 2] ?? 0);
     const lb = 0.2126 * (b[index] ?? 0) + 0.7152 * (b[index + 1] ?? 0) + 0.0722 * (b[index + 2] ?? 0);
@@ -59,6 +74,15 @@ const measureShadowDelta = async (
       darker += 1;
       drop += delta;
       if (delta > maxDrop) maxDrop = delta;
+      const pixel = index / 3;
+      const x = Math.floor(pixel % WIDTH);
+      const y = Math.floor(pixel / WIDTH);
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      sumX += x;
+      sumY += y;
     }
   }
   return {
@@ -66,6 +90,8 @@ const measureShadowDelta = async (
     fractionDarker: pixels === 0 ? 0 : darker / pixels,
     meanDrop: darker === 0 ? 0 : drop / darker,
     maxDrop,
+    bbox: maxX < 0 ? null : ([minX, minY, maxX, maxY] as const),
+    centroid: darker === 0 ? null : ([sumX / darker, sumY / darker] as const),
   };
 };
 
@@ -655,6 +681,114 @@ const main = async (): Promise<void> => {
           }
         });
       }
+    }
+
+    // The frustum probe killed the last theory about the shadow camera: far clip
+    // at ten times and ortho height at five times both stuck, and all five frames
+    // came back identical to three decimals. So the shadow is not clipped. What is
+    // left is where it lands. From the shipped viewpoint the caster hides most of
+    // its own shadow, so this looks straight down, and it reports the patch in
+    // square metres as well as pixels: the scale comes from projecting two ground
+    // points one metre apart through the live camera, not from a field of view
+    // guess, so "39 pixels" becomes a real area.
+    if (argument("probe", "off") === "topdown") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const report = async (label: string): Promise<void> => {
+        const info = await page.evaluate(() => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const camComponent = engine.root.findByName("player-camera")?.camera;
+          const tent = engine.root.findByName("structure:tent_a");
+          if (camComponent === undefined || camComponent === null) return { error: "no camera" };
+          if (tent === undefined || tent === null) return { error: "no tent" };
+          const Vec = tent.getPosition().constructor;
+          const origin = tent.getPosition().clone();
+          origin.y = 0;
+          const metre = new Vec(origin.x + 1, origin.y, origin.z);
+          const screenOrigin = camComponent.worldToScreen(origin.clone(), camComponent);
+          const screenMetre = camComponent.worldToScreen(metre, camComponent);
+          return {
+            tent: [tent.getPosition().x, tent.getPosition().y, tent.getPosition().z],
+            pxPerMetre: Math.abs((screenMetre?.x ?? 0) - (screenOrigin?.x ?? 0)),
+            device: [engine.graphicsDevice.width, engine.graphicsDevice.height],
+            camera: [camComponent.camera.fov, camComponent.camera.nearClip, camComponent.camera.farClip],
+          };
+        });
+        await page.waitForTimeout(700);
+        const withCaster = resolve(REPORTS_DIR, `${prefix}-21-topdown-${label}-with.png`);
+        await page.screenshot({ path: withCaster });
+        await page.evaluate(() => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const tent = engine.root.findByName("structure:tent_a");
+          if (tent === null || tent === undefined) return;
+          const stack: any[] = [tent];
+          while (stack.length > 0) {
+            const node = stack.pop();
+            const list = node.render?.meshInstances;
+            if (Array.isArray(list)) for (const instance of list) instance.castShadow = false;
+            for (const child of node.children ?? []) stack.push(child);
+          }
+        });
+        await page.waitForTimeout(700);
+        const withoutCaster = resolve(REPORTS_DIR, `${prefix}-21-topdown-${label}-without.png`);
+        await page.screenshot({ path: withoutCaster });
+        await page.evaluate(() => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const tent = engine.root.findByName("structure:tent_a");
+          if (tent === null || tent === undefined) return;
+          const stack: any[] = [tent];
+          while (stack.length > 0) {
+            const node = stack.pop();
+            const list = node.render?.meshInstances;
+            if (Array.isArray(list)) for (const instance of list) instance.castShadow = true;
+            for (const child of node.children ?? []) stack.push(child);
+          }
+        });
+        const delta = await measureShadowDelta(withCaster, withoutCaster);
+        const deviceWidth = Array.isArray(info.device) ? (info.device[0] as number) : 0;
+        const pxPerMetre = typeof info.pxPerMetre === "number" ? info.pxPerMetre : 0;
+        // The measurement runs on a 400 wide copy of the frame, so the camera's
+        // scale has to be brought into the same space before it means anything.
+        const measurementScale = deviceWidth === 0 ? 0 : 400 / deviceWidth;
+        const metresPerPixel = pxPerMetre === 0 || measurementScale === 0 ? 0 : 1 / (pxPerMetre * measurementScale);
+        const darkerPixels = Math.round(delta.fractionDarker * delta.pixels);
+        console.error(
+          `topdown ${label}: ${JSON.stringify({
+            ...info,
+            darkerPixels,
+            bbox: delta.bbox,
+            centroid: delta.centroid,
+            meanDrop: Number(delta.meanDrop.toFixed(2)),
+            maxDrop: Number(delta.maxDrop.toFixed(2)),
+            metresPerPixel: Number(metresPerPixel.toFixed(4)),
+            patchAreaM2: Number((darkerPixels * metresPerPixel * metresPerPixel).toFixed(3)),
+            bboxWidthM: delta.bbox === null ? null : Number(((delta.bbox[2] - delta.bbox[0] + 1) * metresPerPixel).toFixed(2)),
+            bboxHeightM: delta.bbox === null ? null : Number(((delta.bbox[3] - delta.bbox[1] + 1) * metresPerPixel).toFixed(2)),
+          })}`,
+        );
+      };
+
+      // 1: straight down from 16 m. The whole 6.4 m the sun should throw fits in
+      // frame at a usable scale, and nothing can hide behind the caster.
+      await page.evaluate(
+        ([x, y, z]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], 0, -88);
+        },
+        [tentShot.lookAt[0], 16, tentShot.lookAt[2]] as const,
+      );
+      await page.waitForTimeout(1200);
+      await report("16m");
+
+      // 2: the shipped viewpoint, measured the same way, so the new numbers can be
+      // read against the 39 pixels the frustum run reported.
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yawTo(tentShot.position, tentShot.lookAt), tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt)] as const,
+      );
+      await page.waitForTimeout(1200);
+      await report("shipped");
     }
 
     // Two frames of the same camera with one variable between them: which source
