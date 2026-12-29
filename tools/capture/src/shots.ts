@@ -30,6 +30,45 @@ interface FrameStats {
   readonly darkUnder60: number;
 }
 
+/**
+ * How much a caster changes the ground it should be shadowing.
+ *
+ * Two frames from the same camera, one with the caster and one without: every
+ * pixel that got brighter when the caster was hidden was in its shadow. The
+ * whole frame is compared rather than a hand-picked window, because a window is
+ * a guess about where the shadow falls, and a wrong guess reports a missing
+ * shadow when the shadow is only elsewhere.
+ */
+const measureShadowDelta = async (
+  withCaster: string,
+  withoutCaster: string,
+): Promise<{ pixels: number; fractionDarker: number; meanDrop: number; maxDrop: number }> => {
+  const read = async (path: string): Promise<Buffer> =>
+    sharp(path).resize(400, 225, { fit: "fill" }).removeAlpha().raw().toBuffer();
+  const [a, b] = await Promise.all([read(withCaster), read(withoutCaster)]);
+  const length = Math.min(a.length, b.length);
+  const pixels = length / 3;
+  let darker = 0;
+  let drop = 0;
+  let maxDrop = 0;
+  for (let index = 0; index + 2 < length; index += 3) {
+    const la = 0.2126 * (a[index] ?? 0) + 0.7152 * (a[index + 1] ?? 0) + 0.0722 * (a[index + 2] ?? 0);
+    const lb = 0.2126 * (b[index] ?? 0) + 0.7152 * (b[index + 1] ?? 0) + 0.0722 * (b[index + 2] ?? 0);
+    const delta = lb - la;
+    if (delta > 3) {
+      darker += 1;
+      drop += delta;
+      if (delta > maxDrop) maxDrop = delta;
+    }
+  }
+  return {
+    pixels: Math.round(pixels),
+    fractionDarker: pixels === 0 ? 0 : darker / pixels,
+    meanDrop: darker === 0 ? 0 : drop / darker,
+    maxDrop,
+  };
+};
+
 const measureFrame = async (path: string): Promise<FrameStats> => {
   const { data, info } = await sharp(path)
     .resize(160, 90, { fit: "fill" })
@@ -534,6 +573,52 @@ const main = async (): Promise<void> => {
         const path = resolve(REPORTS_DIR, `${prefix}-21-sun-${label}.png`);
         await page.screenshot({ path });
         console.error(`frame stats sun-${label}: ${JSON.stringify(await measureFrame(path))}`);
+      }
+    }
+
+    // The guard that should have existed from the first frame: does a caster put
+    // a shadow on the ground, yes or no?
+    //
+    // Every theory about the sun this afternoon was killed by a person looking at
+    // a frame, and a person looking at a frame does not scale. This takes two
+    // captures from one camera with one caster: with it, and with it hidden. If
+    // the ground receives, hiding the caster must brighten it somewhere. If no
+    // pixel moves, the renderer is not producing a cast shadow at all, whatever
+    // the mean, the stdev or the dark-under-60 fraction say.
+    //
+    // It throws when no shadow lands, so a workflow that runs it is a check that
+    // can block.
+    if (argument("probe", "off") === "shadow") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(1200);
+      const withCaster = resolve(REPORTS_DIR, `${prefix}-21-shadow-with.png`);
+      await page.screenshot({ path: withCaster });
+      const hidden = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const tent = engine.root.findByName("structure:tent_a");
+        if (tent === null || tent === undefined) return { error: "no structure:tent_a" };
+        tent.enabled = false;
+        return { hidden: true };
+      });
+      console.error(`shadow caster: ${JSON.stringify(hidden)}`);
+      await page.waitForTimeout(1200);
+      const withoutCaster = resolve(REPORTS_DIR, `${prefix}-21-shadow-without.png`);
+      await page.screenshot({ path: withoutCaster });
+      const diff = await measureShadowDelta(withCaster, withoutCaster);
+      console.error(`shadow delta: ${JSON.stringify(diff)}`);
+      if (diff.fractionDarker < 0.005 || diff.meanDrop < 0.5) {
+        throw new Error(
+          `no cast shadow on the ground: hiding the caster changed ${(diff.fractionDarker * 100).toFixed(2)}% of pixels by a mean of ${diff.meanDrop.toFixed(2)} levels`,
+        );
       }
     }
 
