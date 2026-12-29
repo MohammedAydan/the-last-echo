@@ -537,6 +537,62 @@ const main = async (): Promise<void> => {
       }
     }
 
+    // The ground is a StandardMaterial with lighting on, no chunk overrides and
+    // receiveShadow true, so the material was never the fault and neither was a
+    // custom shader. What is left on the receiving side is the bias pair: a 0.2
+    // depth bias and a 0.05 normal offset against a 32 m shadow distance on a
+    // 2048 map, where one texel is about 1.5 cm. A bias that large on a large
+    // flat surface can push the comparison past the depth it is testing while a
+    // steep self-shadow on the tent survives it.
+    //
+    // The shipped values are restored at the end of every case, and nothing here
+    // is a fix: it is a measurement of one variable with the sun exactly as it
+    // ships.
+    if (argument("probe", "off") === "bias") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(800);
+      const cases: ReadonlyArray<readonly [string, number, number]> = [
+        ["shipped", 0.05, 0.2],
+        ["both-zero", 0, 0],
+        ["normal-zero", 0, 0.2],
+        ["shadow-zero", 0.05, 0],
+      ];
+      for (const [label, normalOffset, bias] of cases) {
+        const applied = await page.evaluate(([normal, depth]: readonly [number, number]) => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const sun = engine.root.findByName("sun-light");
+          if (sun === null || sun === undefined) return { error: "no sun" };
+          sun.light.normalOffsetBias = normal;
+          sun.light.shadowBias = depth;
+          return { normalOffsetBias: sun.light.normalOffsetBias, shadowBias: sun.light.shadowBias, shadowDistance: sun.light.shadowDistance, shadowResolution: sun.light.shadowResolution };
+        }, [normalOffset, bias] as const);
+        console.error(`bias ${label}: ${JSON.stringify(applied)}`);
+        await page.waitForTimeout(1200);
+        const path = resolve(REPORTS_DIR, `${prefix}-21-bias-${label}.png`);
+        await page.screenshot({ path });
+        console.error(`frame stats bias-${label}: ${JSON.stringify(await measureFrame(path))}`);
+      }
+      // Restore the shipped pair so the rest of the capture is not measured
+      // through a probe's settings.
+      await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const sun = engine.root.findByName("sun-light");
+        if (sun !== null && sun !== undefined) {
+          sun.light.normalOffsetBias = 0.05;
+          sun.light.shadowBias = 0.2;
+        }
+      });
+    }
+
     // The shadow is produced and the tent samples it on its own canvas; the sand
     // under it is untouched at both sun angles and both heights. So the fault is
     // on the receiving side. This probe asks the only question that separates the
