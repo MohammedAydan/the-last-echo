@@ -186,7 +186,16 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     shadowBias: 0.2,
     normalOffsetBias: 0.05,
   });
-  sun.setEulerAngles(-SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
+  // PlayCanvas aims a directional light along its node's -Y, not its -Z: the
+  // renderer takes the world matrix's Y column and negates it
+  // (`wtm.getY(directional._direction).mulScalar(-1)` in the engine). Aiming
+  // this node with the sun's elevation as a pitch therefore put the light at
+  // 90 - elevation, which is 68 degrees above the horizon instead of 22: the
+  // scene was lit from almost overhead, the sky's own sun disc sat where the
+  // light was not, and no shadow ever fell where the sun said it should. The
+  // pitch that puts -Y along the sun is 90 - elevation, and the azimuth is
+  // unchanged because it is a rotation about the axis the engine reads.
+  sun.setEulerAngles(90 - SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
   sun.setLocalPosition(0, 40, 0);
   parent.addChild(sun);
 
