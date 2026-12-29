@@ -59,18 +59,23 @@ export const buildMasonry = (
     const piece = entityPiece(entity.id);
     if (piece === undefined) continue;
 
-    const node = meshEntity(
+    // The kit builds typed arrays and this runtime's `MeshData` takes number
+    // arrays, which is what `structures.ts` hands it: every other mesh in the
+    // scene is assembled as a plain array. Converted here, at the seam, rather
+    // than widening `MeshData` or casting, so the one place that bridges the two
+    // representations is the one place that has to know about both.
+    meshEntity(
       ctx.app,
       parent,
       `masonry:${piece.id}`,
       {
-        positions: piece.mesh.positions,
-        normals: piece.mesh.normals,
-        uvs: piece.mesh.uvs,
-        indices: piece.mesh.indices,
+        positions: Array.from(piece.mesh.positions),
+        normals: Array.from(piece.mesh.normals),
+        uvs: Array.from(piece.mesh.uvs),
+        indices: Array.from(piece.mesh.indices),
         // Three components per vertex, which is what the kit writes and what
         // `setColors` has to be told, since it defaults to four.
-        colors: piece.mesh.colours,
+        colors: Array.from(piece.mesh.colours),
       },
       stoneMaterial(ctx.lib),
     );
