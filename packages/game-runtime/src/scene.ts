@@ -399,6 +399,17 @@ export const buildScene = (
   }
 
   const camera = new Entity("player-camera");
+  // The clipmap follows the player: each level is snapped to its own cell grid
+  // and translated by the remainder, and a level is rebuilt only when its snap
+  // moves. Without this the ground stays centred on the camp and the finest
+  // level, 9.6 m across, is left behind within a few steps.
+  if (clipmapGround !== null) {
+    const ground = clipmapGround;
+    app.on("update", () => {
+      const position = camera.getPosition();
+      ground.recentre([position.x, position.z]);
+    });
+  }
   camera.addComponent("camera", {
     clearColor: horizonColour(),
     fov: 68,
