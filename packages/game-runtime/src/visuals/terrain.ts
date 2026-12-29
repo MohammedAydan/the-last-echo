@@ -142,7 +142,10 @@ export const terrainToneTexture = (
   tone: (x: number, z: number) => number,
   metres: number,
 ): Texture => {
-  const size = 256;
+  // 512 across 1280 m is 2.5 m per texel, sixteen texels across a 40 m feature:
+  // the same density the 256 over 320 m had, spread over four field periods so
+  // the far ground shows under four repeats instead of fifteen.
+  const size = 512;
   const value = toneTileValue(tone, metres);
   const values = new Float32Array(size * size);
   for (let j = 0; j < size; j += 1) {
