@@ -30,6 +30,7 @@ import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/s
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
 import { createFootprintLayer } from "./visuals/footprints.js";
+import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
@@ -434,6 +435,17 @@ export const buildScene = (
     mergeStaticGroup(app, group, { chunkSize: mergeChunk });
   }
 
+  // Rubble along the rim of every cut: one merged mesh per material, and every
+  // stone placed on the ground the scene answers for, sunk into it.
+  const rubble = buildRubble({
+    app,
+    root,
+    heightAt,
+    structures,
+    stone: materials.limestone,
+    brick: materials.mudbrick,
+  });
+
   const propPatchCount = contactPatches.size;
   contactPatches.flush(app, root, patchMaterial);
 
@@ -543,6 +555,7 @@ export const buildScene = (
     },
     dispose: () => {
       footprints.dispose();
+      rubble.dispose();
       scatter?.dispose();
       terrain?.dispose();
       root.destroy();
