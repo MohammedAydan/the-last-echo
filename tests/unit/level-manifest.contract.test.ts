@@ -137,6 +137,7 @@ describe("level manifest contract", () => {
         "bucket_floor_01",
         "bucket_floor_02",
         "trowel_floor_01",
+        "broom_floor_01",
         "can_floor_01",
         "basket_floor_01",
         "rod_floor_01",
