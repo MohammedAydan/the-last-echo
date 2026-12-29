@@ -101,6 +101,17 @@ jobs:
             done
           done
 
+      # Post on, because the glow is clipped by a post-off capture. A post-off
+      # frame that looks unchanged is not evidence against the glow: the pass
+      # that draws it is not running. Two viewpoints and one ground path, so the
+      # cost stays inside the job's twenty minutes on a software rasteriser.
+      - name: Capture with post on
+        run: |
+          set -euo pipefail
+          for view in 6 22; do
+            pnpm shots -- --from "$view" --to "$view" --ground clipmap --post --prefix "post" 2>&1 | tee "reports/capture-post-$view.txt"
+          done
+
       # Six frames, two ground paths and three viewpoints. The names are not
       # listed here: the first version of this step hard-coded
       # `ground-slab-22-seam-normal.png` and the capture writes
