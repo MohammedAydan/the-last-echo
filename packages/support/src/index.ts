@@ -294,3 +294,47 @@ export const temporaryAccess = (structures: readonly StructureSpec[]): readonly 
   }
   return boxes;
 };
+
+/**
+ * Colliders for the props the player must not walk through.
+ *
+ * The player's collision world was built from the level's authored colliders,
+ * the walls of every cut and the temporary stairs, and from no prop at all:
+ * crates, the survey table, the recorder case and the tents were walk-through,
+ * which is what "there is no physics" looks like from inside the game.
+ *
+ * A prop's box comes from the bounds of the model it draws, at the transform
+ * the scene placed it with, so there is one source of truth for where a prop
+ * is: whatever the renderer used. Boxes flatter than the player's step height
+ * are left out - a sandbag course is a step, not a wall, and turning eighty-six
+ * bags into walls would fence the camp off from itself.
+ */
+export interface PropVolume {
+  readonly id: string;
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+}
+
+export interface PropCollider {
+  readonly id: string;
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+  readonly surface: "sand";
+}
+
+export const propColliders = (
+  volumes: readonly PropVolume[],
+  stepHeight = 0.35,
+  minimumFootprint = 0.12,
+): readonly PropCollider[] => {
+  const colliders: PropCollider[] = [];
+  for (const volume of volumes) {
+    const height = volume.max[1] - volume.min[1];
+    const width = volume.max[0] - volume.min[0];
+    const depth = volume.max[2] - volume.min[2];
+    if (height <= stepHeight) continue;
+    if (width < minimumFootprint || depth < minimumFootprint) continue;
+    colliders.push({ id: volume.id, min: volume.min, max: volume.max, surface: "sand" });
+  }
+  return colliders;
+};
