@@ -128,6 +128,23 @@ for (const prop of props) {
   }
 }
 
+/**
+ * Structures that stand on the ground, checked the way props are.
+ *
+ * A structure of these kinds takes its manifest y as an offset above the
+ * surface, and `buildStructures` now adds the ground. Before that it did not,
+ * and the number here is what that cost: a lamp authored at 0 over the trench
+ * had its feet at the rim with 2.15 m of air under them.
+ */
+const GROUND_KINDS: ReadonlySet<string> = new Set(["tent", "canopy", "lamp", "table", "crate", "spoil", "stake"]);
+const structureRows = level.structures
+  .filter((spec) => GROUND_KINDS.has(spec.kind))
+  .map((spec) => {
+    const surface = supportAt(spec.position[0], spec.position[2], context);
+    return { id: spec.id, kind: spec.kind, authored: spec.position[1], surface, offset: spec.position[1] - surface };
+  });
+const structureOffset = structureRows.filter((row) => Math.abs(row.offset) > TOLERANCE_M);
+
 const report = {
   entities: level.entities.length,
   resolved: rows.length,
@@ -136,6 +153,7 @@ const report = {
   sunk: sunk.map((row) => `${row.id} ${row.gap.toFixed(2)} m into ${row.what}`),
   intersecting: pairs,
   insideStructure: inside,
+  structuresOffSurface: structureOffset.map((row) => `${row.id} (${row.kind}) authored at ${row.authored.toFixed(2)}, surface ${row.surface.toFixed(2)}: ${row.offset.toFixed(2)} m`),
 };
 if (process.argv.includes("--json")) {
   console.log(JSON.stringify(report, null, 2));
@@ -145,5 +163,6 @@ if (process.argv.includes("--json")) {
   console.log(`  sunk below it by > ${TOLERANCE_M} m: ${sunk.length}`);
   console.log(`  intersecting another prop: ${pairs.length}`);
   console.log(`  inside a structure volume: ${inside.length}`);
-  for (const line of [...report.floating, ...report.sunk, ...report.intersecting, ...report.insideStructure]) console.log(`    ${line}`);
+  console.log(`  ground-standing structures authored off the surface: ${structureOffset.length} (the runtime adds the ground, so they stand right; the number is the data smell)`);
+  for (const line of [...report.floating, ...report.sunk, ...report.intersecting, ...report.insideStructure, ...report.structuresOffSurface]) console.log(`    ${line}`);
 }

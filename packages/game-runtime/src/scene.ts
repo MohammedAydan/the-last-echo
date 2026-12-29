@@ -259,7 +259,7 @@ export const buildScene = (
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
   if (skyTextures === null) buildDunes(root, bounds, materials);
-  const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
+  const structureNodeCount = buildStructures({ app, lib: materials, ground: heightAt }, root, structures, structureInstances);
 
   // The excavations are authored as hundreds of small boxes and balls: one
   // draw each. They never move, so each is welded per material inside a spatial
