@@ -30,7 +30,7 @@ import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/s
 import { buildStructures } from "./visuals/structures.js";
 import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { adoptMaps } from "./visuals/materials.js";
+import { adoptMaps, blendGroundSets } from "./visuals/materials.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -234,11 +234,21 @@ export const buildScene = (
   // feet are, cracked mud in the dried pools, dusty soil in the camp clearing.
   // They share one palette, so a change between them reads as a change of
   // surface rather than a change of colour.
+  const gravel = groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel");
+  const mud = groundSet(materials.sand, materialOverrides.mud, 1.5, "mud");
+  const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
+  // The plateau's own copy of the sand material, because it is the one that can
+  // mix a second set per vertex. A copy rather than the library's material: every
+  // other ground set clones `materials.sand`, and a shader chunk installed on the
+  // original would be inherited by all of them, including the far ground, whose
+  // detail slot carries a 60 m macro and not a second albedo.
+  const plateauMaterial = materials.sand.clone();
+  blendGroundSets(plateauMaterial, dust.material);
   const groundSets = {
-    ripples: { kind: "ripples", material: materials.sand, tileMetres: 1.2 },
-    gravel: groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel"),
-    mud: groundSet(materials.sand, materialOverrides.mud, 1.5, "mud"),
-    dust: groundSet(materials.sand, materialOverrides.dust, 2.0, "dust"),
+    ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
+    gravel,
+    mud,
+    dust,
   } as const;
   // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
   // a 38 m by 18 m pool on an 8 m grid, and on a 2 m grid inside its box, still
@@ -285,7 +295,10 @@ export const buildScene = (
   const terrain = terrainAssets === null
     ? null
     : buildTerrain(root, terrainAssets.rings, terrainAssets.fields, {
-        material: groundSets.ripples.material,
+        // The library's sand, not the plateau's copy: the far ground has no
+        // vertex colours and its detail slot is the macro, so it must not inherit
+        // the two-set chunk.
+        material: materials.sand,
         tileMetres: groundSets.ripples.tileMetres,
         macro: terrainMacro.texture,
       });

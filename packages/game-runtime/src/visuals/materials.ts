@@ -256,6 +256,86 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number)
   material.update();
 };
 
+/**
+ * The albedo chunk a ground that mixes two sets of maps uses.
+ *
+ * It is the engine's own `diffuse` chunk with two changes, and it is a copy rather
+ * than a rewrite on purpose: everything here that is not those two changes has to
+ * keep doing exactly what the standard material did, or the ground loses its
+ * vertex tint or its texture decode and nobody knows why.
+ *
+ * The changes:
+ *
+ * 1. The detail slot carries a second albedo set, and the mix weight is the vertex
+ *    colour's alpha. A mesh whose colour attribute has three components reads 1.0
+ *    in that alpha, which selects the first set, so a mesh that carries no weight
+ *    renders exactly as it did before this existed. That is what makes the feature
+ *    inert until something writes a weight.
+ * 2. The second sample of the same tile, rotated a quarter turn and 2.7x larger,
+ *    lives here instead of in the detail slot, because the detail slot is now the
+ *    second set. It is what stops the tile reading as a grid, and it is fetched
+ *    with a rotated and scaled uv rather than through the detail slot's own
+ *    transform.
+ *
+ * No branches: two mixes and one overlay, all unconditional. The weight costs a
+ * mix, not a divergence.
+ */
+const TWO_SET_GROUND_ALBEDO = `
+uniform vec3 material_diffuse;
+#include "detailModesPS"
+void getAlbedo() {
+    dAlbedo = material_diffuse.rgb;
+    #ifdef STD_DIFFUSE_TEXTURE
+        vec3 albedoTexture = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        #ifdef STD_DIFFUSEDETAIL_TEXTURE
+            vec3 albedoSecond = {STD_DIFFUSEDETAIL_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSEDETAIL_TEXTURE_NAME}, {STD_DIFFUSEDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSEDETAIL_TEXTURE_CHANNEL};
+            #ifdef STD_DIFFUSE_VERTEX
+                float setWeight = saturate(vVertexColor.a);
+            #else
+                float setWeight = 1.0;
+            #endif
+            albedoTexture = mix(albedoSecond, albedoTexture, setWeight);
+        #endif
+        vec2 rotatedUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.37037037;
+        vec3 albedoRotated = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, rotatedUv, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        albedoTexture = detailMode_overlay(albedoTexture, albedoRotated);
+        dAlbedo *= albedoTexture;
+    #endif
+    #ifdef STD_DIFFUSE_VERTEX
+        dAlbedo *= saturate(vVertexColor.{STD_DIFFUSE_VERTEX_CHANNEL});
+    #endif
+}
+`;
+
+/**
+ * Let a ground material mix two sets of maps by a per-vertex weight.
+ *
+ * The weight is the vertex colour's alpha: 1 is this material's own set, 0 is the
+ * second set, and anything between is a blend. The terrain writes it; until it
+ * does, every ground mesh has three colour components, reads 1.0, and looks
+ * exactly as it did. One material and one draw call, which is the whole reason it
+ * is done this way instead of by swapping materials per cell: a material chosen per
+ * cell can only ever produce a boundary on a cell edge, and a circle drawn on a
+ * grid is a circle drawn in steps.
+ */
+const twoSetMaterials = new WeakSet<StandardMaterial>();
+
+/** Whether this material mixes two sets, so a builder knows not to take its detail slot. */
+export const isTwoSetGround = (material: StandardMaterial): boolean => twoSetMaterials.has(material);
+
+export const blendGroundSets = (material: StandardMaterial, second: StandardMaterial): void => {
+  const detail = second.diffuseMap;
+  if (detail === null || material.diffuseMap === null) return;
+  material.diffuseDetailMap = detail;
+  material.diffuseDetailMapTiling = new Vec2(second.diffuseMapTiling.x, second.diffuseMapTiling.y);
+  material.diffuseDetailMapOffset = new Vec2(second.diffuseMapOffset.x, second.diffuseMapOffset.y);
+  // `shaderChunks` is on the material rather than the app, so the override is this
+  // material's alone and every other ground set keeps the stock chunk.
+  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("diffuse", TWO_SET_GROUND_ALBEDO);
+  twoSetMaterials.add(material);
+  material.update();
+};
+
 export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined, trim = 0.58): void => {
   if (source === undefined) return;
   if (source.diffuseMap !== null) {

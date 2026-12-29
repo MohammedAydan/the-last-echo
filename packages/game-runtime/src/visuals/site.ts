@@ -9,7 +9,7 @@ import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Mesh, MeshInstance, PRIMITIVE_
 import { createRelief, type Cut } from "@echo/terrain";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
-import { setSurfaceMetres } from "./materials.js";
+import { isTwoSetGround, setSurfaceMetres } from "./materials.js";
 import { groundMacroTone } from "./ground-tone.js";
 
 export const SUN_AZIMUTH_DEG = 14;
@@ -355,6 +355,9 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // it was authored at however big the slab is. A shared material would
       // stretch one tile across two hundred metres.
       const tile = surface.tileMetres;
+      // A material that mixes a second set keeps the detail slot for that set and
+      // carries its own second sample of the tile inside its albedo chunk.
+      const twoSet = isTwoSetGround(surface.material);
       const slab = surface.material.clone();
       slab.diffuseVertexColor = true;
       // One texture space for the whole plateau, not one per slab. The mesh
@@ -365,7 +368,7 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // A second sample of the same map, rotated 90 degrees and 2.7x larger.
       // The two periods never line up, so the tile stops reading as a grid even
       // though it is one texture sampled twice.
-      if (slab.diffuseMap !== null) {
+      if (slab.diffuseMap !== null && !twoSet) {
         slab.diffuseDetailMap = slab.diffuseMap;
         slab.diffuseDetailMapTiling = new Vec2(1 / (tile * 2.7), 1 / (tile * 2.7));
         slab.diffuseDetailMapRotation = 90;
