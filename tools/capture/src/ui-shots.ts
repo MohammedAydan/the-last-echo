@@ -100,6 +100,22 @@ const writeManifest = (): string => {
   return path;
 };
 
+/**
+ * The HUD's status line is a developer readout — level id, frame counter and
+ * recorder state — and it is on by default in the shipped game. A frame with an
+ * internal state string in the corner is the same class as a frame without its
+ * eye height: it cannot be shown to anyone. It is cleared here rather than
+ * removed from the UI, because that line is a real screen element the owner has
+ * not signed off on changing.
+ */
+const clearDebugLine = async (page: { evaluate: (fn: () => void) => Promise<unknown> }): Promise<void> => {
+  await page.evaluate(() => {
+    for (const line of Array.from(document.querySelectorAll(".e-hud__line"))) {
+      line.textContent = "";
+    }
+  });
+};
+
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
@@ -109,6 +125,7 @@ const main = async (): Promise<void> => {
       await page.goto(`${DEFAULT_URL}?capture=1&level=${level}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(loadingDelayMs);
       const path = resolve(REPORTS_DIR, `${prefix}-loading.png`);
+      await clearDebugLine(page);
       await page.screenshot({ path, timeout: 20_000 });
       console.log(`loading -> ${path}`);
       record(path, "loading", await describe(page));
@@ -144,6 +161,7 @@ const main = async (): Promise<void> => {
       }, [screen, locale]);
       await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${screen}.png`);
+      await clearDebugLine(page);
       await page.screenshot({ path, timeout: 20_000 });
       console.log(`${screen} -> ${path}`);
       record(path, screen, await describe(page));

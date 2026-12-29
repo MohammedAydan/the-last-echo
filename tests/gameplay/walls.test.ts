@@ -10,7 +10,7 @@
  * excavation cannot be dug without them.
  */
 import { describe, expect, it } from "vitest";
-import { CollisionWorld } from "@echo/gameplay";
+import { CollisionWorld, createSiteInteractions } from "@echo/gameplay";
 import { cutFloors, supportContext, supportAt, temporaryAccess, wallColliders } from "@echo/support";
 import { typedGizaLevel } from "../helpers/repo.js";
 
@@ -90,7 +90,10 @@ describe("cut walls", () => {
 });
 
 describe("the temporary way into the pit", () => {
-  const access = temporaryAccess(structures);
+  // The pit's own run. Every cut without stairs now gets a staircase of its
+  // own, and this test is about the pit's: its steps descend one rise at a
+  // time towards the pit floor, which is only true of one cut at a time.
+  const access = temporaryAccess(structures).filter((box) => box.id.startsWith("temp_access_pit_step_"));
 
   it("descends in steps a player can walk down", () => {
     expect(access.length).toBeGreaterThan(8);
@@ -114,5 +117,19 @@ describe("the temporary way into the pit", () => {
   it("is not there once the real stairs exist", () => {
     const withStairs = [...structures, { ...structures[0]!, id: "stairs_pit_stone" } as (typeof structures)[number]];
     expect(temporaryAccess(withStairs)).toHaveLength(0);
+  });
+});
+
+describe("a climb is a move, not a ledger entry", () => {
+  it("tells the runtime to move the player", async () => {
+    const registry = createSiteInteractions();
+    const ladder = registry.get("climb_ladder_trench");
+    expect(ladder).toBeDefined();
+    const result = await ladder!.interact({ levelId: "ECHO_PUZZLES", storyFlags: {}, inventory: [] });
+    expect(result.kind).toBe("handled");
+    if (result.kind !== "handled") return;
+    // The handler has no player and no geometry: it can only say what happened,
+    // and "climbed" is the one outcome the runtime has to act on itself.
+    expect(result.climb).toBe(true);
   });
 });

@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, type Application } from "playcanvas";
+import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -22,15 +22,21 @@ import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type GroundSurface } from "./visuals/site.js";
+import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
-import { createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
+import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
-import { buildTerrain, terrainMacroTexture, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
+import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
-import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
+import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
+import { createFootprintLayer } from "./visuals/footprints.js";
+import { buildRubble } from "./visuals/rubble.js";
+import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
+import type { SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { adoptMaps } from "./visuals/materials.js";
+import { adoptMaps, blendGroundSets } from "./visuals/materials.js";
+import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
 export interface SceneEnvironment {
@@ -43,6 +49,8 @@ export interface SceneHandle {
   readonly camera: Entity;
   readonly entityCount: number;
   readonly structureNodeCount: number;
+  /** Contact patches drawn, split by where their footprint came from. */
+  readonly contactPatches: { readonly props: number; readonly structures: number };
   /** Far ground beyond worldBounds, null when no terrain was delivered. */
   readonly terrain: TerrainHandle | null;
   /**
@@ -50,6 +58,14 @@ export interface SceneHandle {
    * props and the player read this same function, so they cannot disagree.
    */
   readonly ground: (x: number, z: number) => number;
+  /**
+   * What that surface is made of, in the footstep model's own words. The
+   * renderer draws four ground materials and this is the only place that knows
+   * which one is under a point, so the player asks here instead of guessing
+   * "sand" everywhere: walking off the sand onto the gravel apron changes what
+   * the step sounds like.
+   */
+  readonly surface: (x: number, z: number) => SurfaceType;
   /** Instanced ground debris for the first 50 m, null when none was delivered. */
   readonly scatter: ScatterHandle | null;
   /** The clipmap ground, null when the slab path drew the plateau. */
@@ -71,8 +87,59 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 
 const STAND_IN_SIZE = 0.6;
 
+/**
+ * A deterministic 0-1 from a string, so a per-entity variation is stable across
+ * runs and identical in a capture and in a session.
+ */
+// The swatch the hessian canvas scan was cut from, in metres. A scan is a
+// photograph of a piece of cloth of a known size, and that size is what makes
+// its thread count a physical fact rather than a look.
+const CLOTH_SWATCH_METRES = 0.269;
+// Cloth whose UVs are coarser than that swatch. `metresPerTile` is measured off
+// the GLB: the area of the panel divided by the area of its UV island, so it is
+// how much real surface one repeat of the scan covers on that mesh. The
+// multiplier is the ratio of the two and nothing else, so the next person can
+// re-measure the asset instead of trusting a constant.
+//
+// It is per asset and per material, never per material alone. The same
+// `mat.fabric.canvas_01` sits on the sandbags at a UV density the cloth agent
+// measured separately and tuned to 0.4, so a tiling change on the material
+// itself would fix the tent and break every bag in the level: a value applied to
+// the group when it belonged to the piece.
+const clothScaled = new WeakSet<StandardMaterial>();
+const CLOTH_UV_SCALE: readonly { readonly asset: string; readonly material: string; readonly metresPerTile: number }[] = [
+  // 0.541 / 0.269 = 2.0. One repeat covers half a metre of tent, twice the swatch,
+  // so the yarns render at 2.2 x 3.1 mm instead of 1.1 x 1.6.
+  { asset: "prop.tent.bell", material: "mat.fabric.canvas_01", metresPerTile: 0.541 },
+  // 1.125 / 0.269 = 4.2, the worst surface in the level and the one a player
+  // stands inside: the lining's UVs are five times coarser than the swatch.
+  { asset: "prop.tent.bell", material: "mat.fabric.canvas_lining", metresPerTile: 1.125 }
+];
+
+const hash01 = (key: string): number => {
+  let hash = 2166136261;
+  for (let index = 0; index < key.length; index += 1) {
+    hash ^= key.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return ((hash >>> 0) % 10000) / 10000;
+};
+
+
 /** The camp clearing, where the ground is trampled and dusty. */
 const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
+
+/**
+ * Where the camp is not.
+ *
+ * The far ground's tone tile repeats every 1280 m, so it is baked from the open
+ * desert field and not from the camp's: the trodden zone is fourteen metres
+ * across at one point on the plateau, and inside a repeating tile it would come
+ * back four times across the far ground as a dark blotch that belongs nowhere.
+ * Two million metres away is a way of asking the same field for the part of
+ * itself that has no camp in it.
+ */
+const NO_CAMP: readonly [number, number] = [1e6, 1e6];
 
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
@@ -81,6 +148,12 @@ const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, t
   const material = base.clone();
   adoptMaps(material, maps);
   return { kind, material, tileMetres };
+};
+
+/** 0 below `edge0`, 1 above `edge1`, smooth in between. */
+const smoothstep = (edge0: number, edge1: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
 };
 
 const insideCut = (cuts: readonly Cut[], x: number, z: number, margin: number): boolean =>
@@ -145,27 +218,39 @@ export const buildScene = (
   // A library PBR set replaces the procedural one on the surfaces it belongs
   // to, while the geometry, the tiling and the cut holes stay exactly as they
   // are: the ground is slabs with real holes in it, not a mesh.
-  adoptMaps(materials.sand, materialOverrides.ground);
-  adoptMaps(materials.sandBox, materialOverrides.ground);
-  adoptMaps(materials.sandCut, materialOverrides.cut);
-  adoptMaps(materials.sandCutBox, materialOverrides.cut);
-  adoptMaps(materials.strata, materialOverrides.cut);
+  //
+  // The trims below are reflectance, not exposure. Each one is the number that
+  // puts its scan at the albedo the material actually has, relative to dry sand,
+  // and they are all derived from one anchor so two surfaces standing in the
+  // same light cannot disagree about how bright the desert is.
+  //
+  // They disagreed badly until this: the cut face was trimmed to 2.3 and the
+  // ground to 0.58, because each was tuned against the frame it happened to be
+  // judged in - "a scan of luminance 69 at a trim of 4.0 rendered at 135" is a
+  // per-surface exposure, and a per-surface exposure is a surface that cannot
+  // share a scene with another one. The result was a cream wall at an effective
+  // albedo of 0.93 - chalk, or white paint - standing on sand at 0.21, a ratio
+  // of 4.5 to 1 where the real ratio between bedded sandstone and dry sand is
+  // about 0.8 to 1.
+  adoptMaps(materials.sand, materialOverrides.ground, trimFor("ground", 1));
+  adoptMaps(materials.sandBox, materialOverrides.ground, trimFor("ground", 1));
+  adoptMaps(materials.sandCut, materialOverrides.cut, trimFor("cut", 0.75));
+  adoptMaps(materials.sandCutBox, materialOverrides.cut, trimFor("cut", 0.75));
+  adoptMaps(materials.strata, materialOverrides.cut, trimFor("cut", 0.75));
   // The pit floor is its own surface: dirt that has been dug, walked on and
-  // swept. The second pass is the same scan turned ninety degrees, laid over
-  // the first at forty per cent so the two never tile in step.
-  adoptMaps(materials.floorDirt, materialOverrides.floor, 0.9);
-  adoptMaps(materials.floorDirtSecond, materialOverrides.floorSecond, 0.86);
+  // swept, and darker than the sand it came out of because it is compacted and
+  // holds its moisture. The second pass is the same scan turned ninety degrees,
+  // laid over the first at forty per cent so the two never tile in step.
+  adoptMaps(materials.floorDirt, materialOverrides.floor, trimFor("floor", 0.55));
+  adoptMaps(materials.floorDirtSecond, materialOverrides.floorSecond, trimFor("floor", 0.55) * 0.96);
   materials.floorDirtSecond.opacity = 0.4;
   materials.floorDirtSecond.blendType = BLEND_NORMAL;
   materials.floorDirtSecond.depthWrite = false;
   materials.floorDirtSecond.update();
-  // The cut faces are stone, and they are lit by the sky for most of the day.
-  // The exposure trim is arithmetic, not taste: measured on the bedrock frame,
-  // a scan of mean luminance 69 at a trim of 4.0 rendered at 135, so
-  // luminance is about 0.49 x albedo x trim. The sandstone scan arrives at 168,
-  // more than twice as bright, so the same 4.0 clipped it to white at 239. For
-  // a lit face of about 190 this set wants 2.3.
-  adoptMaps(materials.limestone, materialOverrides.stone, 2.3);
+  // The cut faces are bedded sandstone, 0.8 of dry sand. They used to be 2.3,
+  // which is not a bright stone, it is a surface that reflects more light than
+  // falls on it.
+  adoptMaps(materials.limestone, materialOverrides.stone, trimFor("stone", 0.82));
   // Cloth, timber, steel and rope are lit by the sky as much as by the sun, so
   // their albedo comes down less than the sand's or a tent goes to silhouette.
   adoptMaps(materials.canvas, materialOverrides.canvas, 0.86);
@@ -182,42 +267,105 @@ export const buildScene = (
   // feet are, cracked mud in the dried pools, dusty soil in the camp clearing.
   // They share one palette, so a change between them reads as a change of
   // surface rather than a change of colour.
+  const gravel = groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel");
+  const mud = groundSet(materials.sand, materialOverrides.mud, 1.5, "mud");
+  const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
+  // The plateau's own copy of the sand material, because it is the one that can
+  // mix a second set per vertex. A copy rather than the library's material: every
+  // other ground set clones `materials.sand`, and a shader chunk installed on the
+  // original would be inherited by all of them, including the far ground, which
+  // must not carry the two-set chunk.
+  const plateauMaterial = materials.sand.clone();
+  blendGroundSets(plateauMaterial, dust.material);
   const groundSets = {
-    ripples: { kind: "ripples", material: materials.sand, tileMetres: 1.2 },
-    gravel: groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel"),
-    mud: groundSet(materials.sand, materialOverrides.mud, 1.5, "mud"),
-    dust: groundSet(materials.sand, materialOverrides.dust, 2.0, "dust"),
+    ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
+    gravel,
+    mud,
+    dust,
   } as const;
   // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
   // a 38 m by 18 m pool on an 8 m grid, and on a 2 m grid inside its box, still
   // ends on cell edges, and at a grazing angle a dark flat patch with straight
   // edges reads as a hole in the ground. A dried pool needs its own mesh with
   // its own soft edge, not a material swap in the grid.
+  // The trampled clearing round the camp is not a circle. Traffic pushes its
+  // edge out along the paths between the tents and the spoil, and leaves it
+  // ragged where nobody walks, so the boundary is a radius warped by noise
+  // rather than a radius. It is also not a step: the weight runs from 1 in the
+  // middle to 0 outside over eight metres, and that weight is what the ground
+  // material mixes dust and sand by. A one-cell transition reads as a painted
+  // circle however finely it is quantised.
+  const CLEARING_RADIUS = 16;
+  const CLEARING_BLEND = 8;
+  const clearingAt = (x: number, z: number): number => {
+    const distance = Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]);
+    const warp =
+      (fbm(x / 9, z / 9, 3, 2, 47.3) - 0.5) * 10 +
+      (fbm(x / 23, z / 23, 2, 2, 12.7) - 0.5) * 8;
+    const edge = distance - warp;
+    return 1 - smoothstep(CLEARING_RADIUS - CLEARING_BLEND / 2, CLEARING_RADIUS + CLEARING_BLEND / 2, edge);
+  };
   const surfaceAt = (x: number, z: number): GroundSurface => {
-    if (Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]) < 16) return groundSets.dust;
+    if (clearingAt(x, z) >= 0.5) return groundSets.dust;
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
     return groundSets.ripples;
   };
+  // The four drawn surfaces, named for the footstep model. The camp's dusty
+  // soil is sand under a foot: same grain, dry and walked over, and the library
+  // has no separate soil step.
+  const SURFACE_NAMES: Readonly<Record<string, SurfaceType>> = {
+    ripples: "sand",
+    gravel: "gravel",
+    mud: "mud",
+    dust: "sand",
+  };
+  const surfaceUnder = (x: number, z: number): SurfaceType => SURFACE_NAMES[surfaceAt(x, z).kind] ?? "sand";
 
   // A prop stands on whatever is under it: the pit floor inside the dig, the
   // plateau elsewhere. Defined before the ground so the clipmap can sample the
   // same surface the props will rest on instead of a second copy of it.
   const support = supportContext(structures, bounds);
   const rippleOnly = createRipples(() => 0, { ...DEFAULT_RIPPLES, centre: CAMP_CENTRE });
-  const plateauHeight = (x: number, z: number): number => supportAt(x, z, support) + rippleOnly(x, z);
+  // One surface for the whole level: the clipmap draws it and every prop is
+  // placed on it. Two answers to "where is the ground" is how a prop ends up
+  // 2.5 cm under the mesh it is standing on.
+  const surfaceHeight = groundSurface(support, rippleOnly);
+  // A dune lip just inside the rim, so the plateau edge reads as a ridge rather
+  // than as a rule. It is exactly zero at the boundary, so the far ground still
+  // meets the plateau at y = 0 on the line it is supposed to meet it on, and it
+  // fades out by 34 m in. Nothing in the level stands nearer than |x| 29 or
+  // |z| 19, so no placement and no support query can be moved by it.
+  const edgeRidge = (x: number, z: number): number => {
+    const inside = Math.min(bounds.x / 2 - Math.abs(x), bounds.z / 2 - Math.abs(z));
+    if (inside <= 0 || inside > 34) return 0;
+    const rise = smoothstep(0, 5, inside);
+    const fall = 1 - smoothstep(18, 34, inside);
+    const along = fbm(x / 60, z / 60, 3, 2, 71.9);
+    return (1.2 + 2.4 * along) * rise * fall;
+  };
+  const plateauHeight = (x: number, z: number): number => surfaceHeight(x, z) + edgeRidge(x, z);
 
   const groundCells = level.manifest.environment?.groundCells;
-  // Two ground paths, one switch: the slab grid this level has always used, and
-  // a clipmap that spends vertices where the viewer is. Both stay in the build
-  // so a before and after frame come from the same code and the same camera.
-  const useClipmap = new URLSearchParams(window.location.search).get("ground") === "clipmap";
+  // Two ground paths, one switch: a clipmap that spends vertices where the
+  // viewer is, and the slab grid this level used before it. The clipmap is what
+  // the level draws; `?ground=slab` keeps the old grid one query string away in
+  // the same build, so a before and after frame come from the same code and the
+  // same camera.
+  // `?ground=slab` is the before-reference, not a shipping path. The slab is a
+  // 2 m grid and cannot carry the 0.65 m ripple, so on that path a prop stands
+  // up to 2.5 cm above the ground it is drawn on. That is deliberate: feeding
+  // the ripple to a 2 m grid would alias it into jitter and make the reference
+  // worse, and branching `heightAt` on the ground path would be two answers
+  // again for a path that exists to be compared against.
+  const useClipmap = new URLSearchParams(window.location.search).get("ground") !== "slab";
   if (useClipmap) {
     clipmapGround = buildClipmapGround(app, root, {
       bounds: { x0: -bounds.x / 2, x1: bounds.x / 2, z0: -bounds.z / 2, z1: bounds.z / 2 },
       cuts,
       height: plateauHeight,
-      material: groundSets.ripples.material,
-      tileMetres: groundSets.ripples.tileMetres,
+      surface: surfaceAt,
+      tone: (x, z) => groundMacroTone(x, z, CAMP_CENTRE),
+      blend: clearingAt,
       centre: CAMP_CENTRE,
     });
   } else {
@@ -229,13 +377,24 @@ export const buildScene = (
 
   // The far ground starts exactly where the plateau ends, so it goes in before
   // anything is placed on the ground and everything can ask it for a height.
-  const terrainMacro = terrainMacroTexture(app);
   const terrain = terrainAssets === null
     ? null
-    : buildTerrain(root, terrainAssets.rings, terrainAssets.fields, {
-        material: groundSets.ripples.material,
+    : buildTerrain(app, root, terrainAssets.rings, terrainAssets.fields, {
+        // The library's sand, not the plateau's copy, and both reasons are
+        // load-bearing: the far ground carries the tone in its vertex colours and
+        // its tone tile in the detail slot, and a two-set ground material reads
+        // the detail texture as the second set's albedo.
+        material: materials.sand,
         tileMetres: groundSets.ripples.tileMetres,
-        macro: terrainMacro.texture,
+        // The same field the plateau carries, so the two sides of the join vary
+        // by the same amount for the same reason - minus the camp, which the tile
+        // would repeat.
+        tone: (x, z) => groundMacro(x, z, NO_CAMP),
+        // Four field periods, not one: groundMacro divides the world by 320
+        // before it reaches the fbm, so a 320 m tile repeats fifteen times across
+        // the far ground's 4.8 km and the eye can find the pattern. Four periods
+        // brings that under four repeats with the texel density unchanged.
+        toneMetres: 1280,
       });
   // Everything that stands on the ground asks this, so the relief has to be in
   // it: a prop placed on the flat plane would float over the ridge or sink into
@@ -245,21 +404,33 @@ export const buildScene = (
   // every prop was placed on the plateau height even when it stood over the
   // excavation, which is why the pit's props hung in the air.
   const heightAt = (x: number, z: number): number => {
-    // The surface a prop rests on has to be the surface that is drawn. The
-    // clipmap displaces the ground by the ripple term and the slab path does
-    // not, so this follows the same switch the ground itself follows: with the
-    // clipmap on, a prop that asked for supportAt alone would sit up to 2.5 cm
-    // under the ground it is standing on.
-    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) {
-      return useClipmap ? plateauHeight(x, z) : supportAt(x, z, support);
-    }
+    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return plateauHeight(x, z);
     return terrain === null ? 0 : terrain.heightAt(x, z);
   };
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
   if (skyTextures === null) buildDunes(root, bounds, materials);
-  const structureNodeCount = buildStructures({ app, lib: materials }, root, structures, structureInstances);
+  // Every piece that stands on the ground gets a soft dark patch under it. One
+  // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
+  // costs one draw call and no texture.
+  const contactPatches = new ContactPatches();
+  const patchMaterial = contactPatchMaterial(materials.contactShadow);
+
+  // The ground function goes in: a structure's manifest y is an offset above
+  // the surface it stands on for the kinds that stand on the ground, and the
+  // builder adds it here rather than reading the number as a world height.
+  const structureNodeCount = buildStructures({ app, lib: materials, ground: heightAt }, root, structures, structureInstances);
+  // The code-built pieces get their patches here, before the merge pass welds
+  // them: after welding there is no per-piece box left to measure. Their
+  // footprint comes from the geometry the builder drew, one level down from the
+  // props' AABB, because a structure has no manifest footprint to read.
+  let structurePatchCount = 0;
+  for (const spec of structures) {
+    const group = root.findByName(`structure:${spec.id}`) as Entity | null;
+    if (group === null) continue;
+    structurePatchCount += contactPatches.addFromGroup(group, heightAt);
+  }
 
   // The excavations are authored as hundreds of small boxes and balls: one
   // draw each. They never move, so each is welded per material inside a spatial
@@ -296,11 +467,29 @@ export const buildScene = (
         restingY(entity.position[1], heightAt(entity.position[0], entity.position[2])),
         entity.position[2],
       );
+      {
+        // The dark where the piece meets the sand. Sized from the piece's own
+        // geometry, so a basket and a tent get patches of their own size, and
+        // placed at the ground under it, which inside the dig is the pit floor.
+        const footprint = footprintOf(loaded, scale);
+        contactPatches.add(
+          [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
+          contactPatchFor(footprint.halfWidth, footprint.halfDepth),
+          entity.yaw ?? 0,
+        );
+      }
       // The entity carries the level's id, so per-entity rules (the shadow
       // caster override, for one) can find it by name instead of guessing at
       // whatever name the model file happened to have.
       loaded.name = entity.id;
-      loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw, 0);
+      // A course of eighty-six bags laid from one asset reads as a course of
+      // copies unless each is turned a little. The manifest's yaw is the
+      // placement's intent - which way the bag lies in the row - so the jitter is
+      // small and deterministic: enough to break the repeat, not enough to break
+      // the row. Derived from the entity id, so a capture and a session show the
+      // same bag turned the same way.
+      const bagJitter = entity.asset.assetId.startsWith("prop.sandbag") ? hash01(entity.id) * 16 - 8 : 0;
+      loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw + bagJitter, 0);
       loaded.setLocalScale(scale, scale, scale);
       loaded.forEach((node) => {
         const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
@@ -321,6 +510,55 @@ export const buildScene = (
             const material = instance.material as StandardMaterial;
             const base = material.diffuse;
             material.diffuse = new Color(base.r * grade[0], base.g * grade[1], base.b * grade[2]);
+            material.update();
+          }
+        });
+      }
+      // A woven scan arrives at whatever UV density the prop was authored at,
+      // and this one was authored at four repeats across a half-metre bag: the
+      // mesh's UVs run u 0.30 to 4.39 and v -1.39 to 1.39, measured off the GLB.
+      // A regular weave at 12 cm a repeat is a printed grid on a loaf, which is
+      // how the bags read. 0.4 puts one and a half repeats on a bag, so the weave
+      // lands at about 5 mm - hessian - and the pattern stops being countable.
+      //
+      // The material is the right place and the prop generator is not: the UV
+      // density is a property of the authored mesh, but the size the weave should
+      // read at is a property of the surface, and that is decided here, where
+      // every other surface size in the level is decided. It also survives a
+      // regeneration of the asset, which a change to the source would not.
+      if (entity.asset.assetId.startsWith("prop.sandbag")) {
+        loaded.forEach((node) => {
+          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const material = instance.material as StandardMaterial;
+            material.diffuseMapTiling = new Vec2(0.4, 0.4);
+            material.normalMapTiling = new Vec2(0.4, 0.4);
+            material.update();
+          }
+        });
+      }
+      // Cloth whose UVs are coarser than the swatch it was scanned from. Scaled on
+      // the instance's own material, per asset and per material, never on the
+      // shared one.
+      const cloth = CLOTH_UV_SCALE.find((entry) => entry.asset === entity.asset.assetId);
+      if (cloth !== undefined) {
+        const scale = cloth.metresPerTile / CLOTH_SWATCH_METRES;
+        loaded.forEach((node) => {
+          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const material = instance.material as StandardMaterial;
+            // The loader appends a suffix to some material variants, so the match
+            // is a prefix; the scale is applied once because each instance is
+            // visited once and carries the value forward.
+            if (!(material.name ?? "").startsWith(cloth.material)) continue;
+            // Two tents in the field base share one loaded material, so the scale
+            // is recorded on the material rather than applied once per instance:
+            // a multiplier applied twice is a different number, not a bigger one.
+            if (clothScaled.has(material)) continue;
+            clothScaled.add(material);
+            material.diffuseMapTiling = new Vec2(material.diffuseMapTiling.x * scale, material.diffuseMapTiling.y * scale);
+            material.normalMapTiling = new Vec2(material.normalMapTiling.x * scale, material.normalMapTiling.y * scale);
+            material.glossMapTiling = new Vec2(material.glossMapTiling.x * scale, material.glossMapTiling.y * scale);
             material.update();
           }
         });
@@ -379,6 +617,11 @@ export const buildScene = (
     );
     node.setEulerAngles(0, entity.yaw, 0);
     root.addChild(node);
+    contactPatches.add(
+      [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
+      contactPatchFor(STAND_IN_SIZE / 2, STAND_IN_SIZE / 2),
+      entity.yaw ?? 0,
+    );
   }
 
   const scatter = scatterPieces.length === 0
@@ -398,7 +641,32 @@ export const buildScene = (
     mergeStaticGroup(app, group, { chunkSize: mergeChunk });
   }
 
+  // Rubble along the rim of every cut: one merged mesh per material, and every
+  // stone placed on the ground the scene answers for, sunk into it.
+  const rubble = buildRubble({
+    app,
+    root,
+    heightAt,
+    structures,
+    stone: materials.limestone,
+    brick: materials.mudbrick,
+  });
+
+  const propPatchCount = contactPatches.size;
+  contactPatches.flush(app, root, patchMaterial);
+
   const camera = new Entity("player-camera");
+  // The clipmap follows the player: each level is snapped to its own cell grid
+  // and translated by the remainder, and a level is rebuilt only when its snap
+  // moves. Without this the ground stays centred on the camp and the finest
+  // level, 9.6 m across, is left behind within a few steps.
+  if (clipmapGround !== null) {
+    const ground = clipmapGround;
+    app.on("update", () => {
+      const position = camera.getPosition();
+      ground.recentre([position.x, position.z]);
+    });
+  }
   camera.addComponent("camera", {
     clearColor: horizonColour(),
     fov: 68,
@@ -428,6 +696,18 @@ export const buildScene = (
   }
   if (cameraPreset !== "edge") camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
   root.addChild(camera);
+
+  // Prints and dust come off the footstep event the player already fires, so the
+  // marks appear wherever the player actually walks instead of where a script
+  // guessed they would.
+  const footprints = createFootprintLayer({
+    app,
+    root,
+    heightAt,
+    camera,
+    printMaterial: materials.footprint,
+    dustMaterial: materials.dust,
+  });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the
   // contact darkening that puts a crate on the ground instead of near it,
@@ -462,7 +742,17 @@ export const buildScene = (
     frame.rendering.sceneDepthMap = true;
     frame.ssao.enabled = true;
     frame.ssao.type = SSAOTYPE_LIGHTING;
-    frame.ssao.radius = 1.6;
+    // The radius is in world units (PlayCanvas 2.25 sizes the disk from the
+    // projection: ssDiskRadius = 0.5 * height * proj[5] * radius / -z). At 1.6 m
+    // it only darkened the last metre of a crease, which is a sandbag seam and
+    // nothing else. The pit is the case that matters: a 3 to 4 m revetment
+    // meeting the floor is a junction whose occluder stands 3 m away, so 3 m is
+    // the smallest radius that reaches it.
+    frame.ssao.radius = 3;
+    // The pass normalises by radius: peak = 0.1 * radius and the intensity is
+    // scaled by it, so going 1.6 -> 3 at the old 0.5 would roughly double the
+    // accumulated occlusion and turn the pit grey. 0.3 is the same look, larger.
+    frame.ssao.intensity = 0.3;
     frame.ssao.samples = 16;
     frame.bloom.enabled = true;
     frame.bloom.intensity = 0.05;
@@ -477,8 +767,10 @@ export const buildScene = (
     camera,
     entityCount: level.entities.length,
     structureNodeCount,
+    contactPatches: { props: propPatchCount, structures: structurePatchCount },
     terrain,
     ground: heightAt,
+    surface: surfaceUnder,
     scatter,
     clipmap: clipmapGround,
     environment: {
@@ -490,6 +782,8 @@ export const buildScene = (
       },
     },
     dispose: () => {
+      footprints.dispose();
+      rubble.dispose();
       scatter?.dispose();
       terrain?.dispose();
       root.destroy();
