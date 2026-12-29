@@ -74,3 +74,26 @@ be picked up without re-deriving the problem.
     all 86 bags in frame 20 render at a 7-level luminance spread (p25-p75
     155-162), which is that baseline to beat. Cheap fix is a per-instance tint
     or a UV-varied grime pass over the generated hessian. Not started.
+
+## Terrain
+
+11. **The terrain cannot carry local detail.** The plateau ground is one
+   tensor-product grid: a set of x values crossed with a set of z values, one
+   slab per cell. That representation cannot be locally refined. Adding
+   half-metre lines inside a 26 m radius around the camp does not cut a 52 m
+   patch, it cuts every slab in the 800 x 120 m plateau at half a metre -
+   1,600 by 240 cells, each one an entity with its own mesh and material. Two
+   capture runs died before producing a frame.
+
+   The consequence is that the near ground cannot carry detail the far ground
+   does not pay for: ripples at 0.1 to 2 m, grit, small stones. Shading does not
+   substitute - with the sand normal at bumpiness 2.6 plus a second normal
+   sample at 0.45 m rotated 27 degrees, the near ground's local sd moved 24.24
+   to 25.20 and crest count along a row 31 to 33, with no visible ripples in a
+   1:1 crop.
+
+   **Requirement for `@tle/terrain`:** variable detail density - a separately
+   tessellated near patch or a clipmap - so that adding vertices in one place
+   does not add them everywhere. The clipmap is the first design problem of that
+   crate, not a level tweak.
+eb5bbf9 (Docs: the terrain cannot carry local detail, and why)
