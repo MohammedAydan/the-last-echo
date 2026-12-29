@@ -11,10 +11,10 @@
  * and the same camera.
  *
  * Following the viewer is the part that has to be got right. Each level is
- * snapped to its own cell grid and the mesh is translated by the remainder, so
- * the surface moves smoothly; a level is rebuilt only when its snap actually
- * moves. Rebuilding everything on every cell crossing would rebuild the whole
- * surface thirty-three times a second at walking pace.
+ * snapped to its own cell grid and drawn at that snap, so the ground stays
+ * where it is while the window over it moves; a level is rebuilt only when its
+ * snap actually moves. Rebuilding everything on every cell crossing would
+ * rebuild the whole surface thirty-three times a second at walking pace.
  */
 import { Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, StandardMaterial, Vec2, type Application } from "playcanvas";
 import {
@@ -133,12 +133,10 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
   const recentre = (centre: readonly [number, number]): void => {
     const placed = placeLevels(config, centre, placements);
     placements = placed.placements;
-    // Sub-cell movement is a translation, not a rebuild: it costs nothing and it
-    // is what keeps the surface under the viewer between snaps.
-    for (const [index, offset] of placed.offsets.entries()) {
-      const entry = entries.get(index);
-      if (entry !== undefined) entry.entity.setPosition(offset[0], 0, offset[1]);
-    }
+    // Nothing is translated here on purpose. The geometry is built at the snap,
+    // so the snap is where it is drawn; moving the mesh by the sub-cell
+    // remainder would drag the ground along with the viewer, and at the outer
+    // levels that remainder is up to half a 19.2 m cell.
     for (const index of placed.dirty) pending.add(index);
     // One rebuild per update, innermost first. On a frame where several levels
     // cross their snap together the rest wait a frame each, which is the
