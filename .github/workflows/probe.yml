@@ -51,7 +51,7 @@ jobs:
 
       - name: Run the probe
         run: |
-          set -eu
+          set -euo pipefail
           pnpm shots -- --from "${{ inputs.viewpoint }}" --to "${{ inputs.viewpoint }}" --probe "${{ inputs.probe }}" 2>&1 | tee "reports/capture-probe-${{ inputs.probe }}.txt"
 
       - name: Upload the frames and the log
