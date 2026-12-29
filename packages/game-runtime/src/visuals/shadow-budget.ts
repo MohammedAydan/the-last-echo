@@ -25,9 +25,37 @@ interface RenderNode {
   render?: {
     enabled?: boolean;
     castShadows?: boolean;
-    meshInstances?: { visible?: boolean }[];
+    meshInstances?: {
+      visible?: boolean;
+      mesh?: { aabb?: { center: { x: number; y: number; z: number } } };
+    }[];
   };
 }
+
+/**
+ * Where a caster is, for the distance rule.
+ *
+ * The entity origin is the wrong point for anything welded: mergeStaticGroup
+ * bakes the pieces into a mesh that is parented at the group's origin, so a
+ * merged chunk of props sits at (0, 0, 0) and is judged as if it were there.
+ * The mesh's own AABB centre, taken into world space, is where the geometry
+ * actually is, and it costs one matrix multiply on the handful of entities that
+ * cast at all.
+ */
+const casterCentre = (entity: Entity & RenderNode): { x: number; y: number; z: number } => {
+  for (const instance of entity.render?.meshInstances ?? []) {
+    const centre = instance.mesh?.aabb?.center;
+    if (centre === undefined) continue;
+    const m = entity.getWorldTransform().data as ArrayLike<number>;
+    const at = (index: number): number => m[index] ?? 0;
+    return {
+      x: at(0) * centre.x + at(4) * centre.y + at(8) * centre.z + at(12),
+      y: at(1) * centre.x + at(5) * centre.y + at(9) * centre.z + at(13),
+      z: at(2) * centre.x + at(6) * centre.y + at(10) * centre.z + at(14),
+    };
+  }
+  return entity.getPosition();
+};
 
 export const createShadowBudget = (options: {
   readonly root: Entity;
@@ -55,6 +83,10 @@ export const createShadowBudget = (options: {
   return {
     casting: () => casting,
     update: () => {
+      // A world transform is only current once the tree has been walked, and the
+      // first call here happens during boot, before any frame has synced them:
+      // reading a stale matrix would put every caster at the origin.
+      options.root.syncHierarchy();
       // Put every entity back where it started, then decide again from scratch.
       for (const [entity, wasCasting] of initial) {
         if (entity.render !== undefined) entity.render.castShadows = wasCasting;
@@ -65,7 +97,7 @@ export const createShadowBudget = (options: {
         const entity = node as Entity & RenderNode;
         if (entity.render === undefined) return;
         remember(entity);
-        const position = entity.getPosition();
+        const position = casterCentre(entity);
         const distanceSquared =
           (position.x - camera.x) ** 2 + (position.y - camera.y) ** 2 + (position.z - camera.z) ** 2;
         // Subtractive only: this may take a caster away, never add one. Turning

@@ -347,13 +347,16 @@ export const buildScene = (
       // Repeated small props are welded per asset per chunk further down. An
       // asset that ships its own lighter variants keeps its own entities,
       // because the level-of-detail switch swaps them one by one.
-      // Sandbags stay individual: their own shadow is what makes them read as
-      // bags on the pit lip rather than a painted band, and three draws for the
-      // lot is not worth losing it. Everything else that repeats is welded.
-      const keepOwnShadow = entity.asset.assetId.includes("sandbag");
+      // Sandbags used to be kept out of this on the belief that welding would
+      // cost them the shadow that makes them read as bags on the pit lip rather
+      // than a painted band. Welding does not cost the shadow: mergeStaticGroup
+      // copies castShadow from the source instance onto the welded mesh, so the
+      // bags keep their silhouette and their shadow, and the 86 individual draws
+      // (86 forward plus 86 in the shadow pass: 172 of the frame's 257 draw
+      // calls and 44% of its triangles) collapse to one draw per asset per
+      // chunk.
       const weldable = entity.interactionId === undefined
-        && (entity.asset.source === "file" ? (entity.asset.lods?.length ?? 0) : 0) === 0
-        && !keepOwnShadow;
+        && (entity.asset.source === "file" ? (entity.asset.lods?.length ?? 0) : 0) === 0;
       if (weldable) {
         const bucket = propGroups.get(entity.asset.assetId) ?? [];
         bucket.push(loaded);
