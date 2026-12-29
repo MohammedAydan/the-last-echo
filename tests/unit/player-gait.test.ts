@@ -1,0 +1,182 @@
+/**
+ * The walk cycle and the step clock.
+ *
+ * These assert the two things a person cannot check by looking at one frame: that
+ * the planted foot stays on the ground through the whole stance, and that the
+ * figure's pose does not jump on the frame a foot lands.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  CROUCH,
+  FIXED_STEP_SECONDS,
+  LEG_LENGTH,
+  MAX_STEPS,
+  SHIN_LENGTH,
+  THIGH_LENGTH,
+  gaitPose,
+  planSteps,
+} from "@echo/gameplay";
+import type { GaitState } from "@echo/gameplay";
+
+const walking = (over: Partial<GaitState> = {}): GaitState => ({
+  phase: 0,
+  planted: "left",
+  speed: 2.6,
+  stance: "stand",
+  jogging: false,
+  idleSeconds: 0,
+  ...over,
+});
+
+/**
+ * Height of the sole above the ground, from the pose the rig would apply.
+ *
+ * The hip sits at `HIP_Y` above the root and the boot adds `BOOT_DROP` below the
+ * ankle, so a figure standing straight has its sole at zero. These are the rig's
+ * numbers, repeated here because a test that imported the renderer would need a
+ * graphics device to run.
+ */
+const HIP_Y = 0.98;
+const BOOT_DROP = 0.12;
+const soleHeight = (thigh: number, knee: number, pelvisY: number): number =>
+  HIP_Y + pelvisY - (THIGH_LENGTH * Math.cos(thigh) + SHIN_LENGTH * Math.cos(thigh - knee)) - BOOT_DROP;
+
+describe("planSteps", () => {
+  it("spends a whole frame's elapsed time, however long the frame was", () => {
+    // The capture harness draws at about 1 fps. One frame of two seconds is two
+    // seconds of walking, not the first tenth of one.
+    const plan = planSteps(0, 2);
+    expect(plan.steps).toBe(120);
+    expect(plan.dropped).toBe(0);
+  });
+
+  it("takes one step for a 60 fps frame", () => {
+    expect(planSteps(0, 1 / 60).steps).toBe(1);
+  });
+
+  it("carries the remainder into the next frame instead of losing it", () => {
+    let accumulated = 0;
+    let total = 0;
+    for (let frame = 0; frame < 144; frame += 1) {
+      const plan = planSteps(accumulated, 1 / 144);
+      accumulated = plan.remaining;
+      total += plan.steps;
+    }
+    // One second at 144 fps is sixty steps, to within a step.
+    expect(Math.abs(total - 60)).toBeLessThanOrEqual(1);
+  });
+
+  it("caps catch-up so a stalled tab cannot move the player through a wall", () => {
+    const plan = planSteps(0, 30);
+    expect(plan.steps).toBe(MAX_STEPS);
+    expect(plan.dropped).toBeGreaterThan(0);
+  });
+
+  it("ignores a clock that goes backwards", () => {
+    expect(planSteps(0.5, -1).steps).toBe(30);
+    expect(planSteps(0, Number.NaN).steps).toBe(0);
+  });
+});
+
+describe("gaitPose", () => {
+  it("starts a step with the planting foot forward and the other behind", () => {
+    const pose = gaitPose(walking({ phase: 0, planted: "left" }));
+    expect(pose.leftThigh).toBeGreaterThan(0.1);
+    expect(pose.rightThigh).toBeLessThan(-0.1);
+  });
+
+  it("swaps the legs when the next foot plants", () => {
+    const pose = gaitPose(walking({ phase: 0, planted: "right" }));
+    expect(pose.rightThigh).toBeGreaterThan(0.1);
+    expect(pose.leftThigh).toBeLessThan(-0.1);
+  });
+
+  it("does not jump on the frame a foot lands", () => {
+    const before = gaitPose(walking({ phase: 0.999, planted: "left" }));
+    const after = gaitPose(walking({ phase: 0.001, planted: "right" }));
+    for (const joint of ["leftThigh", "rightThigh", "leftKnee", "rightKnee", "leftAnkle", "rightAnkle"] as const) {
+      expect(Math.abs(before[joint] - after[joint])).toBeLessThan(0.05);
+    }
+  });
+
+  it("keeps the supporting foot on the ground through the whole stance", () => {
+    for (let phase = 0; phase < 0.5; phase += 0.02) {
+      const pose = gaitPose(walking({ phase, planted: "left" }));
+      const left = soleHeight(pose.leftThigh, pose.leftKnee, pose.pelvisY);
+      const right = soleHeight(pose.rightThigh, pose.rightKnee, pose.pelvisY);
+      // The leg carrying the weight is the one the pelvis height came from, so
+      // its sole is on the ground by construction.
+      expect(Math.min(Math.abs(left), Math.abs(right))).toBeLessThan(0.01);
+      // And nothing ever goes through the sand.
+      expect(Math.min(left, right)).toBeGreaterThan(-0.005);
+    }
+  });
+
+  it("never puts a boot through the ground, and never lets both feet float", () => {
+    // One pelvis height cannot hold two feet down unless both legs are the same
+    // length at that instant, and during double support they are not: the rear
+    // leg is longer than the front one, which is why a real rear foot lifts its
+    // heel and rolls over its toe. This rig has no toe joint, so the choice is
+    // between a rear boot sunk into the sand and a rear boot lifted a few
+    // centimetres. Lifting is the honest one: a raised heel is what a walk looks
+    // like at that instant, a boot under the ground is a bug.
+    for (let phase = 0; phase < 1; phase += 0.02) {
+      const pose = gaitPose(walking({ phase, planted: "left" }));
+      const left = soleHeight(pose.leftThigh, pose.leftKnee, pose.pelvisY);
+      const right = soleHeight(pose.rightThigh, pose.rightKnee, pose.pelvisY);
+      expect(Math.min(left, right)).toBeGreaterThan(-0.005);
+      expect(Math.min(Math.abs(left), Math.abs(right))).toBeLessThan(0.01);
+      expect(Math.min(left, right)).toBeLessThan(0.04);
+    }
+  });
+
+  it("lifts the swinging foot clear of the ground", () => {
+    // Measured across the swing, not at one phase: the last fifth of a swing is
+    // the foot coming back down to plant, so it is *supposed* to be near the
+    // ground there.
+    let best = 0;
+    for (let phase = 0.55; phase < 0.95; phase += 0.01) {
+      const pose = gaitPose(walking({ phase, planted: "left" }));
+      best = Math.max(best, soleHeight(pose.rightThigh, pose.rightKnee, pose.pelvisY));
+    }
+    expect(best).toBeGreaterThan(0.06);
+  });
+
+  it("stands at Adam's height when still", () => {
+    const pose = gaitPose(walking({ speed: 0, phase: 0 }));
+    expect(Math.abs(pose.pelvisY)).toBeLessThan(0.02);
+    expect(Math.abs(soleHeight(pose.leftThigh, pose.leftKnee, pose.pelvisY))).toBeLessThan(0.02);
+  });
+
+  it("squats without lifting its feet when crouched", () => {
+    const pose = gaitPose(walking({ speed: 0, stance: "crouch" }));
+    // The pelvis drops by exactly the amount the folded leg is shorter.
+    const folded =
+      THIGH_LENGTH * Math.cos(CROUCH.thigh) + SHIN_LENGTH * Math.cos(CROUCH.thigh - CROUCH.knee);
+    expect(pose.pelvisY).toBeLessThan(-0.3);
+    expect(Math.abs(pose.pelvisY + (LEG_LENGTH - folded))).toBeLessThan(0.02);
+    expect(Math.abs(soleHeight(pose.leftThigh, pose.leftKnee, pose.pelvisY))).toBeLessThan(0.05);
+  });
+
+  it("keeps every joint inside a range a human can hold", () => {
+    for (let phase = 0; phase < 1; phase += 0.05) {
+      const pose = gaitPose(walking({ phase, speed: 4.4, jogging: true }));
+      expect(Math.abs(pose.leftKnee)).toBeLessThan(Math.PI / 2);
+      expect(Math.abs(pose.leftThigh)).toBeLessThan(Math.PI / 3);
+      expect(Math.abs(pose.leftAnkle)).toBeLessThan(0.7);
+      expect(Math.abs(pose.leftElbow)).toBeLessThan(1.2);
+    }
+  });
+
+  it("breathes when it is standing still", () => {
+    const a = gaitPose(walking({ speed: 0, idleSeconds: 0 }));
+    const b = gaitPose(walking({ speed: 0, idleSeconds: 1.1 }));
+    expect(Math.abs(a.torsoLean - b.torsoLean)).toBeGreaterThan(0.001);
+  });
+});
+
+describe("FIXED_STEP_SECONDS", () => {
+  it("is a sixtieth of a second", () => {
+    expect(FIXED_STEP_SECONDS).toBeCloseTo(1 / 60, 6);
+  });
+});

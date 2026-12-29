@@ -24,6 +24,7 @@ import {
   type Stance,
 } from "./movement.js";
 import { sanitizePlayerSettings, type PlayerSettings } from "./settings.js";
+import type { Foot } from "./gait.js";
 
 export interface PlayerInput {
   readonly forward: number;
@@ -40,6 +41,13 @@ export const IDLE_INPUT: PlayerInput = { forward: 0, strafe: 0, jog: false, crou
 export interface FootstepEvent {
   readonly surface: SurfaceType;
   readonly noise: number;
+  /** Which foot landed. The audio contract only needs the surface; the figure
+   * needs the side, and one event should carry both or they will drift. */
+  readonly side: Foot;
+  /**
+   * Where the foot landed, not where the body is. A step 0.35 m to the left of
+   * the capsule centre is a step the listener hears in the wrong place.
+   */
   readonly position: readonly [number, number, number];
   readonly eventId: string;
 }
@@ -63,6 +71,9 @@ export interface PlayerSnapshot {
   readonly stance: Stance;
   readonly speed: number;
   readonly onGround: boolean;
+  /** 0..1 through the current step; 0 is a foot plant. Drives the walk cycle. */
+  readonly phase: number;
+  readonly planted: Foot;
 }
 
 export class PlayerController {
@@ -83,6 +94,10 @@ export class PlayerController {
   private travelled = 0;
   private strideAccumulator = 0;
   private onGround = true;
+  /** The foot that planted last; it is the one the walk cycle starts from. */
+  private planted: Foot = "left";
+  /** Time since the last step, so an idle figure breathes instead of freezing. */
+  private sinceStep = 0;
 
   constructor(options: {
     world: CollisionWorld;
@@ -116,6 +131,8 @@ export class PlayerController {
       stance: this.stance,
       speed: Math.hypot(this.velocityX, this.velocityZ),
       onGround: this.onGround,
+      phase: this.gaitPhase(),
+      planted: this.planted,
     };
   }
 
@@ -165,17 +182,60 @@ export class PlayerController {
 
     const stride = gait === "jog" ? STRIDE_JOG : STRIDE_WALK;
     this.strideAccumulator += distance;
+    this.sinceStep += dt;
     if (speed > 0.25 && this.strideAccumulator >= stride) {
       this.strideAccumulator -= stride;
+      this.sinceStep = 0;
       const surface = this.world.surfaceAt(this.x, this.z);
+      const foot = this.planted;
+      // The step is taken on the foot that is about to land, and then the other
+      // foot is the next one: the cycle and the events are the same clock.
+      this.planted = foot === "left" ? "right" : "left";
       return {
         surface,
         noise: stepNoise(speed, this.stance),
-        position: [this.x, this.y, this.z],
+        side: foot,
+        position: this.footPosition(foot),
         eventId: footstepEvent(surface),
       };
     }
     return null;
+  }
+
+  /**
+   * Where the named foot is, in world space, at the instant it plants. The
+   * lateral offset is the hip's half-width rotated by the yaw; the forward
+   * offset is where a foot lands under a body that is moving.
+   */
+  private footPosition(foot: Foot): readonly [number, number, number] {
+    const lateral = (foot === "right" ? 1 : -1) * 0.11;
+    const rightX = Math.cos(this.yaw);
+    const rightZ = -Math.sin(this.yaw);
+    return [this.x + rightX * lateral, this.y, this.z + rightZ * lateral];
+  }
+
+  /**
+   * 0..1 through the current step. It is the stride accumulator itself rather
+   * than a separate timer, so the walk cycle cannot drift from the footsteps it
+   * is supposed to be making.
+   */
+  gaitPhase(): number {
+    const stride = this.speed() > 3.5 ? STRIDE_JOG : STRIDE_WALK;
+    return Math.max(0, Math.min(1, this.strideAccumulator / stride));
+  }
+
+  /** The foot that will plant at the end of this step. */
+  plantedFoot(): Foot {
+    return this.planted;
+  }
+
+  /** Seconds since the last footstep; the figure uses it to settle when idle. */
+  idleSeconds(): number {
+    return this.sinceStep;
+  }
+
+  private speed(): number {
+    return Math.hypot(this.velocityX, this.velocityZ);
   }
 
   /** Places the player without simulating movement. Used by capture tooling. */
