@@ -3,10 +3,12 @@
   "compilerOptions": {
     "rootDir": ".",
     "outDir": ".types",
-    "tsBuildInfoFile": ".types/.tsbuildinfo"
+    "tsBuildInfoFile": ".types/.tsbuildinfo",
+    "emitDeclarationOnly": true
   },
   "include": [
     "src/**/*.ts",
-    "test/**/*.ts"
+    "test/**/*.ts",
+    "red-evidence.ts"
   ]
 }

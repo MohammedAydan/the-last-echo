@@ -13,7 +13,8 @@ import {
   assertNoCarvedDetail,
   assertNormalsOutward,
   assertPiece,
-  assertUvDensityPerFace
+  assertUvDensityPerFace,
+  at
 } from '@echo/masonry-ci';
 import { cloneMesh, generateBox, makeBox, makePiece, makeStepped } from './fixtures.js';
 
@@ -22,77 +23,77 @@ const KINDS = ['cut-edge', 'cut-floor', 'sampled', 'fallback-0.44', 'stacked'];
 
 describe('1 manifold', () => {
   it('is red when a triangle is removed, leaving a boundary edge', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
     mesh.indices = mesh.indices.slice(0, mesh.indices.length - 3);
     expect(() => assertManifold('block.ashlar.large', mesh)).toThrow(/manifold.*shared by 1 faces/);
   });
 
   it('is green on the closed box, with the six faces welded', () => {
-    const result = assertManifold('block.ashlar.large', makePiece().lods[0].mesh);
+    const result = assertManifold('block.ashlar.large', at(makePiece().lods, 0).mesh);
     expect(result.value).toBeGreaterThan(0);
   });
 });
 
 describe('2 normals outward', () => {
   it('is red when winding is flipped', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
     for (let t = 0; t < mesh.indices.length; t += 3) {
-      const tmp = mesh.indices[t + 1];
-      mesh.indices[t + 1] = mesh.indices[t + 2];
+      const tmp = at(mesh.indices, t + 1);
+      mesh.indices[t + 1] = at(mesh.indices, t + 2);
       mesh.indices[t + 2] = tmp;
     }
     expect(() => assertNormalsOutward('block.ashlar.large', mesh)).toThrow(/signed volume -.*is not positive/);
   });
 
   it('is green on the box', () => {
-    const result = assertNormalsOutward('block.ashlar.large', makePiece().lods[0].mesh);
+    const result = assertNormalsOutward('block.ashlar.large', at(makePiece().lods, 0).mesh);
     expect(result.value).toBeCloseTo(1.0 * 0.5 * 0.8, 5);
   });
 });
 
 describe('3 uv density per face', () => {
   it('is red when one face has its UVs scaled by 2', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
     const vertsPerFace = mesh.positions.length / 3 / 6;
     for (let i = 0; i < vertsPerFace; i++) {
-      mesh.uvs[i * 2] *= 2;
-      mesh.uvs[i * 2 + 1] *= 2;
+      mesh.uvs[i * 2] = at(mesh.uvs, i * 2) * 2;
+      mesh.uvs[i * 2 + 1] = at(mesh.uvs, i * 2 + 1) * 2;
     }
     expect(() => assertUvDensityPerFace('block.ashlar.large', mesh)).toThrow(/uv-density.*mm off 1\.000 x its 3D length/);
   });
 
   it('is red when the tile size is missing, because the checker refuses to guess one', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
-    (mesh as { uvTileSize?: number }).uvTileSize = undefined;
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
+    (mesh as { uvTileSize: number | undefined }).uvTileSize = undefined;
     expect(() => assertUvDensityPerFace('block.ashlar.large', mesh)).toThrow(
       /uv-density.*uvTileSize is missing/
     );
   });
 
   it('is green when UVs are in metres', () => {
-    const result = assertUvDensityPerFace('block.ashlar.large', makePiece().lods[0].mesh);
+    const result = assertUvDensityPerFace('block.ashlar.large', at(makePiece().lods, 0).mesh);
     expect(result.value).toBeLessThanOrEqual(1e-3);
   });
 
   it('is green when UVs are authored for a 1.5 m tile', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
-    for (let i = 0; i < mesh.uvs.length; i++) mesh.uvs[i] /= 1.5;
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
+    for (let i = 0; i < mesh.uvs.length; i++) mesh.uvs[i] = at(mesh.uvs, i) / 1.5;
     mesh.uvTileSize = 1.5;
     expect(assertUvDensityPerFace('block.ashlar.large', mesh).value).toBeLessThanOrEqual(1e-3);
   });
 
   it('is red when the declared tile size does not match the UVs', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
     mesh.uvTileSize = 1.5; // UVs are still in metres
     expect(() => assertUvDensityPerFace('block.ashlar.large', mesh)).toThrow(/uv-density/);
   });
 
   it('is green when a face is rotated in the atlas, because edge lengths ignore rotation', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
     const vertsPerFace = mesh.positions.length / 3 / 6;
     for (let i = 0; i < vertsPerFace; i++) {
-      const u = mesh.uvs[i * 2];
-      mesh.uvs[i * 2] = mesh.uvs[i * 2 + 1];
+      const u = at(mesh.uvs, i * 2);
+      mesh.uvs[i * 2] = at(mesh.uvs, i * 2 + 1);
       mesh.uvs[i * 2 + 1] = u;
     }
     expect(assertUvDensityPerFace('block.ashlar.large', mesh).value).toBeLessThanOrEqual(1e-3);
@@ -103,7 +104,7 @@ describe('4 determinism', () => {
   it('is red when the generator uses Math.random', () => {
     const noisy = () => {
       const mesh = makeBox({ length: 1, height: 0.5, depth: 0.8, grid: 4 });
-      for (let i = 0; i < mesh.positions.length; i++) mesh.positions[i] += Math.random() * 1e-4;
+      for (let i = 0; i < mesh.positions.length; i++) mesh.positions[i] = at(mesh.positions, i) + Math.random() * 1e-4;
       return mesh;
     };
     expect(() => assertDeterministic('block.ashlar.large', noisy)).toThrow(/determinism.*differs between two runs/);
@@ -118,7 +119,7 @@ describe('4 determinism', () => {
 describe('5 budget', () => {
   it('is red when a piece is 140% of its row budget', () => {
     const piece = makePiece();
-    const tris = piece.lods[0].mesh.indices.length / 3;
+    const tris = at(piece.lods, 0).mesh.indices.length / 3;
     expect(() => assertBudget({ ...piece, budget: Math.round(tris / 1.4) })).toThrow(/budget.*over its row budget/);
   });
 
@@ -148,7 +149,7 @@ describe('5 budget', () => {
 describe('6 lod ratios', () => {
   it('is red when LOD1 is a copy of LOD0', () => {
     const piece = makePiece();
-    const broken = { ...piece, lods: piece.lods.map((l) => (l.level === 1 ? { ...l, mesh: piece.lods[0].mesh } : l)) };
+    const broken = { ...piece, lods: piece.lods.map((l) => (l.level === 1 ? { ...l, mesh: at(piece.lods, 0).mesh } : l)) };
     expect(() => assertLodRatios(broken)).toThrow(/lod-ratios.*LOD1 is 100.0% of LOD0/);
   });
 
@@ -199,18 +200,18 @@ describe('8 foundation label', () => {
 
 describe('9 no carved detail', () => {
   it('is red when a plain face is pushed 5 mm off its plane (fitted plane reads 4.86 mm)', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
     // Vertex 0 belongs to face group 0 (+z, tagged plain). Move it along the
     // face normal, not inside the plane, or the face stays flat and the check
     // has nothing to complain about.
-    mesh.positions[2] += 0.005;
+    mesh.positions[2] = at(mesh.positions, 2) + 0.005;
     expect(() => assertNoCarvedDetail('block.ashlar.large', mesh)).toThrow(
       /no-carved-detail.*face group 0 has a vertex 4\.\d+ mm off its plane/
     );
   });
 
   it('is red when a carving material is bound', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
     mesh.faceMaterial[10] = 'relief';
     expect(() => assertNoCarvedDetail('block.ashlar.large', mesh)).toThrow(
       /no-carved-detail.*triangle 10 binds carving material "relief"/
@@ -218,7 +219,7 @@ describe('9 no carved detail', () => {
   });
 
   it('is red when amplitude is null, because an unmeasured mesh must not pass', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
     mesh.amplitude = null;
     expect(() => assertNoCarvedDetail('block.ashlar.large', mesh)).toThrow(
       /no-carved-detail.*amplitude is null/
@@ -226,8 +227,8 @@ describe('9 no carved detail', () => {
   });
 
   it('is green when the noise stays inside the declared amplitude', () => {
-    const mesh = cloneMesh(makePiece().lods[0].mesh);
-    mesh.positions[2] += 0.0025; // amplitude 2 mm + 1 mm tolerance
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
+    mesh.positions[2] = at(mesh.positions, 2) + 0.0025; // amplitude 2 mm + 1 mm tolerance
     expect(assertNoCarvedDetail('block.ashlar.large', mesh).value).toBeLessThanOrEqual(0.003);
   });
 });
@@ -265,10 +266,10 @@ describe('a stepped piece, which is what the per-face rule is for', () => {
   const uvBBox = (m: typeof mesh) => {
     let uMin = Infinity, uMax = -Infinity, vMin = Infinity, vMax = -Infinity;
     for (let i = 0; i < m.uvs.length; i += 2) {
-      uMin = Math.min(uMin, m.uvs[i]);
-      uMax = Math.max(uMax, m.uvs[i]);
-      vMin = Math.min(vMin, m.uvs[i + 1]);
-      vMax = Math.max(vMax, m.uvs[i + 1]);
+      uMin = Math.min(uMin, at(m.uvs, i));
+      uMax = Math.max(uMax, at(m.uvs, i));
+      vMin = Math.min(vMin, at(m.uvs, i + 1));
+      vMax = Math.max(vMax, at(m.uvs, i + 1));
     }
     return { u: uMax - uMin, v: vMax - vMin };
   };
@@ -276,11 +277,11 @@ describe('a stepped piece, which is what the per-face rule is for', () => {
   /** Scales the UVs of every triangle in one face group, around the UV origin. */
   const scaleFace = (m: typeof mesh, group: number, k: number) => {
     for (let t = 0; t < m.indices.length / 3; t++) {
-      if (m.faceGroup[t] !== group) continue;
+      if (at(m.faceGroup, t) !== group) continue;
       for (let j = 0; j < 3; j++) {
-        const v = m.indices[t * 3 + j];
-        m.uvs[v * 2] *= k;
-        m.uvs[v * 2 + 1] *= k;
+        const v = at(m.indices, t * 3 + j);
+        m.uvs[v * 2] = at(m.uvs, v * 2) * k;
+        m.uvs[v * 2 + 1] = at(m.uvs, v * 2 + 1) * k;
       }
     }
   };
@@ -311,5 +312,22 @@ describe('a stepped piece, which is what the per-face rule is for', () => {
     const naiveError = Math.abs(before.u - after.u) + Math.abs(before.v - after.v);
     expect(naiveError).toBe(0); // an object-level check sees no change at all
     expect(() => assertUvDensityPerFace('block.stepped', broken)).toThrow(/uv-density.*face group 3/);
+  });
+});
+
+describe('a truncated buffer', () => {
+  it('stops the run with the index and the length, not an undefined comparison', () => {
+    const mesh = cloneMesh(at(makePiece().lods, 0).mesh);
+    const full = mesh.positions.length;
+    // Drop the last vertex: every triangle that used it now reads past the end.
+    mesh.positions = mesh.positions.slice(0, full - 3);
+    try {
+      assertNormalsOutward('block.ashlar.large', mesh);
+      throw new Error('should have thrown');
+    } catch (err) {
+      const message = (err as Error).message;
+      expect(message).toContain('out of bounds');
+      expect(message).toContain(`length ${full - 3}`);
+    }
   });
 });

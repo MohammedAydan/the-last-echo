@@ -12,6 +12,7 @@ import {
   CARVING_MATERIALS,
   fail,
   type Piece,
+  type PieceLod,
   type PieceMesh
 } from './types.js';
 
@@ -26,10 +27,38 @@ const LOD2_TOLERANCE = 0.02;
 const KIT_TOTAL_LIMIT = 40_000;
 const CARVE_TOLERANCE = 1e-3; // 1 mm on top of the declared amplitude
 
+/**
+ * Reads one element of a typed array or array, or stops the run.
+ *
+ * The assertions index typed arrays positionally by design: a triangle is
+ * indices[3t], indices[3t+1], indices[3t+2]. Under `noUncheckedIndexedAccess`
+ * every one of those reads is `T | undefined`, and the tempting fixes are a
+ * cast or a config exception, both of which let a short buffer read as
+ * undefined and compare as if it were nothing. A checker that can pass a mesh
+ * with its last vertex missing is worse than no checker, so a read past the end
+ * throws with the index and the length in it.
+ */
+export function at<T>(a: ArrayLike<T>, i: number): T {
+  const v = a[i];
+  if (v === undefined) {
+    throw new Error(`index ${i} out of bounds (length ${a.length})`);
+  }
+  return v;
+}
+
 export interface AssertionResult {
   pieceId: string;
   assertion: string;
   value: number | string;
+}
+
+/** LOD0 of a piece, or a stop: a piece with no meshes is not a piece. */
+function lod0(piece: Piece): PieceLod {
+  const first = piece.lods[0];
+  if (first === undefined) {
+    throw new Error(`piece ${piece.id} has no LOD0`);
+  }
+  return first;
 }
 
 function triangleCount(mesh: PieceMesh): number {
@@ -37,11 +66,11 @@ function triangleCount(mesh: PieceMesh): number {
 }
 
 function vertex(mesh: PieceMesh, i: number): [number, number, number] {
-  return [mesh.positions[i * 3], mesh.positions[i * 3 + 1], mesh.positions[i * 3 + 2]];
+  return [at(mesh.positions, i * 3), at(mesh.positions, i * 3 + 1), at(mesh.positions, i * 3 + 2)];
 }
 
 function uv(mesh: PieceMesh, i: number): [number, number] {
-  return [mesh.uvs[i * 2], mesh.uvs[i * 2 + 1]];
+  return [at(mesh.uvs, i * 2), at(mesh.uvs, i * 2 + 1)];
 }
 
 function sub(a: [number, number, number], b: [number, number, number]): [number, number, number] {
@@ -84,14 +113,15 @@ export function assertManifold(pieceId: string, mesh: PieceMesh): AssertionResul
   const weld = weldMap(mesh);
   const edges = new Map<string, number>();
   for (let t = 0; t < triangleCount(mesh); t++) {
-    const a = weld[mesh.indices[t * 3]];
-    const b = weld[mesh.indices[t * 3 + 1]];
-    const c = weld[mesh.indices[t * 3 + 2]];
-    for (const [u, v] of [
+    const a = at(weld, at(mesh.indices, t * 3));
+    const b = at(weld, at(mesh.indices, t * 3 + 1));
+    const c = at(weld, at(mesh.indices, t * 3 + 2));
+    const edgePairs: [number, number][] = [
       [a, b],
       [b, c],
       [c, a]
-    ]) {
+    ];
+    for (const [u, v] of edgePairs) {
       const key = u < v ? `${u}:${v}` : `${v}:${u}`;
       edges.set(key, (edges.get(key) ?? 0) + 1);
     }
@@ -114,9 +144,9 @@ export function assertManifold(pieceId: string, mesh: PieceMesh): AssertionResul
 export function assertNormalsOutward(pieceId: string, mesh: PieceMesh): AssertionResult {
   let volume = 0;
   for (let t = 0; t < triangleCount(mesh); t++) {
-    const a = vertex(mesh, mesh.indices[t * 3]);
-    const b = vertex(mesh, mesh.indices[t * 3 + 1]);
-    const c = vertex(mesh, mesh.indices[t * 3 + 2]);
+    const a = vertex(mesh, at(mesh.indices, t * 3));
+    const b = vertex(mesh, at(mesh.indices, t * 3 + 1));
+    const c = vertex(mesh, at(mesh.indices, t * 3 + 2));
     volume += dot(a, cross(b, c)) / 6;
   }
   if (!(volume > 0)) {
@@ -140,9 +170,9 @@ export function assertUvDensityPerFace(pieceId: string, mesh: PieceMesh): Assert
   let worst = 0;
   let worstFace = -1;
   for (let t = 0; t < triangleCount(mesh); t++) {
-    const i0 = mesh.indices[t * 3];
-    const i1 = mesh.indices[t * 3 + 1];
-    const i2 = mesh.indices[t * 3 + 2];
+    const i0 = at(mesh.indices, t * 3);
+    const i1 = at(mesh.indices, t * 3 + 1);
+    const i2 = at(mesh.indices, t * 3 + 2);
     const pairs: [number, number][] = [
       [i0, i1],
       [i1, i2],
@@ -166,7 +196,7 @@ export function assertUvDensityPerFace(pieceId: string, mesh: PieceMesh): Assert
     fail(
       pieceId,
       'uv-density',
-      `triangle ${worstFace} (face group ${mesh.faceGroup[worstFace]}) has UV length ` +
+      `triangle ${worstFace} (face group ${worstFace < 0 ? 'none' : at(mesh.faceGroup, worstFace)}) has UV length ` +
         `${(worst * 1000).toFixed(2)} mm off ${(1 / tile).toFixed(3)} x its 3D length ` +
         `(tile ${tile} m), tolerance ${UV_TOLERANCE * 1000} mm`
     );
@@ -190,7 +220,7 @@ export function assertDeterministic(
     const la = new Uint8Array(left.buffer, left.byteOffset, left.byteLength);
     const lb = new Uint8Array(right.buffer, right.byteOffset, right.byteLength);
     for (let i = 0; i < la.length; i++) {
-      if (la[i] !== lb[i]) {
+      if (at(la, i) !== at(lb, i)) {
         fail(pieceId, 'determinism', `${key} byte ${i} differs between two runs of the same seed`);
       }
     }
@@ -204,7 +234,7 @@ export function assertDeterministic(
  * under is visible in the log without blocking the build.
  */
 export function assertBudget(piece: Piece): AssertionResult {
-  const tris = triangleCount(piece.lods[0].mesh);
+  const tris = triangleCount(lod0(piece).mesh);
   const ratio = tris / piece.budget;
   const over = (ratio - 1) * 100;
   if (over > BUDGET_TOLERANCE * 100) {
@@ -219,7 +249,7 @@ export function assertBudget(piece: Piece): AssertionResult {
 
 /** 5b. The kit total stays under the kit limit. */
 export function assertKitTotal(pieces: Piece[]): AssertionResult {
-  const total = pieces.reduce((sum, p) => sum + triangleCount(p.lods[0].mesh), 0);
+  const total = pieces.reduce((sum, p) => sum + triangleCount(lod0(p).mesh), 0);
   if (total >= KIT_TOTAL_LIMIT) {
     fail('kit', 'kit-total', `${total} triangles is at or over the kit limit of ${KIT_TOTAL_LIMIT}`);
   }
@@ -247,28 +277,28 @@ export function assertLodRatios(piece: Piece): AssertionResult {
 
 /** 7. The bounding box matches the parameter values within 2 mm. */
 export function assertFootprint(piece: Piece): AssertionResult {
-  const mesh = piece.lods[0].mesh;
+  const mesh = lod0(piece).mesh;
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < mesh.positions.length / 3; i++) {
     const p = vertex(mesh, i);
     for (let k = 0; k < 3; k++) {
-      if (p[k] < min[k]) min[k] = p[k];
-      if (p[k] > max[k]) max[k] = p[k];
+      if (at(p, k) < at(min, k)) min[k] = at(p, k);
+      if (at(p, k) > at(max, k)) max[k] = at(p, k);
     }
   }
   for (let k = 0; k < 3; k++) {
-    const key = piece.footprintKeys[k];
+    const key = at(piece.footprintKeys, k);
     const expected = piece.params[key];
     if (expected === undefined) {
       fail(piece.id, 'footprint', `parameter "${key}" is missing, so the footprint cannot be checked`);
     }
-    const actual = max[k] - min[k];
+    const actual = at(max, k) - at(min, k);
     if (Math.abs(actual - expected) > FOOTPRINT_TOLERANCE) {
       fail(
         piece.id,
         'footprint',
-        `axis ${'xyz'[k]} measures ${(actual * 1000).toFixed(1)} mm but param "${key}" says ` +
+        `axis ${at(['x', 'y', 'z'], k)} measures ${(actual * 1000).toFixed(1)} mm but param "${key}" says ` +
           `${(expected * 1000).toFixed(1)} mm (tolerance ${FOOTPRINT_TOLERANCE * 1000} mm)`
       );
     }
@@ -299,53 +329,57 @@ export function assertFoundationLabel(piece: Piece, kinds: readonly string[]): A
 }
 
 
+type Mat3 = [number[], number[], number[]];
+
 /** Eigenvector of the smallest eigenvalue of a symmetric 3x3, by cyclic Jacobi. */
-function smallestEigenvector(m: number[][]): [number, number, number] {
-  const a = [
-    [m[0][0], m[0][1], m[0][2]],
-    [m[1][0], m[1][1], m[1][2]],
-    [m[2][0], m[2][1], m[2][2]]
-  ];
-  const v = [
+function smallestEigenvector(m: Mat3): [number, number, number] {
+  const a: Mat3 = [at(m, 0).slice(), at(m, 1).slice(), at(m, 2).slice()];
+  const v: Mat3 = [
     [1, 0, 0],
     [0, 1, 0],
     [0, 0, 1]
   ];
   for (let sweep = 0; sweep < 32; sweep++) {
     let off = 0;
-    for (let p = 0; p < 3; p++) for (let q = p + 1; q < 3; q++) off += Math.abs(a[p][q]);
+    for (let p = 0; p < 3; p++) {
+      for (let q = p + 1; q < 3; q++) off += Math.abs(at(at(a, p), q));
+    }
     if (off < 1e-18) break;
     for (let p = 0; p < 3; p++) {
       for (let q = p + 1; q < 3; q++) {
-        if (Math.abs(a[p][q]) < 1e-24) continue;
-        const theta = (a[q][q] - a[p][p]) / (2 * a[p][q]);
+        const apq = at(at(a, p), q);
+        if (Math.abs(apq) < 1e-24) continue;
+        const theta = (at(at(a, q), q) - at(at(a, p), p)) / (2 * apq);
         const t = Math.sign(theta || 1) / (Math.abs(theta) + Math.sqrt(theta * theta + 1));
         const c = 1 / Math.sqrt(t * t + 1);
         const s = t * c;
         for (let k = 0; k < 3; k++) {
-          const akp = a[k][p];
-          const akq = a[k][q];
-          a[k][p] = c * akp - s * akq;
-          a[k][q] = s * akp + c * akq;
+          const row = at(a, k);
+          const akp = at(row, p);
+          const akq = at(row, q);
+          row[p] = c * akp - s * akq;
+          row[q] = s * akp + c * akq;
         }
         for (let k = 0; k < 3; k++) {
-          const apk = a[p][k];
-          const aqk = a[q][k];
-          a[p][k] = c * apk - s * aqk;
-          a[q][k] = s * apk + c * aqk;
+          const apk = at(at(a, p), k);
+          const aqk = at(at(a, q), k);
+          at(a, p)[k] = c * apk - s * aqk;
+          at(a, q)[k] = s * apk + c * aqk;
         }
         for (let k = 0; k < 3; k++) {
-          const vkp = v[k][p];
-          const vkq = v[k][q];
-          v[k][p] = c * vkp - s * vkq;
-          v[k][q] = s * vkp + c * vkq;
+          const vkp = at(at(v, k), p);
+          const vkq = at(at(v, k), q);
+          at(v, k)[p] = c * vkp - s * vkq;
+          at(v, k)[q] = s * vkp + c * vkq;
         }
       }
     }
   }
   let best = 0;
-  for (let i = 1; i < 3; i++) if (a[i][i] < a[best][best]) best = i;
-  const out: [number, number, number] = [v[0][best], v[1][best], v[2][best]];
+  for (let i = 1; i < 3; i++) {
+    if (at(at(a, i), i) < at(at(a, best), best)) best = i;
+  }
+  const out: [number, number, number] = [at(at(v, 0), best), at(at(v, 1), best), at(at(v, 2), best)];
   const len = Math.hypot(out[0], out[1], out[2]) || 1;
   return [out[0] / len, out[1] / len, out[2] / len];
 }
@@ -358,21 +392,22 @@ function smallestEigenvector(m: number[][]): [number, number, number] {
  */
 export function assertNoCarvedDetail(pieceId: string, mesh: PieceMesh): AssertionResult {
   for (let t = 0; t < triangleCount(mesh); t++) {
-    if ((CARVING_MATERIALS as readonly string[]).includes(mesh.faceMaterial[t])) {
-      fail(pieceId, 'no-carved-detail', `triangle ${t} binds carving material "${mesh.faceMaterial[t]}"`);
+    const material = at(mesh.faceMaterial, t);
+    if ((CARVING_MATERIALS as readonly string[]).includes(material)) {
+      fail(pieceId, 'no-carved-detail', `triangle ${t} binds carving material "${material}"`);
     }
   }
 
   const groups = new Map<number, Set<number>>();
   const plainGroups = new Set<number>();
   for (let t = 0; t < triangleCount(mesh); t++) {
-    const g = mesh.faceGroup[t];
+    const g = at(mesh.faceGroup, t);
     if (!groups.has(g)) groups.set(g, new Set());
     const set = groups.get(g)!;
-    set.add(mesh.indices[t * 3]);
-    set.add(mesh.indices[t * 3 + 1]);
-    set.add(mesh.indices[t * 3 + 2]);
-    if (mesh.faceTag[t] === 'plain') plainGroups.add(g);
+    set.add(at(mesh.indices, t * 3));
+    set.add(at(mesh.indices, t * 3 + 1));
+    set.add(at(mesh.indices, t * 3 + 2));
+    if (at(mesh.faceTag, t) === 'plain') plainGroups.add(g);
   }
 
   let worst = 0;
@@ -436,7 +471,18 @@ export function assertNoCarvedDetail(pieceId: string, mesh: PieceMesh): Assertio
 
 /** Runs every per-mesh assertion and returns the results, throwing on the first failure. */
 export function assertPiece(piece: Piece, kinds: readonly string[]): AssertionResult[] {
-  const mesh = piece.lods[0].mesh;
+  try {
+    return runAll(piece, kinds);
+  } catch (err) {
+    // A short buffer stops the run from deep inside a loop, where there is no
+    // piece id to hand. CI is owed the piece anyway.
+    if (err instanceof AssertionError) throw err;
+    fail(piece.id, 'buffer', err instanceof Error ? err.message : String(err));
+  }
+}
+
+function runAll(piece: Piece, kinds: readonly string[]): AssertionResult[] {
+  const mesh = lod0(piece).mesh;
   return [
     assertManifold(piece.id, mesh),
     assertNormalsOutward(piece.id, mesh),

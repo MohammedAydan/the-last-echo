@@ -4,7 +4,7 @@
 // tagged plain, one sandstone material. It is manifold after welding, has
 // positive volume, and its LOD chain hits the required ratios.
 
-import type { Piece, PieceMesh } from '@echo/masonry-ci';
+import { at, type Piece, type PieceMesh } from '@echo/masonry-ci';
 
 export interface BoxOptions {
   id?: string;
@@ -196,11 +196,11 @@ export function makeStepped(depth = 0.5): PieceMesh {
   ];
   rects.forEach((rect, ri) => {
     const top = rect.map(([x, y]) => push(x, y, depth, x, y));
-    tri(top[0], top[1], top[2], 0);
-    tri(top[0], top[2], top[3], 0);
+    tri(at(top, 0), at(top, 1), at(top, 2), 0);
+    tri(at(top, 0), at(top, 2), at(top, 3), 0);
     const bottom = rect.map(([x, y]) => push(x, y, 0, x, y));
-    tri(bottom[0], bottom[2], bottom[1], 1);
-    tri(bottom[0], bottom[3], bottom[2], 1);
+    tri(at(bottom, 0), at(bottom, 2), at(bottom, 1), 1);
+    tri(at(bottom, 0), at(bottom, 3), at(bottom, 2), 1);
     void ri;
   });
 
@@ -211,7 +211,7 @@ export function makeStepped(depth = 0.5): PieceMesh {
   for (const rect of rects) for (const pt of rect) capPoints.push(pt);
 
   profile.forEach((p, i) => {
-    const q = profile[(i + 1) % profile.length];
+    const q = at(profile, (i + 1) % profile.length);
     const dx = q[0] - p[0];
     const dy = q[1] - p[1];
     const len = Math.hypot(dx, dy);
@@ -226,8 +226,8 @@ export function makeStepped(depth = 0.5): PieceMesh {
     const ts = [...cuts].sort((a, b) => a - b);
     const g = 2 + i;
     for (let k = 0; k < ts.length - 1; k++) {
-      const t0 = ts[k];
-      const t1 = ts[k + 1];
+      const t0 = at(ts, k);
+      const t1 = at(ts, k + 1);
       const a: [number, number] = [p[0] + dx * t0, p[1] + dy * t0];
       const b: [number, number] = [p[0] + dx * t1, p[1] + dy * t1];
       const u0 = len * t0;

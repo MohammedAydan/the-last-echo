@@ -47,6 +47,20 @@ A copy here would be a copy that goes stale, which is exactly what happened when
 the set grew its fifth value. An empty set fails loudly rather than passing every
 label.
 
+## Bounds-checked reads
+
+The assertions index typed arrays positionally by design, and the package
+typechecks under the workspace's `noUncheckedIndexedAccess`. Every positional
+read goes through `at()`, which throws rather than returning `undefined`:
+
+```
+index 7935 out of bounds (length 7935)
+```
+
+A short buffer is a broken mesh, and a checker that reads `undefined` there and
+compares it to nothing is a checker that passes the mesh it exists to reject.
+The red evidence carries that case permanently.
+
 ## The input contract
 
 ```ts
