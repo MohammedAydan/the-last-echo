@@ -99,6 +99,13 @@ export const labelFor = (sample: FootprintSample, floors: readonly number[]): Fo
   // `hasMissingFloor` alone would have failed the stair, which is how this line
   // was found. A footprint with no height at all is the case with no honest
   // label, and it says which void.
+  //
+  // KNOWN HOLE, until the ground model grows a distinct kind for the ledge: a
+  // piece placed *entirely* on the ledge band samples as `cut-no-floor` all the
+  // way down, so it has no height and would be refused here when the honest
+  // label is `cut-edge`. Nothing in the kit is placed that way today; the pit
+  // stair only straddles the band. When `sampleFootprint` reports the ledge as
+  // its own kind, this branch stops seeing it and the hole closes.
   if (sample.lowest === null) throw new MissingFloorError(sample, missingFloorsIn(sample));
   const onAFloor = sample.samples.some((entry) => entry.height !== null && onFloor(entry.height, floors));
   if (onAFloor) return "cut-floor";
