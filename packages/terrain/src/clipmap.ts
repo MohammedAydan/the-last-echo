@@ -36,8 +36,8 @@ export interface ClipmapConfig {
 export const DEFAULT_CLIPMAP: ClipmapConfig = {
   cell: 0.15,
   side: 65,
-  reach: 420,
-  maxLevels: 8,
+  reach: 900,
+  maxLevels: 9,
   skirtDepth: 0.4,
 };
 
@@ -127,6 +127,16 @@ const buildLevel = (
     const half = span / 2;
     const cx = snap(options.centre[0], cell);
     const cz = snap(options.centre[1], cell);
+    // The hole this level has to leave for the one below it. It is the finer
+    // level's own square, snapped to the finer grid, not a fraction of this
+    // one: two levels that each take "my inner quarter" out of their own snap
+    // do not nest, because their snaps are on different grids. The gap between
+    // them is up to a cell of the finer level wide, it runs right round every
+    // boundary, and it is a hole in the ground that no test noticed.
+    const finer = index > 0 ? levelLayout(config)[index - 1] : undefined;
+    const fx = finer === undefined ? 0 : snap(options.centre[0], finer.cell);
+    const fz = finer === undefined ? 0 : snap(options.centre[1], finer.cell);
+    const fh = finer === undefined ? 0 : finer.span / 2;
     const positions: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
@@ -139,12 +149,6 @@ const buildLevel = (
         const z0 = cz - half + j * cell;
         const z1 = z0 + cell;
         if (z1 <= options.bounds.z0 || z0 >= options.bounds.z1) continue;
-        const mx = (x0 + x1) / 2;
-        const mz = (z0 + z1) / 2;
-        // The inner quarter of every level but the first is drawn by the level
-        // below it. Dropping it is what keeps the cost bounded.
-        if (index > 0 && Math.abs(mx - cx) < half / 2 && Math.abs(mz - cz) < half / 2) continue;
-
         // Clipped, not dropped: a cell that straddles the plateau edge keeps the
         // part inside it and puts its outer vertices exactly on the boundary, so
         // the surface meets the far ground at the line it is supposed to meet it
@@ -160,12 +164,41 @@ const buildLevel = (
         // touches a cut is dropped too, so no sliver of ground can bridge it.
         if (cuts.some((cut) => qx1 > cut.x0 && qx0 < cut.x1 && qz1 > cut.z0 && qz0 < cut.z1)) continue;
 
-        const base = positions.length / 3;
-        for (const [px, pz] of [[qx0, qz0], [qx1, qz0], [qx0, qz1], [qx1, qz1]] as const) {
-          positions.push(px, height(px, pz), pz);
-          uvs.push(px, pz);
+        // And again against the hole the level below draws. Not by shrinking the
+        // cell to one side of the hole: a cell that crosses the hole's edge has
+        // ground to keep on the far side of it, and a cell on a corner of the
+        // hole has ground to keep on two. The difference of two rectangles is up
+        // to four rectangles, so each of those is emitted as its own quad. That
+        // is what makes the two levels meet exactly: no seam of nothing between
+        // them, and no two surfaces fighting over the same pixels.
+        const emit = (rx0: number, rz0: number, rx1: number, rz1: number): void => {
+          if (rx1 - rx0 <= 1e-9 || rz1 - rz0 <= 1e-9) return;
+          const base = positions.length / 3;
+          for (const [px, pz] of [[rx0, rz0], [rx1, rz0], [rx0, rz1], [rx1, rz1]] as const) {
+            positions.push(px, height(px, pz), pz);
+            uvs.push(px, pz);
+          }
+          indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+        };
+
+        if (finer === undefined) {
+          emit(qx0, qz0, qx1, qz1);
+        } else {
+          const hl = fx - fh;
+          const hr = fx + fh;
+          const hb = fz - fh;
+          const ht = fz + fh;
+          if (qx1 <= hl || qx0 >= hr || qz1 <= hb || qz0 >= ht) {
+            emit(qx0, qz0, qx1, qz1);
+          } else {
+            const midZ0 = Math.max(qz0, hb);
+            const midZ1 = Math.min(qz1, ht);
+            if (qz0 < hb) emit(qx0, qz0, qx1, hb);
+            if (qz1 > ht) emit(qx0, ht, qx1, qz1);
+            if (qx0 < hl) emit(qx0, midZ0, hl, midZ1);
+            if (qx1 > hr) emit(hr, midZ0, qx1, midZ1);
+          }
         }
-        indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
       }
     }
 
