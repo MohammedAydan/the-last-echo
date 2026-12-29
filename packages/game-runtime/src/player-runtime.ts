@@ -35,8 +35,10 @@ export const createPlayerRuntime = (options: {
   level: ResolvedLevel;
   camera: Entity;
   interactions: InteractionRegistry;
+  /** The surface under a point: the one the props are placed on. */
+  ground: (x: number, z: number) => number;
 }): PlayerRuntime => {
-  const { app, canvas, level, camera, interactions } = options;
+  const { app, canvas, level, camera, interactions, ground } = options;
 
   const authored = (level.manifest.colliders ?? []).map((collider) => ({
     id: collider.id,
@@ -62,8 +64,11 @@ export const createPlayerRuntime = (options: {
     max: box.max,
     surface: "stone" as const,
   }));
-  const colliders = [...authored, ...walls, ...access];
-  const world = new CollisionWorld(colliders);
+  // The colliders are obstacles: authored ones, the walls of every cut, and the
+  // temporary way in. What is under the feet when nothing is blocking is the
+  // ground, and it comes from the scene so the player walks on the same surface
+  // the props rest on.
+  const world = new CollisionWorld([...authored, ...walls, ...access], ground);
 
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)
