@@ -1645,6 +1645,17 @@ const spoil = (ctx: StructureContext, group: Entity, spec: StructureSpec): numbe
 };
 
 
+/**
+ * Stairs ship as a model, not as boxes: the masonry kit builds them, and
+ * `buildScene` skips the procedural builder for any structure that arrived with
+ * an instance. This exists so the record stays exhaustive, and it throws rather
+ * than drawing nothing so a level that authors stairs without a model is told
+ * about it instead of getting a hole where the way down should be.
+ */
+const stairs = (_ctx: StructureContext, _group: Entity, spec: StructureSpec): number => {
+  throw new Error(`structure ${spec.id} is kind "stairs" with no model; stairs ship as a model from the masonry kit`);
+};
+
 const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, group: Entity, spec: StructureSpec) => number>> = {
   excavation,
   trench,
@@ -1658,6 +1669,7 @@ const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, g
   crate,
   table,
   lamp,
+  stairs,
   sign,
   spoil,
 };
