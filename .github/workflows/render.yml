@@ -96,8 +96,8 @@ jobs:
         run: |
           set -eu
           for frame in reports/giza-06-camp-wide.png reports/giza-21-tent-shadow.png \
-            reports/giza-21-tent-shadow-ground-2.png reports/giza-21-tent-shadow-ground-20.png \
-            reports/giza-21-tent-shadow-ground-60.png reports/giza-21-tent-shadow-ground-240.png; do
+            reports/giza-21-tent-shadow-ground-20-slab.png reports/giza-21-tent-shadow-ground-20-pit.png \
+            reports/giza-21-tent-shadow-ground-20-plain.png reports/giza-21-tent-shadow-ground-slab-pit.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
