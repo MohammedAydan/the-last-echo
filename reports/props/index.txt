@@ -1,1 +1,1 @@
-tent_safari - /workspace/repo-fresh/reports/props/tent_safari_close_yaw20.png
+sandbag_04 - /workspace/repo-fresh/reports/props/sandbag_04_close.png
