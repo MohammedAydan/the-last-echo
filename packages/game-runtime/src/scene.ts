@@ -240,7 +240,14 @@ export const buildScene = (
   // every prop was placed on the plateau height even when it stood over the
   // excavation, which is why the pit's props hung in the air.
   const heightAt = (x: number, z: number): number => {
-    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return supportAt(x, z, support);
+    // The surface a prop rests on has to be the surface that is drawn. The
+    // clipmap displaces the ground by the ripple term and the slab path does
+    // not, so this follows the same switch the ground itself follows: with the
+    // clipmap on, a prop that asked for supportAt alone would sit up to 2.5 cm
+    // under the ground it is standing on.
+    if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) {
+      return useClipmap ? plateauHeight(x, z) : supportAt(x, z, support);
+    }
     return terrain === null ? 0 : terrain.heightAt(x, z);
   };
   // The haze dunes exist to hide the join between a procedural gradient and the
