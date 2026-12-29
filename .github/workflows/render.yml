@@ -95,6 +95,11 @@ jobs:
           set -euo pipefail
           pnpm shots -- --from 21 --to 21 --shadows off 2>&1 | tee "reports/capture-21-noshadow.txt"
 
+      - name: Separate the sun's angle from its height
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 21 --to 21 --probe sun 2>&1 | tee "reports/capture-21-sun.txt"
+
       - name: Sweep the sun's shadow distance at the level's own angle
         run: |
           set -euo pipefail

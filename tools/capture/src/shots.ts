@@ -490,6 +490,53 @@ const main = async (): Promise<void> => {
       }
     });
 
+    // The known-good frame changed two things at once: the sun's angle and its
+    // height. This separates them, at the level's own scene, logging the shadow
+    // camera's real ortho height and near/far clip at each step, because the
+    // sweep over shadowDistance changed nothing at all.
+    if (argument("probe", "off") === "sun") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(800);
+      const cases: ReadonlyArray<readonly [string, number, number, number]> = [
+        ["shipped-22-y40", -22, 14, 40],
+        ["angle22-y10", -22, 14, 10],
+        ["angle45-y40", -45, 35, 40],
+        ["angle45-y10", -45, 35, 10],
+      ];
+      for (const [label, elevation, azimuth, height] of cases) {
+        const applied = await page.evaluate(([elev, azim, y]: readonly [number, number, number]) => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const sun = engine?.root.findByName("sun-light");
+          if (sun === undefined || sun === null) return { error: "no sun" };
+          sun.setEulerAngles(elev, azim, 0);
+          sun.setLocalPosition(0, y, 0);
+          const cameraComponent = engine.root.findByName("player-camera")?.camera;
+          const light = sun.light?.light;
+          const data = light?.getRenderData?.(cameraComponent?.camera, 0);
+          return {
+            orthoHeight: data?.shadowCamera?.orthoHeight ?? null,
+            nearClip: data?.shadowCamera?.nearClip ?? null,
+            farClip: data?.shadowCamera?.farClip ?? null,
+            casters: Array.isArray(data?.visibleCasters) ? data.visibleCasters.length : null,
+          };
+        }, [elevation, azimuth, height] as const);
+        console.error(`sun ${label}: ${JSON.stringify(applied)}`);
+        await page.waitForTimeout(1200);
+        const path = resolve(REPORTS_DIR, `${prefix}-21-sun-${label}.png`);
+        await page.screenshot({ path });
+        console.error(`frame stats sun-${label}: ${JSON.stringify(await measureFrame(path))}`);
+      }
+    }
+
     // Found it: with the sun at the repro's 45 degrees the level's own tent
     // casts a shadow on the ground; at the level's 22 degrees it casts nothing.
     // A shallow sun needs a much longer shadow camera, and PlayCanvas derives
