@@ -29,15 +29,18 @@ import {
   type Rect,
 } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
+import type { GroundSurface } from "./site.js";
 
 export interface ClipmapGroundOptions {
   readonly bounds: Rect;
   readonly cuts: readonly Cut[];
   readonly height: (x: number, z: number) => number;
-  /** The ground material. It is cloned once per level. */
-  readonly material: StandardMaterial;
-  /** World metres one repeat of the material's maps covers. */
-  readonly tileMetres: number;
+  /**
+   * Which ground set covers a world point. One mesh instance per set per level,
+   * so the camp clearing stays dust and the apron round a cut stays gravel
+   * instead of the whole plateau being drawn in whichever set came first.
+   */
+  readonly surface: (x: number, z: number) => GroundSurface;
   readonly centre: readonly [number, number];
   readonly config?: ClipmapConfig;
 }
@@ -82,16 +85,43 @@ const computeNormals = (positions: Float32Array, indices: Uint32Array): Float32A
   return normals;
 };
 
+/** One level drawn with one ground set. A level carries as many as it covers. */
+interface SubMesh {
+  readonly kind: string;
+  readonly entity: Entity;
+  readonly mesh: Mesh;
+}
+
 export const buildClipmapGround = (app: Application, parent: Entity, options: ClipmapGroundOptions): ClipmapGround => {
   const config = options.config ?? DEFAULT_CLIPMAP;
   const root = new Entity("ground-clipmap");
   parent.addChild(root);
 
-  const entries = new Map<number, { entity: Entity; mesh: Mesh }>();
-  const builtAt = new Map<number, readonly [number, number]>();
+  const entries = new Map<number, SubMesh[]>();
+  const materials = new Map<string, StandardMaterial>();
   let placements: readonly LevelPlacement[] = [];
   let stats = clipmapStats([]);
   let rebuilds = 0;
+
+  /**
+   * The material for one ground set: the set's own maps, tiled at the set's own
+   * metres, cloned once and shared by every level that covers that set. Two
+   * sets that differ only in tiling still get their own clone, so a change to
+   * one cannot leak into the other.
+   */
+  const materialFor = (surface: GroundSurface): StandardMaterial => {
+    const found = materials.get(surface.kind);
+    if (found !== undefined) return found;
+    const material = surface.material.clone();
+    const tiling = new Vec2(1 / surface.tileMetres, 1 / surface.tileMetres);
+    material.diffuseMapTiling = tiling;
+    material.normalMapTiling = new Vec2(tiling.x, tiling.y);
+    material.diffuseMapOffset = new Vec2(0, 0);
+    material.normalMapOffset = new Vec2(0, 0);
+    material.update();
+    materials.set(surface.kind, material);
+    return material;
+  };
 
   const upload = (index: number, centre: readonly [number, number]): void => {
     const level = buildClipmapLevel(
@@ -99,33 +129,55 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
       index,
     );
     if (level === null) return;
-    let entry = entries.get(index);
-    if (entry === undefined) {
-      const mesh = new Mesh(app.graphicsDevice);
-      const material = options.material.clone();
-      // World-metre UVs, so one repeat is `tileMetres` across every level.
-      material.diffuseMapTiling = new Vec2(1 / options.tileMetres, 1 / options.tileMetres);
-      material.normalMapTiling = new Vec2(1 / options.tileMetres, 1 / options.tileMetres);
-      material.diffuseMapOffset = new Vec2(0, 0);
-      material.normalMapOffset = new Vec2(0, 0);
-      material.update();
-      const entity = new Entity(`ground-level-${index}`);
-      entity.addComponent("render", { meshInstances: [new MeshInstance(mesh, material)] });
-      const render = entity.render;
-      if (render !== undefined) {
-        render.castShadows = false;
-        render.receiveShadows = true;
-      }
-      root.addChild(entity);
-      entry = { entity, mesh };
-      entries.set(index, entry);
+    const normals = computeNormals(level.positions, level.indices);
+
+    // Which ground set each triangle is in, decided at the triangle's own centre
+    // so a set's edge falls on a cell boundary instead of on whichever corner
+    // happened to be tested first.
+    const buckets = new Map<string, { surface: GroundSurface; indices: number[] }>();
+    for (let i = 0; i < level.indices.length; i += 3) {
+      const a = level.indices[i] as number;
+      const b = level.indices[i + 1] as number;
+      const c = level.indices[i + 2] as number;
+      const cx = ((level.positions[a * 3] as number) + (level.positions[b * 3] as number) + (level.positions[c * 3] as number)) / 3;
+      const cz = ((level.positions[a * 3 + 2] as number) + (level.positions[b * 3 + 2] as number) + (level.positions[c * 3 + 2] as number)) / 3;
+      const surface = options.surface(cx, cz);
+      const bucket = buckets.get(surface.kind);
+      if (bucket === undefined) buckets.set(surface.kind, { surface, indices: [a, b, c] });
+      else bucket.indices.push(a, b, c);
     }
-    entry.mesh.clear(true, false);
-    entry.mesh.setPositions(level.positions, 3, level.positions.length / 3);
-    entry.mesh.setUvs(0, level.uvs, 2, level.uvs.length / 2);
-    entry.mesh.setNormals(computeNormals(level.positions, level.indices), 3, level.positions.length / 3);
-    entry.mesh.setIndices(level.indices);
-    entry.mesh.update(PRIMITIVE_TRIANGLES);
+
+    const previous = entries.get(index) ?? [];
+    const kept: SubMesh[] = [];
+    for (const [kind, bucket] of buckets) {
+      let sub = previous.find((candidate) => candidate.kind === kind);
+      if (sub === undefined) {
+        const mesh = new Mesh(app.graphicsDevice);
+        const entity = new Entity(`ground-level-${index}-${kind}`);
+        entity.addComponent("render", { meshInstances: [new MeshInstance(mesh, materialFor(bucket.surface))] });
+        const render = entity.render;
+        if (render !== undefined) {
+          render.castShadows = false;
+          render.receiveShadows = true;
+        }
+        root.addChild(entity);
+        sub = { kind, entity, mesh };
+      }
+      sub.mesh.clear(true, false);
+      sub.mesh.setPositions(level.positions, 3, level.positions.length / 3);
+      sub.mesh.setUvs(0, level.uvs, 2, level.uvs.length / 2);
+      sub.mesh.setNormals(normals, 3, level.positions.length / 3);
+      sub.mesh.setIndices(new Uint32Array(bucket.indices));
+      sub.mesh.update(PRIMITIVE_TRIANGLES);
+      kept.push(sub);
+    }
+    // A set that no longer covers this level leaves nothing behind to draw.
+    for (const sub of previous) {
+      if (kept.includes(sub)) continue;
+      sub.entity.destroy();
+      sub.mesh.destroy();
+    }
+    entries.set(index, kept);
     rebuilds += 1;
   };
 
@@ -144,24 +196,19 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     const next = [...pending].sort((a, b) => a - b)[0];
     if (next === undefined) return;
     pending.delete(next);
-    const placement = placements[next];
-    if (placement === undefined) return;
     upload(next, centre);
-    builtAt.set(next, [placement.snapX, placement.snapZ]);
   };
 
+  const built: ReturnType<typeof buildClipmapLevel>[] = [];
   for (const [index] of levelLayout(config).entries()) {
     upload(index, options.centre);
-    const placed = placeLevels(config, options.centre, placements);
-    placements = placed.placements;
-    const placement = placed.placements[index];
-    if (placement !== undefined) builtAt.set(index, [placement.snapX, placement.snapZ]);
+    placements = placeLevels(config, options.centre, placements).placements;
+    built.push(buildClipmapLevel({ centre: options.centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height }, index));
   }
-  stats = clipmapStats(
-    levelLayout(config)
-      .map((_, index) => buildClipmapLevel({ centre: options.centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height }, index))
-      .filter((level) => level !== null),
-  );
+  const measured = clipmapStats(built.filter((level) => level !== null));
+  // One draw per level per ground set, not one per level: the split is what
+  // keeps the camp dust and the apron gravel, and this is what it costs.
+  stats = { ...measured, drawCalls: [...entries.values()].reduce((total, subs) => total + subs.length, 0) };
 
   return {
     entity: root,
