@@ -44,5 +44,28 @@ export const loadBakedLevel = (bytes: string | Uint8Array): LoadBakedResult => {
   }
 
   const level = parsed as BakedLevel;
+
+  // An entity that says it is interactive and names no interaction is not a
+  // degraded entity, it is scenery that looks like a prop. That failure never
+  // announces itself: the level loads, the model appears, and nothing responds.
+  // The bake used to drop this field on every entity, so the guard is here as well
+  // as in the bake — a file baked by an older bake has to fail on the way in.
+  const entities = Array.isArray(level.entities) ? level.entities : [];
+  const unbound = entities.filter((entity) => entity.interactive === true && entity.interactionId === undefined);
+  if (unbound.length > 0) {
+    const named = unbound
+      .slice(0, 5)
+      .map((entity) => String(entity.id))
+      .join(", ");
+    const more = unbound.length > 5 ? ` and ${unbound.length - 5} more` : "";
+    return {
+      ok: false,
+      error:
+        `${unbound.length} entities are interactive but name no interactionId: ${named}${more}. ` +
+        "They would load looking correct and respond to nothing; re-run the bake, and if the baked file still " +
+        "lacks the field the bake is dropping it",
+    };
+  }
+
   return { ok: true, level, unpacked: summarizeUnpacked(level) };
 };

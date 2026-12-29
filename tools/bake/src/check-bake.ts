@@ -35,7 +35,63 @@ for (const file of levels) {
     continue;
   }
 
+  // Compare the artifact against the storage form it was baked from. The bake
+  // already refuses to drop a field, but that guard runs in the bake, and the
+  // failure that started this was a bake that succeeded. This one reads the file
+  // the build will actually ship, so an artifact baked by an older bake — one that
+  // dropped interactionId on 26 entities — fails here instead of at play time.
+  const sourceLevel = JSON.parse(readFileSync(file, "utf8")) as {
+    entities?: readonly Record<string, unknown>[];
+    structures?: readonly Record<string, unknown>[];
+  };
+
   const bytes = readFileSync(target, "utf8");
+  let artifact: { entities?: readonly Record<string, unknown>[]; structures?: readonly Record<string, unknown>[] };
+  try {
+    artifact = JSON.parse(bytes) as typeof artifact;
+  } catch {
+    problems.push(`${relative(outRoot, target)} is not valid JSON`);
+    continue;
+  }
+
+  for (const collection of ["entities", "structures"] as const) {
+    const source = sourceLevel[collection] ?? [];
+    const baked = artifact[collection] ?? [];
+    if (source.length !== baked.length) {
+      problems.push(
+        `${relative(outRoot, target)} has ${baked.length} ${collection} and the level has ${source.length}`,
+      );
+      continue;
+    }
+    // By id, not by index. The bake sorts entities and structures by id so that
+    // inserting a prop does not renumber the file, which means the artifact's order
+    // is deliberately not the level's order. An index comparison here reported 23
+    // fields lost on a correct artifact — a false red, which is worse than no check.
+    const byId = new Map<string, Record<string, unknown>>();
+    for (const entry of baked) {
+      const id = (entry as Record<string, unknown>).id;
+      if (typeof id === "string") byId.set(id, entry as Record<string, unknown>);
+    }
+    for (const entry of source) {
+      const from = entry as Record<string, unknown>;
+      const id = String(from.id);
+      const to = byId.get(id);
+      if (to === undefined) {
+        problems.push(`${relative(outRoot, target)} has no ${collection} "${id}"`);
+        continue;
+      }
+      for (const key of Object.keys(from)) {
+        // `asset` and `model` are re-encoded as indices, so the key survives under
+        // a different representation. Everything else has to arrive as it left.
+        if (!(key in to)) {
+          problems.push(
+            `${relative(outRoot, target)} ${collection} "${id}" lost "${key}" between the level and the artifact`,
+          );
+        }
+      }
+    }
+  }
+
   if (bytes.trim().length === 0) {
     problems.push(`${relative(outRoot, target)} is empty`);
     continue;

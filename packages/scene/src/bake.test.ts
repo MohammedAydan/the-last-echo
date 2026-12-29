@@ -17,7 +17,14 @@ const storage = {
   entities: [
     { id: "sandbag_02", asset: "prop.sandbag.filled_01", position: [4, 0, 1], yaw: 12 },
     { id: "sandbag_01", asset: "prop.sandbag.filled_01", position: [2, 0, 1] },
-    { id: "ladder_01", asset: "prop.ladder.wooden_01", position: [8, -2.5, 3], scale: 1.2, interactive: true },
+    {
+      id: "ladder_01",
+      asset: "prop.ladder.wooden_01",
+      position: [8, -2.5, 3],
+      scale: 1.2,
+      interactive: true,
+      interactionId: "climb_ladder",
+    },
   ],
   structures: [{ id: "pit_main", kind: "excavation", position: [12, 0, 7], size: [18, 2.8, 12] }],
   audioZones: [{ id: "bed", shape: "box", bounds: [800, 20, 120], profile: "wind" }],
@@ -398,6 +405,49 @@ describe("bakeLevel", () => {
     expect(result.error[0]?.code).toBe("bake.bad-model");
   });
 
+  it("refuses an interactive entity that names no interaction", () => {
+    const level = {
+      ...storage,
+      entities: [{ id: "crate_01", asset: "prop.crate.wooden_01", position: [0, 0, 0], yaw: 0, interactive: true }],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.unbound-interaction");
+  });
+
+  it("refuses to load a baked file whose interactive entity lost its interactionId", () => {
+    // This is the shape an artifact baked by the older bake arrives in: the level
+    // loads, the model appears, and nothing responds. It has to fail here.
+    const bytes = JSON.stringify({
+      formatVersion: BAKED_FORMAT_VERSION,
+      schemaVersion: 1,
+      levelId: "giza_field_base",
+      displayName: "Giza",
+      worldBounds: { min: [0, 0, 0], max: [1, 1, 1] },
+      assets: ["prop.crate.wooden_01"],
+      entities: [
+        { id: "crate_01", asset: 0, position: [0, 0, 0], yaw: 0, scale: 1, interactive: true },
+        { id: "rock_01", asset: 0, position: [1, 0, 0], yaw: 0, scale: 1, interactive: false },
+      ],
+      structures: [],
+      audioZones: [],
+      colliders: [],
+      audioEmitters: [],
+      storyTriggers: [],
+      assetPack: [],
+      spawn: { position: [0, 0, 0], yaw: 0 },
+      environment: null,
+      environmentProfile: null,
+      lightingProfile: null,
+    });
+    const loaded = loadBakedLevel(bytes);
+    expect(loaded.ok).toBe(false);
+    if (loaded.ok) return;
+    expect(loaded.error).toContain("crate_01");
+    expect(loaded.error).toContain("interactionId");
+  });
+
   it("fails the bake rather than silently dropping a field the storage form carries", () => {
     // The schema forbids additional properties, so a key that reaches here is a
     // field the bake forgot. interactionId was exactly that, on 26 entities.
@@ -474,7 +524,14 @@ describe("loadBakedLevel", () => {
 
 describe("the design in one example", () => {
   it("shows one entity in the storage form and in the baked form", () => {
-    const written = { id: "ladder_01", asset: "prop.ladder.wooden_01", position: [8, -2.5, 3], scale: 1.2, interactive: true };
+    const written = {
+      id: "ladder_01",
+      asset: "prop.ladder.wooden_01",
+      position: [8, -2.5, 3],
+      scale: 1.2,
+      interactive: true,
+      interactionId: "climb_ladder",
+    };
     const baked = bakeLevel({ ...storage, entities: [written] });
     expect(baked.ok).toBe(true);
     if (!baked.ok) return;

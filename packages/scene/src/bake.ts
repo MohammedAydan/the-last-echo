@@ -204,6 +204,20 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
       continue;
     }
 
+    // Interactive with no interaction named is not a degraded entity, it is
+    // scenery that looks like a prop. Rejected at bake time so it cannot reach a
+    // level; the loader repeats the check for files baked by an older bake.
+    if (entity.interactive === true && interactionId === undefined) {
+      issues.push(
+        issue(
+          joinPath(path, "interactionId"),
+          "bake.unbound-interaction",
+          "an interactive entity must name an interactionId",
+        ),
+      );
+      continue;
+    }
+
     bakedEntities.push({
       id,
       asset: assetIndex.get(entity.asset as string) as number,
