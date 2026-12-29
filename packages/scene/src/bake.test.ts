@@ -270,6 +270,38 @@ describe("bakeLevel", () => {
     expect(result.error[0]?.code).toBe("bake.bad-max-distance");
   });
 
+  it("packs the two id lists as sorted sets", () => {
+    const level = {
+      ...storage,
+      storyTriggers: ["giza_arrival", "first_echo_test"],
+      assetPack: ["pack.core", "pack.giza"],
+    };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    // Both are uniqueItems in the contract, so order carries no meaning; sorting
+    // means inserting a trigger changes one line instead of renumbering the rest.
+    expect(result.value.storyTriggers).toEqual(["first_echo_test", "giza_arrival"]);
+    expect(result.value.assetPack).toEqual(["pack.core", "pack.giza"]);
+  });
+
+  it("rejects an id list holding something that is not a string", () => {
+    const level = { ...storage, storyTriggers: ["ok_one", 7] };
+    const result = bakeLevel(level);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error[0]?.code).toBe("bake.bad-id");
+    expect(result.error[0]?.path).toBe("storyTriggers[1]");
+  });
+
+  it("treats a missing id list as empty rather than an error", () => {
+    const result = bakeLevel(storage);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.storyTriggers).toEqual([]);
+    expect(result.value.assetPack).toEqual([]);
+  });
+
   it("leaves rest out entirely when everything is packed", () => {
     const result = bakeLevel(storage);
     expect(result.ok).toBe(true);

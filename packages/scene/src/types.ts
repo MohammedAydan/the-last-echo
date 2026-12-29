@@ -84,9 +84,13 @@ export interface BakedLevel {
   readonly audioZones: readonly BakedAudioZone[];
   readonly colliders: readonly BakedCollider[];
   readonly audioEmitters: readonly BakedAudioEmitter[];
+  /** A set: sorted, because order carries no meaning. */
+  readonly storyTriggers: readonly string[];
+  /** A set: sorted, because order carries no meaning. */
+  readonly assetPack: readonly string[];
   /**
-   * Collections the bake does not pack yet: story triggers, the asset pack list
-   * and the level header. Carried through unchanged so nothing is lost, and
+   * What the bake does not pack yet: the level header — spawn, environment and the
+   * two profile names. Carried through unchanged so nothing is lost, and
    * each one leaves this field in its own commit as its packing rules are written.
    * The field is **absent** when everything is packed: an empty `rest` would be a
    * promise that something else goes in it.

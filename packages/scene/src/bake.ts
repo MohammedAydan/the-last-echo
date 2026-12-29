@@ -16,6 +16,7 @@ import { migrateStorage } from "@echo/level-loader";
 import { packAudioZones } from "./pack/audio-zones.js";
 import { packAudioEmitters } from "./pack/audio-emitters.js";
 import { packColliders } from "./pack/colliders.js";
+import { packIdList } from "./pack/id-list.js";
 import {
   BAKED_FORMAT_VERSION,
   type BakedEntity,
@@ -34,7 +35,15 @@ const numberOf = (value: unknown, fallback: number): number =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
 /** Keys the bake owns. Everything else is carried through in `rest`. */
-const PACKED = new Set(["entities", "structures", "audioZones", "colliders", "audioEmitters"]);
+const PACKED = new Set([
+  "entities",
+  "structures",
+  "audioZones",
+  "colliders",
+  "audioEmitters",
+  "storyTriggers",
+  "assetPack",
+]);
 
 const compareIds = (a: { id: string }, b: { id: string }): number =>
   a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
@@ -77,6 +86,12 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
 
   const emitters = packAudioEmitters(document.audioEmitters);
   if (!emitters.ok) issues.push(...emitters.error);
+
+  const storyTriggers = packIdList("storyTriggers", document.storyTriggers);
+  if (!storyTriggers.ok) issues.push(...storyTriggers.error);
+
+  const assetPack = packIdList("assetPack", document.assetPack);
+  if (!assetPack.ok) issues.push(...assetPack.error);
 
   const rawStructures = document.structures ?? [];
   if (!Array.isArray(rawStructures)) {
@@ -200,6 +215,8 @@ export const bakeLevel = (raw: unknown): Result<BakedLevel, readonly ContractIss
     audioZones: zones.ok ? zones.value : [],
     colliders: colliders.ok ? colliders.value : [],
     audioEmitters: emitters.ok ? emitters.value : [],
+    storyTriggers: storyTriggers.ok ? storyTriggers.value : [],
+    assetPack: assetPack.ok ? assetPack.value : [],
     // Absent, not empty: an empty object is a promise that something goes in it.
     ...(Object.keys(rest).length === 0 ? {} : { rest }),
   });
