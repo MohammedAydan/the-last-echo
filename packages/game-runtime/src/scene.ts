@@ -35,7 +35,7 @@ import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import type { SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { adoptMaps, blendGroundSets } from "./visuals/materials.js";
+import { adoptMaps, blendGroundSets, setSurfaceMetres } from "./visuals/materials.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -270,6 +270,11 @@ export const buildScene = (
   const gravel = groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel");
   const mud = groundSet(materials.sand, materialOverrides.mud, 1.5, "mud");
   const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
+  // The clearing's soil is the second set of the plateau's own material, not a
+  // surface of its own, so its metres have to be set here: blendGroundSets copies
+  // the second material's tiling into the detail slot, and without this it would
+  // copy the scan's rather than the world scale the set is drawn at.
+  setSurfaceMetres(dust.material, dust.tileMetres);
   // The plateau's own copy of the sand material, because it is the one that can
   // mix a second set per vertex. A copy rather than the library's material: every
   // other ground set clones `materials.sand`, and a shader chunk installed on the
@@ -305,8 +310,14 @@ export const buildScene = (
     const edge = distance - warp;
     return 1 - smoothstep(CLEARING_RADIUS - CLEARING_BLEND / 2, CLEARING_RADIUS + CLEARING_BLEND / 2, edge);
   };
+  // The clearing is not a surface of its own and must not be one. Handing its
+  // triangles to a second material put a hard edge at the halfway weight: on one
+  // side a fifty-fifty sand-and-dust mix, on the other a hundred per cent dust,
+  // with the grain scale jumping from 1.2 m to 2.0 m at the same line, and the
+  // line following triangle boundaries because triangles are bucketed by their
+  // centres. The mix already carries the clearing, from 1 in the middle to 0
+  // outside, so the ground is one material and the weight does the work.
   const surfaceAt = (x: number, z: number): GroundSurface => {
-    if (clearingAt(x, z) >= 0.5) return groundSets.dust;
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
     return groundSets.ripples;
   };
