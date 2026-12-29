@@ -22,8 +22,15 @@ import { createRelief, pitFloorHeight, type Bounds, type Cut } from "@echo/terra
 export type { Bounds } from "@echo/terrain";
 
 
-/** The ledge an excavation leaves between its opening and its floor. */
-const ledgeFor = (w: number, d: number): number => Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
+/**
+ * The ledge an excavation leaves between its opening and its floor.
+ *
+ * Exported because the mesh builder needs the same number to lay out the cut
+ * faces, and it used to carry its own copy of this formula. A formula written
+ * twice agrees until someone changes one of them, and then the ground and the
+ * geometry disagree in a way no test catches.
+ */
+export const ledgeFor = (w: number, d: number): number => Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
 
 /** The wall a trench leaves between its opening and its floor. */
 const trenchWallFor = (w: number, d: number): number => Math.min(0.55, Math.min(w, d) * 0.18);
@@ -97,6 +104,60 @@ export const floorFor = (spec: StructureSpec): CutFloor | null => {
 export const cutFloors = (structures: readonly StructureSpec[]): readonly CutFloor[] =>
   structures.map(floorFor).filter((floor): floor is CutFloor => floor !== null);
 
+/**
+ * The ledge band of a cut: the ring between its opening and the floor inside it.
+ *
+ * This is not a second measurement of the pit. The opening is `cutFor`, the floor
+ * is `floorFor`, and the band is the opening minus the floor — for the main pit
+ * that is the 1.64 m ring from the rim in to the floor edge at z 2.64, and both
+ * of those numbers already existed. Derived here so the band cannot drift from
+ * the two rectangles that make it.
+ *
+ * What it is for: inside a cut, the sampler used to answer "nothing measured
+ * here" for the whole ring, which is the same answer it gave for the open hole.
+ * A footprint standing on the ring is on ground at the top of the cut, not over
+ * the void, and the two have to be distinguishable.
+ *
+ * Only excavations have one. A trench's ring is `trenchWallFor` — the wall's own
+ * thickness, a face rather than a bench — so it stays part of the cut.
+ */
+export interface LedgeBand {
+  readonly id: string;
+  readonly covers: (x: number, z: number) => boolean;
+  readonly height: (x: number, z: number) => number;
+}
+
+export const ledgeBandFor = (
+  spec: StructureSpec,
+  relief: (x: number, z: number) => number,
+): LedgeBand | null => {
+  if (spec.kind !== "excavation") return null;
+  const floor = floorFor(spec);
+  if (floor === null) return null;
+  const halfX = spec.size[0] / 2;
+  const halfZ = spec.size[2] / 2;
+  return {
+    id: spec.id,
+    covers: (x, z) => {
+      const [lx, lz] = localOf(floor, x, z);
+      const inOpening = Math.abs(lx) <= halfX && Math.abs(lz) <= halfZ;
+      const offFloor = Math.abs(lx) > floor.halfX || Math.abs(lz) > floor.halfZ;
+      return inOpening && offFloor;
+    },
+    // The band is the rim: its surface is the plateau, sampled by the same relief
+    // the plateau uses, so the two meet exactly where the opening starts.
+    height: (x, z) => relief(x, z),
+  };
+};
+
+export const ledgeBands = (
+  structures: readonly StructureSpec[],
+  relief: (x: number, z: number) => number,
+): readonly LedgeBand[] =>
+  structures
+    .map((spec) => ledgeBandFor(spec, relief))
+    .filter((band): band is LedgeBand => band !== null);
+
 const localOf = (floor: CutFloor, x: number, z: number): readonly [number, number] => {
   const yaw = (-floor.yaw * Math.PI) / 180;
   const dx = x - floor.centreX;
@@ -115,6 +176,8 @@ export interface SupportContext {
   readonly floors: readonly CutFloor[];
   /** The plateau relief for this world, bound once instead of per query. */
   readonly relief: (x: number, z: number) => number;
+  /** The ledge bands: solid ground inside a cut's opening, outside its floor. */
+  readonly ledges: readonly LedgeBand[];
 }
 
 /**
@@ -135,7 +198,8 @@ export const supportContext = (
   const cuts = structures
     .filter((spec) => spec.kind === "excavation" || spec.kind === "trench")
     .map(cutFor);
-  return { bounds, cuts, floors: cutFloors(structures), relief: createRelief({ bounds, cuts }) };
+  const relief = createRelief({ bounds, cuts });
+  return { bounds, cuts, floors: cutFloors(structures), relief, ledges: ledgeBands(structures, relief) };
 };
 
 /**

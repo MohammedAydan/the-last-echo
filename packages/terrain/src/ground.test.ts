@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createGround, sampleFootprint, type CutSurface } from "./ground.js";
+import { createGround, sampleFootprint, type CutSurface, type GroundSample } from "./ground.js";
+
+/** The measured height, or null when the ground has none at all. */
+const heightOf = (sample: GroundSample): number | null => (sample.kind === "cut-no-floor" ? null : sample.height);
 import type { Cut } from "./relief.js";
 
 const bounds = { x: 800, z: 120 };
@@ -21,18 +24,18 @@ describe("ground sample", () => {
   it("carries the cut's floor height, not a placeholder zero", () => {
     const sample = ground(0, 0);
     expect(sample.kind).toBe("cut");
-    expect(sample.height).toBeCloseTo(-2.8, 6);
+    expect(heightOf(sample)).toBeCloseTo(-2.8, 6);
   });
 
   it("distinguishes a cut from ground that genuinely sits at zero", () => {
     // The plateau edge fades to exactly zero; that is ground, not a cut.
     const atEdge = ground(-400, 0);
     expect(atEdge.kind).toBe("plateau");
-    expect(Math.abs(atEdge.height ?? Number.NaN)).toBe(0);
+    expect(Math.abs(heightOf(atEdge) ?? Number.NaN)).toBe(0);
     // Same height, different answer: this is the whole point of the tag.
     const inCut = createGround({ bounds, cuts: [pit] })(0, 0);
     expect(inCut.kind).toBe("cut-no-floor");
-    expect(inCut.height).toBeNull();
+    expect("height" in inCut).toBe(false);
     expect(inCut.kind).not.toBe(atEdge.kind);
   });
 
@@ -41,7 +44,7 @@ describe("ground sample", () => {
     // kind has to fail to compile rather than stand a player on nothing.
     const bare = createGround({ bounds, cuts: [pit] })(0, 0);
     expect(bare.kind).toBe("cut-no-floor");
-    expect(bare.height).toBeNull();
+    expect("height" in bare).toBe(false);
   });
 
   it("says so in a footprint that touches a cut with no floor", () => {
@@ -52,15 +55,15 @@ describe("ground sample", () => {
   it("returns the plateau relief outside every cut", () => {
     const sample = ground(60, 20);
     expect(sample.kind).toBe("plateau");
-    expect(Math.abs(sample.height ?? Number.NaN)).toBeLessThan(0.5);
+    expect(Math.abs(heightOf(sample) ?? Number.NaN)).toBeLessThan(0.5);
   });
 
   it("gives the same height as the relief sampler it wraps", () => {
     const reliefOnly = createGround({ bounds });
     const withCuts = createGround({ bounds, cuts: [pit], surfaces: [floor] });
     for (const [x, z] of [[200, 40], [-300, -50], [30, 10]] as const) {
-      const relief = reliefOnly(x, z).height;
-      const withCut = withCuts(x, z).height;
+      const relief = heightOf(reliefOnly(x, z));
+      const withCut = heightOf(withCuts(x, z));
       expect(relief).not.toBeNull();
       expect(withCut).not.toBeNull();
       expect(withCut as number).toBeCloseTo(relief as number, 9);
@@ -102,5 +105,56 @@ describe("footprint across a cut edge", () => {
     const clear = sampleFootprint(ground, -2, 2, -1.1, 3);
     expect(clear.allPlateau).toBe(true);
     expect(clear.straddles).toBe(false);
+  });
+});
+
+describe("the ledge inside a cut", () => {
+  // The ledge is derived from the geometry that makes it: the ring between the
+  // cut's opening rectangle and the floor the excavation leaves inside it.
+  const cut: Cut = { x0: -9, x1: 9, z0: -6, z1: 6 };
+  const floorRect = { x0: -7, x1: 7, z0: -4, z1: 4 };
+  const onFloor = (x: number, z: number): boolean =>
+    x > floorRect.x0 && x < floorRect.x1 && z > floorRect.z0 && z < floorRect.z1;
+  const inCut = (x: number, z: number): boolean => x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1;
+  const ground = createGround({
+    bounds,
+    cuts: [cut],
+    surfaces: [{ covers: onFloor, height: () => -2.8 }],
+    ledges: [{ covers: (x, z) => inCut(x, z) && !onFloor(x, z), height: () => 0 }],
+  });
+
+  it("names the ledge as its own surface, not as the void", () => {
+    expect(ground(0, 0).kind).toBe("cut");
+    expect(ground(8, 0).kind).toBe("ledge");
+    expect(ground(0, 5).kind).toBe("ledge");
+    expect(ground(20, 0).kind).toBe("plateau");
+  });
+
+  it("puts the ledge at the height of the ground it was cut into", () => {
+    const sample = ground(8, 0);
+    expect(sample.kind).toBe("ledge");
+    expect(Math.abs(heightOf(sample) ?? Number.NaN)).toBeLessThan(0.5);
+  });
+
+  it("labels a footprint entirely on the ledge as ledge, which it could not before", () => {
+    const onLedge = sampleFootprint(ground, 7.4, -1, 8.4, 1);
+    expect(onLedge.allLedge).toBe(true);
+    expect(onLedge.allCut).toBe(false);
+    expect(onLedge.kinds).toEqual(["ledge"]);
+    // Before this kind existed the same footprint came back as cut — the same
+    // answer as a place with nothing measured in it.
+    const withoutLedges = createGround({ bounds, cuts: [cut], surfaces: [{ covers: onFloor, height: () => -2.8 }] });
+    const before = sampleFootprint(withoutLedges, 7.4, -1, 8.4, 1);
+    // Before the ledge existed the same footprint was a cut with no floor under
+    // it, which is the other question and now has its own kind.
+    expect(before.hasMissingFloor).toBe(true);
+    expect(before.allCut).toBe(false);
+    expect(before.allLedge).toBe(false);
+  });
+
+  it("keeps a footprint that reaches the floor mixed, not ledge", () => {
+    const straddling = sampleFootprint(ground, 5, -1, 8.4, 1);
+    expect(straddling.allLedge).toBe(false);
+    expect(straddling.kinds).toEqual(["cut", "ledge"]);
   });
 });
