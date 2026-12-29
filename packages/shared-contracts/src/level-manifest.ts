@@ -53,6 +53,20 @@ export interface AudioEmitter {
   readonly maxDistance?: number;
 }
 
+/**
+ * How a placed piece met the ground, as the party that placed it sampled it.
+ *
+ * "cut-edge" is a piece sitting on the modelled lip of an excavation, "sampled"
+ * is one whose footing was measured from the terrain at its own position, and
+ * "fallback-0.44" is the 0.44 m default used where nothing could be sampled.
+ * It describes one placement, so it lives on the entity, not on the structure
+ * that describes the excavation or on the registry entry that describes the
+ * asset type. The masonry owner fills it when it places pieces; nothing
+ * generates it.
+ */
+export const FOUNDATION_KINDS = ["cut-edge", "sampled", "fallback-0.44"] as const;
+export type FoundationKind = (typeof FOUNDATION_KINDS)[number];
+
 export interface PlacedEntity {
   readonly id: EntityId;
   readonly asset: AssetId;
@@ -66,6 +80,8 @@ export interface PlacedEntity {
   readonly interactive: boolean;
   /** Required when interactive is true; resolves against the interaction registry. */
   readonly interactionId?: InteractionId;
+  /** How this placement met the ground. Set by the party that placed it. */
+  readonly foundation?: FoundationKind;
 }
 
 export const SURFACE_TYPES = ["sand", "stone", "wood", "water", "metal", "gravel", "mud", "rubble", "debris"] as const;
