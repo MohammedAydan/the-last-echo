@@ -210,9 +210,15 @@ const main = async (): Promise<void> => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       if (engine === undefined) return { error: "engine not exposed" };
       const wanted: Record<string, any> = {};
-      const take = (label: string, node: any): void => {
-        if (wanted[label] !== undefined) return;
-        const render = node?.render;
+      engine.root.forEach((node: any) => {
+        const name = String(node.name ?? "");
+        let label: string | null = null;
+        if (name.startsWith("ground-slab-")) label = "ground-slab";
+        else if (name.startsWith("far-ground-")) label = "far-ground";
+        else if (name === "tent_bell") label = "tent";
+        else if (name.indexOf("pit_main") >= 0) label = "pit-floor-or-wall";
+        if (label === null || wanted[label] !== undefined) return;
+        const render = node.render;
         const instance = render?.meshInstances?.[0];
         if (instance === undefined) return;
         const material = instance.material;
@@ -226,13 +232,6 @@ const main = async (): Promise<void> => {
           noShadowBit: ((instance.shaderDefs ?? 0) & 1) !== 0,
           castShadows: instance.castShadows ?? null,
         };
-      };
-      engine.root.forEach((node: any) => {
-        const name = String(node.name ?? "");
-        if (name.startsWith("ground-slab-")) take("ground-slab", node);
-        if (name.startsWith("far-ground-")) take("far-ground", node);
-        if (name === "tent_bell") take("tent", node);
-        if (name.includes("pit_main")) take("pit-floor-or-wall", node);
       });
       return wanted;
     });
