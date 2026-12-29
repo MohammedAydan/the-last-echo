@@ -231,11 +231,13 @@ const main = async (): Promise<void> => {
       if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
       const tentYaw = yawTo(tentShot.position, tentShot.lookAt);
       const tentPitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      // The decisive case first: the level's own slab wearing the pit floor's
+      // material. If a shadow appears there, the material is the whole cause.
       const cases: ReadonlyArray<readonly [number, string]> = [
-        [20, "slab"],
-        [20, "pit"],
-        [20, "plain"],
         [0, "slabswap"],
+        [20, "pit"],
+        [20, "slab"],
+        [20, "plain"],
       ];
       const look = async (label: string): Promise<void> => {
         await page.evaluate(
@@ -271,7 +273,13 @@ const main = async (): Promise<void> => {
               }
             });
             (window as unknown as Record<string, any>)["__SLAB_SWAP__"] = saved;
-            return { slabs: saved.length, material: String(pitMaterial.name ?? "(unnamed)") };
+            const slabMaterial = saved[0]?.material;
+            return {
+              slabs: saved.length,
+              pitMaterialIsSlabMaterial: pitMaterial === slabMaterial,
+              pitMaterialUuid: String(pitMaterial.getGuid?.() ?? pitMaterial.id ?? "?"),
+              slabMaterialUuid: String(slabMaterial?.getGuid?.() ?? slabMaterial?.id ?? "?"),
+            };
           });
           console.error(`slab wearing the pit material: ${JSON.stringify(swapped)}`);
           await page.waitForTimeout(500);
@@ -287,6 +295,7 @@ const main = async (): Promise<void> => {
           continue;
         }
         const made = await page.evaluate(([extent, source]: readonly [number, string]) => {
+          try {
           const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
           const pc = (window as unknown as Record<string, any>)["__ECHO_PC__"];
           if (engine === undefined || pc === undefined) return { error: "not exposed" };
@@ -310,7 +319,9 @@ const main = async (): Promise<void> => {
             material = pitInstance.material;
           }
           if (source === "plain") {
-            material = new pc.StandardMaterial();
+            const Ctor = pc.StandardMaterial ?? pc.Material;
+            if (Ctor === undefined) return { error: "no material constructor on the exposed pc" };
+            material = new Ctor();
             material.diffuse = new pc.Color(0.45, 0.42, 0.38);
             material.useMetalness = false;
             material.update();
@@ -345,6 +356,9 @@ const main = async (): Promise<void> => {
             centre: [cx, y, cz],
             materialName: String(material.name ?? "(unnamed)"),
           };
+          } catch (error) {
+            return { error: String((error as Error)?.message ?? error) };
+          }
         }, [size, which] as const);
         console.error(`ground probe ${which} ${size} m: ${JSON.stringify(made)}`);
         await page.waitForTimeout(500);

@@ -52,6 +52,7 @@ jobs:
       # tents in one message rather than three.
       - name: Capture the viewpoints
         run: |
+          set -o pipefail
           set -eu
           for view in 6; do
             pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
@@ -69,6 +70,7 @@ jobs:
       # a picture of a fault is worth more than a description of one.
       - name: Capture the tent from the side its shadow falls on
         run: |
+          set -o pipefail
           set -eu
           pnpm shots -- --from 21 --to 21 2>&1 | tee "reports/capture-21.txt"
 
@@ -82,11 +84,13 @@ jobs:
 
       - name: Capture the tent with a ground receiver size sweep
         run: |
+          set -o pipefail
           set -eu
           pnpm shots -- --from 21 --to 21 --probe ground 2>&1 | tee "reports/capture-21-sweep.txt"
 
       - name: Capture the tent with the shadow bias zeroed
         run: |
+          set -o pipefail
           set -eu
           pnpm shots -- --from 21 --to 21 --shadows bias0 2>&1 | tee "reports/capture-21-bias0.txt"
 
