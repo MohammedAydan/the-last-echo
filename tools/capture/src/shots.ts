@@ -576,6 +576,60 @@ const main = async (): Promise<void> => {
       }
     }
 
+    // A cast shadow can only remove the light the shadowed source contributed.
+    // The caster's shadow moved the sand by 6 levels on a 140-level frame, about
+    // four percent, so the question is not whether the shadow lands but what
+    // share of this scene's light the sun actually has. Each light is switched
+    // off in turn and the frame measured, which gives every source's share as a
+    // number instead of an opinion.
+    if (argument("probe", "off") === "lights") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(1200);
+      const names = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        const found: string[] = [];
+        const stack: any[] = [engine.root];
+        while (stack.length > 0) {
+          const node = stack.pop();
+          if (node.light !== undefined && node.light !== null) found.push(node.name);
+          for (const child of node.children ?? []) stack.push(child);
+        }
+        return found;
+      });
+      console.error(`lights: ${JSON.stringify(names)}`);
+      const baseline = resolve(REPORTS_DIR, `${prefix}-21-lights-all.png`);
+      await page.screenshot({ path: baseline });
+      console.error(`frame stats lights-all: ${JSON.stringify(await measureFrame(baseline))}`);
+      for (const name of names) {
+        const off = await page.evaluate((lightName: string) => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const node = engine.root.findByName(lightName);
+          if (node === null || node === undefined) return { error: `no ${lightName}` };
+          node.enabled = false;
+          return { off: lightName, type: node.light?.type ?? null, intensity: node.light?.intensity ?? null };
+        }, name);
+        console.error(`light off: ${JSON.stringify(off)}`);
+        await page.waitForTimeout(1000);
+        const path = resolve(REPORTS_DIR, `${prefix}-21-lights-off-${name}.png`);
+        await page.screenshot({ path });
+        console.error(`frame stats lights-off-${name}: ${JSON.stringify(await measureFrame(path))}`);
+        await page.evaluate((lightName: string) => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const node = engine.root.findByName(lightName);
+          if (node !== null && node !== undefined) node.enabled = true;
+        }, name);
+      }
+    }
+
     // The guard that should have existed from the first frame: does a caster put
     // a shadow on the ground, yes or no?
     //

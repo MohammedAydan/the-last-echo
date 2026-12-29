@@ -117,6 +117,7 @@ jobs:
           pnpm shots -- --from 21 --to 21 --probe material 2>&1 | tee "reports/capture-21-material.txt"
           pnpm shots -- --from 21 --to 21 --probe bias 2>&1 | tee "reports/capture-21-bias.txt"
           pnpm shots -- --from 21 --to 21 --probe shadow 2>&1 | tee "reports/capture-21-shadow.txt"
+          pnpm shots -- --from 21 --to 21 --probe lights 2>&1 | tee "reports/capture-21-lights.txt"
 
       - name: Capture the tent with the shadow bias zeroed
         run: |
