@@ -490,6 +490,45 @@ const main = async (): Promise<void> => {
       }
     });
 
+    // Found it: with the sun at the repro's 45 degrees the level's own tent
+    // casts a shadow on the ground; at the level's 22 degrees it casts nothing.
+    // A shallow sun needs a much longer shadow camera, and PlayCanvas derives
+    // that range from shadowDistance. This holds the art direction fixed and
+    // varies only shadowDistance, so the frame says whether the range is the
+    // cause and what value buys the shadow back.
+    if (argument("probe", "off") === "dist") {
+      const tentShot = VIEWPOINTS.find((viewpoint) => viewpoint.name === "21-tent-shadow");
+      if (tentShot === undefined) throw new Error("no 21-tent-shadow viewpoint");
+      const yaw = yawTo(tentShot.position, tentShot.lookAt);
+      const pitch = tentShot.pitch ?? pitchTo(tentShot.position, tentShot.lookAt);
+      await page.evaluate(
+        ([x, y, z, yawDegrees, pitchDegrees]) => {
+          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        },
+        [tentShot.position[0], tentShot.position[1], tentShot.position[2], yaw, pitch] as const,
+      );
+      await page.waitForTimeout(800);
+      for (const distance of [32, 64, 120, 240]) {
+        const applied = await page.evaluate((value: number) => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const sun = engine?.root.findByName("sun-light");
+          if (sun === undefined || sun === null) return { error: "no sun" };
+          sun.light.shadowDistance = value;
+          const light = sun.light.light;
+          return {
+            shadowDistance: sun.light.shadowDistance,
+            orthoHeight: light?.shadowCamera?.orthoHeight ?? null,
+            farClip: light?.shadowCamera?.farClip ?? null,
+          };
+        }, distance);
+        console.error(`shadowDistance ${distance}: ${JSON.stringify(applied)}`);
+        await page.waitForTimeout(1200);
+        const path = resolve(REPORTS_DIR, `${prefix}-21-dist-${distance}.png`);
+        await page.screenshot({ path });
+        console.error(`frame stats dist-${distance}: ${JSON.stringify(await measureFrame(path))}`);
+      }
+    }
+
     // The repro casts, the level does not, and the environment atlas was not it.
     // This walks the level's own scene through the remaining differences, one
     // at a time, capturing after each: the three omni lamps off, the sun moved to
