@@ -1,0 +1,47 @@
+name: Shadow repro
+
+# The smallest scene that can cast a shadow, captured in CI. If this frame shows
+# a shadow, the engine can cast one under the software renderer and the fault is
+# in our scene. If it shows none, no pixel-based shadow gate can ever be honest
+# in CI, and the gate becomes structural.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/capture/src/shadow-repro.ts"
+      - ".github/workflows/shadow-repro.yml"
+
+jobs:
+  repro:
+    name: One plane, one box, one casting light
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Capture the repro
+        run: pnpm --filter @echo/tool-capture exec tsx src/shadow-repro.ts
+
+      - name: Upload the frame
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadow-repro
+          path: reports/shadow-repro.png
+          retention-days: 7
+          if-no-files-found: warn
