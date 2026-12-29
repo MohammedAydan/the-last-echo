@@ -94,6 +94,13 @@ interface Viewpoint {
   readonly position: readonly [number, number, number];
   readonly lookAt: readonly [number, number, number];
   readonly pitch?: number;
+  /**
+   * Capture the frame with the camera set directly instead of through the
+   * player. Needed where the controller's ground model would move the eye:
+   * supportHeight() returns 0 wherever no collider sits under the capsule, so a
+   * foot position below the plateau is snapped back to it on the first update.
+   */
+  readonly freeCamera?: boolean;
 }
 
 /**
@@ -134,6 +141,17 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // toward 194 degrees: to the south and slightly west of it. This is the frame
   // a GPU run compares against the software renderer.
   { name: "21-tent-shadow", position: [-13.5, 0, 1.0], lookAt: [-10.2, 0.6, 14.6], pitch: -8 },
+  // The broom on the pit floor. It is here because this asset was visibly wrong
+  // once - a 0.42 m stool stood at a 1.45 m broom's id - and a render is the
+  // only check that would have caught it. The manifest y of a prop is an offset
+  // above the surface (scene.ts places every prop with restingY), so the broom
+  // rests on the pit floor near -2.5, not on the plateau: the camera stands on
+  // that floor and looks slightly down at it.
+  { name: "22-broom", position: [6.6, -2.5, 6.4], lookAt: [9.7, -1.9, 8.9], freeCamera: true },
+  // The same entity from the plateau, looking down into the pit. If the broom
+  // shows here and not in 22 the placement is wrong; if it shows in neither it
+  // is not drawing at all, which is a loader fault and not a level one.
+  { name: "23-broom-from-rim", position: [6.0, 0, 4.6], lookAt: [9.7, -2.0, 8.9], freeCamera: true },
 ];
 
 const yawTo = (from: readonly [number, number, number], to: readonly [number, number, number]): number => {
@@ -262,10 +280,15 @@ const main = async (): Promise<void> => {
       const yaw = yawTo(viewpoint.position, viewpoint.lookAt);
       const pitch = viewpoint.pitch ?? pitchTo(viewpoint.position, viewpoint.lookAt);
       await page.evaluate(
-        ([x, y, z, yawDegrees, pitchDegrees]) => {
-          window.__ECHO_PLAYER__!.setView([x, y, z], yawDegrees, pitchDegrees);
+        ([x, y, z, yawDegrees, pitchDegrees, free]) => {
+          const player = window.__ECHO_PLAYER__!;
+          if (free === true && player.setViewFree !== undefined) {
+            player.setViewFree([x, y, z], yawDegrees, pitchDegrees);
+          } else {
+            player.setView([x, y, z], yawDegrees, pitchDegrees);
+          }
         },
-        [viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], yaw, pitch] as const,
+        [viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], yaw, pitch, viewpoint.freeCamera === true] as const,
       );
       await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
