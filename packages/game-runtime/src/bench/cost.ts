@@ -40,8 +40,12 @@ export interface FrameCost {
   readonly shadowCasters: Record<string, number>;
   /** Enabled triangles per scene group. */
   readonly trianglesByGroup: Record<string, number>;
-  /** How many drawn entities sit at each LOD tier. Tier 0 only until LOD lands. */
-  readonly tiers: Readonly<Record<string, number>>;
+  /**
+   * How many drawn entities sit at each LOD tier, or null when nothing published
+   * a tier map. Null is the honest value: a default of {0: frameCount} is a
+   * frame count wearing a tier's name, and it survived in reports for a day.
+   */
+  readonly tiers: Readonly<Record<string, number>> | null;
 }
 
 /** How many frames the ring keeps. At 60 fps that is ten seconds. */
@@ -219,6 +223,7 @@ export const attachCostProbe = (app: {
   scope.__ECHO_COST_LOG__ = frames;
   let last = performance.now();
   let frame = 0;
+  let warnedNoTierMap = false;
 
   const onFrameEnd = (): void => {
     const now = performance.now();
@@ -226,15 +231,18 @@ export const attachCostProbe = (app: {
     last = now;
     frame += 1;
 
-    const tierOf = scope.__ECHO_TIER_OF__ ?? {};
-    const tiers: Record<string, number> = {};
-    const tierValues = Object.values(tierOf);
-    if (tierValues.length === 0) {
-      // No LOD yet: every drawn entity is tier 0, and saying so is better than
-      // reporting an empty histogram that looks like nothing was drawn.
-      tiers["0"] = scope.__ECHO_APP__?.frameCount ?? 0;
+    const tierOf = scope.__ECHO_TIER_OF__;
+    let tiers: Record<string, number> | null = null;
+    if (tierOf === undefined) {
+      // Fail loudly rather than invent a histogram: a fallback here is how a
+      // frame count came to be reported as "every entity is tier 0".
+      if (!warnedNoTierMap) {
+        warnedNoTierMap = true;
+        console.warn("cost: no __ECHO_TIER_OF__ published; tier counts are unknown, not zero");
+      }
     } else {
-      for (const tier of tierValues) tiers[String(tier)] = (tiers[String(tier)] ?? 0) + 1;
+      tiers = {};
+      for (const tier of Object.values(tierOf)) tiers[String(tier)] = (tiers[String(tier)] ?? 0) + 1;
     }
 
     const cost: FrameCost = {

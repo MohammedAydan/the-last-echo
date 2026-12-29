@@ -27,7 +27,7 @@ interface FrameCost {
   readonly primitives: number;
   readonly textureBytes: number;
   readonly residentAssetBytes: number;
-  readonly tiers: Readonly<Record<string, number>>;
+  readonly tiers: Readonly<Record<string, number>> | null;
 }
 
 const argument = (name: string, fallback: string): string => {

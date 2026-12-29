@@ -75,6 +75,14 @@ export interface LodSelectionOptions {
   readonly hysteresisMetres?: number;
   /** The tier being drawn now, so the switch can refuse to flap. */
   readonly currentLevel?: number;
+  /**
+   * Measured one-pixel distance for each tier, in ladder order after L0. When
+   * given, the bands come from the asset's own surface error instead of an even
+   * split, because a wicker basket and a sandbag do not lose the same amount of
+   * shape when they are simplified (measured: 9.4 cm against 7.6 mm, a switch at
+   * 62.9 m against 5.1 m). Even bands are the fallback, not the rule.
+   */
+  readonly switchDistancesM?: readonly number[];
 }
 
 /** Metres of hysteresis that keep a boundary from flapping as the camera walks. */
@@ -110,6 +118,20 @@ export const chooseLodTier = (
   const current = options.currentLevel;
   if (cull !== undefined && cull > 0 && distanceMeters > cull + (current === undefined ? 0 : hysteresis)) {
     return { level: ladder[top] ?? 0, culled: true };
+  }
+
+  const measured = options.switchDistancesM;
+  if (measured !== undefined && measured.length === top) {
+    // Index is how many measured thresholds this distance has passed.
+    let index = 0;
+    for (const threshold of measured) if (distanceMeters > threshold) index += 1;
+    if (current === undefined || hysteresis <= 0) return at(index);
+    const currentIndex = Math.max(0, ladder.indexOf(current));
+    // Leaving the current tier needs the distance to clear the boundary it would
+    // cross by the hysteresis, in whichever direction it is moving.
+    if (index > currentIndex && distanceMeters < (measured[currentIndex] ?? Infinity) + hysteresis) return at(currentIndex);
+    if (index < currentIndex && distanceMeters > (measured[index] ?? 0) - hysteresis) return at(currentIndex);
+    return at(index);
   }
 
   const band = cull !== undefined && cull > 0 ? cull / ladder.length : undefined;
