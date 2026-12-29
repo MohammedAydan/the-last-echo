@@ -330,7 +330,36 @@ export interface GroundSurface {
   readonly tileMetres: number;
 }
 
-export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2): Entity => {
+/**
+ * Colour variation at the scale of tens of metres.
+ *
+ * The ground tile is 1.2 m, so past about 150 m one tile is smaller than one
+ * pixel and the minification averages the whole thing to a single value: the
+ * field beyond the camp reads as one flat brown. A variation that is 40 m
+ * across survives that averaging, because it is far larger than a pixel at any
+ * distance the player can stand.
+ *
+ * It fades in away from the camp: the ground the player walks on keeps the
+ * pixel it had, and what changes is the distance.
+ */
+const MACRO_SPAN = 40;
+export const groundMacro = (x: number, z: number, camp: readonly [number, number]): number => {
+  const away = Math.hypot(x - camp[0], z - camp[1]);
+  const fade = Math.min(1, Math.max(0, (away - 6) / 20));
+  if (fade <= 0) return 1;
+  const u = x / MACRO_SPAN / 8;
+  const v = z / MACRO_SPAN / 8;
+  const broad = fbm(u, v, 4, 3, 91.7);
+  const fine = fbm(u, v, 12, 2, 33.1);
+  // Vertex colour only darkens: the engine clamps the attribute at 1.0, so a
+  // value above white does nothing at all. The field therefore runs from 1.0
+  // down to 0.82 and the far ground keeps its structure instead of its
+  // brightness.
+  const tone = broad * 0.75 + fine * 0.25;
+  return 1 - 0.30 * tone * fade;
+};
+
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2, camp: readonly [number, number] = [0, 0]): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
   for (const cut of cuts) {
@@ -382,6 +411,7 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // stretch one tile across two hundred metres.
       const tile = surface.tileMetres;
       const slab = surface.material.clone();
+      slab.diffuseVertexColor = true;
       // One texture space for the whole plateau, not one per slab. The mesh
       // below carries world-metre UVs, so the tiling is one tile per `tile`
       // metres and there is no offset to speak of: the grain runs across a cell
@@ -415,6 +445,7 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       const positions = new Float32Array(count * 3);
       const normals = new Float32Array(count * 3);
       const uvs = new Float32Array(count * 2);
+      const colours = new Float32Array(count * 4);
       for (let iy = 0; iy <= stepsZ; iy += 1) {
         for (let ix2 = 0; ix2 <= stepsX; ix2 += 1) {
           const at = iy * (stepsX + 1) + ix2;
@@ -432,6 +463,11 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
           normals[at * 3 + 2] = -dz / length;
           uvs[at * 2] = px;
           uvs[at * 2 + 1] = pz;
+          const tone = groundMacro(px, pz, camp);
+          colours[at * 4] = tone;
+          colours[at * 4 + 1] = tone * 0.995;
+          colours[at * 4 + 2] = tone * 0.988;
+          colours[at * 4 + 3] = 1;
         }
       }
       const indices = new Uint32Array(stepsX * stepsZ * 6);
@@ -451,6 +487,7 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       mesh.setPositions(positions, 3, count);
       mesh.setNormals(normals, 3, count);
       mesh.setUvs(0, uvs, 2, count);
+      mesh.setColors(colours, 4, count);
       mesh.setIndices(indices);
       mesh.update(PRIMITIVE_TRIANGLES);
       const node = new Entity(`ground-slab-${ix}-${iz}-${surface.kind}`);
