@@ -136,10 +136,18 @@ const deviations = (from: Float32Array, to: Float32Array): number[] => {
   return result;
 };
 
+/**
+ * The game's own camera: 68 degrees vertical at 1600x900, which is the level's
+ * camera and the CI capture device. A narrower field or a taller screen gives
+ * more pixels per metre, so the same deviation projects larger and the one-pixel
+ * distance moves out; a higher-resolution display only makes the criterion
+ * stricter, which is the permissive direction for a switch.
+ */
+const PIXELS_PER_RADIAN = 900 / (2 * Math.tan(((68 * Math.PI) / 180) / 2));
+
 const onePixelDistance = (deviationM: number): number => {
   if (deviationM <= 0) return 0;
-  const pixelsPerRadian = 1080 / (2 * Math.tan(((45 * Math.PI) / 180) / 2));
-  return Math.round(deviationM * pixelsPerRadian * 10) / 10;
+  return Math.round(deviationM * PIXELS_PER_RADIAN * 10) / 10;
 };
 
 const main = async (): Promise<void> => {
