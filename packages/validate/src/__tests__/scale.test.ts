@@ -1,10 +1,13 @@
 /**
  * The scale rule, run against the repository's own data.
  *
- * Two of these tests are the reason the rule exists: the generator and the
- * broom are wrong in the repository today, and the rule has to say so. The
- * third proves it still fires when a declaration is doctored, so a green run
- * means the data is right rather than the rule asleep.
+ * The generator and the broom used to be the reason these tests existed: both
+ * were wrong in the repository and the rule had to say so. Both are fixed now,
+ * so the tests assert the repository is clean AND prove the rule still fires on
+ * a doctored declaration. A test that only reads the live data goes green when
+ * the data is fixed and tells you nothing about the rule; a test that only
+ * doctors data proves the rule and nothing about the repository. Both halves
+ * are needed.
  */
 import { describe, expect, it } from "vitest";
 import { loadRepo, scaleRule, scaleTolerance, SCALE_TOLERANCE_METRES } from "../index.js";
@@ -20,20 +23,32 @@ describe("scale", () => {
     expect(messages(errors)).not.toContain("prop.sandbag.filled_02");
   });
 
-  it("catches the generator, which measures 1.6 times its documented set", () => {
+  it("passes the generator, which now measures the set it was fitted to", () => {
+    // 0.510 x 0.425 x 0.415 m against the Yamaha EF2600's 510 x 415 x 425 mm.
     const errors = scaleRule.run(repo).filter((issue) => issue.severity === "error");
-    const generator = errors.find((issue) => issue.path.includes("prop.generator.small"));
-    expect(generator).toBeDefined();
-    // 0.809 m tall against a documented 0.509 x 0.426 x 0.289 set.
-    expect(generator?.message).toMatch(/prop\.generator\.small measures/);
-    expect(generator?.message).toMatch(/1\.59x|1\.35x|1\.86x/);
+    expect(messages(errors)).not.toContain("prop.generator.small");
   });
 
-  it("catches the broom, whose runtime path measures a stool", () => {
+  it("passes the broom, which is the Poly Haven broom again", () => {
+    // 0.490 x 1.454 x 0.113 m: the stool that used to sit at this id is gone.
     const errors = scaleRule.run(repo).filter((issue) => issue.severity === "error");
-    const broom = errors.find((issue) => issue.path.includes("prop.broom.wooden_01"));
-    expect(broom).toBeDefined();
-    expect(broom?.message).toMatch(/y 0\.437 m against 1\.450 m/);
+    expect(messages(errors)).not.toContain("prop.broom.wooden_01");
+  });
+
+  it("still fires on the generator when its declaration is wrong", () => {
+    // The rule has to catch the generator if the declaration stops describing
+    // the file, whichever direction the drift goes.
+    const doctored: Repo = {
+      ...repo,
+      declarations: {
+        ...repo.declarations,
+        "prop.generator.small": { meters: [0.51, 0.425, 0.29], source: "Yamaha EF2600 owner's manual" },
+      },
+    };
+    const issues = scaleRule.run(doctored);
+    const generator = issues.find((issue) => issue.path.includes("prop.generator.small"));
+    expect(generator?.severity).toBe("error");
+    expect(generator?.message).toMatch(/prop\.generator\.small measures/);
   });
 
   it("asks for a real size on every prop a level actually places", () => {
