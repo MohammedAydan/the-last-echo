@@ -30,6 +30,7 @@ jobs:
       matrix:
         package:
           - "@echo/template"
+          - "@echo/validate"
           - "@echo/terrain"
     steps:
       - uses: actions/checkout@v4
