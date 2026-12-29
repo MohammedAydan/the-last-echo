@@ -59,11 +59,6 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
   mat: new Color(0.5, 0.5, 0.5),
 };
 
-/** The sandbag scan's own height, measured from the GLB's bounds. */
-const SANDBAG_SCAN_HEIGHT = 0.317;
-/** What a sandbag on a revetment measures: 50 x 30 x 15 cm. */
-const SANDBAG_HEIGHT = 0.15;
-
 const STAND_IN_SIZE = 0.6;
 
 /** The camp clearing, where the ground is trampled and dusty. */
@@ -274,12 +269,7 @@ export const buildScene = (
       loaded.name = entity.id;
       loaded.setPosition(entity.position[0], entity.position[1], entity.position[2]);
       loaded.setEulerAngles(entity.pitch ?? 0, entity.yaw, 0);
-      // The sandbag scan is a tied grain sack: 0.317 m tall with a knot on the
-      // neck. A sandbag on a revetment is 0.15 m tall, so at full height the
-      // row read as foam blocks. The squash is a stopgap until the library has
-      // a real sandbag scan; it fixes the proportion, not the shape.
-      const squash = entity.asset.assetId.includes("sandbag") ? SANDBAG_HEIGHT / SANDBAG_SCAN_HEIGHT : 1;
-      loaded.setLocalScale(scale, scale * squash, scale);
+      loaded.setLocalScale(scale, scale, scale);
       loaded.forEach((node) => {
         const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
         if (renderable.render !== undefined) {
@@ -299,6 +289,25 @@ export const buildScene = (
             const material = instance.material as StandardMaterial;
             const base = material.diffuse;
             material.diffuse = new Color(base.r * grade[0], base.g * grade[1], base.b * grade[2]);
+            material.update();
+          }
+        });
+      }
+      // The compass is the only interactive prop in phase 0 and it has to read
+      // as brass. Measured from the asset's own metallicRoughness map: roughness
+      // 0.40 over the metal (p10 0.30, p90 0.53) and metalness 0.58, both right
+      // for brass, so neither is touched. What is wrong is the albedo: the scan's
+      // base colour averages (70, 56, 42) over the metal, and a metal's base
+      // colour is its reflectance. Brass reflects about (0.95, 0.78, 0.35), so at
+      // the scan's own albedo the compass reflects almost nothing and reads as a
+      // dark box however much light there is. The albedo is lifted to brass and
+      // nothing else is changed; a re-authored texture would be the real fix.
+      if (entity.asset.assetId === "prop.compass.brass_01") {
+        loaded.forEach((node) => {
+          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const material = instance.material as StandardMaterial;
+            material.diffuse = new Color(6, 5.2, 3.4);
             material.update();
           }
         });
