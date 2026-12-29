@@ -307,6 +307,25 @@ export const buildScene = (
           }
         });
       }
+      // The compass is the only interactive prop in phase 0 and it has to read
+      // as brass. Measured from the asset's own metallicRoughness map: roughness
+      // 0.40 over the metal (p10 0.30, p90 0.53) and metalness 0.58, both right
+      // for brass, so neither is touched. What is wrong is the albedo: the scan's
+      // base colour averages (70, 56, 42) over the metal, and a metal's base
+      // colour is its reflectance. Brass reflects about (0.95, 0.78, 0.35), so at
+      // the scan's own albedo the compass reflects almost nothing and reads as a
+      // dark box however much light there is. The albedo is lifted to brass and
+      // nothing else is changed; a re-authored texture would be the real fix.
+      if (entity.asset.assetId === "prop.compass.brass_01") {
+        loaded.forEach((node) => {
+          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const material = instance.material as StandardMaterial;
+            material.diffuse = new Color(6, 5.2, 3.4);
+            material.update();
+          }
+        });
+      }
       // Repeated small props are welded per asset per chunk further down. An
       // asset that ships its own lighter variants keeps its own entities,
       // because the level-of-detail switch swaps them one by one.
