@@ -121,7 +121,11 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   { name: "04-pit-floor", at: [15, 9.5], eyeAbove: 1.7, lookAt: [7, -1.6, 3.5], pitch: -4 },
   { name: "05-scaffold", at: [4.5, 6.5], eyeAbove: 1.7, lookAt: [10, 2.6, 2.6] },
   { name: "06-camp-wide", at: [-2.5, 4.5], eyeAbove: 1.7, lookAt: [-6, 1.0, 11] },
-  { name: "07-tents", at: [-10, 14.5], eyeAbove: 1.7, lookAt: [-6.5, 1.2, 9] },
+  // The old point stood inside the tent volume, which is why every frame of 07
+  // was a flat canvas weave and why three capture runs timed out on it. This is
+  // the cloth agent's pose: in the camp between the tents and the canopy, six or
+  // seven metres from both.
+  { name: "07-tents", at: [-6.5, 11.5], eyeAbove: 1.7, lookAt: [-12.5, 1.3, 10] },
   { name: "08-survey-table", at: [0.2, 9.2], eyeAbove: 1.7, lookAt: [-1.8, 0.9, 12], pitch: -12 },
   { name: "09-spoil-and-horizon", at: [16, 19], eyeAbove: 1.7, lookAt: [30, 2.5, 10] },
   { name: "10-pit-low-angle", at: [5, 11], eyeAbove: 1.7, lookAt: [14, 2.2, 3], pitch: 5 },
