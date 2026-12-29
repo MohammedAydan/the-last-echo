@@ -23,7 +23,7 @@ jobs:
   frames:
     name: Capture the level's viewpoints
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       # Google Chrome is preinstalled on the runner image. The capture tool
       # reads this so it never has to guess which browser is on the box.
@@ -133,6 +133,19 @@ jobs:
             echo "$frame: $(wc -c < "$frame") bytes"
           done
 
+      # What one frame costs, as a file. Non-blocking on purpose: a cost
+      # regression is a number to read, not a gate on a queue that already
+      # serialises. Two PRs' artifacts diff into a performance delta, which is
+      # the only way a change that alters draw calls can be argued with by
+      # someone who was not there when it ran.
+      - name: Measure the frame cost
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          pnpm cost -- --frames 30 --out reports/cost.jsonl 2>&1 | tee reports/cost.txt
+          tail -3 reports/cost.txt
+
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:
@@ -148,3 +161,13 @@ jobs:
           path: reports/*.txt
           retention-days: 7
           if-no-files-found: ignore
+
+      - name: Upload the cost counters
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cost
+          path: |
+            reports/cost.jsonl
+            reports/cost.txt
+          if-no-files-found: warn
