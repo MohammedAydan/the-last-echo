@@ -237,3 +237,37 @@ describe("level manifest contract", () => {
     expect(issues.some((problem) => problem.code === "level.duplicate_zone")).toBe(true);
   });
 });
+
+// The path a real typo takes: the level file itself, loaded through the same
+// loader the game uses, with the generated set injected the way the runtime
+// injects it. A unit test of the set would pass while the first entity failed.
+describe("generated assets in a real level", () => {
+  const GENERATED = ["env.masonry.casing_block"] as const;
+
+  const withEntityAsset = (asset: string, generated: readonly string[]) => {
+    const manifest = clone(loadGizaLevel()) as { entities: { asset: string }[] };
+    manifest.entities[0]!.asset = asset;
+    return loadLevel(manifest, { ...context(), generatedAssets: generated });
+  };
+
+  it("loads a level whose entity names a generated asset", () => {
+    const result = withEntityAsset("env.masonry.casing_block", GENERATED);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const entity = result.value.level.entities[0];
+    expect(entity?.asset.source).toBe("generated");
+    expect("url" in (entity?.asset ?? {})).toBe(false);
+  });
+
+  it("rejects a near-miss id in the level as an unknown asset", () => {
+    const result = withEntityAsset("env.masonry.casing_blockk", GENERATED);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.map((entry) => entry.code)).toContain("asset.unknown");
+  });
+
+  it("rejects the generated id too when the set was not injected", () => {
+    const result = withEntityAsset("env.masonry.casing_block", []);
+    expect(result.ok).toBe(false);
+  });
+});

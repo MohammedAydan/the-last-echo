@@ -85,4 +85,14 @@ export const loadRuntimeData = async (options: LoadOptions): Promise<Result<Runt
   return ok({ level: loaded.value.level, registry, warnings: loaded.value.warnings });
 };
 
-export const createResolver = (registry: AssetRegistry): AssetResolver => new AssetResolver(registry);
+/**
+ * `generated` is the set of asset ids built in code rather than fetched. The
+ * caller derives it from the kit's placements; nothing here imports the kit, so
+ * the loader keeps no dependency on the packages that generate geometry.
+ *
+ * INERT UNTIL THE KIT LANDS: nothing on main passes a set yet, so every id
+ * resolves exactly as it did before. The injection point exists so the kit
+ * branch's call site is two lines, not so generated assets already work.
+ */
+export const createResolver = (registry: AssetRegistry, generated: readonly string[] = []): AssetResolver =>
+  new AssetResolver(registry, generated as readonly Parameters<typeof AssetResolver.prototype.resolve>[0][]);

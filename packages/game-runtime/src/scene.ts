@@ -312,7 +312,7 @@ export const buildScene = (
       // A scan arrives with its own white balance. Where the registry grades it,
       // the albedo comes down toward the ground it stands on before anything is
       // drawn, so the bags read as sand rather than foam.
-      const grade = entity.asset.albedoGrade;
+      const grade = entity.asset.source === "file" ? entity.asset.albedoGrade : undefined;
       if (grade !== undefined && !graded.has(entity.asset.assetId)) {
         graded.add(entity.asset.assetId);
         loaded.forEach((node) => {
@@ -352,7 +352,7 @@ export const buildScene = (
       // lot is not worth losing it. Everything else that repeats is welded.
       const keepOwnShadow = entity.asset.assetId.includes("sandbag");
       const weldable = entity.interactionId === undefined
-        && (entity.asset.lods?.length ?? 0) === 0
+        && (entity.asset.source === "file" ? (entity.asset.lods?.length ?? 0) : 0) === 0
         && !keepOwnShadow;
       if (weldable) {
         const bucket = propGroups.get(entity.asset.assetId) ?? [];
