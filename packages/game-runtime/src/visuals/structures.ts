@@ -935,7 +935,24 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
     );
     count += 1;
   }
-  box(group, "walkway", [floorW * 0.7, 0.06, 0.42], [0, -depth + 0.3, floorD * 0.16], ctx.lib.timber);
+  // Boards, not a deck. One plank across 70% of the floor was 10.3 m of single
+  // board in a 14.7 m pit, which is not a board: boards have ends, joints and
+  // small differences in level.
+  const boardSpan = floorW * 0.7;
+  const boardCount = 7;
+  for (let index = 0; index < boardCount; index += 1) {
+    const length = (boardSpan / boardCount) * (0.86 + hash(index, 63, 71) * 0.2);
+    const x = -boardSpan / 2 + (boardSpan / boardCount) * (index + 0.5);
+    box(
+      group,
+      `walkway-${index}`,
+      [length, 0.06, 0.4 + hash(index, 64, 71) * 0.05],
+      [x, -depth + 0.3 + (hash(index, 65, 71) - 0.5) * 0.014, floorD * 0.16],
+      ctx.lib.timber,
+      index % 2 === 0,
+    );
+    count += 1;
+  }
   box(group, "walkway-plank", [floorW * 0.4, 0.05, 0.3], [floorW * 0.12, -depth + 0.29, -floorD * 0.2], ctx.lib.timber, false);
   count += 2;
   return count;
