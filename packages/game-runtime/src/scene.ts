@@ -31,6 +31,7 @@ import { buildStructures } from "./visuals/structures.js";
 import { cutFor, restingY, supportAt, supportContext } from "@echo/support";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import { adoptMaps } from "./visuals/materials.js";
+import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
 export interface SceneEnvironment {
@@ -145,27 +146,39 @@ export const buildScene = (
   // A library PBR set replaces the procedural one on the surfaces it belongs
   // to, while the geometry, the tiling and the cut holes stay exactly as they
   // are: the ground is slabs with real holes in it, not a mesh.
-  adoptMaps(materials.sand, materialOverrides.ground);
-  adoptMaps(materials.sandBox, materialOverrides.ground);
-  adoptMaps(materials.sandCut, materialOverrides.cut);
-  adoptMaps(materials.sandCutBox, materialOverrides.cut);
-  adoptMaps(materials.strata, materialOverrides.cut);
+  //
+  // The trims below are reflectance, not exposure. Each one is the number that
+  // puts its scan at the albedo the material actually has, relative to dry sand,
+  // and they are all derived from one anchor so two surfaces standing in the
+  // same light cannot disagree about how bright the desert is.
+  //
+  // They disagreed badly until this: the cut face was trimmed to 2.3 and the
+  // ground to 0.58, because each was tuned against the frame it happened to be
+  // judged in - "a scan of luminance 69 at a trim of 4.0 rendered at 135" is a
+  // per-surface exposure, and a per-surface exposure is a surface that cannot
+  // share a scene with another one. The result was a cream wall at an effective
+  // albedo of 0.93 - chalk, or white paint - standing on sand at 0.21, a ratio
+  // of 4.5 to 1 where the real ratio between bedded sandstone and dry sand is
+  // about 0.8 to 1.
+  adoptMaps(materials.sand, materialOverrides.ground, trimFor("ground", 1));
+  adoptMaps(materials.sandBox, materialOverrides.ground, trimFor("ground", 1));
+  adoptMaps(materials.sandCut, materialOverrides.cut, trimFor("cut", 0.75));
+  adoptMaps(materials.sandCutBox, materialOverrides.cut, trimFor("cut", 0.75));
+  adoptMaps(materials.strata, materialOverrides.cut, trimFor("cut", 0.75));
   // The pit floor is its own surface: dirt that has been dug, walked on and
-  // swept. The second pass is the same scan turned ninety degrees, laid over
-  // the first at forty per cent so the two never tile in step.
-  adoptMaps(materials.floorDirt, materialOverrides.floor, 0.9);
-  adoptMaps(materials.floorDirtSecond, materialOverrides.floorSecond, 0.86);
+  // swept, and darker than the sand it came out of because it is compacted and
+  // holds its moisture. The second pass is the same scan turned ninety degrees,
+  // laid over the first at forty per cent so the two never tile in step.
+  adoptMaps(materials.floorDirt, materialOverrides.floor, trimFor("floor", 0.55));
+  adoptMaps(materials.floorDirtSecond, materialOverrides.floorSecond, trimFor("floor", 0.55) * 0.96);
   materials.floorDirtSecond.opacity = 0.4;
   materials.floorDirtSecond.blendType = BLEND_NORMAL;
   materials.floorDirtSecond.depthWrite = false;
   materials.floorDirtSecond.update();
-  // The cut faces are stone, and they are lit by the sky for most of the day.
-  // The exposure trim is arithmetic, not taste: measured on the bedrock frame,
-  // a scan of mean luminance 69 at a trim of 4.0 rendered at 135, so
-  // luminance is about 0.49 x albedo x trim. The sandstone scan arrives at 168,
-  // more than twice as bright, so the same 4.0 clipped it to white at 239. For
-  // a lit face of about 190 this set wants 2.3.
-  adoptMaps(materials.limestone, materialOverrides.stone, 2.3);
+  // The cut faces are bedded sandstone, 0.8 of dry sand. They used to be 2.3,
+  // which is not a bright stone, it is a surface that reflects more light than
+  // falls on it.
+  adoptMaps(materials.limestone, materialOverrides.stone, trimFor("stone", 0.82));
   // Cloth, timber, steel and rope are lit by the sky as much as by the sun, so
   // their albedo comes down less than the sand's or a tent goes to silhouette.
   adoptMaps(materials.canvas, materialOverrides.canvas, 0.86);
