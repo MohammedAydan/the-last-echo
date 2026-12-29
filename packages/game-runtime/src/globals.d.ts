@@ -6,6 +6,9 @@ import type { StoryEvent } from "@echo/shared-contracts";
 
 interface EchoPlayerApi {
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  setViewFree?(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  setEye?(eye: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  groundAt?(x: number, z: number): number;
   snapshot(): {
     position: readonly [number, number, number];
     eye: readonly [number, number, number];
