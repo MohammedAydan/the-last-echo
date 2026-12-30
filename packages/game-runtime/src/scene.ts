@@ -688,6 +688,19 @@ export const buildScene = (
             // a multiplier applied twice is a different number, not a bigger one.
             if (clothScaled.has(material)) continue;
             clothScaled.add(material);
+            // The tent canvas reads pale grey once it stops behaving as a metal,
+            // and the reason is its own albedo rather than anything the renderer
+            // does to it: the scan averages sRGB (0.550, 0.474, 0.351), a hue of
+            // 37 degrees at a saturation of 0.36, and in the composed frame the tent
+            // renders at (0.532, 0.463, 0.371) - essentially its albedo, with no
+            // specular wash to blame. Under a warm low sun and a tone curve that
+            // compresses chroma, a 0.36 saturation lands at 0.30 and reads neutral.
+            //
+            // So the fix is chroma at constant luminance: blue down 20%, red up 8%,
+            // which takes the albedo to (0.594, 0.474, 0.281) - saturation 0.53, hue
+            // 35 degrees, luminance 0.205 against the scan's 0.1995. It stays the
+            // mid-value cloth it is and stops being grey.
+            material.diffuse = new Color(1.08, 1.0, 0.8);
             material.diffuseMapTiling = new Vec2(material.diffuseMapTiling.x * scale, material.diffuseMapTiling.y * scale);
             material.normalMapTiling = new Vec2(material.normalMapTiling.x * scale, material.normalMapTiling.y * scale);
             material.glossMapTiling = new Vec2(material.glossMapTiling.x * scale, material.glossMapTiling.y * scale);
