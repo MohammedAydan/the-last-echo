@@ -259,7 +259,14 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number)
   // This is the colour half only. The one detail-normal slot is carrying the 0.324 m
   // grain, which is what a person sees under their feet, so the relief in this band
   // is unchanged by this commit and says so here rather than being quietly missing.
-  if (material.diffuseMap !== null) {
+  //
+  // Not on a two-set material: its detail slot is the second surface, bound by
+  // blendGroundSets with that surface's own metres, and this function would
+  // replace it with the base map. That is not a visible break - the shader still
+  // runs and still mixes - it mixes the same map with itself, so the second set
+  // silently stops existing and the boundary becomes a material switch. Same
+  // guard the slab builder keeps for its own second sample.
+  if (material.diffuseMap !== null && !isTwoSetGround(material)) {
     material.diffuseDetailMap = material.diffuseMap;
     material.diffuseDetailMapTiling = new Vec2(repeats / GROUND_BAND_RATIO, repeats / GROUND_BAND_RATIO);
     material.diffuseDetailMode = "overlay";
