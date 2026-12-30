@@ -471,7 +471,17 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
     // The hand is its own geometry module: a palm, four curling fingers and a
     // thumb merged into one mesh, so the silhouette changed and the draw calls
     // did not.
-    meshPart(elbow, `${side}-hand`, handSurface(-BODY.foreArm, side === "left" ? 1 : -1), cloth.for("skin", 0.25, 0.19));
+    const hand = meshPart(
+      elbow,
+      `${side}-hand`,
+      // The thumb is built on the *outward* edge, and the hand is then turned a
+      // quarter turn so the palm faces the thigh. That puts the palm inward and
+      // the thumb forward, which is how a hand hangs — the alternative, a palm
+      // facing forward, is what made the old raised pose read as "hands up".
+      handSurface(-BODY.foreArm, side === "left" ? -1 : 1),
+      cloth.for("skin", 0.25, 0.19),
+    );
+    hand.setLocalEulerAngles(0, side === "left" ? -90 : 90, 0);
     return { shoulder, elbow };
   };
   const leftArm = arm("left");
