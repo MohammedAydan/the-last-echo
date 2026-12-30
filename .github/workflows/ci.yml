@@ -136,6 +136,10 @@ jobs:
         run: pnpm verify
 
       - name: Build installer
+        # Diagnostic build: the boot beacon is compiled in so the photograph can
+        # say which stage the app reached. It is off in any normal build.
+        env:
+          VITE_BOOT_BEACON: "1"
         run: pnpm --filter @echo/desktop tauri:build
 
       # Assert on the artifact, not on the config: the config being right is
@@ -224,6 +228,17 @@ jobs:
             throw "the process is alive but created no window: nothing reached the point of drawing"
           }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type @"
+          using System; using System.Runtime.InteropServices;
+          public class WinRect {
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+          }
+          "@
+          $rect = New-Object WinRect+RECT
+          [WinRect]::GetWindowRect($proc.MainWindowHandle, [ref]$rect) | Out-Null
+          Write-Host "window rect $($rect.Left),$($rect.Top) to $($rect.Right),$($rect.Bottom)"
+          "TLE_RECT=$($rect.Left),$($rect.Top),$($rect.Right),$($rect.Bottom)" | Out-File -FilePath $env:GITHUB_ENV -Append
           $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
           $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -235,27 +250,43 @@ jobs:
           Start-Sleep -Seconds 2
           if (-not $proc.HasExited) { $proc.Kill() }
 
-      - name: Assert the window is not one flat colour
+      - name: Assert the app's own client area is not one flat colour
         shell: pwsh
         run: |
+          # The first version of this step sampled the whole screen and counted
+          # distinct colours. It passed a frame in which the app's client area
+          # was 99.7% one colour, because the wallpaper, the taskbar and the
+          # window border supplied 411 colours of their own. The window is what
+          # is being tested, so the window is what is measured: crop to its
+          # client rect, and fail on how much of it one colour covers.
           Add-Type -AssemblyName System.Drawing
           if (-not (Test-Path reports\window.png)) { throw "no photograph was taken" }
+          if (-not $env:TLE_RECT) { throw "the window rect was not recorded" }
+          $parts = $env:TLE_RECT.Split(",") | ForEach-Object { [int]$_ }
           $bmp = [System.Drawing.Bitmap]::FromFile((Resolve-Path reports\window.png))
+          # Inset past the frame and the title bar so only the app's own pixels count.
+          $left = [math]::Max(0, $parts[0] + 10)
+          $top = [math]::Max(0, $parts[1] + 40)
+          $right = [math]::Min($bmp.Width - 1, $parts[2] - 10)
+          $bottom = [math]::Min($bmp.Height - 1, $parts[3] - 10)
+          if ($right -le $left -or $bottom -le $top) { throw "the window rect $env:TLE_RECT leaves no client area on a $($bmp.Width)x$($bmp.Height) screen" }
           $counts = @{}
-          for ($y = 0; $y -lt $bmp.Height; $y += 4) {
-            for ($x = 0; $x -lt $bmp.Width; $x += 4) {
+          $sampled = 0
+          for ($y = $top; $y -le $bottom; $y += 3) {
+            for ($x = $left; $x -le $right; $x += 3) {
               $c = $bmp.GetPixel($x, $y)
               $key = "{0},{1},{2}" -f $c.R, $c.G, $c.B
               if ($counts.ContainsKey($key)) { $counts[$key] += 1 } else { $counts[$key] = 1 }
+              $sampled += 1
             }
           }
           $bmp.Dispose()
-          $sampled = ($counts.Values | Measure-Object -Sum).Sum
-          $top = @($counts.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 5)
-          Write-Host "sampled $sampled pixels, $($counts.Count) distinct colours"
-          foreach ($t in $top) { Write-Host ("  {0} appears {1} times" -f $t.Key, $t.Value) }
-          if ($counts.Count -lt 16) {
-            throw "the frame is one flat colour: $($counts.Count) distinct colours, dominant $($top[0].Key). The app did not draw."
+          $top5 = @($counts.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 5)
+          $dominant = $top5[0].Value / $sampled
+          Write-Host ("client area {0},{1} to {2},{3}: {4} pixels sampled, {5} distinct colours" -f $left, $top, $right, $bottom, $sampled, $counts.Count)
+          foreach ($t in $top5) { Write-Host ("  {0} covers {1:P1}" -f $t.Key, ($t.Value / $sampled)) }
+          if ($dominant -gt 0.95) {
+            throw ("the app's client area is one flat colour: {0} covers {1:P1} of it. The window opened and drew nothing." -f $top5[0].Key, $dominant)
           }
 
       - name: Upload the photograph and the app's own output
