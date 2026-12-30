@@ -8080,6 +8080,23 @@
         "loop": false,
         "eventId": "audio.ambience.camp_voice"
       }
+    },
+    {
+      "assetId": "audio.surface.metal_walk_cc0",
+      "kind": "audio",
+      "status": "ready",
+      "runtimePath": "assets/runtime/audio/walk_metal_bed_cc0.webm",
+      "sourcePath": "assets/source/audio/walk_metal_bed_cc0.wav",
+      "licenseRecordId": "audio.surface.metal_walk_cc0",
+      "notes": "Metal under the player: sixteen strides of the five metal takes, sequenced and folded. Edited from CC0 recordings, not synthesised.",
+      "audio": {
+        "bytes": 59337,
+        "durationSec": 8.178,
+        "channels": 1,
+        "codec": "opus",
+        "loop": true,
+        "eventId": "audio.surface.metal_walk"
+      }
     }
   ]
 }

@@ -98,3 +98,11 @@ describe("loop trim", () => {
     expect(trim.end).toBe(4800);
   });
 });
+
+describe("metal does not borrow wood's bed", () => {
+  it("gives metal a bed of its own", () => {
+    const metal = walkBedFor("metal");
+    expect(metal).toBe("audio.surface.metal_walk");
+    expect(metal).not.toBe(walkBedFor("wood"));
+  });
+});

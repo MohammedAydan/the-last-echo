@@ -12,10 +12,11 @@
  *
  * Run: pnpm footstep:check
  */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 import { launch } from "./browser.js";
 import { startPreviewServer } from "./server.js";
+import { resolve } from "node:path";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
 
 interface PlayedEvent {
@@ -42,11 +43,47 @@ interface SurfaceProbe {
   readonly endPos: readonly number[];
 }
 
-const PLACES: readonly { surface: string; place: readonly [number, number, number]; yaw: number }[] = [
-  { surface: "sand", place: [0, 0, 6], yaw: 0 },
-  { surface: "stone", place: [3.25, 0.55, -2.45], yaw: 180 },
-  { surface: "wood", place: [2.05, 0.9, -3.1], yaw: 90 },
-];
+interface Collider {
+  readonly surface: string;
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+}
+
+interface LevelDoc {
+  readonly colliders?: readonly Collider[];
+}
+
+const argv = process.argv.slice(2);
+const levelArg = argv[argv.indexOf("--level") + 1];
+const levelPath = argv.includes("--level") && levelArg !== undefined ? levelArg : "levels/test/TEST_COURSE.level.json";
+const levelDoc = JSON.parse(readFileSync(resolve(process.cwd(), levelPath), "utf8")) as LevelDoc;
+
+/**
+ * One place per surface, taken from the level's own colliders, plus the open
+ * ground for sand. A surface with no collider in this level is not measured,
+ * rather than measured on the wrong surface.
+ */
+const placesFromLevel = (doc: LevelDoc): { surface: string; place: [number, number, number]; yaw: number }[] => {
+  const places: { surface: string; place: [number, number, number]; yaw: number }[] = [
+    { surface: "sand", place: [0, 0, 6], yaw: 0 },
+  ];
+  const seen = new Set<string>(["sand"]);
+  for (const collider of doc.colliders ?? []) {
+    if (seen.has(collider.surface)) continue;
+    const width = collider.max[0] - collider.min[0];
+    const depth = collider.max[2] - collider.min[2];
+    if (width < 1.2 || depth < 1.2) continue; // too narrow to walk on
+    seen.add(collider.surface);
+    places.push({
+      surface: collider.surface,
+      place: [(collider.min[0] + collider.max[0]) / 2, collider.max[1] + 0.05, (collider.min[2] + collider.max[2]) / 2],
+      yaw: width >= depth ? 0 : 90,
+    });
+  }
+  return places;
+};
+
+const PLACES = placesFromLevel(levelDoc);
 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
@@ -63,7 +100,7 @@ const main = async (): Promise<void> => {
   const failures: string[] = [];
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1&level=test/TEST_COURSE.level.json`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1&level=${levelPath.replace("levels/", "")}`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__ECHO_AUDIO__ !== undefined, undefined, { timeout: 30_000 });
     await page.evaluate(async () => {
       await window.__ECHO_AUDIO__!.unlock();
