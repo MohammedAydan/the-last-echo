@@ -590,3 +590,76 @@ export const prepareLightingSky = (
   }
   return { bytes, shiftedDegrees, clampedTexels };
 };
+
+/**
+ * Folds a sky's highlights into the range an 8-bit cubemap can hold.
+ *
+ * `EnvLighting.generateSkyboxCubemap` allocates `PIXELFORMAT_RGBA8` with no
+ * mipmaps, so everything above 1.0 in the file is clamped to a flat plateau at
+ * bake time. Measured on `dawn_desert_01_groundclamp`: its horizon band peaks
+ * at 8.3 and the band above it sits near 2.2, so the entire glow is above the
+ * ceiling and arrives as one value. That is a sun glow with no falloff, and no
+ * exposure applied afterwards can bring back a shape that was destroyed at the
+ * bake.
+ *
+ * The knee is `v / (1 + v / M)`, which is monotone, fixes 0 and approaches M,
+ * and is chosen so the file's own maximum lands just under 1.0. It preserves
+ * the *shape* of the falloff at the cost of absolute brightness above 1.0,
+ * which is the right trade: the shape is what the eye reads and the absolute
+ * level is `skyboxIntensity`'s job.
+ *
+ * Deliberately not a shift-and-compensate: `processEnvironment` is shared by
+ * the skybox and by the lit shaders' ambient, so `skyboxIntensity` is one knob
+ * for both, and compensating a skybox exposure through it would brighten every
+ * lit surface by the same factor.
+ */
+export interface SkyCompression {
+  /** Linear 8-bit RGBA, ready to be read as a plain texture and baked. */
+  readonly bytes: Uint8Array;
+  /** The file's brightest linear value before the knee. */
+  readonly peakBefore: number;
+  /** The same texel after it. */
+  readonly peakAfter: number;
+  /** How many texels were above 1.0, which is how many were going to clip. */
+  readonly aboveOne: number;
+}
+
+export const compressSkyHighlights = (source: Uint8Array, width: number, height: number): SkyCompression => {
+  const count = width * height;
+  const decode = (offset: number): [number, number, number] => {
+    const exponent = source[offset + 3] as number;
+    const scale = exponent === 0 ? 0 : 2 ** (exponent - 136);
+    return [
+      ((source[offset] as number) + 0.5) * scale,
+      ((source[offset + 1] as number) + 0.5) * scale,
+      ((source[offset + 2] as number) + 0.5) * scale,
+    ];
+  };
+  let peak = 0;
+  for (let pixel = 0; pixel < count; pixel += 1) {
+    const values = decode(pixel * 4);
+    for (const value of values) if (value > peak) peak = value;
+  }
+  const target = 0.98;
+  const m = peak > target ? (peak * target) / (peak - target) : 0;
+  // Straight 8-bit linear RGBA out, not RGBE back in: RGBE's mantissa is eight
+  // bits across a whole octave, so re-encoding 0.98 lands on 0.75 and throws
+  // away a third of the value it just computed. The cube is 8-bit anyway, so
+  // writing 8-bit directly loses nothing the bake would not have lost.
+  const bytes = new Uint8Array(count * 4);
+  let aboveOne = 0;
+  let peakAfter = 0;
+  for (let pixel = 0; pixel < count; pixel += 1) {
+    const values = decode(pixel * 4);
+    const offset = pixel * 4;
+    for (let channel = 0; channel < 3; channel += 1) {
+      const value = values[channel] as number;
+      if (value > 1) aboveOne += 1;
+      const folded = m > 0 ? value / (1 + value / m) : value;
+      if (folded > peakAfter) peakAfter = folded;
+      bytes[offset + channel] = Math.max(0, Math.min(255, Math.round(Math.min(1, folded) * 255)));
+    }
+    bytes[offset + 3] = 255;
+  }
+  return { bytes, peakBefore: peak, peakAfter, aboveOne: Math.floor(aboveOne / 3) };
+};
