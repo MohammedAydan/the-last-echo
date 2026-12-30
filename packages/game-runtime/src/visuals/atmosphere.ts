@@ -682,3 +682,112 @@ export const compressSkyHighlights = (source: Uint8Array, width: number, height:
   }
   return { bytes, peakBefore: peak, peakAfter, aboveOne: Math.floor(aboveOne / 3) };
 };
+
+export interface SkyGradeOptions {
+  /** Unit vector from the site toward the sun, which the horizon band follows. */
+  readonly direction: readonly [number, number, number];
+}
+
+export interface SkyGradeResult {
+  readonly bytes: Uint8Array;
+  /** Mean chroma (max-min over mean) per ten degrees of elevation, after. */
+  readonly chroma: readonly (readonly [number, number])[];
+  /** Mean luminance along the horizon, sunward and anti-sun, after. */
+  readonly horizon: readonly [number, number];
+}
+
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/**
+ * Gives the sky a hue that changes with altitude, and the sun's glow a band
+ * along the horizon.
+ *
+ * A desert dawn is not one ramp in brightness: it runs from a saturated blue
+ * overhead through a desaturated warm middle to a warm horizon, and the sun's
+ * glow spreads sideways along the horizon rather than sitting in a circle
+ * around the disc. The current sky is a value ramp with almost no chroma shift,
+ * which is most of why it reads as a gradient rather than as air.
+ *
+ * Both are edits to the linear texture before the cubemap exists: no pass, no
+ * draw call, no shader. The horizon band is added to the *sky only* - the fog
+ * takes its colour from the measured horizon band and must not inherit this, or
+ * the air and the sky become impossible to tell apart in one frame.
+ */
+export const gradeSky = (source: Uint8Array, width: number, height: number, options: SkyGradeOptions): SkyGradeResult => {
+  const bytes = new Uint8Array(source.length);
+  bytes.set(source);
+  const [dx, dy, dz] = options.direction;
+  const length = Math.hypot(dx, dy, dz) || 1;
+  const sunAzimuth = Math.atan2(dx / length, dz / length);
+  // Tint as a function of elevation: cool overhead, neutral at twenty degrees,
+  // warm at the horizon. Interpolated, never stepped, so it cannot band.
+  const tintFor = (elevationDeg: number): [number, number, number] => {
+    if (elevationDeg >= 45) return [0.9, 0.97, 1.12];
+    if (elevationDeg >= 20) {
+      const t = (elevationDeg - 20) / 25;
+      return [lerp(1, 0.9, t), lerp(1, 0.97, t), lerp(1, 1.12, t)];
+    }
+    if (elevationDeg >= 4) {
+      const t = (elevationDeg - 4) / 16;
+      return [lerp(1.07, 1, t), lerp(1, 1, t), lerp(0.92, 1, t)];
+    }
+    const t = Math.max(0, (elevationDeg + 6) / 10);
+    return [lerp(1.02, 1.07, t), 1, lerp(0.97, 0.92, t)];
+  };
+  // The glow along the horizon: warm, strongest toward the sun, spreading both
+  // ways and thinning as it rises.
+  const BAND = 0.085;
+  const chroma: [number, number][] = [];
+  const bands = new Map<number, { sum: number; n: number }>();
+  let sunSum = 0, sunN = 0, antiSum = 0, antiN = 0;
+  for (let y = 0; y < height; y += 1) {
+    const elevationRad = (0.5 - (y + 0.5) / height) * Math.PI;
+    const elevationDeg = (elevationRad * 180) / Math.PI;
+    const tint = tintFor(elevationDeg);
+    const rise = Math.exp(-Math.max(0, elevationDeg) / 2.6);
+    for (let x = 0; x < width; x += 1) {
+      const azimuth = ((x + 0.5) / width) * 2 * Math.PI - Math.PI;
+      // Angular distance from the sun's azimuth, 0 at the sun and pi opposite.
+      // The first version inverted this and put the band on the anti-sun side,
+      // which the measurement caught: sunward 0.688 against anti-sun 0.850.
+      const away = Math.abs(((azimuth - sunAzimuth + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI);
+      const along = Math.exp(-((away / 1.15) ** 2));
+      const glow = BAND * rise * (0.3 + 0.7 * along);
+      const offset = (y * width + x) * 4;
+      let lum = 0;
+      let spread = 0;
+      let min = 1;
+      let max = 0;
+      for (let channel = 0; channel < 3; channel += 1) {
+        const base = (bytes[offset + channel] as number) / 255;
+        const value = base * tint[channel]! + glow * (channel === 0 ? 1 : channel === 1 ? 0.86 : 0.68);
+        const stored = Math.max(0, Math.min(1, value));
+        bytes[offset + channel] = Math.round(stored * 255);
+        if (channel === 0) lum = 0.2126 * stored;
+        else if (channel === 1) lum += 0.7152 * stored;
+        else lum += 0.0722 * stored;
+        if (stored < min) min = stored;
+        if (stored > max) max = stored;
+      }
+      spread = max > 0 ? (max - min) / max : 0;
+      const band = Math.floor(elevationDeg / 10) * 10;
+      const entry = bands.get(band) ?? { sum: 0, n: 0 };
+      entry.sum += spread;
+      entry.n += 1;
+      bands.set(band, entry);
+      if (Math.abs(elevationDeg) < 2) {
+        if (away < 0.5) {
+          sunSum += lum;
+          sunN += 1;
+        } else if (away > 2.4) {
+          antiSum += lum;
+          antiN += 1;
+        }
+      }
+    }
+  }
+  for (const [band, entry] of [...bands.entries()].sort((a, b) => b[0] - a[0])) {
+    chroma.push([band, entry.sum / entry.n]);
+  }
+  return { bytes, chroma, horizon: [sunSum / Math.max(1, sunN), antiSum / Math.max(1, antiN)] };
+};
