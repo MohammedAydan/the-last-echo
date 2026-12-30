@@ -11,11 +11,15 @@ import type { AudioEventId, SurfaceType } from "@echo/shared-contracts";
 
 /** Surfaces with a recorded walk loop. A surface with no loop simply has no bed. */
 export const WALK_BEDS: Readonly<Partial<Record<SurfaceType, AudioEventId>>> = {
+  // Sand and stone are most of the level, and leaving them out is why footsteps
+  // read as clicks in a vacuum rather than as walking.
+  sand: "audio.surface.sand_walk" as AudioEventId,
+  stone: "audio.surface.stone_walk" as AudioEventId,
   rubble: "audio.surface.rubble_walk" as AudioEventId,
   debris: "audio.surface.debris_walk" as AudioEventId,
   gravel: "audio.surface.gravel_walk" as AudioEventId,
   wood: "audio.surface.wood_metal_walk" as AudioEventId,
-  metal: "audio.surface.wood_metal_walk" as AudioEventId,
+  metal: "audio.surface.metal_walk" as AudioEventId,
 };
 
 /** How long the bed takes to come up, and how long it holds after the last step. */

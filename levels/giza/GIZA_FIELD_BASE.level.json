@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "levelId": "GIZA_FIELD_BASE",
-  "displayName": "\u063a\u0628\u0627\u0631 \u0641\u0648\u0642 \u0627\u0644\u0647\u0636\u0628\u0629",
+  "displayName": "غبار فوق الهضبة",
   "worldBounds": {
     "x": 800,
     "y": 700,
@@ -18,7 +18,7 @@
     "position": [
       -2.5,
       1.8,
-      -7.0
+      -7
     ],
     "rotationY": 180
   },
@@ -65,7 +65,7 @@
       "position": [
         -17.5,
         0,
-        12.0
+        12
       ],
       "yaw": 74,
       "interactive": false,
@@ -75,7 +75,7 @@
       "id": "rocks_02",
       "asset": "env.rock.namaqualand_boulder_04",
       "position": [
-        29.0,
+        29,
         0,
         13.5
       ],
@@ -111,9 +111,9 @@
       "id": "trunk_02",
       "asset": "env.wood.dead_trunk",
       "position": [
-        -11,
+        -13.6,
         0,
-        17.5
+        18.6
       ],
       "yaw": 120,
       "interactive": false,
@@ -321,7 +321,7 @@
       ],
       "yaw": -14.4,
       "interactive": false,
-      "pitch": -0.0
+      "pitch": 0
     },
     {
       "id": "sandbag_10",
@@ -357,7 +357,7 @@
       ],
       "yaw": 0.2,
       "interactive": false,
-      "pitch": -0.0
+      "pitch": 0
     },
     {
       "id": "sandbag_13",
@@ -369,7 +369,7 @@
       ],
       "yaw": -12.6,
       "interactive": false,
-      "pitch": -1.0
+      "pitch": -1
     },
     {
       "id": "sandbag_14",
@@ -405,7 +405,7 @@
       ],
       "yaw": -5.1,
       "interactive": false,
-      "pitch": -1.0
+      "pitch": -1
     },
     {
       "id": "sandbag_17",
@@ -415,7 +415,7 @@
         0,
         0.85
       ],
-      "yaw": 11.0,
+      "yaw": 11,
       "interactive": false,
       "pitch": -0.3
     },
@@ -561,7 +561,7 @@
       ],
       "yaw": 7.7,
       "interactive": false,
-      "pitch": -2.0
+      "pitch": -2
     },
     {
       "id": "sandbag_30",
@@ -595,7 +595,7 @@
         0.13,
         0.88
       ],
-      "yaw": -8.0,
+      "yaw": -8,
       "interactive": false,
       "pitch": -1.5
     },
@@ -679,7 +679,7 @@
         0.13,
         0.88
       ],
-      "yaw": 8.0,
+      "yaw": 8,
       "interactive": false,
       "pitch": -0.8
     },
@@ -691,7 +691,7 @@
         0.13,
         0.88
       ],
-      "yaw": -5.0,
+      "yaw": -5,
       "interactive": false,
       "pitch": -1.2
     },
@@ -739,7 +739,7 @@
         0.13,
         0.88
       ],
-      "yaw": 15.0,
+      "yaw": 15,
       "interactive": false,
       "pitch": -1.4
     },
@@ -789,7 +789,7 @@
       ],
       "yaw": 2.2,
       "interactive": false,
-      "pitch": -2.0
+      "pitch": -2
     },
     {
       "id": "sandbag_49",
@@ -799,7 +799,7 @@
         0.13,
         0.88
       ],
-      "yaw": 14.0,
+      "yaw": 14,
       "interactive": false,
       "pitch": -0.3
     },
@@ -1027,7 +1027,7 @@
         0.28,
         0.91
       ],
-      "yaw": -2.0,
+      "yaw": -2,
       "interactive": false,
       "pitch": -1.8
     },
@@ -1077,7 +1077,7 @@
       ],
       "yaw": -12.3,
       "interactive": false,
-      "pitch": -1.0
+      "pitch": -1
     },
     {
       "id": "sandbag_73",
@@ -1173,7 +1173,7 @@
       ],
       "yaw": 7.7,
       "interactive": false,
-      "pitch": -1.0
+      "pitch": -1
     },
     {
       "id": "sandbag_81",
@@ -1185,7 +1185,7 @@
       ],
       "yaw": -0.8,
       "interactive": false,
-      "pitch": -0.0
+      "pitch": 0
     },
     {
       "id": "sandbag_82",
@@ -1253,7 +1253,7 @@
       "asset": "prop.crate.wooden_02",
       "position": [
         -3.6,
-        0.338,
+        0.42,
         13.85
       ],
       "yaw": 9,
@@ -1318,7 +1318,7 @@
       "asset": "prop.compass.brass_01",
       "position": [
         -1.3,
-        0.86,
+        0.9,
         11.85
       ],
       "yaw": 0,
@@ -1468,6 +1468,282 @@
       "scale": 1,
       "interactive": true,
       "interactionId": "take_pickaxe"
+    },
+    {
+      "id": "basket_01",
+      "asset": "prop.basket.woven_01",
+      "position": [
+        -1,
+        0,
+        12.9
+      ],
+      "yaw": 18,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "basket_02",
+      "asset": "prop.basket.woven_01",
+      "position": [
+        5.3,
+        0,
+        9.8
+      ],
+      "yaw": 60,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "litter_mallet_01",
+      "asset": "prop.tool.mallet_01",
+      "position": [
+        -1.86,
+        0,
+        10.62
+      ],
+      "yaw": 31,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "litter_mallet_02",
+      "asset": "prop.tool.mallet_01",
+      "position": [
+        -6.42,
+        0,
+        12.18
+      ],
+      "yaw": -14,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "litter_jug_metal_01",
+      "asset": "prop.jug.metal_01",
+      "position": [
+        -4.62,
+        0,
+        14.42
+      ],
+      "yaw": 17,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "litter_crockery_01",
+      "asset": "prop.crockery.jug_01",
+      "position": [
+        -0.88,
+        0,
+        12.94
+      ],
+      "yaw": -58,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "litter_vessel_01",
+      "asset": "prop.vessel.vase_01",
+      "position": [
+        -1.24,
+        0,
+        13.18
+      ],
+      "yaw": 73,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "litter_stool_01",
+      "asset": "prop.stool.folding_01",
+      "position": [
+        -2.36,
+        0,
+        11.16
+      ],
+      "yaw": -28,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "litter_rope_01",
+      "asset": "prop.rope.coil_01",
+      "position": [
+        -8.94,
+        0,
+        12.24
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "litter_rope_02",
+      "asset": "prop.rope.coil_01",
+      "position": [
+        -11.62,
+        0,
+        8.92
+      ],
+      "yaw": 37,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "lantern_table_01",
+      "asset": "prop.lantern.metal_01",
+      "position": [
+        -1.15,
+        0.92,
+        12.3
+      ],
+      "yaw": 24,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "lantern_tent_a",
+      "asset": "prop.lantern.metal_01",
+      "position": [
+        -5.85,
+        0,
+        9.1
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "lantern_trench",
+      "asset": "prop.lantern.metal_01",
+      "position": [
+        4.4,
+        0,
+        0.15
+      ],
+      "yaw": 12,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "crate_period_01",
+      "asset": "prop.crate.wooden_01",
+      "position": [
+        -3.1,
+        0,
+        13.7
+      ],
+      "yaw": 21,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "bucket_01",
+      "asset": "prop.bucket.wooden_01",
+      "position": [
+        0.7,
+        0,
+        11.2
+      ],
+      "yaw": 30,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "bucket_02",
+      "asset": "prop.bucket.wooden_01",
+      "position": [
+        2.5,
+        0,
+        6.3
+      ],
+      "yaw": 74,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "chair_01",
+      "asset": "prop.stool.folding_01",
+      "position": [
+        -2.6,
+        0,
+        11.2
+      ],
+      "yaw": 148,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "chair_02",
+      "asset": "prop.stool.folding_01",
+      "position": [
+        -0.7,
+        0,
+        10.8
+      ],
+      "yaw": 196,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "broom_01",
+      "asset": "prop.broom.wooden_01",
+      "position": [
+        -5.4,
+        0,
+        11.6
+      ],
+      "yaw": 35,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "stones_spoil_01",
+      "asset": "env.rock.namaqualand_boulder_02",
+      "position": [
+        24.5,
+        0,
+        14.2
+      ],
+      "yaw": 15,
+      "scale": 0.35,
+      "interactive": false
+    },
+    {
+      "id": "stones_spoil_02",
+      "asset": "env.rock.namaqualand_boulder_02",
+      "position": [
+        25.2,
+        0,
+        15.6
+      ],
+      "yaw": 80,
+      "scale": 0.35,
+      "interactive": false
+    },
+    {
+      "id": "stones_camp_01",
+      "asset": "env.rock.namaqualand_boulder_02",
+      "position": [
+        -9.4,
+        0,
+        13.2
+      ],
+      "yaw": 120,
+      "scale": 0.35,
+      "interactive": false
+    },
+    {
+      "id": "rope_coil_01",
+      "asset": "prop.rope.coil_01",
+      "position": [
+        18.4,
+        0,
+        0.1
+      ],
+      "yaw": 35,
+      "scale": 1,
+      "interactive": false
     }
   ],
   "structures": [
@@ -1551,7 +1827,7 @@
       "position": [
         19.5,
         0,
-        4.0
+        4
       ],
       "size": [
         7,
@@ -1730,9 +2006,9 @@
         14.6
       ],
       "size": [
-        3.0,
+        3,
         2.6,
-        3.0
+        3
       ],
       "yaw": 18,
       "model": "prop.tent.bell"
@@ -1746,9 +2022,9 @@
         6.2
       ],
       "size": [
-        3.0,
+        3,
         2.6,
-        3.0
+        3
       ],
       "yaw": -12,
       "model": "prop.tent.bell"
@@ -1757,9 +2033,9 @@
       "id": "canopy_mess",
       "kind": "canopy",
       "position": [
-        -4.0,
+        -4,
         0,
-        15.0
+        15
       ],
       "size": [
         5.2,
@@ -1835,7 +2111,7 @@
       "position": [
         -9.6,
         0,
-        8.0
+        8
       ],
       "size": [
         0.3,
@@ -1868,7 +2144,7 @@
         8.5
       ],
       "size": [
-        3.0,
+        3,
         2.2,
         4.4
       ],
@@ -1886,9 +2162,9 @@
       ],
       "profile": "desert_field",
       "position": [
-        12.0,
-        6.0,
-        7.0
+        12,
+        6,
+        7
       ]
     },
     {
@@ -1901,9 +2177,9 @@
       ],
       "profile": "camp_generator",
       "position": [
-        -6.0,
-        3.0,
-        11.0
+        -6,
+        3,
+        11
       ]
     },
     {
@@ -1916,8 +2192,8 @@
       ],
       "profile": "dig_trench",
       "position": [
-        -2.0,
-        4.0,
+        -2,
+        4,
         8.5
       ]
     }
@@ -1930,12 +2206,12 @@
     {
       "id": "pit_rim_n",
       "min": [
-        3.0,
+        3,
         0,
         0.85
       ],
       "max": [
-        21.0,
+        21,
         1.1,
         1.15
       ],
@@ -1946,24 +2222,24 @@
       "min": [
         20.85,
         0,
-        1.0
+        1
       ],
       "max": [
         21.15,
         1.1,
-        13.0
+        13
       ],
       "surface": "stone"
     },
     {
       "id": "pit_rim_s",
       "min": [
-        3.0,
+        3,
         0,
         12.85
       ],
       "max": [
-        21.0,
+        21,
         1.1,
         13.15
       ],
@@ -1977,7 +2253,7 @@
         6.65
       ],
       "max": [
-        3.0,
+        3,
         0.8,
         6.85
       ],
@@ -1991,7 +2267,7 @@
         10.15
       ],
       "max": [
-        3.0,
+        3,
         0.8,
         10.35
       ],
@@ -2014,12 +2290,12 @@
     {
       "id": "tent_a_body",
       "min": [
-        -9.0,
+        -9,
         0,
         8.5
       ],
       "max": [
-        -5.0,
+        -5,
         2.2,
         11.5
       ],
@@ -2058,7 +2334,7 @@
       "min": [
         -3.9,
         0,
-        7.0
+        7
       ],
       "max": [
         -2.9,
@@ -2086,12 +2362,12 @@
       "min": [
         19.5,
         0,
-        13.0
+        13
       ],
       "max": [
         26.5,
         1.6,
-        18.0
+        18
       ],
       "surface": "rubble"
     }
@@ -2106,28 +2382,16 @@
         12.6
       ],
       "loop": true,
-      "gainDb": -6,
-      "maxDistance": 26
-    },
-    {
-      "id": "camp_air",
-      "event": "audio.ambience.camp",
-      "position": [
-        -6.0,
-        0.6,
-        11.0
-      ],
-      "loop": true,
-      "gainDb": -9,
-      "maxDistance": 30
+      "gainDb": -10,
+      "maxDistance": 25
     },
     {
       "id": "wind_over_cut",
       "event": "audio.ambience.wind_open",
       "position": [
-        12.0,
+        12,
         1.6,
-        7.0
+        7
       ],
       "loop": true,
       "gainDb": -4,
@@ -2137,7 +2401,7 @@
       "id": "trench_mouth",
       "event": "audio.ambience.tunnel",
       "position": [
-        -8.0,
+        -8,
         0.4,
         8.5
       ],
@@ -2149,13 +2413,97 @@
       "id": "doorway_draught",
       "event": "audio.ambience.tunnel",
       "position": [
-        -8.0,
+        -8,
         -1.2,
         8.5
       ],
       "loop": true,
       "gainDb": -14,
       "maxDistance": 14
+    },
+    {
+      "id": "camp_voices",
+      "event": "audio.ambience.camp_murmur",
+      "position": [
+        -4,
+        1.2,
+        15
+      ],
+      "loop": true,
+      "gainDb": -16,
+      "maxDistance": 30
+    },
+    {
+      "id": "tent_a_flap",
+      "event": "audio.ambience.tent_flap",
+      "position": [
+        -10.2,
+        1.4,
+        14.6
+      ],
+      "loop": true,
+      "gainDb": -20,
+      "maxDistance": 18
+    },
+    {
+      "id": "tent_b_flap",
+      "event": "audio.ambience.tent_flap",
+      "position": [
+        -14,
+        1.4,
+        6.2
+      ],
+      "loop": true,
+      "gainDb": -20,
+      "maxDistance": 18
+    },
+    {
+      "id": "camp_fire",
+      "event": "audio.ambience.fire_camp",
+      "position": [
+        -6,
+        0.4,
+        12
+      ],
+      "loop": true,
+      "gainDb": -12,
+      "maxDistance": 20
+    },
+    {
+      "id": "table_paper",
+      "event": "audio.foley.paper",
+      "position": [
+        -1.6,
+        0.9,
+        12
+      ],
+      "loop": true,
+      "gainDb": -22,
+      "maxDistance": 12
+    },
+    {
+      "id": "camp_voice_a",
+      "event": "audio.ambience.camp_voice",
+      "position": [
+        -5.5,
+        1.2,
+        15
+      ],
+      "loop": false,
+      "gainDb": -18,
+      "maxDistance": 28
+    },
+    {
+      "id": "camp_voice_b",
+      "event": "audio.ambience.camp_voice",
+      "position": [
+        -2.5,
+        1.2,
+        15
+      ],
+      "loop": false,
+      "gainDb": -18,
+      "maxDistance": 32
     }
   ],
   "environment": {
@@ -2170,6 +2518,6 @@
       ]
     },
     "skyboxAsset": "sky.dawn.desert_01_groundclamp",
-    "shadowMinExtent": 0.25
+    "shadowMinExtent": 0.1
   }
 }

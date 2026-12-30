@@ -38,6 +38,18 @@ export interface FrameCost {
   readonly drawGroups: Record<string, number>;
   /** Entities that cast a shadow, grouped by name. */
   readonly shadowCasters: Record<string, number>;
+  /**
+   * For each caster the size rule kept: the extent it measured and where the
+   * measurement came from. A kept caster is a decision, and a decision without
+   * its number is an argument.
+   */
+  readonly casterMeasures: Record<string, { extent: number; source: string; parent: string }> | null;
+  /**
+   * Casters the size rule cleared that are casting anyway. A non-empty list here
+   * means something re-enabled them after the decision, or the decision never
+   * reached what draws.
+   */
+  readonly casterReenabled: string[];
   /** Enabled triangles per scene group. */
   readonly trianglesByGroup: Record<string, number>;
   /**
@@ -46,6 +58,36 @@ export interface FrameCost {
    * frame count wearing a tier's name, and it survived in reports for a day.
    */
   readonly tiers: Readonly<Record<string, number>> | null;
+  /**
+   * Which tier each entity is drawing, by entity id. The histogram above says
+   * how many props sit at each tier; this says which ones, so a claim about a
+   * named asset ("the rocks are on L1") can be read off the frame instead of
+   * inferred from a count.
+   */
+  readonly tierOf: Readonly<Record<string, number>> | null;
+  /**
+   * The camera pose this frame was drawn from: `spawn` for the pose the player
+   * judges the frame from, `edge` for the preset that sees the whole site, and
+   * `unknown` when the scene published nothing.
+   *
+   * Without it a cost file is two indistinguishable runs. The two poses do not
+   * cost the same - the sandbag row alone is 86 forward draws at spawn and one
+   * past its merge distance - so a diff between files taken from different
+   * poses reads as a regression that never happened.
+   */
+  readonly camera: string;
+  /** Which form the merged sandbag row was drawn in, and how many pieces it took. */
+  readonly rowMerge: RowMergeState;
+}
+
+/** Which form a merged row was drawn in this frame, as the scene published it. */
+export interface RowMergeState {
+  /** `near` draws the individual pieces, `merged` the batched form. */
+  readonly state: "near" | "merged" | "absent";
+  /** Enabled chunks of the batched form: one per material, or one per segment. */
+  readonly segments: number;
+  /** Enabled pieces of the individual form. */
+  readonly pieces: number;
 }
 
 /** How many frames the ring keeps. At 60 fps that is ten seconds. */
@@ -57,6 +99,10 @@ interface CostGlobal {
   /** Filled in by the LOD switch once it exists: entity id to tier. */
   __ECHO_TIER_OF__?: Record<string, number>;
   __ECHO_APP__?: { frameCount: number };
+  /** Published by the scene: the pose the frame is drawn from. */
+  __ECHO_CAMERA_POSE__?: string;
+  /** Published by the row switch: which form the merged rows are drawn in. */
+  __ECHO_ROW_MERGE__?: RowMergeState;
 }
 
 /** Bytes the browser fetched from the runtime asset tree. */
@@ -256,8 +302,17 @@ export const attachCostProbe = (app: {
       residentAssetBytes: fetchedAssetBytes(),
       drawGroups: meshInstancesByGroup(app.root),
       shadowCasters: shadowCasterGroups(app.root),
+      casterMeasures: (scope as unknown as { __ECHO_CASTER_MEASURES__?: Record<string, { extent: number; source: string; parent: string }> }).__ECHO_CASTER_MEASURES__ ?? null,
+      casterReenabled: (() => {
+        const cleared = (scope as unknown as { __ECHO_CASTER_CLEARED__?: string[] }).__ECHO_CASTER_CLEARED__ ?? [];
+        const casting = shadowCasterGroups(app.root);
+        return cleared.filter((name) => (casting[name.replace(/-\d+$/, "")] ?? 0) > 0);
+      })(),
       trianglesByGroup: trianglesByGroup(app.root),
       tiers,
+      tierOf: tierOf === undefined ? null : { ...tierOf },
+      camera: typeof scope.__ECHO_CAMERA_POSE__ === "string" ? scope.__ECHO_CAMERA_POSE__ : "unknown",
+      rowMerge: scope.__ECHO_ROW_MERGE__ ?? { state: "absent", segments: 0, pieces: 0 },
     };
     scope.__ECHO_COST__ = cost;
     frames.push(cost);

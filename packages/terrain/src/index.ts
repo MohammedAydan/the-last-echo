@@ -17,13 +17,17 @@ export {
 export { pitFloorHeight } from "./floor.js";
 export {
   buildClipmap,
+  buildClipmapLevel,
   clipmapStats,
+  placeLevels,
   levelLayout,
   DEFAULT_CLIPMAP,
   type ClipmapConfig,
   type ClipmapOptions,
   type ClipmapStats,
   type LevelGeometry,
+  type LevelPlacement,
+  type RecentreResult,
   type Rect,
 } from "./clipmap.js";
 export { createRipples, DEFAULT_RIPPLES, type RippleOptions } from "./ripples.js";

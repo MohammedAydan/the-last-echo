@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".types",
+    "tsBuildInfoFile": ".types/.tsbuildinfo",
+    "emitDeclarationOnly": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "red-evidence.ts"
+  ]
+}
