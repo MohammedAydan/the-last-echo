@@ -186,7 +186,18 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     color: new Color(1, 0.94, 0.88),
     // With an environment atlas lighting the scene, the sun is no longer the
     // only source: it is the key, not the whole exposure.
-    intensity: 1.05,
+    //
+    // 2.07, not 1.05, because the atlas' fill was scaled to 0.504 in the bake
+    // (`ATLAS_FILL_GAIN`, boot.ts). Measured contributions before: sun 0.373,
+    // atlas 0.700, fill 0.028, lit 1.101, shadow 0.728, lit-to-shadow 1.51. The
+    // fill scale takes the shadow side to 0.367, and this intensity takes the
+    // sun to 0.734 so the lit side stays at 1.101 and the ratio becomes 3.00.
+    // The lit side is deliberately unchanged: it is what keeps the exposure, the
+    // sky's own luma and the sunlit sand where they are, so the frame moves in
+    // one direction only. At a 22 degree sun, clear-sky diffuse is a tenth to a
+    // fifth of the global horizontal irradiance, which puts flat sand at 4 to 5:
+    // 3.00 is a step toward that, not past it.
+    intensity: 2.07,
     castShadows: true,
     shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
@@ -214,7 +225,11 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   fill.addComponent("light", {
     type: "directional",
     color: new Color(0.58, 0.62, 0.7),
-    intensity: 0.12,
+    // Scaled with the atlas (0.028 -> 0.014), because it is the same light: the
+    // sky's own cool fill, aimed from above and behind the sun. Moving one and
+    // not the other would change the shadow's hue as well as its level, and the
+    // hue is not what this change is about.
+    intensity: 0.06,
     castShadows: false,
   });
   // The same convention as the sun above: a directional light points along its
