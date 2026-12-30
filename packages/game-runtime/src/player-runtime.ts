@@ -112,6 +112,7 @@ export const createPlayerRuntime = (options: {
   // game and still pass.
   const built = buildPlayerWorld({
     structures: level.manifest.structures ?? [],
+    placed: level.entities.map((entity) => entity.id),
     colliders: level.manifest.colliders ?? [],
     props: level.entities.map((entity) => ({
       id: entity.id,

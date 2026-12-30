@@ -48,6 +48,14 @@ describe("temporary access", () => {
     const withStairs = { ...trench, id: "trench_stairs" } as StructureSpec;
     expect(temporaryAccess([withStairs])).toEqual([]);
   });
+
+  it("stops building when the real stairs arrive as a placed piece", () => {
+    // The kit's stairs are entities in the level, not structures. A rule that
+    // only looked at structures would never fire for them, and the temporary
+    // staircase would outlive the real one: two ways in, which is the failure
+    // the doc comment above warns about. This is the path that was missing.
+    expect(temporaryAccess([pit], ["masonry_stairs_pit_w"])).toEqual([]);
+  });
 });
 
 describe("climbing out of a cut", () => {

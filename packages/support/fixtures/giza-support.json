@@ -1468,15 +1468,25 @@
       "scale": 0.35
     },
     {
-      "id": "rope_coil_01",
-      "asset": "prop.rope.coil_01",
+      "id": "masonry_casing_lower",
+      "asset": "env.masonry.casing_block",
       "position": [
-        18.4,
-        0,
-        0.1
+        12,
+        -2.636,
+        3.765
       ],
-      "yaw": 35,
+      "yaw": 0,
       "scale": 1
+    },
+    {
+      "id": "masonry_casing_upper",
+      "asset": "env.masonry.casing_block",
+      "position": [
+        12,
+        -1.176,
+        3.043
+      ],
+      "yaw": 0
     }
   ],
   "structures": [

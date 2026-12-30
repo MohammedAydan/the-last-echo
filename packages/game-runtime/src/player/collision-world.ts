@@ -34,12 +34,15 @@ import {
   wallColliders,
   type PlacedProp,
 } from "@echo/support";
+import { entityPiece } from "@echo/masonry";
 
 /** A prop as the level places it, with the size its asset was measured at. */
 export interface PlacedPropInput extends PlacedProp {}
 
 export interface PlayerWorldInput {
   readonly structures: readonly StructureSpec[];
+  /** Ids of the pieces the level places, so a kit piece can contribute its own boxes. */
+  readonly placed?: readonly string[];
   readonly colliders: readonly ColliderSpec[];
   readonly props: readonly PlacedPropInput[];
   /** The surface under a point: the one the props rest on and the player walks on. */
@@ -94,12 +97,27 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
   // A temporary way down into the excavation until the stone stairs land. It is
   // generated from the level's own structure rectangle and it disappears on its
   // own the moment the level contains the real stairs.
-  const access = temporaryAccess(input.structures).map((box) => ({
+  const placed = input.placed ?? [];
+  const access = temporaryAccess(input.structures, placed).map((box) => ({
     id: box.id,
     min: box.min,
     max: box.max,
     surface: "stone" as const,
   }));
+  // The kit's pieces bring their own boxes, generated from the same parameters as
+  // the meshes they draw with. That is the whole point of them: the stair a player
+  // walks is the stair that is drawn, by construction rather than by agreement.
+  const kit = placed
+    .map((id) => entityPiece(id))
+    .filter((piece): piece is NonNullable<ReturnType<typeof entityPiece>> => piece !== undefined)
+    .flatMap((piece) =>
+      piece.colliders.map((box) => ({
+        id: `${piece.id}_collider`,
+        min: box.min,
+        max: box.max,
+        surface: "stone" as const,
+      })),
+    );
   // Props are colliders too, from the size each asset's GLB was measured at. The
   // base of a prop is the surface it stands on, not the manifest's y, which is an
   // offset above it: the same rule the renderer places them by.
@@ -157,6 +175,7 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
     ...authored,
     ...walls,
     ...access,
+    ...kit,
     ...wallsMerged.map((wall) => ({ id: wall.id, min: wall.min, max: wall.max, surface: wall.surface })),
   ];
   const ramps: readonly RampCollider[] = structureCollision.ramps;
