@@ -50,6 +50,7 @@ import {
 } from "./visuals/materials.js";
 import { GROUND_WEIGHT_METRES, groundWeightTexture } from "./visuals/ground-weight.js";
 import { apronWeight } from "./visuals/ground-apron.js";
+import { createTexture } from "./visuals/textures.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -454,9 +455,16 @@ export const buildScene = (
   // silently: a blend with a zero weight looks exactly like a blend nobody asked
   // for.
   const apronAt = (x: number, z: number): number => apronWeight(cuts, x, z);
+  // A capture arm that takes the weight out of the picture without touching the
+  // material: `?weight=white` installs a 1x1 white map in the aoMap slot, so every
+  // pixel reads setWeight 1 and the detail slot cannot reach the frame at all.
+  const weightPinned =
+    typeof location !== "undefined" && new URLSearchParams(location.search).get("weight") === "white";
   setGroundWeightMap(
     plateauMaterial,
-    groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }, apronAt),
+    weightPinned
+      ? createTexture(app, 1, new Uint8ClampedArray([255, 255, 255, 255]))
+      : groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }, apronAt),
     CAMP_CENTRE,
     GROUND_WEIGHT_METRES,
   );

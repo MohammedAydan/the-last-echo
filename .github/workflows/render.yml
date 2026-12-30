@@ -91,12 +91,13 @@ jobs:
       - name: Capture the trench pose
         run: |
           set -euo pipefail
-          pnpm shots -- --from 11 --to 11 --post 0 2>&1 | tee reports/capture-11.txt
+          pnpm shots -- --from 11 --to 11 --post 0 --prefix weight-live 2>&1 | tee reports/capture-11-live.txt
+          pnpm shots -- --from 11 --to 11 --post 0 --weight white --prefix weight-pinned 2>&1 | tee reports/capture-11-pinned.txt
 
       - name: Assert the frame exists
         run: |
           set -eu
-          for frame in reports/giza-11-trench.png; do
+          for frame in reports/weight-live-11-trench.png reports/weight-pinned-11-trench.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done

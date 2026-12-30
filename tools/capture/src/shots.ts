@@ -108,6 +108,13 @@ const postQuery = flag("post") ? "&post=1" : "";
  */
 const keepHud = argument("hud", "0") === "1";
 /**
+ * `--weight white` appends `weight=white`, which installs a 1x1 white map in the
+ * ground's aoMap slot so every pixel reads setWeight 1 and the detail slot cannot
+ * reach the frame. One flag on the same arm, so the pair differs by nothing else.
+ */
+const weightArm = argument("weight", "");
+const weightQuery = weightArm === "" ? "" : `&weight=${weightArm}`;
+/**
  * Hide the player's own figure, keeping the camera exactly where it was asked to
  * stand.
  *
@@ -255,7 +262,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}${weightQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
