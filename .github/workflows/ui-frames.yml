@@ -5,6 +5,12 @@ name: UI frames
 # the software rasteriser, and a capture tool that outlives its own shell is a
 # tool that reports nothing. The runner has the memory and the time, and a frame
 # from CI is one anyone can reproduce from the commit it names.
+#
+# One screen per job rather than six in a row. A frame measures about 12.5 s to
+# shoot under SwiftShader and the boot before it is minutes; a single job doing
+# six of them in sequence is one slow frame away from losing the whole set, and
+# when it fails it fails without saying which screen. A matrix fails on the
+# screen it names and the other five still land.
 on:
   workflow_dispatch:
   pull_request:
@@ -20,11 +26,39 @@ concurrency:
   group: ui-frames-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
-  frames:
-    name: Photograph every screen on Giza
+  frame:
+    name: Frame — ${{ matrix.frame.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        frame:
+          - name: title
+            args: --level giza/GIZA_FIELD_BASE.level.json --screens title --prefix giza-title
+          - name: menu
+            args: --level giza/GIZA_FIELD_BASE.level.json --screens menu --prefix giza-menu
+          - name: paused
+            args: --level giza/GIZA_FIELD_BASE.level.json --screens paused --prefix giza-paused
+          - name: settings
+            args: --level giza/GIZA_FIELD_BASE.level.json --screens settings --prefix giza-settings
+          # The loading screen exists only while the level is booting, so it is
+          # photographed before the boot can finish and never waits for ready.
+          - name: loading
+            args: --loading 1 --level giza/GIZA_FIELD_BASE.level.json --delay 6000 --prefix giza
+          # The HUD over the level the player stands in, from a named viewpoint,
+          # so an interface frame and a level frame are the same camera.
+          - name: playing
+            args: --level giza/GIZA_FIELD_BASE.level.json --screens playing --prefix giza-playing --viewpoint 01-arrival
+          # The puzzle level has the interactables and the dialogue, so the HUD
+          # is shot there too: prompt, subtitles and the recorder in reach.
+          - name: hud
+            args: --level test/ECHO_PUZZLES.level.json --screens playing --prefix giza-hud
     env:
       ECHO_CHROME_PATH: /usr/bin/google-chrome
     steps:
@@ -40,77 +74,71 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Production web build
         run: pnpm build
-
-      # One browser session per screen, so a failure names the screen it failed
-      # on rather than the batch it was part of.
-      - name: Title, menu, pause, settings on Giza
+      - name: Shoot ${{ matrix.frame.name }}
         run: |
           set -euo pipefail
-          for screen in title menu paused settings; do
-            pnpm ui:shots -- --level giza/GIZA_FIELD_BASE.level.json \
-              --screens "$screen" --prefix "giza-$screen" 2>&1 | tee "reports/ui-$screen.txt"
-          done
+          pnpm ui:shots -- ${{ matrix.frame.args }} 2>&1 | tee "reports/ui-${{ matrix.frame.name }}.txt"
 
-      # The loading screen exists only while the level is booting, so it is its
-      # own run and it is photographed before the boot can finish.
-      - name: Loading, on the real boot
-        run: |
-          set -euo pipefail
-          pnpm ui:shots -- --loading 1 --level giza/GIZA_FIELD_BASE.level.json \
-            --delay 6000 --prefix "giza" 2>&1 | tee reports/ui-loading.txt
-
-      # The HUD over the level the player actually stands in, from a named
-      # viewpoint: the same camera a viewpoint capture uses, with its eye
-      # derived from the runtime's ground, so the interface frame and the level
-      # frame can be laid side by side and are the same place.
-      - name: HUD on Giza, from the arrival viewpoint
-        run: |
-          set -euo pipefail
-          pnpm ui:shots -- --level giza/GIZA_FIELD_BASE.level.json \
-            --screens playing --prefix "giza-playing" --viewpoint 01-arrival 2>&1 | tee reports/ui-playing.txt
-
-      # The HUD needs a level with interactables and dialogue in front of the
-      # camera; the puzzle level is the one that has them.
-      - name: HUD on the puzzle level
-        run: |
-          set -euo pipefail
-          pnpm ui:shots -- --level test/ECHO_PUZZLES.level.json \
-            --screens playing --prefix "giza-hud" 2>&1 | tee reports/ui-hud.txt
-
-      - name: Assert every frame exists and is not empty
+      # A frame is only evidence if it says what produced it: the commit, the
+      # level, the camera and the ground under it, and the post state.
+      - name: Assert the frame and its manifest
         run: |
           set -eu
-          for frame in giza-title-title giza-menu-menu giza-paused-paused giza-settings-settings giza-loading giza-playing-playing giza-hud-playing; do
-            path="reports/$frame.png"
-            if [ ! -s "$path" ]; then
-              echo "::error::missing or empty frame: $path"
-              ls -la reports | tail -20
-              exit 1
-            fi
-            echo "$frame: $(wc -c < "$path") bytes"
-          done
-
-      # Every frame travels with the facts that make it evidence: the commit it
-      # was taken from, the level, the pose, the eye and the post state. A frame
-      # without its manifest is a picture, and a picture cannot be compared to
-      # another picture across a camera convention change.
-      - name: Assert every frame carries its manifest
-        run: |
-          set -eu
-          for manifest in giza-title giza-menu giza-paused giza-settings giza giza-playing giza-hud; do
-            path="reports/$manifest-manifest.json"
-            if [ ! -s "$path" ]; then
-              echo "::error::missing manifest: $path"
-              ls -la reports
-              exit 1
-            fi
-            echo "$manifest: $(jq -c '.frames[] | {screen, build, viewpoint, paused}' "$path")"
-          done
+          shot=$(ls reports/*.png | head -1)
+          manifest=$(ls reports/*-manifest.json | head -1)
+          if [ ! -s "$shot" ]; then echo "::error::no frame written"; ls -la reports; exit 1; fi
+          if [ ! -s "$manifest" ]; then echo "::error::no manifest written"; ls -la reports; exit 1; fi
+          echo "frame: $shot ($(wc -c < "$shot") bytes)"
+          jq -c '.frames[] | {screen, build, level, viewpoint, camera, ground, paused}' "$manifest"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ui-frames
+          name: ui-frame-${{ matrix.frame.name }}
           path: |
             reports/*.png
             reports/*-manifest.json
+            reports/ui-${{ matrix.frame.name }}.txt
+          if-no-files-found: error
+
+  attach:
+    name: Attach the frames to the pull request
+    needs: frame
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ui-frame-*
+          merge-multiple: true
+          path: frames
+      - name: Summarise what landed
+        run: |
+          set -eu
+          ls -la frames || true
+          {
+            echo "## UI frames"
+            echo
+            echo "Shot on \`${{ github.sha }}\` — one job per screen."
+            echo
+            echo "| frame | bytes | level | camera y | ground | paused |"
+            echo "|---|---|---|---|---|---|"
+            for manifest in frames/*-manifest.json; do
+              [ -e "$manifest" ] || continue
+              jq -r '.frames[] | "| \(.screen) | \(.file | split("/") | last) | \(.level) | \(.camera[1] // "-") | \(.ground // "-") | \(.paused) |"' "$manifest"
+            done
+            echo
+            echo "Every frame and its manifest are attached to this run as \`ui-frame-<screen>\` artifacts:"
+            echo
+            echo "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > summary.md
+          cat summary.md
+      - name: Comment on the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file summary.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-frames-summary
+          path: summary.md
           if-no-files-found: error
