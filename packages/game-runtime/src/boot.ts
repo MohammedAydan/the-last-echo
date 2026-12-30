@@ -597,7 +597,12 @@ const loadSkyTextures = async (
     magFilter: FILTER_LINEAR,
   });
   skyboxTexture?.upload();
-  const skybox = EnvLighting.generateSkyboxCubemap(skyboxTexture ?? skyboxPre.texture);
+  // 512, not the default quarter of the source width (256). A 256 face is 0.35
+  // degrees per texel and 5.6 pixels at the shipping camera, which is a visible
+  // grid in a smooth gradient: the sky is magnified across the whole upper half
+  // of the frame, so its texel pitch is a screen-space artefact. 512 halves
+  // that to 2.8 pixels for 6 MB of VRAM.
+  const skybox = EnvLighting.generateSkyboxCubemap(skyboxTexture ?? skyboxPre.texture, 512);
   (globalThis as { __ECHO_SKY_FOLD__?: unknown }).__ECHO_SKY_FOLD__ = folded === null
     ? null
     : { peakBefore: folded.peakBefore, peakAfter: folded.peakAfter, aboveOne: folded.aboveOne };

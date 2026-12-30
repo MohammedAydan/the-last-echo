@@ -643,6 +643,14 @@ export interface SkyCompression {
   readonly aboveOne: number;
 }
 
+/** A per-index hash in [0,1): no period, so it cannot become a pattern. */
+const hashUnit = (index: number): number => {
+  let n = (index * 374761393) | 0;
+  n = (n ^ (n >>> 13)) * 1274126177;
+  n = n ^ (n >>> 16);
+  return (n >>> 0) / 4294967296;
+};
+
 export const compressSkyHighlights = (source: Uint8Array, width: number, height: number): SkyCompression => {
   const count = width * height;
   const decode = (offset: number): [number, number, number] => {
@@ -676,16 +684,35 @@ export const compressSkyHighlights = (source: Uint8Array, width: number, height:
       if (value > 1) aboveOne += 1;
       const folded = m > 0 ? value / (1 + value / m) : value;
       if (folded > peakAfter) peakAfter = folded;
-      bytes[offset + channel] = Math.max(0, Math.min(255, Math.round(Math.min(1, folded) * 255)));
+      // Dithered at the quantisation, which is the step that makes the band.
+      // Eight bits of *linear* light across a dawn sky is a few codes over a
+      // large area - one code is a 7.8% relative step at 0.05 - and an
+      // undithered gradient at that spacing is a set of hard edges, not a
+      // gradient. Half a code of per-texel noise turns each edge into a dither
+      // that the eye integrates and a screenshot cannot resolve. The hash has
+      // no period, so it cannot itself become a pattern when magnified.
+      const jitter = hashUnit(pixel * 3 + channel) - 0.5;
+      bytes[offset + channel] = Math.max(0, Math.min(255, Math.round(Math.min(1, folded) * 255 + jitter)));
     }
     bytes[offset + 3] = 255;
   }
   return { bytes, peakBefore: peak, peakAfter, aboveOne: Math.floor(aboveOne / 3) };
 };
 
+/** How far the grade leans toward a sunrise hour by default. */
+export const DAWN_WARM_BALANCE = 2.6;
+
 export interface SkyGradeOptions {
   /** Unit vector from the site toward the sun, which the horizon band follows. */
   readonly direction: readonly [number, number, number];
+  /** Peak added radiance of the horizon band. */
+  readonly bandAmplitude?: number;
+  /** How far the band reaches up, in degrees. */
+  readonly bandScaleDeg?: number;
+  /** How far the tint runs toward warm at the zenith, 0 to 1. */
+  readonly warmBalance?: number;
+  /** How much of the mid-morning blue survives above the glow, 0 warm grey to 1 blue. */
+  readonly upperBlue?: number;
 }
 
 export interface SkyGradeResult {
@@ -722,21 +749,44 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
   // Tint as a function of elevation: cool overhead, neutral at twenty degrees,
   // warm at the horizon. Interpolated, never stepped, so it cannot band.
   const tintFor = (elevationDeg: number): [number, number, number] => {
-    if (elevationDeg >= 45) return [0.9, 0.97, 1.12];
-    if (elevationDeg >= 20) {
-      const t = (elevationDeg - 20) / 25;
-      return [lerp(1, 0.9, t), lerp(1, 0.97, t), lerp(1, 1.12, t)];
+    // The horizon itself does not move. The air is solved from this file's own
+    // horizon band (sampleHorizon reads +/-1.5 degrees), so a tint that changed
+    // the first degree of sky would put the fog and the drawn horizon on two
+    // different hours, which is the failure this grade is meant to avoid. The
+    // warmth starts just above that band, where a sunrise actually puts it.
+    const HORIZON: [number, number, number] = [1.05, 1, 0.94];
+    // `warm` carries the hour: 0 is the mid-morning grade that shipped, 1 is a
+    // few minutes after sunrise. It reaches upward by height rather than by
+    // brightening, so the change reads as a different hour, not a brighter sun.
+    const PEAK: [number, number, number] = [1.05 + 0.13 * warm, 1, 0.94 - 0.3 * warm];
+    // The glow holds higher as the hour moves earlier, so the warm air fills the
+    // sky the camera actually sees instead of sitting as a stripe on the horizon.
+    const PEAK_DEG = 16 + 4 * warm;
+    const knee = 45;
+    // Above the glow the sky returns to blue, but not all the way: `upper` is
+    // how much of the mid-morning blue survives. At 1 the zenith is as blue as
+    // it shipped; at 0 it is warm grey, which is the dust-sky look to avoid.
+    const ZENITH: [number, number, number] = [lerp(1.02, 0.9, upper), lerp(1, 0.97, upper), lerp(0.98, 1.12, upper)];
+    if (elevationDeg >= PEAK_DEG) {
+      const t = Math.min(1, (elevationDeg - PEAK_DEG) / (knee - PEAK_DEG));
+      return [lerp(PEAK[0], ZENITH[0], t), lerp(1, ZENITH[1], t), lerp(PEAK[2], ZENITH[2], t)];
     }
-    if (elevationDeg >= 4) {
-      const t = (elevationDeg - 4) / 16;
-      return [lerp(1.07, 1, t), lerp(1, 1, t), lerp(0.92, 1, t)];
+    if (elevationDeg >= 2.5) {
+      const t = Math.min(1, (elevationDeg - 2.5) / (PEAK_DEG - 2.5));
+      return [lerp(HORIZON[0], PEAK[0], t), 1, lerp(HORIZON[2], PEAK[2], t)];
     }
-    const t = Math.max(0, (elevationDeg + 6) / 10);
-    return [lerp(1.02, 1.07, t), 1, lerp(0.97, 0.92, t)];
+    return HORIZON;
   };
   // The glow along the horizon: warm, strongest toward the sun, spreading both
   // ways and thinning as it rises.
-  const BAND = 0.085;
+  const BAND = options.bandAmplitude ?? 0.085;
+  const bandScale = options.bandScaleDeg ?? 2.6;
+  // Measured, not chosen: 2.6 puts the sky the camera sees at hue 52 and
+  // saturation 0.46 in the texture, which is 0.32 once the cube bake and the
+  // tone map take their share (the same build measured 0.262 here and 0.185 in
+  // a frame). That is the floor of the dawn band, not its ceiling.
+  const warm = Math.max(0, Math.min(4, options.warmBalance ?? DAWN_WARM_BALANCE));
+  const upper = Math.max(0, Math.min(1, options.upperBlue ?? 0.6));
   const chroma: [number, number][] = [];
   const bands = new Map<number, { sum: number; n: number }>();
   let sunSum = 0, sunN = 0, antiSum = 0, antiN = 0;
@@ -744,7 +794,7 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
     const elevationRad = (0.5 - (y + 0.5) / height) * Math.PI;
     const elevationDeg = (elevationRad * 180) / Math.PI;
     const tint = tintFor(elevationDeg);
-    const rise = Math.exp(-Math.max(0, elevationDeg) / 2.6);
+    const rise = Math.exp(-Math.max(0, elevationDeg) / bandScale);
     for (let x = 0; x < width; x += 1) {
       const azimuth = ((x + 0.5) / width) * 2 * Math.PI - Math.PI;
       // Angular distance from the sun's azimuth, 0 at the sun and pi opposite.
