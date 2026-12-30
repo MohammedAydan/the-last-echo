@@ -35,6 +35,14 @@ export interface RecorderPanelView {
 export interface RecorderPanel {
   readonly element: HTMLElement;
   render(view: RecorderPanelView): void;
+  /**
+   * The panel is the calibration surface, and calibration is something a player
+   * does deliberately: it opens on the recorder key and closes again. The
+   * resting HUD carries the two things the mechanic runs on, so the panel is
+   * closed by default rather than permanently over a third of the world.
+   */
+  setOpen(open: boolean): void;
+  isOpen(): boolean;
 }
 
 export const createRecorderPanel = (
@@ -47,6 +55,8 @@ export const createRecorderPanel = (
 ): RecorderPanel => {
   const panel = el(doc, "div", "e-panel e-recorder");
   panel.id = "echo-recorder";
+  let open = false;
+  panel.hidden = true;
   panel.append(...ticks(doc));
 
   const head = el(doc, "div", "e-strip__head");
@@ -96,6 +106,11 @@ export const createRecorderPanel = (
 
   return {
     element: panel,
+    setOpen: (next: boolean) => {
+      open = next;
+      panel.hidden = !next;
+    },
+    isOpen: () => open,
     render: (view) => {
       stateLine.textContent = `${view.state} · ${view.filter}`;
       meter.set(view.level);
