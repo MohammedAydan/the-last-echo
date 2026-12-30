@@ -418,17 +418,79 @@ export const groundMacroTexture = (app: Application, size = 256): Texture => {
 };
 
 /**
+ * The gloss chunk with the macro tint folded in.
+ *
+ * A copy of the engine's own chunk rather than a rewrite: everything here that is
+ * not the last block has to keep doing exactly what the standard material did, or
+ * the ground loses its roughness map or its invert and nobody knows why. The added
+ * block shifts glossiness by the same signed offset the albedo uses, so dry and
+ * packed patches have different sheen across the same 3.2 m field - which is the
+ * other half of why the ground read as one material everywhere.
+ */
+const MACRO_GROUND_GLOSS = `
+#ifdef STD_GLOSS_CONSTANT
+uniform float material_gloss;
+#endif
+
+uniform sampler2D uMacroTint;
+uniform float uMacroStrength;
+
+void getGlossiness() {
+    dGlossiness = 1.0;
+
+    #ifdef STD_GLOSS_CONSTANT
+    dGlossiness *= material_gloss;
+    #endif
+
+    #ifdef STD_GLOSS_TEXTURE
+    dGlossiness *= texture2DBias({STD_GLOSS_TEXTURE_NAME}, {STD_GLOSS_TEXTURE_UV}, {STD_TEXTURE_BIAS}).{STD_GLOSS_TEXTURE_CHANNEL};
+    #endif
+
+    #ifdef STD_GLOSS_VERTEX
+    dGlossiness *= saturate(vVertexColor.{STD_GLOSS_VERTEX_CHANNEL});
+    #endif
+
+    #ifdef STD_GLOSS_INVERT
+    dGlossiness = 1.0 - dGlossiness;
+    #endif
+
+    if (uMacroStrength > 0.0) {
+        vec2 macroUv = vec2(-{STD_GLOSS_TEXTURE_UV}.y, {STD_GLOSS_TEXTURE_UV}.x) * 0.375;
+        float tint = texture2DBias(uMacroTint, macroUv, 0.0).r - 0.5;
+        // Glossiness, so a positive offset is a smoother patch: about 0.12 of
+        // roughness across the full range of the tint.
+        dGlossiness = clamp(dGlossiness + tint * 0.35, 0.05, 0.98);
+    }
+
+    dGlossiness += 0.0000001;
+}
+`;
+
+/**
+ * One switch for every chunk this file overrides on the ground.
+ *
+ * False installs nothing: the material keeps the engine's own chunks and the
+ * ground renders exactly as it did before any of this existed. A capture that
+ * rejects the idea is one line to answer, not a revert.
+ */
+export const GROUND_MACRO_ENABLED = true;
+
+/**
  * Bind the macro tint to a two-set ground material.
  *
  * One texture, one uniform, no extra draw and no extra sample in the common case:
  * the chunk skips the fetch entirely when the strength is zero.
  */
-export const installGroundMacro = (app: Application, material: StandardMaterial): Texture => {
+export const installGroundMacro = (app: Application, material: StandardMaterial): Texture | null => {
+  if (!GROUND_MACRO_ENABLED) return null;
   const texture = groundMacroTexture(app);
   // 3.2 m a repeat, expressed in the same world-metre uv the tile uses: the chunk
   // multiplies the uv by 0.375, which is 1.2 / 3.2.
   material.setParameter("uMacroTint", texture);
   material.setParameter("uMacroStrength", 1);
+  // The gloss override rides the same binding and the same guard: with the
+  // strength at zero its block is skipped and the chunk is the engine's own.
+  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("gloss", MACRO_GROUND_GLOSS);
   material.update();
   return texture;
 };
