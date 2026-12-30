@@ -52,10 +52,47 @@ jobs:
         run: |
           set -eu
           git fetch origin main:refs/remotes/origin/main
-          if ! git merge-base --is-ancestor origin/main HEAD; then
+          if git merge-base --is-ancestor origin/main HEAD; then
+            exit 0
+          fi
+          # A dispatch run checks out the branch alone, and main moves while the
+          # run waits in the queue - four dispatches today failed this check after
+          # fifteen minutes of queueing, each one wasted. A pull_request run is
+          # immune because it renders GitHub's merge commit, which contains main
+          # by construction.
+          #
+          # So a dispatch run now does the same thing locally: merge main into the
+          # branch and render that. The frame is then about main plus this branch,
+          # which is what a reviewer would get anyway, and the capture stamps the
+          # merge commit rather than the branch head. A conflict still fails
+          # loudly, because a conflict is a real reason not to render.
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
             echo "::error::HEAD $(git rev-parse --short HEAD) does not contain origin/main; this render would describe a stale tree"
             exit 1
           fi
+          git config user.name "render"
+          git config user.email "render@invalid"
+          if ! git merge --no-edit origin/main; then
+            echo "::error::main does not merge cleanly into $(git rev-parse --short HEAD); resolve it rather than rendering a guess"
+            exit 1
+          fi
+          echo "::notice::rendered $(git rev-parse --short HEAD), which is this branch merged with origin/main"
+
+      # A cancelled or failed run must have nothing to publish. The cost step
+      # already deletes reports/cost.jsonl before it measures, which works
+      # whenever that step runs - and does nothing when the job is cancelled
+      # before it, because the upload below is `if: always()` and then ships the
+      # file committed in the repository. That is exactly the stale artifact that
+      # a cost file is impossible to tell from a measurement.
+      #
+      # So the file is removed here, at the start, before any capture: a run that
+      # never measures has nothing to upload, and the absence is the failure.
+      - name: Clear any committed cost artifact
+        run: |
+          set -eu
+          rm -f reports/cost.jsonl reports/cost.txt reports/cost-*.jsonl reports/cost-*.txt
+          date +%s > "$RUNNER_TEMP/run-start"
+          echo "::notice::cost artifacts cleared; this run started at $(cat "$RUNNER_TEMP/run-start")"
 
       - uses: pnpm/action-setup@v4
         with:
@@ -250,6 +287,25 @@ jobs:
 
       # No `if-no-files-found: warn` silence here: when the measurement failed,
       # the log says why and there is deliberately no jsonl beside it.
+      # The guard does not depend on the step order being right: a cost file that
+      # predates this run is refused and removed, so the upload cannot publish it.
+      - name: Assert the cost file is from this run
+        if: always()
+        run: |
+          set -eu
+          if [ ! -f reports/cost.jsonl ]; then
+            echo "::warning::no cost measurement in this run"
+            exit 0
+          fi
+          started=$(cat "$RUNNER_TEMP/run-start")
+          written=$(stat -c %Y reports/cost.jsonl)
+          if [ "$written" -lt "$started" ]; then
+            echo "::error::reports/cost.jsonl predates this run; it is a committed file, not a measurement"
+            rm -f reports/cost.jsonl reports/cost.txt
+            exit 1
+          fi
+          echo "::notice::cost.jsonl written $(date -d @"$written" -u +%H:%M:%SZ), this run started $(date -d @"$started" -u +%H:%M:%SZ)"
+
       - name: Upload the cost counters
         if: always()
         uses: actions/upload-artifact@v4
