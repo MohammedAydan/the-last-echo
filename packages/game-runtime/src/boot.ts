@@ -19,8 +19,8 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { compressSkyHighlights, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
-import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE } from "./visuals/site.js";
+import { bakeSunIntoEquirect, compressSkyHighlights, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
@@ -553,11 +553,21 @@ const loadSkyTextures = async (
   const folded = skyboxPre.bytes.length === skyboxPre.width * skyboxPre.height * 4
     ? compressSkyHighlights(skyboxPre.bytes, skyboxPre.width, skyboxPre.height)
     : null;
-  const skyboxTexture = folded === null ? skyboxPre.texture : new Texture(app.graphicsDevice, {
+  // The sun goes into the sky rather than in front of it: a disc with limb
+  // darkening and a continuous aureole, baked before the cubemap exists, so the
+  // falloff is a curve by construction and the brightest thing in the frame is
+  // subject to the same fold and the same compose pass as the rest of it.
+  const sunlit = folded === null
+    ? null
+    : bakeSunIntoEquirect(folded.bytes, skyboxPre.width, skyboxPre.height, {
+        direction: sunDirection(),
+        horizonLuminance: 0.88,
+      });
+  const skyboxTexture = sunlit === null ? skyboxPre.texture : new Texture(app.graphicsDevice, {
     name: "sky-drawn-folded",
     width: skyboxPre.width,
     height: skyboxPre.height,
-    levels: [folded.bytes],
+    levels: [sunlit.bytes],
     format: PIXELFORMAT_RGBA8,
     // Linear 8-bit, already folded: no RGBE decode on the way in, which is
     // the default type for an RGBA8 texture.
