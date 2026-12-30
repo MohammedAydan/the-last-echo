@@ -272,6 +272,15 @@ const main = async (): Promise<void> => {
         );
         await page.waitForTimeout(400);
       }
+      // A screen that is dismissed has to take its layers with it. A scrim left
+      // in the DOM dims everything after it, and the frame still looks plausible
+      // - this is the assertion that turns that into a failure.
+      const leftover = (await page.evaluate(
+        () => document.querySelectorAll(".e-scrim").length,
+      )) as number;
+      if (leftover > 0 && screen !== "menu" && screen !== "paused" && screen !== "settings") {
+        throw new Error(`${String(leftover)} scrim layer(s) left in the DOM on the ${screen} screen`);
+      }
       await page.evaluate((panelVisible: boolean) => {
         // The panel is #echo-recorder: the ported component kept the legacy id
         // so the deaf-playthrough check can still drive it.

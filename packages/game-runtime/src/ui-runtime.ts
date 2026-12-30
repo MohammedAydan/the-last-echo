@@ -23,6 +23,7 @@ import {
   initialUiState,
   installStyles,
   reduceUiState,
+  screenHasScrim,
   strings,
   type SettingsScreen,
   type UiScreen,
@@ -209,9 +210,24 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     );
   };
 
+  /**
+   * Everything render() put on the root, so clear() can take it off again.
+   *
+   * A screen is disposed through `current`, but a scrim is not a screen: it was
+   * appended straight to the root and assigned to nothing, so `clear()` could
+   * not see it and every visit to a paused screen left one behind. Returning to
+   * the game then drew the HUD over a dark layer nobody owned - a black canvas
+   * with correct readings on top, which is exactly how it was reported.
+   */
+  const layers: HTMLElement[] = [];
+  const ownLayer = (element: HTMLElement): HTMLElement => {
+    layers.push(element);
+    return element;
+  };
   const clear = (): void => {
     current?.dispose();
     current = null;
+    for (const layer of layers.splice(0)) layer.remove();
   };
 
   const render = (): void => {
@@ -229,7 +245,7 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     // One scrim behind anything modal, inserted before the screen so the panel
     // composites over it. The title keeps its own treatment: it is the first
     // thing anyone sees and it is not covering a game that has stopped.
-    if (screen === "menu" || screen === "paused" || screen === "settings") root.append(createScrim(doc));
+    if (screenHasScrim(screen)) root.append(ownLayer(createScrim(doc)));
     if (screen === "loading") {
       loading ??= createLoadingScreen(doc, { strings: t(), locale: settings.locale, build: options.build });
       current = loading;
