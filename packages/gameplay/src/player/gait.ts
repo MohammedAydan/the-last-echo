@@ -75,8 +75,61 @@ export const SHIN_LENGTH = 0.42;
 /** Thigh plus shin: the leg that carries the pelvis, in metres. */
 export const LEG_LENGTH = THIGH_LENGTH + SHIN_LENGTH;
 
-/** The squat: hip flexion, knee flexion, and the ankle giving to keep the sole down. */
-export const CROUCH = { thigh: 1.05, knee: 1.9, ankle: 0.35 } as const;
+/**
+ * The squat.
+ *
+ * These are not free numbers: they are solved backwards from the controller's
+ * own crouch. `EYE_HEIGHT_CROUCH` is 1.05 m against a 1.70 m stand, so the eye
+ * drops 0.65 m, and the pelvis has to drop by the same 0.65 for the figure and
+ * the camera to be describing the same crouch. With a 0.44 m thigh and a 0.42 m
+ * shin that puts the hip 0.21 m above the ankle, which is a full squat: the
+ * thighs near horizontal and the knees folded to about 150 degrees. It was
+ * 1.05 / 1.9 before, a drop of 0.36, which left the third-person camera 0.29 m
+ * below the figure's own head.
+ */
+export const CROUCH = { thigh: 1.54, knee: 2.62, ankle: 0.5 } as const;
+
+/**
+ * Where the hands sit when the game is first person.
+ *
+ * The shipped camera has a 68 degree vertical field, so the bottom edge of the
+ * view is 34 degrees below the eye, and a point `h` below the eye is only on
+ * screen if it is at least 1.48 x h in front of it. Hanging at the sides, the
+ * hands are 0.95 m below the eye and no distance forward at all, which is why
+ * the player could see no part of their own body.
+ *
+ * At a 53 degree shoulder and a 79 degree elbow the wrist lands 0.45 m in front
+ * of the eye and 0.25 m below it: 29 degrees down, which is inside the cone with
+ * five degrees of margin, and at the bottom of the frame where hands belong.
+ * They are the same six meshes that were already being drawn; only the angles
+ * changed, so this costs no draw calls.
+ */
+export const FIRST_PERSON_HOLD = { shoulder: 0.925, elbow: 1.38 } as const;
+
+/** The upper arm and forearm lengths the hold is solved from, in metres. */
+export const UPPER_ARM = 0.32;
+export const FOREARM = 0.26;
+
+/** Where the wrist ends up for a shoulder and elbow angle, relative to the shoulder joint. */
+export const wristOffset = (shoulder: number, elbow: number): { down: number; forward: number } => ({
+  // A limb hanging down is -Y; a positive rotation about X swings it forward to -Z.
+  down: UPPER_ARM * Math.cos(shoulder) + FOREARM * Math.cos(shoulder + elbow),
+  forward: UPPER_ARM * Math.sin(shoulder) + FOREARM * Math.sin(shoulder + elbow),
+});
+
+/**
+ * The pose with the arms brought into a first-person hold.
+ *
+ * Applied only in first person: in third person the arms belong at the sides,
+ * swinging with the walk.
+ */
+export const firstPersonArms = (pose: JointPose): JointPose => ({
+  ...pose,
+  leftShoulder: FIRST_PERSON_HOLD.shoulder,
+  leftElbow: FIRST_PERSON_HOLD.elbow,
+  rightShoulder: FIRST_PERSON_HOLD.shoulder,
+  rightElbow: FIRST_PERSON_HOLD.elbow,
+});
 export const TORSO_LEAN = { walk: 0.05, jog: 0.16 } as const;
 
 const smoothstep = (t: number): number => t * t * (3 - 2 * t);
