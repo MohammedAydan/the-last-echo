@@ -103,8 +103,8 @@ export const GROUND_MARKS: Readonly<Record<string, GroundMarkSpecs>> = {
       // The corridor the player spawns in. This is the ground the first still
       // frame actually contains, so it is the most heavily walked line on the
       // site: spawn to the trench lip, then round to the ladder.
-      { kind: "track", from: "spawn", to: "ladder_trench", prints: 34, alpha: 0.22, wander: 0.16 },
-      { kind: "track", from: "spawn", to: { anchor: "trench_west", offset: [-5.5, -2.2] }, prints: 18, alpha: 0.18, wander: 0.2 },
+      { kind: "track", from: "spawn", to: "ladder_trench", prints: 34, alpha: 0.34, wander: 0.16 },
+      { kind: "track", from: "spawn", to: { anchor: "trench_west", offset: [-5.5, -2.2] }, prints: 18, alpha: 0.34, wander: 0.2 },
       // The apron: the band people stand on to work the trench's south lip and
       // the pit's north lip. Denser where the ladders land, which is what makes
       // it read as a place people stand rather than a texture.
@@ -113,7 +113,7 @@ export const GROUND_MARKS: Readonly<Record<string, GroundMarkSpecs>> = {
         from: { anchor: "trench_west", offset: [-5.5, -2.2] },
         to: { anchor: "trench_west", offset: [5.5, -2.2] },
         width: 1.2,
-        alpha: 0.2,
+        alpha: 0.34,
         density: 3.2,
       },
       {
@@ -121,30 +121,49 @@ export const GROUND_MARKS: Readonly<Record<string, GroundMarkSpecs>> = {
         from: { anchor: "pit_main", offset: [-9, -6.6] },
         to: { anchor: "pit_main", offset: [9, -6.6] },
         width: 1.1,
-        alpha: 0.18,
+        alpha: 0.34,
         density: 2.8,
       },
       // Crates to the pit: the load came out of the trench and went to the rim.
-      { kind: "drag", from: "crate_02", to: { anchor: "pit_main", offset: [-8, -4.4] }, strokes: 9, alpha: 0.3, width: 0.78, length: 0.62 },
+      { kind: "drag", from: "crate_02", to: { anchor: "pit_main", offset: [-8, -4.4] }, strokes: 9, alpha: 0.42, width: 0.78, length: 0.62 },
       // Scuffs at every ladder foot, because that is where a boot twists.
-      { kind: "cluster", at: "ladder_pit", prints: 8, radius: 0.8, alpha: 0.28 },
-      { kind: "cluster", at: "ladder_trench", prints: 8, radius: 0.8, alpha: 0.28 },
-      { kind: "cluster", at: "ladder_01", prints: 8, radius: 0.8, alpha: 0.26 },
-      { kind: "cluster", at: "ladder_02", prints: 8, radius: 0.8, alpha: 0.26 },
+      { kind: "cluster", at: "ladder_pit", prints: 8, radius: 0.8, alpha: 0.4 },
+      { kind: "cluster", at: "ladder_trench", prints: 8, radius: 0.8, alpha: 0.4 },
+      { kind: "cluster", at: "ladder_01", prints: 8, radius: 0.8, alpha: 0.4 },
+      { kind: "cluster", at: "ladder_02", prints: 8, radius: 0.8, alpha: 0.4 },
       // The camp, seen when the player turns round: worn, not fresh.
-      { kind: "track", from: "tent_a", to: "canopy_mess", prints: 12, alpha: 0.17, wander: 0.22 },
-      { kind: "track", from: "canopy_mess", to: "table_survey", prints: 8, alpha: 0.18, wander: 0.18 },
-      { kind: "track", from: "tent_b", to: "crate_plain_01", prints: 20, alpha: 0.16, wander: 0.24 },
-      { kind: "track", from: "chest_trench_01", to: "table_survey", prints: 6, alpha: 0.2, wander: 0.12 },
+      { kind: "track", from: "tent_a", to: "canopy_mess", prints: 12, alpha: 0.26, wander: 0.22 },
+      { kind: "track", from: "canopy_mess", to: "table_survey", prints: 8, alpha: 0.26, wander: 0.18 },
+      { kind: "track", from: "tent_b", to: "crate_plain_01", prints: 20, alpha: 0.26, wander: 0.24 },
+      { kind: "track", from: "chest_trench_01", to: "table_survey", prints: 6, alpha: 0.26, wander: 0.12 },
+      // The alphas above are chosen for the shape, not for the visibility. The
+      // print material is unlit and blended at opacity 0.5, so a corridor print
+      // at 0.34 renders at an effective 0.17: dark enough for a sole and a heel
+      // to separate as two shapes at the distance the player stands, which is
+      // the whole difference between a mark that says somebody walked here and a
+      // stain that says the ground is dirty. The camp's own tracks are lower
+      // because they are older, and the discs below are lower again because they
+      // are trodden ground rather than prints.
+      //
       // Trodden ground under the mess canopy: three soft discs, very low alpha.
       // A stain is worse than nothing, so this is wear, not dirt.
       { kind: "patch", at: "canopy_mess", radius: 2.4, alpha: 0.11, offset: [0, -0.6] },
       { kind: "patch", at: "table_survey", radius: 1.5, alpha: 0.12 },
       { kind: "patch", at: "chest_trench_01", radius: 1.1, alpha: 0.1 },
-      { kind: "cluster", at: "canopy_mess", prints: 22, radius: 1.9, alpha: 0.13 },
+      { kind: "cluster", at: "canopy_mess", prints: 22, radius: 1.9, alpha: 0.22 },
     ],
   },
 };
+
+/**
+ * The darkest a print may get after its own jitter. The table above sets the
+ * intent; the jitter exists so no two prints match, and a jitter that can push a
+ * mark past the point where sand reads as wet is a jitter that breaks the
+ * intent. Above this a boot print stops looking like a print.
+ */
+const MAX_PRINT_ALPHA = 0.45;
+
+const alphaFor = (base: number, noise: number): number => Math.min(MAX_PRINT_ALPHA, base * noise);
 
 /** Deterministic noise: the same camp on every boot, on every machine. */
 const random = (seed: number): (() => number) => {
@@ -258,7 +277,7 @@ export const expandGroundMarks = (specs: GroundMarkSpecs, source: AnchorSource, 
           x: centre.x + Math.cos(rad) * lateral + Math.sin(rad) * forward,
           z: centre.z - Math.sin(rad) * lateral + Math.cos(rad) * forward,
           yaw: yaw + (next() - 0.5) * 14,
-          alpha: spec.alpha * (0.75 + next() * 0.5),
+          alpha: alphaFor(spec.alpha, 0.75 + next() * 0.5),
         });
       }
       continue;
@@ -284,7 +303,7 @@ export const expandGroundMarks = (specs: GroundMarkSpecs, source: AnchorSource, 
             x: centre.x + right[0] * halfWidth * side,
             z: centre.z + right[1] * halfWidth * side,
             yaw: yaw + side * 2,
-            alpha: spec.alpha * (0.85 + next() * 0.3),
+            alpha: alphaFor(spec.alpha, 0.85 + next() * 0.3),
             length: spec.length * (0.85 + next() * 0.3),
             width: 0.13 * (1 - 0.4 * t),
           });
@@ -304,7 +323,7 @@ export const expandGroundMarks = (specs: GroundMarkSpecs, source: AnchorSource, 
           x: at.x + Math.cos(angle) * radius,
           z: at.z + Math.sin(angle) * radius,
           yaw: next() * 360,
-          alpha: spec.alpha * (0.7 + next() * 0.6),
+          alpha: alphaFor(spec.alpha, 0.7 + next() * 0.6),
         });
       }
       continue;
@@ -328,7 +347,7 @@ export const expandGroundMarks = (specs: GroundMarkSpecs, source: AnchorSource, 
           x: centre.x + right[0] * lateral,
           z: centre.z + right[1] * lateral,
           yaw: yaw + (next() - 0.5) * 90,
-          alpha: spec.alpha * (0.6 + next() * 0.8),
+          alpha: alphaFor(spec.alpha, 0.6 + next() * 0.8),
         });
       }
       continue;
