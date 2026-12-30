@@ -288,9 +288,6 @@ export interface AirHandle {
  */
 const FAR_FRACTION = 0.93;
 
-/** Distance the air is solved against, so a 4 km far clip does not thin it to nothing. */
-const SOLVE_DISTANCE_CAP = 1800;
-
 /**
  * The near cue, and the distance it is measured at.
  *
