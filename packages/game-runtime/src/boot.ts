@@ -20,7 +20,7 @@ import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
 import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
-import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
+import { SUN_AZIMUTH_DEG, SUN_ELEVATION_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
@@ -786,6 +786,10 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   for (const entity of data.value.level.entities) {
     if (entity.asset.source === "file" && entity.asset.shadowCaster !== undefined) overrides.set(entity.id, entity.asset.shadowCaster);
   }
+  // Named rather than counted: a caster the shadow metric cannot measure is a
+  // fault in the metric, not something to pass quietly, so the first update
+  // says which ones rather than leaving a silent hole in the pass.
+  const unmeasuredShadowCasters = new Set<string>();
   const shadows = createShadowBudget({
     root: scene.root,
     camera: scene.camera,
@@ -794,24 +798,15 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     // level's own number wins when it sets one, because a level may move the
     // sun; the fallback is the map's own reach, not a larger guess.
     distance: data.value.level.manifest.environment?.shadowDistance ?? SUN_SHADOW_DISTANCE,
-    minExtent: data.value.level.manifest.environment?.shadowMinExtent ?? 0.6,
-    // One texel of the sun's map, in metres of ground: the map covers the view
-    // out to its own reach, so its ortho box is about 2 * reach * tan(fov/2)
-    // across for a 16:9 frame. Published as an option rather than derived here
-    // so a test can state the rule without a renderer.
-    shadowTexelMetres:
-      (2 * (data.value.level.manifest.environment?.shadowDistance ?? SUN_SHADOW_DISTANCE) * Math.tan((60 * Math.PI) / 360) * (16 / 9)) /
-      2048,
-    minTexels: 2,
-    // Six screen pixels, not two. A shadow a couple of pixels across is not a
-    // shadow anyone reads, and the number is what makes the rule distance-aware:
-    // a 0.15 m part casts within 19 m and stops beyond it, a 0.25 m part stops
-    // at 32 m, which is the edge of the map anyway. Two pixels would have put
-    // both thresholds past the map's own reach, where the rule never fires.
-    minScreenPixels: 6,
-    viewportHeight: app.graphicsDevice.height,
-    fovDegrees: 60,
+    // The shadow a caster throws is a function of the sun, so the sun is an
+    // argument rather than a remembered number: move the sun and the budget
+    // follows it. This replaces the level's `shadowMinExtent`, which measured
+    // the smallest axis of the mesh and so excluded tall thin things that throw
+    // long shadows while keeping flat ones that throw none.
+    sunElevationDeg: SUN_ELEVATION_DEG,
+    sunAzimuthDeg: SUN_AZIMUTH_DEG,
     overrides,
+    unresolved: (name) => unmeasuredShadowCasters.add(name),
   });
   // The tier switch hands a tier the base's caster decision node by node; this
   // is the budget re-deciding afterwards, so the rule is not undone by the
@@ -830,6 +825,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // mesh has a real AABB, is what makes the rule apply at all. It costs one
   // shadow map invalidation, once.
   app.once("frameend", () => shadows.update());
+  if (unmeasuredShadowCasters.size > 0) {
+    console.warn(`shadow budget: ${unmeasuredShadowCasters.size} caster(s) could not be measured and do not cast: ${[...unmeasuredShadowCasters].join(", ")}`);
+  }
   let budgetCentre = scene.camera.getPosition().clone();
   app.on("update", () => {
     const position = scene.camera.getPosition();
