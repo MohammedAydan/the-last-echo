@@ -5,7 +5,9 @@
  * shadows, air that thickens toward the horizon so sky and ground meet in haze
  * instead of a hard line, and ground geometry that can have holes in it.
  */
-import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
+// FOG_EXP2 is gone with the fog itself: the air is solved in `atmosphere.ts`
+// from the sky's own horizon band, and this file no longer sets it.
+import { BLEND_ADDITIVE, Color, Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
 import { createRelief, type Cut } from "@echo/terrain";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
@@ -222,16 +224,9 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   fill.setEulerAngles(90 - 38, SUN_AZIMUTH_DEG + 165, 0);
   parent.addChild(fill);
 
-  const fog = app.scene.fog;
-  // Linear fog with a start and an end, not an exponential curve. The plateau
-  // is a flat slab 800 m long and the ground beyond it is real relief: with a
-  // curve, the join between them stays visible for hundreds of metres because
-  // the fog only becomes total somewhere past the far clip. A linear ramp that
-  // is complete at 350 m dissolves the join before the eye can find it.
-  fog.type = FOG_EXP2;
-  fog.color = HORIZON_COLOUR;
-  fog.density = 0.0019;
-
+  // The air is not set here any more: it is solved from the sky's own horizon
+  // band in `visuals/atmosphere.ts`, because a fog colour that was remembered
+  // instead of measured is what put a warm wall under a cool sky.
   return {
     sun,
     dispose: () => {
