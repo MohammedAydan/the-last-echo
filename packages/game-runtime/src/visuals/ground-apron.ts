@@ -31,9 +31,30 @@ export interface ApronCut {
 export interface ApronOptions {
   /** How far outside a cut the apron starts, in metres. The old margin, 6. */
   readonly offset: number;
-  /** How far the contour wanders from that offset, in metres. */
+  /**
+   * How far the contour wanders from that offset, in metres.
+   *
+   * This is what breaks the rectangle. Its own slope measures 0.30 m/m on average
+   * and 1.11 at the worst point, which is steep enough that the 0.5 contour is no
+   * longer distance-like, and that is deliberate: the contour crosses a line
+   * drawn parallel to the cut every 7.5 m on average, so a footstep boundary is
+   * ragged without chattering. Keep it. Lowering it straightens the edge back
+   * toward the rectangle offset that this replaced.
+   */
   readonly wander: number;
-  /** Width of the weight's transition, in metres. Not the wander: this is how sharp the mix is. */
+  /**
+   * Nominal width of the weight's transition, in metres.
+   *
+   * Nominal, because the wander compresses it. Measured on a 20 by 7 m cut at a
+   * 0.25 m grid, two thirds of the mid-band samples have a weight gradient
+   * steeper than 1 m per metre, so the mix is crisper than this number in most
+   * places. That is the intended look - a sand edge is crisp - but do not read
+   * `band` as the width of the visible transition.
+   *
+   * The lever for a softer edge is this number, not `wander`. Widening the band
+   * lowers the field's slope; narrowing the wander would straighten the contour,
+   * which is the one thing this field exists to stop. See `wander`.
+   */
   readonly band: number;
   /** Wavelength of the wander, in metres. */
   readonly noiseMetres: number;
@@ -104,7 +125,10 @@ const smoothstep = (edge0: number, edge1: number, value: number): number => {
 };
 
 /**
- * The apron's weight: 1 on gravel, 0 on sand, smooth across one band.
+ * The apron's weight: 1 on gravel, 0 on sand, smooth across a band that the
+ * wander compresses - a nominal 1 m band, crisper than that in most places. The
+ * band's own doc says why the lever for a softer edge is `band` and never
+ * `wander`.
  *
  * `wanderAt` moves the contour by up to `wander` metres around the offset, so
  * the line follows the ground rather than the rectangle. The band is the width

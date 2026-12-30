@@ -129,3 +129,35 @@ horizontal method stops at about a metre, and the band this branch set out to
 fill was mid-scale albedo. The frame reads flat because of the aerial
 perspective, measured at 0.22 off the sky, which is haze between the eye and
 the ground and not a property of the ground. No albedo layer fixes that.
+
+## The apron's field, measured
+
+The apron is a weight now, not a material switch: `surfaceAt` used to return the
+gravel set for every point the cut test liked, and the gravel set is the blend's
+third SET - a pair of maps - so that region was drawn by a material with no blend
+in it and the weight was never read there. One material and the weight does the
+work, the same fix the clearing's dust needed.
+
+The field's statistics, sampled on a 0.25 m grid around a representative 20 by 7 m
+cut placed near the camp - not the level's real cuts, which come from the manifest
+and need a boot, so these numbers are about the field's behaviour on a cut of that
+size and shape rather than about that exact geometry:
+
+    wander slope          mean 0.302 m/m, max 1.108 m/m
+    mid-band gradient     67.5% of samples steeper than 1 m/m
+    crossings, 60 m lip  8 (one every 7.5 m)
+    crossings, midpoint  2
+
+Two readings of that, and they point the same way:
+
+- The wander is doing its job. A contour that crosses a line parallel to the cut
+  every 7.5 m is ragged, and nothing flips per metre, so a footstep boundary built
+  on the thresholded field cannot chatter.
+- The band is not one metre of visible transition. Two thirds of it is steeper
+  than 1:1, so the mix is crisper than the nominal width in most places. If a
+  softer edge is ever wanted, widen `band`; do not narrow `wander`, which would
+  straighten the contour back toward the rectangle offset this replaced.
+
+The frame this predicts: a crisp gravel line with a soft shoulder. A wide smear
+would mean the weight is being sampled at the wrong scale, not that the band is
+too wide.
