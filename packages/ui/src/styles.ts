@@ -58,9 +58,15 @@ const COMPONENT_CSS = `
 .e-scrim {
   position: absolute;
   inset: 0;
+  /* Measured, not guessed. The first version reached 0.82 in the radial and 0.90
+     in the linear, so the world behind a panel arrived at 0.72-0.92 of the way
+     to black: a pause menu over what looked like an empty night. It still has to
+     even out a sky 200 luminance units brighter than the ground behind the
+     panel, and 0.5 does that while leaving the world visible - the sky behind a
+     panel lands near 110 instead of 50. */
   background:
-    radial-gradient(120% 90% at 50% 40%, rgba(8, 7, 6, 0.35), rgba(6, 5, 4, 0.82) 70%),
-    linear-gradient(to top, rgba(6, 5, 4, 0.9), rgba(6, 5, 4, 0.25));
+    radial-gradient(120% 90% at 50% 40%, rgba(8, 7, 6, 0.30), rgba(6, 5, 4, 0.55) 70%),
+    linear-gradient(to top, rgba(6, 5, 4, 0.62), rgba(6, 5, 4, 0.22));
   opacity: 0;
   transition: opacity var(--e-slow) var(--e-enter);
 }
