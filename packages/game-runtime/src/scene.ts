@@ -150,6 +150,17 @@ const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
  */
 const NO_CAMP: readonly [number, number] = [1e6, 1e6];
 
+/**
+ * World metres one repeat of the far ground's maps covers.
+ *
+ * Twelve, not the plateau's 1.2: at 40 m a pixel row covers 1.17 m of ground
+ * along depth and at 80 m about 4.7 m, so a 12 m tile with 6 m of content in it
+ * puts 4 to 8 pixels across a feature for the whole range the far ground is
+ * seen at. The near tile is one pixel wide at 40 m, which is aliasing rather
+ * than detail.
+ */
+const FAR_TILE_METRES = 12;
+
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
 /** A PBR set adopted onto a copy of the procedural sand material. */
@@ -418,12 +429,20 @@ export const buildScene = (
   const terrain = terrainAssets === null
     ? null
     : buildTerrain(app, root, terrainAssets.rings, terrainAssets.fields, {
-        // The library's sand, not the plateau's copy, and both reasons are
-        // load-bearing: the far ground carries the tone in its vertex colours and
-        // its tone tile in the detail slot, and a two-set ground material reads
-        // the detail texture as the second set's albedo.
-        material: materials.sand,
-        tileMetres: groundSets.ripples.tileMetres,
+        // The far ground's own sand, not the plateau's and not the library's
+        // near sand: at 40 m one pixel row covers 1.17 m of ground along depth,
+        // so the 1.2 m tile the plateau uses is a single pixel wide out there and
+        // contributes aliasing and nothing else. A 12 m tile is 4 to 8 pixels
+        // across its features from 40 to 80 m, which is the range this ground is
+        // actually seen at. Past about 90 m those features go sub-pixel too, and
+        // the tone tile in the detail slot is what carries the distance.
+        //
+        // Not the plateau's copy: the far ground has no vertex colours at all -
+        // its tone is the tile in the detail slot - and a two-set ground material
+        // reads the detail texture as the second set's albedo, so the two cannot
+        // be the same material.
+        material: materials.farSand,
+        tileMetres: FAR_TILE_METRES,
         // The same field the plateau carries, so the two sides of the join vary
         // by the same amount for the same reason - minus the camp, which the tile
         // would repeat.
