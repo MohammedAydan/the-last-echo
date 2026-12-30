@@ -36,7 +36,7 @@ import { createFootprintLayer } from "./visuals/footprints.js";
 import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
-import type { SurfaceType } from "@echo/gameplay";
+import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import {
   adoptMaps,
@@ -441,13 +441,9 @@ export const buildScene = (
   // The four drawn surfaces, named for the footstep model. The camp's dusty
   // soil is sand under a foot: same grain, dry and walked over, and the library
   // has no separate soil step.
-  const SURFACE_NAMES: Readonly<Record<string, SurfaceType>> = {
-    ripples: "sand",
-    gravel: "gravel",
-    mud: "mud",
-    dust: "sand",
-  };
-  const surfaceUnder = (x: number, z: number): SurfaceType => SURFACE_NAMES[surfaceAt(x, z).kind] ?? "sand";
+  // The ground kind to the surface it sounds like, from the one exhaustive
+  // table. No default: an unmapped kind throws rather than quietly becoming sand.
+  const surfaceUnder = (x: number, z: number): SurfaceType => surfaceForGround(surfaceAt(x, z).kind);
 
   // A prop stands on whatever is under it: the pit floor inside the dig, the
   // plateau elsewhere. Defined before the ground so the clipmap can sample the
