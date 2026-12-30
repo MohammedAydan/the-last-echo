@@ -38,6 +38,7 @@ import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
+import { buildMergedRow, createRowSwitch, rowPivots, type RowSwitch } from "./visuals/row-merge.js";
 import {
   adoptMaps,
   blendGroundSets,
@@ -89,6 +90,12 @@ export interface SceneHandle {
   readonly scatter: ScatterHandle | null;
   /** The clipmap ground, null when the slab path drew the plateau. */
   readonly clipmap: ClipmapGround | null;
+  /**
+   * The rows that draw as one mesh past their merge distance. Whoever owns the
+   * frame calls `update` with the camera position; empty when the level has no
+   * rows long enough to be worth merging.
+   */
+  readonly rowSwitches: readonly RowSwitch[];
   readonly environment: SceneEnvironment;
   dispose(): void;
 }
@@ -105,6 +112,12 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 };
 
 const STAND_IN_SIZE = 0.6;
+
+/**
+ * Half a sandbag, in metres: the row's switch measures to the bag's surface
+ * rather than to its pivot, so a bag at the camera's feet is at zero.
+ */
+const BAG_RADIUS = 0.25;
 
 /**
  * A deterministic 0-1 from a string, so a per-entity variation is stable across
@@ -583,6 +596,11 @@ export const buildScene = (
 
   const standInMaterials: StandardMaterial[] = [];
   const propGroups = new Map<string, Entity[]>();
+  // Sandbags keep their own entities so their contact shadows survive, and they
+  // are the one repeated prop with a second form: collected as one row, because
+  // the four bag variants share one material and interleave along the same line,
+  // so splitting them would be four draws where one will do.
+  const rowBags: Entity[] = [];
   // One grade per asset, not per entity: the instances of a container share
   // materials, so grading the first one already covers the other eighty-five.
   const graded = new Set<string>();
@@ -743,6 +761,7 @@ export const buildScene = (
         propGroups.set(entity.asset.assetId, bucket);
         continue;
       }
+      if (keepOwnShadow) rowBags.push(loaded);
       root.addChild(loaded);
       continue;
     }
@@ -784,6 +803,25 @@ export const buildScene = (
     root.addChild(group);
     for (const member of members) group.addChild(member);
     mergeStaticGroup(app, group, { chunkSize: mergeChunk });
+  }
+
+  // The row's second form: the same bags merged into one mesh per material with
+  // a single caster, hidden until the row is far enough away that the gaps
+  // between bags and the shadows in them are under a pixel. This is a batching
+  // change, not a level of detail: the geometry is identical.
+  const rowSwitches: RowSwitch[] = [];
+  const mergedRow = buildMergedRow(app, root, "merged-row:sandbag", rowBags);
+  if (mergedRow !== null) {
+    rowSwitches.push(
+      createRowSwitch({
+        setNearVisible: (visible) => {
+          for (const bag of rowBags) bag.enabled = visible;
+        },
+        setMergedVisible: (visible) => {
+          mergedRow.enabled = visible;
+        },
+      }, rowPivots(rowBags), undefined, BAG_RADIUS),
+    );
   }
 
   // Rubble along the rim of every cut: one merged mesh per material, and every
@@ -959,6 +997,7 @@ export const buildScene = (
     surface: surfaceUnder,
     scatter,
     clipmap: clipmapGround,
+    rowSwitches,
     environment: {
       materials,
       dispose: () => {
