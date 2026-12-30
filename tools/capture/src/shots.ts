@@ -74,6 +74,17 @@ const argument = (name: string, fallback: string): string => {
 };
 
 const level = argument("level", "giza/GIZA_FIELD_BASE.level.json");
+/**
+ * Extra query-string parameters for every frame in this run, such as
+ * `city=off` or `quality=reduced`.
+ *
+ * The batch compares two states of one build, so a pair is the same commit and
+ * the same pose with one parameter between them. Without this the only way to
+ * shoot the off state was to edit the workflow, which makes the two halves of a
+ * pair two different runs of two different files.
+ */
+const extra = argument("query", "");
+const query = extra === "" ? "" : `&${extra}`;
 const prefix = argument("prefix", "giza");
 // A software renderer needs a long boot, so the set can be captured in slices:
 // --from 1 --to 6, then --from 7 --to 12.
@@ -255,7 +266,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}${query}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });

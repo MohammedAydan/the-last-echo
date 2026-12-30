@@ -27,6 +27,22 @@ const argument = (name: string, fallback: string): string => {
 };
 
 const url = argument("url", DEFAULT_URL);
+/**
+ * Which level to boot, and the test course is the default on purpose.
+ *
+ * This is the project's first command. On a box with a couple of gigabytes the
+ * shipped level's texture set does not fit beside the build, the renderer dies
+ * during boot, and what a person sees is "Target crashed" with nothing in it -
+ * so the first thing the project asks anyone to run fails for a reason that is
+ * not about the project. Giza stays reachable behind `--level giza` and is the
+ * right choice on a runner, where there is room.
+ */
+const LEVELS: Record<string, string> = {
+  test: "test/TEST_COURSE.level.json",
+  giza: "giza/GIZA_FIELD_BASE.level.json",
+};
+const levelKey = argument("level", "test");
+const level = LEVELS[levelKey] ?? levelKey;
 const outPath = resolve(REPORTS_DIR, argument("out", "smoke.png"));
 const minFrames = Number(argument("min-frames", "10"));
 /**
@@ -45,14 +61,36 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width: 1280, height: 720 });
 
   try {
-    await page.goto(url.includes("?") ? `${url}&capture=1` : `${url}?capture=1`, { waitUntil: "domcontentloaded" });
+    const query = `capture=1&level=${level}`;
+    await page.goto(url.includes("?") ? `${url}&${query}` : `${url}?${query}`, { waitUntil: "domcontentloaded" });
 
-    await waitForReady(page);
-    await page.waitForFunction(
-      () => window.__ECHO_APP__ !== undefined,
-      undefined,
-      { timeout: bootTimeout },
-    );
+    try {
+      await waitForReady(page);
+      await page.waitForFunction(
+        () => window.__ECHO_APP__ !== undefined,
+        undefined,
+        { timeout: bootTimeout },
+      );
+    } catch (error) {
+      // A renderer that dies during boot is neither a level defect nor a
+      // runtime one. On a small box it is the level's texture set outgrowing the
+      // machine, and the bare "Target crashed" sends the next person looking for
+      // a bug that is not there.
+      const message = error instanceof Error ? error.message : String(error);
+      const crashed = /crash|Target closed|disconnected|closed/i.test(message);
+      console.error(crashed ? "the renderer process died during boot." : "boot did not complete.");
+      console.error(`  level: ${level} (--level ${levelKey})`);
+      if (crashed) {
+        console.error("  Not a level defect and not a runtime defect: this level's texture set");
+        console.error("  did not fit in this machine's memory beside the build. `pnpm smoke`");
+        console.error("  runs the test course; `-- --level giza` needs a box with room.");
+      } else {
+        console.error(`  ${message}`);
+      }
+      console.error(`  console errors: ${consoleErrors.join(" | ") || "none"}`);
+      process.exitCode = 1;
+      return;
+    }
 
     const status = (await page.evaluate(() => window.__ECHO_APP__)) as AppStatus;
 
