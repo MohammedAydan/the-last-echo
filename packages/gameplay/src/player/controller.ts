@@ -12,6 +12,7 @@ import {
   GRAVITY,
   PLAYER_RADIUS,
   STEP_HEIGHT,
+  SLIDE_ACCELERATION,
   ACCELERATION,
   DECELERATION,
   MAX_PITCH,
@@ -197,6 +198,19 @@ export class PlayerController {
       this.onGround = true;
     }
 
+    // A slope steeper than the player can stand on: gravity wins and the body
+    // slides down it. Without this, "walkable" would only be a word the ground
+    // was checked against, and a player who stepped onto a steep face would
+    // stand on it as if it were a floor.
+    if (this.onGround && !this.world.isWalkable(this.x, this.z)) {
+      const downhill = this.world.downhillAt(this.x, this.z);
+      if (downhill !== null) {
+        const slide = SLIDE_ACCELERATION * dt;
+        this.velocityX += downhill.x * slide;
+        this.velocityZ += downhill.z * slide;
+      }
+    }
+
     const speed = Math.hypot(this.velocityX, this.velocityZ);
     const distance = speed * dt;
     this.travelled += distance;
@@ -205,7 +219,7 @@ export class PlayerController {
     // so the stop is the other end of the same condition rather than a second
     // idea of what moving means.
     if (this.wasMoving && speed <= 0.25) {
-      const surface = this.world.surfaceAt(this.x, this.z);
+      const surface = this.world.surfaceAt(this.x, this.z, this.y);
       this.pendingHalt = {
         surface,
         position: this.footPosition(this.planted),
@@ -221,7 +235,7 @@ export class PlayerController {
     if (speed > 0.25 && this.strideAccumulator >= stride) {
       this.strideAccumulator -= stride;
       this.sinceStep = 0;
-      const surface = this.world.surfaceAt(this.x, this.z);
+      const surface = this.world.surfaceAt(this.x, this.z, this.y);
       const foot = this.planted;
       // The step is taken on the foot that is about to land, and then the other
       // foot is the next one: the cycle and the events are the same clock.
@@ -336,13 +350,29 @@ export class PlayerController {
   }
 
   /**
+   * Whether the capsule may occupy a point at the current height.
+   *
+   * Two different questions, and they were one: a box in the way is an
+   * obstacle, and ground too steep to stand on is a wall the player cannot
+   * climb. The step height answers the first, the slope limit the second, and a
+   * single `blocked` call could only answer the first — which is why a face in
+   * the height field was as walkable as a floor.
+   */
+  private canEnter(x: number, z: number, height: number): boolean {
+    if (this.world.blocked(x, z, PLAYER_RADIUS, this.y, height)) return false;
+    if (this.world.isWalkable(x, z)) return true;
+    const destination = this.world.supportHeight(x, z, PLAYER_RADIUS, this.y + STEP_HEIGHT);
+    return destination <= this.y + 0.02;
+  }
+
+  /**
    * Axis-separated resolution: try X, then Z, then a single step-up. Moving into
    * a wall stops that axis and keeps the other, so the player slides along it
    * instead of sticking.
    */
   private moveWithCollision(dx: number, dz: number): void {
     const height = this.eyeHeight;
-    if (!this.world.blocked(this.x + dx, this.z, PLAYER_RADIUS, this.y, height)) {
+    if (this.canEnter(this.x + dx, this.z, height)) {
       this.x += dx;
     } else {
       const top = this.world.blockingTop(this.x + dx, this.z, PLAYER_RADIUS, this.y, height);
@@ -356,7 +386,7 @@ export class PlayerController {
         this.y = top;
       }
     }
-    if (!this.world.blocked(this.x, this.z + dz, PLAYER_RADIUS, this.y, height)) {
+    if (this.canEnter(this.x, this.z + dz, height)) {
       this.z += dz;
     } else {
       const top = this.world.blockingTop(this.x, this.z + dz, PLAYER_RADIUS, this.y, height);
