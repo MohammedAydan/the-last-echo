@@ -155,11 +155,13 @@ export const triangleCount = (surface: SurfaceMesh): number => surface.indices.l
  * so the silhouette changed and the draw calls did not: 88 triangles before, 278
  * after, one mesh either way.
  *
- * `wristY` is where the forearm ends, in the arm's own space, and `inward` is
- * +1 for the left arm (the thumb points toward the body's centreline) and -1 for
- * the right.
+ * `wristY` is where the forearm ends, in the arm's own space, and `outward` is
+ * the side the thumb is built on: -1 for the left arm, +1 for the right. The
+ * caller then turns the hand a quarter turn about Y, which brings the thumb
+ * forward and the palm against the thigh. A palm facing forward is what made the
+ * old raised pose read as a pair of hands held up.
  */
-export const handSurface = (wristY: number, inward: 1 | -1): SurfaceMesh => {
+export const handSurface = (wristY: number, outward: 1 | -1): SurfaceMesh => {
   const palm = loft(
     [
       // Narrow at the wrist: the joint is the difference between a limb and a tube.
@@ -187,9 +189,9 @@ export const handSurface = (wristY: number, inward: 1 | -1): SurfaceMesh => {
   });
   const thumb = loft(
     [
-      { y: wristY - 0.03, rx: 0.013, rz: 0.014, cx: inward * 0.036 },
-      { y: wristY - 0.055, rx: 0.012, rz: 0.013, cx: inward * 0.05, cz: -0.006 },
-      { y: wristY - 0.085, rx: 0.0105, rz: 0.011, cx: inward * 0.055, cz: -0.018 },
+      { y: wristY - 0.03, rx: 0.013, rz: 0.014, cx: outward * 0.036 },
+      { y: wristY - 0.055, rx: 0.012, rz: 0.013, cx: outward * 0.05, cz: -0.006 },
+      { y: wristY - 0.085, rx: 0.0105, rz: 0.011, cx: outward * 0.055, cz: -0.018 },
     ],
     6,
   );

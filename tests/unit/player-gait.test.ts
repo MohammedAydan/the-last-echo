@@ -10,7 +10,7 @@ import { CollisionWorld, PlayerController } from "@echo/gameplay";
 import { handSurface, loft, mergeSurfaces, triangleCount } from "../../packages/game-runtime/src/visuals/loft.js";
 import {
   CROUCH,
-  FIRST_PERSON_HOLD,
+  FIRST_PERSON_REST,
   FIXED_STEP_SECONDS,
   LEG_LENGTH,
   MAX_STEPS,
@@ -223,25 +223,38 @@ describe("first-person arms", () => {
   const SHOULDER_Y = 1.47;
   const HALF_FOV_DEGREES = 34;
 
-  it("puts the hands inside the bottom of the view", () => {
-    const { down, forward } = wristOffset(FIRST_PERSON_HOLD.shoulder, FIRST_PERSON_HOLD.elbow);
-    const wristY = SHOULDER_Y - down;
-    const belowEye = EYE - wristY;
-    const angleBelowEye = (Math.atan2(belowEye, forward) * 180) / Math.PI;
-    // Inside the cone, with margin: 29 degrees against a 34 degree edge.
-    expect(angleBelowEye).toBeLessThan(HALF_FOV_DEGREES - 3);
-    // And in front of the near plane by a comfortable margin.
-    expect(forward).toBeGreaterThan(0.3);
-    expect(forward).toBeLessThan(0.6);
+  const restAngle = (): number => {
+    const { down, forward } = wristOffset(FIRST_PERSON_REST.shoulder, FIRST_PERSON_REST.elbow);
+    const belowEye = EYE - (SHOULDER_Y - down);
+    return (Math.atan2(belowEye, forward) * 180) / Math.PI;
+  };
+
+  it("keeps the hands out of frame when the player looks level", () => {
+    // A person walking with empty hands does not hold them in front of their
+    // face. The pose that was there before was chosen to be visible, which is
+    // why it read as holding your hands up.
+    expect(restAngle()).toBeGreaterThan(HALF_FOV_DEGREES + 20);
   });
 
-  it("would not have been visible at the sides, which is the defect it fixes", () => {
-    // The same arithmetic on the walking pose: hands down at the sides.
-    const rest = gaitPose(walking({ speed: 0 }));
-    const { down, forward } = wristOffset(rest.leftShoulder, rest.leftElbow);
-    const belowEye = EYE - (SHOULDER_Y - down);
-    const angleBelowEye = (Math.atan2(belowEye, Math.max(forward, 0.0001)) * 180) / Math.PI;
-    expect(angleBelowEye).toBeGreaterThan(HALF_FOV_DEGREES * 2);
+  it("brings them into view when the player looks down", () => {
+    // Looking down 45 degrees, the cone spans 11 to 79 degrees below level.
+    const pitchDown = 45;
+    expect(restAngle() - pitchDown).toBeLessThan(HALF_FOV_DEGREES);
+  });
+
+  it("hangs the arms, rather than holding them up", () => {
+    const { down, forward } = wristOffset(FIRST_PERSON_REST.shoulder, FIRST_PERSON_REST.elbow);
+    // The wrist is nearer the ground than it is in front of the body: an arm
+    // that hangs, not an arm that reaches.
+    expect(down).toBeGreaterThan(forward * 2);
+  });
+
+  it("keeps the walk's swing, so the arms are not pinned", () => {
+    const still = firstPersonArms(gaitPose(walking({ speed: 0 })));
+    const mid = firstPersonArms(gaitPose(walking({ phase: 0.25, speed: 2.6 })));
+    expect(Math.abs(mid.leftShoulder - still.leftShoulder)).toBeGreaterThan(0.01);
+    // And the swing stays small: a full third-person swing sweeps the frame.
+    expect(Math.abs(mid.leftShoulder - FIRST_PERSON_REST.shoulder)).toBeLessThan(0.25);
   });
 
   it("leaves the legs and torso of the pose alone", () => {
@@ -249,8 +262,6 @@ describe("first-person arms", () => {
     const held = firstPersonArms(base);
     expect(held.leftThigh).toBe(base.leftThigh);
     expect(held.pelvisY).toBe(base.pelvisY);
-    expect(held.leftShoulder).toBe(FIRST_PERSON_HOLD.shoulder);
-    expect(held.rightElbow).toBe(FIRST_PERSON_HOLD.elbow);
   });
 });
 
@@ -378,7 +389,7 @@ describe("handSurface", () => {
     expect(widest).toBeGreaterThan(0.055);
   });
 
-  it("puts the thumb on the inside, and the other way round on the other hand", () => {
+  it("puts the thumb on the edge it is told, so the two hands mirror", () => {
     const left = handSurface(-0.26, 1);
     const right = handSurface(-0.26, -1);
     const extreme = (surface: typeof left): number => {
