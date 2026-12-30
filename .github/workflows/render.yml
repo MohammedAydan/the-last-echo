@@ -112,6 +112,17 @@ jobs:
             pnpm shots -- --from "$view" --to "$view" --ground clipmap --post --prefix "post" 2>&1 | tee "reports/capture-post-$view.txt"
           done
 
+      # The player, walking, at the capture resolution and with the compose pass
+      # on. #160 put the body on main and no frame has shown it at this size: the
+      # body is the one thing in the project a unit test cannot check, because
+      # whether a person reads as a person is a picture. Post is forced here for
+      # the same reason the level frames force it — a player frame without the
+      # compose pass is a frame of a pipeline the game does not ship.
+      - name: Capture the player walking
+        run: |
+          set -euo pipefail
+          pnpm shots:player -- --only 03 --width 1280 --height 720 --post 1 --level giza/GIZA_FIELD_BASE.level.json --prefix player 2>&1 | tee reports/capture-player-03.txt
+
       # Six frames, two ground paths and three viewpoints. The names are not
       # listed here: the first version of this step hard-coded
       # `ground-slab-22-seam-normal.png` and the capture writes
@@ -139,7 +150,7 @@ jobs:
       - name: Assert the frames exist
         run: |
           set -eu
-          for frame in reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
+          for frame in reports/player-03-third-walking.png reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
