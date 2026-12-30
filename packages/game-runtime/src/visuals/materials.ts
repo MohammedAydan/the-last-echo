@@ -467,6 +467,95 @@ void getGlossiness() {
 `;
 
 /**
+ * The normal chunk with a macro octave folded in, on the same field as the tint.
+ *
+ * Copied from the engine's own chunk, detail-normal block and all, with one added
+ * block: a second normal sample at 3.2 m, rotated off the tile, blended by the
+ * detail-oriented method the engine already uses for its own detail normal. This
+ * is the band the ground has never had - 98 percent of the scan's relief is below
+ * 12 cm and nothing sits above the 1.2 m tile - and at a quarter strength it bends
+ * the sheen across a metre or three rather than painting relief onto it.
+ */
+const MACRO_GROUND_NORMAL = `
+#ifdef STD_NORMAL_TEXTURE
+    uniform float material_bumpiness;
+#endif
+
+#ifdef STD_NORMALDETAIL_TEXTURE
+    uniform float material_normalDetailMapBumpiness;
+#endif
+
+uniform sampler2D uMacroNormal;
+uniform float uMacroNormalStrength;
+
+vec3 macroBlendNormals(vec3 n1, vec3 n2) {
+    n1 += vec3(0.0, 0.0, 1.0);
+    n2 *= vec3(-1.0, -1.0, 1.0);
+    return normalize(n1 * dot(n1, n2) / n1.z - n2);
+}
+
+void getNormal() {
+#ifdef STD_NORMAL_TEXTURE
+    vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+    normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
+
+    #ifdef STD_NORMALDETAIL_TEXTURE
+        vec3 normalDetailMap = {STD_NORMALDETAIL_TEXTURE_DECODE}(texture2DBias({STD_NORMALDETAIL_TEXTURE_NAME}, {STD_NORMALDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+        normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness);
+        normalMap = macroBlendNormals(normalMap, normalDetailMap);
+    #endif
+
+    if (uMacroNormalStrength > 0.0) {
+        vec2 macroUv = vec2(-{STD_NORMAL_TEXTURE_UV}.y, {STD_NORMAL_TEXTURE_UV}.x) * 0.375;
+        vec3 macroNormal = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias(uMacroNormal, macroUv, 0.0));
+        macroNormal = mix(vec3(0.0, 0.0, 1.0), macroNormal, uMacroNormalStrength);
+        normalMap = macroBlendNormals(normalMap, macroNormal);
+    }
+
+    dNormalW = normalize(dTBN * normalMap);
+#else
+    dNormalW = dVertexNormalW;
+#endif
+}
+`;
+
+/**
+ * The macro normal, generated from the same field the tint comes from.
+ *
+ * One texture, no file: the height field is the tint's own, differentiated into a
+ * tangent-space normal, so the sheen and the colour vary together instead of
+ * arguing about where the ground is high.
+ */
+export const groundMacroNormalTexture = (app: Application, size = 256): Texture => {
+  const pixels = new Uint8ClampedArray(size * size * 4);
+  const height = (u: number, v: number): number => {
+    const patch = fbm(u, v, 4, 3, 21.7);
+    const fine = fbm(u, v, 11, 2, 57.3);
+    return Math.max(0, Math.min(1, (patch * 0.72 + fine * 0.28 - 0.5) * 2.4 + 0.5));
+  };
+  const step = 1 / size;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const u = x / size;
+      const v = y / size;
+      const dx = (height(u + step, v) - height(u - step, v)) / (2 * step);
+      const dy = (height(u, v + step) - height(u, v - step)) / (2 * step);
+      // The field is smooth, so the slope is scaled to a gentle tilt: the octave
+      // is a bend across metres, not a ripple.
+      const nx = -dx * 0.02;
+      const ny = -dy * 0.02;
+      const length = Math.hypot(nx, ny, 1);
+      const at = (y * size + x) * 4;
+      pixels[at] = Math.round(((nx / length) * 0.5 + 0.5) * 255);
+      pixels[at + 1] = Math.round(((ny / length) * 0.5 + 0.5) * 255);
+      pixels[at + 2] = Math.round(((1 / length) * 0.5 + 0.5) * 255);
+      pixels[at + 3] = 255;
+    }
+  }
+  return createTexture(app, size, pixels);
+};
+
+/**
  * One switch for every chunk this file overrides on the ground.
  *
  * False installs nothing: the material keeps the engine's own chunks and the
@@ -491,6 +580,11 @@ export const installGroundMacro = (app: Application, material: StandardMaterial)
   // The gloss override rides the same binding and the same guard: with the
   // strength at zero its block is skipped and the chunk is the engine's own.
   (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("gloss", MACRO_GROUND_GLOSS);
+  material.setParameter("uMacroNormal", groundMacroNormalTexture(app));
+  // A quarter strength: the preview at full amplitude read as water stains, and
+  // the octave's job is to bend the sheen across metres, not to paint relief.
+  material.setParameter("uMacroNormalStrength", 0.25);
+  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("normalMap", MACRO_GROUND_NORMAL);
   material.update();
   return texture;
 };
