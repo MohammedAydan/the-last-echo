@@ -113,7 +113,11 @@ export class ContactPatches {
         this.positions.push(centre[0] + right[0] * u + forward[0] * v, centre[1], centre[2] + right[1] * u + forward[1] * v);
         this.normals.push(0, 1, 0);
         this.uvs.push(0.5 + (u / (patch.halfWidth * 2)) * 0.5, 0.5 + (v / (patch.halfDepth * 2)) * 0.5);
-        this.colors.push(1, 1, 1, alpha);
+        // The multiplier, not a shade to blend: see contactPatchMaterial. 1 is no
+        // darkening and CONTACT_DEPTH is a fully dark contact, so the same ring
+        // profile that used to fade an alpha now fades a multiplication.
+        const multiplier = 1 - alpha * CONTACT_DEPTH;
+        this.colors.push(multiplier, multiplier, multiplier, 1);
       }
     }
     for (let ring = 0; ring < RINGS.length - 1; ring += 1) {
@@ -230,19 +234,42 @@ export class ContactPatches {
  * depth write because the patch must not occlude what it sits under. No culling
  * because a patch on a slope tips and would otherwise vanish from one side.
  */
+/**
+ * How much of the surface's own light a contact shadow takes away at its darkest.
+ *
+ * 0.32 of the value gone reads as a contact shadow; at 0.6 it reads as a hole in the
+ * ground. It is the depth of a multiplication, which is the whole change: a shadow is
+ * the light not arriving, so it has to scale with however much light there is.
+ */
+const CONTACT_DEPTH = 0.32;
+
+/**
+ * A contact shadow that multiplies the ground rather than blending a grey over it.
+ *
+ * It used to be an unlit near-black patch blended at 0.32, and the frames showed
+ * exactly what that produces: a flat grey puddle sitting on the sand like a decal. An
+ * unlit blend gives a fixed darkening that does not change when the light does, so it
+ * cannot match a lit surface's falloff - and the proof was in the capture, where the
+ * exposure moved from 125.7 to 100.6 and the puddles did not move with it.
+ *
+ * Multiplying is the correct operation, because a shadow is light that did not
+ * arrive: the patch writes a multiplier into the vertex colour's rgb (1 at the rim,
+ * 1 - CONTACT_DEPTH at the centre) and the blend multiplies it into whatever the
+ * ground has already been lit to. The darkening then scales with the sun, the
+ * exposure and the surface's own albedo, and it disappears where the ring profile
+ * reaches zero instead of ending on a hard edge.
+ */
 export const contactPatchMaterial = (base: StandardMaterial): StandardMaterial => {
   const material = base.clone();
   material.useLighting = false;
   material.diffuse = new Color(1, 1, 1);
-  // The blend factor, not the darkness: at 0.32 over sand the patch reads as a
-  // fifth of the value gone at its centre, which is a contact shadow. At 0.6 it
-  // reads as a hole in the ground.
-  material.opacity = 0.32;
   material.depthWrite = false;
-  material.blendType = 2; // BLEND_NORMAL
+  material.blendType = 5; // BLEND_MULTIPLICATIVE
   material.useFog = true;
   material.cull = 1; // CULLFACE_NONE
   material.diffuseVertexColor = true;
+  // The multiplier travels in rgb, so the shader has to read rgb rather than alpha.
+  material.diffuseVertexColorChannel = "rgb";
   material.update();
   return material;
 };

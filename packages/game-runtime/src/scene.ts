@@ -37,7 +37,15 @@ import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import type { SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { adoptMaps, blendGroundSets, setSurfaceMetres } from "./visuals/materials.js";
+import {
+  adoptMaps,
+  blendGroundSets,
+  groundWeightVerdict,
+  setGroundWeightMap,
+  setSurfaceMetres,
+  tintAdopted,
+} from "./visuals/materials.js";
+import { GROUND_WEIGHT_METRES, groundWeightTexture } from "./visuals/ground-weight.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -150,6 +158,17 @@ const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
  * itself that has no camp in it.
  */
 const NO_CAMP: readonly [number, number] = [1e6, 1e6];
+
+/**
+ * World metres one repeat of the far ground's maps covers.
+ *
+ * Twelve, not the plateau's 1.2: at 40 m a pixel row covers 1.17 m of ground
+ * along depth and at 80 m about 4.7 m, so a 12 m tile with 6 m of content in it
+ * puts 4 to 8 pixels across a feature for the whole range the far ground is
+ * seen at. The near tile is one pixel wide at 40 m, which is aliasing rather
+ * than detail.
+ */
+const FAR_TILE_METRES = 12;
 
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
@@ -265,6 +284,17 @@ export const buildScene = (
   adoptMaps(materials.sandCut, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.sandCutBox, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.strata, materialOverrides.cut, trimFor("cut", 0.75));
+  // The excavated scan measured at a saturation of 0.46 against the sand's 0.16 -
+  // nearly three times - at 44% below the sand's luminance, which is terracotta by
+  // the numbers and reads as clay in the pit. Halving the chroma to about 0.30 and
+  // lifting the luminance to about 0.24 gives dug sand that is still darker and
+  // warmer than the plateau without turning into a pottery interior. The multiplier
+  // is the ratio between the target and the scan's own means: the scan averages
+  // (0.321, 0.172, 0.085) in linear, and (0.321, 0.219, 0.145) is where it needs to
+  // be, so the tint is (1.00, 1.27, 1.71).
+  tintAdopted(materials.sandCut, [1, 1.27, 1.71]);
+  tintAdopted(materials.sandCutBox, [1, 1.27, 1.71]);
+  tintAdopted(materials.strata, [1, 1.27, 1.71]);
   // The pit floor is its own surface: dirt that has been dug, walked on and
   // swept, and darker than the sand it came out of because it is compacted and
   // holds its moisture. The second pass is the same scan turned ninety degrees,
@@ -296,6 +326,16 @@ export const buildScene = (
   // They share one palette, so a change between them reads as a change of
   // surface rather than a change of colour.
   const gravel = groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel");
+  // The apron's scan measures a saturation of 0.07 with its hue drifted to 44.6
+  // degrees, against sand at 0.16 and 32.1: low chroma plus a yellow shift is the
+  // recipe for concrete, and that is exactly what it looked like. Its luminance was
+  // only 17% below the sand's, so this was never a brightness problem and no trim
+  // could have fixed it. Matching the scan's channel ratios to the sand's needs
+  // (1.164, 1.014, 0.918), which leaves the apron 14% below the sand in luminance
+  // at the sand's own hue - gravel, not concrete.
+  tintAdopted(gravel.material, [1.164, 1.014, 0.918]);
+  // No mud set: no reachable ground kind produces it, so GroundKind does not admit
+  // it and there is nothing here to build. The takes stay in the library.
   const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
   // The clearing's soil is the second set of the plateau's own material, not a
   // surface of its own, so its metres have to be set here: blendGroundSets copies
@@ -337,6 +377,34 @@ export const buildScene = (
     const edge = distance - warp;
     return 1 - smoothstep(CLEARING_RADIUS - CLEARING_BLEND / 2, CLEARING_RADIUS + CLEARING_BLEND / 2, edge);
   };
+  // The clearing's weight, baked so the material can sample it per pixel.
+  //
+  // The field runs 1 in the middle of the clearing to 0 outside it; the shader's
+  // weight runs the other way, because mix(second, base, weight) makes 1.0 the
+  // plateau's own map, which is sand. So the field goes into the bake inverted, and
+  // the bake's border comes out 1.0 by construction - the box is 64 m and the
+  // clearing is 16, so the border is open sand. A border that is not 1.0 would draw
+  // a ring around the camp that reads as a lighting bug and is invisible from
+  // inside, so it is checked here and the boot stops rather than shipping it.
+  const groundWeight = (x: number, z: number): number => 1 - clearingAt(x, z);
+  const weightVerdict = groundWeightVerdict(
+    (u, v) =>
+      groundWeight(
+        CAMP_CENTRE[0] + (u - 0.5) * GROUND_WEIGHT_METRES,
+        CAMP_CENTRE[1] + (v - 0.5) * GROUND_WEIGHT_METRES,
+      ),
+  );
+  if (weightVerdict !== "ok") {
+    throw new Error(
+      `ground weight bake is ${weightVerdict}: the clearing's border is not open sand, and a border that is not sand draws a ring around the camp. Check that the field is passed inverted (1 - clearingAt).`,
+    );
+  }
+  setGroundWeightMap(
+    plateauMaterial,
+    groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }),
+    CAMP_CENTRE,
+    GROUND_WEIGHT_METRES,
+  );
   // The clearing is not a surface of its own and must not be one. Handing its
   // triangles to a second material put a hard edge at the halfway weight: on one
   // side a fifty-fifty sand-and-dust mix, on the other a hundred per cent dust,
@@ -418,12 +486,20 @@ export const buildScene = (
   const terrain = terrainAssets === null
     ? null
     : buildTerrain(app, root, terrainAssets.rings, terrainAssets.fields, {
-        // The library's sand, not the plateau's copy, and both reasons are
-        // load-bearing: the far ground carries the tone in its vertex colours and
-        // its tone tile in the detail slot, and a two-set ground material reads
-        // the detail texture as the second set's albedo.
-        material: materials.sand,
-        tileMetres: groundSets.ripples.tileMetres,
+        // The far ground's own sand, not the plateau's and not the library's
+        // near sand: at 40 m one pixel row covers 1.17 m of ground along depth,
+        // so the 1.2 m tile the plateau uses is a single pixel wide out there and
+        // contributes aliasing and nothing else. A 12 m tile is 4 to 8 pixels
+        // across its features from 40 to 80 m, which is the range this ground is
+        // actually seen at. Past about 90 m those features go sub-pixel too, and
+        // the tone tile in the detail slot is what carries the distance.
+        //
+        // Not the plateau's copy: the far ground has no vertex colours at all -
+        // its tone is the tile in the detail slot - and a two-set ground material
+        // reads the detail texture as the second set's albedo, so the two cannot
+        // be the same material.
+        material: materials.farSand,
+        tileMetres: FAR_TILE_METRES,
         // The same field the plateau carries, so the two sides of the join vary
         // by the same amount for the same reason - minus the camp, which the tile
         // would repeat.
