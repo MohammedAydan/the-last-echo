@@ -112,6 +112,19 @@ jobs:
             pnpm shots -- --from "$view" --to "$view" --ground clipmap --post --prefix "post" 2>&1 | tee "reports/capture-post-$view.txt"
           done
 
+      # The same pose at two widths, because that is the one comparison that
+      # separates a world-fixed defect from a screen-fixed one. Dashes fixed in
+      # the world keep their world position and change their pixel count; a
+      # sampling artefact holds its pixel pitch instead. One pair of frames
+      # answers two open questions: the white speckle streaks on the near ground,
+      # and the sky's stripes, whose 3.8-degree period nothing in the sky
+      # pipeline accounts for.
+      - name: Capture the arrival pose at two widths
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post --width 1600 --height 900 --prefix arrival 2>&1 | tee reports/capture-arrival-1600.txt
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post --width 1024 --height 576 --prefix arrival-small 2>&1 | tee reports/capture-arrival-1024.txt
+
       # The player, walking, at the capture resolution and with the compose pass
       # on. #160 put the body on main and no frame has shown it at this size: the
       # body is the one thing in the project a unit test cannot check, because
@@ -150,7 +163,7 @@ jobs:
       - name: Assert the frames exist
         run: |
           set -eu
-          for frame in reports/player-03-third-walking.png reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
+          for frame in reports/arrival-01-arrival.png reports/arrival-small-01-arrival.png reports/player-03-third-walking.png reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
