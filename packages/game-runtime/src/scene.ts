@@ -23,6 +23,7 @@ import { detectSoftwareRenderer } from "./bench/collector.js";
 import { copyCasters } from "./visuals/shadow-budget.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { CLOTH_UV_SCALE, clothUvScalesFor } from "@echo/shared-contracts";
+import { ROCK_SLAB_METRES, createRockMask } from "./visuals/rock-mask.js";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
 import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
@@ -414,6 +415,12 @@ export const buildScene = (
   // other ground set clones `materials.sand`, and a shader chunk installed on the
   // original would be inherited by all of them, including the far ground, which
   // must not carry the two-set chunk.
+  // The bare rock the sand has shed from: exposed limestone at a 2 m tile. Two
+  // metres because that is the scale of a joint block in the pavement; a 1.2 m
+  // tile on stone reads as a printed pattern, because sand hides repetition with
+  // an isotropic pattern and stone does not.
+  const rock = groundSet(materials.limestone, materialOverrides.rock, 2.0, "rock");
+  setSurfaceMetres(rock.material, rock.tileMetres);
   const plateauMaterial = materials.sand.clone();
   // Three sets on one material: the ripples it is, the dust the clearing mixes in,
   // and the apron's gravel. The gravel goes in as a named sampler because the
@@ -423,6 +430,7 @@ export const buildScene = (
   blendGroundSets(plateauMaterial, dust.material, gravel.material);
   const groundSets = {
     ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
+    rock,
     gravel,
     // No mud set: no reachable ground kind produces it (see GROUND_KINDS).
     dust,
@@ -484,8 +492,21 @@ export const buildScene = (
   // line following triangle boundaries because triangles are bucketed by their
   // centres. The mix already carries the clearing, from 1 in the middle to 0
   // outside, so the ground is one material and the weight does the work.
+  // A prop stands on whatever is under it: the pit floor inside the dig, the
+  // plateau elsewhere. Defined before the ground so the clipmap can sample the
+  // same surface the props will rest on instead of a second copy of it.
+  const support = supportContext(structures, bounds);
+  // Bare limestone on the rises and along the rim, sand in the hollows. The
+  // mask is baked from the same relief the clipmap draws, so it follows the
+  // ground rather than describing a ground that used to be there: when the
+  // relief gains quarry benches, the benches expose themselves with no second
+  // edit here.
+  const rockMask = createRockMask({ bounds, relief: support.relief });
   const surfaceAt = (x: number, z: number): GroundSurface => {
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
+    // Judged over the slab the ground is drawn on, not at a point: a point rule
+    // scatters single slabs of rock through the sand.
+    if (rockMask.fractionAt(x, z, ROCK_SLAB_METRES) >= 0.5) return groundSets.rock;
     return groundSets.ripples;
   };
   // The four drawn surfaces, named for the footstep model. The camp's dusty
@@ -495,10 +516,6 @@ export const buildScene = (
   // table. No default: an unmapped kind throws rather than quietly becoming sand.
   const surfaceUnder = (x: number, z: number): SurfaceType => surfaceForGround(surfaceAt(x, z).kind);
 
-  // A prop stands on whatever is under it: the pit floor inside the dig, the
-  // plateau elsewhere. Defined before the ground so the clipmap can sample the
-  // same surface the props will rest on instead of a second copy of it.
-  const support = supportContext(structures, bounds);
   const rippleOnly = createRipples(() => 0, { ...DEFAULT_RIPPLES, centre: CAMP_CENTRE });
   // One surface for the whole level: the clipmap draws it and every prop is
   // placed on it. Two answers to "where is the ground" is how a prop ends up
