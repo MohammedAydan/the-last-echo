@@ -27,6 +27,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { DENSITY, PLATEAU, REACH, layout, type DensityStep } from "./far-ground-density.js";
+import { fieldSampler } from "./far-ground.js";
 
 /** How far the hole edge may sit from the plateau's rim, in metres. */
 const HOLE_TOLERANCE = 1e-6;
@@ -310,14 +311,22 @@ export const build = (height: HeightAt, density: readonly DensityStep[] = DENSIT
   return { mesh, rimVertices, glb: toGlb(mesh) };
 };
 
-const main = (): void => {
+const main = async (): Promise<void> => {
   const outIndex = process.argv.indexOf("--out");
   const out = outIndex >= 0 ? process.argv[outIndex + 1] : "far-ground.glb";
-  // A flat plane at y = 0: the emitter's own shape test, with no bake attached.
-  const { mesh, rimVertices, glb } = build(() => 0);
+  // `--plane` is the emitter's own shape test, with no bake attached. Without it
+  // the mesh is built from the same fetch, fit and levelling the collider fields
+  // use, so the drawn surface and the ground the feet use cannot disagree.
+  const height = process.argv.includes("--plane")
+    ? (): number => 0
+    : await fieldSampler({
+        ...(process.argv.includes("--shift-x") ? { shiftX: Number(process.argv[process.argv.indexOf("--shift-x") + 1]) } : {}),
+        ...(process.argv.includes("--shift-z") ? { shiftZ: Number(process.argv[process.argv.indexOf("--shift-z") + 1]) } : {}),
+      });
+  const { mesh, rimVertices, glb } = build(height);
   if (out === undefined) throw new Error("--out needs a path");
   writeFileSync(out, glb);
   console.log(`wrote ${out}: ${mesh.positions.length / 3} vertices, ${mesh.indices.length / 3} triangles, ${rimVertices} vertices asserted on the plateau rim`);
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (import.meta.url === `file://${process.argv[1]}`) await main();

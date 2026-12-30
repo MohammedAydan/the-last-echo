@@ -1,18 +1,33 @@
 /**
- * The far ground: three concentric rings that start where the plateau ends.
+ * The far ground: one mesh that starts where the plateau ends.
  *
- * `worldBounds` is a flat 800 x 120 m plateau the level owns. Everything
- * outside it is this mesh: real relief out to 2 km, a hole exactly the size of
- * the plateau, and a rim at y = 0, so the two meet without a step.
+ * `worldBounds` is a flat 800 x 120 m plateau the level owns. Everything outside
+ * it is this mesh: real relief out to 2 km, a hole exactly the size of the
+ * plateau, and a rim at y = 0, so the two meet without a step.
  *
- * The rings are disjoint: each one has a hole where the finer ring sits, so
- * there is nothing to swap and nothing to cull. Turning one off would open a
- * hole in the world, which is why all three stay in the scene and only their
- * vertex spacing changes with distance:
+ * This comment used to describe three concentric rings at 2, 7 and 35 m of
+ * vertex spacing, 88,616 + 64,808 + 24,024 triangles. That was wrong and it was
+ * wrong in the most expensive way: the shipped file is one mesh of 116,000
+ * triangles, and the rings it described never existed as a structure the file
+ * carried. Anyone reading the old comment would conclude the near band was fine.
  *
- *   plateau_lod0   860 x 500 m    2 m      88,616 tris
- *   plateau_lod1  1400 x 1400 m   7 m      64,808 tris
- *   plateau_lod2  4000 x 4000 m  35 m      24,024 tris
+ * What the file actually does, measured from `assets/runtime/terrain/plateau.glb`:
+ * triangles with an edge over 40 m cover 71.4 percent of the area inside plus or
+ * minus 900 by plus or minus 700 m, and the fine triangles are a block about
+ * 440 m wide around the camp. The spawn view leaves that block at 86 m, so the
+ * ground in the first frame of the game was drawn at 62.5 m per triangle from
+ * there to about 180 m - 300 pixels of straight edge at the spawn camera.
+ *
+ * So the mechanism was a deliberate near-field detail block whose extent was set
+ * by the camp rather than by the view. Those are different questions, and nobody
+ * had separated them. The block's extent belongs to the view: the player's first
+ * frame looks 100 to 300 m deep down an axis the camp does not occupy.
+ *
+ * The replacement is `tools/bake/src/far-ground-density.ts`, which states the
+ * density as a table of distance to metres per triangle with the visual cost of
+ * each row, and `far-ground-mesh.ts`, which spends it: 94,524 triangles, four
+ * times finer in the near band and smaller overall, because the shipped far
+ * field was two merged layers and removing the duplicate paid for the near band.
  *
  * The height fields are the same relief quantised to int16 centimetres, so
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.

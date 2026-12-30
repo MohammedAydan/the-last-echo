@@ -444,4 +444,31 @@ const main = async (): Promise<void> => {
   console.log(`wrote ${out}/plateau_collider_{2m,8m}.json and tiles.json`);
 };
 
-await main();
+/**
+ * A height sampler over the baked field, for anything that has to draw the
+ * ground rather than collide with it. Built on the same fetch, the same fit and
+ * the same levelling as the collider fields, so the drawn surface and the ground
+ * the player's feet use cannot disagree.
+ */
+export const fieldSampler = async (options: {
+  readonly cache?: string;
+  readonly shiftX?: number;
+  readonly shiftZ?: number;
+  readonly band?: number;
+  readonly withProcedural?: boolean;
+} = {}): Promise<(x: number, z: number) => number> => {
+  const raster = await fetchBlock(options.cache ?? join(process.env["TMPDIR"] ?? "/tmp", "echo-terrarium"));
+  const window = windowFor(raster, options.shiftX ?? 0, options.shiftZ ?? 0);
+  const band = options.band ?? LEVELLING_BAND;
+  const procedural = options.withProcedural ?? true;
+  const baseAt = (x: number, z: number): number => RELIEF_SCALE * sampleRaster(raster, window, x, z) + RELIEF_OFFSET;
+  return (x: number, z: number): number => {
+    const base = baseAt(x, z);
+    const h = base + (procedural ? proceduralHeight(baseAt, x, z) : 0);
+    return h * levelling(x, z, band);
+  };
+};
+
+// Run only when executed, not when imported: the mesh emitter imports this file
+// for the sampler and must not trigger a bake as a side effect.
+if (import.meta.url === `file://${process.argv[1]}`) await main();
