@@ -107,6 +107,17 @@ const postQuery = flag("post") ? "&post=1" : "";
  * with and without is worth more than either alone.
  */
 const keepHud = argument("hud", "0") === "1";
+/**
+ * Hide the player's own body, keeping the camera where it was asked to stand.
+ *
+ * A first-person frame that shows a slab of white cloth or two enormous
+ * forearms has two possible owners: the figure's own body, or something in the
+ * scene behind it. --player 0 removes the first of those, so the same viewpoint
+ * with and without the body separates them. It hides the body entity rather
+ * than switching the view mode, because the camera is the thing being judged
+ * and it must not move between the pair.
+ */
+const hidePlayer = argument("player", "1") === "0";
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
@@ -240,6 +251,18 @@ const main = async (): Promise<void> => {
       }
     }, keepHud);
 
+    // The player's body, if this frame is a control. The body is posed every
+    // frame from the controller and only its transform is written, so hiding it
+    // once here survives the whole run.
+    const playerBody = await page.evaluate((hide) => {
+      const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const body = app?.root?.findByName?.("player-body");
+      if (body === undefined || body === null) return { hidden: false, found: false };
+      if (hide) body.enabled = false;
+      return { hidden: hide, found: true };
+    }, hidePlayer);
+    console.log(`player body: ${JSON.stringify(playerBody)}`);
+
     // Which pipeline this page is actually running.
     //
     // A capture taken without the compose pass is a frame of a pipeline the game
@@ -268,7 +291,7 @@ const main = async (): Promise<void> => {
     const groundDraws = await page.evaluate(() => {
       const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       const found: { entity: string; material: string | null; mesh: string | null }[] = [];
-      const interesting = /ground|clipmap|strata|level|slab|ring|scatter|cut/i;
+      const interesting = /ground|clipmap|strata|level|slab|ring|scatter|cut|structure|matte|stone|floor|sand|wall/i;
       const walk = (node: any): void => {
         const instances = node?.render?.meshInstances;
         if (Array.isArray(instances)) {
@@ -282,7 +305,7 @@ const main = async (): Promise<void> => {
         for (const child of node?.children ?? []) walk(child);
       };
       if (app?.root !== undefined) walk(app.root);
-      return found.slice(0, 24);
+      return { count: found.length, draws: found.slice(0, 64) };
     });
     console.log(`ground draws: ${JSON.stringify(groundDraws)}`);
 
