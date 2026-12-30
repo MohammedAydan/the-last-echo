@@ -8035,7 +8035,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/basket_woven.glb",
-        "sha256": "551b3d803647fc6549dca3687aa776390e1978161408a72e68f86bccafee8c90"
+        "sha256": "788e260f040af4016860dedbbd2ef138e28fae7120bb20c7b27c25375ceff4b6"
       }
     },
     {
@@ -8071,7 +8071,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/rope_coil_01.glb",
-        "sha256": "4678248f27d7e9e931b8d72cff09dfb9e09825846d6c2aa3ae21a464a5ce9758"
+        "sha256": "26b2497c89e20048536951025fe0830ec31d14f00408f633ea31f1b846ca46b6"
       }
     },
     {
