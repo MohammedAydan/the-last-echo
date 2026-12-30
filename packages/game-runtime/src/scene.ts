@@ -214,6 +214,36 @@ const standInMaterial = (colour: Color, emissive: boolean): StandardMaterial => 
   return material;
 };
 
+
+/**
+ * Frees the maps a tier shipped for itself, once nothing can draw with them.
+ *
+ * A tier GLB embeds its own downscaled copies of the base's maps, and they are
+ * uploaded when the asset loads - before any instance binds a material - so
+ * pointing the instances at the base's material leaves the uploads resident.
+ * Thirty-five megabytes of them, for tiers that are only ever drawn instead of
+ * the base.
+ *
+ * The safety condition is that every instance of this node was re-pointed in the
+ * same synchronous block that instantiated it, inside the asset's own load
+ * callback. No frame can run between the two: the render loop runs from
+ * `frameend`, and this is one uninterrupted callback. A material is only
+ * released when every instance that referenced it was re-pointed, so a tier
+ * whose names do not match keeps its maps and stays textured.
+ */
+const releaseTierMaps = (material: Material, keep: ReadonlySet<unknown>, done: Set<unknown>): void => {
+  if (done.has(material)) return;
+  done.add(material);
+  const maps = material as unknown as Record<string, unknown>;
+  for (const key of ["diffuseMap", "normalMap", "glossMap", "metalnessMap", "emissiveMap", "aoMap", "heightMap", "opacityMap", "clearCoatMap", "clearCoatNormalMap", "clearCoatGlossMap", "sheenMap", "sheenGlossMap", "iridescenceMap", "iridescenceThicknessMap"]) {
+    const texture = maps[key] as { destroy?: () => void } | null | undefined;
+    if (texture === null || texture === undefined || keep.has(texture) || done.has(texture)) continue;
+    done.add(texture);
+    texture.destroy?.();
+  }
+  material.destroy();
+};
+
 export const buildScene = (
   app: Application,
   level: ResolvedLevel,
@@ -853,6 +883,16 @@ export const buildScene = (
             if (typeof name === "string" && name.length > 0) baseMaterials.set(name, instance.material as Material);
           }
         });
+        // The base's own maps are never released, whatever a tier happens to
+        // share with it.
+        const baseMaps = new Set<unknown>();
+        for (const material of baseMaterials.values()) {
+          const maps = material as unknown as Record<string, unknown>;
+          for (const key of ["diffuseMap", "normalMap", "glossMap", "metalnessMap", "emissiveMap", "aoMap", "heightMap", "opacityMap"]) {
+            if (maps[key] !== null && maps[key] !== undefined) baseMaps.add(maps[key]);
+          }
+        }
+        const released = new Set<unknown>();
         for (const tier of tierList) {
           const tierAsset = new Asset(`lod:${entity.id}:${tier.level}`, "container", { url: tier.url });
           app.assets.add(tierAsset);
@@ -864,6 +904,8 @@ export const buildScene = (
             const node = container.instantiateRenderEntity();
             node.name = `${entity.id}:lod${tier.level}`;
             node.enabled = false;
+            const replaced = new Set<Material>();
+            let keepOwn = false;
             node.forEach((child) => {
               const renderable = child as Entity & {
                 render?: { castShadows: boolean; receiveShadows: boolean; meshInstances?: readonly MeshInstance[] };
@@ -879,9 +921,17 @@ export const buildScene = (
               for (const instance of renderable.render.meshInstances ?? []) {
                 const name = instance.material?.name;
                 const shared = typeof name === "string" ? baseMaterials.get(name) : undefined;
-                if (shared !== undefined) instance.material = shared;
+                if (shared === undefined) {
+                  // A miss keeps the tier's own material and its own maps: the
+                  // saving is best-effort, never a wrong-looking object.
+                  keepOwn = true;
+                  continue;
+                }
+                replaced.add(instance.material as Material);
+                instance.material = shared;
               }
             });
+            if (!keepOwn) for (const material of replaced) releaseTierMaps(material, baseMaps, released);
             if (grade !== undefined) applyAlbedoGrade(node, grade);
             holder.addChild(node);
             subject.tiers.push({
