@@ -244,6 +244,20 @@ const main = async (): Promise<void> => {
         handle?.setScreen(name);
       }, [screen, locale]);
       await page.waitForTimeout(600);
+      // Coming back from a paused screen the first frames are the paused world:
+      // a sequence of paused, settings, playing produced a black playing frame.
+      // Three rendered frames is the smallest wait that is about the renderer
+      // rather than about the clock.
+      if (screen === "playing") {
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) => {
+              const view = window as unknown as { requestAnimationFrame: (cb: () => void) => void };
+              view.requestAnimationFrame(() => view.requestAnimationFrame(() => view.requestAnimationFrame(() => resolve())));
+            }),
+        );
+        await page.waitForTimeout(400);
+      }
       await page.evaluate((panelVisible: boolean) => {
         // The panel is #echo-recorder: the ported component kept the legacy id
         // so the deaf-playthrough check can still drive it.
