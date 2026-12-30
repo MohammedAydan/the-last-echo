@@ -49,7 +49,7 @@
 import { Color, Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, StandardMaterial, Vec2, type Application, type Material, type RenderComponent } from "playcanvas";
 import type { JointPose } from "@echo/gameplay";
 import { colourTexture, normalTexture, sampleField, type Rgb } from "./textures.js";
-import { loft, type SurfaceMesh } from "./loft.js";
+import { handSurface, loft, type SurfaceMesh } from "./loft.js";
 
 export const BODY = {
   height: 1.78,
@@ -119,7 +119,11 @@ const CLOTH: Readonly<Record<string, ClothSpec>> = {
   // Work trousers: dust-coloured, coarse, and visibly not the shirt.
   trousers: { base: [96, 90, 72], variation: 0.18, threads: 20, slub: 0.7, gloss: 0.14, normalStrength: 2.8 },
   boots: { base: [54, 41, 31], variation: 0.3, threads: 1, slub: 1, gloss: 0.42, normalStrength: 1.4, height: leather },
-  skin: { base: [182, 142, 112], variation: 0.08, threads: 1, slub: 0.2, gloss: 0.34, normalStrength: 0.5, height: skin },
+  // Skin reads as a flat gradient at arm's length, which is what made the first
+  // hand look like a painted tube. It needs tone variation, not pores: the map
+  // repeats every 9 cm, so any detail finer than that is invisible and only the
+  // mottling between tones survives.
+  skin: { base: [182, 142, 112], variation: 0.14, threads: 1, slub: 0.45, gloss: 0.34, normalStrength: 1.1, height: skin },
   hair: { base: [26, 21, 18], variation: 0.35, threads: 40, slub: 1, gloss: 0.3, normalStrength: 2.4 },
   satchel: { base: [88, 64, 43], variation: 0.3, threads: 1, slub: 1, gloss: 0.3, normalStrength: 1.6, height: leather },
 };
@@ -455,26 +459,19 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
           { y: 0.02, rx: 0.046, rz: 0.048 },
           { y: -0.06, rx: 0.048, rz: 0.05 },
           { y: -0.16, rx: 0.04, rz: 0.042 },
-          { y: -BODY.foreArm, rx: 0.032, rz: 0.034 },
+          // A rolled cuff: the sleeve widens and then ends, instead of stopping
+          // at the wrist as a band of the same width as the arm.
+          { y: -BODY.foreArm + 0.03, rx: 0.037, rz: 0.039 },
+          { y: -BODY.foreArm, rx: 0.04, rz: 0.041 },
         ],
         14,
       ),
       cloth.for("shirt", 0.3, 0.28),
     );
-    meshPart(
-      elbow,
-      `${side}-hand`,
-      loft(
-        [
-          { y: -BODY.foreArm - 0.005, rx: 0.032, rz: 0.026 },
-          { y: -BODY.foreArm - 0.05, rx: 0.042, rz: 0.028 },
-          { y: -BODY.foreArm - 0.12, rx: 0.036, rz: 0.024 },
-          { y: -BODY.foreArm - 0.17, rx: 0.022, rz: 0.016 },
-        ],
-        12,
-      ),
-      cloth.for("skin", 0.25, 0.19),
-    );
+    // The hand is its own geometry module: a palm, four curling fingers and a
+    // thumb merged into one mesh, so the silhouette changed and the draw calls
+    // did not.
+    meshPart(elbow, `${side}-hand`, handSurface(-BODY.foreArm, side === "left" ? 1 : -1), cloth.for("skin", 0.25, 0.19));
     return { shoulder, elbow };
   };
   const leftArm = arm("left");

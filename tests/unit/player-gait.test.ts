@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CollisionWorld, PlayerController } from "@echo/gameplay";
-import { loft } from "../../packages/game-runtime/src/visuals/loft.js";
+import { handSurface, loft, mergeSurfaces, triangleCount } from "../../packages/game-runtime/src/visuals/loft.js";
 import {
   CROUCH,
   FIRST_PERSON_HOLD,
@@ -340,5 +340,56 @@ describe("loft", () => {
     // A one-radian arc either side of the front reaches less far round the body
     // than a full turn: that gap is the opening of the jacket.
     expect(widest(open)).toBeLessThan(widest(closed));
+  });
+});
+
+describe("mergeSurfaces", () => {
+  it("offsets every index so the parts stay where they were built", () => {
+    const a = loft([{ y: 0, rx: 0.1, rz: 0.1 }, { y: 0.2, rx: 0.1, rz: 0.1 }], 8);
+    const b = loft([{ y: 1, rx: 0.05, rz: 0.05 }, { y: 1.1, rx: 0.05, rz: 0.05 }], 8);
+    const merged = mergeSurfaces([a, b]);
+    expect(merged.positions.length).toBe(a.positions.length + b.positions.length);
+    expect(triangleCount(merged)).toBe(triangleCount(a) + triangleCount(b));
+    const vertices = merged.positions.length / 3;
+    for (const index of merged.indices) expect(index).toBeLessThan(vertices);
+    // The second part's first vertex is still at y = 1: nothing was moved.
+    const start = a.positions.length;
+    expect(merged.positions[start + 1]).toBeCloseTo(1, 5);
+  });
+});
+
+describe("handSurface", () => {
+  const hand = handSurface(-0.26, 1);
+
+  it("is one mesh, and stays inside the triangle budget a hand is worth", () => {
+    // 88 triangles was one tapered tube; 278 is a palm, four fingers and a thumb.
+    // The budget is the point: a hand 45 cm from the camera does not get to cost
+    // a thousand.
+    expect(triangleCount(hand)).toBeGreaterThan(200);
+    expect(triangleCount(hand)).toBeLessThan(320);
+  });
+
+  it("has a thumb that breaks the outline, which is what a cylinder cannot do", () => {
+    let widest = 0;
+    for (let vertex = 0; vertex < hand.positions.length / 3; vertex += 1) {
+      widest = Math.max(widest, Math.abs(hand.positions[vertex * 3] as number));
+    }
+    // The palm is 0.043 wide; the thumb reaches past it.
+    expect(widest).toBeGreaterThan(0.055);
+  });
+
+  it("puts the thumb on the inside, and the other way round on the other hand", () => {
+    const left = handSurface(-0.26, 1);
+    const right = handSurface(-0.26, -1);
+    const extreme = (surface: typeof left): number => {
+      let best = 0;
+      for (let vertex = 0; vertex < surface.positions.length / 3; vertex += 1) {
+        const x = surface.positions[vertex * 3] as number;
+        if (Math.abs(x) > Math.abs(best)) best = x;
+      }
+      return best;
+    };
+    expect(extreme(left)).toBeGreaterThan(0);
+    expect(extreme(right)).toBeLessThan(0);
   });
 });
