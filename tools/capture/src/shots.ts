@@ -82,6 +82,15 @@ const from = Number(argument("from", "1"));
 // on so a capture shows what a GPU build looks like. Still not a hardware
 // measurement, only a picture.
 const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
+/**
+ * Keep the recorder panel on screen. It is hidden by default because it belongs
+ * to the player's UI rather than to a place, and a frame of a viewpoint is a
+ * frame of the world. But it is also the game's core instrument and it is on by
+ * default in a real session, so a set that only ever shows the world without it
+ * is not showing what the player sees. --hud 1 keeps it, and a pair of frames
+ * with and without is worth more than either alone.
+ */
+const keepHud = argument("hud", "0") === "1";
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
@@ -205,7 +214,7 @@ const main = async (): Promise<void> => {
     // The recorder panel belongs to the player's UI, not to a place: hide it so
     // a capture shows the level.
     await page.evaluate(() => {
-      for (const panel of Array.from(document.querySelectorAll(".recorder-panel"))) {
+      for (const panel of keepHud ? [] : Array.from(document.querySelectorAll(".recorder-panel"))) {
         (panel as HTMLElement).style.display = "none";
       }
     });
