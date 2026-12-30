@@ -169,7 +169,7 @@ describe("a wrong-direction bake is named, not just failed", () => {
 describe("the apron channel", () => {
   const options = { centre: CAMP, metres: GROUND_WEIGHT_METRES };
   const flat = (): number => 1;
-  const gravelAt = (x: number, z: number): number => (x > CAMP[0] ? 1 : 0);
+  const gravelAt = (x: number): number => (x > CAMP[0] ? 1 : 0);
 
   it("is sand everywhere when no apron is given", () => {
     const pixels = groundWeightPixels(flat, options);
