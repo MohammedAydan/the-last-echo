@@ -128,6 +128,19 @@ jobs:
             pnpm shots -- --from "$view" --to "$view" --post 0 2>&1 | tee "reports/capture-$view.txt"
           done
 
+      # The post-processing pair. Every capture before this one ran with the
+      # whole post stack switched off, because scene.ts disables it on a software
+      # rasteriser and the harness runs SwiftShader. `--post 1` forces it on, so
+      # these two frames are the same camera, the same level and the same build
+      # with one query string between them: the image the game actually draws,
+      # and the stripped one it has been judged by.
+      - name: Capture the post-processing pair
+        run: |
+          set -euo pipefail
+          for post in 0 1; do
+            pnpm shots -- --from 6 --to 6 --post "$post" --prefix "post-$post" 2>&1 | tee "reports/capture-post-$post.txt"
+          done
+
       # The cut faces, close up: 19 from inside the pit, 20 from the rim, which
       # is where a person actually stands to judge the relief.
       - name: Capture the wall close up
