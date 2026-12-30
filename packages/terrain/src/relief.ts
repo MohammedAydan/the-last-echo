@@ -6,6 +6,7 @@
  * only the way a caller gets at it changed, and that is deliberate — see
  * `createRelief` below.
  */
+import { createBenches, type BenchRun } from "./benches.js";
 import { fbm } from "./noise.js";
 
 /** The playable area in metres, as the level manifest describes it. */
@@ -80,6 +81,31 @@ export interface ReliefNotch {
  * that is masonry's to change; until it does, the notch is the terrain and the
  * kit's stairs stand 1.06 m proud of it at the head.
  */
+/**
+ * The worked edge around the level's pocket.
+ *
+ * The benches belong outside the 58 by 38 m the player walks in and on the rim,
+ * not through it: a 1.2 m riser is 3.4 times `STEP_HEIGHT`, so a bench inside the
+ * pocket walls off whatever is behind it, and the camp and the pit's thirteen
+ * interactive props are behind it.
+ *
+ * They step **down** and outwards, which is the direction a quarried edge steps
+ * and the only one that keeps the horizon: a bench that rose would put a 2.4 m
+ * face nineteen metres from the camp and hide the plateau behind it, and the
+ * horizon is measured work belonging to another lane.
+ *
+ * Riser 1.2 m and tread 4.5 m are inside the worked range (0.8 to 2.5 m risers,
+ * 3 to 6 m treads). Three of them reach -3.6 m thirteen and a half metres out;
+ * the edge fade then brings the last six metres back to zero so the rim still
+ * meets the far ground where it did.
+ */
+export const PLATEAU_BENCHES: readonly BenchRun[] = [
+  { x0: -400, x1: 400, z0: 19, z1: 60, down: "+z", top: 0, riser: 1.2, tread: 4.5, count: 3 },
+  { x0: -400, x1: 400, z0: -60, z1: -19, down: "-z", top: 0, riser: 1.2, tread: 4.5, count: 3 },
+  { x0: 29, x1: 400, z0: -19, z1: 19, down: "+x", top: 0, riser: 1.2, tread: 4.5, count: 3 },
+  { x0: -400, x1: -29, z0: -19, z1: 19, down: "-x", top: 0, riser: 1.2, tread: 4.5, count: 3 },
+];
+
 export const PIT_STAIR_NOTCH: ReliefNotch = {
   x0: 1.4,
   // Seven treads of 0.2667: the head at -1.28 and six risers below it, the last
@@ -101,6 +127,8 @@ export interface ReliefWorld {
   readonly cuts?: readonly Cut[];
   /** The stair trench, where one is cut. Its floor is a flight, not a slope. */
   readonly notch?: ReliefNotch;
+  /** Quarry benches: level treads separated by risers, cut into the plateau. */
+  readonly benches?: readonly BenchRun[];
 }
 
 /**
@@ -119,6 +147,7 @@ export const createRelief = (world: ReliefWorld): ((x: number, z: number) => num
   const cuts = world.cuts ?? [];
   const bounds = world.bounds;
   const notch = world.notch;
+  const benches = world.benches === undefined ? null : createBenches(world.benches);
 
   return (x: number, z: number): number => {
     const u = x / RELIEF_SPAN;
@@ -142,7 +171,14 @@ export const createRelief = (world: ReliefWorld): ((x: number, z: number) => num
       return Math.max(notch.floor, -notch.drop - notch.riser * step);
     }
     const edge = Math.min(bounds.x / 2 - Math.abs(x), bounds.z / 2 - Math.abs(z));
-    if (edge < 6) value *= Math.max(0, edge) / 6;
+    const fade = edge < 6 ? Math.max(0, edge) / 6 : 1;
+    // Benches are cut, not drifted: they replace the plateau inside their own
+    // rectangles rather than being added to it, so a riser is a face and a tread
+    // is level. The edge fade still applies to them, so the plateau's rim meets
+    // the far ground at zero and the join does not have to absorb a step.
+    const benched = benches === null ? null : benches(x, z);
+    if (benched !== null) return benched * fade;
+    if (fade < 1) value *= fade;
     for (const cut of cuts) {
       const dx = Math.max(cut.x0 - x, 0, x - cut.x1);
       const dz = Math.max(cut.z0 - z, 0, z - cut.z1);

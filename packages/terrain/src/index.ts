@@ -9,6 +9,7 @@ export { fbm, mod } from "./noise.js";
 export {
   createRelief,
   PIT_STAIR_NOTCH,
+  PLATEAU_BENCHES,
   RELIEF_SPAN,
   RELIEF_WARP,
   type Bounds,
@@ -16,6 +17,7 @@ export {
   type ReliefNotch,
   type ReliefWorld,
 } from "./relief.js";
+export { benchHeight, benchRisers, createBenches, type BenchRun } from "./benches.js";
 export { pitFloorHeight } from "./floor.js";
 export {
   buildClipmap,
