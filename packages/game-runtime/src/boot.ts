@@ -667,7 +667,12 @@ const loadSkyTextures = async (
     const data = new Float32Array(count * 3);
     for (let pixel = 0; pixel < count; pixel += 1) {
       for (let channel = 0; channel < 3; channel += 1) {
-        data[pixel * 3 + channel] = ((sunlit.bytes[pixel * 4 + channel] as number) / 255) * skyboxPre.exposure;
+        // The byte alone, with no exposure trim: `app.scene.skyboxIntensity`
+        // already carries `skyTextures.exposure` (scene.ts multiplies it in),
+        // and configureAir scales the fog colour by that same intensity. Putting
+        // the trim on both sides would square it - inert on a file whose shift
+        // is zero, silently wrong on the first one that is not.
+        data[pixel * 3 + channel] = (sunlit.bytes[pixel * 4 + channel] as number) / 255;
       }
     }
     horizon = sampleHorizon({ width: skyboxPre.width, height: skyboxPre.height, data }, {
@@ -776,8 +781,28 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     // sun; the fallback is the map's own reach, not a larger guess.
     distance: data.value.level.manifest.environment?.shadowDistance ?? SUN_SHADOW_DISTANCE,
     minExtent: data.value.level.manifest.environment?.shadowMinExtent ?? 0.6,
+    // One texel of the sun's map, in metres of ground: the map covers the view
+    // out to its own reach, so its ortho box is about 2 * reach * tan(fov/2)
+    // across for a 16:9 frame. Published as an option rather than derived here
+    // so a test can state the rule without a renderer.
+    shadowTexelMetres:
+      (2 * (data.value.level.manifest.environment?.shadowDistance ?? SUN_SHADOW_DISTANCE) * Math.tan((60 * Math.PI) / 360) * (16 / 9)) /
+      2048,
+    minTexels: 2,
+    // Six screen pixels, not two. A shadow a couple of pixels across is not a
+    // shadow anyone reads, and the number is what makes the rule distance-aware:
+    // a 0.15 m part casts within 19 m and stops beyond it, a 0.25 m part stops
+    // at 32 m, which is the edge of the map anyway. Two pixels would have put
+    // both thresholds past the map's own reach, where the rule never fires.
+    minScreenPixels: 6,
+    viewportHeight: app.graphicsDevice.height,
+    fovDegrees: 60,
     overrides,
   });
+  // The tier switch hands a tier the base's caster decision node by node; this
+  // is the budget re-deciding afterwards, so the rule is not undone by the
+  // switch and left until the camera next moves.
+  scene.setTierSwitchHandler(() => shadows.update());
   // Not per frame: changing casters every frame invalidates the shadow map and
   // forces it to re-render, which measured worse than leaving every caster on
   // (1,345 draw calls against 1,144). Not once either: a budget computed at the
@@ -794,7 +819,15 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   let budgetCentre = scene.camera.getPosition().clone();
   app.on("update", () => {
     const position = scene.camera.getPosition();
-    if (Math.hypot(position.x - budgetCentre.x, position.z - budgetCentre.z) < 20) return;
+    // Five metres, not twenty. The screen-pixel rule's shortest threshold is
+    // 19 m - a 0.15 m part at six pixels - so a 20 m re-solve interval would be
+    // as coarse as the distance it is judging: a part that should have stopped
+    // casting at 19 m would keep casting until the camera had moved 20 m, and
+    // the rule would fire at an arbitrary point in that band instead of where it
+    // was designed to. The two numbers are coupled: raise a threshold, and this
+    // interval has to stay well under the smallest one. It is a comparison per
+    // part, not a rebuild, so five metres costs nothing worth measuring.
+    if (Math.hypot(position.x - budgetCentre.x, position.z - budgetCentre.z) < 5) return;
     budgetCentre = position.clone();
     shadows.update();
   });
