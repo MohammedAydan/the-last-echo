@@ -1,0 +1,16 @@
+# Symbols that must exist on main. One per line: symbol<TAB>path<TAB>why.
+#
+# A merge can silently revert work: if a branch forked before a fix landed and
+# the merge takes that branch's copy of the file wholesale, the fix disappears,
+# the diff looks like a normal merge and CI stays green. That is how the sky
+# dither was lost on 2026-12-30 (hashUnit, restored in #205).
+#
+# Add the marker for your fix when you add the fix. Pick a symbol the fix
+# introduced, not one it edited: a name that only exists because of the fix.
+hashUnit	packages/game-runtime/src/visuals/atmosphere.ts	the drawn sky's per-texel dither; without it the quantisation bands across the upper half of the frame
+FOG_EXP	packages/game-runtime/src/visuals/atmosphere.ts	the exponential air; without it the fog is exp2 again, no haze at 40 m and a cliff behind it
+writeSeedMarks	packages/game-runtime/src	the seeded ground marks' alpha; without it every seeded mark draws fully transparent
+mergeStackedBags	packages/support/src	the sandbag wall merge; without it the revetment is 86 steppable bags and the player walks through the pit rim
+rowBags	packages/game-runtime/src	the row merge's bag route; without it the row is 86 forward draws
+compositeCirrus	packages/game-runtime/src	the cirrus layer; without it the sky is the plain drawn ramp
+hiddenInFirstPerson	packages/game-runtime/src	the first-person body hiding; without it the player's torso fills the view when looking down
