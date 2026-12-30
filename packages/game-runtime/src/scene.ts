@@ -33,6 +33,7 @@ import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/s
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
 import { createFootprintLayer } from "./visuals/footprints.js";
+import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import type { SurfaceType } from "@echo/gameplay";
@@ -832,6 +833,24 @@ export const buildScene = (
   // Prints and dust come off the footstep event the player already fires, so the
   // marks appear wherever the player actually walks instead of where a script
   // guessed they would.
+  // The marks that were already there. The layer only ever drew where the player
+  // walked, and a still frame is the first second of a session, so no capture
+  // could ever show one. These are seeded from the level's own anchors, so they
+  // are in the ground whether or not anyone has walked on it.
+  const markSpec = GROUND_MARKS[level.manifest.levelId];
+  const marks = markSpec === undefined
+    ? { marks: [], unresolved: [] as readonly string[] }
+    : expandGroundMarks(
+        markSpec,
+        { entities: level.entities, structures: level.manifest.structures ?? [] },
+        { position: level.manifest.spawn.position },
+      );
+  if (marks.unresolved.length > 0) {
+    // An anchor that names nothing draws nothing and says nothing, which is the
+    // silent-wrong failure: the test in tests/unit/ground-marks.test.ts fails on
+    // it first, and this is the line that would have shown it in the field.
+    console.warn(`ground marks: ${marks.unresolved.length} anchor(s) name nothing: ${marks.unresolved.join(", ")}`);
+  }
   const footprints = createFootprintLayer({
     app,
     root,
@@ -839,6 +858,7 @@ export const buildScene = (
     camera,
     printMaterial: materials.footprint,
     dustMaterial: materials.dust,
+    seed: marks.marks,
   });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the
