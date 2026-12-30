@@ -28,7 +28,7 @@ import {
   CLOTH_SWATCH_METRES,
   CLOTH_UV_SCALE,
   clothUvScalesFor
-} from "../../../packages/game-runtime/src/cloth-scale.ts";
+} from "@echo/shared-contracts";
 
 /** One screen pixel at one metre, from `packages/material/src/masonry.ts`. */
 const TEXEL_BUDGET_MILLIMETRES = 1.069;
@@ -67,11 +67,17 @@ const measure = async (path: string): Promise<Surface[]> => {
     for (const primitive of mesh.listPrimitives()) {
       const name = primitive.getMaterial()?.getName() ?? "(none)";
       const position = primitive.getAttribute("POSITION");
+      if (position === null) continue;
       const uv = primitive.getAttribute("TEXCOORD_0");
       const indices = primitive.getIndices();
       const p = position.getArray();
-      const u = uv === null ? undefined : uv.getArray();
+      if (p === null) continue;
+      const u = uv === null ? undefined : (uv.getArray() ?? undefined);
       const n = indices === null ? position.getCount() : indices.getCount();
+      // `noUncheckedIndexedAccess` is on in this repo, so every read from a typed
+      // array is `number | undefined`. A vertex attribute is dense by
+      // construction; `at` says so once instead of at every index.
+      const at = (values: ArrayLike<number>, index: number): number => values[index] ?? 0;
       let area3d = 0;
       let areaUv = 0;
       let triangles = 0;
@@ -79,19 +85,19 @@ const measure = async (path: string): Promise<Surface[]> => {
         const a = indices === null ? t : indices.getScalar(t);
         const b = indices === null ? t + 1 : indices.getScalar(t + 1);
         const c = indices === null ? t + 2 : indices.getScalar(t + 2);
-        const ax = p[b * 3] - p[a * 3];
-        const ay = p[b * 3 + 1] - p[a * 3 + 1];
-        const az = p[b * 3 + 2] - p[a * 3 + 2];
-        const bx = p[c * 3] - p[a * 3];
-        const by = p[c * 3 + 1] - p[a * 3 + 1];
-        const bz = p[c * 3 + 2] - p[a * 3 + 2];
+        const ax = at(p, b * 3) - at(p, a * 3);
+        const ay = at(p, b * 3 + 1) - at(p, a * 3 + 1);
+        const az = at(p, b * 3 + 2) - at(p, a * 3 + 2);
+        const bx = at(p, c * 3) - at(p, a * 3);
+        const by = at(p, c * 3 + 1) - at(p, a * 3 + 1);
+        const bz = at(p, c * 3 + 2) - at(p, a * 3 + 2);
         area3d += 0.5 * Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx);
         triangles += 1;
         if (u !== undefined) {
-          const uax = u[b * 2] - u[a * 2];
-          const uay = u[b * 2 + 1] - u[a * 2 + 1];
-          const ubx = u[c * 2] - u[a * 2];
-          const uby = u[c * 2 + 1] - u[a * 2 + 1];
+          const uax = at(u, b * 2) - at(u, a * 2);
+          const uay = at(u, b * 2 + 1) - at(u, a * 2 + 1);
+          const ubx = at(u, c * 2) - at(u, a * 2);
+          const uby = at(u, c * 2 + 1) - at(u, a * 2 + 1);
           areaUv += 0.5 * Math.abs(uax * uby - ubx * uay);
         }
       }
@@ -132,7 +138,7 @@ for (const asset of ASSETS) {
   const doc = await io.read(asset.path);
   const surfaces = await measure(asset.path);
   const root = doc.getRoot();
-  const images = root.listTextures().map((texture) => texture.getSize()[0]);
+  const images = root.listTextures().map((texture) => texture.getSize()?.[0] ?? 0);
   const clothMaterials = root.listMaterials().filter((material) => CLOTH.includes(material.getName()));
   const baseProp = asset.path.startsWith("assets/runtime/props/");
 
@@ -166,16 +172,13 @@ for (const asset of ASSETS) {
       continue;
     }
     const pitch = surface.span / scales.reduce((a, b) => a * b, 1);
-    const texture = root
-      .listMaterials()
-      .find((material) => material.getName() === surface.material)
-      ?.getBaseColorTexture()
-      ?.getSize()[0];
+    const baseColour = root.listMaterials().find((material) => material.getName() === surface.material)?.getBaseColorTexture();
+    const texture = baseColour === null || baseColour === undefined ? undefined : (baseColour.getSize() ?? [])[0];
     const texelMillimetres = (pitch / (texture ?? 1)) * 1000;
     const spread = surface.spans.length > 1 ? ` (panels ${surface.spans.map((span) => span.toFixed(3)).join(" / ")})` : "";
     lines.push(
       `    ${surface.material.padEnd(26)} span ${surface.span.toFixed(4)} m` +
-        ` x ${scales[0].toFixed(3)} -> ${pitch.toFixed(4)} m/repeat, ${texture ?? "?"}px, ` +
+        ` x ${(scales[0] ?? 1).toFixed(3)} -> ${pitch.toFixed(4)} m/repeat, ${texture ?? "?"}px, ` +
         `${texelMillimetres.toFixed(3)} mm/texel${spread}`
     );
     if (Math.abs(pitch - TARGET_PITCH_METRES) > PITCH_TOLERANCE) {
