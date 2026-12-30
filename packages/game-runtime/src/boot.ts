@@ -597,7 +597,12 @@ const loadSkyTextures = async (
     magFilter: FILTER_LINEAR,
   });
   skyboxTexture?.upload();
-  const skybox = EnvLighting.generateSkyboxCubemap(skyboxTexture ?? skyboxPre.texture);
+  // 512, not the default quarter of the source width (256). A 256 face is 0.35
+  // degrees per texel and 5.6 pixels at the shipping camera, which is a visible
+  // grid in a smooth gradient: the sky is magnified across the whole upper half
+  // of the frame, so its texel pitch is a screen-space artefact. 512 halves
+  // that to 2.8 pixels for 6 MB of VRAM.
+  const skybox = EnvLighting.generateSkyboxCubemap(skyboxTexture ?? skyboxPre.texture, 512);
   (globalThis as { __ECHO_SKY_FOLD__?: unknown }).__ECHO_SKY_FOLD__ = folded === null
     ? null
     : { peakBefore: folded.peakBefore, peakAfter: folded.peakAfter, aboveOne: folded.aboveOne };
@@ -758,6 +763,12 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // plateau. It is recomputed when the camera has moved far enough for the
   // answer to be different, which is a handful of times in a session.
   shadows.update();
+  // A mesh's bounds are computed on first use, so the boot pass measures nothing
+  // it has not drawn yet and the size rule cannot fire: every unrendered part
+  // reports an empty box. One more pass after the first frame, when every visible
+  // mesh has a real AABB, is what makes the rule apply at all. It costs one
+  // shadow map invalidation, once.
+  app.once("frameend", () => shadows.update());
   let budgetCentre = scene.camera.getPosition().clone();
   app.on("update", () => {
     const position = scene.camera.getPosition();

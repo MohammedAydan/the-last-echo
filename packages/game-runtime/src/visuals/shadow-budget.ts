@@ -99,7 +99,9 @@ export const createShadowBudget = (options: {
             const half = (instance as { aabb?: { halfExtents?: { x: number; y: number; z: number } } }).aabb?.halfExtents;
             if (half === undefined) continue;
             const smallest = Math.min(Math.abs(half.x), Math.abs(half.y), Math.abs(half.z)) * 2;
-            if (!Number.isFinite(smallest)) continue;
+            // A flat zero on every axis is an unmeasured bound, not a size: the
+            // rule must not read it as "small enough to stop casting".
+            if (!Number.isFinite(smallest) || smallest <= 0) continue;
             extent = Math.min(extent, smallest);
           }
           // Nothing measurable: keep the caster rather than guess it away.
