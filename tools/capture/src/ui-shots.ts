@@ -66,6 +66,9 @@ type FrameRecord = {
   drivenVia: string;
   pose: { from: string; look: string } | null;
   viewpoint: string | null;
+  /** Where the camera was, and what the runtime's ground function said was under it. */
+  camera: [number, number, number] | null;
+  ground: number | null;
   eye: [number, number, number] | null;
   surface: number | null;
   viewport: { width: number; height: number };
@@ -79,7 +82,7 @@ let posedSurface: number | null = null;
 
 const describe = async (
   page: { evaluate: (fn: () => Record<string, unknown>) => Promise<Record<string, unknown>> },
-): Promise<{ build: string; paused: boolean }> => {
+): Promise<{ build: string; paused: boolean; ground: number | null; camera: [number, number, number] | null }> => {
   const facts = await page.evaluate(() => {
     const meta = document.querySelector('meta[name="echo-build"]') as HTMLMetaElement | null;
     const player = (window as unknown as Record<string, any>)["__ECHO_PLAYER__"];
@@ -90,16 +93,42 @@ const describe = async (
       /* the pause state falls back to the DOM flag */
     }
     const stamped = meta?.content ?? "unknown";
-    return { build: stamped, paused };
+    // Where the camera is and what the runtime says is under it. A frame with a
+    // camera height and no world beside it invites the question "is that height
+    // right?" - and two lanes spent a round trip on exactly that, on two levels
+    // whose ground differs by 1.6 m at the same plan position.
+    let ground: number | null = null;
+    let camera: [number, number, number] | null = null;
+    try {
+      const player = (window as unknown as Record<string, any>)["__ECHO_PLAYER__"];
+      const entity = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"]?.root?.findByName("player-camera");
+      if (entity !== undefined && entity !== null) {
+        const position = entity.getPosition();
+        camera = [position.x, position.y, position.z];
+        if (player?.groundAt !== undefined) ground = player.groundAt(position.x, position.z);
+      }
+    } catch {
+      /* a failed boot has no camera; the fields stay null rather than lying */
+    }
+    return { build: stamped, paused, ground, camera };
   });
   // The page stamps a build marker, but the authoritative commit is the one CI
   // ran from: prefer it so a frame can never claim the wrong revision.
   const fromCi = process.env["GITHUB_SHA"]?.slice(0, 7) ?? "";
   const build = fromCi !== "" ? fromCi : String(facts["build"]);
-  return { build, paused: facts["paused"] === true };
+  return {
+    build,
+    paused: facts["paused"] === true,
+    ground: typeof facts["ground"] === "number" ? facts["ground"] : null,
+    camera: Array.isArray(facts["camera"]) ? (facts["camera"] as [number, number, number]) : null,
+  };
 };
 
-const record = (file: string, screen: string, facts: { build: string; paused: boolean }): void => {
+const record = (
+  file: string,
+  screen: string,
+  facts: { build: string; paused: boolean; ground: number | null; camera: [number, number, number] | null },
+): void => {
   frames.push({
     file,
     screen,
@@ -110,6 +139,8 @@ const record = (file: string, screen: string, facts: { build: string; paused: bo
     drivenVia: "ui-state-machine",
     pose: from !== "" && look !== "" ? { from, look } : null,
     viewpoint: viewpointName !== "" ? viewpointName : null,
+    camera: facts.camera,
+    ground: facts.ground,
     eye: posedEye,
     surface: posedSurface,
     viewport: { width, height },
