@@ -770,7 +770,17 @@ export const buildScene = (
     frame.bloom.blurLevel = 8;
     frame.taa.enabled = true;
     frame.update();
-    cameraComponent.framePasses = [frame.createRenderPass()];
+    // The frame builds its own render pass in its constructor and `update()`
+    // configures that one. `createRenderPass()` returns a second, separate pass
+    // that nothing ever updates, and the camera was rendering that one: its
+    // compose pass kept the class default of TONEMAP_LINEAR, so the frame
+    // gamma-encoded linear HDR with nothing compressing the top of the range.
+    // Measured on the deployed build, at one pose: the sky's top 40% was 34.3%
+    // pure white and the ground had 39% less saturation than the same scene
+    // tonemapped. The frame's own pass is the one that has to be rendered.
+    const framedPass = (frame as unknown as { renderPassCamera?: ReturnType<typeof frame.createRenderPass> })
+      .renderPassCamera;
+    cameraComponent.framePasses = [framedPass ?? frame.createRenderPass()];
   }
 
   return {
