@@ -194,6 +194,75 @@ interface Puff {
   readonly discs: { readonly ox: number; readonly oz: number; readonly rise: number; readonly size: number; readonly phase: number }[];
 }
 
+/**
+ * Writes the seeded marks into the print buffers, and returns how many it wrote.
+ *
+ * Pure and exported because this is the code that was wrong and invisible: the
+ * alpha of a seeded mark was written into the colour buffer with `fanAlpha` at a
+ * stride of four, which puts a single alpha value at `base * 4` - the red
+ * channel - and leaves the real alpha at `base * 4 + 3` at zero. Every seeded
+ * mark was drawn fully transparent, and no live print ever showed it because the
+ * walking path builds a separate one-alpha-per-vertex array and writes the alpha
+ * channel itself.
+ *
+ * The rule this function keeps: colour is written only where it belongs. Red,
+ * green and blue stay at one, the alpha channel gets the mark's alpha at the
+ * centre and zero at the rim, and a groove or a patch leaves its heel fan empty.
+ */
+export const writeSeedMarks = (
+  positions: Float32Array,
+  colors: Float32Array,
+  marks: readonly SeededMark[],
+  groundUnder: (x: number, z: number, right: readonly [number, number], forward: readonly [number, number]) => number,
+): number => {
+  const fanInto = (
+    slot: number,
+    x: number,
+    z: number,
+    right: readonly [number, number],
+    forward: readonly [number, number],
+    halfWidth: number,
+    halfLength: number,
+    alpha: number,
+    segments: number,
+    offset: number,
+  ): void => {
+    const base = slot * PRINT_VERTS + offset;
+    const y = groundUnder(x, z, right, forward) + 0.009;
+    fan(positions, [x, y, z], right, forward, halfWidth, halfLength, segments, base);
+    for (let vertex = 0; vertex <= segments + 1; vertex += 1) {
+      colors[(base + vertex) * 4 + 3] = vertex === 0 ? alpha : 0;
+    }
+  };
+
+  let written = 0;
+  for (const mark of marks) {
+    const slot = written;
+    if (mark.kind === "boot") {
+      const rad = (mark.yaw * Math.PI) / 180;
+      const forward: readonly [number, number] = [Math.sin(rad), Math.cos(rad)];
+      const right: readonly [number, number] = [Math.cos(rad), -Math.sin(rad)];
+      fanInto(slot, mark.x + forward[0] * 0.03, mark.z + forward[1] * 0.03, right, forward, SOLE_HALF_WIDTH, SOLE_HALF_LENGTH, mark.alpha, SOLE_SEGMENTS, 0);
+      fanInto(slot, mark.x - forward[0] * HEEL_BACK, mark.z - forward[1] * HEEL_BACK, right, forward, HEEL_HALF_WIDTH, HEEL_HALF_LENGTH, mark.alpha * 0.8, HEEL_SEGMENTS, SOLE_SEGMENTS + 2);
+    } else if (mark.kind === "drag") {
+      const rad = (mark.yaw * Math.PI) / 180;
+      const forward: readonly [number, number] = [Math.sin(rad), Math.cos(rad)];
+      const right: readonly [number, number] = [Math.cos(rad), -Math.sin(rad)];
+      fanInto(slot, mark.x, mark.z, right, forward, mark.width / 2, mark.length / 2, mark.alpha, SOLE_SEGMENTS, 0);
+      for (let vertex = 0; vertex < HEEL_SEGMENTS + 2; vertex += 1) {
+        colors[(slot * PRINT_VERTS + SOLE_SEGMENTS + 2 + vertex) * 4 + 3] = 0;
+      }
+    } else {
+      fanInto(slot, mark.x, mark.z, [1, 0], [0, 1], mark.radius, mark.radius, mark.alpha, SOLE_SEGMENTS, 0);
+      for (let vertex = 0; vertex < HEEL_SEGMENTS + 2; vertex += 1) {
+        colors[(slot * PRINT_VERTS + SOLE_SEGMENTS + 2 + vertex) * 4 + 3] = 0;
+      }
+    }
+    written += 1;
+  }
+  return written;
+};
+
 export interface FootprintLayerOptions {
   readonly app: Application;
   readonly root: Entity;
@@ -259,54 +328,10 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
     return high;
   };
 
-  /**
-   * Writes one fan into a slot. Seeds and live prints share the geometry: a mark
-   * is a fan with an alpha, whichever made it, so a seeded track and a walked
-   * one are the same thing to the renderer and the same thing to the eye.
-   */
-  const writeFan = (
-    slot: number,
-    x: number,
-    z: number,
-    right: readonly [number, number],
-    forward: readonly [number, number],
-    halfWidth: number,
-    halfLength: number,
-    alpha: number,
-    segments: number,
-    offset: number,
-  ): void => {
-    const base = slot * PRINT_VERTS + offset;
-    const y = groundUnder(x, z, right, forward) + 0.009;
-    fan(prints.positions, [x, y, z], right, forward, halfWidth, halfLength, segments, base);
-    fanAlpha(prints.colors, base, segments, alpha, 4);
-  };
-
   // The marks that were already there. Written once, at build time, into the
   // front of the buffer; the walking ring starts after them and never reaches
-  // back.
-  let seededCount = 0;
-  for (const mark of seed.slice(0, SEED_CAPACITY)) {
-    const slot = seededCount;
-    if (mark.kind === "boot") {
-      const rad = (mark.yaw * Math.PI) / 180;
-      const forward: readonly [number, number] = [Math.sin(rad), Math.cos(rad)];
-      const right: readonly [number, number] = [Math.cos(rad), -Math.sin(rad)];
-      writeFan(slot, mark.x + forward[0] * 0.03, mark.z + forward[1] * 0.03, right, forward, SOLE_HALF_WIDTH, SOLE_HALF_LENGTH, mark.alpha, SOLE_SEGMENTS, 0);
-      writeFan(slot, mark.x - forward[0] * HEEL_BACK, mark.z - forward[1] * HEEL_BACK, right, forward, HEEL_HALF_WIDTH, HEEL_HALF_LENGTH, mark.alpha * 0.8, HEEL_SEGMENTS, SOLE_SEGMENTS + 2);
-    } else if (mark.kind === "drag") {
-      const rad = (mark.yaw * Math.PI) / 180;
-      const forward: readonly [number, number] = [Math.sin(rad), Math.cos(rad)];
-      const right: readonly [number, number] = [Math.cos(rad), -Math.sin(rad)];
-      writeFan(slot, mark.x, mark.z, right, forward, mark.width / 2, mark.length / 2, mark.alpha, SOLE_SEGMENTS, 0);
-      // The heel fan of this slot stays fully transparent: a groove has no heel.
-      fanAlpha(prints.colors, slot * PRINT_VERTS + SOLE_SEGMENTS + 2, HEEL_SEGMENTS, 0, 4);
-    } else {
-      writeFan(slot, mark.x, mark.z, [1, 0], [0, 1], mark.radius, mark.radius, mark.alpha, SOLE_SEGMENTS, 0);
-      fanAlpha(prints.colors, slot * PRINT_VERTS + SOLE_SEGMENTS + 2, HEEL_SEGMENTS, 0, 4);
-    }
-    seededCount += 1;
-  }
+  // back. The writer is a pure function so a test can read what it wrote.
+  const seededCount = writeSeedMarks(prints.positions, prints.colors, seed.slice(0, SEED_CAPACITY), groundUnder);
   if (seededCount > 0) {
     prints.mesh.setPositions(prints.positions);
     prints.mesh.setColors(prints.colors, 4);
