@@ -94,7 +94,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/boulder_01_l2.glb",
-          "triangles": 300,
+          "triangles": 480,
           "switchDistanceM": 20
         }
       ],
@@ -165,7 +165,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298,
+          "triangles": 480,
           "switchDistanceM": 17.2
         }
       ],
@@ -638,7 +638,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crate_wooden_small_l2.glb",
-          "triangles": 315,
+          "triangles": 477,
           "switchDistanceM": 25.1
         }
       ],
@@ -709,7 +709,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/barrel_steel_l2.glb",
-          "triangles": 352
+          "triangles": 479
         }
       ],
       "bounds": [
@@ -741,7 +741,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/barrel_wooden_l1.glb",
-          "triangles": 2000,
+          "triangles": 2016,
           "switchDistanceM": 14.5
         }
       ],
@@ -774,7 +774,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/chest_wooden_l1.glb",
-          "triangles": 1948,
+          "triangles": 1952,
           "switchDistanceM": 26.3
         }
       ],
@@ -807,7 +807,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_l1.glb",
-          "triangles": 1485,
+          "triangles": 1454,
           "switchDistanceM": 3.3
         }
       ],
@@ -824,7 +824,45 @@
       "boundsFrom": {
         "path": "assets/runtime/props/ladder_wooden_long.glb",
         "sha256": "6fb92660f457fd6a5444b3b60d3fd4f9484305753d75327c40879fc7f4a62c11"
-      }
+      },
+      "boundsParts": [
+        {
+          "size": [
+            0.9592,
+            0.3056,
+            0.48
+          ],
+          "centre": [
+            0,
+            0.1528,
+            0
+          ]
+        },
+        {
+          "size": [
+            0.3267,
+            0.2067,
+            0.4916
+          ],
+          "centre": [
+            -0.0415,
+            0.8783,
+            0
+          ]
+        },
+        {
+          "size": [
+            0.2035,
+            0.3032,
+            0.5
+          ],
+          "centre": [
+            -0.0046,
+            1.1833,
+            0
+          ]
+        }
+      ]
     },
     {
       "assetId": "prop.plank.board_01",
@@ -935,7 +973,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_spade_l2.glb",
-          "triangles": 300,
+          "triangles": 400,
           "switchDistanceM": 3
         }
       ],
@@ -952,7 +990,45 @@
       "boundsFrom": {
         "path": "assets/runtime/props/tool_spade.glb",
         "sha256": "9f277b38b3d69f554e6090deb8ad670fa3cc6d3256537c4a0fe4259d30c523c7"
-      }
+      },
+      "boundsParts": [
+        {
+          "size": [
+            0.1681,
+            0.3663,
+            0.0439
+          ],
+          "centre": [
+            0,
+            0.1832,
+            0.0008
+          ]
+        },
+        {
+          "size": [
+            0.0365,
+            0.336,
+            0.0346
+          ],
+          "centre": [
+            0,
+            0.5366,
+            -0.0054
+          ]
+        },
+        {
+          "size": [
+            0.133,
+            0.2807,
+            0.0311
+          ],
+          "centre": [
+            0,
+            0.9605,
+            -0.0071
+          ]
+        }
+      ]
     },
     {
       "assetId": "prop.tool.pickaxe_01",
@@ -974,7 +1050,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_pickaxe_l2.glb",
-          "triangles": 300,
+          "triangles": 400,
           "switchDistanceM": 2.3
         }
       ],
@@ -991,7 +1067,45 @@
       "boundsFrom": {
         "path": "assets/runtime/props/tool_pickaxe.glb",
         "sha256": "ae9a3f9d0fdcbee1b0ec5c0d4851e4519079eaa00db6fb9dd3104e5d0165395a"
-      }
+      },
+      "boundsParts": [
+        {
+          "size": [
+            0.0564,
+            0.3543,
+            0.0385
+          ],
+          "centre": [
+            -0.0116,
+            0.1772,
+            -0.0146
+          ]
+        },
+        {
+          "size": [
+            0.0645,
+            0.2909,
+            0.0371
+          ],
+          "centre": [
+            -0.013,
+            0.5687,
+            -0.0092
+          ]
+        },
+        {
+          "size": [
+            0.5497,
+            0.3369,
+            0.0691
+          ],
+          "centre": [
+            0,
+            0.947,
+            0
+          ]
+        }
+      ]
     },
     {
       "assetId": "prop.tool.hammer_01",
@@ -1077,7 +1191,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bucket_wooden_l2.glb",
-          "triangles": 437,
+          "triangles": 408,
           "switchDistanceM": 93.4
         }
       ],
@@ -1094,7 +1208,33 @@
       "boundsFrom": {
         "path": "assets/runtime/props/bucket_wooden.glb",
         "sha256": "9558f9efcfb67221a07955a56a6b29165479ea04f4e6c01e0c2f9463facc4080"
-      }
+      },
+      "boundsParts": [
+        {
+          "size": [
+            0.3468,
+            0.2677,
+            0.3406
+          ],
+          "centre": [
+            0.001,
+            0.1339,
+            0.0001
+          ]
+        },
+        {
+          "size": [
+            0.3663,
+            0.2644,
+            0.3392
+          ],
+          "centre": [
+            0,
+            0.4177,
+            -0.0008
+          ]
+        }
+      ]
     },
     {
       "assetId": "prop.can.watering_01",
@@ -1116,7 +1256,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/can_watering_l2.glb",
-          "triangles": 501,
+          "triangles": 503,
           "switchDistanceM": 20.3
         }
       ],
@@ -1154,7 +1294,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/lamp_oil_l2.glb",
-          "triangles": 305
+          "triangles": 350
         }
       ],
       "bounds": [
@@ -1218,7 +1358,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_wooden_l1.glb",
-          "triangles": 1028
+          "triangles": 924
         }
       ],
       "bounds": [
@@ -1287,7 +1427,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/pottery_jug_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
       ],
       "bounds": [
@@ -1319,7 +1459,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/board_chalkboard_l1.glb",
-          "triangles": 1190
+          "triangles": 806
         }
       ],
       "bounds": [
@@ -1356,7 +1496,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -1393,7 +1533,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/stone_firepit_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -1701,7 +1841,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_01_l1.glb",
-          "triangles": 1748
+          "triangles": 1730
         }
       ],
       "bounds": [
@@ -1717,7 +1857,81 @@
       "boundsFrom": {
         "path": "assets/runtime/props/ladder_wooden_long_01.glb",
         "sha256": "f6fbb67bae34f237a103eb5597e560ae29ee5195858f06047bc85c9da05417ff"
-      }
+      },
+      "boundsParts": [
+        {
+          "size": [
+            0.6615,
+            0.3495,
+            0.1308
+          ],
+          "centre": [
+            0,
+            0.1747,
+            0.0231
+          ]
+        },
+        {
+          "size": [
+            0.3652,
+            0.2277,
+            0.113
+          ],
+          "centre": [
+            -0.0031,
+            0.4704,
+            0.0273
+          ]
+        },
+        {
+          "size": [
+            0.3453,
+            0.2913,
+            0.1247
+          ],
+          "centre": [
+            0,
+            0.9098,
+            0.0262
+          ]
+        },
+        {
+          "size": [
+            0.3453,
+            0.3245,
+            0.1107
+          ],
+          "centre": [
+            0,
+            1.2587,
+            0.0238
+          ]
+        },
+        {
+          "size": [
+            0.3453,
+            0.3423,
+            0.1595
+          ],
+          "centre": [
+            0,
+            1.5925,
+            -0.0006
+          ]
+        },
+        {
+          "size": [
+            0.3453,
+            0.3547,
+            0.177
+          ],
+          "centre": [
+            0,
+            1.9545,
+            0
+          ]
+        }
+      ]
     },
     {
       "assetId": "prop.ladder.leaning_01",
@@ -1741,7 +1955,117 @@
       "boundsFrom": {
         "path": "assets/runtime/props/ladder_leaning_01.glb",
         "sha256": "4fe692eb30a9061f8b41c2d2e98113f39cfd4a7c4b04148c37489a6a8615a9de"
-      }
+      },
+      "boundsParts": [
+        {
+          "size": [
+            0.475,
+            0.1956,
+            0.0975
+          ],
+          "centre": [
+            0,
+            0.0978,
+            0.0037
+          ]
+        },
+        {
+          "size": [
+            0.42,
+            0.2971,
+            0.0918
+          ],
+          "centre": [
+            0,
+            0.6065,
+            0.0852
+          ]
+        },
+        {
+          "size": [
+            0.42,
+            0.2971,
+            0.0918
+          ],
+          "centre": [
+            0,
+            0.9383,
+            0.1319
+          ]
+        },
+        {
+          "size": [
+            0.42,
+            0.0347,
+            0.0549
+          ],
+          "centre": [
+            0,
+            1.3666,
+            0.1921
+          ]
+        },
+        {
+          "size": [
+            0.42,
+            0.0347,
+            0.0549
+          ],
+          "centre": [
+            0,
+            1.6637,
+            0.2338
+          ]
+        },
+        {
+          "size": [
+            0.42,
+            0.3317,
+            0.0966
+          ],
+          "centre": [
+            0,
+            2.1093,
+            0.2964
+          ]
+        },
+        {
+          "size": [
+            0.42,
+            0.0347,
+            0.0549
+          ],
+          "centre": [
+            0,
+            2.5549,
+            0.3591
+          ]
+        },
+        {
+          "size": [
+            0.42,
+            0.0347,
+            0.0549
+          ],
+          "centre": [
+            0,
+            2.852,
+            0.4008
+          ]
+        },
+        {
+          "size": [
+            0.475,
+            0.3342,
+            0.117
+          ],
+          "centre": [
+            0,
+            3.2988,
+            0.4736
+          ]
+        }
+      ]
     },
     {
       "assetId": "env.scaffold.timber_01",
@@ -3354,7 +3678,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_boulder_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -3386,7 +3710,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/temple_dendur_l1.glb",
-          "triangles": 1470
+          "triangles": 1438
         }
       ],
       "bounds": [
@@ -3450,7 +3774,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crowbar_01_l2.glb",
-          "triangles": 300,
+          "triangles": 460,
           "switchDistanceM": 0.5
         }
       ],
@@ -3488,7 +3812,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/folding_01_l2.glb",
-          "triangles": 349
+          "triangles": 477
         }
       ],
       "bounds": [
@@ -3525,7 +3849,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/metal_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -3557,7 +3881,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/pier_01_l1.glb",
-          "triangles": 1607
+          "triangles": 1170
         }
       ],
       "bounds": [
@@ -3621,7 +3945,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/brass_01_l1.glb",
-          "triangles": 1263,
+          "triangles": 1125,
           "switchDistanceM": 4
         }
       ],
@@ -3660,7 +3984,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_02_l2.glb",
-          "triangles": 300,
+          "triangles": 480,
           "switchDistanceM": 62.9
         }
       ],
@@ -3698,7 +4022,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_03_l2.glb",
-          "triangles": 296
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -3729,14 +4053,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/wooden_broom_01_l1.glb",
-          "triangles": 1013,
-          "switchDistanceM": 0
+          "triangles": 1181
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_broom_01_l2.glb",
-          "triangles": 592,
-          "switchDistanceM": 267.4
+          "triangles": 475
         }
       ],
       "licenseRecordId": "PH_WOODEN_BROOM",
@@ -3775,7 +4097,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_02_l2.glb",
-          "triangles": 588,
+          "triangles": 586,
           "switchDistanceM": 7.3
         }
       ],
@@ -3792,7 +4114,33 @@
       "boundsFrom": {
         "path": "assets/runtime/props/wooden_02.glb",
         "sha256": "e78e38f4b598bddef1f63d2ed861ce85add9bfb50ac5315e7c432b1cac86ec35"
-      }
+      },
+      "boundsParts": [
+        {
+          "size": [
+            0.3067,
+            0.3503,
+            0.6136
+          ],
+          "centre": [
+            -0.1538,
+            0.1752,
+            -0.0001
+          ]
+        },
+        {
+          "size": [
+            0.3,
+            0.3504,
+            0.6124
+          ],
+          "centre": [
+            0.1571,
+            0.1752,
+            0.0007
+          ]
+        }
+      ]
     },
     {
       "assetId": "prop.ladder.wooden_04",
@@ -3813,7 +4161,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
-          "triangles": 373
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -3829,7 +4177,69 @@
       "boundsFrom": {
         "path": "assets/runtime/props/wooden_04.glb",
         "sha256": "89beda67fd1e8f669f527a2ebb41839e23e34b56c23cd24c48030bc8f39e98e6"
-      }
+      },
+      "boundsParts": [
+        {
+          "size": [
+            0.9895,
+            0.3298,
+            0.5678
+          ],
+          "centre": [
+            0,
+            0.1649,
+            0.0037
+          ]
+        },
+        {
+          "size": [
+            0.8101,
+            0.1991,
+            0.5687
+          ],
+          "centre": [
+            0.0253,
+            0.454,
+            0.0044
+          ]
+        },
+        {
+          "size": [
+            0.185,
+            0.0347,
+            0.5677
+          ],
+          "centre": [
+            -0.1739,
+            0.8185,
+            0.0039
+          ]
+        },
+        {
+          "size": [
+            0.4278,
+            0.2769,
+            0.5735
+          ],
+          "centre": [
+            0.0259,
+            1.2389,
+            0.0031
+          ]
+        },
+        {
+          "size": [
+            0.3322,
+            0.3441,
+            0.6181
+          ],
+          "centre": [
+            0.0789,
+            1.5501,
+            0
+          ]
+        }
+      ]
     },
     {
       "assetId": "prop.sarcophagus.harkhebit",
@@ -3876,7 +4286,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_horus_falcon_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -3939,7 +4349,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_khonsu_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -3976,7 +4386,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4013,7 +4423,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4050,7 +4460,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4087,7 +4497,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_pen_menkh_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4124,7 +4534,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_amun_ra_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4161,7 +4571,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4198,7 +4608,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bush_quiver_01_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4261,7 +4671,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l2.glb",
-          "triangles": 351
+          "triangles": 314
         }
       ],
       "bounds": [
@@ -4298,7 +4708,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4335,7 +4745,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4430,7 +4840,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -4467,7 +4877,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l2.glb",
-          "triangles": 298
+          "triangles": 477
         }
       ],
       "bounds": [
@@ -4504,7 +4914,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l2.glb",
-          "triangles": 291
+          "triangles": 467
         }
       ],
       "bounds": [
@@ -4541,7 +4951,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l2.glb",
-          "triangles": 561
+          "triangles": 557
         }
       ],
       "bounds": [
@@ -4573,12 +4983,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l1.glb",
-          "triangles": 1203
+          "triangles": 817
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l2.glb",
-          "triangles": 383
+          "triangles": 388
         }
       ],
       "bounds": [
@@ -4615,7 +5025,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l2.glb",
-          "triangles": 289
+          "triangles": 469
         }
       ],
       "bounds": [
@@ -4652,7 +5062,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_single_root_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4689,7 +5099,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l2.glb",
-          "triangles": 300
+          "triangles": 479
         }
       ],
       "bounds": [
@@ -4726,7 +5136,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4758,12 +5168,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l1.glb",
-          "triangles": 1211
+          "triangles": 1083
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l2.glb",
-          "triangles": 591
+          "triangles": 430
         }
       ],
       "bounds": [
@@ -4800,7 +5210,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/thoth_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4837,7 +5247,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/osiris_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4874,7 +5284,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4911,7 +5321,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4948,7 +5358,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_head_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4985,7 +5395,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/taweret_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5022,7 +5432,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/isis_bust_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5059,7 +5469,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5095,7 +5505,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5131,7 +5541,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5315,7 +5725,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_02_l2.glb",
-          "triangles": 381,
+          "triangles": 480,
           "switchDistanceM": 57.7
         }
       ],
@@ -5353,7 +5763,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5391,7 +5801,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_04_l2.glb",
-          "triangles": 300,
+          "triangles": 480,
           "switchDistanceM": 35.3
         }
       ],
@@ -5429,7 +5839,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5466,7 +5876,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5503,7 +5913,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulders_01_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -5540,7 +5950,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_rocks_01_l2.glb",
-          "triangles": 296
+          "triangles": 394
         }
       ],
       "bounds": [
@@ -5577,7 +5987,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_stones_01_l2.glb",
-          "triangles": 296
+          "triangles": 392
         }
       ],
       "bounds": [
@@ -5614,7 +6024,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_01_l2.glb",
-          "triangles": 294
+          "triangles": 474
         }
       ],
       "bounds": [
@@ -5651,7 +6061,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5688,7 +6098,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_04_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5725,7 +6135,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5762,7 +6172,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -7339,7 +7749,7 @@
       "licenseRecordId": "PH_OLD_MILITARY_CRATE",
       "sourcePath": "assets/source/polyhaven_old_military_crate/old_military_crate_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_military_02_collider.glb",
-      "triangles": 3995,
+      "triangles": 7990,
       "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge.",
       "lods": [
         {
@@ -7563,13 +7973,13 @@
       "runtimePath": "assets/runtime/props/tent_bell.glb",
       "licenseRecordId": "SKF_BELL_TENT",
       "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
-      "triangles": 1802,
+      "triangles": 1834,
       "notes": "Bell tent rebuilt from its photogrammetry scan: the lathe is only a reference surface, 3.0 m wide with a 1.6 m wall, and each vertex is displaced by the scan's own radial deviation so the canvas folds are real. 1,800 triangles.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/tent_bell_l1.glb",
-          "triangles": 895
+          "triangles": 901
         },
         {
           "level": 2,
@@ -7625,7 +8035,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/basket_woven.glb",
-        "sha256": "551b3d803647fc6549dca3687aa776390e1978161408a72e68f86bccafee8c90"
+        "sha256": "788e260f040af4016860dedbbd2ef138e28fae7120bb20c7b27c25375ceff4b6"
       }
     },
     {
@@ -7661,7 +8071,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/rope_coil_01.glb",
-        "sha256": "4678248f27d7e9e931b8d72cff09dfb9e09825846d6c2aa3ae21a464a5ce9758"
+        "sha256": "26b2497c89e20048536951025fe0830ec31d14f00408f633ea31f1b846ca46b6"
       }
     },
     {

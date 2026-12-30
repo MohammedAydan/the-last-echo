@@ -157,3 +157,37 @@ export const buildMergedRow = (app: Application, root: Entity, name: string, mem
 
 /** The world pivots of a row's bags, for the switch's distance test. */
 export const rowPivots = (members: readonly { getPosition(): Vec3Like }[]): Vec3Like[] => members.map((member) => member.getPosition());
+
+/**
+ * Turns casting off on every mesh instance under a welded row, and returns how
+ * many flags it cleared.
+ *
+ * The individual row does not cast. A bag is 0.15 m thick, the shadow budget's
+ * size rule clears anything under 0.6 m in every axis, and the measured spawn
+ * frame says so: 86 forward draws from the row and not one shadow draw. A weld
+ * has to reproduce that, not improve on it.
+ *
+ * Left to itself it would not. `mergeStaticGroup` copies the source instance's
+ * `castShadows`, that flag is read before the shadow budget runs, and the budget
+ * is subtractive: it only ever clears a component that is already true and
+ * skips every other node. So a welded row built without this casts a shadow the
+ * eighty-six bags never cast, and a band of shade appears on the pit lip that
+ * nothing in the frame accounts for.
+ */
+export const suppressRowCasters = (group: Entity): number => {
+  let cleared = 0;
+  group.forEach((node) => {
+    const render = (node as Entity & { render?: { castShadows?: boolean; meshInstances?: readonly MeshInstance[] } }).render;
+    if (render === undefined) return;
+    if (render.castShadows === true) {
+      render.castShadows = false;
+      cleared += 1;
+    }
+    for (const instance of render.meshInstances ?? []) {
+      if (instance.castShadows !== true) continue;
+      instance.castShadows = false;
+      cleared += 1;
+    }
+  });
+  return cleared;
+};

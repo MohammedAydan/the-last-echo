@@ -23,7 +23,7 @@
  * step the way the far ground's tone tile did.
  */
 import { ADDRESS_CLAMP_TO_EDGE, type Application, type Texture } from "playcanvas";
-import { colourTexture } from "./textures.js";
+import { createTexture } from "./textures.js";
 
 export interface GroundWeightOptions {
   /** Centre of the box, in world metres. The camp. */
@@ -70,16 +70,55 @@ export const groundWeightValues = (
  * is open sand, which is the border value, so a sample that runs off the edge
  * must not read a wrapped texel or a black one.
  */
+/**
+ * The texels as RGBA, with one channel per blend the ground material runs.
+ *
+ * R and A are the clearing, unchanged: the shader reads `.a` and the red is
+ * there so the texture still looks like itself if anyone inspects it. G is the
+ * apron - gravel against the plateau's sand - and it is stored as SAND-ness,
+ * not gravel-ness, so every channel of this texture runs the same way as the
+ * shader's `setWeight`: 1 is the material's own map (the ripples) and 0 is the
+ * second set. A channel that ran the other way would be a sign error waiting
+ * for the first person to copy the sample.
+ *
+ * Separate from the texture so it can be tested without a canvas.
+ */
+export const groundWeightPixels = (
+  weight: (x: number, z: number) => number,
+  options: GroundWeightOptions,
+  apron?: (x: number, z: number) => number,
+): Uint8ClampedArray => {
+  const size = options.size ?? GROUND_WEIGHT_SIZE;
+  const values = groundWeightValues(weight, options);
+  const metres = options.metres;
+  const x0 = options.centre[0] - metres / 2;
+  const z0 = options.centre[1] - metres / 2;
+  const pixels = new Uint8ClampedArray(size * size * 4);
+  for (let j = 0; j < size; j += 1) {
+    const z = z0 + ((j + 0.5) / size) * metres;
+    for (let i = 0; i < size; i += 1) {
+      const x = x0 + ((i + 0.5) / size) * metres;
+      const index = j * size + i;
+      const clearing = values[index] as number;
+      const gravel = apron === undefined ? 0 : Math.min(1, Math.max(0, apron(x, z)));
+      const offset = index * 4;
+      pixels[offset] = clearing;
+      pixels[offset + 1] = Math.round((1 - gravel) * 255);
+      pixels[offset + 2] = 0;
+      pixels[offset + 3] = clearing;
+    }
+  }
+  return pixels;
+};
+
 export const groundWeightTexture = (
   app: Application,
   weight: (x: number, z: number) => number,
   options: GroundWeightOptions,
+  apron?: (x: number, z: number) => number,
 ): Texture => {
   const size = options.size ?? GROUND_WEIGHT_SIZE;
-  const values = groundWeightValues(weight, options);
-  const levels = new Float32Array(values.length);
-  for (let i = 0; i < values.length; i += 1) levels[i] = values[i] as number;
-  const texture = colourTexture(app, size, levels, (level) => [level, level, level]);
+  const texture = createTexture(app, size, groundWeightPixels(weight, options, apron));
   texture.addressU = ADDRESS_CLAMP_TO_EDGE;
   texture.addressV = ADDRESS_CLAMP_TO_EDGE;
   return texture;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groundWeightValues, GROUND_WEIGHT_METRES, GROUND_WEIGHT_SIZE } from "./ground-weight.js";
+import { groundWeightPixels, groundWeightValues, GROUND_WEIGHT_METRES, GROUND_WEIGHT_SIZE } from "./ground-weight.js";
 import {
   GROUND_WEIGHT_BOX_METRES,
   groundWeightBorder,
@@ -163,5 +163,38 @@ describe("a wrong-direction bake is named, not just failed", () => {
 
   it("says the border is not sand when the field is neither", () => {
     expect(groundWeightVerdict(() => 0.5)).toBe("border-not-sand");
+  });
+});
+
+describe("the apron channel", () => {
+  const options = { centre: CAMP, metres: GROUND_WEIGHT_METRES };
+  const flat = (): number => 1;
+  const gravelAt = (x: number): number => (x > CAMP[0] ? 1 : 0);
+
+  it("is sand everywhere when no apron is given", () => {
+    const pixels = groundWeightPixels(flat, options);
+    for (let i = 0; i < pixels.length; i += 4) expect(pixels[i + 1]).toBe(255);
+  });
+
+  it("runs the same way round as the clearing: 1 is the material's own map", () => {
+    const pixels = groundWeightPixels(flat, options, gravelAt);
+    const size = GROUND_WEIGHT_SIZE;
+    const at = (x: number, z: number): number => {
+      const i = Math.round(((x - (CAMP[0] - GROUND_WEIGHT_METRES / 2)) / GROUND_WEIGHT_METRES) * size);
+      const j = Math.round(((z - (CAMP[1] - GROUND_WEIGHT_METRES / 2)) / GROUND_WEIGHT_METRES) * size);
+      return pixels[(j * size + i) * 4 + 1] as number;
+    };
+    // Gravel is 0, sand is 255, which is what the shader's mix expects.
+    expect(at(CAMP[0] + 10, CAMP[1])).toBe(0);
+    expect(at(CAMP[0] - 10, CAMP[1])).toBe(255);
+  });
+
+  it("leaves the clearing where it was", () => {
+    const before = groundWeightValues(flat, options);
+    const pixels = groundWeightPixels(flat, options, gravelAt);
+    for (let i = 0; i < before.length; i += 1) {
+      expect(pixels[i * 4]).toBe(before[i]);
+      expect(pixels[i * 4 + 3]).toBe(before[i]);
+    }
   });
 });
