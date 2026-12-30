@@ -110,6 +110,28 @@ export const carrySwitchDistances = (
       tier.switchDistanceM !== undefined && !changedLevels.includes(tier.level))
     .map((tier) => ({ level: tier.level, switchDistanceM: tier.switchDistanceM }));
 
+/**
+ * The ladder the switch draws from: the tiers in level order, and their measured
+ * one-pixel distances in the same order.
+ *
+ * The distances only mean anything as a ladder — `chooseLodTier` counts how many
+ * thresholds a distance has passed, so a threshold that arrives without the tier
+ * it belongs to would shift every band below it. One tier with no measurement
+ * therefore takes the whole asset back to even bands, which is the honest
+ * fallback: a guessed threshold is worse than no threshold.
+ */
+export const lodLadder = (
+  tiers: readonly (LodTier & { readonly switchDistanceM?: number })[],
+): { readonly tiers: readonly LodTier[]; readonly switchDistancesM?: readonly number[] } => {
+  const ladder = [...tiers].sort((a, b) => a.level - b.level);
+  const measured = ladder.map((tier) => tier.switchDistanceM);
+  const complete = ladder.length > 0 && measured.every((distance) => typeof distance === "number");
+  return {
+    tiers: ladder.map((tier) => ({ level: tier.level, ...(tier.triangles === undefined ? {} : { triangles: tier.triangles }) })),
+    ...(complete ? { switchDistancesM: measured as number[] } : {}),
+  };
+};
+
 /** Metres of hysteresis that keep a boundary from flapping as the camera walks. */
 export const DEFAULT_LOD_HYSTERESIS_METRES = 4;
 
@@ -146,29 +168,21 @@ export const chooseLodTier = (
   }
 
   const measured = options.switchDistancesM;
-  if (measured !== undefined && measured.length === top) {
-    // Index is how many measured thresholds this distance has passed.
-    let index = 0;
-    for (const threshold of measured) if (distanceMeters > threshold) index += 1;
-    if (current === undefined || hysteresis <= 0) return at(index);
-    const currentIndex = Math.max(0, ladder.indexOf(current));
-    // Leaving the current tier needs the distance to clear the boundary it would
-    // cross by the hysteresis, in whichever direction it is moving.
-    if (index > currentIndex && distanceMeters < (measured[currentIndex] ?? Infinity) + hysteresis) return at(currentIndex);
-    if (index < currentIndex && distanceMeters > (measured[index] ?? 0) - hysteresis) return at(currentIndex);
-    return at(index);
-  }
-
-  const band = cull !== undefined && cull > 0 ? cull / ladder.length : undefined;
-  // Without a cull distance the prop is large and always visible, so the bands
-  // are fixed: L0 under 12 m, L1 under 30 m, the lightest tier beyond that.
-  const index = band === undefined
-    ? distanceMeters < 12 ? 0 : distanceMeters < 30 ? 1 : top
-    : Math.floor(distanceMeters / band);
-
-  if (current === undefined || hysteresis <= 0 || band === undefined) return at(index);
+  // No measured distances means no switch. Not "switches at zero", which would
+  // put every asset in the level on its lightest tier from the first frame - a
+  // quality collapse dressed as an optimisation - and not a band derived from
+  // the cull distance either, which is a distance nobody looked at the pop from.
+  // Absent is absent, and the asset draws its base mesh until someone measures
+  // where the tiers stop being distinguishable.
+  if (measured === undefined || measured.length !== top) return at(0);
+  // Index is how many measured thresholds this distance has passed.
+  let index = 0;
+  for (const threshold of measured) if (distanceMeters > threshold) index += 1;
+  if (current === undefined || hysteresis <= 0) return at(index);
   const currentIndex = Math.max(0, ladder.indexOf(current));
-  if (index > currentIndex && distanceMeters < currentIndex * band + band + hysteresis) return at(currentIndex);
-  if (index < currentIndex && distanceMeters > currentIndex * band - hysteresis) return at(currentIndex);
+  // Leaving the current tier needs the distance to clear the boundary it would
+  // cross by the hysteresis, in whichever direction it is moving.
+  if (index > currentIndex && distanceMeters < (measured[currentIndex] ?? Infinity) + hysteresis) return at(currentIndex);
+  if (index < currentIndex && distanceMeters > (measured[index] ?? 0) - hysteresis) return at(currentIndex);
   return at(index);
 };

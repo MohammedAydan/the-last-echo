@@ -43,6 +43,11 @@ export interface ResolvedFileAsset extends ResolvedAssetCommon {
   readonly bounds?: readonly [number, number, number];
   /** The centre of `bounds` in the asset's frame. */
   readonly boundsCentre?: readonly [number, number, number];
+  /** Boxes that follow the shape, when one box around the prop is mostly air. */
+  readonly boundsParts?: readonly {
+    readonly size: readonly [number, number, number];
+    readonly centre: readonly [number, number, number];
+  }[];
 }
 
 /**
@@ -197,6 +202,7 @@ export class AssetResolver {
       ...(entry.albedoGrade === undefined ? {} : { albedoGrade: entry.albedoGrade }),
       ...(entry.bounds === undefined ? {} : { bounds: entry.bounds }),
       ...(entry.boundsCentre === undefined ? {} : { boundsCentre: entry.boundsCentre }),
+      ...(entry.boundsParts === undefined ? {} : { boundsParts: entry.boundsParts }),
       ...(lods.length === 0 ? {} : { lods }),
     };
     return ok(resolved);
