@@ -9,9 +9,11 @@
  * the way it is:
  *
  * 1. Every hold is generous. Under the software renderer the frame rate is
- *    around 0.2 fps, so a control held for one second may not see a single
- *    frame: crouch looked broken until it was held for four. A short hold here
- *    measures the renderer, not the game.
+ *    under one frame per second and it moves between runs on the same box, so a
+ *    control held for one second may not see a single frame: crouch looked
+ *    broken until it was held for four. A short hold here measures the
+ *    renderer, not the game. Do not quote a software figure as a constant - it
+ *    is a range, and it is not a hardware frame rate.
  * 2. Walking is checked through both paths, the keyboard and the capture input
  *    API. If one moves the player and the other does not, the fault is in the
  *    binding; if neither does, it is in the controller. They are reported
