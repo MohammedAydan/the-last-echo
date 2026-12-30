@@ -52,10 +52,31 @@ jobs:
         run: |
           set -eu
           git fetch origin main:refs/remotes/origin/main
-          if ! git merge-base --is-ancestor origin/main HEAD; then
+          if git merge-base --is-ancestor origin/main HEAD; then
+            exit 0
+          fi
+          # A dispatch run checks out the branch alone, and main moves while the
+          # run waits in the queue - four dispatches today failed this check after
+          # fifteen minutes of queueing, each one wasted. A pull_request run is
+          # immune because it renders GitHub's merge commit, which contains main
+          # by construction.
+          #
+          # So a dispatch run now does the same thing locally: merge main into the
+          # branch and render that. The frame is then about main plus this branch,
+          # which is what a reviewer would get anyway, and the capture stamps the
+          # merge commit rather than the branch head. A conflict still fails
+          # loudly, because a conflict is a real reason not to render.
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
             echo "::error::HEAD $(git rev-parse --short HEAD) does not contain origin/main; this render would describe a stale tree"
             exit 1
           fi
+          git config user.name "render"
+          git config user.email "render@invalid"
+          if ! git merge --no-edit origin/main; then
+            echo "::error::main does not merge cleanly into $(git rev-parse --short HEAD); resolve it rather than rendering a guess"
+            exit 1
+          fi
+          echo "::notice::rendered $(git rev-parse --short HEAD), which is this branch merged with origin/main"
 
       - uses: pnpm/action-setup@v4
         with:
