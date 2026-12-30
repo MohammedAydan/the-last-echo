@@ -245,7 +245,17 @@ const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor
  */
 const GROUND_BAND_RATIO = 9;
 
-export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number): void => {
+export interface SurfaceMetresOptions {
+  /**
+   * Whether to write the nine-tile band sample into the detail slot. False for a
+   * material whose detail slot carries a second set - and the caller has to say
+   * so, because a clone of a two-set material is not in the WeakSet and the
+   * clipmap draws with exactly such a clone.
+   */
+  readonly band?: boolean;
+}
+
+export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number, options: SurfaceMetresOptions = {}): void => {
   const repeats = 1 / tileMetres;
   material.diffuseMapTiling = new Vec2(repeats, repeats);
   material.normalMapTiling = new Vec2(repeats, repeats);
@@ -269,7 +279,7 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number)
   // runs and still mixes - it mixes the same map with itself, so the second set
   // silently stops existing and the boundary becomes a material switch. Same
   // guard the slab builder keeps for its own second sample.
-  if (material.diffuseMap !== null && !isTwoSetGround(material)) {
+  if (material.diffuseMap !== null && options.band !== false && !isTwoSetGround(material)) {
     material.diffuseDetailMap = material.diffuseMap;
     material.diffuseDetailMapTiling = new Vec2(repeats / GROUND_BAND_RATIO, repeats / GROUND_BAND_RATIO);
     material.diffuseDetailMode = "overlay";
@@ -587,10 +597,23 @@ void getAlbedo() {
 }
 `;
 
+/**
+ * Whether this material mixes two sets, so a builder knows not to take its detail
+ * slot.
+ *
+ * Read from a parameter rather than a WeakSet of material objects. The clipmap
+ * draws with a CLONE of the plateau material - `materialFor` clones per surface
+ * kind - and a WeakSet keyed on the object cannot see a clone, so the guard never
+ * fired on the material that actually draws the plateau. `setSurfaceMetres` then
+ * wrote the nine-tile band sample into the detail slot, evicting the dust, and
+ * the two-set chunk mixed the sand with itself. Parameters survive `clone()`;
+ * a WeakSet cannot. That is the whole bug in one sentence.
+ */
+const TWO_SET_PARAMETER = "twoSetGround";
 const twoSetMaterials = new WeakSet<StandardMaterial>();
 
-/** Whether this material mixes two sets, so a builder knows not to take its detail slot. */
-export const isTwoSetGround = (material: StandardMaterial): boolean => twoSetMaterials.has(material);
+export const isTwoSetGround = (material: StandardMaterial): boolean =>
+  twoSetMaterials.has(material) || material.getParameter(TWO_SET_PARAMETER) !== undefined;
 
 export const blendGroundSets = (material: StandardMaterial, second: StandardMaterial, apron?: StandardMaterial): void => {
   const detail = second.diffuseMap;
@@ -626,6 +649,7 @@ export const blendGroundSets = (material: StandardMaterial, second: StandardMate
     }
   }
   twoSetMaterials.add(material);
+  material.setParameter(TWO_SET_PARAMETER, 1);
   material.update();
 };
 
