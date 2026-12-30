@@ -21,9 +21,9 @@ const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, sunDirection, type GroundSurface } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
-import { buildSunGlow, configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
+import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
@@ -230,18 +230,9 @@ export const buildScene = (
     farClip,
     fallback: [HORIZON_COLOUR.r, HORIZON_COLOUR.g, HORIZON_COLOUR.b],
   });
-  // The sun itself. The HDR path kept the sky and lost the disc with the dome,
-  // so the drawn sky has no sun in it: measured, its brightest point is below
-  // the horizon. This puts one back where the light is.
-  const sunGlow = skyTextures === null
-    ? null
-    : buildSunGlow(root, {
-        direction: sunDirection(),
-        distance: Math.max(bounds.x, bounds.z) * 1.1 * 0.85,
-        radius: Math.max(bounds.x, bounds.z) * 1.1,
-        radiance: skyTextures.sunRadiance ?? [1, 1, 1],
-        horizonLuminance: air.horizonLuminance,
-      });
+  // The sun is not drawn here any more: it is baked into the sky texture, so
+  // there is no geometry in front of the sky and no second thing composited
+  // over it.
   const materials = createMaterialLibrary(app);
   // A library PBR set replaces the procedural one on the surfaces it belongs
   // to, while the geometry, the tiling and the cut holes stay exactly as they
@@ -830,7 +821,6 @@ export const buildScene = (
       frame?.destroy();
       materials.dispose();
       air.dispose();
-      sunGlow?.dispose();
       volumetricAir?.dispose();
       sky?.dispose();
       lighting.dispose();

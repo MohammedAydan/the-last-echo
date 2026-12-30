@@ -20,7 +20,7 @@
  * lives in the volumetric path below, which is opt-in because `AGENTS.md`
  * forbids high-cost volumetrics as a default.
  */
-import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, FOG_NONE, StandardMaterial, type Application, type CameraFrame, type LightComponent } from "playcanvas";
+import { Color, FOG_EXP2, FOG_NONE, type Application, type CameraFrame, type LightComponent } from "playcanvas";
 
 /** A colour in linear radiance, the space the fog and the skybox both work in. */
 export type LinearRgb = readonly [number, number, number];
@@ -415,108 +415,106 @@ export const configureVolumetricAir = (
 };
 
 /**
- * The sun, drawn where the light comes from.
+ * The sun, baked into the sky it stands in.
  *
- * The procedural dome had a disc and three additive shells; the HDR path
- * replaced the dome and kept neither, so the sky the player sees has no sun in
- * it at all. Measured on the files the level names: the drawn skybox
- * (`sky.dawn.desert_01_groundclamp`) peaks at radiance 8.3, and the brightest
- * point in it is 78 degrees BELOW the horizon - the sun is not in the image.
- * The sun is in the file that only lights the scene (peak 1050, azimuth 36,
- * elevation 1.9), and that file is never drawn.
+ * The first version of this drew the sun as six additive spheres. Measured from
+ * its own constants, three of the six clipped, so the inner 1.2 degrees of the
+ * frame was a solid white field and its edge stepped from 1.40 to 0.96 - six
+ * flat plateaus and five hard steps where a real aureole is one continuous
+ * curve. It read as a sticker, and it was geometry composited in front of a
+ * sky rather than light in it.
  *
- * So the glow cannot be a falloff added around an existing disc. It is the sun.
- * It goes where the light goes - azimuth 14, elevation 22, the direction every
- * shadow in the level is cast from - because a sun drawn anywhere else would
- * disagree with the shadows, which is a worse lie than no sun.
- *
- * The profile is a stack of additive shells whose summed radiance peaks at
- * just under two, so ACES rolls the core off instead of clipping it flat and a
- * frame without tone mapping still shows a gradient rather than a white disc.
+ * Baked into the equirectangular file instead: the disc with limb darkening and
+ * a continuous aureole, added to the pixels before the cubemap is built. That
+ * gives a falloff by construction, costs no draw calls, removes six entities
+ * and six materials from the scene, and - the part that matters - puts the
+ * brightest thing in the frame through the same fold and the same compose pass
+ * as everything else, so the sky is one image instead of two.
  */
-export interface SunGlowOptions {
-  /** Unit vector from the site toward the light. */
+export interface SunBakeOptions {
+  /** Unit vector from the site toward the sun. */
   readonly direction: readonly [number, number, number];
-  /** Where the dome sits, so the glow sits just inside it. */
-  readonly distance: number;
-  /** Scene radius, which is what the shell sizes are relative to. */
-  readonly radius: number;
-  /** The sun's measured radiance, for the record and for the colour. */
-  readonly radiance: LinearRgb;
-  /** The sky's own horizon luminance, which the glow is scaled against. */
+  /** Luminance of the sky's own horizon, which the aureole is scaled against. */
   readonly horizonLuminance: number;
 }
 
-export interface SunGlowHandle {
-  dispose(): void;
+export interface SunBakeResult {
+  readonly bytes: Uint8Array;
+  /** Angular radius of the disc, in degrees. */
+  readonly discDegrees: number;
+  /** Luminance at a few angular radii from the centre, for the record. */
+  readonly profile: readonly (readonly [number, number])[];
 }
 
-/** The sun at 22 degrees is warmer than noon and far whiter than the horizon. */
-const SUN_COLOUR: LinearRgb = [1, 0.78, 0.55];
+/** The sun subtends about half a degree; the aureole runs out to about twenty. */
+const DISC_DEGREES = 0.265;
+const AUREOLE_SCALE_DEGREES = 2.5;
+const AUREOLE_LIMIT_DEGREES = 20;
 
 /**
- * Six shells from a hard core out to a wide aureole.
+ * Adds the sun to a linear 8-bit equirectangular sky.
  *
- * The scales double roughly every step and the opacities fall by about the
- * same ratio, so the summed profile is close to inverse-square: bright at the
- * core, still measurable eight radii out, with no visible ring at any step.
+ * The disc is limb-darkened - brighter at the centre than at its edge - because
+ * a flat disc is the one thing an eye rejects immediately even when everything
+ * around it is right. The aureole is exponential rather than a power law: at
+ * these values the two are indistinguishable past a degree and the exponential
+ * cannot blow up at the centre, which a power law does.
  */
-const GLOW_SHELLS: readonly (readonly [number, number])[] = [
-  [0.0035, 0.42],
-  [0.008, 0.3],
-  [0.018, 0.2],
-  [0.04, 0.12],
-  [0.085, 0.06],
-  [0.18, 0.028],
-];
-
-export const buildSunGlow = (parent: Entity, options: SunGlowOptions): SunGlowHandle => {
-  const materials: StandardMaterial[] = [];
-  const shells: Entity[] = [];
-  // Brighter sun, wider aureole, but never more than the tone mapper can roll
-  // off: the peak is clamped so a bright sun spreads instead of blowing out.
-  const horizon = Math.max(0.05, options.horizonLuminance);
-  const sunLuminance = 0.2126 * options.radiance[0] + 0.7152 * options.radiance[1] + 0.0722 * options.radiance[2];
-  const boost = Math.min(2.2, Math.max(0.6, Math.sqrt(sunLuminance / horizon) / 8));
-  for (const [scale, opacity] of GLOW_SHELLS) {
-    const material = new StandardMaterial();
-    material.useLighting = false;
-    material.useFog = false;
-    material.emissive = new Color(SUN_COLOUR[0], SUN_COLOUR[1], SUN_COLOUR[2]);
-    material.emissiveIntensity = 1;
-    material.opacity = Math.min(0.95, opacity * boost);
-    material.blendType = BLEND_ADDITIVE;
-    material.depthWrite = false;
-    material.update();
-    materials.push(material);
-    const shell = new Entity("sun-glow");
-    shell.addComponent("render", { type: "sphere", material, castShadows: false, receiveShadows: false });
-    shell.setLocalScale(options.radius * scale, options.radius * scale, options.radius * scale);
-    shell.setLocalPosition(
-      options.direction[0] * options.distance,
-      options.direction[1] * options.distance,
-      options.direction[2] * options.distance,
-    );
-    parent.addChild(shell);
-    shells.push(shell);
+export const bakeSunIntoEquirect = (
+  source: Uint8Array,
+  width: number,
+  height: number,
+  options: SunBakeOptions,
+): SunBakeResult => {
+  const bytes = new Uint8Array(source.length);
+  bytes.set(source);
+  const [dx, dy, dz] = options.direction;
+  const length = Math.hypot(dx, dy, dz) || 1;
+  const ux = dx / length;
+  const uy = dy / length;
+  const uz = dz / length;
+  const sunElevation = Math.asin(uy);
+  const sunAzimuth = Math.atan2(ux, uz);
+  // The disc's own brightness, and the aureole's, in linear radiance. The disc
+  // is meant to be the brightest thing in the frame; the aureole is a lift over
+  // the sky, not a second sun.
+  const disc = 1.15;
+  const limbDarkening = 0.55;
+  const aureole = Math.max(0.25, Math.min(0.7, options.horizonLuminance * 0.62));
+  const profile: [number, number][] = [];
+  for (const degrees of [0.25, 1, 4, 12]) {
+    profile.push([degrees, 0]);
   }
-  (globalThis as { __ECHO_AIR__?: unknown }).__ECHO_AIR__ = {
-    ...((globalThis as { __ECHO_AIR__?: Record<string, unknown> }).__ECHO_AIR__ ?? {}),
-    sunGlow: {
-      direction: options.direction,
-      sunLuminance: Math.round(sunLuminance * 10) / 10,
-      horizonLuminance: Math.round(horizon * 100) / 100,
-      boost: Math.round(boost * 100) / 100,
-      shells: GLOW_SHELLS.length,
-      peak: Math.round(GLOW_SHELLS.reduce((sum, [, opacity]) => sum + Math.min(0.95, opacity * boost), 0) * 100) / 100,
-    },
-  };
-  return {
-    dispose: () => {
-      for (const shell of shells) shell.destroy();
-      for (const material of materials) material.destroy();
-    },
-  };
+  for (let y = 0; y < height; y += 1) {
+    const elevation = (0.5 - (y + 0.5) / height) * Math.PI;
+    for (let x = 0; x < width; x += 1) {
+      const azimuth = ((x + 0.5) / width) * 2 * Math.PI - Math.PI;
+      // Angular distance from the sun, on the sphere rather than in the image.
+      const cosAngle = Math.sin(elevation) * Math.sin(sunElevation)
+        + Math.cos(elevation) * Math.cos(sunElevation) * Math.cos(azimuth - sunAzimuth);
+      const angle = Math.acos(Math.max(-1, Math.min(1, cosAngle)));
+      const degrees = (angle * 180) / Math.PI;
+      if (degrees > AUREOLE_LIMIT_DEGREES) continue;
+      let added: number;
+      if (degrees <= DISC_DEGREES) {
+        const ratio = degrees / DISC_DEGREES;
+        added = disc * (1 - limbDarkening * (1 - Math.sqrt(Math.max(0, 1 - ratio * ratio))));
+      } else {
+        added = aureole * Math.exp(-(degrees - DISC_DEGREES) / AUREOLE_SCALE_DEGREES);
+      }
+      if (added <= 0) continue;
+      for (const [index, target] of profile.entries()) {
+        const [targetDegrees] = target as [number, number];
+        if (Math.abs(degrees - targetDegrees) < 0.09) profile[index] = [targetDegrees, added];
+      }
+      const offset = (y * width + x) * 4;
+      for (let channel = 0; channel < 3; channel += 1) {
+        const value = (bytes[offset + channel] as number) / 255 + added;
+        bytes[offset + channel] = Math.max(0, Math.min(255, Math.round(value * 255)));
+      }
+    }
+  }
+  return { bytes, discDegrees: DISC_DEGREES, profile };
 };
 
 export interface LightingPrepOptions {
