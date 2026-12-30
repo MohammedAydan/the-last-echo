@@ -1225,11 +1225,116 @@ const ropeBarrier = (ctx: StructureContext, group: Entity, spec: StructureSpec):
   return count;
 };
 
+/**
+ * A stake, as six sides rather than two hundred.
+ *
+ * The engine's cylinder is a thirty-two sided tube: right for a prop seen at arm's
+ * length, wrong for a three and a half centimetre stake seen from ten metres,
+ * where it spends two hundred triangles drawing a line two pixels wide. Six
+ * sides read as round at that size, and the triangles it saves buy the flag a
+ * wave and a hem, which is where the eye actually goes.
+ */
+const stakePrism = (
+  ctx: StructureContext,
+  group: Entity,
+  name: string,
+  radius: number,
+  height: number,
+  material: Material,
+): number => {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const sides = 6;
+  for (let i = 0; i < sides; i += 1) {
+    const a = (i / sides) * Math.PI * 2;
+    const b = ((i + 1) / sides) * Math.PI * 2;
+    const ax = Math.cos(a) * radius, az = Math.sin(a) * radius;
+    const bx = Math.cos(b) * radius, bz = Math.sin(b) * radius;
+    const nx = Math.cos((a + b) / 2), nz = Math.sin((a + b) / 2);
+    const base = positions.length / 3;
+    positions.push(ax, 0, az, bx, 0, bz, bx, height, bz, ax, height, az);
+    for (let k = 0; k < 4; k += 1) normals.push(nx, 0, nz);
+    uvs.push(i / sides, 0, (i + 1) / sides, 0, (i + 1) / sides, 1, i / sides, 1);
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    // The top, so a stake seen from above is not a hole.
+    const cap = positions.length / 3;
+    positions.push(0, height, 0, ax, height, az, bx, height, bz);
+    for (let k = 0; k < 3; k += 1) normals.push(0, 1, 0);
+    uvs.push(0.5, 0.5, 0, 0, 1, 0);
+    indices.push(cap, cap + 1, cap + 2);
+  }
+  meshEntity(ctx.app, group, name, { positions, normals, uvs, indices }, material);
+  return 1;
+};
+
+/**
+ * A flag on a stake: cloth, not a card.
+ *
+ * A flat quad on a stick reads as a sign, not as cloth, because cloth in a
+ * breeze is never flat - it ripples away from its hoist and its free edge curls.
+ * Three by two is enough to carry the wave, and a hem along the fly edge gives
+ * the curl something to end in.
+ */
+const flagCloth = (ctx: StructureContext, group: Entity, name: string, w: number, h: number, position: Point): number => {
+  const nx = 3;
+  const ny = 2;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const point = (ix: number, iy: number): readonly [number, number, number] => {
+    const u = ix / nx;
+    const v = iy / ny;
+    // Away from the hoist the cloth lifts and curls; along it there is nothing.
+    const wave = 0.016 * Math.sin(u * Math.PI * 1.6) * (0.3 + 0.7 * v);
+    const curl = 0.022 * u * u;
+    return [position[0] + w * (u - 0.5), position[1] + h * (v - 0.5) + curl, position[2] + wave];
+  };
+  for (let iy = 0; iy <= ny; iy += 1) {
+    for (let ix = 0; ix <= nx; ix += 1) {
+      const [x, y, z] = point(ix, iy);
+      positions.push(x, y, z);
+      normals.push(0, 0, 1);
+      uvs.push(ix / nx, iy / ny);
+    }
+  }
+  for (let iy = 0; iy < ny; iy += 1) {
+    for (let ix = 0; ix < nx; ix += 1) {
+      const a = iy * (nx + 1) + ix;
+      indices.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2);
+    }
+  }
+  // The hem, along the fly edge and the two ends of it.
+  for (const iy of [0, ny]) {
+    const base = positions.length / 3;
+    for (let ix = 0; ix <= nx; ix += 1) {
+      const [x, y, z] = point(ix, iy);
+      positions.push(x, y, z);
+      normals.push(0, iy === 0 ? -1 : 1, 0);
+      uvs.push(ix / nx, 0);
+      positions.push(x, y + (iy === 0 ? -0.012 : 0.012), z);
+      normals.push(0, iy === 0 ? -1 : 1, 0);
+      uvs.push(ix / nx, 0.1);
+    }
+    for (let ix = 0; ix < nx; ix += 1) {
+      const a = base + ix * 2;
+      indices.push(a, a + 1, a + 3, a, a + 3, a + 2);
+    }
+  }
+  const cloth = ctx.lib.accent.clone();
+  cloth.cull = CULLFACE_NONE;
+  cloth.update();
+  meshEntity(ctx.app, group, name, { positions, normals, uvs, indices }, cloth);
+  return 1;
+};
+
 const stake = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [, h] = spec.size;
-  cylinder(group, "stake", 0.035, h, [0, h / 2, 0], ctx.lib.timber);
+  stakePrism(ctx, group, "stake", 0.035, h, ctx.lib.timber);
   if (spec.variant === "flag") {
-    box(group, "flag", [0.24, 0.14, 0.02], [0.13, h - 0.1, 0], ctx.lib.accent, false);
+    flagCloth(ctx, group, "flag", 0.24, 0.14, [0.13, h - 0.1, 0]);
   } else {
     box(group, "cap", [0.11, 0.16, 0.03], [0, h - 0.08, 0], ctx.lib.accent, false);
   }
@@ -1246,33 +1351,38 @@ const stake = (ctx: StructureContext, group: Entity, spec: StructureSpec): numbe
  * anyone walks into the tent, and a culled panel leaves a hole in the
  * silhouette that no amount of lighting hides.
  */
-const clothRoof = (
+/** Which free edge of a cloth sheet a hem runs along. */
+type ClothEdge = "n" | "s" | "e" | "w";
+
+/**
+ * A sheet of cloth, with a hem on whichever of its edges are free.
+ *
+ * The tent roof and the canopy roof were the same forty lines twice, differing
+ * only in the height function and the grid, and both ended in a bare line where
+ * the canvas stopped. A sheet with no thickness ends in a line and a line
+ * catches no light: the edge is a cut in the picture rather than the edge of a
+ * thing. A hem is the cloth turned back on itself, standing proud of the sheet
+ * and hanging a little below it, so what the eye reads is the face of that turn.
+ *
+ * An edge that meets a wall or a pole is not hemmed: there is nothing to see
+ * there, and a hem in a joint is geometry that only ever costs.
+ */
+const clothSheet = (
   ctx: StructureContext,
   parent: Entity,
   name: string,
   w: number,
-  h: number,
   d: number,
-  eave: number,
+  nx: number,
+  nz: number,
+  heightAt: (x: number, z: number) => number,
+  hems: readonly ClothEdge[],
+  hemStep: number,
 ): number => {
-  const nx = 16;
-  const nz = 14;
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
-
-  const heightAt = (x: number, z: number): number => {
-    const across = 1 - Math.min(1, Math.abs(x) / (w / 2));
-    const ridge = eave - 0.05 + (h - eave + 0.05) * Math.pow(across, 0.8);
-    // The sag is between the poles at each end, so it is zero at z = +-d/2.
-    const sag = 0.12 * Math.sin((z / d + 0.5) * Math.PI) * (0.35 + across * 0.65);
-    // Three or four large folds rather than a uniform ripple: a ripple reads
-    // as noise at this size, a fold catches the sun and says cloth.
-    const fold =
-      0.085 * Math.cos(x * 2.1 + z * 1.2) * across + 0.05 * Math.cos(z * 1.6 - x * 0.5) * (0.4 + across * 0.6);
-    return ridge - sag + fold;
-  };
 
   for (let iz = 0; iz <= nz; iz += 1) {
     const z = -d / 2 + (d * iz) / nz;
@@ -1296,38 +1406,64 @@ const clothRoof = (
       indices.push(a, c, b, b, c, corner);
     }
   }
-  // The hem, along both eaves.
-  //
-  // A sheet with no thickness ends in a line, and a line catches no light: the
-  // edge of the roof is a cut in the picture rather than the edge of a thing.
-  // A hem is the cloth turned back on itself, so it stands proud of the sheet
-  // and hangs a little below it, and what the eye reads is the face of that
-  // turn - a few centimetres of canvas with the sun grazing across it.
-  for (const side of [-1, 1]) {
+
+  for (const edge of hems) {
+    const along = edge === "n" || edge === "s" ? nx : nz;
+    const stations = Math.max(2, Math.floor(along / hemStep));
     const base = positions.length / 3;
-    const step = 2;
-    const stations = Math.floor(nz / step);
     for (let i = 0; i <= stations; i += 1) {
-      const z = -d / 2 + (d * (i * step)) / nz;
-      const x = (side * w) / 2;
+      const t = i / stations;
+      const x = edge === "w" ? -w / 2 : edge === "e" ? w / 2 : -w / 2 + w * t;
+      const z = edge === "n" ? -d / 2 : edge === "s" ? d / 2 : -d / 2 + d * t;
       const y = heightAt(x, z);
+      const ox = edge === "w" ? -0.022 : edge === "e" ? 0.022 : 0;
+      const oz = edge === "n" ? -0.022 : edge === "s" ? 0.022 : 0;
       positions.push(x, y, z);
-      normals.push(side, 0, 0);
-      uvs.push(i / stations, 1);
-      positions.push(x + side * 0.022, y - 0.038, z);
-      normals.push(side, 0, 0);
-      uvs.push(i / stations, 0);
+      normals.push(ox === 0 ? 0 : Math.sign(ox), 0, oz === 0 ? 0 : Math.sign(oz));
+      uvs.push(t, 1);
+      positions.push(x + ox, y - 0.038, z + oz);
+      normals.push(ox === 0 ? 0 : Math.sign(ox), 0, oz === 0 ? 0 : Math.sign(oz));
+      uvs.push(t, 0);
     }
     for (let i = 0; i < stations; i += 1) {
       const a = base + i * 2;
       indices.push(a, a + 1, a + 3, a, a + 3, a + 2);
     }
   }
+
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
   cloth.update();
   meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
   return 1;
+};
+
+/**
+ * The tent's roof: a ridge that sags between the poles, panels falling to the
+ * hem, and folds big enough to catch the sun. Hemmed along both eaves, which
+ * are the two edges of it that are free.
+ */
+const clothRoof = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  h: number,
+  d: number,
+  eave: number,
+): number => {
+  const heightAt = (x: number, z: number): number => {
+    const across = 1 - Math.min(1, Math.abs(x) / (w / 2));
+    const ridge = eave - 0.05 + (h - eave + 0.05) * Math.pow(across, 0.8);
+    // The sag is between the poles at each end, so it is zero at z = +-d/2.
+    const sag = 0.12 * Math.sin((z / d + 0.5) * Math.PI) * (0.35 + across * 0.65);
+    // Three or four large folds rather than a uniform ripple: a ripple reads
+    // as noise at this size, a fold catches the sun and says cloth.
+    const fold =
+      0.085 * Math.cos(x * 2.1 + z * 1.2) * across + 0.05 * Math.cos(z * 1.6 - x * 0.5) * (0.4 + across * 0.6);
+    return ridge - sag + fold;
+  };
+  return clothSheet(ctx, parent, name, w, d, 16, 14, heightAt, ["w", "e"], 2);
 };
 
 
@@ -1577,13 +1713,6 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
  * table, which is the one thing a mess canopy must not look like.
  */
 const canopyRoof = (ctx: StructureContext, parent: Entity, name: string, w: number, h: number, d: number): number => {
-  const nx = 16;
-  const nz = 16;
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-
   const heightAt = (x: number, z: number): number => {
     const nxNorm = (2 * x) / w;
     const nzNorm = (2 * z) / d;
@@ -1593,34 +1722,10 @@ const canopyRoof = (ctx: StructureContext, parent: Entity, name: string, w: numb
     const scallop = 0.05 * Math.cos(nxNorm * Math.PI * 1.5) * Math.max(0, Math.abs(nzNorm) - 0.55) * 2;
     return h + 0.02 - sag - scallop + fold;
   };
-
-  for (let iz = 0; iz <= nz; iz += 1) {
-    const z = -d / 2 + (d * iz) / nz;
-    for (let ix = 0; ix <= nx; ix += 1) {
-      const x = -w / 2 + (w * ix) / nx;
-      positions.push(x, heightAt(x, z), z);
-      uvs.push(ix / nx, iz / nz);
-      const epsilon = 0.05;
-      const dx = heightAt(x + epsilon, z) - heightAt(x - epsilon, z);
-      const dz = heightAt(x, z + epsilon) - heightAt(x, z - epsilon);
-      const length = Math.hypot(dx, 2 * epsilon, dz);
-      normals.push(-dx / length, (2 * epsilon) / length, -dz / length);
-    }
-  }
-  for (let iz = 0; iz < nz; iz += 1) {
-    for (let ix = 0; ix < nx; ix += 1) {
-      const a = iz * (nx + 1) + ix;
-      const b = a + 1;
-      const c = a + nx + 1;
-      const corner = c + 1;
-      indices.push(a, c, b, b, c, corner);
-    }
-  }
-  const cloth = ctx.lib.canvas.clone();
-  cloth.cull = CULLFACE_NONE;
-  cloth.update();
-  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
-  return 1;
+  // All four edges of a canopy roof are free: it is stretched between four
+  // posts and there is no wall under any side of it, which is the whole
+  // difference between a canopy and a shed.
+  return clothSheet(ctx, parent, name, w, d, 16, 16, heightAt, ["n", "s", "e", "w"], 3);
 };
 
 const canopy = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
