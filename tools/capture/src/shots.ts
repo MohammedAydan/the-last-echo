@@ -261,6 +261,31 @@ const main = async (): Promise<void> => {
     });
     console.log(`pipeline: ${JSON.stringify(pipeline)}`);
 
+    // Which material the ground is actually drawn with, from the renderer rather
+    // than from a colour statistic. A pale surface can be a wrong albedo, a wrong
+    // material on the wrong mesh, or a fallback; naming the material the frame
+    // drew is the only one of those three that a measurement cannot infer.
+    const groundDraws = await page.evaluate(() => {
+      const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const found: { entity: string; material: string | null; mesh: string | null }[] = [];
+      const interesting = /ground|clipmap|strata|level|slab|ring|scatter|cut/i;
+      const walk = (node: any): void => {
+        const instances = node?.render?.meshInstances;
+        if (Array.isArray(instances)) {
+          for (const instance of instances) {
+            const material = instance?.material?.name ?? null;
+            if (interesting.test(node.name ?? "") || (material !== null && interesting.test(material))) {
+              found.push({ entity: node.name ?? "", material, mesh: instance?.mesh?.name ?? null });
+            }
+          }
+        }
+        for (const child of node?.children ?? []) walk(child);
+      };
+      if (app?.root !== undefined) walk(app.root);
+      return found.slice(0, 24);
+    });
+    console.log(`ground draws: ${JSON.stringify(groundDraws)}`);
+
     // Which renderer produced this frame. Without it a software capture and a
     // hardware capture print the same table and cannot be told apart.
     const device = await page.evaluate(() => {
