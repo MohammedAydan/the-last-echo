@@ -29,7 +29,7 @@ import {
   type Rect,
 } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
-import { setSurfaceMetres } from "./materials.js";
+import { isTwoSetGround, setSurfaceMetres } from "./materials.js";
 import type { MacroTone } from "./ground-tone.js";
 import type { GroundSurface } from "./site.js";
 
@@ -137,7 +137,10 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     // two map tilings by hand here was a second answer to the same question and
     // it had drifted: this copy had a 2.7-tile rotated second sample where the
     // plateau has nine tiles square, so the two ground paths drew different sand.
-    setSurfaceMetres(material, surface.tileMetres);
+    // The clone is not in the two-set WeakSet, so the guard inside
+    // setSurfaceMetres cannot see that this material's detail slot carries the
+    // camp's dust. The original is in hand here, so the answer is passed in.
+    setSurfaceMetres(material, surface.tileMetres, { band: !isTwoSetGround(surface.material) });
     // The tone rides in the vertex colour, which only ever darkens: the engine
     // clamps the attribute at 1.0, so the field runs from 1.0 down.
     material.diffuseVertexColor = true;

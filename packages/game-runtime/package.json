@@ -17,6 +17,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@echo/assets": "workspace:*",
     "@echo/audio-system": "workspace:*",
     "@echo/gameplay": "workspace:*",
     "@echo/level-loader": "workspace:*",
