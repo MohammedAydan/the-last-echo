@@ -13,14 +13,14 @@
       "notes": "Petrol generator behind the work tent, fitted to the Yamaha EF2600 (2.6 kVA open frame): 510 x 415 x 425 mm overall, from the EF2600 owner's manual. Was 1.59 / 1.35 / 1.86 times that set.",
       "lods": [],
       "bounds": [
-        0.8086,
-        0.5861,
-        0.5382
+        0.51,
+        0.425,
+        0.415
       ],
       "boundsCentre": [
-        -0.0102,
-        0.2839,
-        0.0052
+        0,
+        0.2125,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/generator_small.glb",
@@ -104,9 +104,9 @@
         1.7088
       ],
       "boundsCentre": [
-        -0.0097,
-        0.6453,
-        0.004
+        0,
+        0.6865,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/boulder_01.glb",
@@ -136,9 +136,9 @@
         3.8823
       ],
       "boundsCentre": [
-        -0.1616,
-        0.1622,
-        0.0255
+        0,
+        0.2666,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_sand_rocks_small_01.glb",
@@ -175,9 +175,9 @@
         0.2773
       ],
       "boundsCentre": [
-        -0.014,
-        0.116,
-        -0.0321
+        0,
+        0.1438,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dead_tree_trunk.glb",
@@ -610,8 +610,8 @@
       ],
       "boundsCentre": [
         0,
-        0.1668,
-        0.0086
+        0.1747,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crate_wooden_large.glb",
@@ -644,13 +644,13 @@
       ],
       "bounds": [
         0.5291,
-        0.4691,
+        0.464,
         1.1663
       ],
       "boundsCentre": [
         0,
-        0.2009,
-        -0.0002
+        0.232,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crate_wooden_small.glb",
@@ -676,14 +676,14 @@
         }
       ],
       "bounds": [
-        1.2421,
-        0.4178,
-        0.7306
+        1.219,
+        0.762,
+        0.762
       ],
       "boundsCentre": [
         0,
-        0.1751,
-        0.1054
+        0.381,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crate_military.glb",
@@ -719,7 +719,7 @@
       ],
       "boundsCentre": [
         0,
-        0.4334,
+        0.44,
         0
       ],
       "boundsFrom": {
@@ -752,8 +752,8 @@
       ],
       "boundsCentre": [
         0,
-        0.4363,
-        0.0068
+        0.4348,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/barrel_wooden.glb",
@@ -780,13 +780,13 @@
       ],
       "bounds": [
         0.9512,
-        0.5763,
-        0.7792
+        0.6158,
+        0.5222
       ],
       "boundsCentre": [
         0,
-        0.118,
-        0.1293
+        0.3079,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/chest_wooden.glb",
@@ -817,8 +817,8 @@
         0.5
       ],
       "boundsCentre": [
-        -0.0053,
-        -0.4373,
+        0,
+        0.6675,
         0
       ],
       "boundsFrom": {
@@ -856,8 +856,8 @@
         0.2466
       ],
       "boundsCentre": [
-        0.0007,
-        0.0207,
+        0,
+        0.0206,
         0
       ],
       "boundsFrom": {
@@ -882,7 +882,7 @@
       ],
       "boundsCentre": [
         0,
-        0.3996,
+        0.3998,
         0
       ],
       "boundsFrom": {
@@ -907,8 +907,8 @@
       ],
       "boundsCentre": [
         0,
-        0.0042,
-        0.0335
+        0.0513,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tool_trowel.glb",
@@ -946,8 +946,8 @@
       ],
       "boundsCentre": [
         0,
-        0.0472,
-        -0.0002
+        0.5504,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tool_spade.glb",
@@ -984,9 +984,9 @@
         0.0691
       ],
       "boundsCentre": [
-        0.0097,
-        0.2035,
-        0.0118
+        0,
+        0.5577,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tool_pickaxe.glb",
@@ -1023,9 +1023,9 @@
         0.0243
       ],
       "boundsCentre": [
-        0.0052,
-        0.027,
-        0.0023
+        0,
+        0.15,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tool_hammer.glb",
@@ -1048,8 +1048,8 @@
         0.0234
       ],
       "boundsCentre": [
-        0.0019,
-        0.0157,
+        0,
+        0.1395,
         0
       ],
       "boundsFrom": {
@@ -1083,13 +1083,13 @@
       ],
       "bounds": [
         0.3663,
-        0.3564,
+        0.5499,
         0.3407
       ],
       "boundsCentre": [
-        -0.0007,
-        0.1706,
-        0.0006
+        0,
+        0.2749,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/bucket_wooden.glb",
@@ -1127,8 +1127,8 @@
       ],
       "boundsCentre": [
         0,
-        0.0973,
-        0.0515
+        0.0983,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/can_watering.glb",
@@ -1195,9 +1195,9 @@
         0.0958
       ],
       "boundsCentre": [
-        -0.0003,
-        0.1472,
-        -0.0003
+        0,
+        0.147,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/lantern_metal.glb",
@@ -1222,14 +1222,14 @@
         }
       ],
       "bounds": [
-        0.2446,
-        0.5465,
-        0.2203
+        0.221,
+        0.5278,
+        0.2337
       ],
       "boundsCentre": [
-        -0.0118,
-        0.1179,
-        0.0001
+        0,
+        0.2639,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/lantern_wooden.glb",
@@ -1260,7 +1260,7 @@
       ],
       "boundsCentre": [
         0,
-        0.1557,
+        0.1546,
         0
       ],
       "boundsFrom": {
@@ -1296,8 +1296,8 @@
         0.1675
       ],
       "boundsCentre": [
-        -0.0145,
-        0.1059,
+        0,
+        0.1057,
         0
       ],
       "boundsFrom": {
@@ -1328,7 +1328,7 @@
         0.7587
       ],
       "boundsCentre": [
-        0.0136,
+        0,
         0.7545,
         0
       ],
@@ -1365,9 +1365,9 @@
         0.089
       ],
       "boundsCentre": [
-        0.0032,
-        0.0213,
-        -0.0002
+        0,
+        0.0359,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_sandstone.glb",
@@ -1402,9 +1402,9 @@
         1.4332
       ],
       "boundsCentre": [
-        -0.0121,
-        0.0007,
-        0.0017
+        0,
+        0.1942,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/stone_firepit.glb",
@@ -1707,12 +1707,12 @@
       "bounds": [
         0.6615,
         2.1318,
-        0.2018
+        0.177
       ],
       "boundsCentre": [
         0,
-        1.0678,
-        0.0272
+        1.0659,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/ladder_wooden_long_01.glb",
@@ -3363,9 +3363,9 @@
         2.4012
       ],
       "boundsCentre": [
-        -0.0224,
-        0.5247,
-        -0.1336
+        0,
+        0.5389,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_boulder_01.glb",
@@ -3390,14 +3390,14 @@
         }
       ],
       "bounds": [
-        10.3295,
-        8.2187,
+        12.7506,
+        7.0267,
         27.4445
       ],
       "boundsCentre": [
-        1.2336,
-        3.9724,
-        -4.5829
+        0,
+        3.5134,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/temple_dendur.glb",
@@ -3416,14 +3416,14 @@
       "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures.",
       "lods": [],
       "bounds": [
-        54.2526,
-        83.008,
-        73.0386
+        0.5594,
+        0.841,
+        0.7304
       ],
       "boundsCentre": [
-        0.1159,
-        42.2325,
-        13.9237
+        0,
+        0.4205,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_yuny_renenutet.glb",
@@ -3460,9 +3460,9 @@
         0.1276
       ],
       "boundsCentre": [
-        0.0047,
-        -0.0182,
-        0.0309
+        0,
+        0.2777,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crowbar_01.glb",
@@ -3497,9 +3497,9 @@
         0.5471
       ],
       "boundsCentre": [
-        0.0008,
+        0,
         0.221,
-        0.0017
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/folding_01.glb",
@@ -3534,8 +3534,8 @@
         0.1955
       ],
       "boundsCentre": [
-        0.0004,
-        0.1436,
+        0,
+        0.1438,
         0
       ],
       "boundsFrom": {
@@ -3563,12 +3563,12 @@
       "bounds": [
         3.0913,
         7.5104,
-        6.2057
+        19.0253
       ],
       "boundsCentre": [
-        1.2107,
-        2.7495,
-        0.1156
+        0,
+        3.7552,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/pier_01.glb",
@@ -3598,9 +3598,9 @@
         2.0017
       ],
       "boundsCentre": [
-        0.0047,
+        0,
         0.6007,
-        0.0024
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/iron_01.glb",
@@ -3627,13 +3627,13 @@
       ],
       "bounds": [
         0.081,
-        0.0224,
-        0.1251
+        0.087,
+        0.1498
       ],
       "boundsCentre": [
-        0.003,
-        0.0093,
-        0.0219
+        0,
+        0.0435,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/brass_01.glb",
@@ -3670,9 +3670,9 @@
         0.2939
       ],
       "boundsCentre": [
-        -0.0002,
-        0.0578,
-        0.0001
+        0,
+        0.0587,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/wicker_02.glb",
@@ -3702,14 +3702,14 @@
         }
       ],
       "bounds": [
-        0.2302,
-        0.2205,
-        0.2159
+        0.3747,
+        0.2179,
+        0.2703
       ],
       "boundsCentre": [
-        -0.0071,
-        0.0899,
-        0.0008
+        0,
+        0.109,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/wicker_03.glb",
@@ -3747,7 +3747,7 @@
       ],
       "boundsCentre": [
         0,
-        0.6041,
+        0.7264,
         0
       ],
       "boundsFrom": {
@@ -3781,13 +3781,13 @@
       ],
       "bounds": [
         0.6142,
-        0.408,
+        0.3504,
         0.6139
       ],
       "boundsCentre": [
-        0.0004,
-        0.1467,
-        -0.0007
+        0,
+        0.1752,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/wooden_02.glb",
@@ -3822,9 +3822,9 @@
         0.6181
       ],
       "boundsCentre": [
-        -0.0423,
-        0.8595,
-        -0.003
+        0,
+        0.8611,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/wooden_04.glb",
@@ -3844,13 +3844,13 @@
       "lods": [],
       "bounds": [
         1.2638,
-        1.3064,
-        2.5669
+        2.5669,
+        1.3064
       ],
       "boundsCentre": [
-        -0.0216,
-        -1.004,
-        1.2871
+        0,
+        1.2835,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sarcophagus_harkhebit.glb",
@@ -3880,14 +3880,14 @@
         }
       ],
       "bounds": [
-        20.2586,
-        72.4191,
-        47.7976
+        0.2026,
+        0.7242,
+        0.478
       ],
       "boundsCentre": [
-        -0.0095,
-        36.1426,
-        -0.1355
+        0,
+        0.3621,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_horus_falcon.glb",
@@ -3907,13 +3907,13 @@
       "lods": [],
       "bounds": [
         0.5305,
-        0.2465,
-        0.0691
+        0.2529,
+        0.0977
       ],
       "boundsCentre": [
-        -0.1652,
-        0.0258,
-        -0.5393
+        0,
+        0.1265,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_barley.glb",
@@ -3948,9 +3948,9 @@
         0.8121
       ],
       "boundsCentre": [
-        0.0005,
-        -0.1386,
-        -0.0895
+        0,
+        1.2465,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_khonsu.glb",
@@ -3985,9 +3985,9 @@
         0.6999
       ],
       "boundsCentre": [
-        0.13,
-        0.0563,
-        -0.1892
+        0,
+        1.0844,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_ra_horakhty.glb",
@@ -4022,9 +4022,9 @@
         0.7513
       ],
       "boundsCentre": [
-        0.0227,
-        -0.0019,
-        0.0077
+        0,
+        0.5603,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_hapi_scribe.glb",
@@ -4059,9 +4059,9 @@
         0.8319
       ],
       "boundsCentre": [
-        -0.0003,
         0,
-        -0.0002
+        0.7612,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_thutmose_iii.glb",
@@ -4096,9 +4096,9 @@
         0.9715
       ],
       "boundsCentre": [
-        0.2373,
-        0.5442,
-        -0.3093
+        0,
+        1.3501,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_pen_menkh.glb",
@@ -4133,9 +4133,9 @@
         1.1422
       ],
       "boundsCentre": [
-        -0.0163,
-        -0.007,
-        0.0912
+        0,
+        1.2639,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_amun_ra.glb",
@@ -4170,9 +4170,9 @@
         14.5768
       ],
       "boundsCentre": [
-        -16.9088,
-        -2.9671,
-        -9.9027
+        0,
+        24.3803,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_ramesses_ii.glb",
@@ -4207,9 +4207,9 @@
         0.2261
       ],
       "boundsCentre": [
-        -0.025,
-        0.2199,
-        0.0165
+        0,
+        0.2192,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/bush_quiver_01.glb",
@@ -4228,14 +4228,14 @@
       "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
       "lods": [],
       "bounds": [
-        0.2419,
+        1.208,
         0.1089,
-        0.6766
+        0.6708
       ],
       "boundsCentre": [
-        0.0121,
-        -0.0007,
-        -0.0431
+        0,
+        0.0544,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_bark_debris_01.glb",
@@ -4265,14 +4265,14 @@
         }
       ],
       "bounds": [
-        0.5936,
+        2.158,
         0.2687,
-        0.5582
+        0.9586
       ],
       "boundsCentre": [
-        -0.016,
-        0.0912,
-        -0.011
+        0,
+        0.1343,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_cheiridopsis_succulent.glb",
@@ -4307,9 +4307,9 @@
         0.2004
       ],
       "boundsCentre": [
-        0.005,
-        0.2649,
-        0.0148
+        0,
+        0.2632,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dead_quiver_branch_02.glb",
@@ -4344,9 +4344,9 @@
         0.2681
       ],
       "boundsCentre": [
-        -0.0179,
-        1.0089,
-        0.003
+        0,
+        0.9971,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dead_quiver_trunk.glb",
@@ -4376,9 +4376,9 @@
         1.0491
       ],
       "boundsCentre": [
-        0.1011,
-        0.1981,
-        0.0257
+        0,
+        0.5251,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dead_tree_trunk_02.glb",
@@ -4397,14 +4397,14 @@
       "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
       "lods": [],
       "bounds": [
-        0.3216,
+        1.058,
         0.3401,
         1.2965
       ],
       "boundsCentre": [
-        0.0253,
-        0.0307,
-        0.0139
+        0,
+        0.17,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dry_branches_medium_01.glb",
@@ -4434,14 +4434,14 @@
         }
       ],
       "bounds": [
-        0.1495,
-        0.429,
+        0.3959,
+        0.4242,
         0.1916
       ],
       "boundsCentre": [
-        -0.0013,
-        -0.0218,
-        0.0042
+        0,
+        0.2121,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dry_quiver_leaf.glb",
@@ -4471,14 +4471,14 @@
         }
       ],
       "bounds": [
-        0.3542,
+        1.3081,
         0.4053,
         0.4326
       ],
       "boundsCentre": [
-        -0.0362,
-        0.1971,
-        0.0409
+        0,
+        0.2027,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_grass_medium_02.glb",
@@ -4508,14 +4508,14 @@
         }
       ],
       "bounds": [
-        1.1989,
+        3.9691,
         1.9271,
-        1.0889
+        1.7765
       ],
       "boundsCentre": [
-        0.0188,
-        0.9025,
-        -0.0029
+        0,
+        0.9636,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_othonna_cerarioides.glb",
@@ -4550,9 +4550,9 @@
         2.6803
       ],
       "boundsCentre": [
-        -0.0083,
-        0.7101,
-        0.3477
+        0,
+        0.7538,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_root_cluster_01.glb",
@@ -4582,14 +4582,14 @@
         }
       ],
       "bounds": [
-        1.4525,
-        0.1975,
-        2.2789
+        2.3808,
+        0.1976,
+        2.7024
       ],
       "boundsCentre": [
-        -0.043,
-        0.0665,
-        0.0173
+        0,
+        0.0988,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_root_cluster_02.glb",
@@ -4619,14 +4619,14 @@
         }
       ],
       "bounds": [
-        1.7585,
+        4.7263,
         2.2799,
-        1.8725
+        2.7871
       ],
       "boundsCentre": [
-        0.0917,
-        1.1158,
-        0.1134
+        0,
+        1.14,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_searsia_lucida.glb",
@@ -4661,9 +4661,9 @@
         1.8359
       ],
       "boundsCentre": [
-        0.0499,
-        0.0073,
-        1.1709
+        0,
+        0.0884,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_single_root.glb",
@@ -4698,9 +4698,9 @@
         1.5886
       ],
       "boundsCentre": [
-        -0.0716,
-        0.0927,
-        0.0356
+        0,
+        0.2855,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_tree_stump_01.glb",
@@ -4735,9 +4735,9 @@
         1.3902
       ],
       "boundsCentre": [
-        0.043,
-        0.0275,
-        0.0224
+        0,
+        0.2598,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_tree_stump_02.glb",
@@ -4767,14 +4767,14 @@
         }
       ],
       "bounds": [
-        0.6852,
+        2.2675,
         0.533,
         0.8279
       ],
       "boundsCentre": [
-        -0.0076,
-        0.2644,
-        -0.1075
+        0,
+        0.2665,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_wild_rooibos_bush.glb",
@@ -4809,9 +4809,9 @@
         0.0347
       ],
       "boundsCentre": [
-        0.0015,
-        0.0065,
-        0.0073
+        0,
+        0.048,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/thoth.glb",
@@ -4846,9 +4846,9 @@
         0.0263
       ],
       "boundsCentre": [
-        0.0127,
+        0,
         0.0525,
-        -0.0132
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/osiris.glb",
@@ -4883,9 +4883,9 @@
         0.0199
       ],
       "boundsCentre": [
-        -0.004,
-        0.0294,
-        0.0001
+        0,
+        0.0279,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/brooklyn_woman.glb",
@@ -4920,9 +4920,9 @@
         0.07
       ],
       "boundsCentre": [
-        0.0452,
-        0.0446,
-        0.035
+        0,
+        0.0445,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/anubis.glb",
@@ -4957,9 +4957,9 @@
         0.0756
       ],
       "boundsCentre": [
-        0.0151,
+        0,
         0.0617,
-        0.0023
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/anubis_head.glb",
@@ -4994,9 +4994,9 @@
         0.0717
       ],
       "boundsCentre": [
-        -0.0089,
-        -0.0083,
-        0.0358
+        0,
+        0.0966,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/taweret.glb",
@@ -5068,9 +5068,9 @@
         0.0812
       ],
       "boundsCentre": [
-        0.0275,
+        0,
         0.06,
-        0.0203
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sphinx_hatshepsut.glb",
@@ -5104,9 +5104,9 @@
         0.0047
       ],
       "boundsCentre": [
-        0.0299,
+        0,
         0.034,
-        -0.0024
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_horus.glb",
@@ -5140,9 +5140,9 @@
         0.0028
       ],
       "boundsCentre": [
-        0.0158,
-        0.018,
-        -0.0013
+        0,
+        0.0188,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_queen.glb",
@@ -5281,14 +5281,14 @@
       "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and....",
       "lods": [],
       "bounds": [
-        1.0114,
-        0.1039,
-        1.3533
+        1.1599,
+        1.5521,
+        0.1192
       ],
       "boundsCentre": [
-        0.0624,
-        1.2353,
-        -0.1823
+        0,
+        0.776,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_false_door.glb",
@@ -5325,9 +5325,9 @@
         1.2284
       ],
       "boundsCentre": [
-        0.0863,
-        0.3807,
-        0.0076
+        0,
+        0.4402,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
@@ -5362,9 +5362,9 @@
         3.0597
       ],
       "boundsCentre": [
-        0.1508,
-        0.7218,
-        0.1424
+        0,
+        0.7365,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
@@ -5401,9 +5401,9 @@
         2.4841
       ],
       "boundsCentre": [
-        -0.0775,
-        0.9188,
-        0.213
+        0,
+        0.9482,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
@@ -5438,9 +5438,9 @@
         0.7462
       ],
       "boundsCentre": [
-        0.0469,
-        0.2616,
-        -0.0231
+        0,
+        0.2669,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
@@ -5475,9 +5475,9 @@
         1.211
       ],
       "boundsCentre": [
-        0.0164,
-        0.3067,
-        -0.0547
+        0,
+        0.3247,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
@@ -5507,14 +5507,14 @@
         }
       ],
       "bounds": [
-        0.3773,
+        1.058,
         0.2512,
         0.5838
       ],
       "boundsCentre": [
-        0.0291,
-        0.1235,
-        -0.0101
+        0,
+        0.1256,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
@@ -5544,14 +5544,14 @@
         }
       ],
       "bounds": [
-        0.2292,
+        1.447,
         0.1505,
         0.2118
       ],
       "boundsCentre": [
-        -0.0034,
-        0.0755,
-        -0.0014
+        0,
+        0.0752,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
@@ -5586,9 +5586,9 @@
         0.1116
       ],
       "boundsCentre": [
-        -0.4306,
-        0.0394,
-        -0.0015
+        0,
+        0.0417,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_stones_01.glb",
@@ -5623,9 +5623,9 @@
         0.1114
       ],
       "boundsCentre": [
-        0.0009,
-        0.0349,
-        0.0062
+        0,
+        0.0376,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_01.glb",
@@ -5660,9 +5660,9 @@
         0.0861
       ],
       "boundsCentre": [
-        0.0026,
-        0.0275,
-        -0.002
+        0,
+        0.0291,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_03.glb",
@@ -5697,9 +5697,9 @@
         0.1738
       ],
       "boundsCentre": [
-        0.0078,
-        0.0228,
-        -0.0001
+        0,
+        0.0269,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_04.glb",
@@ -5734,9 +5734,9 @@
         0.0811
       ],
       "boundsCentre": [
-        -0.0011,
-        0.0351,
-        0.0001
+        0,
+        0.0367,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_05.glb",
@@ -5771,9 +5771,9 @@
         0.0918
       ],
       "boundsCentre": [
-        0.0027,
-        0.0269,
-        -0.0033
+        0,
+        0.0275,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_06.glb",
@@ -5803,9 +5803,9 @@
         6.5923
       ],
       "boundsCentre": [
-        0.4326,
-        3.4291,
-        -1.1028
+        0,
+        3.5888,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
@@ -5963,9 +5963,9 @@
         0.0414
       ],
       "boundsCentre": [
-        0.0027,
-        -0.0548,
-        0.0109
+        0,
+        0.055,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_hiero_slab.glb",
@@ -5983,14 +5983,14 @@
       "triangles": 19908,
       "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it.",
       "bounds": [
-        4.7898,
-        7.8693,
-        3.249
+        0.5355,
+        1.2969,
+        0.7894
       ],
       "boundsCentre": [
-        2.3979,
-        3.9376,
-        1.6245
+        0,
+        0.6485,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_tjairy_hathor.glb",
@@ -6008,14 +6008,14 @@
       "triangles": 39995,
       "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul...",
       "bounds": [
-        2.0699,
         0.5559,
+        2.0699,
         2.264
       ],
       "boundsCentre": [
-        -0.0035,
-        -0.0993,
-        0.16
+        0,
+        1.035,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
@@ -7354,9 +7354,9 @@
         0.9744
       ],
       "boundsCentre": [
-        0.3486,
-        -0.1005,
-        0.0435
+        0,
+        0.1505,
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crate_military_02.glb",
@@ -7549,7 +7549,7 @@
       "boundsCentre": [
         0,
         0.2665,
-        -0.0001
+        0
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/table_small.glb",
