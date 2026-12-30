@@ -44,11 +44,32 @@ for (const mesh of root.listMeshes()) {
       for (let i = 0; i + 2 < count; i += 3) tri(i, i + 1, i + 2);
     }
     const out = new Float32Array(count * 3);
+    // A vertex touched only by degenerate triangles accumulates nothing, and a
+    // zero normal shades black. Coincident vertices are common in a decimated
+    // scan, so the fallback is the normal of another vertex at the same
+    // position, and only then straight up.
+    const byPosition = new Map();
     for (let i = 0; i < count; i += 1) {
       const x = acc[i * 3], y = acc[i * 3 + 1], z = acc[i * 3 + 2];
-      const len = Math.hypot(x, y, z) || 1;
+      const len = Math.hypot(x, y, z);
+      if (len < 1e-9) continue;
       out[i * 3] = x / len; out[i * 3 + 1] = y / len; out[i * 3 + 2] = z / len;
+      const key = `${Math.round(p[i * 3] * 1e4)}:${Math.round(p[i * 3 + 1] * 1e4)}:${Math.round(p[i * 3 + 2] * 1e4)}`;
+      if (!byPosition.has(key)) byPosition.set(key, [out[i * 3], out[i * 3 + 1], out[i * 3 + 2]]);
     }
+    let filled = 0;
+    for (let i = 0; i < count; i += 1) {
+      if (out[i * 3] !== 0 || out[i * 3 + 1] !== 0 || out[i * 3 + 2] !== 0) continue;
+      const key = `${Math.round(p[i * 3] * 1e4)}:${Math.round(p[i * 3 + 1] * 1e4)}:${Math.round(p[i * 3 + 2] * 1e4)}`;
+      const borrowed = byPosition.get(key);
+      if (borrowed) {
+        out[i * 3] = borrowed[0]; out[i * 3 + 1] = borrowed[1]; out[i * 3 + 2] = borrowed[2];
+      } else {
+        out[i * 3 + 1] = 1;
+      }
+      filled += 1;
+    }
+    if (filled > 0) console.log(`${mesh.getName()}: ${filled} vertex normal(s) filled from a coincident vertex or straight up`);
     prim.setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(out).setBuffer(pos.getBuffer()));
     written += 1;
   }
