@@ -832,7 +832,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const materials = [sand, farSand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust];
   const textures = [...Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal, entry.gloss]), detail.grain, detail.fibre, detail.sand];
 
-  return {
+  const library: MaterialLibrary = {
     sand,
     farSand,
     sandBox,
@@ -863,4 +863,14 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
       for (const texture of textures) texture.destroy();
     },
   };
+  // Name every material after the slot it fills. PlayCanvas calls a bare
+  // StandardMaterial "Untitled", and until now every material in this library
+  // carried that name: a capture that asks the renderer which material drew a
+  // surface got "Untitled" on 135 of 136 draws, including every merged structure
+  // chunk. Naming changes no pixels. It is the only way a frame can say which
+  // surface it is looking at, instead of us inferring it from colour statistics.
+  for (const [slot, value] of Object.entries(library)) {
+    if (value instanceof StandardMaterial) value.name = slot;
+  }
+  return library;
 };
