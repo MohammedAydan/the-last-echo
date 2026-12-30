@@ -16,7 +16,7 @@ vi.mock("playcanvas", () => ({
   FOG_EXP2: "exp2",
   FOG_NONE: "none",
 }));
-import { configureAir, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun } from "../../packages/game-runtime/src/visuals/atmosphere.js";
+import { configureAir, DAWN_WARM_BALANCE, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun } from "../../packages/game-runtime/src/visuals/atmosphere.js";
 import type { Application } from "playcanvas";
 
 /** Builds a Radiance file: header, resolution line, then the given pixel bytes. */
@@ -216,5 +216,67 @@ describe("prepareLightingSky", () => {
     const prepared = prepareLightingSky(source(), width, height, { azimuthShiftDeg: 0, clampRadiance: 1e9 });
     expect(prepared.clampedTexels).toBe(0);
     expect(prepared.bytes[0]).toBe(255);
+  });
+});
+
+describe("gradeSky", () => {
+  const width = 64;
+  const height = 32;
+  // A flat sky: every texel the same, so any difference after grading is the
+  // grade and not the picture it was given.
+  const flat = (): Uint8Array => {
+    const bytes = new Uint8Array(width * height * 4);
+    for (let texel = 0; texel < width * height; texel += 1) {
+      bytes[texel * 4] = 120;
+      bytes[texel * 4 + 1] = 140;
+      bytes[texel * 4 + 2] = 200;
+      bytes[texel * 4 + 3] = 255;
+    }
+    return bytes;
+  };
+  const direction = [0, 0.37, 0.93] as const;
+  const rowOf = (bytes: Uint8Array, elevationDeg: number): [number, number, number] => {
+    const y = Math.min(height - 1, Math.max(0, Math.round((0.5 - elevationDeg / 180) * height)));
+    const offset = (y * width + 4) * 4;
+    return [bytes[offset] as number, bytes[offset + 1] as number, bytes[offset + 2] as number];
+  };
+
+  it("leaves the horizon band where the air reads it", () => {
+    // The fog is solved from this file's own horizon (sampleHorizon reads plus
+    // or minus 1.5 degrees), so the hour must not move the first degree of sky.
+    const cool = gradeSky(flat(), width, height, { direction, warmBalance: 0 });
+    const dawn = gradeSky(flat(), width, height, { direction });
+    expect(DAWN_WARM_BALANCE).toBeGreaterThan(0);
+    for (const elevation of [0, 0.5, 1, 1.5, 2]) {
+      expect(rowOf(dawn.bytes, elevation)).toEqual(rowOf(cool.bytes, elevation));
+    }
+  });
+
+  it("warms the sky the camera sees without losing the blue above it", () => {
+    const cool = gradeSky(flat(), width, height, { direction, warmBalance: 0 });
+    const dawn = gradeSky(flat(), width, height, { direction });
+    const [r, , b] = rowOf(dawn.bytes, 12);
+    const [coolR, , coolB] = rowOf(cool.bytes, 12);
+    // Warmer means more red against blue at the low sky.
+    expect(r / b).toBeGreaterThan(coolR / coolB);
+    // And the top of the sky is still blue, not warm grey.
+    const [topR, , topB] = rowOf(dawn.bytes, 75);
+    expect(topB).toBeGreaterThan(topR);
+  });
+
+  it("cannot band: a flat sky stays flat along every row", () => {
+    // With the horizon glow switched off, the grade is a function of elevation
+    // alone, so a flat sky must stay flat across each row. A step inside a row
+    // would be a horizon drawn twice.
+    const dawn = gradeSky(flat(), width, height, { direction, bandAmplitude: 0 });
+    // Elevation is a smooth function, so neighbouring rows may differ but the
+    // same row may not: a step inside a row would be a horizon drawn twice.
+    for (let y = 0; y < height; y += 1) {
+      const first = (y * width) * 4;
+      for (let x = 1; x < width; x += 1) {
+        const offset = (y * width + x) * 4;
+        expect(Math.abs((dawn.bytes[offset] as number) - (dawn.bytes[first] as number))).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });
