@@ -667,7 +667,12 @@ const loadSkyTextures = async (
     const data = new Float32Array(count * 3);
     for (let pixel = 0; pixel < count; pixel += 1) {
       for (let channel = 0; channel < 3; channel += 1) {
-        data[pixel * 3 + channel] = ((sunlit.bytes[pixel * 4 + channel] as number) / 255) * skyboxPre.exposure;
+        // The byte alone, with no exposure trim: `app.scene.skyboxIntensity`
+        // already carries `skyTextures.exposure` (scene.ts multiplies it in),
+        // and configureAir scales the fog colour by that same intensity. Putting
+        // the trim on both sides would square it - inert on a file whose shift
+        // is zero, silently wrong on the first one that is not.
+        data[pixel * 3 + channel] = (sunlit.bytes[pixel * 4 + channel] as number) / 255;
       }
     }
     horizon = sampleHorizon({ width: skyboxPre.width, height: skyboxPre.height, data }, {
