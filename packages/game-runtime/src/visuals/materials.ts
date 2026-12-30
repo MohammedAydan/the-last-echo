@@ -929,7 +929,12 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     // the one the owner judges at 1.7 m, so it is worth a second 256-pixel map.
     sand: detailNormalTexture(app, 256, sandGrain, 34),
   };
-  const detailForSurface = (surfaceName: string): Texture => {
+  // `?detail=off` drops every detail normal, for a capture that has to separate
+  // the detail map's sparkle from the surface's own relief. It is a measurement
+  // switch, not a quality setting: nothing ships with it on.
+  const detailOff = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("detail") === "off";
+  const detailForSurface = (surfaceName: string): Texture | null => {
+    if (detailOff) return null;
     if (surfaceName === "sand" || surfaceName === "sandCut") return detail.sand;
     return detailFor(surfaceName) === fibreDetail ? detail.fibre : detail.grain;
   };
