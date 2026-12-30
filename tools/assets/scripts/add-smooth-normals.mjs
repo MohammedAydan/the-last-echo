@@ -1,11 +1,19 @@
-// Give a scan-derived prop smooth vertex normals.
+// Give a scan-derived prop normals, without welding its two sides together.
 //
-// finalize-scan.mjs dropped the NORMAL attribute along with the capture's normal
-// map, on the assumption that the engine computes its own. The engine does, but
-// it fills them flat, and a woven basket is exactly the surface where that reads.
-// The geometry is final here, so the normals are computed from it: area-weighted
-// face normals accumulated per vertex, which smooths a curved surface and leaves
-// a hard edge hard wherever the vertices are split.
+// finalize-scan.mjs drops the NORMAL attribute along with the capture's normal
+// map, on the assumption that the engine computes its own. The engine does, flat.
+//
+// The obvious repair - accumulate every incident face at a vertex and normalise -
+// is wrong for these two assets, and the render says so: a woven basket is a thin
+// shell, its inner and outer surfaces share vertices after decimation, and their
+// contributions cancel. The accumulated normal comes out near zero or pointing
+// the wrong way, and 39 percent of the basket's faces ended up lit from behind.
+//
+// So the faces at each vertex are clustered by which side of the surface they are
+// on - the sign of the face normal against the accumulated one - and the vertex
+// is split once per cluster. The outer surface smooths into the outer surface,
+// the inner into the inner, and the edge between them stays hard because it is
+// now two vertices rather than one.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 
@@ -14,65 +22,95 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const doc = await io.read(inPath);
 const root = doc.getRoot();
 
-let written = 0;
+const normalise = (x, y, z) => {
+  const length = Math.hypot(x, y, z);
+  return length < 1e-9 ? null : [x / length, y / length, z / length];
+};
+
 for (const mesh of root.listMeshes()) {
   for (const prim of mesh.listPrimitives()) {
-    const pos = prim.getAttribute('POSITION');
-    if (!pos) continue;
-    const count = pos.getCount();
-    const p = pos.getArray();
-    const idx = prim.getIndices()?.getArray();
-    const acc = new Float64Array(count * 3);
-    const tri = (a, b, c) => {
-      const ax = p[a * 3], ay = p[a * 3 + 1], az = p[a * 3 + 2];
-      const bx = p[b * 3], by = p[b * 3 + 1], bz = p[b * 3 + 2];
-      const cx = p[c * 3], cy = p[c * 3 + 1], cz = p[c * 3 + 2];
-      const ux = bx - ax, uy = by - ay, uz = bz - az;
-      const vx = cx - ax, vy = cy - ay, vz = cz - az;
-      // Un-normalised cross product: its length is twice the triangle's area,
-      // which is what weights each face's contribution.
-      const nx = uy * vz - uz * vy;
-      const ny = uz * vx - ux * vz;
-      const nz = ux * vy - uy * vx;
-      for (const i of [a, b, c]) {
-        acc[i * 3] += nx; acc[i * 3 + 1] += ny; acc[i * 3 + 2] += nz;
+    const position = prim.getAttribute('POSITION');
+    const indices = prim.getIndices();
+    if (!position || !indices) continue;
+    const positions = position.getArray();
+    const vertexCount = position.getCount();
+    const index = Array.from(indices.getArray());
+    const faceCount = Math.floor(index.length / 3);
+
+    // Face normals, un-normalised so their length weights them by area.
+    const faceNormal = new Float64Array(faceCount * 3);
+    for (let f = 0; f < faceCount; f += 1) {
+      const a = index[f * 3], b = index[f * 3 + 1], c = index[f * 3 + 2];
+      const ux = positions[b * 3] - positions[a * 3], uy = positions[b * 3 + 1] - positions[a * 3 + 1], uz = positions[b * 3 + 2] - positions[a * 3 + 2];
+      const vx = positions[c * 3] - positions[a * 3], vy = positions[c * 3 + 1] - positions[a * 3 + 1], vz = positions[c * 3 + 2] - positions[a * 3 + 2];
+      faceNormal[f * 3] = uy * vz - uz * vy;
+      faceNormal[f * 3 + 1] = uz * vx - ux * vz;
+      faceNormal[f * 3 + 2] = ux * vy - uy * vx;
+    }
+
+    // One accumulated normal per vertex, to decide which side each face is on.
+    const sum = new Float64Array(vertexCount * 3);
+    for (let f = 0; f < faceCount; f += 1) {
+      for (let e = 0; e < 3; e += 1) {
+        const v = index[f * 3 + e];
+        sum[v * 3] += faceNormal[f * 3];
+        sum[v * 3 + 1] += faceNormal[f * 3 + 1];
+        sum[v * 3 + 2] += faceNormal[f * 3 + 2];
       }
-    };
-    if (idx) {
-      for (let i = 0; i + 2 < idx.length; i += 3) tri(idx[i], idx[i + 1], idx[i + 2]);
-    } else {
-      for (let i = 0; i + 2 < count; i += 3) tri(i, i + 1, i + 2);
     }
-    const out = new Float32Array(count * 3);
-    // A vertex touched only by degenerate triangles accumulates nothing, and a
-    // zero normal shades black. Coincident vertices are common in a decimated
-    // scan, so the fallback is the normal of another vertex at the same
-    // position, and only then straight up.
-    const byPosition = new Map();
-    for (let i = 0; i < count; i += 1) {
-      const x = acc[i * 3], y = acc[i * 3 + 1], z = acc[i * 3 + 2];
-      const len = Math.hypot(x, y, z);
-      if (len < 1e-9) continue;
-      out[i * 3] = x / len; out[i * 3 + 1] = y / len; out[i * 3 + 2] = z / len;
-      const key = `${Math.round(p[i * 3] * 1e4)}:${Math.round(p[i * 3 + 1] * 1e4)}:${Math.round(p[i * 3 + 2] * 1e4)}`;
-      if (!byPosition.has(key)) byPosition.set(key, [out[i * 3], out[i * 3 + 1], out[i * 3 + 2]]);
+
+    // Split each vertex once per side: corner -> new vertex.
+    const cornerVertex = new Int32Array(faceCount * 3).fill(-1);
+    const outPositions = [];
+    const outUvs = [];
+    const outNormals = [];
+    const uvs = prim.getAttribute('TEXCOORD_0')?.getArray();
+    const slot = new Map();
+    let next = 0;
+    for (let f = 0; f < faceCount; f += 1) {
+      for (let e = 0; e < 3; e += 1) {
+        const v = index[f * 3 + e];
+        const dot = sum[v * 3] * faceNormal[f * 3] + sum[v * 3 + 1] * faceNormal[f * 3 + 1] + sum[v * 3 + 2] * faceNormal[f * 3 + 2];
+        const side = dot < 0 ? 1 : 0;
+        const key = `${v}:${side}`;
+        let target = slot.get(key);
+        if (target === undefined) {
+          target = next;
+          next += 1;
+          slot.set(key, target);
+          outPositions.push(positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]);
+          if (uvs) outUvs.push(uvs[v * 2], uvs[v * 2 + 1]);
+          outNormals.push(0, 0, 0);
+        }
+        cornerVertex[f * 3 + e] = target;
+      }
     }
-    let filled = 0;
-    for (let i = 0; i < count; i += 1) {
-      if (out[i * 3] !== 0 || out[i * 3 + 1] !== 0 || out[i * 3 + 2] !== 0) continue;
-      const key = `${Math.round(p[i * 3] * 1e4)}:${Math.round(p[i * 3 + 1] * 1e4)}:${Math.round(p[i * 3 + 2] * 1e4)}`;
-      const borrowed = byPosition.get(key);
-      if (borrowed) {
-        out[i * 3] = borrowed[0]; out[i * 3 + 1] = borrowed[1]; out[i * 3 + 2] = borrowed[2];
+
+    // Accumulate again, now per split vertex, so each side smooths on its own.
+    for (let f = 0; f < faceCount; f += 1) {
+      for (let e = 0; e < 3; e += 1) {
+        const t = cornerVertex[f * 3 + e];
+        outNormals[t * 3] += faceNormal[f * 3];
+        outNormals[t * 3 + 1] += faceNormal[f * 3 + 1];
+        outNormals[t * 3 + 2] += faceNormal[f * 3 + 2];
+      }
+    }
+    let degenerate = 0;
+    for (let i = 0; i < next; i += 1) {
+      const n = normalise(outNormals[i * 3], outNormals[i * 3 + 1], outNormals[i * 3 + 2]);
+      if (n === null) {
+        outNormals[i * 3] = 0; outNormals[i * 3 + 1] = 1; outNormals[i * 3 + 2] = 0;
+        degenerate += 1;
       } else {
-        out[i * 3 + 1] = 1;
+        outNormals[i * 3] = n[0]; outNormals[i * 3 + 1] = n[1]; outNormals[i * 3 + 2] = n[2];
       }
-      filled += 1;
     }
-    if (filled > 0) console.log(`${mesh.getName()}: ${filled} vertex normal(s) filled from a coincident vertex or straight up`);
-    prim.setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(out).setBuffer(pos.getBuffer()));
-    written += 1;
+
+    position.setArray(new Float32Array(outPositions));
+    prim.setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(new Float32Array(outNormals)).setBuffer(position.getBuffer()));
+    if (uvs) prim.getAttribute('TEXCOORD_0').setArray(new Float32Array(outUvs));
+    indices.setArray(Uint32Array.from(cornerVertex));
+    console.log(`${mesh.getName()}: ${vertexCount} vertices split to ${next} (${degenerate} degenerate), ${faceCount} faces`);
   }
 }
 await io.write(outPath ?? inPath, doc);
-console.log(`${outPath ?? inPath}: smooth normals written for ${written} primitive(s)`);
