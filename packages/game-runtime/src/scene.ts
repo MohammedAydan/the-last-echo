@@ -33,6 +33,7 @@ import type { Cut } from "@echo/terrain";
 import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildSkyline } from "./visuals/skyline.js";
+import { buildVillage } from "./visuals/village.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
@@ -653,6 +654,10 @@ export const buildScene = (
   // are the one thing that makes this site Giza rather than a desert, and they
   // have to be in the first frame the player sees.
   buildSkyline(app, root, materials, heightAt);
+  // The village on the plain below the escarpment, at 041 and 554 m: flat-roofed
+  // mudbrick, welded into chunks, standing on whatever the ground is under each
+  // house now that the valley falls.
+  buildVillage(app, root, materials, heightAt);
   // Every piece that stands on the ground gets a soft dark patch under it. One
   // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
   // costs one draw call and no texture.
