@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { bakeSunIntoEquirect, compressSkyHighlights, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -562,9 +562,22 @@ const loadSkyTextures = async (
   const graded = folded === null
     ? null
     : gradeSky(folded.bytes, skyboxPre.width, skyboxPre.height, { direction: sunDirection() });
-  const sunlit = graded === null
+  // Cirrus over the drawn sky: multiplicative, masked away from the horizon,
+  // and carrying no colour of its own, so it is lit by whatever hour the sky is.
+  const cloudy = graded === null
     ? null
-    : bakeSunIntoEquirect(graded.bytes, skyboxPre.width, skyboxPre.height, {
+    : compositeCirrus(graded.bytes, skyboxPre.width, skyboxPre.height);
+  (globalThis as { __ECHO_SKY_CIRRUS__?: unknown }).__ECHO_SKY_CIRRUS__ = cloudy === null
+    ? null
+    : {
+        detailBefore: cloudy.detailBefore,
+        detailAfter: cloudy.detailAfter,
+        stepsBefore: cloudy.stepsBefore,
+        stepsAfter: cloudy.stepsAfter,
+      };
+  const sunlit = cloudy === null
+    ? null
+    : bakeSunIntoEquirect(cloudy.bytes, skyboxPre.width, skyboxPre.height, {
         direction: sunDirection(),
         horizonLuminance: 0.88,
       });
