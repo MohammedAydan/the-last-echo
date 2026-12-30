@@ -13,6 +13,7 @@ vi.mock("playcanvas", () => ({
   Entity: class {},
   StandardMaterial: class {},
   BLEND_ADDITIVE: 1,
+  FOG_EXP: "exp",
   FOG_EXP2: "exp2",
   FOG_NONE: "none",
 }));
@@ -134,18 +135,23 @@ describe("configureAir", () => {
   const application = (): Application =>
     ({ scene: { fog: { type: "none", color: null, density: 0 } } }) as unknown as Application;
 
-  it("solves the density so the far clip lands at 93% and not at a wall", () => {
+  it("anchors the air at 4 percent at 40 m, on an exponential falloff", () => {
     const air = configureAir(application(), {
       horizon: null,
       skyboxIntensity: 1,
       farClip: 4200,
       fallback: [0.552, 0.445, 0.314],
     });
-    // The solve distance is capped at 1800 m, so the density does not thin out
-    // just because a level's far clip is enormous.
-    expect(air.density).toBeCloseTo(Math.sqrt(-Math.log(0.07)) / 1800, 9);
-    const factor = 1 - Math.exp(-((air.density * 1800) ** 2));
-    expect(factor).toBeCloseTo(0.93, 6);
+    // Beer-Lambert: one mean free path, and the haze at any distance follows
+    // linearly from it. The anchor is the near cue, not the far clip.
+    expect(air.density).toBeCloseTo(-Math.log(1 - 0.04) / 40, 9);
+    const hazeAt = (metres: number): number => 1 - Math.exp(-air.density * metres);
+    expect(hazeAt(40)).toBeCloseTo(0.04, 6);
+    expect(hazeAt(300)).toBeCloseTo(0.264, 3);
+    expect(hazeAt(300)).toBeLessThan(0.35);
+    // And the law itself: exp2 squared the distance, which is why every scale
+    // moved the near cue and the far edge together.
+    expect(air.density * 300 / (air.density * 40)).toBeCloseTo(7.5, 6);
   });
 
   it("scales the fog colour by the same intensity the skybox is drawn at", () => {

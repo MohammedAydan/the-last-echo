@@ -7,9 +7,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { CollisionWorld, PlayerController } from "@echo/gameplay";
-import { loft } from "../../packages/game-runtime/src/visuals/loft.js";
+import { handSurface, loft, mergeSurfaces, triangleCount } from "../../packages/game-runtime/src/visuals/loft.js";
 import {
   CROUCH,
+  FIRST_PERSON_HOLD,
   FIXED_STEP_SECONDS,
   LEG_LENGTH,
   MAX_STEPS,
@@ -17,6 +18,8 @@ import {
   THIGH_LENGTH,
   gaitPose,
   planSteps,
+  firstPersonArms,
+  wristOffset,
 } from "@echo/gameplay";
 import type { GaitState } from "@echo/gameplay";
 
@@ -150,6 +153,14 @@ describe("gaitPose", () => {
     expect(Math.abs(soleHeight(pose.leftThigh, pose.leftKnee, pose.pelvisY))).toBeLessThan(0.02);
   });
 
+  it("drops the pelvis by exactly the amount the crouch lowers the eye", () => {
+    // The controller's crouch is EYE_HEIGHT_CROUCH 1.05 against 1.70 standing, so
+    // the eye drops 0.65 m. The pelvis has to drop the same 0.65, or a
+    // third-person camera sits below the figure's own head.
+    const pose = gaitPose(walking({ speed: 0, stance: "crouch" }));
+    expect(Math.abs(pose.pelvisY + 0.65)).toBeLessThan(0.02);
+  });
+
   it("squats without lifting its feet when crouched", () => {
     const pose = gaitPose(walking({ speed: 0, stance: "crouch" }));
     // The pelvis drops by exactly the amount the folded leg is shorter.
@@ -202,6 +213,44 @@ describe("PlayerController halt", () => {
       player.update(1 / 60, { forward: 0, strafe: 0, jog: false, crouch: false, lookX: 0, lookY: 0 });
     }
     expect(player.drainHalt()).toBeNull();
+  });
+});
+
+describe("first-person arms", () => {
+  // The shipped camera: eye 1.70 m above the feet, 68 degree vertical field, so
+  // the bottom of the view is 34 degrees below the eye.
+  const EYE = 1.7;
+  const SHOULDER_Y = 1.47;
+  const HALF_FOV_DEGREES = 34;
+
+  it("puts the hands inside the bottom of the view", () => {
+    const { down, forward } = wristOffset(FIRST_PERSON_HOLD.shoulder, FIRST_PERSON_HOLD.elbow);
+    const wristY = SHOULDER_Y - down;
+    const belowEye = EYE - wristY;
+    const angleBelowEye = (Math.atan2(belowEye, forward) * 180) / Math.PI;
+    // Inside the cone, with margin: 29 degrees against a 34 degree edge.
+    expect(angleBelowEye).toBeLessThan(HALF_FOV_DEGREES - 3);
+    // And in front of the near plane by a comfortable margin.
+    expect(forward).toBeGreaterThan(0.3);
+    expect(forward).toBeLessThan(0.6);
+  });
+
+  it("would not have been visible at the sides, which is the defect it fixes", () => {
+    // The same arithmetic on the walking pose: hands down at the sides.
+    const rest = gaitPose(walking({ speed: 0 }));
+    const { down, forward } = wristOffset(rest.leftShoulder, rest.leftElbow);
+    const belowEye = EYE - (SHOULDER_Y - down);
+    const angleBelowEye = (Math.atan2(belowEye, Math.max(forward, 0.0001)) * 180) / Math.PI;
+    expect(angleBelowEye).toBeGreaterThan(HALF_FOV_DEGREES * 2);
+  });
+
+  it("leaves the legs and torso of the pose alone", () => {
+    const base = gaitPose(walking({ phase: 0.3 }));
+    const held = firstPersonArms(base);
+    expect(held.leftThigh).toBe(base.leftThigh);
+    expect(held.pelvisY).toBe(base.pelvisY);
+    expect(held.leftShoulder).toBe(FIRST_PERSON_HOLD.shoulder);
+    expect(held.rightElbow).toBe(FIRST_PERSON_HOLD.elbow);
   });
 });
 
@@ -291,5 +340,56 @@ describe("loft", () => {
     // A one-radian arc either side of the front reaches less far round the body
     // than a full turn: that gap is the opening of the jacket.
     expect(widest(open)).toBeLessThan(widest(closed));
+  });
+});
+
+describe("mergeSurfaces", () => {
+  it("offsets every index so the parts stay where they were built", () => {
+    const a = loft([{ y: 0, rx: 0.1, rz: 0.1 }, { y: 0.2, rx: 0.1, rz: 0.1 }], 8);
+    const b = loft([{ y: 1, rx: 0.05, rz: 0.05 }, { y: 1.1, rx: 0.05, rz: 0.05 }], 8);
+    const merged = mergeSurfaces([a, b]);
+    expect(merged.positions.length).toBe(a.positions.length + b.positions.length);
+    expect(triangleCount(merged)).toBe(triangleCount(a) + triangleCount(b));
+    const vertices = merged.positions.length / 3;
+    for (const index of merged.indices) expect(index).toBeLessThan(vertices);
+    // The second part's first vertex is still at y = 1: nothing was moved.
+    const start = a.positions.length;
+    expect(merged.positions[start + 1]).toBeCloseTo(1, 5);
+  });
+});
+
+describe("handSurface", () => {
+  const hand = handSurface(-0.26, 1);
+
+  it("is one mesh, and stays inside the triangle budget a hand is worth", () => {
+    // 88 triangles was one tapered tube; 278 is a palm, four fingers and a thumb.
+    // The budget is the point: a hand 45 cm from the camera does not get to cost
+    // a thousand.
+    expect(triangleCount(hand)).toBeGreaterThan(200);
+    expect(triangleCount(hand)).toBeLessThan(320);
+  });
+
+  it("has a thumb that breaks the outline, which is what a cylinder cannot do", () => {
+    let widest = 0;
+    for (let vertex = 0; vertex < hand.positions.length / 3; vertex += 1) {
+      widest = Math.max(widest, Math.abs(hand.positions[vertex * 3] as number));
+    }
+    // The palm is 0.043 wide; the thumb reaches past it.
+    expect(widest).toBeGreaterThan(0.055);
+  });
+
+  it("puts the thumb on the inside, and the other way round on the other hand", () => {
+    const left = handSurface(-0.26, 1);
+    const right = handSurface(-0.26, -1);
+    const extreme = (surface: typeof left): number => {
+      let best = 0;
+      for (let vertex = 0; vertex < surface.positions.length / 3; vertex += 1) {
+        const x = surface.positions[vertex * 3] as number;
+        if (Math.abs(x) > Math.abs(best)) best = x;
+      }
+      return best;
+    };
+    expect(extreme(left)).toBeGreaterThan(0);
+    expect(extreme(right)).toBeLessThan(0);
   });
 });

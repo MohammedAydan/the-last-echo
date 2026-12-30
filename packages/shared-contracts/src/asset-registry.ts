@@ -72,6 +72,30 @@ export interface AssetRegistryEntry {
   readonly albedoGrade?: readonly [number, number, number];
   /** Required for kind "audio": measured from the shipped file. */
   readonly audio?: AssetAudio;
+  /**
+   * The asset's own size in metres, in its own frame, measured from the shipped
+   * GLB's POSITION accessors by `build:prop-bounds`.
+   *
+   * It is here rather than in a side file because the runtime already fetches
+   * this manifest, and because a prop's size is a property of the prop. Without
+   * it a prop has no collider and the player walks through it.
+   */
+  readonly bounds?: readonly [number, number, number];
+  /**
+   * Where the middle of `bounds` sits in the asset's frame.
+   *
+   * Not optional decoration: the pipeline rebakes an origin to the footprint
+   * with the base at y = 0, so a rock's box centre is 0.6 m above its origin and
+   * a box centred on the origin would float above the rock and bury its base.
+   */
+  readonly boundsCentre?: readonly [number, number, number];
+  /**
+   * The file the bounds were measured from, and its hash.
+   *
+   * `build:prop-bounds --check` recomputes and fails when the file no longer
+   * hashes to this, so a model that changed size cannot keep its old collider.
+   */
+  readonly boundsFrom?: { readonly path: string; readonly sha256: string };
 }
 
 export interface AssetRegistry {

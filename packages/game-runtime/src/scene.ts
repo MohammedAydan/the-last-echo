@@ -27,18 +27,37 @@ import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
+import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
 import { createFootprintLayer } from "./visuals/footprints.js";
+import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
-import type { SurfaceType } from "@echo/gameplay";
+import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { adoptMaps, blendGroundSets } from "./visuals/materials.js";
+import { buildMergedRow, createRowSwitch, rowPivots, type RowSwitch } from "./visuals/row-merge.js";
+import {
+  adoptMaps,
+  blendGroundSets,
+  groundWeightVerdict,
+  setGroundWeightMap,
+  setSurfaceMetres,
+  tintAdopted,
+} from "./visuals/materials.js";
+import { GROUND_WEIGHT_METRES, groundWeightTexture } from "./visuals/ground-weight.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
+
+
+
+// The exposure the tonemap is applied at. One scalar, deliberately: the scene's
+// linear radiance is what it is, and this is the one number that decides where
+// the frame sits on the curve. Chosen from the measured linear distribution
+// (docs/EXPOSURE_PROBE.md) rather than by eye.
+const SCENE_EXPOSURE = 0.7;
 
 export interface SceneEnvironment {
   readonly materials: MaterialLibrary;
@@ -71,6 +90,12 @@ export interface SceneHandle {
   readonly scatter: ScatterHandle | null;
   /** The clipmap ground, null when the slab path drew the plateau. */
   readonly clipmap: ClipmapGround | null;
+  /**
+   * The rows that draw as one mesh past their merge distance. Whoever owns the
+   * frame calls `update` with the camera position; empty when the level has no
+   * rows long enough to be worth merging.
+   */
+  readonly rowSwitches: readonly RowSwitch[];
   readonly environment: SceneEnvironment;
   dispose(): void;
 }
@@ -87,6 +112,12 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 };
 
 const STAND_IN_SIZE = 0.6;
+
+/**
+ * Half a sandbag, in metres: the row's switch measures to the bag's surface
+ * rather than to its pivot, so a bag at the camera's feet is at zero.
+ */
+const BAG_RADIUS = 0.25;
 
 /**
  * A deterministic 0-1 from a string, so a per-entity variation is stable across
@@ -142,10 +173,21 @@ const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
  */
 const NO_CAMP: readonly [number, number] = [1e6, 1e6];
 
+/**
+ * World metres one repeat of the far ground's maps covers.
+ *
+ * Twelve, not the plateau's 1.2: at 40 m a pixel row covers 1.17 m of ground
+ * along depth and at 80 m about 4.7 m, so a 12 m tile with 6 m of content in it
+ * puts 4 to 8 pixels across a feature for the whole range the far ground is
+ * seen at. The near tile is one pixel wide at 40 m, which is aliasing rather
+ * than detail.
+ */
+const FAR_TILE_METRES = 12;
+
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
 /** A PBR set adopted onto a copy of the procedural sand material. */
-const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: string): GroundSurface => {
+const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: GroundKind): GroundSurface => {
   const material = base.clone();
   adoptMaps(material, maps);
   return { kind, material, tileMetres };
@@ -256,6 +298,38 @@ export const buildScene = (
   adoptMaps(materials.sandCut, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.sandCutBox, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.strata, materialOverrides.cut, trimFor("cut", 0.75));
+  // The excavated scan measured at a saturation of 0.46 against the sand's 0.16 -
+  // nearly three times - at 44% below the sand's luminance, which is terracotta by
+  // the numbers and reads as clay in the pit. Halving the chroma to about 0.30 and
+  // lifting the luminance to about 0.24 gives dug sand that is still darker and
+  // warmer than the plateau without turning into a pottery interior. The multiplier
+  // is the ratio between the target and the scan's own means: the scan averages
+  // (0.321, 0.172, 0.085) in linear, and (0.321, 0.219, 0.145) is where it needs to
+  // be, so the tint is (1.00, 1.27, 1.71).
+  // No tint on the cut sand. The tint was aimed at the pit's terracotta, and the
+  // surfaces it actually reached are the ones that are not the pit interior: the
+  // cap ring and the skirt round every excavation, the floor plates, the ledge, the
+  // trodden patches and the spoil heaps, all of which are drawn with sandCutBox.
+  // Its own adopted trim of 0.75 already produces the dark matte cut the builder
+  // asks for in its own comment, and tintAdopted REPLACES that trim rather than
+  // composing with it, so the cut surfaces went from a luminance of 0.150 to 0.235
+  // - 57% brighter - and their saturation from 0.46 to 0.30. In the composed frames
+  // that is the pale band along the pit lip and the grey trench floor.
+  //
+  // The pit interior's walls are not this material at all: they are limestone with a
+  // per-bed vertex tint, so a tint aimed at them here never touched them.
+  //
+  // sandCut is deliberately left untinted as well: nothing in the level draws with
+  // it, so a tint on it would be a number pretending to do something.
+  // NOT the strata: its palette is already where the cut needed to be. The five
+  // bed colours average (0.586, 0.525, 0.441) in sRGB - saturation 0.25, luminance
+  // 0.247, which is the target this tint exists to reach. Multiplying them by the
+  // cut's blue lift turned them into (0.586, 0.586, 0.565): saturation 0.04, a pale
+  // neutral grey. In the composed frames that is the pale band along the pit rim
+  // and the trench edges that reads as ice, and it measured 0.07 saturation against
+  // the sand's 0.42 - the only surfaces in either frame that were not warm. The tint
+  // was derived from the cut scan's mean and applied to a material with a different
+  // mean, which is the same defect as copying a map without its companions.
   // The pit floor is its own surface: dirt that has been dug, walked on and
   // swept, and darker than the sand it came out of because it is compacted and
   // holds its moisture. The second pass is the same scan turned ninety degrees,
@@ -287,8 +361,22 @@ export const buildScene = (
   // They share one palette, so a change between them reads as a change of
   // surface rather than a change of colour.
   const gravel = groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel");
-  const mud = groundSet(materials.sand, materialOverrides.mud, 1.5, "mud");
+  // The apron's scan measures a saturation of 0.07 with its hue drifted to 44.6
+  // degrees, against sand at 0.16 and 32.1: low chroma plus a yellow shift is the
+  // recipe for concrete, and that is exactly what it looked like. Its luminance was
+  // only 17% below the sand's, so this was never a brightness problem and no trim
+  // could have fixed it. Matching the scan's channel ratios to the sand's needs
+  // (1.164, 1.014, 0.918), which leaves the apron 14% below the sand in luminance
+  // at the sand's own hue - gravel, not concrete.
+  tintAdopted(gravel.material, [1.164, 1.014, 0.918]);
+  // No mud set: no reachable ground kind produces it, so GroundKind does not admit
+  // it and there is nothing here to build. The takes stay in the library.
   const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
+  // The clearing's soil is the second set of the plateau's own material, not a
+  // surface of its own, so its metres have to be set here: blendGroundSets copies
+  // the second material's tiling into the detail slot, and without this it would
+  // copy the scan's rather than the world scale the set is drawn at.
+  setSurfaceMetres(dust.material, dust.tileMetres);
   // The plateau's own copy of the sand material, because it is the one that can
   // mix a second set per vertex. A copy rather than the library's material: every
   // other ground set clones `materials.sand`, and a shader chunk installed on the
@@ -299,7 +387,7 @@ export const buildScene = (
   const groundSets = {
     ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
     gravel,
-    mud,
+    // No mud set: no reachable ground kind produces it (see GROUND_KINDS).
     dust,
   } as const;
   // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
@@ -324,21 +412,51 @@ export const buildScene = (
     const edge = distance - warp;
     return 1 - smoothstep(CLEARING_RADIUS - CLEARING_BLEND / 2, CLEARING_RADIUS + CLEARING_BLEND / 2, edge);
   };
+  // The clearing's weight, baked so the material can sample it per pixel.
+  //
+  // The field runs 1 in the middle of the clearing to 0 outside it; the shader's
+  // weight runs the other way, because mix(second, base, weight) makes 1.0 the
+  // plateau's own map, which is sand. So the field goes into the bake inverted, and
+  // the bake's border comes out 1.0 by construction - the box is 64 m and the
+  // clearing is 16, so the border is open sand. A border that is not 1.0 would draw
+  // a ring around the camp that reads as a lighting bug and is invisible from
+  // inside, so it is checked here and the boot stops rather than shipping it.
+  const groundWeight = (x: number, z: number): number => 1 - clearingAt(x, z);
+  const weightVerdict = groundWeightVerdict(
+    (u, v) =>
+      groundWeight(
+        CAMP_CENTRE[0] + (u - 0.5) * GROUND_WEIGHT_METRES,
+        CAMP_CENTRE[1] + (v - 0.5) * GROUND_WEIGHT_METRES,
+      ),
+  );
+  if (weightVerdict !== "ok") {
+    throw new Error(
+      `ground weight bake is ${weightVerdict}: the clearing's border is not open sand, and a border that is not sand draws a ring around the camp. Check that the field is passed inverted (1 - clearingAt).`,
+    );
+  }
+  setGroundWeightMap(
+    plateauMaterial,
+    groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }),
+    CAMP_CENTRE,
+    GROUND_WEIGHT_METRES,
+  );
+  // The clearing is not a surface of its own and must not be one. Handing its
+  // triangles to a second material put a hard edge at the halfway weight: on one
+  // side a fifty-fifty sand-and-dust mix, on the other a hundred per cent dust,
+  // with the grain scale jumping from 1.2 m to 2.0 m at the same line, and the
+  // line following triangle boundaries because triangles are bucketed by their
+  // centres. The mix already carries the clearing, from 1 in the middle to 0
+  // outside, so the ground is one material and the weight does the work.
   const surfaceAt = (x: number, z: number): GroundSurface => {
-    if (clearingAt(x, z) >= 0.5) return groundSets.dust;
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
     return groundSets.ripples;
   };
   // The four drawn surfaces, named for the footstep model. The camp's dusty
   // soil is sand under a foot: same grain, dry and walked over, and the library
   // has no separate soil step.
-  const SURFACE_NAMES: Readonly<Record<string, SurfaceType>> = {
-    ripples: "sand",
-    gravel: "gravel",
-    mud: "mud",
-    dust: "sand",
-  };
-  const surfaceUnder = (x: number, z: number): SurfaceType => SURFACE_NAMES[surfaceAt(x, z).kind] ?? "sand";
+  // The ground kind to the surface it sounds like, from the one exhaustive
+  // table. No default: an unmapped kind throws rather than quietly becoming sand.
+  const surfaceUnder = (x: number, z: number): SurfaceType => surfaceForGround(surfaceAt(x, z).kind);
 
   // A prop stands on whatever is under it: the pit floor inside the dig, the
   // plateau elsewhere. Defined before the ground so the clipmap can sample the
@@ -399,12 +517,20 @@ export const buildScene = (
   const terrain = terrainAssets === null
     ? null
     : buildTerrain(app, root, terrainAssets.rings, terrainAssets.fields, {
-        // The library's sand, not the plateau's copy, and both reasons are
-        // load-bearing: the far ground carries the tone in its vertex colours and
-        // its tone tile in the detail slot, and a two-set ground material reads
-        // the detail texture as the second set's albedo.
-        material: materials.sand,
-        tileMetres: groundSets.ripples.tileMetres,
+        // The far ground's own sand, not the plateau's and not the library's
+        // near sand: at 40 m one pixel row covers 1.17 m of ground along depth,
+        // so the 1.2 m tile the plateau uses is a single pixel wide out there and
+        // contributes aliasing and nothing else. A 12 m tile is 4 to 8 pixels
+        // across its features from 40 to 80 m, which is the range this ground is
+        // actually seen at. Past about 90 m those features go sub-pixel too, and
+        // the tone tile in the detail slot is what carries the distance.
+        //
+        // Not the plateau's copy: the far ground has no vertex colours at all -
+        // its tone is the tile in the detail slot - and a two-set ground material
+        // reads the detail texture as the second set's albedo, so the two cannot
+        // be the same material.
+        material: materials.farSand,
+        tileMetres: FAR_TILE_METRES,
         // The same field the plateau carries, so the two sides of the join vary
         // by the same amount for the same reason - minus the camp, which the tile
         // would repeat.
@@ -470,6 +596,11 @@ export const buildScene = (
 
   const standInMaterials: StandardMaterial[] = [];
   const propGroups = new Map<string, Entity[]>();
+  // Sandbags keep their own entities so their contact shadows survive, and they
+  // are the one repeated prop with a second form: collected as one row, because
+  // the four bag variants share one material and interleave along the same line,
+  // so splitting them would be four draws where one will do.
+  const rowBags: Entity[] = [];
   // One grade per asset, not per entity: the instances of a container share
   // materials, so grading the first one already covers the other eighty-five.
   const graded = new Set<string>();
@@ -575,6 +706,19 @@ export const buildScene = (
             // a multiplier applied twice is a different number, not a bigger one.
             if (clothScaled.has(material)) continue;
             clothScaled.add(material);
+            // The tent canvas reads pale grey once it stops behaving as a metal,
+            // and the reason is its own albedo rather than anything the renderer
+            // does to it: the scan averages sRGB (0.550, 0.474, 0.351), a hue of
+            // 37 degrees at a saturation of 0.36, and in the composed frame the tent
+            // renders at (0.532, 0.463, 0.371) - essentially its albedo, with no
+            // specular wash to blame. Under a warm low sun and a tone curve that
+            // compresses chroma, a 0.36 saturation lands at 0.30 and reads neutral.
+            //
+            // So the fix is chroma at constant luminance: blue down 20%, red up 8%,
+            // which takes the albedo to (0.594, 0.474, 0.281) - saturation 0.53, hue
+            // 35 degrees, luminance 0.205 against the scan's 0.1995. It stays the
+            // mid-value cloth it is and stops being grey.
+            material.diffuse = new Color(1.08, 1.0, 0.8);
             material.diffuseMapTiling = new Vec2(material.diffuseMapTiling.x * scale, material.diffuseMapTiling.y * scale);
             material.normalMapTiling = new Vec2(material.normalMapTiling.x * scale, material.normalMapTiling.y * scale);
             material.glossMapTiling = new Vec2(material.glossMapTiling.x * scale, material.glossMapTiling.y * scale);
@@ -617,6 +761,7 @@ export const buildScene = (
         propGroups.set(entity.asset.assetId, bucket);
         continue;
       }
+      if (keepOwnShadow) rowBags.push(loaded);
       root.addChild(loaded);
       continue;
     }
@@ -658,6 +803,25 @@ export const buildScene = (
     root.addChild(group);
     for (const member of members) group.addChild(member);
     mergeStaticGroup(app, group, { chunkSize: mergeChunk });
+  }
+
+  // The row's second form: the same bags merged into one mesh per material with
+  // a single caster, hidden until the row is far enough away that the gaps
+  // between bags and the shadows in them are under a pixel. This is a batching
+  // change, not a level of detail: the geometry is identical.
+  const rowSwitches: RowSwitch[] = [];
+  const mergedRow = buildMergedRow(app, root, "merged-row:sandbag", rowBags);
+  if (mergedRow !== null) {
+    rowSwitches.push(
+      createRowSwitch({
+        setNearVisible: (visible) => {
+          for (const bag of rowBags) bag.enabled = visible;
+        },
+        setMergedVisible: (visible) => {
+          mergedRow.enabled = visible;
+        },
+      }, rowPivots(rowBags), undefined, BAG_RADIUS),
+    );
   }
 
   // Rubble along the rim of every cut: one merged mesh per material, and every
@@ -716,6 +880,24 @@ export const buildScene = (
   // Prints and dust come off the footstep event the player already fires, so the
   // marks appear wherever the player actually walks instead of where a script
   // guessed they would.
+  // The marks that were already there. The layer only ever drew where the player
+  // walked, and a still frame is the first second of a session, so no capture
+  // could ever show one. These are seeded from the level's own anchors, so they
+  // are in the ground whether or not anyone has walked on it.
+  const markSpec = GROUND_MARKS[level.manifest.levelId];
+  const marks = markSpec === undefined
+    ? { marks: [], unresolved: [] as readonly string[] }
+    : expandGroundMarks(
+        markSpec,
+        { entities: level.entities, structures: level.manifest.structures ?? [] },
+        { position: level.manifest.spawn.position },
+      );
+  if (marks.unresolved.length > 0) {
+    // An anchor that names nothing draws nothing and says nothing, which is the
+    // silent-wrong failure: the test in tests/unit/ground-marks.test.ts fails on
+    // it first, and this is the line that would have shown it in the field.
+    console.warn(`ground marks: ${marks.unresolved.length} anchor(s) name nothing: ${marks.unresolved.join(", ")}`);
+  }
   const footprints = createFootprintLayer({
     app,
     root,
@@ -723,6 +905,7 @@ export const buildScene = (
     camera,
     printMaterial: materials.footprint,
     dustMaterial: materials.dust,
+    seed: marks.marks,
   });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the
@@ -788,8 +971,19 @@ export const buildScene = (
           farClip,
         })
       : null;
+    app.scene.exposure = SCENE_EXPOSURE;
     frame.update();
-    cameraComponent.framePasses = [frame.createRenderPass()];
+    // The frame builds its own render pass in its constructor and `update()`
+    // configures that one. `createRenderPass()` returns a second, separate pass
+    // that nothing ever updates, and the camera was rendering that one: its
+    // compose pass kept the class default of TONEMAP_LINEAR, so the frame
+    // gamma-encoded linear HDR with nothing compressing the top of the range.
+    // Measured on the deployed build, at one pose: the sky's top 40% was 34.3%
+    // pure white and the ground had 39% less saturation than the same scene
+    // tonemapped. The frame's own pass is the one that has to be rendered.
+    const framedPass = (frame as unknown as { renderPassCamera?: ReturnType<typeof frame.createRenderPass> })
+      .renderPassCamera;
+    cameraComponent.framePasses = [framedPass ?? frame.createRenderPass()];
   }
 
   return {
@@ -803,6 +997,7 @@ export const buildScene = (
     surface: surfaceUnder,
     scatter,
     clipmap: clipmapGround,
+    rowSwitches,
     environment: {
       materials,
       dispose: () => {

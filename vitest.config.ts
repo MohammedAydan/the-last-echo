@@ -1,5 +1,3 @@
-import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 
@@ -24,26 +22,26 @@ const aliases = [
 ];
 
 /**
- * Library packages are excluded from the root run on purpose: each one has its
- * own named job in the Libraries workflow, and a test that runs in two places
- * costs twice and tells you once. A package declares itself with
- * `"library": true` in its package.json, which is also what the matrix guard
- * reads, so there is one place to get it right.
+ * Every package's tests run here, libraries included.
+ *
+ * They used to be excluded, on the argument that each library has its own named
+ * job in the Libraries workflow and a test that runs in two places costs twice
+ * and tells you once. That argument is about CI and it was applied to the
+ * developer's command too: `pnpm test` and `pnpm verify` silently skipped nine
+ * packages, so a change that broke terrain's noise or the level-loader's
+ * migrations passed locally and went red in a workflow nobody had opened.
+ *
+ * The duplicate run in CI is a few seconds per package and it is the cheaper
+ * half of the trade. The named jobs stay: a red library still reads
+ * "lib ts @echo/terrain" in the checks list rather than disappearing into one
+ * aggregate failure, which was the reason for splitting them.
  */
-const libraryPackages = readdirSync(new URL("./packages", import.meta.url), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => `packages/${entry.name}`)
-  .filter((dir) => {
-    const manifest = join(fileURLToPath(new URL(".", import.meta.url)), dir, "package.json");
-    if (!existsSync(manifest)) return false;
-    return JSON.parse(readFileSync(manifest, "utf8")).library === true;
-  });
 
 export default defineConfig({
   resolve: { alias: aliases },
   test: {
     include: ["tests/**/*.test.ts", "packages/**/src/**/*.test.ts"],
-    exclude: ["**/node_modules/**", ...libraryPackages.map((dir) => `${dir}/**`)],
+    exclude: ["**/node_modules/**"],
     environment: "node",
     reporters: ["default"],
   },

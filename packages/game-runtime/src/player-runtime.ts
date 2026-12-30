@@ -7,10 +7,11 @@
  */
 import type { Application, Entity } from "playcanvas";
 import {
-  CollisionWorld,
   PlayerController,
   IDLE_INPUT,
   FIXED_STEP_SECONDS,
+  eyeHeightFor,
+  firstPersonArms,
   gaitPose,
   planSteps,
   type PlayerInput,
@@ -20,8 +21,9 @@ import {
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
-import { climbExit, temporaryAccess, wallColliders } from "@echo/support";
+import { climbExit } from "@echo/support";
 import { createPlayerBody, type PlayerBody } from "./visuals/player-body.js";
+import { buildPlayerWorld } from "./player/collision-world.js";
 
 /**
  * How the game is seen. First person is the game (the story bible calls it
@@ -105,35 +107,25 @@ export const createPlayerRuntime = (options: {
 }): PlayerRuntime => {
   const { app, canvas, level, camera, interactions, ground, surface } = options;
 
-  const authored = (level.manifest.colliders ?? []).map((collider) => ({
-    id: collider.id,
-    min: collider.min,
-    max: collider.max,
-    surface: collider.surface,
-  }));
-  // A cut is a hole with a floor and sides. The floor comes from the structure
-  // rectangle through the ground function; the sides are generated from the same
-  // rectangle here, so a new excavation cannot be dug without walls.
-  const walls = wallColliders(level.manifest.structures ?? []).map((box) => ({
-    id: box.id,
-    min: box.min,
-    max: box.max,
-    surface: "stone" as const,
-  }));
-  // A temporary way down into the excavation until the stone stairs land. It is
-  // generated from the level's own structure rectangle and it disappears on its
-  // own the moment the level contains the real stairs.
-  const access = temporaryAccess(level.manifest.structures ?? []).map((box) => ({
-    id: box.id,
-    min: box.min,
-    max: box.max,
-    surface: "stone" as const,
-  }));
-  // The colliders are obstacles: authored ones, the walls of every cut, and the
-  // temporary way in. What is under the feet when nothing is blocking is the
-  // ground, and it comes from the scene so the player walks on the same surface
-  // the props rest on.
-  const world = new CollisionWorld([...authored, ...walls, ...access], ground, surface);
+  // One place assembles the collision world, and the tests call the same
+  // function: a test world built by hand is a test that can disagree with the
+  // game and still pass.
+  const built = buildPlayerWorld({
+    structures: level.manifest.structures ?? [],
+    colliders: level.manifest.colliders ?? [],
+    props: level.entities.map((entity) => ({
+      id: entity.id,
+      assetId: entity.asset.assetId,
+      position: entity.position,
+      yaw: entity.yaw,
+      scale: entity.scale ?? 1,
+      ...(entity.asset.source !== "file" || entity.asset.bounds === undefined ? {} : { bounds: entity.asset.bounds }),
+      ...(entity.asset.source !== "file" || entity.asset.boundsCentre === undefined ? {} : { boundsCentre: entity.asset.boundsCentre }),
+    })),
+    ground,
+    ...(surface === undefined ? {} : { surface }),
+  });
+  const world = built.world;
 
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)
@@ -161,6 +153,13 @@ export const createPlayerRuntime = (options: {
   // The body is the point: without it the game is a camera, and a camera is not
   // a person. It hangs off the scene root and follows the controller each frame.
   const body = createPlayerBody(app, app.root);
+  // `?body=off` hides the figure and nothing else, so a capture can shoot the
+  // same viewpoint twice and the difference between the two frames is exactly
+  // the player. `?player=off` is not that: it removes the runtime, and with it
+  // the camera control the capture needs, so the two frames would differ by the
+  // viewpoint as well as by the body.
+  const bodyHidden = new URLSearchParams(window.location.search).get("body") === "off";
+  if (bodyHidden) body.setVisible(false);
 
   // Declared before the key handler that toggles it, and used by the api below:
   // one function, so a key press and a capture cannot disagree about the mode.
@@ -253,16 +252,19 @@ export const createPlayerRuntime = (options: {
     const snapshot = controller.snapshot();
     body.root.setPosition(snapshot.position[0], snapshot.position[1], snapshot.position[2]);
     body.root.setEulerAngles(0, (snapshot.yaw * 180) / Math.PI, 0);
-    body.update(
-      gaitPose({
-        phase: snapshot.phase,
-        planted: snapshot.planted,
-        speed: snapshot.speed,
-        stance: snapshot.stance,
-        jogging: input.jog && snapshot.stance === "stand",
-        idleSeconds: controller.idleSeconds(),
-      }),
-    );
+    const pose = gaitPose({
+      phase: snapshot.phase,
+      planted: snapshot.planted,
+      speed: snapshot.speed,
+      stance: snapshot.stance,
+      jogging: input.jog && snapshot.stance === "stand",
+      idleSeconds: controller.idleSeconds(),
+    });
+    // First person: the arms come up into a hold, because at the sides they are
+    // outside the frustum and the player sees no part of their own body at all.
+    // Third person: they hang and swing with the walk, which is where they read
+    // as a person rather than as a mannequin.
+    body.update(mode === "first" ? firstPersonArms(pose) : pose);
   };
 
   /**
@@ -367,6 +369,27 @@ export const createPlayerRuntime = (options: {
     return true;
   };
 
+  /**
+   * Put the body under the eye the capture asked for.
+   *
+   * The capture tools place the camera by absolute eye position (`setEye`) and
+   * suspend the per-frame camera sync, which is right for a still. But the body
+   * is placed from the controller, and the controller was not being moved — so
+   * the camera went to the viewpoint and the figure stayed where it was. At the
+   * player's own spawn that put the lens inside the figure's own arms: two
+   * forearms at enormous scale filling the lower half of the frame, which is
+   * what a first-person shot of your own shoulder looks like.
+   *
+   * The eye and the feet now come from the same request: the controller is
+   * teleported to the eye minus the current eye height, and the ground function
+   * it snaps to on the next update is the same one `groundAt` reported, so the
+   * body and the camera agree instead of agreeing by luck.
+   */
+  const followEye = (x: number, eyeY: number, z: number, yawDegrees: number, pitchDegrees: number): void => {
+    const eyeHeight = eyeHeightFor(controller.snapshot().stance);
+    controller.teleport([x, eyeY - eyeHeight, z], yawDegrees, pitchDegrees);
+  };
+
   const api: PlayerRuntime = {
     controller,
     climb,
@@ -387,16 +410,25 @@ export const createPlayerRuntime = (options: {
         placeThirdPerson(1);
         return;
       }
-      camera.setPosition(position[0], position[1] + 1.7, position[2]);
+      // Same rule as the free path: the stance decides the eye height, so a
+      // crouched capture and a standing one differ by the crouch and not by a
+      // constant.
+      camera.setPosition(position[0], position[1] + eyeHeightFor(controller.snapshot().stance), position[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
     },
     setViewFree: (position, yawDegrees, pitchDegrees) => {
       viewFree = true;
-      camera.setPosition(position[0], position[1] + 1.7, position[2]);
+      // The eye is the stance's eye, not 1.70: a foot position plus a hard-coded
+      // standing height puts a crouched player's camera 0.65 m above their own
+      // head, which is the same defect the body placement had.
+      const eye = position[1] + eyeHeightFor(controller.snapshot().stance);
+      followEye(position[0], eye, position[2], yawDegrees, pitchDegrees);
+      camera.setPosition(position[0], eye, position[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
     },
     setEye: (eye, yawDegrees, pitchDegrees) => {
       viewFree = true;
+      followEye(eye[0], eye[1], eye[2], yawDegrees, pitchDegrees);
       camera.setPosition(eye[0], eye[1], eye[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
     },

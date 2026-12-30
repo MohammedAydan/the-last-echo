@@ -5,11 +5,11 @@
  * footprint is centred on the origin and y = 0 is the ground. The structure's
  * position, yaw and size come from the manifest, so the layout stays data.
  */
-import { CULLFACE_NONE, Color, Entity, Vec2, type Application, type StandardMaterial } from "playcanvas";
+import { CULLFACE_NONE, Color, Entity, Vec2, type Application, type Material, type StandardMaterial } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
 import { ledgeFor } from "@echo/support";
-import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
+import { ball, beam, board, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import { hash } from "./scatter.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
@@ -57,6 +57,12 @@ const matteStone = (source: StandardMaterial): StandardMaterial => {
   const material = source.clone();
   material.gloss = 0.05;
   material.specular = new Color(0.02, 0.02, 0.02);
+  // A clone inherits the library material's workflow flags, and taking the
+  // sheen off is not enough on its own: with metalness on and no metalness map
+  // the diffuse term is dropped and the stone reflects the sky instead. The
+  // cut face in shade read as pale grey for exactly that reason.
+  material.useMetalness = false;
+  material.metalness = 0;
   material.update();
   return material;
 };
@@ -167,6 +173,8 @@ const cutFace = (
   normal: readonly [number, number],
   bottom: number,
   top: number,
+  phase: readonly [number, number],
+  tileScale: number,
 ): void => {
   const height = top - bottom;
   const dx = to[0] - from[0];
@@ -217,9 +225,15 @@ const cutFace = (
 
   const wander = (t: number): number => Math.sin(t * 3.1) * 0.5 + Math.sin(t * 7.7 + 1.9) * 0.3 + Math.sin(t * 17.3 + 4.1) * 0.2;
 
+  // The tile starts at a different place in every section. One 2.7 m tile
+  // repeated across an eleven metre cut shows the same patch of rock four times
+  // and the wall reads as a printed roll; the offset moves the tile within each
+  // section and the scale stretches it a few per cent, so the repeat has nothing
+  // to lock onto. Relief and UVs take the same transform, so the shading still
+  // agrees with the stone - what changes is where the stone starts.
   const relief = (along: number, y: number): number => {
-    const u = along / CUT_FACE_TILE_METERS;
-    const v = (y - bottom) / CUT_FACE_TILE_METERS;
+    const u = ((along + phase[0]) / CUT_FACE_TILE_METERS) * tileScale;
+    const v = (((y - bottom) + phase[1]) / CUT_FACE_TILE_METERS) * tileScale;
     const swell = cutFaceSwell(u, v);
     const fromTop = (top - y) / height;
     const fromBottom = (y - bottom) / height;
@@ -283,7 +297,7 @@ const cutFace = (
       normals.push(0, 0, 0);
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
-      uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
+      uvs.push((((column / across) * length + phase[0]) / CUT_FACE_TILE_METERS) * tileScale, (((y - bottom) + phase[1]) / CUT_FACE_TILE_METERS) * tileScale);
     }
   }
   for (let row = 0; row < rowCount - 1; row += 1) {
@@ -421,10 +435,20 @@ const strataRing = (
   const halfW = innerW / 2;
   const halfD = innerD / 2;
   const wallTop = top - capHeight;
-  cutFace(ctx, parent, `${name}-face-n`, [-halfW, -halfD], [halfW, -halfD], [0, 1], bottom, wallTop);
-  cutFace(ctx, parent, `${name}-face-s`, [halfW, halfD], [-halfW, halfD], [0, -1], bottom, wallTop);
-  cutFace(ctx, parent, `${name}-face-w`, [-halfW, halfD], [-halfW, -halfD], [1, 0], bottom, wallTop);
-  cutFace(ctx, parent, `${name}-face-e`, [halfW, -halfD], [halfW, halfD], [-1, 0], bottom, wallTop);
+  // Each face of each section starts its tile somewhere else, and none of them
+  // at the same scale. Deterministic from the section's own name, so the trench
+  // looks the same every run and the offsets can be reasoned about.
+  let seed = 0;
+  for (let index = 0; index < name.length; index += 1) seed = (seed * 31 + name.charCodeAt(index)) % 100003;
+  const facePhase = (step: number): readonly [number, number] => {
+    const a = (seed + step * 6151) % 100003;
+    return [((a % 97) / 97) * CUT_FACE_TILE_METERS, (((a * 7) % 89) / 89) * CUT_FACE_TILE_METERS];
+  };
+  const faceScale = (step: number): number => 0.94 + (((seed + step * 3571) % 61) / 61) * 0.13;
+  cutFace(ctx, parent, `${name}-face-n`, [-halfW, -halfD], [halfW, -halfD], [0, 1], bottom, wallTop, facePhase(0), faceScale(0));
+  cutFace(ctx, parent, `${name}-face-s`, [halfW, halfD], [-halfW, halfD], [0, -1], bottom, wallTop, facePhase(1), faceScale(1));
+  cutFace(ctx, parent, `${name}-face-w`, [-halfW, halfD], [-halfW, -halfD], [1, 0], bottom, wallTop, facePhase(2), faceScale(2));
+  cutFace(ctx, parent, `${name}-face-e`, [halfW, -halfD], [halfW, halfD], [-1, 0], bottom, wallTop, facePhase(3), faceScale(3));
   return 4;
 };
 
@@ -740,7 +764,10 @@ const pitInterior = (
           const b = a + 1;
           const c = a + segments + 1;
           const d = c + 1;
-          indices.push(a, c, b, b, c, d);
+          // Wound anticlockwise seen from above. The other order made every
+          // face point down: the heap rendered inside out, so what a player saw
+          // was the far inner wall, lit from behind, as a flat black shape.
+          indices.push(a, b, c, b, d, c);
         }
       }
     }
@@ -862,19 +889,23 @@ const pitInterior = (
       const topBases = top.map((point) => push(point));
       for (let side = 0; side < sides; side += 1) {
         const next = (side + 1) % sides;
-        indices.push(centreBase, topBases[side]!, topBases[next]!);
-        flat([centre[0], centre[1] + shift, centre[2]], [top[side]![0], top[side]![1] + shift, top[side]![2]], [top[next]![0], top[next]![1] + shift, top[next]![2]]);
+        // Anticlockwise from above, and `flat` takes the same order, so the top
+        // faces up. Reversed, the plate was a black polygon lying on the sand.
+        indices.push(centreBase, topBases[next]!, topBases[side]!);
+        flat([centre[0], centre[1] + shift, centre[2]], [top[next]![0], top[next]![1] + shift, top[next]![2]], [top[side]![0], top[side]![1] + shift, top[side]![2]]);
       }
       // The broken edge: a wall down to the underside, one quad per side.
       const bottomBases = top.map((point) => push([point[0], point[1] - thickness, point[2]]));
       for (let side = 0; side < sides; side += 1) {
         const next = (side + 1) % sides;
-        indices.push(topBases[side]!, bottomBases[side]!, topBases[next]!);
-        indices.push(topBases[next]!, bottomBases[side]!, bottomBases[next]!);
+        // Outward, in the same order as the indices: the wall of a plate faces
+        // away from the plate, not into it.
+        indices.push(topBases[side]!, topBases[next]!, bottomBases[side]!);
+        indices.push(topBases[next]!, bottomBases[next]!, bottomBases[side]!);
         const a = top[side]!;
         const b = top[next]!;
-        flat([a[0], a[1] + shift, a[2]], [b[0], b[1] + shift, b[2]], [b[0], b[1] - thickness + shift, b[2]]);
-        flat([a[0], a[1] + shift, a[2]], [b[0], b[1] - thickness + shift, b[2]], [a[0], a[1] - thickness + shift, a[2]]);
+        flat([a[0], a[1] + shift, a[2]], [b[0], b[1] + shift, b[2]], [a[0], a[1] - thickness + shift, a[2]]);
+        flat([b[0], b[1] + shift, b[2]], [b[0], b[1] - thickness + shift, b[2]], [a[0], a[1] - thickness + shift, a[2]]);
       }
       count += 1;
     }
@@ -1030,6 +1061,23 @@ const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): n
     rough.diffuse = new Color(0.62, 0.58, 0.52);
     rough.gloss = 0.12;
     rough.update();
+    // One material per board, tinted a little: the boards in a shored cut were
+    // cut at different times from different stock and have weathered
+    // differently, and a single tone across the row is what made them read as a
+    // fence. A material per board costs no draw call - each board is its own
+    // mesh instance already - and the shader is compiled once.
+    const toneCache = new Map<number, Material>();
+    const boardTone = (index: number): Material => {
+      const step = (index * 29) % 7;
+      const cached = toneCache.get(step);
+      if (cached !== undefined) return cached;
+      const tone = rough.clone();
+      const k = 0.86 + (step / 7) * 0.3;
+      tone.diffuse = new Color(0.62 * k, 0.58 * k, 0.52 * k * 0.98);
+      tone.update();
+      toneCache.set(step, tone);
+      return tone;
+    };
     for (let index = 0; index < boards; index += 1) {
       const width = w / boards;
       const x = -w / 2 + width * (index + 0.5);
@@ -1037,14 +1085,22 @@ const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): n
       const length = h * (0.72 + ((index * 37) % 11) / 11 * 0.28);
       const lean = (((index * 53) % 7) / 7 - 0.5) * 3.2;
       const gap = index % 5 === 0 ? 0.06 : 0;
-      const board = box(
+      // The texture has to start somewhere different on every board. Left at
+      // the engine's 0..1 the whole run shows the same grain, the same knot and
+      // the same dark streak at the same height, which is the one thing that
+      // makes a row of planks read as wallpaper. The offset is in tiles and the
+      // scale varies by a seventh either way, so no two boards line up and the
+      // eye cannot find the repeat.
+      const boardEntity = board(
+        ctx.app,
         group,
         `board-${index}`,
         [width - 0.02 - gap, length, d * 0.9],
         [x, length / 2, -0.02 - (index % 3) * 0.01],
-        rough,
+        boardTone(index),
+        { u: ((index * 37) % 11) / 11, v: ((index * 53) % 7) / 7, scale: 0.86 + ((index * 17) % 9) / 9 * 0.28 },
       );
-      board.setLocalEulerAngles(lean, 0, 0);
+      boardEntity.setLocalEulerAngles(lean, 0, 0);
       shored += 1;
     }
     // Walers: the horizontal members that hold the boards against the face,
