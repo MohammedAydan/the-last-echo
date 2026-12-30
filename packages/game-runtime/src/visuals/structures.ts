@@ -57,12 +57,6 @@ const matteStone = (source: StandardMaterial): StandardMaterial => {
   const material = source.clone();
   material.gloss = 0.05;
   material.specular = new Color(0.02, 0.02, 0.02);
-  // A clone inherits the library material's workflow flags, and taking the
-  // sheen off is not enough on its own: with metalness on and no metalness map
-  // the diffuse term is dropped and the stone reflects the sky instead. The
-  // cut face in shade read as pale grey for exactly that reason.
-  material.useMetalness = false;
-  material.metalness = 0;
   material.update();
   return material;
 };
