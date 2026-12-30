@@ -38,26 +38,6 @@ const reportBoot = (state: BootState): void => {
   }
 };
 
-const showError = (title: string, lines: readonly string[]): void => {
-  // A frame with colours on it is compatible with a boot that died after the
-  // level was built, and the installed-build smoke used to call that a pass; now
-  // the window says it failed, in the title bar, where a person sees it too.
-  reportBoot("failed");
-  const panel = document.getElementById("echo-error");
-  if (panel === null) return;
-  panel.hidden = false;
-  panel.innerHTML = "";
-  const heading = document.createElement("h1");
-  heading.textContent = title;
-  panel.append(heading);
-  const list = document.createElement("ul");
-  for (const line of lines) {
-    const item = document.createElement("li");
-    item.textContent = line;
-    list.append(item);
-  }
-  panel.append(list);
-};
 
 const startHud = (levelId: string, entityCount: number, frameCounter: () => number, software: string | null): void => {
   const hud = document.getElementById("echo-hud");
@@ -113,8 +93,10 @@ const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): numb
     // 180 degrees out is worse than no bearing at all. atan2(x, -z) is zero when
     // the camera looks down -Z, which is north, and 90 when it looks down +X.
     const forward = camera?.forward;
+    // No camera means no heading. It does not mean north: a missing value that
+    // renders as a confident 000 would be believed.
     const bearing =
-      forward === undefined ? 0 : ((Math.atan2(forward.x, -forward.z) * 180) / Math.PI + 360) % 360;
+      forward === undefined ? null : ((Math.atan2(forward.x, -forward.z) * 180) / Math.PI + 360) % 360;
     ui.setHud({
       recorder: snapshot?.recorder.state ?? null,
       bearingDegrees: bearing,
@@ -163,7 +145,9 @@ export const startRuntime = (): void => {
       document.body.dataset["echoPaused"] = paused ? "true" : "false";
     },
     onSettingsChange: (settings) => {
-      document.documentElement.style.setProperty("--echo-ui-scale", String(settings.uiScale));
+      // The settings are the game's, not the stylesheet's: every control that
+      // exists is applied to the system it names, here and at boot.
+      applySettingsToGame(settings);
     },
     onSelectClip: (index) => {
       game?.recorder?.selectClip(index);
@@ -175,6 +159,34 @@ export const startRuntime = (): void => {
   // see basis.ts - so a level that uses KTX2 would sit at "loading" with nothing
   // in the console.
   startBasisTranscoder();
+
+  /**
+   * Applies the player's settings to the systems they describe.
+   *
+   * Called on every change and once when the game is ready, because the runtime
+   * does not exist yet while the title screen is up and a player can change the
+   * volume before pressing Begin.
+   */
+  // A function declaration, not a const arrow: the UI runtime calls
+  // onSettingsChange while it is being constructed, which is before a const
+  // assigned below it would exist.
+  function applySettingsToGame(settings: {
+    readonly master: number;
+    readonly music: number;
+    readonly sensitivity: number;
+    readonly invertY: boolean;
+    readonly subtitleSize: number;
+  }): void {
+    document.documentElement.style.setProperty("--e-subtitle-scale", String(settings.subtitleSize));
+    if (game === null) return;
+    game.audio.setMix({ master: settings.master, music: settings.music });
+    game.player?.controller.applySettings({
+      mouseSensitivity: settings.sensitivity,
+      invertY: settings.invertY,
+    });
+  }
+
+
   mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
     .then((handle) => {
       game = handle;
@@ -189,9 +201,18 @@ export const startRuntime = (): void => {
       // The status line is a development instrument: it is on only when the
       // page asks for it, and off in every frame anyone is shown.
       feed = startHudFeed(ui, handle, params.has("debug"));
+      applySettingsToGame(ui.settings());
+      // Whether there is anything to continue, asked of the save runtime rather
+      // than assumed: this was hard-coded false and the control never appeared.
+      void handle.save
+        .list()
+        .then((slots) => ui.setHasSave(slots.length > 0))
+        .catch(() => ui.setHasSave(false));
+      reportBoot("ready");
       if (handle.status.warnings.length > 0) console.warn("level warnings", handle.status.warnings);
     })
     .catch((error: unknown) => {
+      reportBoot("failed");
       if (error instanceof GameBootError) {
         // A boot error does not always carry contract issues: a failed asset
         // fetch is a hard error with none, and an empty list under "did not
@@ -200,10 +221,10 @@ export const startRuntime = (): void => {
         const details = error.issues.length > 0
           ? error.issues.map((problem) => `${problem.path}: ${problem.message}`)
           : [error.message];
-        showError(error.issues.length > 0 ? "The level did not pass validation" : "The runtime could not load the level", details);
+        ui.showError(error.issues.length > 0 ? "validation" : "runtime", details);
         return;
       }
-      showError("The runtime failed to start", [String(error)]);
+      ui.showError("runtime", [String(error)]);
       console.error(error);
     });
 

@@ -127,7 +127,9 @@ const COMPONENT_CSS = `
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--e-bone-muted);
+  /* boneDim, not boneMuted: the muted grey measures 3.7-4.2:1 on a panel and
+     1.6:1 on the HUD plate over bright sky, and this is 11px text. */
+  color: var(--e-bone-dim);
 }
 .e-root[lang="ar"] .e-label { letter-spacing: 0; text-transform: none; font-size: var(--e-text-small); }
 .e-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
@@ -367,6 +369,7 @@ const COMPONENT_CSS = `
   transition: opacity var(--e-base) var(--e-enter);
 }
 .e-sub[data-shown="true"] { opacity: 1; }
+.e-sub__text { font-size: calc(var(--e-text-body) * var(--e-subtitle-scale, 1)); }
 .e-sub__speaker {
   display: block;
   font-size: var(--e-text-micro);
@@ -428,12 +431,12 @@ const COMPONENT_CSS = `
   font-size: var(--e-text-micro);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--e-bone-muted);
+  color: var(--e-bone-dim);
   min-inline-size: 4.2rem;
 }
 .e-readout__value { font-size: var(--e-text-small); color: var(--e-bone); letter-spacing: 0.04em; }
 .e-root[lang="ar"] .e-readout__label { letter-spacing: 0; text-transform: none; font-size: var(--e-text-micro); }
-.e-hud__line { font-size: var(--e-text-micro); letter-spacing: 0.1em; color: var(--e-bone-muted); font-variant-numeric: tabular-nums; }
+.e-hud__line { font-size: var(--e-text-micro); letter-spacing: 0.1em; color: var(--e-bone-dim); font-variant-numeric: tabular-nums; }
 .e-root[lang="ar"] .e-hud__line { letter-spacing: 0; font-size: var(--e-text-small); }
 .e-crosshair {
   position: absolute;
@@ -484,6 +487,24 @@ const COMPONENT_CSS = `
 .e-fade[data-shown="true"] { opacity: 1; }
 .e-rise { transform: translateY(6px); transition: transform var(--e-slow) var(--e-enter), opacity var(--e-slow) var(--e-enter); }
 .e-rise[data-shown="true"] { transform: none; }
+/* The Reduce motion switch, which set an attribute nothing matched. It is the
+   same effect as the media query, asked for by the player instead of by the OS. */
+.e-root[data-reduce-motion] *,
+.e-root[data-reduce-motion] *::before,
+.e-root[data-reduce-motion] *::after {
+  transition-duration: 1ms !important;
+  animation-duration: 1ms !important;
+}
+.e-root[data-reduce-motion] .e-rise,
+.e-root[data-reduce-motion] .e-rise[data-shown="true"] { transform: none; }
+
+/* The High contrast switch: hairlines and labels get the last of the range the
+   palette has, without changing the material. */
+.e-root[data-contrast] { --e-hairline: rgba(232, 223, 202, 0.34); --e-hairline-strong: rgba(232, 223, 202, 0.6); }
+.e-root[data-contrast] .e-label,
+.e-root[data-contrast] .e-readout__label,
+.e-root[data-contrast] .e-hud__line { color: var(--e-bone); }
+
 @media (prefers-reduced-motion: reduce) {
   .e-rise, .e-rise[data-shown="true"] { transform: none; }
   .e-rail--indeterminate .e-rail__fill { animation: none; width: 100%; opacity: 0.5; }

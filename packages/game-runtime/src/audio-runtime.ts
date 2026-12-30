@@ -119,6 +119,15 @@ export interface AudioRuntime {
   readonly ready: boolean;
   /** Resumes the context; call from a user gesture. */
   unlock(): Promise<void>;
+  /**
+   * The player's own mix, from the settings screen.
+   *
+   * Two levels and not three: master, and music. A "footsteps" level was in the
+   * settings and is not here because footsteps are played on the shared sfx bus
+   * with every other effect, so a slider labelled footsteps would quietly scale
+   * every sound in the game - a control that does something other than its name.
+   */
+  setMix(levels: { readonly master: number; readonly music: number }): void;
   playEvent(eventId: string, options?: PlayOptions): PlayedEvent | null;
   /** Plays a recording (a clip captured from the world) at a position. */
   playRecording(options: { assetId: string; position: Vec3; gainDb: number }): PlayedEvent | null;
@@ -248,6 +257,8 @@ interface Graph {
   readonly master: GainNode;
   readonly limiter: DynamicsCompressorNode;
   readonly buses: Map<AudioBus, GainNode>;
+  /** The mix profile's own level per bus, before the player's settings. */
+  readonly baseBusGains: Map<AudioBus, number>;
 }
 
 interface ReverbReturn {
@@ -256,6 +267,9 @@ interface ReverbReturn {
 }
 
 const buildGraph = (context: BaseAudioContext, profile: MixProfile): Graph => {
+  // Kept so the user's own levels multiply the mix rather than overwrite it:
+  // the profile's balance between buses is the game's sound design, and a
+  // slider is a scale on top of it.
   const master = context.createGain();
   master.gain.value = 1;
 
@@ -281,6 +295,7 @@ const buildGraph = (context: BaseAudioContext, profile: MixProfile): Graph => {
   limiter.connect(context.destination);
 
   const buses = new Map<AudioBus, GainNode>();
+  const baseBusGains = new Map<AudioBus, number>();
   for (const bus of AUDIO_BUSES) {
     const gain = context.createGain();
     const entry = profile.gains.find((candidate) => candidate.bus === bus);
@@ -300,8 +315,9 @@ const buildGraph = (context: BaseAudioContext, profile: MixProfile): Graph => {
       gain.connect(master);
     }
     buses.set(bus, gain);
+    baseBusGains.set(bus, entry?.gain ?? 0.8);
   }
-  return { context, master, limiter, buses };
+  return { context, master, limiter, buses, baseBusGains };
 };
 
 const pannerFor = (context: BaseAudioContext, position: Vec3, maxDistance: number): PannerNode => {
@@ -328,6 +344,19 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
 
   let context: AudioContext | null = null;
   let graph: Graph | null = null;
+  // Declared here, above every caller: the audio context can be created while
+  // the runtime is still being constructed, so the mix has to be readable and
+  // applicable from that moment. A const declared next to the api object would
+  // be in its temporal dead zone at the first call.
+  let userMix = { master: 1, music: 1 };
+  function applyMix(): void {
+    const target = graph;
+    if (target === null) return;
+    target.master.gain.value = userMix.master;
+    const music = target.buses.get("music");
+    const base = target.baseBusGains.get("music");
+    if (music !== undefined && base !== undefined) music.gain.value = base * userMix.music;
+  }
   let preset: DynamicRangePreset = options.preset ?? "headphones";
   let unlocked = false;
 
@@ -372,6 +401,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     if (Ctor === undefined) return null;
     context = new Ctor({ sampleRate: OUTPUT_SAMPLE_RATE, latencyHint: "interactive" });
     graph = buildGraph(context, DEFAULT_MIX_PROFILES[preset]);
+    applyMix();
     const listener = context.listener;
     if (listener.forwardX !== undefined) {
       listener.forwardX.value = 0;
@@ -1144,6 +1174,10 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
   const api: AudioRuntime = {
     get ready() {
       return buffers.size > 0;
+    },
+    setMix: (levels: { readonly master: number; readonly music: number }) => {
+      userMix = { master: levels.master, music: levels.music };
+      applyMix();
     },
     unlock: async () => {
       const target = ensureContext();
