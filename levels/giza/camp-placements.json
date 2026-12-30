@@ -36,11 +36,11 @@
       "position": [
         4.4,
         0,
-        8.2
+        0.6
       ],
       "yaw": 12,
       "scale": 1,
-      "note": "At the trench shoring, on the rim."
+      "note": "At the pit's north rim, on the shoring line, where the light falls into the trench."
     },
     {
       "id": "crate_period_01",
@@ -242,13 +242,13 @@
       "library": "trowel",
       "asset": "prop.tool.trowel_01",
       "position": [
-        0.9,
+        0.2,
         0,
-        9.9
+        9.2
       ],
       "yaw": 40,
       "scale": 1,
-      "note": "Left where it was put down at the rim."
+      "note": "On the trench floor where the wall is being cleaned, resting on the floor rather than the wall band."
     },
     {
       "id": "prybar_01",

@@ -143,6 +143,16 @@ describe("level manifest contract", () => {
         "rod_floor_01",
         "spade_floor_01",
         "pickaxe_floor_01",
+        "basket_01",
+        "basket_02",
+        "litter_mallet_01",
+        "litter_mallet_02",
+        "litter_jug_metal_01",
+        "litter_crockery_01",
+        "litter_vessel_01",
+        "litter_stool_01",
+        "litter_rope_01",
+        "litter_rope_02",
       ]);
     }
   });
