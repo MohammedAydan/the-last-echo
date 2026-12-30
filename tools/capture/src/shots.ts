@@ -30,6 +30,44 @@ interface FrameStats {
   readonly darkUnder60: number;
 }
 
+
+/**
+ * Clipped pixels: which ones, how many, and where.
+ *
+ * A count alone cannot say whether a bright frame is a blown sky, a blown tent
+ * side or a bloom halo, and the three have different fixes. The mask is written
+ * beside the frame so the answer is a picture rather than an inference.
+ */
+const measureClip = async (
+  path: string,
+  outPath: string,
+): Promise<{ count: number; box: [number, number, number, number] | null }> => {
+  const { data, info } = await sharp(path).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const mask = Buffer.alloc(info.width * info.height);
+  let count = 0;
+  let minX = info.width, minY = info.height, maxX = -1, maxY = -1;
+  for (let y = 0; y < info.height; y += 1) {
+    for (let x = 0; x < info.width; x += 1) {
+      const at = (y * info.width + x) * info.channels;
+      const r = (data[at] ?? 0) / 255;
+      const g = (data[at + 1] ?? 0) / 255;
+      const b = (data[at + 2] ?? 0) / 255;
+      if (r > 0.98 || g > 0.98 || b > 0.98) {
+        mask[y * info.width + x] = 255;
+        count += 1;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  await sharp(mask, { raw: { width: info.width, height: info.height, channels: 1 } })
+    .png()
+    .toFile(outPath);
+  return { count, box: count === 0 ? null : [minX, minY, maxX, maxY] };
+};
+
 const measureFrame = async (path: string): Promise<FrameStats> => {
   const { data, info } = await sharp(path)
     .resize(160, 90, { fit: "fill" })
@@ -479,6 +517,13 @@ const main = async (): Promise<void> => {
       // An eye inside geometry renders a flat wash of one surface: no depth, no
       // edges, almost no variance. Measure the saved frame rather than trust the
       // coordinates, because a viewpoint can look sane and still be inside a wall.
+      // Where the frame clips. A count of clipped pixels says how much; a mask
+      // says what - the ground, a tent, bloom, or a fold plateau in the sky all
+      // clip differently and each has a different fix. 0.98 display is the
+      // threshold the post lane reports against.
+      const clipPath = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}-clip.png`);
+      const clipped = await measureClip(path, clipPath);
+      console.error(`clipped ${viewpoint.name}: ${JSON.stringify(clipped)}`);
       const frameStats = await measureFrame(path);
       console.error(`frame stats ${viewpoint.name}: ${JSON.stringify(frameStats)}`);
       shots.push(path);
