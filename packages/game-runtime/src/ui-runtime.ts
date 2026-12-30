@@ -17,6 +17,7 @@ import {
   createPauseScreen,
   createSettingsScreen,
   createTitleScreen,
+  createScrim,
   directionOf,
   initialUiState,
   installStyles,
@@ -166,6 +167,10 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     // to take it off screen or it shows through the title and the menus.
     hud.element.remove();
     const screen = state.screen;
+    // One scrim behind anything modal, inserted before the screen so the panel
+    // composites over it. The title keeps its own treatment: it is the first
+    // thing anyone sees and it is not covering a game that has stopped.
+    if (screen === "menu" || screen === "paused" || screen === "settings") root.append(createScrim(doc));
     if (screen === "loading") {
       loading ??= createLoadingScreen(doc, { strings: t(), locale: settings.locale, build: options.build });
       current = loading;
