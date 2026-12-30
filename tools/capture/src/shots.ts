@@ -337,6 +337,22 @@ const main = async (): Promise<void> => {
 
     // Which renderer produced this frame. Without it a software capture and a
     // hardware capture print the same table and cannot be told apart.
+    // What the sky is actually drawn at. Two HDR files drive it - one lights the
+    // scene and one is drawn - and the drawn sky's multiplier comes from the
+    // lighting file's pre-exposure shift, so a shift of 32 turns a trim of 0.2
+    // into 6.4. That number decides whether the sky clips, and it is one line to
+    // print rather than an afternoon of arithmetic. The app publishes it for
+    // exactly this.
+    const drawnSky = await page.evaluate(() => {
+      const sky = (window as unknown as Record<string, any>)["__ECHO_SKY__"];
+      if (sky === undefined || sky === null) return { error: "no sky global" };
+      return {
+        exposure: sky.exposure,
+        intensity: sky.intensity,
+        skyboxIntensity: sky.skyboxIntensity,
+      };
+    });
+    console.error(`sky: ${JSON.stringify(drawnSky)}`);
     const device = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       const gl = engine?.graphicsDevice?.gl;
