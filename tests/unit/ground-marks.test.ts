@@ -92,6 +92,17 @@ describe("the ground marks", () => {
     void rim;
   });
 
+  it("keep prints dark enough to read and light enough not to look wet", () => {
+    const { marks } = expand();
+    const prints = marks.filter((mark) => mark.kind !== "patch");
+    // Above the old value, which drew soft smudges, and below the point where a
+    // print on sand reads as wet ground rather than as a print.
+    for (const print of prints) {
+      expect(print.alpha).toBeGreaterThan(0.15);
+      expect(print.alpha).toBeLessThanOrEqual(0.45);
+    }
+  });
+
   it("keep the canopy darkening faint enough to be wear and not a stain", () => {
     const { marks } = expand();
     const patches = marks.filter((mark): mark is Extract<SeededMark, { kind: "patch" }> => mark.kind === "patch");
