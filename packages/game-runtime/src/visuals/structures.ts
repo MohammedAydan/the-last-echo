@@ -9,7 +9,7 @@ import { CULLFACE_NONE, Color, Entity, Vec2, type Application, type Material, ty
 import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
 import { ledgeFor } from "@echo/support";
-import { ball, beam, board, box, cylinder, meshEntity, type Point } from "./mesh.js";
+import { beam, board, box, cylinder, lump, meshEntity, type Point } from "./mesh.js";
 import { hash } from "./scatter.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
@@ -699,15 +699,13 @@ const pitInterior = (
     const size = 0.05 + hash(index, 73, 11) * 0.1;
     // A clod is a lump, not a disc: nearly as tall as it is wide, so it has a
     // silhouette instead of lying flat on the floor.
-    ball(
+    lump(
+      ctx.app,
       group,
       `clod-${index}`,
       [size, size * 0.9, size * 0.85],
       [across * floorW * 0.94, floorY + size * 0.3, deep * floorD * 0.94],
       ctx.lib.sandCutBox,
-      // Sixty-four extra shadow casters cost more than the shadows they throw
-      // at this size; the ambient occlusion and the relief carry them.
-      false,
     );
     count += 1;
   }
@@ -807,13 +805,13 @@ const pitInterior = (
     const along = hash(index, 74, 11) - 0.5;
     const side = index % 2 === 0 ? -1 : 1;
     const size = 0.16 + hash(index, 75, 11) * 0.22;
-    ball(
+    lump(
+      ctx.app,
       group,
       `foot-spoil-${index}`,
       [size, size * 0.55, size * 0.8],
       [along * floorW * 0.92, floorY + size * 0.18, side * floorD * 0.46],
       ctx.lib.sandCutBox,
-      false,
     );
     count += 1;
   }
@@ -927,7 +925,7 @@ const pitInterior = (
     const along = hash(index, 76, 11) - 0.5;
     const side = index % 2 === 0 ? -1 : 1;
     const size = 0.3 + hash(index, 77, 11) * 0.35;
-    ball(group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox, false);
+    lump(ctx.app, group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox);
     count += 1;
   }
 
@@ -956,7 +954,8 @@ const pitInterior = (
     const size = 0.035 + hash(index, 13, 23) * 0.095;
     const x = across * floorW * 0.94;
     const z = along * floorD * 0.94;
-    ball(
+    lump(
+      ctx.app,
       group,
       `floor-gravel-${index}`,
       [size, size * 0.5, size * 0.8],
@@ -964,7 +963,6 @@ const pitInterior = (
       // this puts 45% of it under the floor and leaves the top 55% proud.
       [x, pitFloorHeight(floorW, floorD, floorY, x, z) + size * 0.025, z],
       index % 6 === 0 ? chipStone : ctx.lib.sandCutBox,
-      false,
     );
     count += 1;
   }
@@ -1009,13 +1007,13 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
   for (let index = 0; index < 8; index += 1) {
     const across = hash(index, 80, 11) - 0.5;
     const along = hash(index, 81, 11) - 0.5;
-    ball(
+    lump(
+      ctx.app,
       group,
       `rubble-${index}`,
       [0.14 + (index % 3) * 0.05, 0.1, 0.13],
       [across * floorW * 0.8, -depth + 0.27, along * floorD * 0.7],
       ctx.lib.sandCutBox,
-      false,
     );
     count += 1;
   }

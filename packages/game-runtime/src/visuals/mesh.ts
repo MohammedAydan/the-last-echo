@@ -34,15 +34,74 @@ export const cylinder = (parent: Entity, name: string, radius: number, height: n
   return entity;
 };
 
-export const ball = (parent: Entity, name: string, size: Point, position: Point, material: Material, cast = true): Entity => {
-  const entity = new Entity(name);
-  entity.addComponent("render", { type: "sphere", material });
-  entity.setLocalScale(size[0], size[1], size[2]);
-  entity.setLocalPosition(position[0], position[1], position[2]);
-  parent.addChild(entity);
-  shade(entity, cast, true);
-  return entity;
+
+/**
+ * Bands for a lump of a given size, so the triangle budget follows the
+ * silhouette instead of a constant.
+ *
+ * The engine's sphere primitive is 16 x 16, which is 480 triangles. At the spawn
+ * pose the site is 21 pixels to the metre, so a 10 cm clod is two pixels across
+ * and was paying 480 triangles for it: 137 lumps in the pit alone came to 65,760
+ * triangles, 60 percent of everything the pit draws, for detail no frame can
+ * show. Bands climb with the lump's size and stop at ten.
+ *
+ * Ten is the cap because the rim is where a lump is judged: from the pit edge at
+ * 2 m a 10 cm lump is 33 px across, and a 10-band silhouette sits 0.8 px inside
+ * the true circle with an 18 degree step between bands, which is a rounding you
+ * cannot see. Six bands at that size is 2.2 px of flat and a 30 degree step, and
+ * the clod reads as a hexagon. So the floor gets six and the rim gets ten.
+ */
+export const bandsForSize = (metres: number): number =>
+  Math.min(10, Math.max(6, Math.round(6 + (metres - 0.05) * 40)));
+
+/**
+ * A UV sphere as raw arrays, wound the way the engine's own sphere is, so a lump
+ * built here lights and culls exactly like the primitive it replaces.
+ */
+const sphereData = (bands: number, size: Point, position: Point): MeshData => {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const [sx, sy, sz] = size;
+  for (let lat = 0; lat <= bands; lat += 1) {
+    const theta = (lat / bands) * Math.PI;
+    const sinT = Math.sin(theta);
+    const cosT = Math.cos(theta);
+    for (let lon = 0; lon <= bands; lon += 1) {
+      const phi = (lon / bands) * Math.PI * 2;
+      const nx = sinT * Math.cos(phi);
+      const ny = cosT;
+      const nz = sinT * Math.sin(phi);
+      positions.push(position[0] + nx * sx * 0.5, position[1] + ny * sy * 0.5, position[2] + nz * sz * 0.5);
+      normals.push(nx, ny, nz);
+      uvs.push(lon / bands, lat / bands);
+    }
+  }
+  for (let lat = 0; lat < bands; lat += 1) {
+    for (let lon = 0; lon < bands; lon += 1) {
+      const first = lat * (bands + 1) + lon;
+      const second = first + bands + 1;
+      // The pole rows carry one triangle, not two: the degenerate one would be a
+      // triangle with no area and no normal.
+      if (lat > 0) indices.push(first + 1, second, first);
+      if (lat < bands - 1) indices.push(first + 1, second + 1, second);
+    }
+  }
+  return { positions, normals, uvs, indices };
 };
+
+/**
+ * A lump whose triangle count follows its size: the same sphere the primitive
+ * draws, at a fifth of the triangles for anything small.
+ *
+ * It takes the app because the geometry is built rather than asked for by name,
+ * and it does not cast: every call site is a clod, a chip or a lump of spoil,
+ * where the ambient occlusion carries them and a shadow caster each would cost
+ * more than the shadow it throws.
+ */
+export const lump = (app: Application, parent: Entity, name: string, size: Point, position: Point, material: Material): Entity =>
+  meshEntity(app, parent, name, sphereData(bandsForSize(Math.max(size[0], size[1], size[2])), size, position), material);
 
 /**
  * A box whose texture does not start at the same place on every copy.
