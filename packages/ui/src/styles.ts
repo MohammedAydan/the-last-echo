@@ -407,8 +407,32 @@ const COMPONENT_CSS = `
 .e-title__rule { width: 4.5rem; height: 2px; background: var(--e-oxide); }
 
 /* ---- HUD --------------------------------------------------------------- */
-.e-hud { position: absolute; inset: 0; }
-.e-hud__corner { position: absolute; inset-block-start: 1rem; inset-inline-start: 1.1rem; display: grid; gap: 0.3rem; }
+.e-hud { position: absolute; inset: 0; pointer-events: none; }
+/* The HUD sits on whatever the level gives it, and tonight that is near-black
+   ground as well as lit sand. A translucent plate under the readings keeps the
+   text legible on both without becoming the brightest object in the frame: it
+   is the ink, not the bone, and the hairline is the only bright edge. */
+.e-hud__corner {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-start: 1.1rem;
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.7rem 0.85rem;
+  background: color-mix(in srgb, var(--e-ink-900) 62%, transparent);
+  border: 1px solid var(--e-hairline);
+}
+.e-readout { display: flex; align-items: baseline; gap: 0.6rem; }
+.e-readout[data-shown="false"] { display: none; }
+.e-readout__label {
+  font-size: var(--e-text-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--e-bone-muted);
+  min-inline-size: 4.2rem;
+}
+.e-readout__value { font-size: var(--e-text-small); color: var(--e-bone); letter-spacing: 0.04em; }
+.e-root[lang="ar"] .e-readout__label { letter-spacing: 0; text-transform: none; font-size: var(--e-text-micro); }
 .e-hud__line { font-size: var(--e-text-micro); letter-spacing: 0.1em; color: var(--e-bone-muted); font-variant-numeric: tabular-nums; }
 .e-root[lang="ar"] .e-hud__line { letter-spacing: 0; font-size: var(--e-text-small); }
 .e-crosshair {

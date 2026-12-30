@@ -52,6 +52,17 @@ export interface UiStrings {
   readonly close: string;
   readonly interact: string;
   readonly record: string;
+  readonly hudRecorder: string;
+  readonly hudSignal: string;
+  readonly hudBearing: string;
+  readonly cardinalN: string;
+  readonly cardinalNE: string;
+  readonly cardinalE: string;
+  readonly cardinalSE: string;
+  readonly cardinalS: string;
+  readonly cardinalSW: string;
+  readonly cardinalW: string;
+  readonly cardinalNW: string;
   readonly play: string;
   readonly filter: string;
   readonly clip: string;
@@ -107,6 +118,17 @@ const AR: UiStrings = {
   close: "اقفل",
   interact: "تفاعل",
   record: "سجّل",
+  hudRecorder: "المسجل",
+  hudSignal: "الإشارة",
+  hudBearing: "الاتجاه",
+  cardinalN: "شمال",
+  cardinalNE: "شمال شرق",
+  cardinalE: "شرق",
+  cardinalSE: "جنوب شرق",
+  cardinalS: "جنوب",
+  cardinalSW: "جنوب غرب",
+  cardinalW: "غرب",
+  cardinalNW: "شمال غرب",
   play: "شغّل",
   filter: "فلتر",
   clip: "مقطع",
@@ -162,6 +184,17 @@ const EN: UiStrings = {
   close: "Close",
   interact: "Interact",
   record: "Record",
+  hudRecorder: "Recorder",
+  hudSignal: "Signal",
+  hudBearing: "Bearing",
+  cardinalN: "north",
+  cardinalNE: "north-east",
+  cardinalE: "east",
+  cardinalSE: "south-east",
+  cardinalS: "south",
+  cardinalSW: "south-west",
+  cardinalW: "west",
+  cardinalNW: "north-west",
   play: "Play",
   filter: "Filter",
   clip: "Clip",
