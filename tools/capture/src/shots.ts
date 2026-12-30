@@ -130,6 +130,25 @@ const to = Number(argument("to", "99"));
 // memory long enough to screenshot it. The size is a capture setting, never a
 // game setting: it changes how big the picture is, not how the level is built.
 const width = Number(argument("width", "1600"));
+/**
+ * Screen points whose owning draw should be named, as `--pixels "x,y;x,y"`.
+ *
+ * A pixel's owner cannot be inferred from its colour. A stray mark on the ground
+ * can be a wrong material on the right mesh, a fallback material, a draw that has
+ * no business writing there, or a specular highlight on a surface that should be
+ * matte, and every one of those looks identical in a luminance statistic. What
+ * separates them is a name, and the names are in the scene: project each mesh
+ * instance's world AABB onto the frame and the pixel becomes a shortlist of
+ * entities and materials, nearest first. No rendering, no exclusions, one call.
+ *
+ * Empty by default: a normal capture is unchanged.
+ */
+const pixels = argument("pixels", "")
+  .split(";")
+  .map((pair) => pair.split(",").map((value) => Number(value.trim())))
+  .filter((pair) => pair.length === 2 && pair.every((value) => Number.isFinite(value)))
+  .map((pair) => ({ x: pair[0] as number, y: pair[1] as number }));
+
 const height = Number(argument("height", "900"));
 
 interface Viewpoint {
@@ -436,6 +455,81 @@ const main = async (): Promise<void> => {
       await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
       await page.screenshot({ path });
+      if (pixels.length > 0) {
+        const shortlist = await page.evaluate((points: { x: number; y: number }[]) => {
+          const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const cameraEntity = app?.root?.findByName?.("player-camera");
+          const camera = cameraEntity?.camera?.camera;
+          if (camera === undefined || camera === null) return { error: "no camera" };
+          const origin = cameraEntity.getPosition();
+          const forward = cameraEntity.forward;
+          // A Vec3 without importing the engine module: the entity already has
+          // one, and its constructor is the same class the projection wants.
+          const Vec = origin.constructor;
+          const out = points.map((point) => ({ point, draws: [] as any[] }));
+          const stack: any[] = app.root === undefined ? [] : [app.root];
+          while (stack.length > 0) {
+            const node = stack.pop();
+            const instances = node?.render?.meshInstances;
+            if (Array.isArray(instances)) {
+              for (const instance of instances) {
+                const box = instance?.aabb;
+                if (box === undefined || box === null) continue;
+                const centre = box.center;
+                const toCentreX = centre.x - origin.x;
+                const toCentreY = centre.y - origin.y;
+                const toCentreZ = centre.z - origin.z;
+                if (toCentreX * forward.x + toCentreY * forward.y + toCentreZ * forward.z <= 0) continue;
+                let minX = Infinity;
+                let minY = Infinity;
+                let maxX = -Infinity;
+                let maxY = -Infinity;
+                let visible = 0;
+                for (let corner = 0; corner < 8; corner += 1) {
+                  const point = new Vec(
+                    centre.x + ((corner & 1) === 0 ? box.halfExtents.x : -box.halfExtents.x),
+                    centre.y + ((corner & 2) === 0 ? box.halfExtents.y : -box.halfExtents.y),
+                    centre.z + ((corner & 4) === 0 ? box.halfExtents.z : -box.halfExtents.z),
+                  );
+                  const dx = point.x - origin.x;
+                  const dy = point.y - origin.y;
+                  const dz = point.z - origin.z;
+                  // Behind the camera a projection is meaningless, and one such
+                  // corner would stretch the box across the whole frame.
+                  if (dx * forward.x + dy * forward.y + dz * forward.z <= 0) continue;
+                  const screen = camera.worldToScreen(point);
+                  if (screen === null) continue;
+                  visible += 1;
+                  if (screen.x < minX) minX = screen.x;
+                  if (screen.x > maxX) maxX = screen.x;
+                  if (screen.y < minY) minY = screen.y;
+                  if (screen.y > maxY) maxY = screen.y;
+                }
+                if (visible === 0) continue;
+                const hits = out.filter(
+                  (entry) => entry.point.x >= minX && entry.point.x <= maxX && entry.point.y >= minY && entry.point.y <= maxY,
+                );
+                if (hits.length === 0) continue;
+                const distance = Math.sqrt(toCentreX * toCentreX + toCentreY * toCentreY + toCentreZ * toCentreZ);
+                for (const entry of hits) {
+                  entry.draws.push({
+                    entity: node.name ?? "",
+                    material: instance?.material?.name ?? null,
+                    mesh: instance?.mesh?.name ?? null,
+                    distance: Math.round(distance * 10) / 10,
+                    box: [Math.round(minX), Math.round(minY), Math.round(maxX), Math.round(maxY)],
+                  });
+                }
+              }
+            }
+            for (const child of node?.children ?? []) stack.push(child);
+          }
+          for (const entry of out) entry.draws.sort((a: any, b: any) => a.distance - b.distance);
+          return out;
+        }, pixels);
+        console.log(`pixel shortlist ${viewpoint.name}: ${JSON.stringify(shortlist)}`);
+      }
+
       // An eye inside geometry renders a flat wash of one surface: no depth, no
       // edges, almost no variance. Measure the saved frame rather than trust the
       // coordinates, because a viewpoint can look sane and still be inside a wall.
