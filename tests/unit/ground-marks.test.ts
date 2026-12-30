@@ -85,7 +85,10 @@ describe("the ground marks", () => {
     // Converging: the last pair is closer together than the first, and both are
     // still two grooves rather than one line.
     expect(last[0]).toBeLessThan(first[0]);
-    expect(last[0]).toBeGreaterThan(0.02);
+    // Measured end point is 0.289 m. The floor is 0.2 rather than "greater than
+    // zero" so an edit that quietly collapses the pair into one groove fails
+    // here instead of looking like a slightly tidier drag mark in a frame.
+    expect(last[0]).toBeGreaterThan(0.2);
     void rim;
   });
 
