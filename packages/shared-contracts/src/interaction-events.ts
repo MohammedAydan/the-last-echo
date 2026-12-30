@@ -21,7 +21,15 @@
  */
 export const INTERACTION_RAN_EVENT = "echo:interaction" as const;
 
-/** Fired by the interaction kit; not emitted by this build. See above. */
+/**
+ * Fired by the interaction kit; not emitted by this build. See above.
+ *
+ * Exported with no consumer here on purpose, and it is not dead code: it is the
+ * contract arriving before the branch that will use it. A name only written in
+ * the branch that fires it is a name nobody on this side can see, which is how
+ * the sound stops silently on the day that branch merges. If an unused-export
+ * rule flags this symbol, the rule needs the exception, not the symbol.
+ */
 export const INTERACTION_SOUND_EVENT = "echo:interaction:sound" as const;
 
 /**
