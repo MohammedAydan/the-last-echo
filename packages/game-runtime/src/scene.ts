@@ -38,7 +38,7 @@ import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { buildMergedRow, createRowSwitch, rowPivots, type RowSwitch } from "./visuals/row-merge.js";
+import { buildMergedRow, createRowSwitch, rowPivots, suppressRowCasters, type RowSwitch } from "./visuals/row-merge.js";
 import {
   adoptMaps,
   blendGroundSets,
@@ -809,19 +809,35 @@ export const buildScene = (
   // a single caster, hidden until the row is far enough away that the gaps
   // between bags and the shadows in them are under a pixel. This is a batching
   // change, not a level of detail: the geometry is identical.
+  //
+  // `?row=weld` is a measurement switch: the welded mesh becomes the row's only
+  // form at every distance, so one build can render the welded row and the
+  // eighty-six bags from the same tree and the two frames can be compared.
+  const weldedRowOnly = typeof window === "undefined"
+    ? false
+    : new URLSearchParams(window.location.search).get("row") === "weld";
   const rowSwitches: RowSwitch[] = [];
   const mergedRow = buildMergedRow(app, root, "merged-row:sandbag", rowBags);
   if (mergedRow !== null) {
-    rowSwitches.push(
-      createRowSwitch({
-        setNearVisible: (visible) => {
-          for (const bag of rowBags) bag.enabled = visible;
-        },
-        setMergedVisible: (visible) => {
-          mergedRow.enabled = visible;
-        },
-      }, rowPivots(rowBags), undefined, BAG_RADIUS),
-    );
+    if (weldedRowOnly) {
+      // The welded row takes over from the individual bags, and it casts what
+      // they cast: nothing. See `suppressRowCasters` for why that has to be said
+      // out loud rather than inherited.
+      suppressRowCasters(mergedRow);
+      for (const bag of rowBags) bag.enabled = false;
+      mergedRow.enabled = true;
+    } else {
+      rowSwitches.push(
+        createRowSwitch({
+          setNearVisible: (visible) => {
+            for (const bag of rowBags) bag.enabled = visible;
+          },
+          setMergedVisible: (visible) => {
+            mergedRow.enabled = visible;
+          },
+        }, rowPivots(rowBags), undefined, BAG_RADIUS),
+      );
+    }
   }
 
   // Rubble along the rim of every cut: one merged mesh per material, and every

@@ -21,6 +21,7 @@ import {
   ROW_MERGE_DISTANCE,
   createRowSwitch,
   nearestDistance,
+  suppressRowCasters,
   useMergedRow,
 } from "../../packages/game-runtime/src/visuals/row-merge.js";
 
@@ -120,5 +121,52 @@ describe("the row switch", () => {
     const { forms } = make();
     const row = createRowSwitch(forms, [at(0, 0, -2), at(0, 0, -60)], 22);
     expect(row.update(at(0, 0, 0))).toBe(false);
+  });
+});
+
+/**
+ * The welded row has to cast what the row it replaces casts, and the row it
+ * replaces casts nothing: a 0.15 m bag is under the shadow budget's 0.6 m size
+ * rule, so the eighty-six bags are eighty-six forward draws and no shadow draw.
+ *
+ * `mergeStaticGroup` copies `castShadows` from the instance it took the geometry
+ * from, and that flag is read before the shadow budget runs, so a weld built
+ * without an explicit suppression comes out casting a shadow the individual row
+ * never had.
+ */
+describe("the welded row's casters", () => {
+  interface FakeNode {
+    render?: { castShadows: boolean; meshInstances: { castShadows: boolean }[] };
+  }
+
+  const group = (nodes: readonly FakeNode[]) => ({
+    forEach: (callback: (node: unknown) => void): void => {
+      for (const node of nodes) callback(node);
+    },
+  });
+
+  it("clears a component flag the merge copied from its source", () => {
+    const node: FakeNode = { render: { castShadows: true, meshInstances: [{ castShadows: true }] } };
+    expect(suppressRowCasters(group([node]) as never)).toBe(2);
+    expect(node.render?.castShadows).toBe(false);
+    expect(node.render?.meshInstances[0]?.castShadows).toBe(false);
+  });
+
+  it("leaves a row that already casts nothing alone, and counts zero", () => {
+    const node: FakeNode = { render: { castShadows: false, meshInstances: [{ castShadows: false }] } };
+    expect(suppressRowCasters(group([node]) as never)).toBe(0);
+  });
+
+  it("reaches every node in the group, not just the first", () => {
+    const nodes: FakeNode[] = [
+      { render: { castShadows: false, meshInstances: [{ castShadows: true }] } },
+      { render: { castShadows: true, meshInstances: [{ castShadows: true }, { castShadows: false }] } },
+    ];
+    expect(suppressRowCasters(group(nodes) as never)).toBe(3);
+    const flags = nodes.flatMap((node) => [
+      node.render?.castShadows,
+      ...(node.render?.meshInstances ?? []).map((instance) => instance.castShadows),
+    ]);
+    expect(flags).toEqual([false, false, false, false, false]);
   });
 });
