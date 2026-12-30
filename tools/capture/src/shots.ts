@@ -490,7 +490,19 @@ const main = async (): Promise<void> => {
           const out = points.map((point) => ({ point, draws: [] as any[] }));
           let walked = 0;
           let boxes = 0;
-          const consider = (node: any): void => {
+          const nodes: any[] = [];
+          if (typeof app.root?.forEach === "function") {
+            app.root.forEach((node: any) => nodes.push(node));
+          } else if (app.root !== undefined) {
+            const stack: any[] = [app.root];
+            while (stack.length > 0) {
+              const node = stack.pop();
+              nodes.push(node);
+              for (const child of node?.children ?? []) stack.push(child);
+            }
+          }
+          walked = nodes.length;
+          for (const node of nodes) {
             for (const instances of [node?.render?.meshInstances, node?.model?.meshInstances]) {
               if (!Array.isArray(instances)) continue;
               for (const instance of instances) {
@@ -528,17 +540,6 @@ const main = async (): Promise<void> => {
                   }
                 }
               }
-            }
-          };
-          if (typeof app.root?.forEach === "function") {
-            app.root.forEach((node: any) => { walked += 1; consider(node); });
-          } else {
-            const stack: any[] = app.root === undefined ? [] : [app.root];
-            while (stack.length > 0) {
-              const node = stack.pop();
-              walked += 1;
-              consider(node);
-              for (const child of node?.children ?? []) stack.push(child);
             }
           }
           for (const entry of out) entry.draws.sort((a: any, b: any) => a.distance - b.distance);
