@@ -453,20 +453,105 @@ export const groundWeightVerdict = (value: (u: number, v: number) => number): Gr
   return "border-not-sand";
 };
 
+
+/**
+ * The albedo chunk for a ground that mixes THREE sets: the plateau's ripples,
+ * the camp's dust, and the apron's gravel.
+ *
+ * Three changes on top of the engine's own `diffuse` chunk, and it is a copy for
+ * the same reason the two-set one is: everything not listed here has to keep
+ * doing exactly what the standard material did.
+ *
+ * 1. The band sample. The same colour map, sampled nine tiles wide - 10.8 m on
+ *    the plateau - and overlaid, which is what `setSurfaceMetres` already writes
+ *    for every ground except a two-set one, whose detail slot is the second
+ *    surface. Here it is a second fetch of the base map at a scaled uv instead
+ *    of a slot, so it costs no texture and does not evict the dust.
+ * 2. The dust mix, unchanged: the detail slot is the second set and its weight is
+ *    the weight texture's alpha.
+ * 3. The gravel mix: a named sampler, `gravelAlbedo`, and the weight texture's
+ *    green channel, which is stored as SAND-ness so 1 keeps the ripples. It is a
+ *    named sampler because there is no free slot left - the emissive and lightmap
+ *    slots would each have to be neutralised with a define, and two carriers are
+ *    not enough for an albedo and a normal. This is the first use of a texture
+ *    bound by `setParameter` in this codebase, so `blendGroundSets` reads the
+ *    parameter back and warns if it did not take: a silent no-op here would look
+ *    exactly like a blend that is simply not wanted.
+ */
+const THREE_SET_GROUND_ALBEDO = `
+uniform vec3 material_diffuse;
+uniform sampler2D gravelAlbedo;
+#include "detailModesPS"
+void getAlbedo() {
+    dAlbedo = material_diffuse.rgb;
+    #ifdef STD_DIFFUSE_TEXTURE
+        vec3 albedoTexture = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        #ifdef STD_DIFFUSEDETAIL_TEXTURE
+            vec3 albedoSecond = {STD_DIFFUSEDETAIL_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSEDETAIL_TEXTURE_NAME}, {STD_DIFFUSEDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSEDETAIL_TEXTURE_CHANNEL};
+            #ifdef STD_AO_TEXTURE
+                // NOT OCCLUSION. The aoMap slot carries the blend weights: alpha
+                // is the clearing's dust, green is the apron's gravel stored as
+                // SAND-ness, red is a copy of alpha for inspection. See
+                // ground-weight.ts. The AO term itself is switched off.
+                vec4 weights = texture2DBias({STD_AO_TEXTURE_NAME}, {STD_AO_TEXTURE_UV}, {STD_TEXTURE_BIAS});
+                float setWeight = weights.{STD_AO_TEXTURE_CHANNEL};
+                float gravelWeight = 1.0 - weights.g;
+            #elif defined(STD_DIFFUSE_VERTEX)
+                float setWeight = saturate(vVertexColor.a);
+                float gravelWeight = 0.0;
+            #else
+                float setWeight = 1.0;
+                float gravelWeight = 0.0;
+            #endif
+            albedoTexture = mix(albedoSecond, albedoTexture, setWeight);
+            // The band: the base map nine tiles wide, overlaid so it varies the
+            // colour without moving its mean. A multiply would darken the whole
+            // plateau by the map's average, and the ground's albedo is anchored to
+            // a measured scan.
+            vec3 albedoBand = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV} * 0.1111111, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+            albedoTexture = detailMode_overlay(albedoTexture, albedoBand);
+            vec3 albedoGravel = texture2DBias(gravelAlbedo, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS}).rgb;
+            albedoTexture = mix(albedoTexture, albedoGravel, gravelWeight);
+        #endif
+        vec2 rotatedUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.37037037;
+        vec3 albedoRotated = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, rotatedUv, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        albedoTexture = detailMode_overlay(albedoTexture, albedoRotated);
+        dAlbedo *= albedoTexture;
+    #endif
+    #ifdef STD_DIFFUSE_VERTEX
+        dAlbedo *= saturate(vVertexColor.{STD_DIFFUSE_VERTEX_CHANNEL});
+    #endif
+}
+`;
+
 const twoSetMaterials = new WeakSet<StandardMaterial>();
 
 /** Whether this material mixes two sets, so a builder knows not to take its detail slot. */
 export const isTwoSetGround = (material: StandardMaterial): boolean => twoSetMaterials.has(material);
 
-export const blendGroundSets = (material: StandardMaterial, second: StandardMaterial): void => {
+export const blendGroundSets = (material: StandardMaterial, second: StandardMaterial, apron?: StandardMaterial): void => {
   const detail = second.diffuseMap;
   if (detail === null || material.diffuseMap === null) return;
   material.diffuseDetailMap = detail;
   material.diffuseDetailMapTiling = new Vec2(second.diffuseMapTiling.x, second.diffuseMapTiling.y);
   material.diffuseDetailMapOffset = new Vec2(second.diffuseMapOffset.x, second.diffuseMapOffset.y);
-  // `shaderChunks` is on the material rather than the app, so the override is this
-  // material's alone and every other ground set keeps the stock chunk.
-  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("diffuse", TWO_SET_GROUND_ALBEDO);
+  const chunks = material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } };
+  if (apron === undefined || apron.diffuseMap === null) {
+    // `shaderChunks` is on the material rather than the app, so the override is
+    // this material's alone and every other ground set keeps the stock chunk.
+    chunks.shaderChunks.glsl.set("diffuse", TWO_SET_GROUND_ALBEDO);
+  } else {
+    chunks.shaderChunks.glsl.set("diffuse", THREE_SET_GROUND_ALBEDO);
+    material.setParameter("gravelAlbedo", apron.diffuseMap);
+    // The first texture in this codebase bound by name rather than by a slot. A
+    // bind that silently does not take is exactly how the castShadow line hid for
+    // weeks, so it is read back and shouted about rather than discovered later as
+    // a blend that never happened.
+    const readBack = material.getParameter("gravelAlbedo");
+    if (readBack === undefined || readBack === null) {
+      console.warn("ground: gravelAlbedo did not bind as a named sampler; the apron will not blend");
+    }
+  }
   twoSetMaterials.add(material);
   material.update();
 };

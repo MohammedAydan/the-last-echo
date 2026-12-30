@@ -383,7 +383,12 @@ export const buildScene = (
   // original would be inherited by all of them, including the far ground, which
   // must not carry the two-set chunk.
   const plateauMaterial = materials.sand.clone();
-  blendGroundSets(plateauMaterial, dust.material);
+  // Three sets on one material: the ripples it is, the dust the clearing mixes in,
+  // and the apron's gravel. The gravel goes in as a named sampler because the
+  // detail slot is the dust and there is no free slot left for it - see
+  // THREE_SET_GROUND_ALBEDO. Passing it is what turns the apron from a material
+  // switch into a blend.
+  blendGroundSets(plateauMaterial, dust.material, gravel.material);
   const groundSets = {
     ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
     gravel,
