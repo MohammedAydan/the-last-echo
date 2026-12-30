@@ -202,9 +202,19 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
     shadowType: SHADOW_PCF3,
-    // shadowBias is in normalised depth, so it scales with the shadow camera's
-    // depth range: 0.06 over a 150 m range is nine metres of bias and erases
-    // every shadow. Keep it small and lean on the normal offset instead.
+    // 0.2, and what it means in metres is unsettled.
+    //
+    // This comment used to claim the value is in normalised depth, so 0.06 over a
+    // 150 m range would be nine metres of bias and 0.2 would be thirty - which
+    // would erase every shadow or throw them thirty metres from their casters.
+    // Frames at 0.2 show shadows attached under the canopy, beside the tents and
+    // from the crates, so that arithmetic cannot be right about this engine
+    // version: either the value is in world units, or the effective depth range is
+    // far smaller than the shadow distance. Do not tune against either story until
+    // `?bias=` has been read at two values on one pose - if the shadows do not
+    // move between 0 and 0.2, the bias is doing nothing; if they move by
+    // centimetres, it is world units; if they move by metres, the normalised story
+    // is right and 0.2 is a bug.
     shadowBias: 0.2,
     normalOffsetBias: 0.05,
   });

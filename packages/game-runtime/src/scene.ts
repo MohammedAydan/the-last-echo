@@ -250,6 +250,20 @@ export const buildScene = (
   // `?light=ibl` leaves the sky and switches the sun off. Two frames say which
   // source a surface is not getting, which a single frame cannot: a black pit is
   // equally consistent with no sun, no sky, or neither.
+  // `?bias=0` or `?bias=0.002` sets the sun's shadow bias for one capture. Two
+  // frames at the same pose settle what the number means in metres: if nothing
+  // moves, the bias does nothing at that value; if the shadow shifts by
+  // centimetres, it is world units; if it shifts by metres, it is normalised depth.
+  // The value is not a tuning knob until that is known.
+  const biasArm = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("bias");
+  if (biasArm !== null) {
+    const sun = lighting.sun as Entity & { light?: { shadowBias: number } };
+    const value = Number(biasArm);
+    if (sun.light !== undefined && Number.isFinite(value)) {
+      sun.light.shadowBias = value;
+      (globalThis as { __ECHO_SHADOW_BIAS__?: unknown }).__ECHO_SHADOW_BIAS__ = value;
+    }
+  }
   const lightArm = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("light");
   if (lightArm === "sun" || lightArm === "ibl") {
     const fill = root.findByName("sky-fill") as (Entity & { light?: { intensity: number } }) | null;
