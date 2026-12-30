@@ -288,7 +288,10 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
       detailTiling: [material.diffuseDetailMapTiling.x, material.diffuseDetailMapTiling.y],
       aoMap: material.aoMap?.name ?? null,
       aoChannel: material.aoMapChannel,
-      twoSet: isTwoSetGround(material),
+      // Read raw, not through `isTwoSetGround`: this dump has to run on a tree
+      // that predates the marker it is meant to inspect, or it is a check that
+      // cannot fire on the very arm it exists to diagnose.
+      twoSetParameter: material.getParameter("twoSetGround") !== undefined,
       customDiffuse: material.shaderChunks.glsl.get("diffuse") !== undefined,
       gravelAlbedo: (material.getParameter("gravelAlbedo") as { name?: string } | undefined)?.name ?? null,
     }));
