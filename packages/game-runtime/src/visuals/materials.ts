@@ -253,6 +253,15 @@ export interface SurfaceMetresOptions {
    * clipmap draws with exactly such a clone.
    */
   readonly band?: boolean;
+  /**
+   * World metres the normal detail repeats over, when it should not follow the
+   * albedo tile. The default is the tile over `DETAIL_REPEATS`, which is 0.324 m
+   * for the plateau's 1.2 m sand - and a 0.324 m grain is half a pixel at 12 m,
+   * so past that distance the ground's only fine relief is mip-averaged away and
+   * the surface reads smooth. Naming the figure lets a ground set keep its grain
+   * to the distance a person actually looks at without moving its albedo.
+   */
+  readonly detailMetres?: number;
 }
 
 export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number, options: SurfaceMetresOptions = {}): void => {
@@ -262,7 +271,8 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number,
   material.glossMapTiling = new Vec2(repeats, repeats);
   material.diffuseMapOffset = new Vec2(0, 0);
   material.normalMapOffset = new Vec2(0, 0);
-  material.normalDetailMapTiling = new Vec2(repeats * DETAIL_REPEATS, repeats * DETAIL_REPEATS);
+  const detailRepeats = options.detailMetres === undefined ? repeats * DETAIL_REPEATS : 1 / options.detailMetres;
+  material.normalDetailMapTiling = new Vec2(detailRepeats, detailRepeats);
   // A second sample of the same colour, nine tiles wide. Overlay, not multiply, so
   // it varies the colour without moving its mean: the ground family's albedo is
   // anchored to a measured scan and a multiply would have darkened every surface by

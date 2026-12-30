@@ -422,7 +422,11 @@ export const buildScene = (
   // switch into a blend.
   blendGroundSets(plateauMaterial, dust.material, gravel.material);
   const groundSets = {
-    ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
+    // 0.60 m of grain, not the 0.324 the 1.2 m tile gives by default: at the
+    // player's eye one pixel covers 0.10 m of ground at 10 m and 0.40 m at 20,
+    // so a 0.324 m detail is half a pixel by 12 m and the ground's fine relief
+    // is gone exactly where the player is looking. 0.60 m holds to 24 m.
+    ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2, detailMetres: 0.6 },
     gravel,
     // No mud set: no reachable ground kind produces it (see GROUND_KINDS).
     dust,
