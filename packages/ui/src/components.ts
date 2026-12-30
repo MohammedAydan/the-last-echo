@@ -308,6 +308,51 @@ export const createRail = (
   };
 };
 
+/* ---- segmented control -------------------------------------------------- */
+
+/**
+ * A row of choices where exactly one is taken.
+ *
+ * Distinct from tabs on purpose: tabs change what the panel shows, a segmented
+ * control changes a value in it. Rendering a value choice as a second tab strip
+ * inside a tabbed panel put two identical rows of underlined labels on top of
+ * each other, and nothing in the picture said which row was which.
+ */
+export interface Segmented {
+  readonly element: HTMLElement;
+  setActive(id: string): void;
+}
+
+export const createSegmented = (
+  doc: Document,
+  options: {
+    items: readonly { readonly id: string; readonly label: string }[];
+    activeId: string;
+    onSelect: (id: string) => void;
+  },
+): Segmented => {
+  const element = el(doc, "div", "e-seg");
+  element.setAttribute("role", "radiogroup");
+  const buttons = new Map<string, HTMLButtonElement>();
+  for (const item of options.items) {
+    const button = el(doc, "button", "e-seg__option", item.label);
+    button.type = "button";
+    button.setAttribute("role", "radio");
+    button.setAttribute("aria-checked", item.id === options.activeId ? "true" : "false");
+    button.addEventListener("click", () => {
+      options.onSelect(item.id);
+    });
+    buttons.set(item.id, button);
+    element.append(button);
+  }
+  return {
+    element,
+    setActive: (id: string) => {
+      for (const [key, button] of buttons) button.setAttribute("aria-checked", key === id ? "true" : "false");
+    },
+  };
+};
+
 /* ---- scrim -------------------------------------------------------------- */
 
 /**
