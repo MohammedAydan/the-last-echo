@@ -1,6 +1,19 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { fileURLToPath } from "node:url";
 import { echoDataPlugin } from "../../tools/build/data-plugin";
+
+/**
+ * The emitted module script carries `crossorigin`, which Vite adds for every
+ * entry it writes. Under the Tauri custom protocol the webview treats the
+ * document and the script as different origins, so the attribute turns a plain
+ * same-document load into a CORS fetch that fails - and the way it fails is an
+ * empty document: a black window with nothing the app can catch or report.
+ * Nothing in this bundle is fetched cross-origin, so the attribute buys nothing.
+ */
+const stripCrossorigin = (): Plugin => ({
+  name: "strip-crossorigin",
+  transformIndexHtml: (html: string) => html.replaceAll(" crossorigin", ""),
+});
 
 export default defineConfig({
   base: "./",
@@ -8,7 +21,7 @@ export default defineConfig({
   // level manifests and the runtime assets live outside the module graph, so the
   // packaged app opened a window and failed on its first fetch. The browser
   // build has always had this plugin; the Tauri build did not.
-  plugins: [echoDataPlugin({ repoRoot: fileURLToPath(new URL("../..", import.meta.url)) })],
+  plugins: [stripCrossorigin(), echoDataPlugin({ repoRoot: fileURLToPath(new URL("../..", import.meta.url)) })],
   resolve: {
     alias: [
       { find: /^@echo\/shared-contracts$/, replacement: fileURLToPath(new URL("../../packages/shared-contracts/src/index.ts", import.meta.url)) },
