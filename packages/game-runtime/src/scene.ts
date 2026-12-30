@@ -36,7 +36,7 @@ import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import type { SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { adoptMaps, blendGroundSets, setSurfaceMetres } from "./visuals/materials.js";
+import { adoptMaps, blendGroundSets, setSurfaceMetres, tintAdopted } from "./visuals/materials.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -275,6 +275,17 @@ export const buildScene = (
   adoptMaps(materials.sandCut, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.sandCutBox, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.strata, materialOverrides.cut, trimFor("cut", 0.75));
+  // The excavated scan measured at a saturation of 0.46 against the sand's 0.16 -
+  // nearly three times - at 44% below the sand's luminance, which is terracotta by
+  // the numbers and reads as clay in the pit. Halving the chroma to about 0.30 and
+  // lifting the luminance to about 0.24 gives dug sand that is still darker and
+  // warmer than the plateau without turning into a pottery interior. The multiplier
+  // is the ratio between the target and the scan's own means: the scan averages
+  // (0.321, 0.172, 0.085) in linear, and (0.321, 0.219, 0.145) is where it needs to
+  // be, so the tint is (1.00, 1.27, 1.71).
+  tintAdopted(materials.sandCut, [1, 1.27, 1.71]);
+  tintAdopted(materials.sandCutBox, [1, 1.27, 1.71]);
+  tintAdopted(materials.strata, [1, 1.27, 1.71]);
   // The pit floor is its own surface: dirt that has been dug, walked on and
   // swept, and darker than the sand it came out of because it is compacted and
   // holds its moisture. The second pass is the same scan turned ninety degrees,
@@ -306,6 +317,14 @@ export const buildScene = (
   // They share one palette, so a change between them reads as a change of
   // surface rather than a change of colour.
   const gravel = groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel");
+  // The apron's scan measures a saturation of 0.07 with its hue drifted to 44.6
+  // degrees, against sand at 0.16 and 32.1: low chroma plus a yellow shift is the
+  // recipe for concrete, and that is exactly what it looked like. Its luminance was
+  // only 17% below the sand's, so this was never a brightness problem and no trim
+  // could have fixed it. Matching the scan's channel ratios to the sand's needs
+  // (1.164, 1.014, 0.918), which leaves the apron 14% below the sand in luminance
+  // at the sand's own hue - gravel, not concrete.
+  tintAdopted(gravel.material, [1.164, 1.014, 0.918]);
   const mud = groundSet(materials.sand, materialOverrides.mud, 1.5, "mud");
   const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
   // The clearing's soil is the second set of the plateau's own material, not a

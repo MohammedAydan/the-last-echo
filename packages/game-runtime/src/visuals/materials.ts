@@ -471,6 +471,25 @@ export const blendGroundSets = (material: StandardMaterial, second: StandardMate
   material.update();
 };
 
+/**
+ * Tint an adopted scan to the palette it has to live in.
+ *
+ * A scan carries its own colour, and `adoptMaps` can only scale it: `trim` is one
+ * number, so it moves a scan up and down the brightness axis and cannot change its
+ * chroma or its hue at all. That is why a gravel scan measured at a saturation of
+ * 0.07 next to sand at 0.16 stayed grey through every trim it was given - a
+ * brightness fix cannot reach a chroma problem, and darkening it or lifting it only
+ * made the same grey brighter or darker.
+ *
+ * So the tint is a per-channel multiplier in linear light, derived from the ratio
+ * between the scan's mean channel values and the sand's. It is a measurement, not a
+ * preference: each entry names the two readings it came from.
+ */
+export const tintAdopted = (material: StandardMaterial, tint: Rgb): void => {
+  material.diffuse = new Color(tint[0], tint[1], tint[2]);
+  material.update();
+};
+
 export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined, trim = 0.58): void => {
   if (source === undefined) return;
   if (source.diffuseMap !== null) {
