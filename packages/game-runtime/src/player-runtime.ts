@@ -7,7 +7,6 @@
  */
 import type { Application, Entity } from "playcanvas";
 import {
-  CollisionWorld,
   PlayerController,
   IDLE_INPUT,
   FIXED_STEP_SECONDS,
@@ -22,8 +21,9 @@ import {
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
-import { climbExit, propBoxColliders, restingY, structureColliders, supersededColliders, temporaryAccess, wallColliders } from "@echo/support";
+import { climbExit } from "@echo/support";
 import { createPlayerBody, type PlayerBody } from "./visuals/player-body.js";
+import { buildPlayerWorld } from "./player/collision-world.js";
 
 /**
  * How the game is seen. First person is the game (the story bible calls it
@@ -107,76 +107,25 @@ export const createPlayerRuntime = (options: {
 }): PlayerRuntime => {
   const { app, canvas, level, camera, interactions, ground, surface } = options;
 
-  // The level's structures are the colliders: a centre, three half extents and
-  // the rotation they were drawn at, generated from the manifest rather than
-  // authored beside it. Twelve hand-written boxes covered this level's pit, its
-  // trench and one tent that had moved; twenty-seven structures and a hundred and
-  // nineteen props were walk-through geometry.
-  const structures = level.manifest.structures ?? [];
-  const structureCollision = structureColliders(structures);
-
-  // An authored box that a structure's footprint covers is a stale copy of that
-  // structure, not a second opinion: `tent_a_body` sits over the trench while
-  // `tent_a` is three metres away, so keeping both puts a wall where there is no
-  // tent and leaves the tent itself walkable. Whatever survives the audit is
-  // something no structure describes - a prop's own box, the pit rim - and it
-  // stays.
-  const audit = supersededColliders(structures, level.manifest.colliders ?? []);
-  const authored = audit.kept.map((collider) => ({
-    id: collider.id,
-    min: collider.min,
-    max: collider.max,
-    surface: collider.surface,
-  }));
-  // A cut is a hole with a floor and sides. The floor comes from the structure
-  // rectangle through the ground function; the sides are generated from the same
-  // rectangle here, so a new excavation cannot be dug without walls.
-  const walls = wallColliders(level.manifest.structures ?? []).map((box) => ({
-    id: box.id,
-    min: box.min,
-    max: box.max,
-    surface: "stone" as const,
-  }));
-  // A temporary way down into the excavation until the stone stairs land. It is
-  // generated from the level's own structure rectangle and it disappears on its
-  // own the moment the level contains the real stairs.
-  const access = temporaryAccess(level.manifest.structures ?? []).map((box) => ({
-    id: box.id,
-    min: box.min,
-    max: box.max,
-    surface: "stone" as const,
-  }));
-  // Props are colliders too, from the size each asset's GLB was measured at by
-  // `build:prop-bounds` and carried on its registry entry. The base of a prop is
-  // the surface it stands on, not the manifest's y, which is an offset above it:
-  // the same rule the renderer places them by.
-  const propCollision = propBoxColliders(
-    level.entities.map((entity) => ({
+  // One place assembles the collision world, and the tests call the same
+  // function: a test world built by hand is a test that can disagree with the
+  // game and still pass.
+  const built = buildPlayerWorld({
+    structures: level.manifest.structures ?? [],
+    colliders: level.manifest.colliders ?? [],
+    props: level.entities.map((entity) => ({
       id: entity.id,
       assetId: entity.asset.assetId,
-      position: [
-        entity.position[0],
-        restingY(entity.position[1], ground(entity.position[0], entity.position[2])),
-        entity.position[2],
-      ] as const,
+      position: entity.position,
       yaw: entity.yaw,
       scale: entity.scale ?? 1,
       ...(entity.asset.source !== "file" || entity.asset.bounds === undefined ? {} : { bounds: entity.asset.bounds }),
       ...(entity.asset.source !== "file" || entity.asset.boundsCentre === undefined ? {} : { boundsCentre: entity.asset.boundsCentre }),
     })),
-  );
-
-  // The colliders are obstacles: the level's structures, whatever the manifest
-  // still authors that no structure describes, the walls of every cut, and the
-  // temporary way in. The one shape that is not an obstacle is a heap: a spoil
-  // slope is ground you can climb, and it is passed as a ramp rather than as a
-  // box that would make it a wall.
-  const world = new CollisionWorld(
-    [...structureCollision.boxes, ...propCollision.boxes, ...authored, ...walls, ...access],
     ground,
-    surface,
-    { ramps: structureCollision.ramps },
-  );
+    ...(surface === undefined ? {} : { surface }),
+  });
+  const world = built.world;
 
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)
