@@ -173,3 +173,106 @@ jobs:
             apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
             apps/desktop/src-tauri/target/release/bundle/msi/*.msi
           retention-days: 14
+
+  # The packaged app has to be seen to open before it is offered to anyone.
+  # Two builds went out on "install it and tell me" and both came back black,
+  # and neither report could say whether the webview drew, the module loaded,
+  # or the process never got that far. This job installs the installer the job
+  # above just built, launches it, photographs the screen, and fails if the
+  # frame is one flat colour - the same test we would apply to any capture.
+  package-windows-smoke:
+    name: The installed build opens
+    needs: package-windows
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    concurrency:
+      group: windows-smoke-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installers
+          path: installers
+
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem installers -Recurse -Filter *setup.exe | Select-Object -First 1
+          if ($null -eq $setup) { throw "the artifact carries no setup.exe" }
+          Write-Host "installing $($setup.Name), $([math]::Round($setup.Length/1MB,1)) MB"
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          Write-Host "installer exited $($p.ExitCode)"
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\The Last Echo" -Filter *.exe -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notlike 'uninstall*' } | Select-Object -First 1
+          if ($null -eq $exe) { throw "nothing was installed under $env:LOCALAPPDATA\The Last Echo" }
+          Write-Host "installed $($exe.FullName), $([math]::Round($exe.Length/1MB,1)) MB"
+          "TLE_EXE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Launch it and photograph the window
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path reports | Out-Null
+          $proc = Start-Process -FilePath $env:TLE_EXE -PassThru `
+            -RedirectStandardOutput reports\stdout.txt -RedirectStandardError reports\stderr.txt
+          # Boot is about six seconds on a dev machine; a cold WebView2 start on
+          # a shared runner is the slow case, and the crash surface prints inside
+          # that window, so wait long enough to see it rather than to race it.
+          Start-Sleep -Seconds 35
+          $proc.Refresh()
+          if ($proc.HasExited) {
+            Write-Host "stdout:"; Get-Content reports\stdout.txt -ErrorAction SilentlyContinue
+            Write-Host "stderr:"; Get-Content reports\stderr.txt -ErrorAction SilentlyContinue
+            throw "the app exited before the window could be photographed, exit code $($proc.ExitCode)"
+          }
+          Write-Host "process $($proc.Id) alive, responding=$($proc.Responding)"
+          Write-Host "window handle $($proc.MainWindowHandle), title '$($proc.MainWindowTitle)'"
+          if ($proc.MainWindowHandle -eq 0) {
+            throw "the process is alive but created no window: nothing reached the point of drawing"
+          }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bmp.Save("$PWD\reports\window.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          Write-Host "photographed $($bmp.Width)x$($bmp.Height) of the screen"
+          $g.Dispose(); $bmp.Dispose()
+          $proc.CloseMainWindow() | Out-Null
+          Start-Sleep -Seconds 2
+          if (-not $proc.HasExited) { $proc.Kill() }
+
+      - name: Assert the window is not one flat colour
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          if (-not (Test-Path reports\window.png)) { throw "no photograph was taken" }
+          $bmp = [System.Drawing.Bitmap]::FromFile((Resolve-Path reports\window.png))
+          $counts = @{}
+          for ($y = 0; $y -lt $bmp.Height; $y += 4) {
+            for ($x = 0; $x -lt $bmp.Width; $x += 4) {
+              $c = $bmp.GetPixel($x, $y)
+              $key = "{0},{1},{2}" -f $c.R, $c.G, $c.B
+              if ($counts.ContainsKey($key)) { $counts[$key] += 1 } else { $counts[$key] = 1 }
+            }
+          }
+          $bmp.Dispose()
+          $sampled = ($counts.Values | Measure-Object -Sum).Sum
+          $top = @($counts.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 5)
+          Write-Host "sampled $sampled pixels, $($counts.Count) distinct colours"
+          foreach ($t in $top) { Write-Host ("  {0} appears {1} times" -f $t.Key, $t.Value) }
+          if ($counts.Count -lt 16) {
+            throw "the frame is one flat colour: $($counts.Count) distinct colours, dominant $($top[0].Key). The app did not draw."
+          }
+
+      - name: Upload the photograph and the app's own output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke
+          path: |
+            reports/window.png
+            reports/stdout.txt
+            reports/stderr.txt
+          if-no-files-found: warn
+          retention-days: 14
