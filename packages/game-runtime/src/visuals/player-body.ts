@@ -192,8 +192,10 @@ const createCloth = (app: Application): ClothLibrary => {
 export interface PlayerBody {
   readonly root: Entity;
   readonly partCount: number;
-  /** Meshes still drawn in first person: the arms, and only the arms. */
+  /** Meshes still drawn in first person: none, now that the arms are purpose-built. */
   readonly firstPersonPartCount: number;
+  /** The skin set the figure wears, so the first-person arms are the same person. */
+  readonly skin: StandardMaterial;
   update(pose: JointPose): void;
   /**
    * Hide everything the first-person camera is inside: torso, robe, legs,
@@ -236,10 +238,13 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
   // about that is particular to one pose or one pitch — it is the body being in
   // the way of its own eye.
   //
-  // So first person draws the arms and nothing else: no torso, no robe, no
-  // legs, no satchel, no head. Parts are hidden by default and the arm block
-  // opts in with `buildingArm`, which means a part added later is hidden until
-  // someone says otherwise, rather than drawn until someone notices.
+  // So first person draws nothing of this figure at all: no torso, no robe, no
+  // legs, no satchel, no head, and now no arms either. The arms used to be the
+  // exception, because a player with no hands is not a player; but an arm built
+  // to be read from three metres, seen from half of one, fills the bottom
+  // corners and has no hand at the end of it. `first-person-arms.ts` builds the
+  // pair for the distance they are actually seen from, and hangs them off the
+  // camera so a pitch cannot move them out of the frame.
   //
   // Known consequence, recorded here so a missing shadow in a later frame is
   // not a mystery: a disabled mesh is skipped by the shadow pass too, so the
@@ -247,7 +252,6 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
   // that with a shadow-only proxy — a capsule with castShadows on and no
   // renderable geometry — and that is a separate job, not done here.
   const hiddenInFirstPerson: Entity[] = [];
-  let buildingArm = false;
 
   const meshPart = (
     owner: Entity,
@@ -276,7 +280,7 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
       render.receiveShadows = true;
     }
     parts += 1;
-    if (!buildingArm) hiddenInFirstPerson.push(entity);
+    hiddenInFirstPerson.push(entity);
     return entity;
   };
 
@@ -457,9 +461,8 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
   );
 
   // --- arms ---------------------------------------------------------------
-  // The one block a first-person camera keeps: the arms are the only part of the
-  // figure that is not between the eye and the world.
-  buildingArm = true;
+  // Built for the third-person view, and hidden in first person: what the first
+  // person camera sees is `first-person-arms.ts`, hung off the camera.
   const arm = (side: "left" | "right"): { shoulder: Entity; elbow: Entity } => {
     const sign = side === "left" ? -1 : 1;
     const shoulder = joint(torso, `${side}-shoulder`, [sign * BODY.shoulderWidth, BODY.shoulderY, 0]);
@@ -516,7 +519,6 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
   };
   const leftArm = arm("left");
   const rightArm = arm("right");
-  buildingArm = false;
 
   // --- legs ---------------------------------------------------------------
   const leg = (side: "left" | "right"): { thigh: Entity; knee: Entity; ankle: Entity } => {
@@ -645,6 +647,7 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
     root,
     partCount: parts,
     firstPersonPartCount: parts - hiddenInFirstPerson.length,
+    skin: cloth.for("skin", 0.45, 0.3),
     update: (pose) => {
       joints.pelvis.setLocalPosition(0, BODY.hipY + pose.pelvisY, 0);
       joints.pelvis.setLocalEulerAngles(0, 0, pose.pelvisRoll * DEGREES);

@@ -24,6 +24,7 @@ import type { InteractionId } from "@echo/shared-contracts";
 import { climbExit } from "@echo/support";
 import { createPlayerBody, type PlayerBody } from "./visuals/player-body.js";
 import { buildPlayerWorld } from "./player/collision-world.js";
+import { createFirstPersonArms } from "./visuals/first-person-arms.js";
 
 /**
  * How the game is seen. First person is the game (the story bible calls it
@@ -161,6 +162,11 @@ export const createPlayerRuntime = (options: {
   const bodyHidden = new URLSearchParams(window.location.search).get("body") === "off";
   if (bodyHidden) body.setVisible(false);
 
+  // The player's own forearms, hung off the camera rather than the body: a
+  // camera-attached arm cannot leave the frame when the body pitches, which is
+  // the failure the body-attached one had at every look-down past 45 degrees.
+  const armRig = createFirstPersonArms(app, camera, body.skin);
+
   // Declared before the key handler that toggles it, and used by the api below:
   // one function, so a key press and a capture cannot disagree about the mode.
   let mode: ViewMode = "first";
@@ -170,6 +176,7 @@ export const createPlayerRuntime = (options: {
     mode = next;
     cameraDistance = THIRD_PERSON.distance;
     body.setFirstPerson(next === "first");
+    armRig.setVisible(next === "first");
   };
   const toggleMode = (): void => setMode(mode === "first" ? "third" : "first");
 
@@ -311,6 +318,7 @@ export const createPlayerRuntime = (options: {
     camera.setEulerAngles((pitch * 180) / Math.PI, (yaw * 180) / Math.PI, 0);
     // Close in and the figure fills the frame: hide it, exactly as first person does.
     body.setFirstPerson(cameraDistance < 1.1);
+    armRig.setVisible(cameraDistance < 1.1);
   };
 
   /**
@@ -352,6 +360,7 @@ export const createPlayerRuntime = (options: {
     const snapshot = controller.snapshot();
     camera.setEulerAngles((snapshot.pitch * 180) / Math.PI, (snapshot.yaw * 180) / Math.PI, 0);
     body.setFirstPerson(true);
+    armRig.setVisible(true);
   });
 
   const climb = (interactionId: InteractionId): boolean => {
