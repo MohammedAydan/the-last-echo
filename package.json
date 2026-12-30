@@ -27,6 +27,7 @@
     "tauri:dev": "pnpm --filter @echo/desktop tauri:dev",
     "walk": "tsx tools/capture/src/walk.ts",
     "shots": "tsx tools/capture/src/shots.ts",
+    "shots:player": "tsx tools/capture/src/player-shots.ts",
     "generate:audio": "tsx tools/audio/src/generate-audio.ts",
     "audio:check": "tsx tools/capture/src/audio-check.ts",
     "recorder:check": "tsx tools/capture/src/recorder-check.ts",
@@ -60,8 +61,7 @@
     "bench:babylon": "tsx tools/capture/src/babylon-run.ts",
     "bake:levels": "tsx tools/bake/src/bake-levels.ts",
     "check:bake": "tsx tools/bake/src/check-bake.ts",
-    "audio:refresh": "tsx tools/audio/src/refresh-audio-meta.ts",
-    "placement:audit": "tsx tools/placement/src/audit.ts"
+    "audio:refresh": "tsx tools/audio/src/refresh-audio-meta.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
