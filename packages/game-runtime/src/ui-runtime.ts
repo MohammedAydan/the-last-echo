@@ -47,6 +47,7 @@ export const DEFAULT_SETTINGS: UiSettings = {
   locale: "ar",
   uiScale: 1,
   reduceMotion: false,
+  quality: "full",
   highContrast: false,
 };
 
@@ -70,6 +71,12 @@ export interface UiRuntime {
   setLocale(locale: "ar" | "en"): void;
   /** Whether there is a save to continue, asked of the save runtime. */
   setHasSave(hasSave: boolean): void;
+  /**
+   * Which quality preset the player asked for. The renderer owns what a preset
+   * resolves to; the interface only owns the choice, and publishes it rather
+   * than reaching into a module it does not own.
+   */
+  quality(): "full" | "reduced" | "off";
   /**
    * The screen a failed boot lands on, in the player's language. `kind` picks
    * the string; the detail lines are kept as they came, because they are the
@@ -119,6 +126,10 @@ const loadSettings = (doc: Document): UiSettings => {
       uiScale: Math.min(1.6, Math.max(0.8, unit(merged.uiScale, DEFAULT_SETTINGS.uiScale))),
       reduceMotion: flag(merged.reduceMotion, DEFAULT_SETTINGS.reduceMotion),
       highContrast: flag(merged.highContrast, DEFAULT_SETTINGS.highContrast),
+      quality:
+        merged.quality === "full" || merged.quality === "reduced" || merged.quality === "off"
+          ? merged.quality
+          : DEFAULT_SETTINGS.quality,
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -370,6 +381,7 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     },
     setLoading: (step: string, progress: number | null) => loading?.setStep(step, progress),
     setHud,
+    quality: () => settings.quality,
     showError: (kind: "runtime" | "validation", lines: readonly string[]) => {
       errorState = { kind, lines };
       dispatch({ type: "failed" });
@@ -398,6 +410,7 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
 
   return {
     state: () => ({ ...state }),
+    quality: () => settings.quality,
     setScreen: (screen: UiScreen) => {
       state = { ...state, screen };
       // The same notification a dispatched transition sends. A screen set

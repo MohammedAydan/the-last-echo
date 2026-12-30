@@ -31,6 +31,9 @@ export interface UiStrings {
   readonly paused: string;
   readonly menu: string;
   readonly sectionVideo: string;
+  readonly qualityFull: string;
+  readonly qualityReduced: string;
+  readonly qualityOff: string;
   readonly sectionAudio: string;
   readonly sectionControls: string;
   readonly sectionInterface: string;
@@ -103,6 +106,9 @@ const AR: UiStrings = {
   paused: "وقفة",
   menu: "القائمة",
   sectionVideo: "الصورة",
+  qualityFull: "كامل",
+  qualityReduced: "مخفّف",
+  qualityOff: "مقفول",
   sectionAudio: "الصوت",
   sectionControls: "التحكم",
   sectionInterface: "الواجهة",
@@ -175,6 +181,9 @@ const EN: UiStrings = {
   paused: "Paused",
   menu: "Menu",
   sectionVideo: "Video",
+  qualityFull: "Full",
+  qualityReduced: "Reduced",
+  qualityOff: "Off",
   sectionAudio: "Audio",
   sectionControls: "Controls",
   sectionInterface: "Interface",

@@ -200,6 +200,8 @@ export interface UiSettingsValues {
   readonly uiScale: number;
   readonly reduceMotion: boolean;
   readonly highContrast: boolean;
+  /** Which quality preset the renderer should resolve. */
+  readonly quality: "full" | "reduced" | "off";
 }
 
 export interface SettingsScreen extends Screen {
@@ -260,8 +262,22 @@ export const createSettingsScreen = (
     createSwitch(doc, { label: strings.reduceMotion, checked: values.reduceMotion, onChange: (v) => onChange({ reduceMotion: v }), onLabel: strings.on, offLabel: strings.off }).element,
     createSwitch(doc, { label: strings.highContrast, checked: values.highContrast, onChange: (v) => onChange({ highContrast: v }), onLabel: strings.on, offLabel: strings.off }).element,
   );
+  // The video tab was a paragraph repeating the section's own name. It now
+  // carries the one thing the renderer asks the interface for: which quality
+  // preset to resolve. Three named states rather than a slider, because the
+  // renderer resolves a preset, not a number.
   const video = el(doc, "div");
-  video.append(el(doc, "p", "e-label", strings.sectionVideo));
+  video.append(
+    createTabs(doc, {
+      items: [
+        { id: "full", label: strings.qualityFull },
+        { id: "reduced", label: strings.qualityReduced },
+        { id: "off", label: strings.qualityOff },
+      ],
+      activeId: values.quality,
+      onSelect: (id) => onChange({ quality: id as "full" | "reduced" | "off" }),
+    }).element,
+  );
   const sections = [
     { id: "video", element: video },
     { id: "audio", element: audio },
