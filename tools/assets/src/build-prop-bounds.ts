@@ -74,10 +74,66 @@ interface GltfAccessor {
   min?: number[];
   max?: number[];
 }
+interface GltfNode {
+  mesh?: number;
+  children?: number[];
+  matrix?: number[];
+  translation?: number[];
+  rotation?: number[];
+  scale?: number[];
+}
 interface Gltf {
   meshes?: { primitives: { attributes: Record<string, number> }[] }[];
   accessors?: GltfAccessor[];
+  nodes?: GltfNode[];
+  scenes?: { nodes?: number[] }[];
+  scene?: number;
 }
+
+type Matrix = readonly number[];
+
+const IDENTITY: Matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+
+/**
+ * Column-major 4x4 multiply, the order glTF stores matrices in: element
+ * (row, column) is index `column * 4 + row`, and the translation is the last
+ * column. Everything below is one convention, which is the point — the first
+ * version of this mixed row-major reads with column-major writes and silently
+ * dropped every node translation, so a pier's seven sections measured as one.
+ */
+const multiply = (a: Matrix, b: Matrix): Matrix => {
+  const out = new Array<number>(16).fill(0);
+  for (let column = 0; column < 4; column += 1) {
+    for (let row = 0; row < 4; row += 1) {
+      let sum = 0;
+      for (let k = 0; k < 4; k += 1) sum += (a[k * 4 + row] ?? 0) * (b[column * 4 + k] ?? 0);
+      out[column * 4 + row] = sum;
+    }
+  }
+  return out;
+};
+
+const nodeMatrix = (node: GltfNode): Matrix => {
+  if (node.matrix !== undefined && node.matrix.length === 16) return node.matrix;
+  const [tx = 0, ty = 0, tz = 0] = node.translation ?? [];
+  const [qx = 0, qy = 0, qz = 0, qw = 1] = node.rotation ?? [];
+  const [sx = 1, sy = 1, sz = 1] = node.scale ?? [];
+  const rotation: Matrix = [
+    1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qz * qw), 2 * (qx * qz - qy * qw), 0,
+    2 * (qx * qy - qz * qw), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz + qx * qw), 0,
+    2 * (qx * qz + qy * qw), 2 * (qy * qz - qx * qw), 1 - 2 * (qx * qx + qy * qy), 0,
+    0, 0, 0, 1,
+  ];
+  const scale: Matrix = [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, 0, 0, 0, 1];
+  const translate: Matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, tx, ty, tz, 1];
+  return multiply(translate, multiply(rotation, scale));
+};
+
+const applyMatrix = (m: Matrix, point: readonly [number, number, number]): [number, number, number] => [
+  (m[0] ?? 0) * point[0] + (m[4] ?? 0) * point[1] + (m[8] ?? 0) * point[2] + (m[12] ?? 0),
+  (m[1] ?? 0) * point[0] + (m[5] ?? 0) * point[1] + (m[9] ?? 0) * point[2] + (m[13] ?? 0),
+  (m[2] ?? 0) * point[0] + (m[6] ?? 0) * point[1] + (m[10] ?? 0) * point[2] + (m[14] ?? 0),
+];
 
 /**
  * The mesh's bounding box from the POSITION accessors' own min/max.
@@ -90,18 +146,57 @@ export const measureGlb = (bytes: Buffer): { size: readonly [number, number, num
   const min: [number, number, number] = [Infinity, Infinity, Infinity];
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
   let found = 0;
-  for (const mesh of gltf.meshes ?? []) {
-    for (const primitive of mesh.primitives) {
-      const index = primitive.attributes["POSITION"];
-      const accessor = index === undefined ? undefined : gltf.accessors?.[index];
-      if (accessor?.min === undefined || accessor.max === undefined) continue;
-      for (let axis = 0; axis < 3; axis += 1) {
-        const low = accessor.min[axis] ?? Infinity;
-        const high = accessor.max[axis] ?? -Infinity;
-        min[axis] = Math.min(min[axis] ?? Infinity, low);
-        max[axis] = Math.max(max[axis] ?? -Infinity, high);
+  // The node hierarchy is part of the model. Reading the accessors alone measures
+  // the mesh in the frame it was authored in, and a `real_size` node that scales a
+  // generator down to its real dimensions then describes a box 1.6x too big — or,
+  // for a statue with a 0.01 node scale, an 83 m bounding box on a 0.54 m object.
+  // `--check` could not catch it, because it re-measured the same wrong way.
+  const visit = (nodeIndex: number, parent: Matrix): void => {
+    const node = gltf.nodes?.[nodeIndex];
+    if (node === undefined) return;
+    const world = multiply(parent, nodeMatrix(node));
+    if (node.mesh !== undefined) {
+      const mesh = gltf.meshes?.[node.mesh];
+      for (const primitive of mesh?.primitives ?? []) {
+        const index = primitive.attributes["POSITION"];
+        const accessor = index === undefined ? undefined : gltf.accessors?.[index];
+        if (accessor?.min === undefined || accessor.max === undefined) continue;
+        // The eight corners, transformed, bound the transformed box. Exact for a
+        // box under an affine map, and conservative in the general case.
+        for (let corner = 0; corner < 8; corner += 1) {
+          const point: [number, number, number] = [
+            (corner & 1) === 0 ? (accessor.min[0] ?? 0) : (accessor.max[0] ?? 0),
+            (corner & 2) === 0 ? (accessor.min[1] ?? 0) : (accessor.max[1] ?? 0),
+            (corner & 4) === 0 ? (accessor.min[2] ?? 0) : (accessor.max[2] ?? 0),
+          ];
+          const placed = applyMatrix(world, point);
+          for (let axis = 0; axis < 3; axis += 1) {
+            min[axis] = Math.min(min[axis] ?? Infinity, placed[axis] ?? 0);
+            max[axis] = Math.max(max[axis] ?? -Infinity, placed[axis] ?? 0);
+          }
+        }
+        found += 1;
       }
-      found += 1;
+    }
+    for (const child of node.children ?? []) visit(child, world);
+  };
+  const scene = gltf.scenes?.[gltf.scene ?? 0];
+  const roots = scene?.nodes ?? (gltf.nodes ?? []).map((_, index) => index);
+  for (const root of roots) visit(root, IDENTITY);
+  // A file with meshes but no nodes still describes something; measure it in its
+  // own frame rather than reporting no bounds at all.
+  if (found === 0) {
+    for (const mesh of gltf.meshes ?? []) {
+      for (const primitive of mesh.primitives) {
+        const index = primitive.attributes["POSITION"];
+        const accessor = index === undefined ? undefined : gltf.accessors?.[index];
+        if (accessor?.min === undefined || accessor.max === undefined) continue;
+        for (let axis = 0; axis < 3; axis += 1) {
+          min[axis] = Math.min(min[axis] ?? Infinity, accessor.min[axis] ?? Infinity);
+          max[axis] = Math.max(max[axis] ?? -Infinity, accessor.max[axis] ?? -Infinity);
+        }
+        found += 1;
+      }
     }
   }
   if (found === 0) return null;

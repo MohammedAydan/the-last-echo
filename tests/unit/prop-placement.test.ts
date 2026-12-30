@@ -193,7 +193,15 @@ const rule3 = (manifest: Manifest): Issue[] => {
       if (lower.id === upper.id) return false;
       const lowerTop = lower.position[1] + sizeOf(lower.asset)[1] * (lower.scale ?? 1);
       const gap = upper.position[1] - lowerTop;
-      if (gap > TOLERANCE || gap < -SUPPORT_BAND) return false;
+      if (gap > TOLERANCE) return false;
+      // The band's lower half exists because a staggered course stands a few
+      // centimetres proud and the bag above sinks into the gap. It only means
+      // something for a supporter tall enough to have a gap: a 4 cm plank lying
+      // flat is decking, not a pedestal, and a tool beside it is not stacked
+      // off it. Every sandbag is 0.13 m or taller, so no course bag changes.
+      const tallEnoughForTheBand = lowerTop - lower.position[1] >= SUPPORT_BAND;
+      if (gap < -SUPPORT_BAND) return false;
+      if (gap < 0 && !tallEnoughForTheBand) return false;
       const overlapX = Math.min(...xs(upper.id)) <= Math.max(...xs(lower.id)) && Math.max(...xs(upper.id)) >= Math.min(...xs(lower.id));
       const overlapZ = Math.min(...zs(upper.id)) <= Math.max(...zs(lower.id)) && Math.max(...zs(upper.id)) >= Math.min(...zs(lower.id));
       return overlapX && overlapZ;

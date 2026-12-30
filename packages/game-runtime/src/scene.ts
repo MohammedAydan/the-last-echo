@@ -552,6 +552,32 @@ export const buildScene = (
     if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return plateauHeight(x, z);
     return terrain === null ? 0 : terrain.heightAt(x, z);
   };
+  // The ground under a piece is not one number. A prop placed from the height at
+  // its centre bridges a ripple on one side and cuts into it on the other: the
+  // relief varies by up to 21 cm across a single dead trunk's footprint, and no
+  // manifest y can see that. Sample the four corners of the footprint as well as
+  // the centre and let the piece rest on the lowest of them, so it beds into the
+  // trough instead of hovering over it.
+  //
+  // A sample more than one step below the centre is not ground under the piece:
+  // it is the cut edge the piece stands beside, and the pit floor two metres
+  // down. The sandbag courses run along the pit rim, so without that guard every
+  // bag on the lip would drop into the excavation.
+  const FOOTPRINT_STEP = 0.35;
+  const restUnder = (x: number, z: number, halfWidth: number, halfDepth: number, yawDegrees: number): number => {
+    const centre = heightAt(x, z);
+    const yaw = (yawDegrees * Math.PI) / 180;
+    const cos = Math.cos(yaw);
+    const sin = Math.sin(yaw);
+    let low = centre;
+    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+      const dx = sx * halfWidth;
+      const dz = sz * halfDepth;
+      const sample = heightAt(x + dx * cos + dz * sin, z - dx * sin + dz * cos);
+      if (sample < low && centre - sample <= FOOTPRINT_STEP) low = sample;
+    }
+    return low;
+  };
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
@@ -611,17 +637,22 @@ export const buildScene = (
       const scale = entity.scale ?? 1;
       // y comes from the ground, not from the manifest: the plateau is flat at
       // zero but the far ground is real relief, and a prop placed at y = 0 out
-      // there floats or sinks.
+      // there floats or sinks. The height is the lowest the ground reaches under
+      // the piece, not the height at the point the piece happens to be centred
+      // on: see restUnder above.
+      const footprint = footprintOf(loaded, scale);
       loaded.setPosition(
         entity.position[0],
-        restingY(entity.position[1], heightAt(entity.position[0], entity.position[2])),
+        restingY(
+          entity.position[1],
+          restUnder(entity.position[0], entity.position[2], footprint.halfWidth, footprint.halfDepth, entity.yaw ?? 0),
+        ),
         entity.position[2],
       );
       {
         // The dark where the piece meets the sand. Sized from the piece's own
         // geometry, so a basket and a tent get patches of their own size, and
         // placed at the ground under it, which inside the dig is the pit floor.
-        const footprint = footprintOf(loaded, scale);
         contactPatches.add(
           [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
           contactPatchFor(footprint.halfWidth, footprint.halfDepth),
@@ -811,14 +842,34 @@ export const buildScene = (
   // change, not a level of detail: the geometry is identical.
   const rowSwitches: RowSwitch[] = [];
   const mergedRow = buildMergedRow(app, root, "merged-row:sandbag", rowBags);
+  // The cost harness asks which form the row was drawn in, because a draw count
+  // without it cannot say whether the switch was engaged. Published from the
+  // switch itself: what the frame was drawn from, not what was intended.
+  const publishRowMerge = (): void => {
+    const scope = globalThis as {
+      __ECHO_ROW_MERGE__?: { state: "near" | "merged"; segments: number; pieces: number };
+    };
+    const pieces = rowBags.reduce((count, bag) => count + (bag.enabled ? 1 : 0), 0);
+    if (mergedRow === null) {
+      scope.__ECHO_ROW_MERGE__ = { state: "near", segments: 0, pieces };
+      return;
+    }
+    scope.__ECHO_ROW_MERGE__ = {
+      state: mergedRow.enabled ? "merged" : "near",
+      segments: mergedRow.enabled ? mergedRow.children.length : 0,
+      pieces,
+    };
+  };
   if (mergedRow !== null) {
     rowSwitches.push(
       createRowSwitch({
         setNearVisible: (visible) => {
           for (const bag of rowBags) bag.enabled = visible;
+          publishRowMerge();
         },
         setMergedVisible: (visible) => {
           mergedRow.enabled = visible;
+          publishRowMerge();
         },
       }, rowPivots(rowBags), undefined, BAG_RADIUS),
     );
@@ -875,6 +926,11 @@ export const buildScene = (
     );
   }
   if (cameraPreset !== "edge") camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
+  // The pose a frame was drawn from is part of the measurement: two cost files
+  // without it are indistinguishable, and the two poses do not cost the same.
+  // Published here rather than read from the URL, so an unknown `?camera=` name
+  // reports the spawn it actually drew instead of the name it was given.
+  (globalThis as { __ECHO_CAMERA_POSE__?: string }).__ECHO_CAMERA_POSE__ = cameraPreset === "edge" ? "edge" : "spawn";
   root.addChild(camera);
 
   // Prints and dust come off the footstep event the player already fires, so the

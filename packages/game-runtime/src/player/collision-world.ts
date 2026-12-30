@@ -129,6 +129,11 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
   // until the courses are merged. The merge is a height field, so a heap stays a
   // heap and only stacked ground over an area becomes a wall.
   const steppable = input.props.filter((prop) => {
+    // Sandbags only. The merge is a height field, so any cluster of low props
+    // qualifies: three crates and a jug in the camp clearing were being merged
+    // into a second "wall" and given a collider nobody authored. A crate is a
+    // box you step over, not a course of bags.
+    if (!prop.assetId.includes("sandbag")) return false;
     const bounds = prop.bounds;
     if (bounds === undefined) return false;
     const scale = Number.isFinite(prop.scale) && prop.scale > 0 ? prop.scale : 1;
