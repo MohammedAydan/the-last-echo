@@ -2,42 +2,55 @@
  * DOM wiring shared by the browser dev entry and the Tauri shell. Both call
  * this, so the two builds run identical code against the same markup ids.
  */
-import { GameBootError, mountGame } from "./boot.js";
+import { GameBootError, mountGame, type GameHandle } from "./boot.js";
+import { createUiRuntime, type UiRuntime } from "./ui-runtime.js";
+import { compassBearing } from "./compass.js";
+import { speakerLabelAr } from "@echo/ui";
 
-const showError = (title: string, lines: readonly string[]): void => {
-  const panel = document.getElementById("echo-error");
-  if (panel === null) return;
-  panel.hidden = false;
-  panel.innerHTML = "";
-  const heading = document.createElement("h1");
-  heading.textContent = title;
-  panel.append(heading);
-  const list = document.createElement("ul");
-  for (const line of lines) {
-    const item = document.createElement("li");
-    item.textContent = line;
-    list.append(item);
-  }
-  panel.append(list);
+
+/** The commit the build was made from, when the build stamped one. */
+const buildLabel = (): string => {
+  const meta = document.querySelector('meta[name="echo-build"]')?.getAttribute("content");
+  return meta ?? "dev";
 };
 
-const startHud = (levelId: string, entityCount: number, frameCounter: () => number): void => {
-  const hud = document.getElementById("echo-hud");
-  if (hud === null) return;
-  hud.hidden = false;
-  let lastFrames = frameCounter();
-  let lastSample = performance.now();
+const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): number =>
   window.setInterval(() => {
-    const now = performance.now();
-    const frames = frameCounter();
-    const fps = ((frames - lastFrames) * 1000) / (now - lastSample);
-    lastFrames = frames;
-    lastSample = now;
-    hud.textContent = `${levelId} · ${entityCount} entities · ${fps.toFixed(1)} fps`;
-  }, 500);
-
-};
-
+    const snapshot = game.recorder?.snapshot();
+    const status = game.status;
+    if (debugLine) {
+      ui.hud.setStatus(`${status.levelId ?? "—"} · ${status.frameCount} f · ${snapshot?.recorder.state ?? "idle"}`);
+    }
+    // The readings the player gets. The bearing is the camera's own heading
+    // mapped to a compass: yaw 0 looks down -Z, which is north, so the bearing
+    // is the negative of the yaw in degrees.
+    // The camera's own heading, not the controller's: a capture poses the
+    // camera directly, so a bearing read from the movement code would report
+    // north in every frame the player never walked to.
+    const camera = game.app.root.findByName("player-camera");
+    // From the camera's forward vector, not from a yaw number: the sign of a
+    // yaw depends on which axis a convention calls zero, and a bearing that is
+    // 180 degrees out is worse than no bearing at all. atan2(x, -z) is zero when
+    // the camera looks down -Z, which is north, and 90 when it looks down +X.
+    const forward = camera?.forward;
+    // No camera means no heading. It does not mean north: a missing value that
+    // renders as a confident 000 would be believed.
+    const bearing = forward === undefined ? null : compassBearing(forward);
+    ui.setHud({
+      recorder: snapshot?.recorder.state ?? null,
+      bearingDegrees: bearing,
+      clipsHeld: snapshot?.clipsHeld ?? null,
+      clipsCapacity: snapshot?.clipsCapacity ?? null,
+      echoMs: snapshot?.echoMs ?? null,
+    });
+    const prompt = game.interaction?.prompt();
+    if (prompt === null || prompt === undefined) ui.hud.prompt.hide();
+    else {
+      ui.hud.prompt.show("E", prompt.ar);
+      ui.hud.subtitles.hide();
+    }
+    void speakerLabelAr;
+  }, 250);
 
 /**
  * `?debug=1`: one on-screen panel that answers "what is this frame running on"
@@ -133,19 +146,86 @@ export const startRuntime = (): void => {
 
   const params = new URLSearchParams(window.location.search);
   const requestedLevel = params.get("level");
-  // Capture mode is for screenshots: the HUD would be baked into the frame.
+  // Capture mode is for screenshots: the interface is driven explicitly through
+  // `?ui=<screen>` so a frame of a screen is the screen itself.
   const captureMode = params.has("capture");
+  const requestedScreen = params.get("ui");
+
+  let feed = 0;
+  const ui = createUiRuntime({
+    build: buildLabel(),
+    onStart: () => {
+      ui.setScreen("playing");
+      void canvas.requestPointerLock?.();
+    },
+    onResume: () => {
+      void canvas.requestPointerLock?.();
+    },
+    onPauseChange: (paused) => {
+      document.body.dataset["echoPaused"] = paused ? "true" : "false";
+    },
+    onSettingsChange: (settings) => {
+      // The settings are the game's, not the stylesheet's: every control that
+      // exists is applied to the system it names, here and at boot.
+      applySettingsToGame(settings);
+    },
+    onSelectClip: (index) => {
+      game?.recorder?.selectClip(index);
+    },
+  });
+
+  let game: GameHandle | null = null;
+
+  /**
+   * Applies the player's settings to the systems they describe.
+   *
+   * Called on every change and once when the game is ready, because the runtime
+   * does not exist yet while the title screen is up and a player can change the
+   * volume before pressing Begin.
+   */
+  // A function declaration, not a const arrow: the UI runtime calls
+  // onSettingsChange while it is being constructed, which is before a const
+  // assigned below it would exist.
+  function applySettingsToGame(settings: {
+    readonly master: number;
+    readonly music: number;
+    readonly sensitivity: number;
+    readonly invertY: boolean;
+    readonly subtitleSize: number;
+  }): void {
+    document.documentElement.style.setProperty("--e-subtitle-scale", String(settings.subtitleSize));
+    if (game === null) return;
+    game.audio.setMix({ master: settings.master, music: settings.music });
+    game.player?.controller.applySettings({
+      mouseSensitivity: settings.sensitivity,
+      invertY: settings.invertY,
+    });
+  }
+
   mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
-    .then((game) => {
-      if (!captureMode) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);
+    .then((handle) => {
+      game = handle;
+      ui.setScreen(captureMode ? (requestedScreen === null ? "playing" : (requestedScreen as never)) : "title");
+      // The feed runs in capture mode too: a capture of the HUD must be the
+      // HUD the player gets, prompt and all, not a HUD with its prompt missing.
+      // The status line is a development instrument: it is on only when the
+      // page asks for it, and off in every frame anyone is shown.
+      feed = startHudFeed(ui, handle, params.has("debug"));
+      applySettingsToGame(ui.settings());
+      // Whether there is anything to continue, asked of the save runtime rather
+      // than assumed: this was hard-coded false and the control never appeared.
+      void handle.save
+        .list()
+        .then((slots) => ui.setHasSave(slots.length > 0))
+        .catch(() => ui.setHasSave(false));
       // `?debug=1` opens it at boot, which is what the harness uses. F3 and the
       // backtick toggle it anywhere else, because the desktop build has no query
       // string to put a parameter in and the person who reports "still slow" is
       // running that build.
       const debugPanel = startDebugPanel(canvas, {
-        glRenderer: game.status.glRenderer,
-        drawCalls: () => game.app.stats.drawCallCount,
-        frameCount: () => game.status.frameCount,
+        glRenderer: handle.status.glRenderer,
+        drawCalls: () => handle.app.stats.drawCallCount,
+        frameCount: () => handle.status.frameCount,
       });
       if (params.has("debug")) debugPanel.setVisible(true);
       window.addEventListener("keydown", (event) => {
@@ -153,7 +233,8 @@ export const startRuntime = (): void => {
         event.preventDefault();
         debugPanel.toggle();
       });
-      if (game.status.warnings.length > 0) console.warn("level warnings", game.status.warnings);
+
+      if (handle.status.warnings.length > 0) console.warn("level warnings", handle.status.warnings);
     })
     .catch((error: unknown) => {
       if (error instanceof GameBootError) {
@@ -164,10 +245,15 @@ export const startRuntime = (): void => {
         const details = error.issues.length > 0
           ? error.issues.map((problem) => `${problem.path}: ${problem.message}`)
           : [error.message];
-        showError(error.issues.length > 0 ? "The level did not pass validation" : "The runtime could not load the level", details);
+        ui.showError(error.issues.length > 0 ? "validation" : "runtime", details);
         return;
       }
-      showError("The runtime failed to start", [String(error)]);
+      ui.showError("runtime", [String(error)]);
       console.error(error);
     });
+
+  window.addEventListener("beforeunload", () => {
+    if (feed !== 0) window.clearInterval(feed);
+    ui.dispose();
+  });
 };

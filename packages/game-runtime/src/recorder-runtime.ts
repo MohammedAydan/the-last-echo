@@ -25,9 +25,14 @@ import type { PlayerRuntime } from "./player-runtime.js";
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionResult } from "@echo/gameplay";
 import { soundsForInteraction } from "@echo/gameplay";
+import { createRecorderPanel } from "@echo/ui";
 
 export interface RecorderRuntimeSnapshot {
   readonly recorder: RecorderSnapshot;
+  /** What the resting HUD shows: clips held, the shelf's capacity, the echo. */
+  readonly clipsHeld: number;
+  readonly clipsCapacity: number;
+  readonly echoMs: number | null;
   readonly activePuzzle: string;
   readonly solved: readonly string[];
   readonly noises: readonly RecorderNoise[];
@@ -58,15 +63,8 @@ export interface RecorderRuntimeOptions {
   readonly document?: Document;
 }
 
-const PANEL_ID = "echo-recorder";
 /** How long a sound stays "recent" for the microphone path, in ms. */
 const MIC_WINDOW_MS = 450;
-
-const el = <K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, className?: string): HTMLElementTagNameMap[K] => {
-  const node = doc.createElement(tag);
-  if (className !== undefined) node.className = className;
-  return node;
-};
 
 export const createRecorderRuntime = (options: RecorderRuntimeOptions): RecorderRuntime => {
   const doc = options.document ?? document;
@@ -154,34 +152,30 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
   };
 
   // ---- panel ----
-  const panel = el(doc, "div", "recorder-panel");
-  panel.id = PANEL_ID;
-  const header = el(doc, "div", "recorder-header");
-  const stateLine = el(doc, "span", "recorder-state");
-  const meter = el(doc, "div", "recorder-meter");
-  const meterFill = el(doc, "div", "recorder-meter-fill");
-  meter.append(meterFill);
-  header.append(stateLine, meter);
-  const wave = el(doc, "canvas", "recorder-wave");
-  wave.width = 240;
-  wave.height = 48;
-  const analysis = el(doc, "div", "recorder-analysis");
-  const clipList = el(doc, "div", "recorder-clips");
-  const puzzleBox = el(doc, "div", "recorder-puzzle");
-  const feedbackLine = el(doc, "div", "recorder-feedback");
-  const helpLine = el(doc, "div", "recorder-help");
-  helpLine.textContent = "R تسجيل · P تشغيل عند المؤشر · F مرشح · ١-٤ اختيار مقطع · E تفاعل";
-  panel.append(header, wave, analysis, clipList, puzzleBox, feedbackLine, helpLine);
-  doc.body.append(panel);
-
-  const waveContext = wave.getContext("2d");
+  // The panel is a component from @echo/ui: same tokens, same controls as the
+  // menus. What it shows is built here, from the recorder's own snapshot.
+  const view = createRecorderPanel(doc, {
+    onSelectPuzzle: (id) => {
+      activePuzzle = id;
+      render();
+    },
+    onSelectClip: (index) => {
+      recorder.select(index);
+      render();
+    },
+    onChoose: (puzzleId, value) => {
+      answer(puzzleId, value);
+    },
+  });
+  view.setOpen(false);
+  doc.body.append(view.element);
 
   const stateLabel = (state: RecorderState): string => {
     switch (state) {
       case "arming":
-        return "بيستعد…";
+        return "بيستعد";
       case "recording":
-        return "بيسجّل…";
+        return "بيسجّل";
       case "captured":
         return "مسجّل";
       case "playing":
@@ -191,93 +185,45 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
     }
   };
 
-  const drawWave = (clips: readonly RecorderClip[], progress: number): void => {
-    if (waveContext === null) return;
-    waveContext.clearRect(0, 0, wave.width, wave.height);
-    waveContext.fillStyle = "rgba(201, 182, 143, 0.12)";
-    waveContext.fillRect(0, 0, wave.width, wave.height);
-    const latest = clips.at(-1);
-    waveContext.strokeStyle = "#c9b68f";
-    waveContext.lineWidth = 1.5;
-    waveContext.beginPath();
-    const bars = 60;
-    for (let index = 0; index < bars; index += 1) {
-      const seed = Math.sin((index + 1) * (latest?.peak ?? 0.4) * 12.9898) * 43758.5453;
-      const magnitude = Math.abs(seed - Math.floor(seed)) * (latest?.peak ?? 0.4) * (0.4 + progress * 0.6);
-      const x = (index / bars) * wave.width;
-      const height = Math.max(1, magnitude * wave.height);
-      waveContext.moveTo(x, wave.height / 2 - height / 2);
-      waveContext.lineTo(x, wave.height / 2 + height / 2);
-    }
-    waveContext.stroke();
-    if (progress > 0) {
-      waveContext.fillStyle = "rgba(224, 122, 95, 0.7)";
-      waveContext.fillRect(0, wave.height - 3, wave.width * progress, 3);
-    }
-  };
-
-  const renderPuzzle = (): void => {
-    puzzleBox.innerHTML = "";
-    const puzzle = ECHO_PUZZLES.find((candidate) => candidate.id === activePuzzle);
-    if (puzzle === undefined) return;
-    const tabs = el(doc, "div", "recorder-tabs");
-    for (const candidate of ECHO_PUZZLES) {
-      const tab = el(doc, "button", `recorder-tab${candidate.id === puzzle.id ? " is-active" : ""}`);
-      tab.textContent = `${candidate.titleAr}${puzzleSession.isSolved(candidate.id) ? " ✓" : ""}`;
-      tab.addEventListener("click", () => {
-        activePuzzle = candidate.id;
-        render();
-      });
-      tabs.append(tab);
-    }
-    puzzleBox.append(tabs);
-
-    const title = el(doc, "div", "recorder-puzzle-title");
-    const solved = puzzleSession.isSolved(puzzle.id);
-    title.textContent = `${puzzle.titleAr}${solved ? " ✓" : ""}`;
-    puzzleBox.append(title);
-
-    const clue = el(doc, "div", "recorder-clue");
-    clue.textContent = puzzle.alternatives.map((alternative) => `${alternative.channel === "text" ? "نص" : "مشهد"}: ${alternative.clue}`).join(" · ");
-    puzzleBox.append(clue);
-
-    for (const choice of puzzle.choices) {
-      const button = el(doc, "button", "recorder-choice");
-      button.textContent = choice.labelAr;
-      button.addEventListener("click", () => {
-        answer(puzzle.id, choice.value);
-      });
-      puzzleBox.append(button);
-    }
-  };
-
   const render = (): void => {
     const snapshot = recorder.snapshot();
-    stateLine.textContent = `${stateLabel(snapshot.state)} · ${snapshot.filter === "low" ? "منخفض" : snapshot.filter === "high" ? "مرتفع" : "متوسط"}`;
-    meterFill.style.width = `${Math.round(snapshot.level * 100)}%`;
-    drawWave(snapshot.clips, snapshot.recordingProgress);
-
-    const lines = [
-      `المقاطع: ${snapshot.clips.length}/${snapshot.capacity}`,
-      `الاتجاه: ${snapshot.state === "captured" ? "—" : "—"}`,
-      `زمن الارتداد: ${snapshot.echoDelayMs === null ? "—" : `${snapshot.echoDelayMs} مللي`}`,
-    ];
-    analysis.textContent = lines.join(" · ");
-
-    clipList.innerHTML = "";
-    snapshot.clips.forEach((clip, index) => {
-      const row = el(doc, "button", `recorder-clip${snapshot.selected === clip.id ? " is-selected" : ""}`);
-      row.textContent = `${clip.id} · ${clip.durationSeconds.toFixed(1)}ث · ${(clip.rms * 100).toFixed(0)}%`;
-      row.addEventListener("click", () => {
-        recorder.select(index);
-        render();
-      });
-      clipList.append(row);
+    const puzzle = ECHO_PUZZLES.find((candidate) => candidate.id === activePuzzle) ?? ECHO_PUZZLES[0];
+    view.render({
+      state: stateLabel(snapshot.state),
+      filter: snapshot.filter === "low" ? "منخفض" : snapshot.filter === "high" ? "مرتفع" : "متوسط",
+      level: snapshot.level,
+      progress: snapshot.recordingProgress,
+      clips: snapshot.clips.map((clip) => ({
+        id: clip.id,
+        label: `${clip.id} · ${clip.durationSeconds.toFixed(1)}ث · ${(clip.rms * 100).toFixed(0)}%`,
+        selected: snapshot.selected === clip.id,
+      })),
+      capacity: snapshot.capacity,
+      echo: snapshot.echoDelayMs === null ? "—" : `${snapshot.echoDelayMs} مللي`,
+      feedback: lastFeedback,
+      puzzles: ECHO_PUZZLES.map((candidate) => ({
+        id: candidate.id,
+        title: candidate.titleAr,
+        solved: puzzleSession.isSolved(candidate.id),
+      })),
+      activePuzzle: activePuzzle,
+      clue:
+        puzzle === undefined
+          ? ""
+          : puzzle.alternatives
+              .map((alternative) => `${alternative.channel === "text" ? "نص" : "مشهد"}: ${alternative.clue}`)
+              .join(" · "),
+      choices: (puzzle?.choices ?? []).map((choice) => ({ label: choice.labelAr, value: choice.value })),
+      help: [
+        { key: "R", label: "سجّل" },
+        { key: "P", label: "شغّل عند المؤشر" },
+        { key: "F", label: "فلتر" },
+        { key: "I", label: "الأدوات" },
+        { key: "E", label: "تفاعل" },
+      ],
     });
-
-    renderPuzzle();
-    feedbackLine.textContent = lastFeedback;
   };
+  render();
 
   // ---- actions ----
   const answer = (puzzleId: string, value: string): boolean => {
@@ -343,6 +289,12 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
         break;
       case "KeyP":
         playAtCrosshair();
+        break;
+      case "KeyI":
+        // The instrument: the calibration panel opens and closes here. The
+        // resting HUD carries what the mechanic needs at a glance, so the panel
+        // is a deliberate act rather than a permanent third of the screen.
+        view.setOpen(!view.isOpen());
         break;
       case "Digit1":
       case "Digit2":
@@ -445,14 +397,20 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
   render();
 
   const api: RecorderRuntime = {
-    snapshot: () => ({
-      recorder: recorder.snapshot(),
+    snapshot: () => {
+      const inner = recorder.snapshot();
+      return {
+      recorder: inner,
+      clipsHeld: inner.clips.length,
+      clipsCapacity: inner.capacity,
+      echoMs: inner.echoDelayMs,
       activePuzzle,
       solved: puzzleSession.solved(),
       noises: [...noises],
       lastFeedback,
-      panelText: panel.textContent ?? "",
-    }),
+      panelText: view.element.textContent ?? "",
+      };
+    },
     press: () => recorder.press(),
     release: () => recorder.release(),
     cycleFilter: () => {
@@ -479,7 +437,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       setRecorderInteractionHost(null);
-      panel.remove();
+      view.element.remove();
     },
   };
 

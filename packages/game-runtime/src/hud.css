@@ -19,20 +19,6 @@
         letter-spacing: 0.02em;
         pointer-events: none;
       }
-      #echo-error {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        align-content: center;
-        gap: 12px;
-        padding: 48px;
-        background: rgba(10, 8, 6, 0.94);
-        color: #e8ddc6;
-        font-family: system-ui, sans-serif;
-      }
-      #echo-error[hidden] { display: none; }
-      #echo-error h1 { margin: 0; font-size: 20px; font-weight: 600; }
-      #echo-error ul { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.6; }
 
 #echo-prompt {
   position: fixed;
@@ -119,3 +105,15 @@
         z-index: 20;
       }
       #echo-audio-gate.is-hidden { opacity: 0; }
+
+/* The runtime page chrome above is what the page had before the interface
+   package. The screens now come from @echo/ui; these ids stay in the document
+   because tools and hosts query them, and they stay invisible so there is only
+   ever one interface on screen. */
+#echo-hud, #echo-prompt { display: none !important; }
+/* The recorder's own panel is the mechanic's interface and is being ported to
+   the library; until it is, it is not shown beside the new one. Two interfaces
+   on one screen is worse than one that is not finished. */
+.recorder-panel, #echo-audio-gate { display: none !important; }
+/* The ported recorder panel is an @echo/ui surface and carries .e-recorder;
+   it needs no rule here, and an !important display would defeat `hidden`. */
