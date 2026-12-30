@@ -40,6 +40,14 @@ import { adoptMaps, blendGroundSets, setSurfaceMetres } from "./visuals/material
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
+
+
+// The exposure the tonemap is applied at. One scalar, deliberately: the scene's
+// linear radiance is what it is, and this is the one number that decides where
+// the frame sits on the curve. Chosen from the measured linear distribution
+// (docs/EXPOSURE_PROBE.md) rather than by eye.
+const SCENE_EXPOSURE = 0.7;
+
 export interface SceneEnvironment {
   readonly materials: MaterialLibrary;
   dispose(): void;
@@ -799,6 +807,7 @@ export const buildScene = (
           farClip,
         })
       : null;
+    app.scene.exposure = SCENE_EXPOSURE;
     frame.update();
     // The frame builds its own render pass in its constructor and `update()`
     // configures that one. `createRenderPass()` returns a second, separate pass
