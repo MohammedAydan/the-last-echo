@@ -137,6 +137,25 @@ describe("the slope the level has", () => {
     expect(end.y).toBeGreaterThan(top * 0.75);
   });
 
+  it("stops at the heap's sides instead of walking through the mound", () => {
+    const spoil = structures.find((spec) => spec.id === "spoil_main");
+    expect(spoil).toBeDefined();
+    const [cx, , cz] = spoil?.position ?? [0, 0, 0];
+    const halfX = (spoil?.size[0] ?? 0) / 2;
+    const halfZ = (spoil?.size[2] ?? 0) / 2;
+    // A ramp is a plane over the whole footprint, so without a face it is a
+    // surface with no sides: these two approaches walked straight through the
+    // mound at ground level and out the other side.
+    const fromHigh = walk([cx + halfX + 3, ground(cx + halfX + 3, cz), cz], Math.PI / 2, 4);
+    console.log(`spoil high side  from x ${(cx + halfX + 3).toFixed(2)} -> stopped x ${fromHigh.x.toFixed(2)} (heap edge ${(cx + halfX).toFixed(2)})`);
+    expect(fromHigh.x).toBeGreaterThan(cx + halfX);
+    expect(fromHigh.y).toBeLessThan(0.5);
+    const fromSide = walk([cx, ground(cx, cz + halfZ + 3), cz + halfZ + 3], 0, 4);
+    console.log(`spoil z side     from z ${(cz + halfZ + 3).toFixed(2)} -> stopped z ${fromSide.z.toFixed(2)} (heap edge ${(cz + halfZ).toFixed(2)})`);
+    expect(fromSide.z).toBeGreaterThan(cz + halfZ);
+    expect(fromSide.y).toBeLessThan(0.5);
+  });
+
   it("refuses a face steeper than the limit and admits one under it", () => {
     const steep = new CollisionWorld([], (x) => (x > 0 ? x * 3 : 0));
     const gentle = new CollisionWorld([], (x) => (x > 0 ? x * 0.125 : 0));

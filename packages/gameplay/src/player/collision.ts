@@ -21,6 +21,7 @@
  * bought for a problem the game does not have yet.
  */
 import type { SurfaceType } from "../audio/footsteps.js";
+import { STEP_HEIGHT } from "./movement.js";
 
 export interface Vec3Like {
   readonly 0: number;
@@ -210,11 +211,25 @@ export class CollisionWorld {
   /**
    * True when a vertical cylinder of `radius` from `feetY` to `feetY + height`
    * intersects any box. A small skin is subtracted so standing exactly on a
-   * surface does not count as a collision. Ramps are not obstacles: they are
-   * ground, and the player stands on them instead of being stopped by them.
+   * surface does not count as a collision.
+   *
+   * A ramp is ground, not an obstacle, and the player stands on it instead of
+   * being stopped by it - until the face in front of them is taller than a step.
+   * Without that second clause a ramp is a surface with no sides: the spoil heap
+   * is a plane over its whole footprint, so a player walking into it from the
+   * high end or from either side passed through the mound at ground level and out
+   * the other side, while the authored box it replaced would have stopped all
+   * three. Standing on the ramp still works, because there the surface is at the
+   * feet and the difference is nothing; walking up from the low end still works,
+   * because the rise per stride is 8 mm against a 350 mm step.
    */
   blocked(x: number, z: number, radius: number, feetY: number, height: number): boolean {
-    return this.blockingBox(x, z, radius, feetY, height) !== null;
+    if (this.blockingBox(x, z, radius, feetY, height) !== null) return true;
+    for (const ramp of this.rampList) {
+      if (!this.onRamp(ramp, x, z)) continue;
+      if (this.rampHeight(ramp, x, z) > feetY + STEP_HEIGHT) return true;
+    }
+    return false;
   }
 
   /**
