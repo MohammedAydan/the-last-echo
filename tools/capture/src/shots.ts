@@ -81,7 +81,46 @@ const from = Number(argument("from", "1"));
 // Post-processing is off by default on a software rasteriser; --post forces it
 // on so a capture shows what a GPU build looks like. Still not a hardware
 // measurement, only a picture.
-const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
+/**
+ * A boolean flag, because `--post` on its own is how it gets written.
+ *
+ * This was `argument("post", "0") === "1"`, which needs a value: the workflow
+ * passed a bare `--post` for years, argv[i+1] was the next flag, the comparison
+ * failed and postQuery came out empty. Every frame from that step was the
+ * camera's fallback rather than the compose pass, and nothing said so - post on
+ * and post off produced identical files. Accept both spellings, and the flag
+ * cannot be written the wrong way again.
+ */
+const flag = (name: string): boolean => {
+  const index = process.argv.indexOf(`--${name}`);
+  if (index < 0) return false;
+  const next = process.argv[index + 1];
+  return next === undefined || next.startsWith("--") ? true : next === "1";
+};
+const postQuery = flag("post") ? "&post=1" : "";
+/**
+ * Keep the recorder panel on screen. It is hidden by default because it belongs
+ * to the player's UI rather than to a place, and a frame of a viewpoint is a
+ * frame of the world. But it is also the game's core instrument and it is on by
+ * default in a real session, so a set that only ever shows the world without it
+ * is not showing what the player sees. --hud 1 keeps it, and a pair of frames
+ * with and without is worth more than either alone.
+ */
+const keepHud = argument("hud", "0") === "1";
+/**
+ * Hide the player's own figure, keeping the camera exactly where it was asked to
+ * stand.
+ *
+ * A first-person frame that shows a slab of white cloth or two enormous forearms
+ * has two possible owners: the figure's own body, or something in the scene
+ * behind it. One frame cannot say which, and the pair can only separate them if
+ * the camera does not move between the two. `?body=off` hides the body entity
+ * and leaves the runtime, and with it the camera control, in place. `?player=off`
+ * is not that: it removes the runtime, so the frames would differ by viewpoint as
+ * well as by body.
+ */
+const hideBody = argument("body", "1") === "0";
+const bodyQuery = hideBody ? "&body=off" : "";
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
@@ -115,7 +154,22 @@ interface Viewpoint {
  * the unit is in the name.
  */
 const VIEWPOINTS: readonly Viewpoint[] = [
+  // The pose the app opens on: the level's own spawn, camera at the spawn's
+  // rotation, which is pitch 0 looking along +z. It exists so a frame can be
+  // compared against one taken at another width: on flat ground a fixed screen
+  // row and a fixed forward distance are the same number when the pitch is zero,
+  // so a defect that keeps its row is screen-fixed and one that keeps its world
+  // length is not. The menu is not up here - capture mode does not draw it - and
+  // that is better for this question than a frame with panels over the ground.
+  { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, 7] },
   { name: "01-arrival", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [8, 0.6, 6] },
+  // The pose that shows what a player sees when they look at their own feet.
+  // It exists for the first-person arms: at level gaze the hands sit 41 degrees
+  // outside a 68 degree vertical field, so a level frame can only ever prove
+  // they are absent. Only a real downward pitch puts them in the picture, and a
+  // pitched camera is not the same thing as a player looking down, so the pitch
+  // goes through the same setEye the runtime uses.
+  { name: "25-look-down", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 0.1, 3], pitch: -60 },
   { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
   { name: "03-pit-edge", at: [11.5, 0.0], eyeAbove: 1.7, lookAt: [12, -2.2, 7], pitch: -19 },
   { name: "04-pit-floor", at: [15, 9.5], eyeAbove: 1.7, lookAt: [7, -1.6, 3.5], pitch: -4 },
@@ -187,7 +241,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
@@ -196,11 +250,82 @@ const main = async (): Promise<void> => {
     await page.waitForTimeout(1500);
     // The recorder panel belongs to the player's UI, not to a place: hide it so
     // a capture shows the level.
-    await page.evaluate(() => {
+    // keepHud has to cross into the page: page.evaluate serialises this
+    // function and runs it in the browser, where a closure over a Node-side
+    // constant does not exist. Passing it as an argument is the whole fix, and
+    // the first version of this failed in CI with "keepHud is not defined".
+    await page.evaluate((keep) => {
+      if (keep) return;
       for (const panel of Array.from(document.querySelectorAll(".recorder-panel"))) {
         (panel as HTMLElement).style.display = "none";
       }
+    }, keepHud);
+
+    // Whether the body really is hidden, read from the entity rather than from
+    // the query string. A control that quietly kept the figure would look like
+    // a scene problem in the pair, which is the opposite of its job.
+    const bodyState = await page.evaluate(() => {
+      const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const body = app?.root?.findByName?.("player-body");
+      return {
+        query: new URLSearchParams(location.search).get("body"),
+        found: body !== undefined && body !== null,
+        enabled: body?.enabled ?? null,
+      };
     });
+    console.log(`player body: ${JSON.stringify(bodyState)}`);
+
+    // Which pipeline this page is actually running.
+    //
+    // A capture taken without the compose pass is a frame of a pipeline the game
+    // does not ship, and the flag that is supposed to guarantee it is invisible
+    // in the output: post on and post off produced byte-identical frames on this
+    // runner, so the flag alone proves nothing. scene.ts sets the camera's
+    // toneMapping to TONEMAP_NONE_VALUE (6) only when it has built a CameraFrame,
+    // and the camera's own tonemap is ACES (4) when it has not - so this reads
+    // the renderer's own state instead of trusting the query string.
+    const pipeline = await page.evaluate(() => {
+      const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const camera = app?.root?.findByName?.("player-camera");
+      return {
+        search: location.search,
+        toneMapping: camera?.camera?.toneMapping ?? null,
+        exposure: app?.scene?.exposure ?? null,
+        hasFrame: camera?.camera?.framePasses !== undefined ? (camera.camera.framePasses ?? []).length : null,
+      };
+    });
+    console.log(`pipeline: ${JSON.stringify(pipeline)}`);
+
+    // Which material the ground is actually drawn with, from the renderer rather
+    // than from a colour statistic. A pale surface can be a wrong albedo, a wrong
+    // material on the wrong mesh, or a fallback; naming the material the frame
+    // drew is the only one of those three that a measurement cannot infer.
+    const groundDraws = await page.evaluate(() => {
+      const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const found: { entity: string; material: string | null; mesh: string | null }[] = [];
+      const interesting = /ground|clipmap|strata|level|slab|ring|scatter|cut|structure|matte|stone|floor|sand|wall/i;
+      // Iterative on purpose. A recursive arrow inside this callback is rewritten
+      // by the bundler's keep-names pass into `__name(walk, "walk")`, and `__name`
+      // does not exist in the page: the first CI run of the recursive version died
+      // with "ReferenceError: __name is not defined" and lost every frame of the
+      // run. A stack has no name for the bundler to keep.
+      const stack: any[] = app?.root === undefined ? [] : [app.root];
+      while (stack.length > 0) {
+        const node = stack.pop();
+        const instances = node?.render?.meshInstances;
+        if (Array.isArray(instances)) {
+          for (const instance of instances) {
+            const material = instance?.material?.name ?? null;
+            if (interesting.test(node.name ?? "") || (material !== null && interesting.test(material))) {
+              found.push({ entity: node.name ?? "", material, mesh: instance?.mesh?.name ?? null });
+            }
+          }
+        }
+        for (const child of node?.children ?? []) stack.push(child);
+      }
+      return { count: found.length, draws: found.slice(0, 64) };
+    });
+    console.log(`ground draws: ${JSON.stringify(groundDraws)}`);
 
     // Which renderer produced this frame. Without it a software capture and a
     // hardware capture print the same table and cannot be told apart.

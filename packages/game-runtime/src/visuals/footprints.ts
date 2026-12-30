@@ -22,6 +22,8 @@
  */
 import { Entity, MeshInstance, type Application, type StandardMaterial } from "playcanvas";
 import { meshEntity } from "./mesh.js";
+import { SEED_CAPACITY, type SeededMark } from "./ground-marks.js";
+import { createPrintSlots } from "./print-slots.js";
 
 /** The step event the player controller fires. Read structurally: this file does not own that contract. */
 export interface FootstepLike {
@@ -100,10 +102,10 @@ export const fanAlpha = (target: Float32Array, vertexBase: number, segments: num
   for (let segment = 1; segment <= segments + 1; segment += 1) target[(vertexBase + segment) * stride] = 0;
 };
 
-/** Indices for one print slot: the sole fan, then the heel fan. */
-const printIndices = (): number[] => {
+/** Indices for `slots` print slots: the sole fan, then the heel fan. */
+const printIndices = (slots: number): number[] => {
   const indices: number[] = [];
-  for (let slot = 0; slot < PRINT_CAPACITY; slot += 1) {
+  for (let slot = 0; slot < slots; slot += 1) {
     const base = slot * PRINT_VERTS;
     for (let segment = 0; segment < SOLE_SEGMENTS; segment += 1) indices.push(base, base + 1 + segment, base + 2 + segment);
     const heel = base + SOLE_SEGMENTS + 2;
@@ -192,6 +194,75 @@ interface Puff {
   readonly discs: { readonly ox: number; readonly oz: number; readonly rise: number; readonly size: number; readonly phase: number }[];
 }
 
+/**
+ * Writes the seeded marks into the print buffers, and returns how many it wrote.
+ *
+ * Pure and exported because this is the code that was wrong and invisible: the
+ * alpha of a seeded mark was written into the colour buffer with `fanAlpha` at a
+ * stride of four, which puts a single alpha value at `base * 4` - the red
+ * channel - and leaves the real alpha at `base * 4 + 3` at zero. Every seeded
+ * mark was drawn fully transparent, and no live print ever showed it because the
+ * walking path builds a separate one-alpha-per-vertex array and writes the alpha
+ * channel itself.
+ *
+ * The rule this function keeps: colour is written only where it belongs. Red,
+ * green and blue stay at one, the alpha channel gets the mark's alpha at the
+ * centre and zero at the rim, and a groove or a patch leaves its heel fan empty.
+ */
+export const writeSeedMarks = (
+  positions: Float32Array,
+  colors: Float32Array,
+  marks: readonly SeededMark[],
+  groundUnder: (x: number, z: number, right: readonly [number, number], forward: readonly [number, number]) => number,
+): number => {
+  const fanInto = (
+    slot: number,
+    x: number,
+    z: number,
+    right: readonly [number, number],
+    forward: readonly [number, number],
+    halfWidth: number,
+    halfLength: number,
+    alpha: number,
+    segments: number,
+    offset: number,
+  ): void => {
+    const base = slot * PRINT_VERTS + offset;
+    const y = groundUnder(x, z, right, forward) + 0.009;
+    fan(positions, [x, y, z], right, forward, halfWidth, halfLength, segments, base);
+    for (let vertex = 0; vertex <= segments + 1; vertex += 1) {
+      colors[(base + vertex) * 4 + 3] = vertex === 0 ? alpha : 0;
+    }
+  };
+
+  let written = 0;
+  for (const mark of marks) {
+    const slot = written;
+    if (mark.kind === "boot") {
+      const rad = (mark.yaw * Math.PI) / 180;
+      const forward: readonly [number, number] = [Math.sin(rad), Math.cos(rad)];
+      const right: readonly [number, number] = [Math.cos(rad), -Math.sin(rad)];
+      fanInto(slot, mark.x + forward[0] * 0.03, mark.z + forward[1] * 0.03, right, forward, SOLE_HALF_WIDTH, SOLE_HALF_LENGTH, mark.alpha, SOLE_SEGMENTS, 0);
+      fanInto(slot, mark.x - forward[0] * HEEL_BACK, mark.z - forward[1] * HEEL_BACK, right, forward, HEEL_HALF_WIDTH, HEEL_HALF_LENGTH, mark.alpha * 0.8, HEEL_SEGMENTS, SOLE_SEGMENTS + 2);
+    } else if (mark.kind === "drag") {
+      const rad = (mark.yaw * Math.PI) / 180;
+      const forward: readonly [number, number] = [Math.sin(rad), Math.cos(rad)];
+      const right: readonly [number, number] = [Math.cos(rad), -Math.sin(rad)];
+      fanInto(slot, mark.x, mark.z, right, forward, mark.width / 2, mark.length / 2, mark.alpha, SOLE_SEGMENTS, 0);
+      for (let vertex = 0; vertex < HEEL_SEGMENTS + 2; vertex += 1) {
+        colors[(slot * PRINT_VERTS + SOLE_SEGMENTS + 2 + vertex) * 4 + 3] = 0;
+      }
+    } else {
+      fanInto(slot, mark.x, mark.z, [1, 0], [0, 1], mark.radius, mark.radius, mark.alpha, SOLE_SEGMENTS, 0);
+      for (let vertex = 0; vertex < HEEL_SEGMENTS + 2; vertex += 1) {
+        colors[(slot * PRINT_VERTS + SOLE_SEGMENTS + 2 + vertex) * 4 + 3] = 0;
+      }
+    }
+    written += 1;
+  }
+  return written;
+};
+
 export interface FootprintLayerOptions {
   readonly app: Application;
   readonly root: Entity;
@@ -201,11 +272,20 @@ export interface FootprintLayerOptions {
   readonly camera: Entity;
   readonly printMaterial: StandardMaterial;
   readonly dustMaterial: StandardMaterial;
+  /**
+   * Marks that were there before the player arrived. They occupy their own
+   * slots at the front of the buffer, the walking ring never overwrites them,
+   * and they never fade: a camp that has been worked for weeks does not tidy
+   * itself up while the player stands still.
+   */
+  readonly seed?: readonly SeededMark[];
 }
 
 export interface FootprintLayer {
-  /** How many prints are alive right now. */
+  /** How many prints are alive right now, seeded marks excluded. */
   readonly prints: number;
+  /** How many marks were seeded into the ground at build time. */
+  readonly seeded: number;
   /** How many dust puffs are alive right now. */
   readonly puffs: number;
   /** Draw calls this layer adds: one for the prints, one for the dust. */
@@ -219,11 +299,16 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
   const { app, root, heightAt, camera } = options;
   let now = 0;
 
-  const prints = buildSoft(app, root, "footprints", options.printMaterial, PRINT_CAPACITY * PRINT_VERTS, printIndices());
+  const seed = options.seed ?? [];
+  const seedCount = Math.min(seed.length, SEED_CAPACITY);
+  // Seeds take the front of the buffer and the ring gets the rest: one mesh, one
+  // draw, and no way for a footstep to erase a mark somebody made last week.
+  const slotRing = createPrintSlots(seedCount, PRINT_CAPACITY);
+  const slots = slotRing.total;
+  const prints = buildSoft(app, root, "footprints", options.printMaterial, slots * PRINT_VERTS, printIndices(slots));
   const dust = buildSoft(app, root, "footstep-dust", options.dustMaterial, PUFF_CAPACITY * PUFF_VERTS, puffIndices());
 
-  const ring: (Print | null)[] = new Array(PRINT_CAPACITY).fill(null);
-  let nextPrint = 0;
+  const ring: (Print | null)[] = new Array(slots).fill(null);
   let livePrints = 0;
   let totalPrints = 0;
   let leftFoot = false;
@@ -242,6 +327,15 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
     }
     return high;
   };
+
+  // The marks that were already there. Written once, at build time, into the
+  // front of the buffer; the walking ring starts after them and never reaches
+  // back. The writer is a pure function so a test can read what it wrote.
+  const seededCount = writeSeedMarks(prints.positions, prints.colors, seed.slice(0, SEED_CAPACITY), groundUnder);
+  if (seededCount > 0) {
+    prints.mesh.setPositions(prints.positions);
+    prints.mesh.setColors(prints.colors, 4);
+  }
 
   const onStep = (step: FootstepLike): void => {
     const x = step.position[0] ?? 0;
@@ -262,7 +356,7 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
     const y = groundUnder(fx, fz, right, forward);
 
     if (PRINT_SURFACES.has(step.surface)) {
-      const slot = nextPrint;
+      const slot = slotRing.next();
       const base = slot * PRINT_VERTS;
       fan(
         prints.positions,
@@ -288,7 +382,6 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
       fanAlpha(unit, 0, SOLE_SEGMENTS, 0.9);
       fanAlpha(unit, SOLE_SEGMENTS + 2, HEEL_SEGMENTS, 0.72);
       ring[slot] = { born: now, unit };
-      nextPrint = (nextPrint + 1) % PRINT_CAPACITY;
       livePrints = Math.min(PRINT_CAPACITY, livePrints + 1);
       totalPrints += 1;
       prints.mesh.setPositions(prints.positions);
@@ -315,7 +408,9 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
   };
 
   const writePrints = (): void => {
-    for (let slot = 0; slot < PRINT_CAPACITY; slot += 1) {
+    // Seeded slots are written once, at build time, and never again: they have
+    // no birth, so there is nothing to fade.
+    for (let slot = slotRing.liveRegion[0]; slot < slotRing.liveRegion[1]; slot += 1) {
       const print = ring[slot] ?? null;
       const base = slot * PRINT_VERTS;
       if (print === null) {
@@ -393,6 +488,9 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
   return {
     get prints() {
       return livePrints;
+    },
+    get seeded() {
+      return seededCount;
     },
     get puffs() {
       return livePuffs;

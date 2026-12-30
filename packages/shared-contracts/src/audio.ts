@@ -855,6 +855,21 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     loop: true,
   },
   {
+    // Metal had no bed of its own and shared wood's, so a crate and the generator
+    // were the same object underfoot. Sixteen strides of the five real metal
+    // takes, sequenced at a 0.52 s stride with ±2.5 dB and ±40 cents per step,
+    // then folded 150 ms so the loop wraps audio into audio. Edited from
+    // recordings, not synthesised.
+    id: event("audio.surface.metal_walk"),
+    bus: "ambience",
+    variants: [asset("audio.surface.metal_walk_cc0")],
+    gainDb: -15,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
     id: event("audio.surface.stone_walk"),
     bus: "ambience",
     variants: [asset("audio.surface.stone_walk_ccby")],

@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { bakeSunIntoEquirect, compressSkyHighlights, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -557,9 +557,27 @@ const loadSkyTextures = async (
   // darkening and a continuous aureole, baked before the cubemap exists, so the
   // falloff is a curve by construction and the brightest thing in the frame is
   // subject to the same fold and the same compose pass as the rest of it.
-  const sunlit = folded === null
+  // Hue that changes with altitude, and the sun's glow spread along the
+  // horizon: both edits to the linear texture, both before the cubemap exists.
+  const graded = folded === null
     ? null
-    : bakeSunIntoEquirect(folded.bytes, skyboxPre.width, skyboxPre.height, {
+    : gradeSky(folded.bytes, skyboxPre.width, skyboxPre.height, { direction: sunDirection() });
+  // Cirrus over the drawn sky: multiplicative, masked away from the horizon,
+  // and carrying no colour of its own, so it is lit by whatever hour the sky is.
+  const cloudy = graded === null
+    ? null
+    : compositeCirrus(graded.bytes, skyboxPre.width, skyboxPre.height);
+  (globalThis as { __ECHO_SKY_CIRRUS__?: unknown }).__ECHO_SKY_CIRRUS__ = cloudy === null
+    ? null
+    : {
+        detailBefore: cloudy.detailBefore,
+        detailAfter: cloudy.detailAfter,
+        stepsBefore: cloudy.stepsBefore,
+        stepsAfter: cloudy.stepsAfter,
+      };
+  const sunlit = cloudy === null
+    ? null
+    : bakeSunIntoEquirect(cloudy.bytes, skyboxPre.width, skyboxPre.height, {
         direction: sunDirection(),
         horizonLuminance: 0.88,
       });
@@ -746,6 +764,13 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     if (Math.hypot(position.x - budgetCentre.x, position.z - budgetCentre.z) < 20) return;
     budgetCentre = position.clone();
     shadows.update();
+  });
+
+  // The row switches are the cheapest thing in the frame: one distance to the
+  // nearest bag per row, and a change only when the answer flips.
+  app.on("update", () => {
+    const position = scene.camera.getPosition();
+    for (const row of scene.rowSwitches) row.update(position);
   });
 
   app.start();

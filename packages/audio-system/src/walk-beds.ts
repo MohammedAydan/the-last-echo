@@ -19,7 +19,7 @@ export const WALK_BEDS: Readonly<Partial<Record<SurfaceType, AudioEventId>>> = {
   debris: "audio.surface.debris_walk" as AudioEventId,
   gravel: "audio.surface.gravel_walk" as AudioEventId,
   wood: "audio.surface.wood_metal_walk" as AudioEventId,
-  metal: "audio.surface.wood_metal_walk" as AudioEventId,
+  metal: "audio.surface.metal_walk" as AudioEventId,
 };
 
 /** How long the bed takes to come up, and how long it holds after the last step. */

@@ -49,7 +49,7 @@
 import { Color, Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, StandardMaterial, Vec2, type Application, type Material, type RenderComponent } from "playcanvas";
 import type { JointPose } from "@echo/gameplay";
 import { colourTexture, normalTexture, sampleField, type Rgb } from "./textures.js";
-import { loft, type SurfaceMesh } from "./loft.js";
+import { handSurface, loft, type SurfaceMesh } from "./loft.js";
 
 export const BODY = {
   height: 1.78,
@@ -119,7 +119,11 @@ const CLOTH: Readonly<Record<string, ClothSpec>> = {
   // Work trousers: dust-coloured, coarse, and visibly not the shirt.
   trousers: { base: [96, 90, 72], variation: 0.18, threads: 20, slub: 0.7, gloss: 0.14, normalStrength: 2.8 },
   boots: { base: [54, 41, 31], variation: 0.3, threads: 1, slub: 1, gloss: 0.42, normalStrength: 1.4, height: leather },
-  skin: { base: [182, 142, 112], variation: 0.08, threads: 1, slub: 0.2, gloss: 0.34, normalStrength: 0.5, height: skin },
+  // Skin reads as a flat gradient at arm's length, which is what made the first
+  // hand look like a painted tube. It needs tone variation, not pores: the map
+  // repeats every 9 cm, so any detail finer than that is invisible and only the
+  // mottling between tones survives.
+  skin: { base: [182, 142, 112], variation: 0.14, threads: 1, slub: 0.45, gloss: 0.34, normalStrength: 1.1, height: skin },
   hair: { base: [26, 21, 18], variation: 0.35, threads: 40, slub: 1, gloss: 0.3, normalStrength: 2.4 },
   satchel: { base: [88, 64, 43], variation: 0.3, threads: 1, slub: 1, gloss: 0.3, normalStrength: 1.6, height: leather },
 };
@@ -188,7 +192,13 @@ const createCloth = (app: Application): ClothLibrary => {
 export interface PlayerBody {
   readonly root: Entity;
   readonly partCount: number;
+  /** Meshes still drawn in first person: the arms, and only the arms. */
+  readonly firstPersonPartCount: number;
   update(pose: JointPose): void;
+  /**
+   * Hide everything the first-person camera is inside: torso, robe, legs,
+   * satchel and head. The arms stay, so the player still has hands.
+   */
   setFirstPerson(firstPerson: boolean): void;
   setVisible(visible: boolean): void;
   dispose(): void;
@@ -219,6 +229,26 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
 
   let parts = 0;
 
+  // A first-person camera sits inside the figure, and every part of it that the
+  // camera is inside is drawn in front of the lens: at the spawn viewpoint the
+  // chest and the robe fill the bottom half of the frame from edge to edge, so
+  // a player looking at their feet sees a white dome instead of sand. Nothing
+  // about that is particular to one pose or one pitch — it is the body being in
+  // the way of its own eye.
+  //
+  // So first person draws the arms and nothing else: no torso, no robe, no
+  // legs, no satchel, no head. Parts are hidden by default and the arm block
+  // opts in with `buildingArm`, which means a part added later is hidden until
+  // someone says otherwise, rather than drawn until someone notices.
+  //
+  // Known consequence, recorded here so a missing shadow in a later frame is
+  // not a mystery: a disabled mesh is skipped by the shadow pass too, so the
+  // player casts no shadow while the camera is first person. Most games solve
+  // that with a shadow-only proxy — a capsule with castShadows on and no
+  // renderable geometry — and that is a separate job, not done here.
+  const hiddenInFirstPerson: Entity[] = [];
+  let buildingArm = false;
+
   const meshPart = (
     owner: Entity,
     name: string,
@@ -246,6 +276,7 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
       render.receiveShadows = true;
     }
     parts += 1;
+    if (!buildingArm) hiddenInFirstPerson.push(entity);
     return entity;
   };
 
@@ -426,6 +457,9 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
   );
 
   // --- arms ---------------------------------------------------------------
+  // The one block a first-person camera keeps: the arms are the only part of the
+  // figure that is not between the eye and the world.
+  buildingArm = true;
   const arm = (side: "left" | "right"): { shoulder: Entity; elbow: Entity } => {
     const sign = side === "left" ? -1 : 1;
     const shoulder = joint(torso, `${side}-shoulder`, [sign * BODY.shoulderWidth, BODY.shoulderY, 0]);
@@ -455,30 +489,34 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
           { y: 0.02, rx: 0.046, rz: 0.048 },
           { y: -0.06, rx: 0.048, rz: 0.05 },
           { y: -0.16, rx: 0.04, rz: 0.042 },
-          { y: -BODY.foreArm, rx: 0.032, rz: 0.034 },
+          // A rolled cuff: the sleeve widens and then ends, instead of stopping
+          // at the wrist as a band of the same width as the arm.
+          { y: -BODY.foreArm + 0.03, rx: 0.037, rz: 0.039 },
+          { y: -BODY.foreArm, rx: 0.04, rz: 0.041 },
         ],
         14,
       ),
       cloth.for("shirt", 0.3, 0.28),
     );
-    meshPart(
+    // The hand is its own geometry module: a palm, four curling fingers and a
+    // thumb merged into one mesh, so the silhouette changed and the draw calls
+    // did not.
+    const hand = meshPart(
       elbow,
       `${side}-hand`,
-      loft(
-        [
-          { y: -BODY.foreArm - 0.005, rx: 0.032, rz: 0.026 },
-          { y: -BODY.foreArm - 0.05, rx: 0.042, rz: 0.028 },
-          { y: -BODY.foreArm - 0.12, rx: 0.036, rz: 0.024 },
-          { y: -BODY.foreArm - 0.17, rx: 0.022, rz: 0.016 },
-        ],
-        12,
-      ),
+      // The thumb is built on the *outward* edge, and the hand is then turned a
+      // quarter turn so the palm faces the thigh. That puts the palm inward and
+      // the thumb forward, which is how a hand hangs — the alternative, a palm
+      // facing forward, is what made the old raised pose read as "hands up".
+      handSurface(-BODY.foreArm, side === "left" ? -1 : 1),
       cloth.for("skin", 0.25, 0.19),
     );
+    hand.setLocalEulerAngles(0, side === "left" ? -90 : 90, 0);
     return { shoulder, elbow };
   };
   const leftArm = arm("left");
   const rightArm = arm("right");
+  buildingArm = false;
 
   // --- legs ---------------------------------------------------------------
   const leg = (side: "left" | "right"): { thigh: Entity; knee: Entity; ankle: Entity } => {
@@ -603,11 +641,10 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
     rightElbow: rightArm.elbow,
   };
 
-  const hiddenInFirstPerson = [head];
-
   const api: PlayerBody = {
     root,
     partCount: parts,
+    firstPersonPartCount: parts - hiddenInFirstPerson.length,
     update: (pose) => {
       joints.pelvis.setLocalPosition(0, BODY.hipY + pose.pelvisY, 0);
       joints.pelvis.setLocalEulerAngles(0, 0, pose.pelvisRoll * DEGREES);
@@ -629,6 +666,8 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
       joints.rightElbow.setLocalEulerAngles(pose.rightElbow * DEGREES, 0, 0);
     },
     setFirstPerson: (firstPerson) => {
+      // Meshes, not joints: the shoulders hang off the torso, so disabling the
+      // torso entity would take the arms with it.
       for (const entity of hiddenInFirstPerson) entity.enabled = !firstPerson;
     },
     setVisible: (visible) => {

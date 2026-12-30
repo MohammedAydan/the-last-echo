@@ -33,10 +33,12 @@ import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/s
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
 import { createFootprintLayer } from "./visuals/footprints.js";
+import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
-import type { SurfaceType } from "@echo/gameplay";
+import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
+import { buildMergedRow, createRowSwitch, rowPivots, type RowSwitch } from "./visuals/row-merge.js";
 import {
   adoptMaps,
   blendGroundSets,
@@ -88,6 +90,12 @@ export interface SceneHandle {
   readonly scatter: ScatterHandle | null;
   /** The clipmap ground, null when the slab path drew the plateau. */
   readonly clipmap: ClipmapGround | null;
+  /**
+   * The rows that draw as one mesh past their merge distance. Whoever owns the
+   * frame calls `update` with the camera position; empty when the level has no
+   * rows long enough to be worth merging.
+   */
+  readonly rowSwitches: readonly RowSwitch[];
   readonly environment: SceneEnvironment;
   dispose(): void;
 }
@@ -104,6 +112,12 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 };
 
 const STAND_IN_SIZE = 0.6;
+
+/**
+ * Half a sandbag, in metres: the row's switch measures to the bag's surface
+ * rather than to its pivot, so a bag at the camera's feet is at zero.
+ */
+const BAG_RADIUS = 0.25;
 
 /**
  * A deterministic 0-1 from a string, so a per-entity variation is stable across
@@ -292,8 +306,21 @@ export const buildScene = (
   // is the ratio between the target and the scan's own means: the scan averages
   // (0.321, 0.172, 0.085) in linear, and (0.321, 0.219, 0.145) is where it needs to
   // be, so the tint is (1.00, 1.27, 1.71).
-  tintAdopted(materials.sandCut, [1, 1.27, 1.71]);
-  tintAdopted(materials.sandCutBox, [1, 1.27, 1.71]);
+  // No tint on the cut sand. The tint was aimed at the pit's terracotta, and the
+  // surfaces it actually reached are the ones that are not the pit interior: the
+  // cap ring and the skirt round every excavation, the floor plates, the ledge, the
+  // trodden patches and the spoil heaps, all of which are drawn with sandCutBox.
+  // Its own adopted trim of 0.75 already produces the dark matte cut the builder
+  // asks for in its own comment, and tintAdopted REPLACES that trim rather than
+  // composing with it, so the cut surfaces went from a luminance of 0.150 to 0.235
+  // - 57% brighter - and their saturation from 0.46 to 0.30. In the composed frames
+  // that is the pale band along the pit lip and the grey trench floor.
+  //
+  // The pit interior's walls are not this material at all: they are limestone with a
+  // per-bed vertex tint, so a tint aimed at them here never touched them.
+  //
+  // sandCut is deliberately left untinted as well: nothing in the level draws with
+  // it, so a tint on it would be a number pretending to do something.
   // NOT the strata: its palette is already where the cut needed to be. The five
   // bed colours average (0.586, 0.525, 0.441) in sRGB - saturation 0.25, luminance
   // 0.247, which is the target this tint exists to reach. Multiplying them by the
@@ -427,13 +454,9 @@ export const buildScene = (
   // The four drawn surfaces, named for the footstep model. The camp's dusty
   // soil is sand under a foot: same grain, dry and walked over, and the library
   // has no separate soil step.
-  const SURFACE_NAMES: Readonly<Record<string, SurfaceType>> = {
-    ripples: "sand",
-    gravel: "gravel",
-    mud: "mud",
-    dust: "sand",
-  };
-  const surfaceUnder = (x: number, z: number): SurfaceType => SURFACE_NAMES[surfaceAt(x, z).kind] ?? "sand";
+  // The ground kind to the surface it sounds like, from the one exhaustive
+  // table. No default: an unmapped kind throws rather than quietly becoming sand.
+  const surfaceUnder = (x: number, z: number): SurfaceType => surfaceForGround(surfaceAt(x, z).kind);
 
   // A prop stands on whatever is under it: the pit floor inside the dig, the
   // plateau elsewhere. Defined before the ground so the clipmap can sample the
@@ -529,6 +552,32 @@ export const buildScene = (
     if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return plateauHeight(x, z);
     return terrain === null ? 0 : terrain.heightAt(x, z);
   };
+  // The ground under a piece is not one number. A prop placed from the height at
+  // its centre bridges a ripple on one side and cuts into it on the other: the
+  // relief varies by up to 21 cm across a single dead trunk's footprint, and no
+  // manifest y can see that. Sample the four corners of the footprint as well as
+  // the centre and let the piece rest on the lowest of them, so it beds into the
+  // trough instead of hovering over it.
+  //
+  // A sample more than one step below the centre is not ground under the piece:
+  // it is the cut edge the piece stands beside, and the pit floor two metres
+  // down. The sandbag courses run along the pit rim, so without that guard every
+  // bag on the lip would drop into the excavation.
+  const FOOTPRINT_STEP = 0.35;
+  const restUnder = (x: number, z: number, halfWidth: number, halfDepth: number, yawDegrees: number): number => {
+    const centre = heightAt(x, z);
+    const yaw = (yawDegrees * Math.PI) / 180;
+    const cos = Math.cos(yaw);
+    const sin = Math.sin(yaw);
+    let low = centre;
+    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+      const dx = sx * halfWidth;
+      const dz = sz * halfDepth;
+      const sample = heightAt(x + dx * cos + dz * sin, z - dx * sin + dz * cos);
+      if (sample < low && centre - sample <= FOOTPRINT_STEP) low = sample;
+    }
+    return low;
+  };
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
@@ -573,6 +622,11 @@ export const buildScene = (
 
   const standInMaterials: StandardMaterial[] = [];
   const propGroups = new Map<string, Entity[]>();
+  // Sandbags keep their own entities so their contact shadows survive, and they
+  // are the one repeated prop with a second form: collected as one row, because
+  // the four bag variants share one material and interleave along the same line,
+  // so splitting them would be four draws where one will do.
+  const rowBags: Entity[] = [];
   // One grade per asset, not per entity: the instances of a container share
   // materials, so grading the first one already covers the other eighty-five.
   const graded = new Set<string>();
@@ -583,17 +637,22 @@ export const buildScene = (
       const scale = entity.scale ?? 1;
       // y comes from the ground, not from the manifest: the plateau is flat at
       // zero but the far ground is real relief, and a prop placed at y = 0 out
-      // there floats or sinks.
+      // there floats or sinks. The height is the lowest the ground reaches under
+      // the piece, not the height at the point the piece happens to be centred
+      // on: see restUnder above.
+      const footprint = footprintOf(loaded, scale);
       loaded.setPosition(
         entity.position[0],
-        restingY(entity.position[1], heightAt(entity.position[0], entity.position[2])),
+        restingY(
+          entity.position[1],
+          restUnder(entity.position[0], entity.position[2], footprint.halfWidth, footprint.halfDepth, entity.yaw ?? 0),
+        ),
         entity.position[2],
       );
       {
         // The dark where the piece meets the sand. Sized from the piece's own
         // geometry, so a basket and a tent get patches of their own size, and
         // placed at the ground under it, which inside the dig is the pit floor.
-        const footprint = footprintOf(loaded, scale);
         contactPatches.add(
           [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
           contactPatchFor(footprint.halfWidth, footprint.halfDepth),
@@ -678,6 +737,19 @@ export const buildScene = (
             // a multiplier applied twice is a different number, not a bigger one.
             if (clothScaled.has(material)) continue;
             clothScaled.add(material);
+            // The tent canvas reads pale grey once it stops behaving as a metal,
+            // and the reason is its own albedo rather than anything the renderer
+            // does to it: the scan averages sRGB (0.550, 0.474, 0.351), a hue of
+            // 37 degrees at a saturation of 0.36, and in the composed frame the tent
+            // renders at (0.532, 0.463, 0.371) - essentially its albedo, with no
+            // specular wash to blame. Under a warm low sun and a tone curve that
+            // compresses chroma, a 0.36 saturation lands at 0.30 and reads neutral.
+            //
+            // So the fix is chroma at constant luminance: blue down 20%, red up 8%,
+            // which takes the albedo to (0.594, 0.474, 0.281) - saturation 0.53, hue
+            // 35 degrees, luminance 0.205 against the scan's 0.1995. It stays the
+            // mid-value cloth it is and stops being grey.
+            material.diffuse = new Color(1.08, 1.0, 0.8);
             material.diffuseMapTiling = new Vec2(material.diffuseMapTiling.x * scale, material.diffuseMapTiling.y * scale);
             material.normalMapTiling = new Vec2(material.normalMapTiling.x * scale, material.normalMapTiling.y * scale);
             material.glossMapTiling = new Vec2(material.glossMapTiling.x * scale, material.glossMapTiling.y * scale);
@@ -720,6 +792,7 @@ export const buildScene = (
         propGroups.set(entity.asset.assetId, bucket);
         continue;
       }
+      if (keepOwnShadow) rowBags.push(loaded);
       root.addChild(loaded);
       continue;
     }
@@ -761,6 +834,45 @@ export const buildScene = (
     root.addChild(group);
     for (const member of members) group.addChild(member);
     mergeStaticGroup(app, group, { chunkSize: mergeChunk });
+  }
+
+  // The row's second form: the same bags merged into one mesh per material with
+  // a single caster, hidden until the row is far enough away that the gaps
+  // between bags and the shadows in them are under a pixel. This is a batching
+  // change, not a level of detail: the geometry is identical.
+  const rowSwitches: RowSwitch[] = [];
+  const mergedRow = buildMergedRow(app, root, "merged-row:sandbag", rowBags);
+  // The cost harness asks which form the row was drawn in, because a draw count
+  // without it cannot say whether the switch was engaged. Published from the
+  // switch itself: what the frame was drawn from, not what was intended.
+  const publishRowMerge = (): void => {
+    const scope = globalThis as {
+      __ECHO_ROW_MERGE__?: { state: "near" | "merged"; segments: number; pieces: number };
+    };
+    const pieces = rowBags.reduce((count, bag) => count + (bag.enabled ? 1 : 0), 0);
+    if (mergedRow === null) {
+      scope.__ECHO_ROW_MERGE__ = { state: "near", segments: 0, pieces };
+      return;
+    }
+    scope.__ECHO_ROW_MERGE__ = {
+      state: mergedRow.enabled ? "merged" : "near",
+      segments: mergedRow.enabled ? mergedRow.children.length : 0,
+      pieces,
+    };
+  };
+  if (mergedRow !== null) {
+    rowSwitches.push(
+      createRowSwitch({
+        setNearVisible: (visible) => {
+          for (const bag of rowBags) bag.enabled = visible;
+          publishRowMerge();
+        },
+        setMergedVisible: (visible) => {
+          mergedRow.enabled = visible;
+          publishRowMerge();
+        },
+      }, rowPivots(rowBags), undefined, BAG_RADIUS),
+    );
   }
 
   // Rubble along the rim of every cut: one merged mesh per material, and every
@@ -814,11 +926,34 @@ export const buildScene = (
     );
   }
   if (cameraPreset !== "edge") camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
+  // The pose a frame was drawn from is part of the measurement: two cost files
+  // without it are indistinguishable, and the two poses do not cost the same.
+  // Published here rather than read from the URL, so an unknown `?camera=` name
+  // reports the spawn it actually drew instead of the name it was given.
+  (globalThis as { __ECHO_CAMERA_POSE__?: string }).__ECHO_CAMERA_POSE__ = cameraPreset === "edge" ? "edge" : "spawn";
   root.addChild(camera);
 
   // Prints and dust come off the footstep event the player already fires, so the
   // marks appear wherever the player actually walks instead of where a script
   // guessed they would.
+  // The marks that were already there. The layer only ever drew where the player
+  // walked, and a still frame is the first second of a session, so no capture
+  // could ever show one. These are seeded from the level's own anchors, so they
+  // are in the ground whether or not anyone has walked on it.
+  const markSpec = GROUND_MARKS[level.manifest.levelId];
+  const marks = markSpec === undefined
+    ? { marks: [], unresolved: [] as readonly string[] }
+    : expandGroundMarks(
+        markSpec,
+        { entities: level.entities, structures: level.manifest.structures ?? [] },
+        { position: level.manifest.spawn.position },
+      );
+  if (marks.unresolved.length > 0) {
+    // An anchor that names nothing draws nothing and says nothing, which is the
+    // silent-wrong failure: the test in tests/unit/ground-marks.test.ts fails on
+    // it first, and this is the line that would have shown it in the field.
+    console.warn(`ground marks: ${marks.unresolved.length} anchor(s) name nothing: ${marks.unresolved.join(", ")}`);
+  }
   const footprints = createFootprintLayer({
     app,
     root,
@@ -826,6 +961,7 @@ export const buildScene = (
     camera,
     printMaterial: materials.footprint,
     dustMaterial: materials.dust,
+    seed: marks.marks,
   });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the
@@ -917,6 +1053,7 @@ export const buildScene = (
     surface: surfaceUnder,
     scatter,
     clipmap: clipmapGround,
+    rowSwitches,
     environment: {
       materials,
       dispose: () => {

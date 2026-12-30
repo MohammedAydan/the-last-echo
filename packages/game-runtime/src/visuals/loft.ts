@@ -118,3 +118,82 @@ export const loft = (
 
   return { positions, normals, uvs, indices };
 };
+
+/**
+ * One surface out of several, so a shape made of parts still costs one draw call.
+ *
+ * A hand is a palm, four fingers and a thumb: five tubes. Built as five entities
+ * it would be five draw calls per hand, ten for the pair, for a shape that is
+ * 45 cm from the camera at the bottom of the frame. Merged, it is one mesh with
+ * the same silhouette, and the only thing that changes is the index buffer.
+ */
+export const mergeSurfaces = (surfaces: readonly SurfaceMesh[]): SurfaceMesh => {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  for (const surface of surfaces) {
+    const offset = positions.length / 3;
+    for (const value of surface.positions) positions.push(value);
+    for (const value of surface.normals) normals.push(value);
+    for (const value of surface.uvs) uvs.push(value);
+    for (const index of surface.indices) indices.push(index + offset);
+  }
+  return { positions, normals, uvs, indices };
+};
+
+/** Triangles in a surface, which is the number a geometry change is judged on. */
+export const triangleCount = (surface: SurfaceMesh): number => surface.indices.length / 3;
+
+/**
+ * A hand: a wrist that narrows, a palm that widens, four fingers that curl, and
+ * a thumb on the inner edge.
+ *
+ * It was one tapered tube, and in the first frame anyone saw it read as a
+ * rolling pin with a dark cap on the end — a cylinder has no wrist, no thumb and
+ * nothing that breaks its outline. The parts are merged into a single surface,
+ * so the silhouette changed and the draw calls did not: 88 triangles before, 278
+ * after, one mesh either way.
+ *
+ * `wristY` is where the forearm ends, in the arm's own space, and `outward` is
+ * the side the thumb is built on: -1 for the left arm, +1 for the right. The
+ * caller then turns the hand a quarter turn about Y, which brings the thumb
+ * forward and the palm against the thigh. A palm facing forward is what made the
+ * old raised pose read as a pair of hands held up.
+ */
+export const handSurface = (wristY: number, outward: 1 | -1): SurfaceMesh => {
+  const palm = loft(
+    [
+      // Narrow at the wrist: the joint is the difference between a limb and a tube.
+      { y: wristY, rx: 0.029, rz: 0.023 },
+      { y: wristY - 0.02, rx: 0.038, rz: 0.026 },
+      { y: wristY - 0.055, rx: 0.043, rz: 0.026 },
+      { y: wristY - 0.075, rx: 0.042, rz: 0.024 },
+    ],
+    12,
+  );
+  const knuckle = wristY - 0.075;
+  const spread = [-0.031, -0.0105, 0.0105, 0.031];
+  const lengths = [0.052, 0.062, 0.058, 0.046];
+  const fingers = spread.map((x, index) => {
+    const length = lengths[index] as number;
+    return loft(
+      [
+        { y: knuckle, rx: 0.0115, rz: 0.012, cx: x },
+        { y: knuckle - length * 0.45, rx: 0.0108, rz: 0.0115, cx: x, cz: -0.004 },
+        { y: knuckle - length * 0.8, rx: 0.0098, rz: 0.0105, cx: x, cz: -0.011 },
+        { y: knuckle - length, rx: 0.008, rz: 0.009, cx: x, cz: -0.019 },
+      ],
+      6,
+    );
+  });
+  const thumb = loft(
+    [
+      { y: wristY - 0.03, rx: 0.013, rz: 0.014, cx: outward * 0.036 },
+      { y: wristY - 0.055, rx: 0.012, rz: 0.013, cx: outward * 0.05, cz: -0.006 },
+      { y: wristY - 0.085, rx: 0.0105, rz: 0.011, cx: outward * 0.055, cz: -0.018 },
+    ],
+    6,
+  );
+  return mergeSurfaces([palm, ...fingers, thumb]);
+};

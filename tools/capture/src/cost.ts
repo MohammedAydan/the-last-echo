@@ -13,10 +13,11 @@
  * is not a hardware measurement.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { resolve } from "node:path";
 import { BOOT_TIMEOUT_MS, launch, waitForReady } from "./browser.js";
 import { startPreviewServer } from "./server.js";
-import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
+import { DEFAULT_URL, REPORTS_DIR, REPO_ROOT } from "./paths.js";
 
 interface FrameCost {
   readonly frame: number;
@@ -28,6 +29,10 @@ interface FrameCost {
   readonly textureBytes: number;
   readonly residentAssetBytes: number;
   readonly tiers: Readonly<Record<string, number>> | null;
+  /** Which pose the frame was drawn from: `spawn`, `edge`, or `unknown`. */
+  readonly camera?: string;
+  /** Which form the merged sandbag row was drawn in. */
+  readonly rowMerge?: { state: string; segments: number; pieces: number };
 }
 
 const argument = (name: string, fallback: string): string => {
@@ -36,7 +41,17 @@ const argument = (name: string, fallback: string): string => {
 };
 
 const frames = Number(argument("frames", "30"));
-const outPath = resolve(REPORTS_DIR, argument("out", "cost.jsonl"));
+/**
+ * Where the per-frame log goes.
+ *
+ * Resolved from the repository root, because that is what the usage line above
+ * says: `--out reports/cost.jsonl`. It used to be resolved against `reports/`,
+ * so the documented call wrote `reports/reports/cost.jsonl`, failed with ENOENT,
+ * and - behind a `continue-on-error` step that uploaded whatever was on disk -
+ * put the committed file back as if it were this run's measurement. Three
+ * branches produced byte-identical "measurements" that way.
+ */
+const outPath = resolve(REPO_ROOT, argument("out", "reports/cost.jsonl"));
 
 const mean = (values: readonly number[]): number =>
   values.length === 0 ? 0 : values.reduce((total, value) => total + value, 0) / values.length;
@@ -104,9 +119,14 @@ const main = async (): Promise<void> => {
       textureMB: mb(mean(measured.map((entry) => entry.textureBytes))),
       residentAssetMB: mb(mean(measured.map((entry) => entry.residentAssetBytes))),
       tiers: measured.at(-1)?.tiers ?? {},
+      // Which pose this file is a measurement of, so two runs are never diffed
+      // as if they were the same view. `unknown` means the scene published none.
+      camera: measured.at(-1)?.camera ?? "unknown",
+      rowMerge: measured.at(-1)?.rowMerge ?? null,
       consoleErrors,
     };
 
+    mkdirSync(dirname(outPath), { recursive: true });
     writeFileSync(outPath, `${measured.map((entry) => JSON.stringify(entry)).join("\n")}\n`, "utf8");
     console.log(JSON.stringify(summary, null, 2));
     console.log(`per-frame log: ${outPath}`);

@@ -23,7 +23,12 @@ jobs:
   frames:
     name: Capture the level's viewpoints
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Thirty-five, not twenty. The pass now carries the two-width arrival pair
+    # and the player frame on top of the set it already had, and the standard
+    # set alone measured seventeen minutes on a software rasteriser under
+    # contention. A capture that dies on the job timeout produces no frames at
+    # all, which is a worse outcome than a slower one.
+    timeout-minutes: 35
     env:
       # Google Chrome is preinstalled on the runner image. The capture tool
       # reads this so it never has to guess which browser is on the box.
@@ -72,11 +77,18 @@ jobs:
       # which stood as a stool for weeks because no frame looked at it. They run in one job so the
       # artifact holds the whole set and the user sees the pit, the camp and the
       # tents in one message rather than three.
+      # The cost probe records the pose it actually drew (spawn, edge or
+      # unknown) and the row merge's state at the shutter, so an artifact says
+      # what was on screen rather than what the code intended.
+      #
+      # It measures one pose. The edge pose would be a second invocation with
+      # its own --out and twenty more minutes of software rasteriser, so it runs
+      # on request only - do not add it back for completeness.
       - name: Capture the viewpoints
         run: |
           set -euo pipefail
           for view in 3 6 7 22 23 24; do
-            pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
+            pnpm shots -- --from "$view" --to "$view" --post 0 2>&1 | tee "reports/capture-$view.txt"
           done
 
       # The cut faces, close up: 19 from inside the pit, 20 from the rim, which
@@ -85,7 +97,7 @@ jobs:
         run: |
           set -euo pipefail
           for view in 19 20; do
-            pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
+            pnpm shots -- --from "$view" --to "$view" --post 0 2>&1 | tee "reports/capture-$view.txt"
           done
 
       # The ground as a clipmap, and the seam it makes with the far ground.
@@ -97,9 +109,77 @@ jobs:
           set -euo pipefail
           for ground in slab clipmap; do
             for view in 6 22 23; do
-              pnpm shots -- --from "$view" --to "$view" --ground "$ground" --prefix "ground-$ground" 2>&1 | tee "reports/capture-ground-$ground-$view.txt"
+              pnpm shots -- --from "$view" --to "$view" --ground "$ground" --post 0 --prefix "ground-$ground" 2>&1 | tee "reports/capture-ground-$ground-$view.txt"
             done
           done
+
+      # Post on, because the glow is clipped by a post-off capture. A post-off
+      # frame that looks unchanged is not evidence against the glow: the pass
+      # that draws it is not running. Two viewpoints and one ground path, so the
+      # cost stays inside the job's twenty minutes on a software rasteriser.
+      - name: Capture with post on
+        run: |
+          set -euo pipefail
+          for view in 6 22; do
+            pnpm shots -- --from "$view" --to "$view" --ground clipmap --post 1 --prefix "post" 2>&1 | tee "reports/capture-post-$view.txt"
+          done
+
+      # The same pose at two widths, because that is the one comparison that
+      # separates a world-fixed defect from a screen-fixed one. Dashes fixed in
+      # the world keep their world position and change their pixel count; a
+      # sampling artefact holds its pixel pitch instead. One pair of frames
+      # answers two open questions: the white speckle streaks on the near ground,
+      # and the sky's stripes, whose 3.8-degree period nothing in the sky
+      # pipeline accounts for.
+      - name: Capture the arrival pose at two widths
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --width 1600 --height 900 --prefix arrival 2>&1 | tee reports/capture-arrival-1600.txt
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --width 1024 --height 576 --prefix arrival-small 2>&1 | tee reports/capture-arrival-1024.txt
+
+      # The arrival pose with the player's own figure hidden. Same camera, same
+      # build, one entity removed: whatever disappears from the pair was the
+      # figure, and whatever stays belongs to the scene. The first-person frames
+      # showed a slab of white cloth in the left third and two forearms at
+      # enormous scale, and a frame cannot say which of those the body owns.
+      # `?body=off` hides the figure only; `?player=off` would remove the runtime
+      # and with it the camera control, and the pair would differ by viewpoint too.
+      - name: Capture the arrival pose with the body hidden
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --width 1600 --height 900 --body 0 --prefix arrival-bodyoff 2>&1 | tee reports/capture-arrival-bodyoff.txt
+
+      # The spawn pose at two widths. The dashes on the near ground are a row at
+      # about 3.1 m ahead and nobody has established whether that row is fixed on
+      # the screen or fixed in the world. Pitch is exactly zero at this pose, so
+      # the two readings coincide and one pair of widths separates them: a world
+      # line keeps its world length and its pixel length scales with the frame, a
+      # screen row keeps its row in both.
+      - name: Capture the spawn pose at two widths
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --ground clipmap --post 1 --width 1280 --height 720 --prefix spawn-1280 2>&1 | tee reports/capture-spawn-1280.txt
+          pnpm shots -- --from 0 --to 0 --ground clipmap --post 1 --width 1920 --height 1080 --prefix spawn-1920 2>&1 | tee reports/capture-spawn-1920.txt
+
+      # The same pose with the recorder panel left on. It is hidden by default
+      # because it belongs to the player's UI rather than to a place, but it is
+      # also the game's core instrument and it is on by default in a real
+      # session, so the set shows both: the world without it and the game with.
+      - name: Capture the arrival pose with the recorder panel on
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --hud 1 --width 1600 --height 900 --prefix arrival-hud 2>&1 | tee reports/capture-arrival-hud.txt
+
+      # The player, walking, at the capture resolution and with the compose pass
+      # on. #160 put the body on main and no frame has shown it at this size: the
+      # body is the one thing in the project a unit test cannot check, because
+      # whether a person reads as a person is a picture. Post is forced here for
+      # the same reason the level frames force it — a player frame without the
+      # compose pass is a frame of a pipeline the game does not ship.
+      - name: Capture the player walking
+        run: |
+          set -euo pipefail
+          pnpm shots:player -- --only 03 --width 1280 --height 720 --post 1 --level giza/GIZA_FIELD_BASE.level.json --prefix player 2>&1 | tee reports/capture-player-03.txt
 
       # Six frames, two ground paths and three viewpoints. The names are not
       # listed here: the first version of this step hard-coded
@@ -128,10 +208,38 @@ jobs:
       - name: Assert the frames exist
         run: |
           set -eu
-          for frame in reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
+          for frame in reports/arrival-hud-01-arrival.png reports/arrival-bodyoff-01-arrival.png reports/spawn-1280-00-spawn.png reports/spawn-1920-00-spawn.png reports/arrival-01-arrival.png reports/arrival-small-01-arrival.png reports/player-03-third-walking.png reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
+
+      # What one frame costs, as a file, so a change that alters draw calls can
+      # be argued with by someone who was not there when it ran.
+      #
+      # `reports/cost.jsonl` is deleted first, on purpose. The upload step below
+      # runs with `if: always()`, so a run whose measurement failed used to
+      # upload the committed copy of that file as if it were the run's result:
+      # three different branches produced byte-identical "measurements" before
+      # anyone noticed, and every draw-call number quoted from them was a
+      # comparison of a file with itself. With the file removed first, a run
+      # that measured something has a file and a run that measured nothing does
+      # not - which is a stronger guarantee than comparing timestamps, because
+      # there is nothing stale left to compare against.
+      #
+      # The step stays non-blocking: a cost regression is a number to read, not
+      # a gate on a queue that already serialises. But it fails loudly rather
+      # than quietly, so a missing measurement is visible on the run.
+      - name: Measure the frame cost
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          rm -f reports/cost.jsonl
+          pnpm cost -- --frames 30 --out reports/cost.jsonl 2>&1 | tee reports/cost.txt
+          if [ ! -s reports/cost.jsonl ]; then
+            echo "::error::the cost harness produced no reports/cost.jsonl; this run has no frame-cost measurement"
+            exit 1
+          fi
+          echo "::notice::cost measured: $(wc -l < reports/cost.jsonl) frame(s), md5 $(md5sum reports/cost.jsonl | cut -d' ' -f1)"
 
       - name: Upload the frames
         uses: actions/upload-artifact@v4
@@ -139,6 +247,18 @@ jobs:
           name: giza-frames
           path: reports/*.png
           retention-days: 14
+
+      # No `if-no-files-found: warn` silence here: when the measurement failed,
+      # the log says why and there is deliberately no jsonl beside it.
+      - name: Upload the cost counters
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cost
+          path: |
+            reports/cost.jsonl
+            reports/cost.txt
+          if-no-files-found: warn
 
       - name: Upload the capture log
         if: always()

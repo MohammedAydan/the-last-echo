@@ -13,7 +13,6 @@
  * Run: pnpm footstep:check
  */
 import { mkdirSync, readFileSync } from "node:fs";
-
 import { resolve } from "node:path";
 import { launch } from "./browser.js";
 import { startPreviewServer } from "./server.js";
