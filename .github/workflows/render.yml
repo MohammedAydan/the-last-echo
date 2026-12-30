@@ -81,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           for view in 3 6 7 22 23 24; do
-            pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
+            pnpm shots -- --from "$view" --to "$view" --post 0 2>&1 | tee "reports/capture-$view.txt"
           done
 
       # The cut faces, close up: 19 from inside the pit, 20 from the rim, which
@@ -90,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           for view in 19 20; do
-            pnpm shots -- --from "$view" --to "$view" 2>&1 | tee "reports/capture-$view.txt"
+            pnpm shots -- --from "$view" --to "$view" --post 0 2>&1 | tee "reports/capture-$view.txt"
           done
 
       # The ground as a clipmap, and the seam it makes with the far ground.
@@ -102,7 +102,7 @@ jobs:
           set -euo pipefail
           for ground in slab clipmap; do
             for view in 6 22 23; do
-              pnpm shots -- --from "$view" --to "$view" --ground "$ground" --prefix "ground-$ground" 2>&1 | tee "reports/capture-ground-$ground-$view.txt"
+              pnpm shots -- --from "$view" --to "$view" --ground "$ground" --post 0 --prefix "ground-$ground" 2>&1 | tee "reports/capture-ground-$ground-$view.txt"
             done
           done
 
