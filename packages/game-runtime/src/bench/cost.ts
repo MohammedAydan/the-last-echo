@@ -44,6 +44,12 @@ export interface FrameCost {
    * its number is an argument.
    */
   readonly casterMeasures: Record<string, { extent: number; source: string; parent: string }> | null;
+  /**
+   * Casters the size rule cleared that are casting anyway. A non-empty list here
+   * means something re-enabled them after the decision, or the decision never
+   * reached what draws.
+   */
+  readonly casterReenabled: string[];
   /** Enabled triangles per scene group. */
   readonly trianglesByGroup: Record<string, number>;
   /**
@@ -290,6 +296,11 @@ export const attachCostProbe = (app: {
       drawGroups: meshInstancesByGroup(app.root),
       shadowCasters: shadowCasterGroups(app.root),
       casterMeasures: (scope as unknown as { __ECHO_CASTER_MEASURES__?: Record<string, { extent: number; source: string; parent: string }> }).__ECHO_CASTER_MEASURES__ ?? null,
+      casterReenabled: (() => {
+        const cleared = (scope as unknown as { __ECHO_CASTER_CLEARED__?: string[] }).__ECHO_CASTER_CLEARED__ ?? [];
+        const casting = shadowCasterGroups(app.root);
+        return cleared.filter((name) => (casting[name.replace(/-\d+$/, "")] ?? 0) > 0);
+      })(),
       trianglesByGroup: trianglesByGroup(app.root),
       tiers,
       camera: typeof scope.__ECHO_CAMERA_POSE__ === "string" ? scope.__ECHO_CAMERA_POSE__ : "unknown",
