@@ -11,7 +11,7 @@
  * small enough to look bad, and a frame whose size is unstated invites the
  * wrong conclusion either way.
  *
- * Run: pnpm shots:player [-- --width 640 --height 360 --level giza/GIZA_FIELD_BASE.level.json]
+ * Run: pnpm shots:player [-- --width 640 --height 360 --post 1 --level giza/GIZA_FIELD_BASE.level.json]
  */
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -32,6 +32,13 @@ const prefix = argument("prefix", "player");
 const only = argument("only", "");
 /** Seconds of walking before each walking frame, so the figure is mid-stride. */
 const walkSeconds = Number(argument("walk-seconds", "1.6"));
+/**
+ * Post-processing is off by default on a software rasteriser; --post forces it,
+ * the same flag and the same query parameter as shots.ts. It exists here because
+ * a player frame taken without the compose pass is a frame of a pipeline the
+ * game does not ship, and the body is the one thing only a picture can check.
+ */
+const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
 
 interface Pose {
   readonly name: string;
@@ -67,7 +74,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 120_000 });
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     await page.waitForTimeout(1500);

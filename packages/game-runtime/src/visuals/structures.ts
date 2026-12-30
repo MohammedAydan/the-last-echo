@@ -9,7 +9,7 @@ import { CULLFACE_NONE, Color, Entity, Vec2, type Application, type Material, ty
 import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
 import { ledgeFor } from "@echo/support";
-import { ball, beam, board, box, cylinder, meshEntity, type Point } from "./mesh.js";
+import { beam, board, box, cylinder, lump, meshEntity, type Point } from "./mesh.js";
 import { hash } from "./scatter.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
@@ -57,6 +57,12 @@ const matteStone = (source: StandardMaterial): StandardMaterial => {
   const material = source.clone();
   material.gloss = 0.05;
   material.specular = new Color(0.02, 0.02, 0.02);
+  // A clone inherits the library material's workflow flags, and taking the
+  // sheen off is not enough on its own: with metalness on and no metalness map
+  // the diffuse term is dropped and the stone reflects the sky instead. The
+  // cut face in shade read as pale grey for exactly that reason.
+  material.useMetalness = false;
+  material.metalness = 0;
   material.update();
   return material;
 };
@@ -693,15 +699,13 @@ const pitInterior = (
     const size = 0.05 + hash(index, 73, 11) * 0.1;
     // A clod is a lump, not a disc: nearly as tall as it is wide, so it has a
     // silhouette instead of lying flat on the floor.
-    ball(
+    lump(
+      ctx.app,
       group,
       `clod-${index}`,
       [size, size * 0.9, size * 0.85],
       [across * floorW * 0.94, floorY + size * 0.3, deep * floorD * 0.94],
       ctx.lib.sandCutBox,
-      // Sixty-four extra shadow casters cost more than the shadows they throw
-      // at this size; the ambient occlusion and the relief carry them.
-      false,
     );
     count += 1;
   }
@@ -801,13 +805,13 @@ const pitInterior = (
     const along = hash(index, 74, 11) - 0.5;
     const side = index % 2 === 0 ? -1 : 1;
     const size = 0.16 + hash(index, 75, 11) * 0.22;
-    ball(
+    lump(
+      ctx.app,
       group,
       `foot-spoil-${index}`,
       [size, size * 0.55, size * 0.8],
       [along * floorW * 0.92, floorY + size * 0.18, side * floorD * 0.46],
       ctx.lib.sandCutBox,
-      false,
     );
     count += 1;
   }
@@ -921,7 +925,7 @@ const pitInterior = (
     const along = hash(index, 76, 11) - 0.5;
     const side = index % 2 === 0 ? -1 : 1;
     const size = 0.3 + hash(index, 77, 11) * 0.35;
-    ball(group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox, false);
+    lump(ctx.app, group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox);
     count += 1;
   }
 
@@ -950,7 +954,8 @@ const pitInterior = (
     const size = 0.035 + hash(index, 13, 23) * 0.095;
     const x = across * floorW * 0.94;
     const z = along * floorD * 0.94;
-    ball(
+    lump(
+      ctx.app,
       group,
       `floor-gravel-${index}`,
       [size, size * 0.5, size * 0.8],
@@ -958,7 +963,6 @@ const pitInterior = (
       // this puts 45% of it under the floor and leaves the top 55% proud.
       [x, pitFloorHeight(floorW, floorD, floorY, x, z) + size * 0.025, z],
       index % 6 === 0 ? chipStone : ctx.lib.sandCutBox,
-      false,
     );
     count += 1;
   }
@@ -1003,13 +1007,13 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
   for (let index = 0; index < 8; index += 1) {
     const across = hash(index, 80, 11) - 0.5;
     const along = hash(index, 81, 11) - 0.5;
-    ball(
+    lump(
+      ctx.app,
       group,
       `rubble-${index}`,
       [0.14 + (index % 3) * 0.05, 0.1, 0.13],
       [across * floorW * 0.8, -depth + 0.27, along * floorD * 0.7],
       ctx.lib.sandCutBox,
-      false,
     );
     count += 1;
   }
@@ -1292,6 +1296,33 @@ const clothRoof = (
       indices.push(a, c, b, b, c, corner);
     }
   }
+  // The hem, along both eaves.
+  //
+  // A sheet with no thickness ends in a line, and a line catches no light: the
+  // edge of the roof is a cut in the picture rather than the edge of a thing.
+  // A hem is the cloth turned back on itself, so it stands proud of the sheet
+  // and hangs a little below it, and what the eye reads is the face of that
+  // turn - a few centimetres of canvas with the sun grazing across it.
+  for (const side of [-1, 1]) {
+    const base = positions.length / 3;
+    const step = 2;
+    const stations = Math.floor(nz / step);
+    for (let i = 0; i <= stations; i += 1) {
+      const z = -d / 2 + (d * (i * step)) / nz;
+      const x = (side * w) / 2;
+      const y = heightAt(x, z);
+      positions.push(x, y, z);
+      normals.push(side, 0, 0);
+      uvs.push(i / stations, 1);
+      positions.push(x + side * 0.022, y - 0.038, z);
+      normals.push(side, 0, 0);
+      uvs.push(i / stations, 0);
+    }
+    for (let i = 0; i < stations; i += 1) {
+      const a = base + i * 2;
+      indices.push(a, a + 1, a + 3, a, a + 3, a + 2);
+    }
+  }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
   cloth.update();
@@ -1387,6 +1418,94 @@ const clothWall = (
       indices.push(a, c, b, b, c, corner);
     }
   }
+  // The hem at the foot: the cloth turned under and standing proud of the wall
+  // by two centimetres. This is the edge that meets the ground and it is the
+  // first line the eye finds on a tent, so it is the one that most needs a face
+  // rather than a cut.
+  {
+    const base = positions.length / 3;
+    const step = 2;
+    const stations = Math.floor(nx / step);
+    for (let i = 0; i <= stations; i += 1) {
+      const x = -w / 2 + (w * (i * step)) / nx;
+      const fold = 0.018 * Math.cos(x * 2.7);
+      positions.push(x, 0, z + outward * fold);
+      normals.push(0, 0, outward);
+      uvs.push(i / stations, 0);
+      positions.push(x, 0.055, z + outward * (fold + 0.02));
+      normals.push(0, 0, outward);
+      uvs.push(i / stations, 0.06);
+    }
+    for (let i = 0; i < stations; i += 1) {
+      const a = base + i * 2;
+      indices.push(a, a + 2, a + 3, a, a + 3, a + 1);
+    }
+  }
+  const cloth = ctx.lib.canvas.clone();
+  cloth.cull = CULLFACE_NONE;
+  cloth.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  return 1;
+};
+
+/**
+ * The thickness of the canvas at the door.
+ *
+ * Two jambs and a head, each a strip of cloth turned inward from the opening
+ * edge, so the opening has sides for the light to fall on. Cheap by design: the
+ * door is the one place on a tent where the eye is looking for depth, and this
+ * is the smallest amount of geometry that gives it any.
+ */
+const clothReveal = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  d: number,
+  height: number,
+): number => {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const depth = 0.035;
+  const z = d / 2 - 0.025;
+  const steps = 3;
+  for (const side of [-1, 1]) {
+    const base = positions.length / 3;
+    for (let i = 0; i <= steps; i += 1) {
+      const y = (height * i) / steps;
+      const x = (side * w) / 2;
+      positions.push(x, y, z);
+      normals.push(-side, 0, 0);
+      uvs.push(0, i / steps);
+      positions.push(x - side * depth, y, z - depth);
+      normals.push(-side, 0, 0);
+      uvs.push(0.1, i / steps);
+    }
+    for (let i = 0; i < steps; i += 1) {
+      const a = base + i * 2;
+      indices.push(a, a + 1, a + 3, a, a + 3, a + 2);
+    }
+  }
+  // The head of the opening: the underside of the cloth where the door stops.
+  {
+    const base = positions.length / 3;
+    const nx = 8;
+    for (let i = 0; i <= nx; i += 1) {
+      const x = -w / 2 + (w * i) / nx;
+      positions.push(x, height, z);
+      normals.push(0, -1, 0);
+      uvs.push(i / nx, 0);
+      positions.push(x, height - depth, z - depth);
+      normals.push(0, -1, 0);
+      uvs.push(i / nx, 0.1);
+    }
+    for (let i = 0; i < nx; i += 1) {
+      const a = base + i * 2;
+      indices.push(a, a + 2, a + 3, a, a + 3, a + 1);
+    }
+  }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
   cloth.update();
@@ -1429,6 +1548,12 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   count += clothRoof(ctx, group, "roof", w + 0.14, h, d + 0.5, wallHeight);
   // The far end is closed; the near end stays open as the door.
   count += clothGable(ctx, group, "gable", w, h, -d / 2 + 0.03, wallHeight);
+  // The door has a thickness. Left as an unbuilt gable it is a hole cut in two
+  // sheets, and a hole cut in a sheet has no jamb: the eye finds the edge of the
+  // canvas at exactly nothing. Three centimetres of cloth turned inward at each
+  // side gives the opening two faces and a shadowed edge, which is what makes it
+  // read as a way in rather than a missing wall.
+  count += clothReveal(ctx, group, "door-reveal", w, d, wallHeight);
   // The ridge rides on a pole at each end, which is what the sag hangs from.
   for (const sz of [-1, 1]) {
     beam(group, "ridge-pole", [0, h + 0.04, sz * (d / 2 - 0.1)], [0, 0.02, sz * (d / 2 - 0.1)], 0.035, ctx.lib.timber);
@@ -1572,6 +1697,66 @@ const lamp = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   return count;
 };
 
+/**
+ * A slab with its front edges chamfered.
+ *
+ * A box's front face meets its sides at ninety degrees, and a ninety degree
+ * edge catches no light: under a low sun the whole front of a sign reads as one
+ * flat tone with a hard outline, which is the thing that says "primitive" about
+ * an otherwise ordinary object. Two centimetres of chamfer is enough for the
+ * sun to find one lit plane and one dark one along every edge, and it is eight
+ * triangles.
+ */
+const chamferedSlab = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  h: number,
+  thickness: number,
+  chamfer: number,
+  position: Point,
+  material: Material,
+): number => {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const quad = (
+    a: readonly [number, number, number],
+    b: readonly [number, number, number],
+    c: readonly [number, number, number],
+    d: readonly [number, number, number],
+    n: readonly [number, number, number],
+  ): void => {
+    const base = positions.length / 3;
+    for (const p of [a, b, c, d]) {
+      positions.push(p[0], p[1], p[2]);
+      normals.push(n[0], n[1], n[2]);
+    }
+    uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+  const hw = w / 2;
+  const hh = h / 2;
+  const t = thickness / 2;
+  const c = chamfer;
+  // front (inset), chamfer ring, sides, back
+  quad([-hw + c, -hh + c, t], [hw - c, -hh + c, t], [hw - c, hh - c, t], [-hw + c, hh - c, t], [0, 0, 1]);
+  quad([-hw, -hh, t - c], [hw, -hh, t - c], [hw - c, -hh + c, t], [-hw + c, -hh + c, t], [0, -0.7071, 0.7071]);
+  quad([hw, -hh, t - c], [hw, hh, t - c], [hw - c, hh - c, t], [hw - c, -hh + c, t], [0.7071, 0, 0.7071]);
+  quad([hw, hh, t - c], [-hw, hh, t - c], [-hw + c, hh - c, t], [hw - c, hh - c, t], [0, 0.7071, 0.7071]);
+  quad([-hw, hh, t - c], [-hw, -hh, t - c], [-hw + c, -hh + c, t], [-hw + c, hh - c, t], [-0.7071, 0, 0.7071]);
+  quad([-hw, -hh, -t], [hw, -hh, -t], [hw, -hh, t - c], [-hw, -hh, t - c], [0, -1, 0]);
+  quad([hw, -hh, -t], [hw, hh, -t], [hw, hh, t - c], [hw, -hh, t - c], [1, 0, 0]);
+  quad([hw, hh, -t], [-hw, hh, -t], [-hw, hh, t - c], [hw, hh, t - c], [0, 1, 0]);
+  quad([-hw, hh, -t], [-hw, -hh, -t], [-hw, -hh, t - c], [-hw, hh, t - c], [-1, 0, 0]);
+  quad([-hw, -hh, -t], [-hw, hh, -t], [hw, hh, -t], [hw, -hh, -t], [0, 0, -1]);
+  const node = meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, material);
+  node.setLocalPosition(position[0], position[1], position[2]);
+  return 1;
+};
+
 const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
 
@@ -1604,8 +1789,11 @@ const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
     return nodes;
   }
 
-  box(group, "board", [w, h * 0.6, 0.05], [0, h * 0.62, 0], ctx.lib.canvas);
-  box(group, "stripe", [w, 0.09, 0.06], [0, h * 0.78, 0.01], ctx.lib.accent, false);
+  chamferedSlab(ctx, group, "board", w, h * 0.6, 0.05, 0.022, [0, h * 0.62, 0], ctx.lib.canvas);
+  // The stripe sits in the board rather than on it: standing a bar a centimetre
+  // proud of a five centimetre slab reads as a second object glued on, and at
+  // this size the shadow it casts is wider than the bar.
+  box(group, "stripe", [w - 0.02, 0.09, 0.02], [0, h * 0.78, 0.017], ctx.lib.accent, false);
   for (const sx of [-1, 1]) {
     box(group, "post", [0.07, h * 0.65, 0.07], [sx * (w / 2 - 0.12), h * 0.32, 0], ctx.lib.timber);
   }

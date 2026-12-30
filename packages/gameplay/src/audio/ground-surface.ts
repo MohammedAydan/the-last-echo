@@ -38,3 +38,19 @@ export const SURFACE_FOR_GROUND: Readonly<Record<GroundKind, SurfaceType>> = {
 // and cost nothing; what is gone is the state. A type that admits an unreachable
 // state invites someone to handle it, and handling an unreachable state is how
 // a default gets written.
+
+/**
+ * The surface a ground kind sounds like, and a throw when there is not one.
+ *
+ * The lookup is total over GroundKind at compile time, so this cannot be reached
+ * with an unmapped kind from typed code. It is written as a throw anyway for the
+ * one path that can produce a string at runtime - the renderer's own kind field
+ * crossing a boundary - because the alternative, and the thing this replaces, was
+ * `?? "sand"`: a stone floor that sounds like sand is a lie, while a missing
+ * mapping that fails loudly is a bug report.
+ */
+export const surfaceForGround = (kind: string): SurfaceType => {
+  const surface = SURFACE_FOR_GROUND[kind as GroundKind];
+  if (surface === undefined) throw new Error(`no surface for ground kind "${kind}"`);
+  return surface;
+};

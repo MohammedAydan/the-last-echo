@@ -25,6 +25,7 @@ import { CollisionWorld, type ColliderShape, type RampCollider } from "@echo/gam
 import type { SurfaceType } from "@echo/shared-contracts";
 import type { ColliderSpec, StructureSpec } from "@echo/shared-contracts";
 import {
+  mergeStackedBags,
   propBoxColliders,
   restingY,
   structureColliders,
@@ -58,6 +59,7 @@ export interface PlayerWorld {
     readonly access: number;
     readonly steppableProps: number;
     readonly unmeasuredProps: number;
+    readonly mergedWalls: number;
     readonly total: number;
     /** Generated structure colliders per kind, so a report can say what came from where. */
     readonly byKind: Readonly<Record<string, number>>;
@@ -122,12 +124,40 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
     if (count > 0) byKind[spec.kind] = (byKind[spec.kind] ?? 0) + count;
   }
 
+  // The bags that are individually steppable can still be a wall together: the
+  // revetment at the pit's rim is three courses of a 0.15 m bag and stops nobody
+  // until the courses are merged. The merge is a height field, so a heap stays a
+  // heap and only stacked ground over an area becomes a wall.
+  const steppable = input.props.filter((prop) => {
+    // Sandbags only. The merge is a height field, so any cluster of low props
+    // qualifies: three crates and a jug in the camp clearing were being merged
+    // into a second "wall" and given a collider nobody authored. A crate is a
+    // box you step over, not a course of bags.
+    if (!prop.assetId.includes("sandbag")) return false;
+    const bounds = prop.bounds;
+    if (bounds === undefined) return false;
+    const scale = Number.isFinite(prop.scale) && prop.scale > 0 ? prop.scale : 1;
+    return bounds[1] * scale <= 0.35;
+  });
+  const wallsMerged = mergeStackedBags(
+    steppable.map((prop) => ({
+      ...prop,
+      position: [
+        prop.position[0],
+        restingY(prop.position[1], input.ground(prop.position[0], prop.position[2])),
+        prop.position[2],
+      ] as const,
+    })),
+    { ground: input.ground },
+  );
+
   const boxes: readonly ColliderShape[] = [
     ...structureCollision.boxes,
     ...propCollision.boxes,
     ...authored,
     ...walls,
     ...access,
+    ...wallsMerged.map((wall) => ({ id: wall.id, min: wall.min, max: wall.max, surface: wall.surface })),
   ];
   const ramps: readonly RampCollider[] = structureCollision.ramps;
 
@@ -142,6 +172,7 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
       access: access.length,
       steppableProps: propCollision.skipped.filter((entry) => entry.reason === "steppable").length,
       unmeasuredProps: propCollision.skipped.filter((entry) => entry.reason === "unmeasured").length,
+      mergedWalls: wallsMerged.length,
       total: boxes.length,
       byKind,
     },

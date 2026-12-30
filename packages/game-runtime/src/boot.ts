@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { bakeSunIntoEquirect, compressSkyHighlights, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -557,9 +557,27 @@ const loadSkyTextures = async (
   // darkening and a continuous aureole, baked before the cubemap exists, so the
   // falloff is a curve by construction and the brightest thing in the frame is
   // subject to the same fold and the same compose pass as the rest of it.
-  const sunlit = folded === null
+  // Hue that changes with altitude, and the sun's glow spread along the
+  // horizon: both edits to the linear texture, both before the cubemap exists.
+  const graded = folded === null
     ? null
-    : bakeSunIntoEquirect(folded.bytes, skyboxPre.width, skyboxPre.height, {
+    : gradeSky(folded.bytes, skyboxPre.width, skyboxPre.height, { direction: sunDirection() });
+  // Cirrus over the drawn sky: multiplicative, masked away from the horizon,
+  // and carrying no colour of its own, so it is lit by whatever hour the sky is.
+  const cloudy = graded === null
+    ? null
+    : compositeCirrus(graded.bytes, skyboxPre.width, skyboxPre.height);
+  (globalThis as { __ECHO_SKY_CIRRUS__?: unknown }).__ECHO_SKY_CIRRUS__ = cloudy === null
+    ? null
+    : {
+        detailBefore: cloudy.detailBefore,
+        detailAfter: cloudy.detailAfter,
+        stepsBefore: cloudy.stepsBefore,
+        stepsAfter: cloudy.stepsAfter,
+      };
+  const sunlit = cloudy === null
+    ? null
+    : bakeSunIntoEquirect(cloudy.bytes, skyboxPre.width, skyboxPre.height, {
         direction: sunDirection(),
         horizonLuminance: 0.88,
       });
@@ -579,7 +597,12 @@ const loadSkyTextures = async (
     magFilter: FILTER_LINEAR,
   });
   skyboxTexture?.upload();
-  const skybox = EnvLighting.generateSkyboxCubemap(skyboxTexture ?? skyboxPre.texture);
+  // 512, not the default quarter of the source width (256). A 256 face is 0.35
+  // degrees per texel and 5.6 pixels at the shipping camera, which is a visible
+  // grid in a smooth gradient: the sky is magnified across the whole upper half
+  // of the frame, so its texel pitch is a screen-space artefact. 512 halves
+  // that to 2.8 pixels for 6 MB of VRAM.
+  const skybox = EnvLighting.generateSkyboxCubemap(skyboxTexture ?? skyboxPre.texture, 512);
   (globalThis as { __ECHO_SKY_FOLD__?: unknown }).__ECHO_SKY_FOLD__ = folded === null
     ? null
     : { peakBefore: folded.peakBefore, peakAfter: folded.peakAfter, aboveOne: folded.aboveOne };
@@ -629,8 +652,30 @@ const loadSkyTextures = async (
   // is known. A parse failure is not fatal - the air falls back to the
   // procedural haze colour - but it is recorded, because a silent fallback is
   // how a seam comes back without anyone noticing.
+  // ...and it is read from the texture that is actually drawn, not from the
+  // file on disk. The two are not the same colour. The file's horizon band is
+  // 2.311 in linear radiance; the drawn sky at the horizon is that band after
+  // the highlight fold, 0.612, a factor of 3.77 darker. That never showed while
+  // the fog was too thin to reach the far ground: a fog that does not arrive
+  // hides a fog colour that is wrong, and fixing either one alone gives a
+  // horizon with a bright band on it. So the sample is taken from the composed
+  // bytes - folded, graded, cirrus and sun in - and scaled by the exposure the
+  // pre-bake divided out, which is the radiance the skybox is drawn at.
   let horizon: HorizonSample | null = null;
-  if (skyboxUrl !== null) {
+  if (sunlit !== null) {
+    const count = skyboxPre.width * skyboxPre.height;
+    const data = new Float32Array(count * 3);
+    for (let pixel = 0; pixel < count; pixel += 1) {
+      for (let channel = 0; channel < 3; channel += 1) {
+        data[pixel * 3 + channel] = ((sunlit.bytes[pixel * 4 + channel] as number) / 255) * skyboxPre.exposure;
+      }
+    }
+    horizon = sampleHorizon({ width: skyboxPre.width, height: skyboxPre.height, data }, {
+      sunAzimuthDeg: SUN_AZIMUTH_DEG,
+    });
+  } else if (skyboxUrl !== null) {
+    // No composed bytes means nothing was drawn; fall back to the file, and say
+    // so, because a silent fallback is how a seam comes back unnoticed.
     try {
       const response = await fetch(skyboxUrl);
       if (response.ok) {
@@ -746,6 +791,13 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     if (Math.hypot(position.x - budgetCentre.x, position.z - budgetCentre.z) < 20) return;
     budgetCentre = position.clone();
     shadows.update();
+  });
+
+  // The row switches are the cheapest thing in the frame: one distance to the
+  // nearest bag per row, and a change only when the answer flips.
+  app.on("update", () => {
+    const position = scene.camera.getPosition();
+    for (const row of scene.rowSwitches) row.update(position);
   });
 
   app.start();

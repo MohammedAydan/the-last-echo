@@ -12,8 +12,8 @@
  *
  * Run: pnpm footstep:check
  */
-import { mkdirSync } from "node:fs";
-
+import { mkdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { launch } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
@@ -42,11 +42,49 @@ interface SurfaceProbe {
   readonly endPos: readonly number[];
 }
 
-const PLACES: readonly { surface: string; place: readonly [number, number, number]; yaw: number }[] = [
-  { surface: "sand", place: [0, 0, 6], yaw: 0 },
-  { surface: "stone", place: [3.25, 0.55, -2.45], yaw: 180 },
-  { surface: "wood", place: [2.05, 0.9, -3.1], yaw: 90 },
-];
+interface Collider {
+  readonly surface: string;
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+}
+
+const argv = process.argv.slice(2);
+const levelPath = argv.includes("--level") ? (argv[argv.indexOf("--level") + 1] ?? "levels/test/TEST_COURSE.level.json") : "levels/test/TEST_COURSE.level.json";
+const queryArg = argv.includes("--query") ? (argv[argv.indexOf("--query") + 1] ?? "") : "";
+const widthArg = argv.includes("--width") ? Number(argv[argv.indexOf("--width") + 1]) : 480;
+const heightArg = argv.includes("--height") ? Number(argv[argv.indexOf("--height") + 1]) : 360;
+// A bigger frame is slower, so the walk needs longer to cover a stride.
+const walkMs = widthArg >= 700 ? 7000 : 3000;
+
+/**
+ * One place per surface, taken from the level's own colliders, plus the open
+ * ground for sand. A surface with no collider wide enough to walk on is not
+ * measured, rather than measured on the wrong surface.
+ */
+const placesFor = (path: string): { surface: string; place: [number, number, number]; yaw: number }[] => {
+  const doc = JSON.parse(readFileSync(resolve(process.cwd(), path), "utf8")) as { colliders?: readonly Collider[] };
+  const places: { surface: string; place: [number, number, number]; yaw: number }[] = [{ surface: "sand", place: [0, 0, 6], yaw: 0 }];
+  const seen = new Set<string>(["sand"]);
+  for (const collider of doc.colliders ?? []) {
+    if (seen.has(collider.surface)) continue;
+    const width = collider.max[0] - collider.min[0];
+    const depth = collider.max[2] - collider.min[2];
+    // A collider is walkable along its long axis: a 2 m by 0.5 m pillar top is
+    // narrow but it is enough to take a stride down, and it is the only metal
+    // the test level has.
+    if (Math.max(width, depth) < 1.5) continue;
+    seen.add(collider.surface);
+    places.push({
+      surface: collider.surface,
+      place: [(collider.min[0] + collider.max[0]) / 2, collider.max[1] + 0.05, (collider.min[2] + collider.max[2]) / 2],
+      // yaw 0 walks along -Z and yaw 90 along -X, so walk the long axis.
+      yaw: width >= depth ? 90 : 0,
+    });
+  }
+  return places;
+};
+
+const PLACES = placesFor(levelPath);
 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
@@ -55,15 +93,15 @@ const main = async (): Promise<void> => {
     // Small viewport: a software-rendered frame is slow, and a walk needs
     // frames more than it needs pixels. At 1280x720 the page runs at 1-2 fps
     // and two seconds of walking is a tenth of a metre.
-    width: 480,
-    height: 360,
+    width: widthArg,
+    height: heightArg,
     extraArgs: ["--autoplay-policy=no-user-gesture-required"],
     muteAudio: false,
   });
   const failures: string[] = [];
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1&level=test/TEST_COURSE.level.json`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1&level=${levelPath.replace("levels/", "")}${queryArg === "" ? "" : `&${queryArg}`}`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__ECHO_AUDIO__ !== undefined, undefined, { timeout: 30_000 });
     await page.evaluate(async () => {
       await window.__ECHO_AUDIO__!.unlock();
@@ -84,7 +122,7 @@ const main = async (): Promise<void> => {
       await page.keyboard.down("KeyW");
       // Short windows: a long in-page measurement starves the update loop, and a
       // player who does not move produces no steps to measure.
-      await page.waitForTimeout(3000);
+      await page.waitForTimeout(walkMs);
       const duringA = await page.evaluate(() => window.__ECHO_AUDIO__!.measureLive(400));
       await page.waitForTimeout(1500);
       const duringB = await page.evaluate(() => window.__ECHO_AUDIO__!.measureLive(400));
