@@ -22,8 +22,22 @@ export interface ResolvedFileAsset extends ResolvedAssetCommon {
   readonly shadowCaster?: boolean;
   /** Per-channel albedo multiplier, when the registry grades the texture. */
   readonly albedoGrade?: readonly [number, number, number];
-  /** Lighter copies of the same asset, resolved to fetchable URLs. */
-  readonly lods?: readonly { readonly level: number; readonly url: string; readonly triangles?: number }[];
+  /**
+   * Lighter copies of the same asset, resolved to fetchable URLs.
+   *
+   * This was declared and never assigned for as long as the switch has existed,
+   * so `entity.asset.lods` was undefined for every asset, always — which also
+   * meant the scene's rule "an asset that ships variants keeps its own entities"
+   * never fired, and every LOD-capable prop was welded. A declared field that
+   * nothing fills is a fact-shaped default.
+   */
+  readonly lods?: readonly {
+    readonly level: number;
+    readonly url: string;
+    readonly triangles?: number;
+    /** Measured one-pixel switch distance; absent means no measurement exists. */
+    readonly switchDistanceM?: number;
+  }[];
   readonly triangles?: number;
   /** Measured size in metres, in the asset's own frame; absent means unmeasured. */
   readonly bounds?: readonly [number, number, number];
@@ -159,6 +173,19 @@ export class AssetResolver {
     const url = toRuntimeUrl(entry.runtimePath);
     if (!url.ok) return url;
 
+    // A tier with a bad path drops the tier, not the asset: the base mesh is
+    // still shippable and a missing lighter copy costs triangles, not a prop.
+    const lods = (entry.lods ?? []).flatMap((tier) => {
+      const tierUrl = toRuntimeUrl(tier.runtimePath);
+      if (!tierUrl.ok) return [];
+      return [{
+        level: tier.level,
+        url: tierUrl.value,
+        ...(tier.triangles === undefined ? {} : { triangles: tier.triangles }),
+        ...(tier.switchDistanceM === undefined ? {} : { switchDistanceM: tier.switchDistanceM }),
+      }];
+    });
+
     const resolved: ResolvedFileAsset = {
       assetId: entry.assetId,
       kind: entry.kind,
@@ -170,6 +197,7 @@ export class AssetResolver {
       ...(entry.albedoGrade === undefined ? {} : { albedoGrade: entry.albedoGrade }),
       ...(entry.bounds === undefined ? {} : { bounds: entry.bounds }),
       ...(entry.boundsCentre === undefined ? {} : { boundsCentre: entry.boundsCentre }),
+      ...(lods.length === 0 ? {} : { lods }),
     };
     return ok(resolved);
   }
