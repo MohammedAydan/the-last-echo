@@ -4053,14 +4053,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/wooden_broom_01_l1.glb",
-          "triangles": 2929,
-          "switchDistanceM": 0
+          "triangles": 1181
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_broom_01_l2.glb",
-          "triangles": 1436,
-          "switchDistanceM": 267.4
+          "triangles": 475
         }
       ],
       "licenseRecordId": "PH_WOODEN_BROOM",

@@ -501,6 +501,17 @@ const main = (): void => {
       const bytes = readFileSync(resolve(REPO_ROOT, tier.runtimePath));
       const actual = trianglesOf(bytes);
       tiersMeasured += 1;
+      // A tier that ships the base mesh is not a tier. It costs a draw call, a
+      // file and a texture set to save nothing the player can measure, and the
+      // row looks correct because it is a real measurement of a file that should
+      // never have been built: `prop.broom.wooden_01` L1 shipped exactly its
+      // base's 2,929 triangles. Checked in both modes, because this is a defect
+      // rather than a stale number.
+      if (entry.triangles !== undefined && actual >= entry.triangles) {
+        problems.push(
+          `${entry.assetId} L${tier.level}: ships ${actual} triangles against a base of ${entry.triangles}, so it is not a lighter tier`,
+        );
+      }
       if (tier.triangles === undefined || tier.triangles === actual) continue;
       tiersStale += 1;
       if (check) {
