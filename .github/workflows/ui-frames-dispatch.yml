@@ -1,0 +1,99 @@
+# Dispatch shim. A workflow_dispatch only sees workflows that exist on the
+# default branch, and the UI frames workflow lives on the UI branch with the
+# code it photographs. So this file carries the same job at a path main can
+# see, and the run is started with --ref against the branch, which is the copy
+# that actually runs. Nothing about the job below is different from
+# ui-frames.yml; if you change one, change both.
+name: UI frames
+
+# The interface is photographed on the level the player actually stands in.
+# It cannot be done in a sandbox: Giza needs more than two minutes to boot under
+# the software rasteriser, and a capture tool that outlives its own shell is a
+# tool that reports nothing. The runner has the memory and the time, and a frame
+# from CI is one anyone can reproduce from the commit it names.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "packages/ui/**"
+      - "packages/game-runtime/src/ui-runtime.ts"
+      - "packages/game-runtime/src/start.ts"
+      - "packages/game-runtime/src/hud.css"
+      - "tools/capture/src/ui-shots.ts"
+
+concurrency:
+  group: ui-frames-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frames:
+    name: Photograph every screen on Giza
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: Production web build
+        run: pnpm build
+
+      # One browser session per screen, so a failure names the screen it failed
+      # on rather than the batch it was part of.
+      - name: Title, menu, pause, settings on Giza
+        run: |
+          set -euo pipefail
+          for screen in title menu paused settings; do
+            pnpm ui:shots -- --level giza/GIZA_FIELD_BASE.level.json \
+              --screens "$screen" --prefix "giza-$screen" 2>&1 | tee "reports/ui-$screen.txt"
+          done
+
+      # The loading screen exists only while the level is booting, so it is its
+      # own run and it is photographed before the boot can finish.
+      - name: Loading, on the real boot
+        run: |
+          set -euo pipefail
+          pnpm ui:shots -- --loading 1 --level giza/GIZA_FIELD_BASE.level.json \
+            --delay 6000 --prefix "giza" 2>&1 | tee reports/ui-loading.txt
+
+      # The HUD needs a level with interactables and dialogue in front of the
+      # camera; the puzzle level is the one that has them.
+      # The dash shortlist: name the draw that owns the brightest white dash
+      # pixel in the paused frame, rather than sweeping for it by exclusion.
+      - name: Name the draw that owns the dash pixel
+        run: |
+          set -euo pipefail
+          pnpm ui:shots -- --screens paused --prefix dashprobe --pixels "1367,806" 2>&1 | tee reports/capture-dashprobe.txt
+
+      - name: HUD on the puzzle level
+        run: |
+          set -euo pipefail
+          pnpm ui:shots -- --level test/ECHO_PUZZLES.level.json \
+            --screens playing --prefix "giza-hud" 2>&1 | tee reports/ui-hud.txt
+
+      - name: Assert every frame exists and is not empty
+        run: |
+          set -eu
+          for frame in giza-title-title giza-menu-menu giza-paused-paused giza-settings-settings giza-loading giza-hud-playing; do
+            path="reports/$frame.png"
+            if [ ! -s "$path" ]; then
+              echo "::error::missing or empty frame: $path"
+              ls -la reports | tail -20
+              exit 1
+            fi
+            echo "$frame: $(wc -c < "$path") bytes"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-frames
+          path: reports/*.png
+          if-no-files-found: error
