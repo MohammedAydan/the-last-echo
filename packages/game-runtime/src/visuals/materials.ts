@@ -478,6 +478,69 @@ export const groundWeightVerdict = (value: (u: number, v: number) => number): Gr
  *    parameter back and warns if it did not take: a silent no-op here would look
  *    exactly like a blend that is simply not wanted.
  */
+/**
+ * The normal chunk for the same three-set material.
+ *
+ * The engine's own chunk with one addition: the apron's normal, blended by the
+ * same weight the albedo uses. Gravel shaded with the plateau's ripple normal is
+ * gravel with sand ripples in its relief, which is worse than no blend at all.
+ *
+ * The blend is a weighted whiteout, not a lerp. Two unit vectors averaged are
+ * shorter than either, so a 50/50 lerp flattens the surface exactly where the two
+ * materials meet and the seam reads as a worn path - the classic tell of a blended
+ * terrain shader. The whiteout keeps the combined tilt instead:
+ *
+ *   n = normalize(vec3(n1.xy + n2.xy * w, n1.z * mix(1.0, n2.z, w)))
+ *
+ * At w = 0 it is exactly n1, at w = 1 it is the standard whiteout, and in between
+ * it walks from one surface's relief to the other's without collapsing either.
+ */
+const THREE_SET_GROUND_NORMAL = `
+#define GRAVEL_NORMAL
+#ifdef STD_NORMAL_TEXTURE
+	uniform float material_bumpiness;
+#endif
+#ifdef STD_NORMALDETAIL_TEXTURE
+	uniform float material_normalDetailMapBumpiness;
+	vec3 blendNormals(vec3 n1, vec3 n2) {
+		n1 += vec3(0, 0, 1);
+		n2 *= vec3(-1, -1, 1);
+		return n1 * dot(n1, n2) / n1.z - n2;
+	}
+#endif
+#ifdef GRAVEL_NORMAL
+	uniform sampler2D gravelNormal;
+	uniform float gravelNormalBumpiness;
+#endif
+void getNormal() {
+#ifdef STD_NORMAL_TEXTURE
+	vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+	normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
+	#ifdef STD_NORMALDETAIL_TEXTURE
+		vec3 normalDetailMap = {STD_NORMALDETAIL_TEXTURE_DECODE}(texture2DBias({STD_NORMALDETAIL_TEXTURE_NAME}, {STD_NORMALDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+		normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness);
+		normalMap = blendNormals(normalMap, normalDetailMap);
+	#endif
+	#ifdef GRAVEL_NORMAL
+		#ifdef STD_AO_TEXTURE
+			float gravelWeight = 1.0 - texture2DBias({STD_AO_TEXTURE_NAME}, {STD_AO_TEXTURE_UV}, {STD_TEXTURE_BIAS}).g;
+		#else
+			float gravelWeight = 0.0;
+		#endif
+		vec3 gravelNormalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias(gravelNormal, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+		gravelNormalMap = mix(vec3(0.0, 0.0, 1.0), gravelNormalMap, gravelNormalBumpiness);
+		normalMap = normalize(vec3(
+			normalMap.xy + gravelNormalMap.xy * gravelWeight,
+			max(normalMap.z * mix(1.0, gravelNormalMap.z, gravelWeight), 1e-3)
+		));
+	#endif
+	dNormalW = normalize(dTBN * normalMap);
+#else
+	dNormalW = dVertexNormalW;
+#endif
+}
+`;
+
 const THREE_SET_GROUND_ALBEDO = `
 uniform vec3 material_diffuse;
 uniform sampler2D gravelAlbedo;
@@ -542,7 +605,17 @@ export const blendGroundSets = (material: StandardMaterial, second: StandardMate
     chunks.shaderChunks.glsl.set("diffuse", TWO_SET_GROUND_ALBEDO);
   } else {
     chunks.shaderChunks.glsl.set("diffuse", THREE_SET_GROUND_ALBEDO);
+    chunks.shaderChunks.glsl.set("normalMap", THREE_SET_GROUND_NORMAL);
     material.setParameter("gravelAlbedo", apron.diffuseMap);
+    if (apron.normalMap !== null) {
+      material.setParameter("gravelNormal", apron.normalMap);
+      // The apron's own tilt, at the strength its scan carries. Named so it can be
+      // tuned from a frame rather than rebuilt.
+      material.setParameter("gravelNormalBumpiness", 1);
+      if (material.getParameter("gravelNormal") === undefined || material.getParameter("gravelNormal") === null) {
+        console.warn("ground: gravelNormal did not bind as a named sampler; the apron will shade with the ripple normal");
+      }
+    }
     // The first texture in this codebase bound by name rather than by a slot. A
     // bind that silently does not take is exactly how the castShadow line hid for
     // weeks, so it is read back and shouted about rather than discovered later as
