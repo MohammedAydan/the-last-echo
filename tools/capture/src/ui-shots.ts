@@ -198,7 +198,7 @@ const main = async (): Promise<void> => {
       };
       const [fx, fy, fz] = parse(from);
       const [lx, ly, lz] = parse(look);
-      await page.evaluate(([a, b, c, d, e, f]) => {
+      await page.evaluate(([a = 0, b = 0, c = 0, d = 0, e = 0, f = 0]) => {
         const player = (window as unknown as Record<string, any>)["__ECHO_PLAYER__"];
         const yaw = (Math.atan2(-(d - a), -(f - c)) * 180) / Math.PI;
         const pitch = (Math.atan2(e - (b + 1.7), Math.hypot(d - a, f - c)) * 180) / Math.PI;
