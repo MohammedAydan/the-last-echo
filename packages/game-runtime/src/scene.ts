@@ -73,6 +73,13 @@ export interface SceneHandle {
   readonly structureNodeCount: number;
   /** Contact patches drawn, split by where their footprint came from. */
   readonly contactPatches: { readonly props: number; readonly structures: number };
+  /**
+   * Called after a tier switch. The shadow budget decides for the base at boot
+   * and the tier inherits that decision when it is switched in; without this the
+   * two one-shot passes can run in the order that undoes the rule, and nothing
+   * looks again until the camera has moved twenty metres.
+   */
+  readonly setTierSwitchHandler: (handler: (() => void) | undefined) => void;
   /** Far ground beyond worldBounds, null when no terrain was delivered. */
   readonly terrain: TerrainHandle | null;
   /**
@@ -1121,6 +1128,7 @@ export const buildScene = (
   // camera walks. Only assets that ship tiers are here: a welded group is one
   // merged mesh per asset per chunk and has no per-entity mesh to swap, so the
   // weld rule and this switch cannot fight over the same entity.
+  let tierSwitchHandler: (() => void) | undefined;
   const tierScope = globalThis as unknown as { __ECHO_TIER_OF__?: Record<string, number> };
   const tierOf: Record<string, number> = {};
   tierScope.__ECHO_TIER_OF__ = tierOf;
@@ -1143,6 +1151,7 @@ export const buildScene = (
           tier.node.enabled = tier.level === selection.level;
           if (tier.node.enabled) copyCasters(subject.base, tier.node);
         }
+        tierSwitchHandler?.();
       }
       tierOf[subject.entityId] = subject.current;
     }
@@ -1227,6 +1236,9 @@ export const buildScene = (
   }
 
   return {
+    setTierSwitchHandler: (handler: (() => void) | undefined) => {
+      tierSwitchHandler = handler;
+    },
     root,
     camera,
     entityCount: level.entities.length,

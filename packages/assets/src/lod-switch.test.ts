@@ -31,8 +31,12 @@ describe("chooseLodTier with measured thresholds", () => {
     expect(chooseLodTier(tiers, 20, { switchDistancesM: sandbag }).level).toBe(2);
   });
 
-  it("falls back to even bands when no measurement is supplied", () => {
-    expect(chooseLodTier(tiers, 40, {}).level).toBe(2);
+  it("stays on the base mesh when no measurement is supplied", () => {
+    // Absent is not zero and it is not a band: a tier with no measured distance
+    // does not switch, so an unmeasured asset draws its base mesh at every
+    // distance rather than quietly dropping to its lightest tier.
+    expect(chooseLodTier(tiers, 40, {}).level).toBe(0);
+    expect(chooseLodTier(tiers, 400, {}).level).toBe(0);
   });
 });
 
