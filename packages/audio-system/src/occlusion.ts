@@ -53,13 +53,36 @@ export const occlusionAmount = (occluderCount: number): number => {
   return Math.min(0.95, 1 - Math.pow(0.25, occluderCount));
 };
 
+/**
+ * How muffled one wall is. These two numbers are CHOSEN, not measured.
+ *
+ * They used to be commented as if a measurement had produced them ("one wall at
+ * ~880 Hz"), and that was wrong twice over: nothing measured it, and the numbers
+ * did not even describe one wall. Run through these formulas, one wall gives an
+ * amount of 0.75, a gain of 0.565 and a cutoff of 920 Hz. The 0.42 and the 850
+ * are the floor a fully occluded sound approaches and is never quite allowed to
+ * reach: occlusionAmount caps at 0.95, where the gain is 0.45 and the cutoff is
+ * 853 Hz. So they are limits, not a wall.
+ *
+ * What is measured is their effect on a real sound:
+ * running the shipped stone footstep through a 850 Hz two-pole low-pass keeps
+ * 50% of its energy and removes 83% of the energy above 1 kHz, and the sweep
+ * around it is smooth - 1000 Hz keeps 55% and removes 77%, 700 Hz keeps 45% and
+ * removes 88%. There is no knee at 850, so the number is a decision about how
+ * muffled a wall should sound rather than a property of a wall.
+ *
+ * Measuring it properly means convolving against the canvas and sandbag impulse
+ * responses the project already ships and reading the cutoff off what a wall
+ * actually does to a broadband source. That has not been done. Until it is, this
+ * says "chosen" so nobody builds on it as if it were a result.
+ */
 export const OCCLUSION_FLOOR_GAIN = 0.42;
 export const OCCLUSION_CUTOFF_HZ = 850;
 
-/** Gain multiplier for a muffled sound: 1 clear, 0.42 behind one wall. */
+/** Gain multiplier for a muffled sound: 1 clear, 0.565 behind one wall, 0.45 at the cap. */
 export const occlusionGain = (amount: number): number => 1 - amount * (1 - OCCLUSION_FLOOR_GAIN);
 
-/** Lowpass cutoff that follows the occlusion: open air at 20 kHz, one wall at ~880 Hz. */
+/** Lowpass cutoff that follows the occlusion: 20 kHz in the open, 920 Hz behind one wall, 853 Hz at the cap. */
 export const occlusionCutoffHz = (amount: number): number => {
   if (amount <= 0) return 20000;
   return Math.max(OCCLUSION_CUTOFF_HZ, 20000 * Math.pow(OCCLUSION_CUTOFF_HZ / 20000, Math.min(1, amount * 1.3)));
