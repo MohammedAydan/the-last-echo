@@ -14,6 +14,8 @@ const sample = (kinds: readonly ("plateau" | "cut")[], heights: readonly number[
     straddles: anyCut && anyPlateau,
     allCut: anyCut && !anyPlateau,
     allPlateau: anyPlateau && !anyCut,
+    allLedge: false,
+    kinds: [...new Set(kinds)],
     lowest: Math.min(...heights),
     highest: Math.max(...heights),
     // Every sample here has a height, so nothing stands in a void. The field is
@@ -31,12 +33,16 @@ const voidSample = (): FootprintSample => {
     straddles: false,
     allCut: true,
     allPlateau: false,
+    allLedge: false,
+    kinds: ["cut-no-floor"],
     lowest: null,
     highest: null,
     hasMissingFloor: true,
+    // No height key at all: `cut-no-floor` has no measured height, and the union
+    // says so. A `null` here would be a value, and there is no value.
     samples: [
-      { kind: "cut-no-floor", height: null, cut },
-      { kind: "cut-no-floor", height: null, cut },
+      { kind: "cut-no-floor", cut },
+      { kind: "cut-no-floor", cut },
     ],
   };
 };

@@ -8,6 +8,7 @@
 import { CULLFACE_NONE, Color, Entity, Vec2, type Application, type StandardMaterial } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
 import { pitFloorHeight } from "@echo/terrain";
+import { ledgeFor } from "@echo/support";
 import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
 import { hash } from "./scatter.js";
 import type { MaterialLibrary } from "./materials.js";
@@ -543,7 +544,7 @@ const pitFloor = (
 
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, depth, d] = spec.size;
-  const ledge = Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
+  const ledge = ledgeFor(w, d);
   const half = depth / 2;
   const floorW = w - ledge * 4;
   const floorD = d - ledge * 4;
