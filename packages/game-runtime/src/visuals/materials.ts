@@ -398,7 +398,17 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   // through untouched the sand renders at a median luminance of 173 out of
   // 255 and the grain flattens, so the albedo comes down evenly instead.
   target.diffuse = new Color(trim, trim, trim * 0.97);
-  target.useMetalness = true;
+  // Metalness follows the map, not the code path. `useMetalness` switches the
+  // shader to the metallic workflow, and with no metalness map the scalar it
+  // uses is `metalness`, whose default is 1: the diffuse term is dropped and
+  // the surface reflects the environment atlas instead of showing its albedo.
+  // Setting it unconditionally made every adopted material metal, and the
+  // structures built straight from the library - the pit cap, the skirt, the
+  // floor plates, the floor box, the trodden patches - inherited it, which is
+  // why a dug floor in shade read as pale grey rather than as sand. Sand and
+  // stone are dielectrics; only a scan that ships a metalness map is metal.
+  target.useMetalness = source.metalnessMap !== null;
+  if (source.metalnessMap !== null) target.metalness = 1;
   // Ground maps tile at 1 to 2 m and the plateau is seen at a grazing angle for
   // hundreds of metres: without anisotropy the normal map aliases into a field
   // of dark tufts that reads as scrub. Anisotropy is the fix, not a coarser
