@@ -166,6 +166,13 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // that is better for this question than a frame with panels over the ground.
   { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, 7] },
   { name: "01-arrival", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [8, 0.6, 6] },
+  // The pose that shows what a player sees when they look at their own feet.
+  // It exists for the first-person arms: at level gaze the hands sit 41 degrees
+  // outside a 68 degree vertical field, so a level frame can only ever prove
+  // they are absent. Only a real downward pitch puts them in the picture, and a
+  // pitched camera is not the same thing as a player looking down, so the pitch
+  // goes through the same setEye the runtime uses.
+  { name: "25-look-down", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 0.1, 3], pitch: -60 },
   { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
   { name: "03-pit-edge", at: [11.5, 0.0], eyeAbove: 1.7, lookAt: [12, -2.2, 7], pitch: -19 },
   { name: "04-pit-floor", at: [15, 9.5], eyeAbove: 1.7, lookAt: [7, -1.6, 3.5], pitch: -4 },
