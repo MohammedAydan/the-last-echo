@@ -11,6 +11,9 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { prune } from '@gltf-transform/functions';
 import sharp from 'sharp';
 
+/** One full turn of the strands, in metres. Must match cord.ts. */
+const LAY_METRES = 0.085;
+
 const [outPath, lenArg, widArg, wallArg, ridgeArg] = process.argv.slice(2);
 const L = Number(lenArg || 4.8);      // ridge direction
 const W = Number(widArg || 3.2);
@@ -234,18 +237,23 @@ function tube(list, from, to, radius, sides = 5) {
   const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
   const bx2 = uy * tz - uz * ty, by2 = uz * tx - ux * tz, bz2 = ux * ty - uy * tx;
   const base = list.pos.length / 3;
+  list.v = (list.v ?? 0);
   for (let s = 0; s < sides; s += 1) {
     const a = (s / sides) * Math.PI * 2;
     const ox = (tx * Math.cos(a) + bx2 * Math.sin(a)) * radius;
     const oy = (ty * Math.cos(a) + by2 * Math.sin(a)) * radius;
     const oz = (tz * Math.cos(a) + bz2 * Math.sin(a)) * radius;
     list.pos.push(ax + ox, ay + oy, az + oz, bx + ox, by + oy, bz + oz);
-    list.uv.push(s / sides, 0, s / sides, 1);
+    // u once around the tube, v along it in lay-lengths: the convention the
+    // runtime's cord.ts uses for the ropes it builds in code, so one rope
+    // material shows the same lay on a modelled guy rope and a generated one.
+    list.uv.push(s / sides, list.v / LAY_METRES, s / sides, (list.v + len) / LAY_METRES);
   }
   for (let s = 0; s < sides; s += 1) {
     const a0 = base + s * 2, a1 = base + ((s + 1) % sides) * 2;
     list.idx.push(a0, a1, a1 + 1, a0, a1 + 1, a0 + 1);
   }
+  list.v += len;
 }
 
 const wood = { pos: [], uv: [], idx: [] };
