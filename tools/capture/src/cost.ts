@@ -29,6 +29,10 @@ interface FrameCost {
   readonly textureBytes: number;
   readonly residentAssetBytes: number;
   readonly tiers: Readonly<Record<string, number>> | null;
+  /** Which pose the frame was drawn from: `spawn`, `edge`, or `unknown`. */
+  readonly camera?: string;
+  /** Which form the merged sandbag row was drawn in. */
+  readonly rowMerge?: { state: string; segments: number; pieces: number };
 }
 
 const argument = (name: string, fallback: string): string => {
@@ -118,6 +122,10 @@ const main = async (): Promise<void> => {
       textureMB: mb(mean(measured.map((entry) => entry.textureBytes))),
       residentAssetMB: mb(mean(measured.map((entry) => entry.residentAssetBytes))),
       tiers: measured.at(-1)?.tiers ?? {},
+      // Which pose this file is a measurement of, so two runs are never diffed
+      // as if they were the same view. `unknown` means the scene published none.
+      camera: measured.at(-1)?.camera ?? "unknown",
+      rowMerge: measured.at(-1)?.rowMerge ?? null,
       consoleErrors,
     };
 

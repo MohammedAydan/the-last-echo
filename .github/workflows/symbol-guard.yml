@@ -1,0 +1,28 @@
+name: Symbol guard
+
+# A merge can silently revert work: a branch that forked before a fix landed can
+# put the older copy of a file back wholesale, the diff looks like a normal merge
+# and every other check stays green. That is how the sky dither was lost on
+# 2026-12-30. This is the cheap guard against the class: a grep over a maintained
+# list, on every pull request.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  symbols:
+    name: Symbols on the merge base are still present
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      - name: Check the list
+        env:
+          SYMBOL_GUARD_BASE: origin/${{ github.base_ref }}
+          SYMBOL_GUARD_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node tools/ci/guard-symbols.mjs
