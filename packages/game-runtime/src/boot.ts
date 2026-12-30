@@ -774,7 +774,13 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   // Per-frame cost, recorded from the first frame. Measurement only: it reads
   // engine counters and the browser's resource timing, and draws nothing.
-  const cost: CostProbe = attachCostProbe(app);
+  // Measurement code does not ship. The probe walks the scene graph three times a
+  // frame - triangles, instances, shadow casters - enumerates every texture and
+  // reads the resource timings, and it was attached unconditionally, so every
+  // player frame paid for it. `?cost=1` turns it on for the harness.
+  const cost: CostProbe | null = new URLSearchParams(window.location.search).get("cost") === "1"
+    ? attachCostProbe(app)
+    : null;
 
   // Shadow casters by distance: the probe had 589 of 1,144 draw calls in the
   // shadow pass, every mesh in the level casting into a map with no resolution
@@ -973,7 +979,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     cost,
     status,
     dispose: () => {
-      cost.stop();
+      cost?.stop();
       recorder?.dispose();
       audioGate.dispose();
       music.dispose();

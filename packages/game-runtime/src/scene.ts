@@ -20,6 +20,7 @@ import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMa
 const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
+import { dropStage, resolveQuality } from "./visuals/quality.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
@@ -1148,11 +1149,25 @@ export const buildScene = (
     | null
     | undefined;
   const rendererName = gl === undefined ? "" : String(gl.getParameter(debugInfo?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+  const qualityParams = new URLSearchParams(window.location.search);
   // ?post=1 forces the effects on even on a software rasteriser, so a capture
   // can show them; it is slower and it is still not a hardware measurement.
-  const forced = new URLSearchParams(window.location.search).get("post") === "1";
+  const forced = qualityParams.get("post") === "1";
   const softwareRenderer = detectSoftwareRenderer(rendererName) !== null && !forced;
-  const frame = cameraComponent === undefined || softwareRenderer ? null : new CameraFrame(app, cameraComponent);
+  // What the frame is allowed to do. A preset resolves to a set of stages, each
+  // stage can be switched off underneath it, and a software rasteriser always
+  // resolves to `off` - which is what keeps every capture we have already judged
+  // measuring the thing it measured.
+  const stageOverride = (name: string): boolean | undefined => {
+    const value = qualityParams.get(name);
+    return value === null ? undefined : value !== "off";
+  };
+  const quality = resolveQuality({
+    requested: qualityParams.get("quality"),
+    software: softwareRenderer,
+    overrides: { ssao: stageOverride("ssao"), bloom: stageOverride("bloom"), taa: stageOverride("taa") },
+  });
+  const frame = cameraComponent === undefined || !quality.frame ? null : new CameraFrame(app, cameraComponent);
   let volumetricAir: ReturnType<typeof configureVolumetricAir> | null = null;
   if (frame !== null && cameraComponent !== undefined) {
     // The frame tonemaps in its own pass, so the camera hands it linear light.
@@ -1160,9 +1175,9 @@ export const buildScene = (
     // landed above 250 on a fifth of the frame.
     cameraComponent.toneMapping = TONEMAP_NONE_VALUE;
     frame.rendering.toneMapping = TONEMAP_ACES;
-    // SSAO reconstructs depth, so the frame has to keep a depth map.
-    frame.rendering.sceneDepthMap = true;
-    frame.ssao.enabled = true;
+    // SSAO reconstructs depth, so the frame keeps a depth map only when it runs.
+    frame.rendering.sceneDepthMap = quality.ssao;
+    frame.ssao.enabled = quality.ssao;
     frame.ssao.type = SSAOTYPE_LIGHTING;
     // The radius is in world units (PlayCanvas 2.25 sizes the disk from the
     // projection: ssDiskRadius = 0.5 * height * proj[5] * radius / -z).
@@ -1185,10 +1200,10 @@ export const buildScene = (
     // crease gets is unchanged and only its reach is a third of what it was.
     frame.ssao.intensity = 0.9;
     frame.ssao.samples = 16;
-    frame.bloom.enabled = true;
+    frame.bloom.enabled = quality.bloom;
     frame.bloom.intensity = 0.05;
     frame.bloom.blurLevel = 8;
-    frame.taa.enabled = true;
+    frame.taa.enabled = quality.taa;
     // Air with the sun in it, and shafts from the lamp heads: opt-in, because
     // `AGENTS.md` forbids high-cost volumetrics as a default and the capture
     // checks that judge a frame run on a software rasteriser. `?fog=volumetric`.
@@ -1215,6 +1230,51 @@ export const buildScene = (
     const framedPass = (frame as unknown as { renderPassCamera?: ReturnType<typeof frame.createRenderPass> })
       .renderPassCamera;
     cameraComponent.framePasses = [framedPass ?? frame.createRenderPass()];
+
+    // Auto: a hardware renderer starts at the preset it was given and drops one
+    // stage at a time, in cost order, only when the frame is actually over
+    // budget - and every drop is recorded, because a downgrade nobody can read in
+    // the logs is a downgrade nobody can debug. `?quality=` pins the choice and
+    // turns auto off; `?budget=` moves the threshold, in milliseconds.
+    let live = quality;
+    const dropped: string[] = [];
+    const budget = Number(qualityParams.get("budget") ?? 16.7);
+    const auto = qualityParams.get("quality") === null && Number.isFinite(budget) && budget > 0;
+    const publishQuality = (): void => {
+      (globalThis as { __ECHO_QUALITY__?: unknown }).__ECHO_QUALITY__ = {
+        preset: qualityParams.get("quality") ?? (auto ? "auto" : "full"),
+        software: softwareRenderer,
+        budget: auto ? budget : null,
+        dropped,
+        stages: live,
+      };
+    };
+    publishQuality();
+    if (auto) {
+      let sampled = 0;
+      let total = 0;
+      app.on("frameend", () => {
+        const stats = app.stats as unknown as { frame?: { ms?: number; dt?: number } };
+        const ms = stats.frame?.ms ?? (stats.frame?.dt ?? 0) * 1000;
+        if (!(ms > 0)) return;
+        sampled += 1;
+        total += ms;
+        if (sampled < 30) return;
+        const mean = total / sampled;
+        sampled = 0;
+        total = 0;
+        if (mean <= budget) return;
+        const next = dropStage(live);
+        if (next.dropped === null) return;
+        live = next.stages;
+        dropped.push(next.dropped);
+        if (next.dropped === "ssao") frame.ssao.enabled = false;
+        if (next.dropped === "bloom") frame.bloom.enabled = false;
+        if (next.dropped === "taa") frame.taa.enabled = false;
+        frame.update();
+        publishQuality();
+      });
+    }
   }
 
   return {
