@@ -75,8 +75,16 @@ export const INTERACTION_SOUNDS: Readonly<Record<string, InteractionSound>> = {
 
   // use: the tool doing its job. The generator is a pull cord and then an
   // engine catching, which is the one use with two halves.
+  //
+  // STAND-IN: `audio.foley.gear` is a gear-shift recording, not an engine
+  // starting. There is no generator-start take in the catalog and the generator
+  // is the one use whose sound outlives the press, so this plays the closest
+  // thing that exists. It is a place-holder, not a decision.
   use_generator: sound("audio.foley.chain", "audio.foley.gear"),
   use_crowbar: one("audio.foley.metal.pole"),
+  // STAND-IN: the can waters the spoil, and the catalog has no water pour, so
+  // this is sand sliding. It reads as damp earth because that is the only sound
+  // there is for it today; a pour belongs in the catalog.
   use_watering_can: one("audio.foley.sand_slide"),
   use_broom: one("audio.foley.sand_slide"),
 

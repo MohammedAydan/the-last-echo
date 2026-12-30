@@ -6,5 +6,6 @@ export * from "./prop-surfaces.js";
 export * from "./dialogue.js";
 export * from "./story-flags.js";
 export * from "./audio.js";
+export * from "./interaction-events.js";
 export * from "./save.js";
 export * from "./benchmark.js";

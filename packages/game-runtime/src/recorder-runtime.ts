@@ -19,7 +19,7 @@ import {
   type RecorderSnapshot,
   type RecorderState,
 } from "@echo/gameplay";
-import {  type InteractionId, type StoryEvent, type Vec3 , type RecordingId } from "@echo/shared-contracts";
+import { INTERACTION_RAN_EVENT, type InteractionId, type StoryEvent, type Vec3, type RecordingId } from "@echo/shared-contracts";
 import type { AudioRuntime } from "./audio-runtime.js";
 import type { PlayerRuntime } from "./player-runtime.js";
 import type { ResolvedLevel } from "@echo/level-loader";
@@ -435,7 +435,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
       window.setTimeout(() => audio.playEvent(sound.exit as string, { position }), 450);
     }
   };
-  options.app.on("echo:interaction", onInteraction);
+  options.app.on(INTERACTION_RAN_EVENT, onInteraction);
 
   const tick = (dt: number): void => {
     recorder.tick(dt, captureSample());
@@ -475,7 +475,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
     },
     dispose: () => {
       options.app.off("update", tick);
-      options.app.off("echo:interaction", onInteraction);
+      options.app.off(INTERACTION_RAN_EVENT, onInteraction);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       setRecorderInteractionHost(null);

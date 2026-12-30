@@ -4,7 +4,7 @@
  * before the level has passed validation.
  */
 import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
-import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
+import { INTERACTION_RAN_EVENT, createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import { requireFile, type ResolvedLevel } from "@echo/level-loader";
 import { loadRuntimeData, createResolver } from "./level-source.js";
@@ -910,7 +910,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   // One autosave per completed interaction: a safe point the player reached
   // rather than a timer that fires while they are mid-sentence.
-  app.on("echo:interaction", () => {
+  app.on(INTERACTION_RAN_EVENT, () => {
     void save.autosave();
   });
 
