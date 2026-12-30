@@ -1165,16 +1165,25 @@ export const buildScene = (
     frame.ssao.enabled = true;
     frame.ssao.type = SSAOTYPE_LIGHTING;
     // The radius is in world units (PlayCanvas 2.25 sizes the disk from the
-    // projection: ssDiskRadius = 0.5 * height * proj[5] * radius / -z). At 1.6 m
-    // it only darkened the last metre of a crease, which is a sandbag seam and
-    // nothing else. The pit is the case that matters: a 3 to 4 m revetment
-    // meeting the floor is a junction whose occluder stands 3 m away, so 3 m is
-    // the smallest radius that reaches it.
-    frame.ssao.radius = 3;
+    // projection: ssDiskRadius = 0.5 * height * proj[5] * radius / -z).
+    //
+    // 1.0, not 3. A 3 m kernel is wider than the space it was aimed at: the main
+    // pit is 18 by 12 by 2.8 m, so from anywhere inside it every direction within
+    // 3 m holds a wall, the floor or the rim. SSAO of this type multiplies the
+    // sky's light, and the sky is all a shadowed pit wall has - so a kernel wider
+    // than the hole takes the hole to black, which is what the frames show.
+    //
+    // 1.0 is the tent and the canopy: a 2 m panel meeting the ground occludes its
+    // own contact line, and the contact darkening is the thing AO is for. Props
+    // smaller than that - a sandbag, a basket - want about 0.3, which a single
+    // screen-space radius cannot also be; their contact is carried by the painted
+    // patches and the footprint layer instead.
+    frame.ssao.radius = 1;
     // The pass normalises by radius: peak = 0.1 * radius and the intensity is
-    // scaled by it, so going 1.6 -> 3 at the old 0.5 would roughly double the
-    // accumulated occlusion and turn the pit grey. 0.3 is the same look, larger.
-    frame.ssao.intensity = 0.3;
+    // scaled by it. Holding intensity x peak constant keeps the look at a crease
+    // while shrinking the footprint: 0.3 x 3 = 0.9 x 1.0, so the occlusion a
+    // crease gets is unchanged and only its reach is a third of what it was.
+    frame.ssao.intensity = 0.9;
     frame.ssao.samples = 16;
     frame.bloom.enabled = true;
     frame.bloom.intensity = 0.05;
