@@ -23,11 +23,13 @@
  * had separated them. The block's extent belongs to the view: the player's first
  * frame looks 100 to 300 m deep down an axis the camp does not occupy.
  *
- * The replacement is `tools/bake/src/far-ground-density.ts`, which states the
- * density as a table of distance to metres per triangle with the visual cost of
- * each row, and `far-ground-mesh.ts`, which spends it: 94,524 triangles, four
- * times finer in the near band and smaller overall, because the shipped far
- * field was two merged layers and removing the duplicate paid for the near band.
+ * The replacement is `tools/bake/src/far-ground-join.ts`, and it is a deletion
+ * rather than a rebuild: the far field stays vertex for vertex, the 1,600
+ * slivers go, and their footprint comes back as a graded fill stitched to the
+ * shipped boundary. The fill is 3.468 m per triangle at the rim grading to
+ * 2.273 m at the join, both measured from the file - the field it meets at
+ * 62 m is already at 2.284, so the band has to arrive fine. The mesh this file
+ * loads after that change is 149,600 triangles against the shipped 116,000.
  *
  * The height fields are the same relief quantised to int16 centimetres, so
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
