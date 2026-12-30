@@ -620,10 +620,24 @@ const loadSkyTextures = async (
   // The ambient is prepared apart from the sky: its sun is turned to the
   // light's azimuth and its disc is clamped, so the scene is lit by one sun in
   // one place rather than by three in three.
+  // How much of the sky's fill the world gets, as distinct from how bright the
+  // sky is drawn. The shadow side's light is the atlas, 0.700 of it against the
+  // sun's 0.373 and the fill light's 0.028, so the ground stood at a
+  // lit-to-shadow of 1.51 where a 22 degree sun puts flat sand near 4 to 5.
+  // Scaling the atlas by 0.504 takes the shadow side to 0.367, and the sun
+  // takes back what the fill lost (see `buildLighting`), which puts the ratio at
+  // 3.00 with the lit side at exactly the radiance it had - so the exposure, the
+  // drawn sky, the fog and the sunlit sand all stay where they are and only the
+  // shadow side moves.
+  //
+  // Not `scene.skyboxIntensity`: that scales the drawn skybox and the
+  // environment sample together, so it cannot move one without the other.
+  const ATLAS_FILL_GAIN = 0.504;
   const prepared = pre.bytes.length === pre.width * pre.height * 4
     ? prepareLightingSky(pre.bytes, pre.width, pre.height, {
         azimuthShiftDeg: SUN_AZIMUTH_DEG - sunAzimuthDeg,
         clampRadiance: SUN_CLAMP_RADIANCE,
+        fillGain: ATLAS_FILL_GAIN,
       })
     : null;
   const lightingTexture = prepared === null ? null : new Texture(app.graphicsDevice, {
@@ -644,7 +658,7 @@ const loadSkyTextures = async (
   const lighting = EnvLighting.generateLightingSource(lightingTexture ?? pre.texture);
   (globalThis as { __ECHO_SKY_PREP__?: unknown }).__ECHO_SKY_PREP__ = prepared === null
     ? null
-    : { shiftedDegrees: prepared.shiftedDegrees, clampedTexels: prepared.clampedTexels, sunAzimuthDeg };
+    : { shiftedDegrees: prepared.shiftedDegrees, clampedTexels: prepared.clampedTexels, sunAzimuthDeg, fillGain: ATLAS_FILL_GAIN };
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
   // What the air is. The fog colour has to equal the sky it sits under, and
   // the only honest source for that is the file that is drawn: its horizon

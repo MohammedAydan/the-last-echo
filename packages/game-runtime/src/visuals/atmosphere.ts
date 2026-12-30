@@ -567,6 +567,22 @@ export interface LightingPrepOptions {
   readonly azimuthShiftDeg: number;
   /** Radiance above which a texel is treated as the sun's disc and clamped. */
   readonly clampRadiance: number;
+  /**
+   * What the sky's diffuse fill is multiplied by, everywhere but the disc.
+   *
+   * The environment atlas is the shadow side's only real source, and it is also
+   * the sky that is drawn: `scene.skyboxIntensity` scales both, so turning the
+   * fill down with it would darken the sky, the fog and the whole frame. This
+   * gain is the decoupling - it is applied to the file that lights the scene
+   * and not to the one that is drawn.
+   *
+   * The disc is held. It is already clamped to `clampRadiance`, because the
+   * directional light carries the sun's energy and a second sun in the atlas
+   * put a specular highlight where the shadow disagreed. Scaling it with the
+   * rest would say the sun had dimmed, which is a different statement from
+   * saying the sky's fill had.
+   */
+  readonly fillGain?: number;
 }
 
 export interface LightingPrep {
@@ -605,6 +621,7 @@ export const prepareLightingSky = (
   const bytes = new Uint8Array(source.length);
   const shiftPixels = Math.round((options.azimuthShiftDeg / 360) * width);
   const shiftedDegrees = (shiftPixels / width) * 360;
+  const gain = options.fillGain ?? 1;
   let clampedTexels = 0;
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
@@ -623,6 +640,13 @@ export const prepareLightingSky = (
           g = Math.max(0, Math.min(255, Math.round((g + 0.5) * factor - 0.5)));
           b = Math.max(0, Math.min(255, Math.round((b + 0.5) * factor - 0.5)));
           clampedTexels += 1;
+        } else if (gain !== 1) {
+          // The mantissa scales linearly with radiance, so multiplying the three
+          // mantissa bytes scales this texel's radiance by exactly `gain` and
+          // leaves the exponent alone. Same idiom as the clamp above.
+          r = Math.max(0, Math.min(255, Math.round((r + 0.5) * gain - 0.5)));
+          g = Math.max(0, Math.min(255, Math.round((g + 0.5) * gain - 0.5)));
+          b = Math.max(0, Math.min(255, Math.round((b + 0.5) * gain - 0.5)));
         }
       }
       bytes[to] = r;
