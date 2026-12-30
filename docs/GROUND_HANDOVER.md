@@ -63,3 +63,33 @@ a blend of two different bands, not two copies of one.
 
 The beat that does exist is the far set against itself, at its 12 m and 44 m
 samples, and that is what the 3.7x ratio is for.
+
+## Correction: the band sample was never missing
+
+The capture that followed this branch's first four commits measured the ground's
+high-pass RMS at 0.0360 against main's 0.0351 in the 3 to 10 m band and 0.0233
+against 0.0228 in the 10 to 40 m band. Two percent, both bands: a no-op.
+
+The reason is a guard that never fired. `isTwoSetGround` was a WeakSet keyed on
+the material object, and the clipmap draws with a **clone** of the plateau's
+material (`materialFor` clones per surface kind). A clone is not in a WeakSet, so
+`setSurfaceMetres` believed the plateau was not two-set, wrote the nine-tile band
+sample into the detail slot, and evicted the camp's dust. Two consequences, both
+of which invalidate the premise this branch was built on:
+
+1. **The 10.8 m band sample has been running on the plateau all along**, through
+   the detail slot. The "0.4 m to 26 m band is empty" reading was wrong: the
+   layer was there and the frame still read flat. The chunk's own band sample was
+   a duplicate of it, which is what the two percent measured.
+2. **The dust blend has never been drawn.** `albedoSecond` was the base map, so
+   the shader mixed the sand with itself. Whatever brown the camp clearing has in
+   any frame to date is the vertex-colour tone, not the dust.
+
+So the ground reads flat for a reason that is not surface detail: the aerial
+perspective, which the terrain agent measured at 0.22 off the sky. A mid-scale
+albedo layer was never the answer, and this branch's job is now the apron blend
+plus the guard fix that lets the dust exist.
+
+The fix: the parameter marker survives `clone()` and the WeakSet does not, and
+the clipmap passes the original material's answer in explicitly, because a clone
+cannot answer for itself.
