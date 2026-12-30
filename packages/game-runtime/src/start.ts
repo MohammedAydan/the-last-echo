@@ -29,16 +29,28 @@ const buildLabel = (): string => {
   return meta ?? "dev";
 };
 
-const startHudFeed = (ui: UiRuntime, game: GameHandle, captureMode: boolean): number =>
+const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): number =>
   window.setInterval(() => {
     const snapshot = game.recorder?.snapshot();
     const status = game.status;
-    // The status readout is a development instrument, not part of the game: a
-    // frame captured for someone to look at must not carry "3 f · idle" across
-    // the bottom of it. It stays on in play where a developer is reading it.
-    if (!captureMode) {
+    if (debugLine) {
       ui.hud.setStatus(`${status.levelId ?? "—"} · ${status.frameCount} f · ${snapshot?.recorder.state ?? "idle"}`);
     }
+    // The readings the player gets. The bearing is the camera's own heading
+    // mapped to a compass: yaw 0 looks down -Z, which is north, so the bearing
+    // is the negative of the yaw in degrees.
+    // The camera's own heading, not the controller's: a capture poses the
+    // camera directly, so a bearing read from the movement code would report
+    // north in every frame the player never walked to.
+    const camera = game.app.root.findByName("player-camera");
+    // From the camera's forward vector, not from a yaw number: the sign of a
+    // yaw depends on which axis a convention calls zero, and a bearing that is
+    // 180 degrees out is worse than no bearing at all. atan2(x, -z) is zero when
+    // the camera looks down -Z, which is north, and 90 when it looks down +X.
+    const forward = camera?.forward;
+    const bearing =
+      forward === undefined ? 0 : ((Math.atan2(forward.x, -forward.z) * 180) / Math.PI + 360) % 360;
+    ui.setHud({ recorder: snapshot?.recorder.state ?? null, bearingDegrees: bearing });
     const prompt = game.interaction?.prompt();
     if (prompt === null || prompt === undefined) ui.hud.prompt.hide();
     else {
@@ -90,7 +102,9 @@ export const startRuntime = (): void => {
       ui.setScreen(captureMode ? (requestedScreen === null ? "playing" : (requestedScreen as never)) : "title");
       // The feed runs in capture mode too: a capture of the HUD must be the
       // HUD the player gets, prompt and all, not a HUD with its prompt missing.
-      feed = startHudFeed(ui, handle, captureMode);
+      // The status line is a development instrument: it is on only when the
+      // page asks for it, and off in every frame anyone is shown.
+      feed = startHudFeed(ui, handle, params.has("debug"));
       if (handle.status.warnings.length > 0) console.warn("level warnings", handle.status.warnings);
     })
     .catch((error: unknown) => {

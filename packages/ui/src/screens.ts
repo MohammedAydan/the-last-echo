@@ -6,7 +6,7 @@
  * the runtime (or a capture tool) can put any screen on screen without booting a
  * game behind it.
  */
-import { createButton, createMenu, createPanel, createPrompt, createRail, createSlider, createSubtitleView, createSwitch, createTabs, el, type MenuItem } from "./components.js";
+import { createButton, createMenu, createPanel, createPrompt, createRail, createReadout, createSlider, createSubtitleView, createSwitch, createTabs, el, type MenuItem, type Readout } from "./components.js";
 import type { UiStrings } from "./i18n.js";
 import type { Locale } from "./i18n.js";
 
@@ -294,14 +294,23 @@ export const createSettingsScreen = (
 export interface HudScreen extends Screen {
   readonly prompt: ReturnType<typeof createPrompt>;
   readonly subtitles: ReturnType<typeof createSubtitleView>;
+  readonly recorder: Readout;
+  readonly bearing: Readout;
   setStatus(line: string): void;
+  setDebug(visible: boolean): void;
 }
 
 export const createHudScreen = (doc: Document): HudScreen => {
   const root = el(doc, "div", "e-hud");
   const corner = el(doc, "div", "e-hud__corner");
+  // The readings are the HUD. The status line below them is a development
+  // instrument and is hidden unless the page asks for it with ?debug.
+  const recorder = createReadout(doc, "");
+  const bearing = createReadout(doc, "");
   const status = el(doc, "div", "e-hud__line");
-  corner.append(status);
+  status.setAttribute("data-debug", "true");
+  status.setAttribute("hidden", "true");
+  corner.append(recorder.element, bearing.element, status);
   const crosshair = el(doc, "div", "e-crosshair");
   const prompt = createPrompt(doc);
   const subtitles = createSubtitleView(doc);
@@ -312,8 +321,14 @@ export const createHudScreen = (doc: Document): HudScreen => {
     element: root,
     prompt,
     subtitles,
+    recorder,
+    bearing,
     setStatus: (line: string) => {
       status.textContent = line;
+    },
+    setDebug: (visible: boolean) => {
+      if (visible) status.removeAttribute("hidden");
+      else status.setAttribute("hidden", "true");
     },
     dispose: () => root.remove(),
   };

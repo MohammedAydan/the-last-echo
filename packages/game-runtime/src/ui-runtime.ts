@@ -65,6 +65,12 @@ export interface UiRuntime {
   setLoading(step: string, progress: number | null): void;
   readonly hud: HudScreen;
   setLocale(locale: "ar" | "en"): void;
+  /**
+   * The HUD readings, from the runtime's own state. Nothing here is invented:
+   * a value the runtime does not have is an empty reading, and an empty reading
+   * is not on screen.
+   */
+  setHud(readings: { readonly recorder: string | null; readonly bearingDegrees: number }): void;
   settings(): UiSettings;
   dispose(): void;
 }
@@ -116,6 +122,34 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
   const t = (): UiStrings => strings[settings.locale];
 
   const hud = createHudScreen(doc);
+
+  /** Eight points, named in the interface's own language. */
+  const cardinal = (degrees: number): string => {
+    const names = [t().cardinalN, t().cardinalNE, t().cardinalE, t().cardinalSE, t().cardinalS, t().cardinalSW, t().cardinalW, t().cardinalNW];
+    const index = Math.round((((degrees % 360) + 360) % 360) / 45) % 8;
+    return names[index] ?? "";
+  };
+
+  /** The recorder's own state names, so the HUD cannot drift from the panel. */
+  const recorderLabel = (state: string | null): string => {
+    const map: Record<string, string> = {
+      idle: t().recorderReady,
+      ready: t().recorderReady,
+      arming: t().recorderArming,
+      recording: t().recorderRecording,
+      captured: t().recorderCaptured,
+      playing: t().recorderPlaying,
+    };
+    return state === null ? "" : (map[state] ?? "");
+  };
+
+  const setHud = (readings: { readonly recorder: string | null; readonly bearingDegrees: number }): void => {
+    hud.recorder.setLabel(t().hudRecorder);
+    hud.recorder.setValue(recorderLabel(readings.recorder));
+    hud.bearing.setLabel(t().hudBearing);
+    const degrees = Math.round((((readings.bearingDegrees % 360) + 360) % 360));
+    hud.bearing.setValue(`${String(degrees).padStart(3, "0")}° ${cardinal(degrees)}`);
+  };
 
   const clear = (): void => {
     current?.dispose();
@@ -236,6 +270,7 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
       render();
     },
     setLoading: (step: string, progress: number | null) => loading?.setStep(step, progress),
+    setHud,
     setLocale: (locale: "ar" | "en") => {
       settings = { ...settings, locale };
       persist();
@@ -253,6 +288,7 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
       render();
     },
     setLoading: (step: string, progress: number | null) => loading?.setStep(step, progress),
+    setHud,
     hud,
     setLocale: (locale: "ar" | "en") => {
       settings = { ...settings, locale };
