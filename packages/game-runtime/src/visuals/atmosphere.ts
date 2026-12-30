@@ -700,7 +700,7 @@ export const compressSkyHighlights = (source: Uint8Array, width: number, height:
 };
 
 /** How far the grade leans toward a sunrise hour by default. */
-export const DAWN_WARM_BALANCE = 2.6;
+export const DAWN_WARM_BALANCE = 2;
 
 export interface SkyGradeOptions {
   /** Unit vector from the site toward the sun, which the horizon band follows. */
@@ -711,8 +711,8 @@ export interface SkyGradeOptions {
   readonly bandScaleDeg?: number;
   /** How far the tint runs toward warm at the zenith, 0 to 1. */
   readonly warmBalance?: number;
-  /** How much of the mid-morning blue survives above the glow, 0 warm grey to 1 blue. */
-  readonly upperBlue?: number;
+  /** How far the added warm light reaches up, in degrees. */
+  readonly warmScaleDeg?: number;
 }
 
 export interface SkyGradeResult {
@@ -749,33 +749,32 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
   // Tint as a function of elevation: cool overhead, neutral at twenty degrees,
   // warm at the horizon. Interpolated, never stepped, so it cannot band.
   const tintFor = (elevationDeg: number): [number, number, number] => {
-    // The horizon itself does not move. The air is solved from this file's own
-    // horizon band (sampleHorizon reads +/-1.5 degrees), so a tint that changed
-    // the first degree of sky would put the fog and the drawn horizon on two
-    // different hours, which is the failure this grade is meant to avoid. The
-    // warmth starts just above that band, where a sunrise actually puts it.
-    const HORIZON: [number, number, number] = [1.05, 1, 0.94];
-    // `warm` carries the hour: 0 is the mid-morning grade that shipped, 1 is a
-    // few minutes after sunrise. It reaches upward by height rather than by
-    // brightening, so the change reads as a different hour, not a brighter sun.
-    const PEAK: [number, number, number] = [1.05 + 0.13 * warm, 1, 0.94 - 0.3 * warm];
-    // The glow holds higher as the hour moves earlier, so the warm air fills the
-    // sky the camera actually sees instead of sitting as a stripe on the horizon.
-    const PEAK_DEG = 16 + 4 * warm;
-    const knee = 45;
-    // Above the glow the sky returns to blue, but not all the way: `upper` is
-    // how much of the mid-morning blue survives. At 1 the zenith is as blue as
-    // it shipped; at 0 it is warm grey, which is the dust-sky look to avoid.
-    const ZENITH: [number, number, number] = [lerp(1.02, 0.9, upper), lerp(1, 0.97, upper), lerp(0.98, 1.12, upper)];
-    if (elevationDeg >= PEAK_DEG) {
-      const t = Math.min(1, (elevationDeg - PEAK_DEG) / (knee - PEAK_DEG));
-      return [lerp(PEAK[0], ZENITH[0], t), lerp(1, ZENITH[1], t), lerp(PEAK[2], ZENITH[2], t)];
+    // Unchanged from the grade that was accepted, and deliberately so: the
+    // hour is carried by light added near the horizon, not by multiplying the
+    // sky's own colours. A multiplier that turns the low sky orange turns it
+    // orange all the way up, and the frame only shows twenty-odd degrees of
+    // elevation, so "up" is the top of the picture.
+    if (elevationDeg >= 45) return [0.9, 0.97, 1.12];
+    if (elevationDeg >= 20) {
+      const t = (elevationDeg - 20) / 25;
+      return [lerp(1, 0.9, t), lerp(1, 0.97, t), lerp(1, 1.12, t)];
     }
-    if (elevationDeg >= 2.5) {
-      const t = Math.min(1, (elevationDeg - 2.5) / (PEAK_DEG - 2.5));
-      return [lerp(HORIZON[0], PEAK[0], t), 1, lerp(HORIZON[2], PEAK[2], t)];
+    if (elevationDeg >= 4) {
+      const t = (elevationDeg - 4) / 16;
+      return [lerp(1.07, 1, t), 1, lerp(0.92, 1, t)];
     }
-    return HORIZON;
+    const t = Math.max(0, (elevationDeg + 6) / 10);
+    return [lerp(1.02, 1.07, t), 1, lerp(0.97, 0.92, t)];
+  };
+  // The hour itself: warm light *added* over the low sky, thinning with height
+  // and gone well before the top of the frame. Additive cannot darken anything,
+  // and it cannot rotate the hue of sky it does not reach, so the zenith keeps
+  // the blue it shipped with.
+  const WARM_AMPLITUDE = 0.34;
+  const WARM_SCALE_DEG = options.warmScaleDeg ?? 9;
+  const smoothstep = (edge0: number, edge1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
   };
   // The glow along the horizon: warm, strongest toward the sun, spreading both
   // ways and thinning as it rises.
@@ -786,7 +785,6 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
   // tone map take their share (the same build measured 0.262 here and 0.185 in
   // a frame). That is the floor of the dawn band, not its ceiling.
   const warm = Math.max(0, Math.min(4, options.warmBalance ?? DAWN_WARM_BALANCE));
-  const upper = Math.max(0, Math.min(1, options.upperBlue ?? 0.6));
   const chroma: [number, number][] = [];
   const bands = new Map<number, { sum: number; n: number }>();
   let sunSum = 0, sunN = 0, antiSum = 0, antiN = 0;
@@ -795,6 +793,10 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
     const elevationDeg = (elevationRad * 180) / Math.PI;
     const tint = tintFor(elevationDeg);
     const rise = Math.exp(-Math.max(0, elevationDeg) / bandScale);
+    // Masked off the first degree and a half so the band the air is solved from
+    // does not move, then rising smoothly: no edge, so it cannot band.
+    const warmGlow = WARM_AMPLITUDE * warm * Math.exp(-Math.max(0, elevationDeg) / WARM_SCALE_DEG)
+      * smoothstep(1.5, 4.5, elevationDeg);
     for (let x = 0; x < width; x += 1) {
       const azimuth = ((x + 0.5) / width) * 2 * Math.PI - Math.PI;
       // Angular distance from the sun's azimuth, 0 at the sun and pi opposite.
@@ -810,7 +812,8 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
       let max = 0;
       for (let channel = 0; channel < 3; channel += 1) {
         const base = (bytes[offset + channel] as number) / 255;
-        const value = base * tint[channel]! + glow * (channel === 0 ? 1 : channel === 1 ? 0.86 : 0.68);
+        const value = base * tint[channel]! + glow * (channel === 0 ? 1 : channel === 1 ? 0.86 : 0.68)
+          + warmGlow * (channel === 0 ? 1 : channel === 1 ? 0.55 : 0.2);
         const stored = Math.max(0, Math.min(1, value));
         bytes[offset + channel] = Math.round(stored * 255);
         if (channel === 0) lum = 0.2126 * stored;
