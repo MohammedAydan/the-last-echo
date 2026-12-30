@@ -308,6 +308,41 @@ export const createRail = (
   };
 };
 
+/* ---- readout ------------------------------------------------------------ */
+
+/**
+ * One instrument reading: a hairline label and a value in tabular numerals.
+ *
+ * The HUD is built from these rather than from a bespoke block, because the
+ * screen that carries the player's state should be the same instrument
+ * language as the menus. An empty value hides the whole reading instead of
+ * leaving a label pointing at nothing.
+ */
+export interface Readout {
+  readonly element: HTMLElement;
+  setValue(value: string): void;
+  setLabel(label: string): void;
+}
+
+export const createReadout = (doc: Document, label: string, value = ""): Readout => {
+  const element = el(doc, "div", "e-readout");
+  const labelEl = el(doc, "span", "e-readout__label", label);
+  const valueEl = el(doc, "span", "e-readout__value e-num", value);
+  element.append(labelEl, valueEl);
+  const apply = (next: string): void => {
+    valueEl.textContent = next;
+    element.setAttribute("data-shown", next === "" ? "false" : "true");
+  };
+  apply(value);
+  return {
+    element,
+    setValue: apply,
+    setLabel: (next: string) => {
+      labelEl.textContent = next;
+    },
+  };
+};
+
 /* ---- interaction prompt ------------------------------------------------ */
 
 export interface Prompt {
