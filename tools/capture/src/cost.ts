@@ -12,12 +12,29 @@
  * browser with a real GPU, and the summary says which. A SwiftShader frame time
  * is not a hardware measurement.
  */
+import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { resolve } from "node:path";
 import { BOOT_TIMEOUT_MS, launch, waitForReady } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR, REPO_ROOT } from "./paths.js";
+
+/**
+ * What every row carries about where it came from.
+ *
+ * A cost file without a base is the same trap as a frame pair without one: it
+ * looks like a measurement of the current tree and it is a measurement of
+ * whichever tree was checked out when someone ran it. `dirty` is the part that
+ * matters most - a row stamped with a SHA from a tree that had uncommitted
+ * changes is a row that cannot be reproduced, and saying so is cheaper than
+ * discovering it a week later.
+ */
+interface Stamp {
+  readonly base: string;
+  readonly dirty: boolean;
+  readonly capturedAt: string;
+}
 
 interface FrameCost {
   readonly frame: number;
@@ -64,7 +81,22 @@ const median = (values: readonly number[]): number => {
 
 const mb = (bytes: number): number => Math.round((bytes / (1024 * 1024)) * 10) / 10;
 
+const git = (args: readonly string[]): string => {
+  try {
+    return execFileSync("git", [...args], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
+  } catch {
+    return "unknown";
+  }
+};
+
 const main = async (): Promise<void> => {
+  // Stamped once, before the browser starts: every row in this file is one run
+  // of one tree, and the file has to say which.
+  const stamp: Stamp = {
+    base: git(["rev-parse", "HEAD"]),
+    dirty: git(["status", "--porcelain"]).length > 0,
+    capturedAt: new Date().toISOString(),
+  };
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
   const { browser, page, consoleErrors } = await launch({ width: 1280, height: 720 });
@@ -123,11 +155,20 @@ const main = async (): Promise<void> => {
       // as if they were the same view. `unknown` means the scene published none.
       camera: measured.at(-1)?.camera ?? "unknown",
       rowMerge: measured.at(-1)?.rowMerge ?? null,
+      base: stamp.base,
+      dirty: stamp.dirty,
+      capturedAt: stamp.capturedAt,
+      // Forward and shadow separately, not just the total: a caster that arrives
+      // through a tier node shows up here and nowhere else in a single number.
+      passes: {
+        forward: Math.round(mean(measured.map((entry) => entry.drawCallsForward))),
+        shadow: Math.round(mean(measured.map((entry) => entry.drawCallsShadow))),
+      },
       consoleErrors,
     };
 
     mkdirSync(dirname(outPath), { recursive: true });
-    writeFileSync(outPath, `${measured.map((entry) => JSON.stringify(entry)).join("\n")}\n`, "utf8");
+    writeFileSync(outPath, `${measured.map((entry) => JSON.stringify({ ...stamp, ...entry })).join("\n")}\n`, "utf8");
     console.log(JSON.stringify(summary, null, 2));
     console.log(`per-frame log: ${outPath}`);
     if (software) console.log("software renderer: these frame times say nothing about a real GPU");
