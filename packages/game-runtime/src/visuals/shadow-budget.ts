@@ -86,13 +86,26 @@ export const createShadowBudget = (options: {
           return;
         }
         if (override !== true) {
-          let extent = 0;
+          // The extent comes from the instance's own bounds, not from
+          // `mesh.aabb`. A mesh that has never been drawn carries an empty
+          // bounding box - half extents of zero - so reading it reports every
+          // unrendered prop as zero-sized and the rule then does the opposite of
+          // its job: `extent > 0` is false, the caster is kept, and a crate latch
+          // goes on casting a shadow. The instance's AABB is computed on demand
+          // from the mesh and the node's transform, so it is a measurement
+          // whenever it is asked for.
+          let extent = Number.POSITIVE_INFINITY;
           for (const instance of entity.render.meshInstances ?? []) {
-            const half = (instance as { mesh?: { aabb?: { halfExtents?: { x: number; y: number; z: number } } } }).mesh?.aabb?.halfExtents;
+            const half = (instance as { aabb?: { halfExtents?: { x: number; y: number; z: number } } }).aabb?.halfExtents;
             if (half === undefined) continue;
-            extent = Math.max(extent, Math.min(half.x, half.y, half.z) * 2);
+            const smallest = Math.min(Math.abs(half.x), Math.abs(half.y), Math.abs(half.z)) * 2;
+            // A flat zero on every axis is an unmeasured bound, not a size: the
+            // rule must not read it as "small enough to stop casting".
+            if (!Number.isFinite(smallest) || smallest <= 0) continue;
+            extent = Math.min(extent, smallest);
           }
-          if (extent > 0 && extent < minExtent) {
+          // Nothing measurable: keep the caster rather than guess it away.
+          if (Number.isFinite(extent) && extent < minExtent) {
             entity.render.castShadows = false;
             return;
           }
@@ -101,4 +114,35 @@ export const createShadowBudget = (options: {
       });
     },
   };
+};
+
+/** Whether anything in this entity or under it is casting right now. */
+const castsAtAll = (entity: Entity): boolean => {
+  let casting = false;
+  entity.forEach((node) => {
+    const render = (node as Entity & { render?: { castShadows?: boolean } }).render;
+    if (render?.castShadows === true) casting = true;
+  });
+  return casting;
+};
+
+/**
+ * Gives `to` the caster decision the budget already made for `from`.
+ *
+ * A tier node replaces its base mesh at a distance, so it stands where the base
+ * stands and should cast what the base casts. The budget decides per entity and
+ * only ever walks what exists when it runs; a tier is instantiated from a GLB
+ * that arrives after boot, so nothing has decided for it. Left to itself it
+ * turns casting on for every mesh it owns, which put twenty-seven draws into the
+ * spawn shadow pass - a crowbar, a crate latch, a barrel bung, a bucket handle -
+ * every one of them smaller than the minimum extent the budget uses to keep
+ * exactly those out.
+ */
+export const copyCasters = (from: Entity, to: Entity): void => {
+  const casting = castsAtAll(from);
+  to.forEach((node) => {
+    const render = (node as Entity & { render?: { castShadows?: boolean } }).render;
+    if (render === undefined) return;
+    render.castShadows = casting;
+  });
 };
