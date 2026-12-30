@@ -557,7 +557,12 @@ export const buildScene = (
   // the update handler, so a slow frame has to be able to say whether one was
   // built in it - the counter is read live rather than copied, so the probe sees
   // it move. Null on the slab path, where no level is ever rebuilt.
-  (globalThis as { __ECHO_CLIPMAP__?: { readonly rebuildCount: number } }).__ECHO_CLIPMAP__ = clipmapGround ?? undefined;
+  const clipmapPublished = globalThis as { __ECHO_CLIPMAP__?: { readonly rebuildCount: number } };
+  // exactOptionalPropertyTypes forbids assigning undefined to an optional
+  // property, and the probe reads the counter live rather than a copy, so the
+  // slot is only written when there is a clipmap to read.
+  if (clipmapGround !== null && clipmapGround !== undefined) clipmapPublished.__ECHO_CLIPMAP__ = clipmapGround;
+  else delete clipmapPublished.__ECHO_CLIPMAP__;
 
   // The far ground starts exactly where the plateau ends, so it goes in before
   // anything is placed on the ground and everything can ask it for a height.

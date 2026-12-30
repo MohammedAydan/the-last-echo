@@ -133,7 +133,6 @@ const glbTriangles = (path: string): number | null => {
     const read = readSync(head, buffer, 0, buffer.length, 0);
     closeSync(head);
     if (read < 20) return null;
-    const length = buffer.readUInt32LE(8);
     let offset = 12;
     let json: { accessors?: { count: number }[]; meshes?: { primitives: { indices?: number; attributes?: Record<string, number> }[] }[] } | null = null;
     while (offset + 8 <= read) {
