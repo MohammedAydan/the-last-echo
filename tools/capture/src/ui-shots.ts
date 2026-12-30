@@ -13,6 +13,7 @@ import { resolve } from "node:path";
 import { launch, waitForReady } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
+import { VIEWPOINTS } from "./viewpoints.js";
 
 const argument = (name: string, fallback: string): string => {
   const index = process.argv.indexOf(`--${name}`);
@@ -28,6 +29,14 @@ const locale = argument("locale", "ar");
 /** Camera pose for a HUD frame: from, then look at, as "x,y,z". */
 const from = argument("from", "");
 const look = argument("look", "");
+/**
+ * A named viewpoint from the capture tool's own set, which is the pose a frame
+ * should carry whenever it shows the game behind the interface. The eye is
+ * derived from the runtime's ground at pose time, so a UI frame and a viewpoint
+ * frame taken at the same name are the same camera and can be compared.
+ */
+const viewpointName = argument("viewpoint", "");
+const viewpoint = VIEWPOINTS.find((entry) => entry.name === viewpointName);
 /** The loading screen exists only while the level is booting, so it is its own run. */
 const loadingOnly = argument("loading", "0") === "1";
 const loadingDelayMs = Number(argument("delay", "4000"));
@@ -50,11 +59,17 @@ type FrameRecord = {
    * is the overlay the player sees, but it does not freeze the world. */
   drivenVia: string;
   pose: { from: string; look: string } | null;
+  viewpoint: string | null;
+  eye: [number, number, number] | null;
+  surface: number | null;
   viewport: { width: number; height: number };
   capturedAt: string;
 };
 
 const frames: FrameRecord[] = [];
+/** The eye actually used, and the ground it was derived from. */
+let posedEye: [number, number, number] | null = null;
+let posedSurface: number | null = null;
 
 const describe = async (
   page: { evaluate: (fn: () => Record<string, unknown>) => Promise<Record<string, unknown>> },
@@ -88,6 +103,9 @@ const record = (file: string, screen: string, facts: { build: string; paused: bo
     paused: facts.paused,
     drivenVia: "ui-state-machine",
     pose: from !== "" && look !== "" ? { from, look } : null,
+    viewpoint: viewpointName !== "" ? viewpointName : null,
+    eye: posedEye,
+    surface: posedSurface,
     viewport: { width, height },
     capturedAt: new Date().toISOString(),
   });
@@ -120,19 +138,42 @@ const main = async (): Promise<void> => {
     console.log(`ready in ${bootMs} ms`);
     await page.waitForTimeout(1200);
     await page.evaluate(() => document.fonts.ready);
-    if (from !== "" && look !== "") {
+    if (viewpointName !== "") {
+      if (viewpoint === undefined) {
+        throw new Error(`no viewpoint named ${viewpointName}; the set has ${VIEWPOINTS.length}`);
+      }
+      const pose = await page.evaluate(
+        (v: { at: readonly [number, number]; above: number; look: readonly [number, number, number]; pitch: number | null }) => {
+          const player = (window as unknown as Record<string, any>)["__ECHO_PLAYER__"];
+          const surface: number = player.groundAt(v.at[0], v.at[1]);
+          const eye: [number, number, number] = [v.at[0], surface + v.above, v.at[1]];
+          const yaw = (Math.atan2(-(v.look[0] - eye[0]), -(v.look[2] - eye[2])) * 180) / Math.PI;
+          const pitch =
+            v.pitch ??
+            (Math.atan2(v.look[1] - eye[1], Math.hypot(v.look[0] - eye[0], v.look[2] - eye[2])) * 180) / Math.PI;
+          player.setEye(eye, yaw, pitch);
+          return { eye, surface };
+        },
+        { at: viewpoint.at, above: viewpoint.eyeAbove, look: viewpoint.lookAt, pitch: viewpoint.pitch ?? null },
+      );
+      posedEye = pose.eye;
+      posedSurface = pose.surface;
+      console.log(`viewpoint ${viewpointName}: eye ${JSON.stringify(pose.eye)} (surface ${pose.surface})`);
+      await page.waitForTimeout(600);
+    } else if (from !== "" && look !== "") {
       const parse = (value: string): [number, number, number] => {
         const parts = value.split(",").map(Number);
         return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0];
       };
-      const [fx, fy, fz] = parse(from);
-      const [lx, ly, lz] = parse(look);
+      const eye = parse(from);
+      const target = parse(look);
       await page.evaluate(([a, b, c, d, e, f]) => {
         const player = (window as unknown as Record<string, any>)["__ECHO_PLAYER__"];
         const yaw = (Math.atan2(-(d - a), -(f - c)) * 180) / Math.PI;
-        const pitch = (Math.atan2(e - (b + 1.7), Math.hypot(d - a, f - c)) * 180) / Math.PI;
-        player?.setView([a, b, c], yaw, pitch);
-      }, [fx, fy, fz, lx, ly, lz]);
+        const pitch = (Math.atan2(e - b, Math.hypot(d - a, f - c)) * 180) / Math.PI;
+        player.setEye([a, b, c], yaw, pitch);
+      }, [eye[0], eye[1], eye[2], target[0], target[1], target[2]]);
+      posedEye = eye;
       await page.waitForTimeout(600);
     }
 
