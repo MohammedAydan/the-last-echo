@@ -139,6 +139,14 @@ jobs:
           set -euo pipefail
           pnpm shots -- --from 0 --to 0 --post 0 --prefix row-individual 2>&1 | tee reports/capture-row-individual.txt
           pnpm shots -- --from 0 --to 0 --post 0 --weld --prefix row-weld 2>&1 | tee reports/capture-row-weld.txt
+          # A pair that is one frame twice passes every check except the one
+          # nobody runs: are these two different things. A query flag the harness
+          # ignores produces exactly that.
+          if cmp -s reports/giza-row-individual-00-spawn.png reports/giza-row-weld-00-spawn.png; then
+            echo "::error::the two row captures are byte-identical; the comparison is one frame twice and proves nothing"
+            exit 1
+          fi
+          echo "::notice::the two row frames differ"
           rm -f reports/cost-weld.jsonl
           pnpm cost -- --frames 30 --row weld --out reports/cost-weld.jsonl 2>&1 | tee reports/cost-weld.txt
           echo "::notice::welded row measured: md5 $(md5sum reports/cost-weld.jsonl | cut -d' ' -f1)"
