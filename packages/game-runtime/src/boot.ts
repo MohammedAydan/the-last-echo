@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { bakeSunIntoEquirect, compressSkyHighlights, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { bakeSunIntoEquirect, compressSkyHighlights, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -557,9 +557,14 @@ const loadSkyTextures = async (
   // darkening and a continuous aureole, baked before the cubemap exists, so the
   // falloff is a curve by construction and the brightest thing in the frame is
   // subject to the same fold and the same compose pass as the rest of it.
-  const sunlit = folded === null
+  // Hue that changes with altitude, and the sun's glow spread along the
+  // horizon: both edits to the linear texture, both before the cubemap exists.
+  const graded = folded === null
     ? null
-    : bakeSunIntoEquirect(folded.bytes, skyboxPre.width, skyboxPre.height, {
+    : gradeSky(folded.bytes, skyboxPre.width, skyboxPre.height, { direction: sunDirection() });
+  const sunlit = graded === null
+    ? null
+    : bakeSunIntoEquirect(graded.bytes, skyboxPre.width, skyboxPre.height, {
         direction: sunDirection(),
         horizonLuminance: 0.88,
       });
