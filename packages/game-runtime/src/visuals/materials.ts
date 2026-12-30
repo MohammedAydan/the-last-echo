@@ -21,7 +21,7 @@
 import { Color, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { fbm } from "@echo/terrain";
 import { materialById, TINTS, type MaterialDescriptor, type Rgb as DescriptorRgb } from "@echo/material";
-import { colourTexture, detailNormalTexture, glossTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
+import { colourTexture, createTexture, detailNormalTexture, glossTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
 import {
   cavityOf,
   canvasHeight,
@@ -313,6 +313,15 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number,
  */
 const TWO_SET_GROUND_ALBEDO = `
 uniform vec3 material_diffuse;
+// The macro tint, and the strength that decides whether it is used at all.
+//
+// Both default to nothing: an unbound sampler reads black, so the multiply is
+// mixed by a uniform that is 0 unless something has bound the texture and set it
+// to 1. If the binding ever fails the ground renders exactly as it does without
+// this chunk - flat - rather than black, which is the difference between a
+// missing feature and a broken frame.
+uniform sampler2D uMacroTint;
+uniform float uMacroStrength;
 #include "detailModesPS"
 void getAlbedo() {
     dAlbedo = material_diffuse.rgb;
@@ -351,8 +360,78 @@ void getAlbedo() {
     #ifdef STD_DIFFUSE_VERTEX
         dAlbedo *= saturate(vVertexColor.{STD_DIFFUSE_VERTEX_CHANNEL});
     #endif
+    // A macro tint at 3.2 m, from a texture generated in code rather than loaded,
+    // sampled at world metres so it does not care how the tile is scaled. This is
+    // the band the ground was missing: the scan's albedo has a 6 percent range, so
+    // nothing in it varies at the scale a person reads as ground, and the tile
+    // repeats every 1.2 m.
+    if (uMacroStrength > 0.0) {
+        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.375;
+        vec3 macroTint = texture2DBias(uMacroTint, macroUv, 0.0).rgb - 0.5;
+        dAlbedo *= mix(vec3(1.0), vec3(1.0) + macroTint, uMacroStrength);
+    }
 }
 `;
+
+/**
+ * The ground's macro tint, generated rather than loaded.
+ *
+ * Deterministic from a fixed seed and the same noise family the terrain uses, so
+ * the build carries no extra file and two runs produce the same ground. It is a
+ * pale/dark patch field at 3.2 m with a warm cast in the hollows, which is the
+ * colour variation a sand surface has and the scan does not.
+ */
+export const groundMacroPixel = (u: number, v: number): readonly [number, number, number] => {
+  const patch = fbm(u, v, 4, 3, 21.7);
+  const fine = fbm(u, v, 11, 2, 57.3);
+  // fbm returns a narrow band around its mean, so the tone is stretched to use
+  // the whole 0-1 range before it drives anything: without the gain the tint
+  // varies by 4 percent and does nothing at all.
+  const raw = patch * 0.72 + fine * 0.28;
+  const tone = Math.max(0, Math.min(1, (raw - 0.5) * 2.4 + 0.5));
+  // Plus or minus 18 percent around 1.0, warm where the ground is bare and pale
+  // where it has been swept: the same relationship the camp's trodden ground
+  // already has, at the scale a person reads while walking.
+  const level = (tone * 2 - 1) * 0.18;
+  const warm = (tone - 0.5) * 2;
+  // A signed offset, encoded as 0.5 + delta, because an 8-bit texture cannot
+  // hold a multiplier above 1.0 without clipping at white. The shader reads it
+  // back as `tex - 0.5` and adds it to 1.0, so the tint brightens and darkens
+  // symmetrically with 0.32 to 0.68 of headroom either side of the middle.
+  const encode = (delta: number): number => Math.max(0, Math.min(255, Math.round(255 * (0.5 + delta))));
+  return [encode(level + 0.35 * warm * 0.18), encode(level - 0.10 * warm * 0.18), encode(level - 0.60 * warm * 0.18)];
+};
+
+export const groundMacroTexture = (app: Application, size = 256): Texture => {
+  const pixels = new Uint8ClampedArray(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const [r, g, b] = groundMacroPixel(x / size, y / size);
+      const at = (y * size + x) * 4;
+      pixels[at] = r;
+      pixels[at + 1] = g;
+      pixels[at + 2] = b;
+      pixels[at + 3] = 255;
+    }
+  }
+  return createTexture(app, size, pixels);
+};
+
+/**
+ * Bind the macro tint to a two-set ground material.
+ *
+ * One texture, one uniform, no extra draw and no extra sample in the common case:
+ * the chunk skips the fetch entirely when the strength is zero.
+ */
+export const installGroundMacro = (app: Application, material: StandardMaterial): Texture => {
+  const texture = groundMacroTexture(app);
+  // 3.2 m a repeat, expressed in the same world-metre uv the tile uses: the chunk
+  // multiplies the uv by 0.375, which is 1.2 / 3.2.
+  material.setParameter("uMacroTint", texture);
+  material.setParameter("uMacroStrength", 1);
+  material.update();
+  return texture;
+};
 
 /**
  * Let a ground material mix two sets of maps by a per-vertex weight.

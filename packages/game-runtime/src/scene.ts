@@ -47,6 +47,7 @@ import {
   adoptMaps,
   blendGroundSets,
   groundWeightVerdict,
+  installGroundMacro,
   setGroundWeightMap,
   setSurfaceMetres,
   tintAdopted,
@@ -428,6 +429,10 @@ export const buildScene = (
   // THREE_SET_GROUND_ALBEDO. Passing it is what turns the apron from a material
   // switch into a blend.
   blendGroundSets(plateauMaterial, dust.material, gravel.material);
+  // The band the ground was missing: colour that varies over 3 m instead of only
+  // where the 320 m macro tone happens to move. Generated in code, one sample, and
+  // inert unless it binds.
+  installGroundMacro(app, plateauMaterial);
   const groundSets = {
     ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
     rock,
