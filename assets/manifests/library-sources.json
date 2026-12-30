@@ -2544,7 +2544,7 @@
         "type": "ambientcg-material",
         "resolution": "1K"
       },
-      "textureCap": 1024,
+      "textureCap": 512,
       "notes": "Wind-rippled desert sand, the plateau ground. Authored at a 1.20 m world tile: ripples land at a 10 cm wavelength. Graded toward the site palette so it sits with the other ground sets.",
       "colourGrade": {
         "saturation": 0.37,

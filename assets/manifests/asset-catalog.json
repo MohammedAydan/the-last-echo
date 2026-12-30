@@ -884,9 +884,9 @@
         0,
         1
       ],
-      "textureCapPixels": 1024,
+      "textureCapPixels": 512,
       "colliderPath": null,
-      "bytes": 1337604,
+      "bytes": 696452,
       "notes": "Wind-rippled desert sand, the plateau ground. Authored at a 1.20 m world tile: ripples land at a 10 cm wavelength. Graded toward the site palette so it sits with the other ground sets."
     },
     {

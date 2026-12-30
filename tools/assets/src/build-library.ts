@@ -203,6 +203,14 @@ const resizeTextures = async (document: Document, cap: number): Promise<void> =>
   const normalTextures = new Set(
     document.getRoot().listMaterials().map((material) => material.getNormalTexture()).filter((texture) => texture !== null),
   );
+  // Albedo goes to PNG too. Measured on the sand tile at 512: the albedo's wrap
+  // edge falls from 2.08 times its interior step to 1.43 for 81 KB, and the
+  // roughness map, which is the smoothest of the three and the least visible as a
+  // seam, stays JPEG and costs 36 KB. All three as PNG would take the map from
+  // 615 KB to 994 KB to move the roughness from 2.06 to 1.24.
+  const ormTextures = new Set(
+    document.getRoot().listMaterials().map((material) => material.getMetallicRoughnessTexture()).filter((texture) => texture !== null),
+  );
   for (const texture of document.getRoot().listTextures()) {
     const image = texture.getImage();
     if (!image) continue;
@@ -210,8 +218,9 @@ const resizeTextures = async (document: Document, cap: number): Promise<void> =>
     const metadata = await sharp(Buffer.from(image)).metadata();
     const width = metadata.width ?? 0;
     const height = metadata.height ?? 0;
+    const lossless = isNormal || !ormTextures.has(texture);
     if (Math.max(width, height) <= cap) {
-      if (isNormal && texture.getMimeType() !== "image/png") {
+      if (lossless && texture.getMimeType() !== "image/png") {
         const png = await sharp(Buffer.from(image)).png({ compressionLevel: 9 }).toBuffer();
         texture.setImage(new Uint8Array(png)).setMimeType("image/png");
       }
@@ -225,10 +234,10 @@ const resizeTextures = async (document: Document, cap: number): Promise<void> =>
             cap,
           );
           const pipeline = sharp(Buffer.from(wrapped.pixels), { raw: { width: cap, height: cap, channels: 4 } });
-          return isNormal ? pipeline.png({ compressionLevel: 9 }).toBuffer() : pipeline.jpeg({ quality: 92 }).toBuffer();
+          return lossless ? pipeline.png({ compressionLevel: 9 }).toBuffer() : pipeline.jpeg({ quality: 92 }).toBuffer();
         })()
       : await sharp(Buffer.from(image)).resize(cap, cap, { fit: "inside", kernel: "lanczos3" }).jpeg({ quality: 92 }).toBuffer();
-    texture.setImage(new Uint8Array(encoded)).setMimeType(isNormal && width === height ? "image/png" : "image/jpeg");
+    texture.setImage(new Uint8Array(encoded)).setMimeType(lossless && width === height ? "image/png" : "image/jpeg");
   }
 };
 
