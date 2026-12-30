@@ -460,8 +460,13 @@ export const buildScene = (
   // shading and does not care what the weight is. If a band that moved between two
   // arms still moves with the weight pinned to 1, the slot is exonerated and the
   // term is in the lighting.
-  const weightPinned =
-    typeof location !== "undefined" && new URLSearchParams(location.search).get("weight") === "white";
+  const weightArm = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("weight");
+  const weightPinned = weightArm === "white";
+  // `?weight=show` paints the blend's own state into the ground instead of the
+  // sand: red is the weight the shader computed, green is 1 when the AO slot is
+  // compiled into that variant. The material parameter is set here, before the
+  // clipmap clones the material, so the clone carries it.
+  if (weightArm === "show") plateauMaterial.setParameter("weightShow", 1);
   setGroundWeightMap(
     plateauMaterial,
     weightPinned

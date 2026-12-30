@@ -559,6 +559,11 @@ void getNormal() {
 const THREE_SET_GROUND_ALBEDO = `
 uniform vec3 material_diffuse;
 uniform sampler2D gravelAlbedo;
+// 1 shows the blend's own state instead of the sand, on a capture arm only. Red is
+// the weight the shader computed, green is whether the AO slot is compiled into
+// this variant at all. The two questions a frame cannot otherwise answer: is the
+// weight sampled, and if it is not, is the map missing or the define missing.
+uniform float weightShow;
 #include "detailModesPS"
 void getAlbedo() {
     dAlbedo = material_diffuse.rgb;
@@ -584,6 +589,13 @@ void getAlbedo() {
             albedoTexture = mix(albedoSecond, albedoTexture, setWeight);
             vec3 albedoGravel = texture2DBias(gravelAlbedo, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS}).rgb;
             albedoTexture = mix(albedoTexture, albedoGravel, gravelWeight);
+            if (weightShow > 0.5) {
+                float hasAo = 0.0;
+                #ifdef STD_AO_TEXTURE
+                    hasAo = 1.0;
+                #endif
+                albedoTexture = vec3(setWeight, hasAo, 0.0);
+            }
         #endif
         vec2 rotatedUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.37037037;
         vec3 albedoRotated = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, rotatedUv, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
