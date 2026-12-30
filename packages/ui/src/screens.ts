@@ -295,6 +295,8 @@ export interface HudScreen extends Screen {
   readonly prompt: ReturnType<typeof createPrompt>;
   readonly subtitles: ReturnType<typeof createSubtitleView>;
   readonly recorder: Readout;
+  readonly clips: Readout;
+  readonly echo: Readout;
   readonly bearing: Readout;
   setStatus(line: string): void;
   setDebug(visible: boolean): void;
@@ -306,11 +308,13 @@ export const createHudScreen = (doc: Document): HudScreen => {
   // The readings are the HUD. The status line below them is a development
   // instrument and is hidden unless the page asks for it with ?debug.
   const recorder = createReadout(doc, "");
+  const clips = createReadout(doc, "");
+  const echo = createReadout(doc, "");
   const bearing = createReadout(doc, "");
   const status = el(doc, "div", "e-hud__line");
   status.setAttribute("data-debug", "true");
   status.setAttribute("hidden", "true");
-  corner.append(recorder.element, bearing.element, status);
+  corner.append(recorder.element, clips.element, echo.element, bearing.element, status);
   const crosshair = el(doc, "div", "e-crosshair");
   const prompt = createPrompt(doc);
   const subtitles = createSubtitleView(doc);
@@ -322,6 +326,8 @@ export const createHudScreen = (doc: Document): HudScreen => {
     prompt,
     subtitles,
     recorder,
+    clips,
+    echo,
     bearing,
     setStatus: (line: string) => {
       status.textContent = line;

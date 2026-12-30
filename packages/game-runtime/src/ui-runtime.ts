@@ -71,7 +71,13 @@ export interface UiRuntime {
    * a value the runtime does not have is an empty reading, and an empty reading
    * is not on screen.
    */
-  setHud(readings: { readonly recorder: string | null; readonly bearingDegrees: number }): void;
+  setHud(readings: {
+    readonly recorder: string | null;
+    readonly bearingDegrees: number;
+    readonly clipsHeld: number | null;
+    readonly clipsCapacity: number | null;
+    readonly echoMs: number | null;
+  }): void;
   settings(): UiSettings;
   dispose(): void;
 }
@@ -144,9 +150,25 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     return state === null ? "" : (map[state] ?? "");
   };
 
-  const setHud = (readings: { readonly recorder: string | null; readonly bearingDegrees: number }): void => {
+  const setHud = (readings: {
+    readonly recorder: string | null;
+    readonly bearingDegrees: number;
+    readonly clipsHeld: number | null;
+    readonly clipsCapacity: number | null;
+    readonly echoMs: number | null;
+  }): void => {
     hud.recorder.setLabel(t().hudRecorder);
     hud.recorder.setValue(recorderLabel(readings.recorder));
+    // The two things the mechanic runs on, at a glance: clips held against
+    // capacity, and the echo the recorder is hearing.
+    hud.clips.setLabel(t().hudClips);
+    hud.clips.setValue(
+      readings.clipsHeld === null || readings.clipsCapacity === null
+        ? ""
+        : `${String(readings.clipsHeld)}/${String(readings.clipsCapacity)}`,
+    );
+    hud.echo.setLabel(t().hudEcho);
+    hud.echo.setValue(readings.echoMs === null ? "—" : `${String(Math.round(readings.echoMs))} ${t().millis}`);
     hud.bearing.setLabel(t().hudBearing);
     const degrees = Math.round((((readings.bearingDegrees % 360) + 360) % 360));
     hud.bearing.setValue(`${String(degrees).padStart(3, "0")}° ${cardinal(degrees)}`);
@@ -162,7 +184,9 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     // The recorder panel belongs to the world, not to the menus: it is on screen
     // only while the player is in the game.
     const recorder = doc.getElementById("echo-recorder");
-    if (recorder !== null) recorder.hidden = state.screen !== "playing";
+    // Out of the game the instrument is hidden; inside it, whether it is open is
+    // the recorder's own business, because it opens and closes on its key.
+    if (recorder !== null && state.screen !== "playing") recorder.hidden = true;
     // The HUD lives on the root for the whole session; every other screen has
     // to take it off screen or it shows through the title and the menus.
     hud.element.remove();

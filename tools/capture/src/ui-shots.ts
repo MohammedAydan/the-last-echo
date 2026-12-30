@@ -196,8 +196,12 @@ const main = async (): Promise<void> => {
       await page.evaluate((panelVisible: boolean) => {
         // The panel is #echo-recorder: the ported component kept the legacy id
         // so the deaf-playthrough check can still drive it.
+        // The panel is closed by default now and opens on its key, so a capture
+        // of it has to open it the way the player does rather than force a
+        // display rule against a hidden attribute.
         for (const panel of Array.from(document.querySelectorAll("#echo-recorder, .recorder-panel"))) {
-          (panel as HTMLElement).style.display = panelVisible ? "" : "none";
+          if (panelVisible) (panel as HTMLElement).removeAttribute("hidden");
+          else panel.setAttribute("hidden", "true");
         }
       }, showPanel);
       await page.waitForTimeout(120);
