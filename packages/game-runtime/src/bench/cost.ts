@@ -21,7 +21,24 @@ export interface FrameCost {
   readonly drawCallsForward: number;
   readonly drawCallsShadow: number;
   /** Triangles, lines and points submitted in the previous frame. */
+  /**
+   * Enabled triangles in the scene, counted once each from the graph.
+   *
+   * This is what the scene holds, not what the renderer was asked to draw: a
+   * caster that is also visible appears here once and is submitted twice. For
+   * what was submitted, read `submittedPrimitives`.
+   */
   readonly primitives: number;
+  /**
+   * Primitives the renderer was actually asked to draw this frame, across every
+   * pass - the engine's own counter, not a walk of the graph.
+   *
+   * The gap between this and `primitives` is the cost of every caster being
+   * drawn twice, and it is the number that decides trades like "one merged mesh
+   * instead of ninety draws": a change can save ninety draws and still submit
+   * more primitives, and only this field shows it.
+   */
+  readonly submittedPrimitives: number;
   /**
    * Bytes of texture resident on the GPU. This is the number that decides
    * whether the scene is affordable: ten 2k material textures is 160 MB before
@@ -279,6 +296,7 @@ export const attachCostProbe = (app: {
       drawCallsForward: app.stats.drawCalls.forward,
       drawCallsShadow: app.stats.drawCalls.shadow,
       primitives: enabledTriangles(app.root),
+      submittedPrimitives: app.stats.primitiveCount,
       textureBytes: textureBytes(app),
       residentAssetBytes: fetchedAssetBytes(),
       drawGroups: meshInstancesByGroup(app.root),
