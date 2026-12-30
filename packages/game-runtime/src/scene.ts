@@ -201,9 +201,6 @@ const smoothstep = (edge0: number, edge1: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-const insideCut = (cuts: readonly Cut[], x: number, z: number, margin: number): boolean =>
-  cuts.some((cut) => x > cut.x0 - margin && x < cut.x1 + margin && z > cut.z0 - margin && z < cut.z1 + margin);
-
 const standInMaterial = (colour: Color, emissive: boolean): StandardMaterial => {
   const material = new StandardMaterial();
   material.diffuse = colour;
@@ -454,6 +451,23 @@ export const buildScene = (
   // silently: a blend with a zero weight looks exactly like a blend nobody asked
   // for.
   const apronAt = (x: number, z: number): number => apronWeight(cuts, x, z);
+  // The one answer to "what is under this point", for both consumers: the pixel's
+  // gravel comes from `apronAt` as a weight, and a footstep gets the same field
+  // thresholded at its midpoint.
+  //
+  // They were two implementations until now - `insideCut(cuts, x, z, 6)` for the
+  // footstep and the weight texture for the pixel - and they agreed only by
+  // accident: the field's offset is 6 m because the old margin was 6, but the
+  // field also wanders 1.5 m and mixes across 1 m. That is how the apron went a
+  // whole branch with a zero weight in the texture while the cut test was
+  // perfectly happy: a player could stand on gravel the frame never drew. One
+  // function means the next edit cannot split them again.
+  //
+  // The boundary moves with it, deliberately: it was `distance < 6` and it is now
+  // the field's midpoint, `distance <= 5.5 + 1.5 * wander(x, z)`, so between 4 and
+  // 7 m, ragged instead of a rectangle offset. The frame and the footstep change
+  // together, which is the point.
+  const groundKindAt = (x: number, z: number): "gravel" | "sand" => (apronAt(x, z) >= 0.5 ? "gravel" : "sand");
   setGroundWeightMap(
     plateauMaterial,
     groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }, apronAt),
@@ -512,16 +526,25 @@ export const buildScene = (
   // line following triangle boundaries because triangles are bucketed by their
   // centres. The mix already carries the clearing, from 1 in the middle to 0
   // outside, so the ground is one material and the weight does the work.
-  const surfaceAt = (x: number, z: number): GroundSurface => {
-    if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
-    return groundSets.ripples;
-  };
+  //
+  // The apron is the same argument. `surfaceAt` used to return the gravel set for
+  // every point the cut test liked, and the gravel set is the blend's THIRD SET -
+  // a pair of maps handed to `blendGroundSets`, never wired with the three-set
+  // chunk itself. So the apron's region was drawn by a material that has no blend
+  // in it, the weight texture was never read there, and 0022's gravel mix could
+  // only ever run in the one-metre ring at the boundary where a triangle's centre
+  // happened to fall on the ripples side. The weight already carries the apron
+  // across the whole box, so the ground is one material here too.
+  //
+  // The gravel set is still built and still passed to `blendGroundSets`: it is the
+  // source of the apron's albedo and normal maps. It is just not a surface.
+  const surfaceAt = (): GroundSurface => groundSets.ripples;
   // The four drawn surfaces, named for the footstep model. The camp's dusty
   // soil is sand under a foot: same grain, dry and walked over, and the library
   // has no separate soil step.
   // The ground kind to the surface it sounds like, from the one exhaustive
   // table. No default: an unmapped kind throws rather than quietly becoming sand.
-  const surfaceUnder = (x: number, z: number): SurfaceType => surfaceForGround(surfaceAt(x, z).kind);
+  const surfaceUnder = (x: number, z: number): SurfaceType => surfaceForGround(groundKindAt(x, z));
 
   // A prop stands on whatever is under it: the pit floor inside the dig, the
   // plateau elsewhere. Defined before the ground so the clipmap can sample the
