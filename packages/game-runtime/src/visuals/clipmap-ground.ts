@@ -271,6 +271,24 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     placements = placeLevels(config, options.centre, placements).placements;
     built.push(buildClipmapLevel({ centre: options.centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height }, index));
   }
+  // What each cloned set is actually wired with, readable from the page. The
+  // clone is the material that draws most of the frame, and three of these
+  // fields decide whether the detail slot can reach a pixel: the map in it, the
+  // mode, and whether the custom chunk is installed at all. A frame cannot tell
+  // "the dust is in the slot and mixed out" from "the dust is not in the slot",
+  // and those two have different fixes.
+  (globalThis as { __ECHO_GROUND_MATERIALS__?: unknown }).__ECHO_GROUND_MATERIALS__ = () =>
+    [...materials.entries()].map(([kind, material]) => ({
+      kind,
+      detailMap: material.diffuseDetailMap?.name ?? null,
+      detailMode: material.diffuseDetailMode,
+      detailTiling: [material.diffuseDetailMapTiling.x, material.diffuseDetailMapTiling.y],
+      aoMap: material.aoMap?.name ?? null,
+      aoChannel: material.aoMapChannel,
+      twoSet: isTwoSetGround(material),
+      customDiffuse: material.shaderChunks.glsl.get("diffuse") !== undefined,
+      gravelAlbedo: (material.getParameter("gravelAlbedo") as { name?: string } | undefined)?.name ?? null,
+    }));
   const measured = clipmapStats(built.filter((level) => level !== null));
   // One draw per level per ground set, not one per level: the split is what
   // keeps the camp dust and the apron gravel, and this is what it costs.

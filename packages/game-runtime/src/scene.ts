@@ -42,6 +42,7 @@ import { buildMergedRow, createRowSwitch, rowPivots, type RowSwitch } from "./vi
 import {
   adoptMaps,
   blendGroundSets,
+  groundWeightBorder,
   groundWeightVerdict,
   setGroundWeightMap,
   setSurfaceMetres,
@@ -445,6 +446,31 @@ export const buildScene = (
     CAMP_CENTRE,
     GROUND_WEIGHT_METRES,
   );
+  // The delivery path, on the record, because a frame cannot say which part of it
+  // is wrong. Two things are recorded and nothing is decided here:
+  //
+  // 1. The weight the shader will read at the places the captures measure. The
+  //    bake runs 1 - clearingAt, the material samples it clamp-to-edge, and a
+  //    weight of 1 means `mix(albedoSecond, albedoTexture, 1)` is the base map -
+  //    so a point outside the box cannot see the detail slot at all, whatever
+  //    that slot holds.
+  // 2. The border, which is what every point outside the box reads.
+  (globalThis as { __ECHO_GROUND__?: unknown }).__ECHO_GROUND__ = {
+    campCentre: CAMP_CENTRE,
+    boxMetres: GROUND_WEIGHT_METRES,
+    border: groundWeightBorder((u, v) =>
+      groundWeight(
+        CAMP_CENTRE[0] + (u - 0.5) * GROUND_WEIGHT_METRES,
+        CAMP_CENTRE[1] + (v - 0.5) * GROUND_WEIGHT_METRES,
+      ),
+    ),
+    probes: ([[-53.4, 52.3], [-46.6, 50.4], [-53.0, 56.3], [-29.4, 36.0]] as const).map(([x, z]) => ({
+      x,
+      z,
+      metresFromCentre: Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]),
+      setWeight: groundWeight(x, z),
+    })),
+  };
   // The clearing is not a surface of its own and must not be one. Handing its
   // triangles to a second material put a hard edge at the halfway weight: on one
   // side a fifty-fifty sand-and-dust mix, on the other a hundred per cent dust,
