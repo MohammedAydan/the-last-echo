@@ -13,10 +13,11 @@ vi.mock("playcanvas", () => ({
   Entity: class {},
   StandardMaterial: class {},
   BLEND_ADDITIVE: 1,
+  FOG_EXP: "exp",
   FOG_EXP2: "exp2",
   FOG_NONE: "none",
 }));
-import { configureAir, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun } from "../../packages/game-runtime/src/visuals/atmosphere.js";
+import { configureAir, DAWN_WARM_BALANCE, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun } from "../../packages/game-runtime/src/visuals/atmosphere.js";
 import type { Application } from "playcanvas";
 
 /** Builds a Radiance file: header, resolution line, then the given pixel bytes. */
@@ -134,23 +135,23 @@ describe("configureAir", () => {
   const application = (): Application =>
     ({ scene: { fog: { type: "none", color: null, density: 0 } } }) as unknown as Application;
 
-  it("anchors the air at 4 percent at 40 m, on an exponential falloff", () => {
+  it("anchors the air at half the way to the fog colour at 200 m", () => {
     const air = configureAir(application(), {
       horizon: null,
       skyboxIntensity: 1,
       farClip: 4200,
       fallback: [0.552, 0.445, 0.314],
     });
-    // Beer-Lambert: one mean free path, and the haze at any distance follows
-    // linearly from it. The anchor is the near cue, not the far clip.
-    expect(air.density).toBeCloseTo(-Math.log(1 - 0.04) / 40, 9);
-    const hazeAt = (metres: number): number => 1 - Math.exp(-air.density * metres);
-    expect(hazeAt(40)).toBeCloseTo(0.04, 6);
-    expect(hazeAt(300)).toBeCloseTo(0.264, 3);
-    expect(hazeAt(300)).toBeLessThan(0.35);
-    // And the law itself: exp2 squared the distance, which is why every scale
-    // moved the near cue and the far edge together.
-    expect(air.density * 300 / (air.density * 40)).toBeCloseTo(7.5, 6);
+    // The reach is pinned where the far ground actually is, not at the far clip
+    // and not at the near cue: everything past 20 m lives inside 45 rows of the
+    // frame, so the air has to have arrived by a few hundred metres.
+    expect(air.density).toBeCloseTo(Math.sqrt(-Math.log(0.5)) / 200, 9);
+    const hazeAt = (metres: number): number => 1 - Math.exp(-((air.density * metres) ** 2));
+    expect(hazeAt(200)).toBeCloseTo(0.5, 6);
+    expect(hazeAt(900)).toBeGreaterThan(0.99);
+    // And the near field is left alone: a cue, not a wash.
+    expect(hazeAt(50)).toBeLessThan(0.05);
+    expect(hazeAt(20)).toBeLessThan(0.01);
   });
 
   it("scales the fog colour by the same intensity the skybox is drawn at", () => {
@@ -221,5 +222,80 @@ describe("prepareLightingSky", () => {
     const prepared = prepareLightingSky(source(), width, height, { azimuthShiftDeg: 0, clampRadiance: 1e9 });
     expect(prepared.clampedTexels).toBe(0);
     expect(prepared.bytes[0]).toBe(255);
+  });
+});
+
+describe("gradeSky", () => {
+  const width = 64;
+  const height = 32;
+  // A flat sky: every texel the same, so any difference after grading is the
+  // grade and not the picture it was given.
+  const flat = (): Uint8Array => {
+    const bytes = new Uint8Array(width * height * 4);
+    for (let texel = 0; texel < width * height; texel += 1) {
+      bytes[texel * 4] = 120;
+      bytes[texel * 4 + 1] = 140;
+      bytes[texel * 4 + 2] = 200;
+      bytes[texel * 4 + 3] = 255;
+    }
+    return bytes;
+  };
+  const direction = [0, 0.37, 0.93] as const;
+  const rowOf = (bytes: Uint8Array, elevationDeg: number): [number, number, number] => {
+    const y = Math.min(height - 1, Math.max(0, Math.round((0.5 - elevationDeg / 180) * height)));
+    const offset = (y * width + 4) * 4;
+    return [bytes[offset] as number, bytes[offset + 1] as number, bytes[offset + 2] as number];
+  };
+
+  it("leaves the horizon band where the air reads it", () => {
+    // The fog is solved from this file's own horizon (sampleHorizon reads plus
+    // or minus 1.5 degrees), so the hour must not move the first degree of sky.
+    const cool = gradeSky(flat(), width, height, { direction, warmBalance: 0 });
+    const dawn = gradeSky(flat(), width, height, { direction });
+    expect(DAWN_WARM_BALANCE).toBeGreaterThan(0);
+    for (const elevation of [0, 0.5, 1, 1.5]) {
+      expect(rowOf(dawn.bytes, elevation)).toEqual(rowOf(cool.bytes, elevation));
+    }
+  });
+
+  it("warms the sky the camera sees without losing the blue above it", () => {
+    const cool = gradeSky(flat(), width, height, { direction, warmBalance: 0 });
+    const dawn = gradeSky(flat(), width, height, { direction });
+    const [r, , b] = rowOf(dawn.bytes, 8);
+    const [coolR, , coolB] = rowOf(cool.bytes, 8);
+    // Warmer means more red against blue at the low sky.
+    expect(r / b).toBeGreaterThan(coolR / coolB);
+    // And the top of the sky is still blue, not warm grey.
+    const [topR, , topB] = rowOf(dawn.bytes, 75);
+    expect(topB).toBeGreaterThan(topR);
+  });
+
+  it("does not darken the top of the sky, which is twenty-odd degrees up in a frame", () => {
+    // The frame shows roughly twenty-three degrees of elevation, so the top of
+    // the picture sits where the warm light has to have faded out. A tint that
+    // multiplied its way up darkened it by a third and made it the most
+    // saturated thing in the frame; added light cannot do either.
+    const cool = gradeSky(flat(), width, height, { direction, warmBalance: 0 });
+    const dawn = gradeSky(flat(), width, height, { direction });
+    const luma = (rgb: [number, number, number]): number => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    for (const elevation of [20, 23, 30]) {
+      expect(luma(rowOf(dawn.bytes, elevation))).toBeGreaterThanOrEqual(luma(rowOf(cool.bytes, elevation)));
+    }
+  });
+
+  it("cannot band: a flat sky stays flat along every row", () => {
+    // With the horizon glow switched off, the grade is a function of elevation
+    // alone, so a flat sky must stay flat across each row. A step inside a row
+    // would be a horizon drawn twice.
+    const dawn = gradeSky(flat(), width, height, { direction, bandAmplitude: 0 });
+    // Elevation is a smooth function, so neighbouring rows may differ but the
+    // same row may not: a step inside a row would be a horizon drawn twice.
+    for (let y = 0; y < height; y += 1) {
+      const first = (y * width) * 4;
+      for (let x = 1; x < width; x += 1) {
+        const offset = (y * width + x) * 4;
+        expect(Math.abs((dawn.bytes[offset] as number) - (dawn.bytes[first] as number))).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });

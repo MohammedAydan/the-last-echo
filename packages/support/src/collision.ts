@@ -257,6 +257,11 @@ export interface PlacedProp {
   readonly bounds?: readonly [number, number, number];
   /** Where the middle of `bounds` sits in the asset's frame. */
   readonly boundsCentre?: readonly [number, number, number];
+  /** Boxes that follow the shape, when one box around the whole prop is mostly air. */
+  readonly boundsParts?: readonly {
+    readonly size: readonly [number, number, number];
+    readonly centre: readonly [number, number, number];
+  }[];
 }
 
 export interface PropBoxCollider {
@@ -319,6 +324,29 @@ export const propBoxColliders = (
     const yaw = (prop.yaw * Math.PI) / 180;
     const cos = Math.cos(yaw);
     const sin = Math.sin(yaw);
+    // A prop whose shape is nothing like its box gets one box per part. The step
+    // decision still runs on the whole prop: a bucket with a raised handle is one
+    // object, and whether a body steps onto it is a question about the object.
+    const parts = prop.boundsParts;
+    if (parts !== undefined && parts.length > 1) {
+      parts.forEach((part, index) => {
+        if (part.size.some((extent) => extent * scale <= 0)) return;
+        const partX = part.centre[0] * scale;
+        const partZ = part.centre[2] * scale;
+        boxes.push({
+          id: `${prop.id}_body_${index + 1}`,
+          centre: [
+            prop.position[0] + partX * cos + partZ * sin,
+            prop.position[1] + part.centre[1] * scale,
+            prop.position[2] - partX * sin + partZ * cos,
+          ],
+          halfExtents: [(part.size[0] * scale) / 2, (part.size[1] * scale) / 2, (part.size[2] * scale) / 2],
+          yaw,
+          surface,
+        });
+      });
+      continue;
+    }
     const offsetX = centre[0] * scale;
     const offsetZ = centre[2] * scale;
     boxes.push({

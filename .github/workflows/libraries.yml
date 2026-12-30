@@ -38,6 +38,7 @@ jobs:
           - "@echo/validate"
           - "@echo/terrain"
           - "@echo/masonry"
+          - "@echo/masonry-ci"
     steps:
       - uses: actions/checkout@v4
 

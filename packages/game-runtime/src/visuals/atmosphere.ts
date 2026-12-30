@@ -20,7 +20,7 @@
  * lives in the volumetric path below, which is opt-in because `AGENTS.md`
  * forbids high-cost volumetrics as a default.
  */
-import { Color, FOG_EXP, FOG_NONE, type Application, type CameraFrame, type LightComponent } from "playcanvas";
+import { Color, FOG_EXP2, FOG_NONE, type Application, type CameraFrame, type LightComponent } from "playcanvas";
 
 /** A colour in linear radiance, the space the fog and the skybox both work in. */
 export type LinearRgb = readonly [number, number, number];
@@ -304,10 +304,35 @@ const FAR_FRACTION = 0.93;
  * near ground separates from the ground behind it while the far dune keeps most
  * of its edge against the sky.
  */
-const HAZE_AT_CUE_DISTANCE = 0.04;
-const CUE_DISTANCE = 40;
+/**
+ * Where the air arrives, in distance and in fraction of the way to the fog
+ * colour. These two numbers are the whole of the reach: everything else about
+ * the flat fog follows from them.
+ *
+ * It used to be anchored at the near cue, 4% at 40 m, on the reasoning that a
+ * near cue is what separates the ground in front from the ground behind. On the
+ * frame that turned out to be the wrong end of the curve to pin: the camera
+ * solve puts every metre beyond 20 m inside 45 rows of the picture, so the
+ * ground that has to converge on the sky lives between 20 m and about 900 m,
+ * and 4% at 40 m left the whole of it between 2% and 60%. The ground did not
+ * fail to converge; the fog never arrived.
+ *
+ * Half the way to the fog colour at 200 m is the anchor that makes the far
+ * ground land on the sky: 900 m is then 97%, and the near field pays for it,
+ * 6.7% at 20 m and 16% at 50 m.
+ *
+ * On the law, because it decides the near field: PlayCanvas's EXP2 keeps
+ * exp(-(depth * density)^2), so density is sqrt(-ln(1 - h)) / d and half at
+ * 200 m is 0.00416. Plain EXP keeps exp(-depth * density), where the same half
+ * at 200 m is 0.00347 - and that density puts 16% of the fog on the ground at
+ * 50 m, which is a washed-out near field, not a cue. The near field and the far
+ * convergence are only both reachable on the squared law: 0.00416 gives 2.7% at
+ * 40 m, 4.2% at 50 m, 50% at 200 m and 99.7% at 900 m, which is the near cue
+ * this branch wanted and the far convergence the frame needs.
+ */
+const HAZE_AT_ANCHOR = 0.5;
+const ANCHOR_DISTANCE = 200;
 
-/** Distances recorded on the air handle, so a probe can read the curve back. */
 const HAZE_RECORD = [5, 10, 15, 40, 80, 150, 300, 600, 1200, 1800] as const;
 
 export const configureAir = (app: Application, options: AirOptions): AirHandle => {
@@ -319,18 +344,17 @@ export const configureAir = (app: Application, options: AirOptions): AirHandle =
   const scale = horizon === null ? 1 : options.skyboxIntensity;
   const source = horizon === null ? options.fallback : horizon.mean;
   const colour: LinearRgb = [source[0] * scale, source[1] * scale, source[2] * scale];
-  // PlayCanvas exponential fog: factor = 1 - exp(-density * depth), so the haze
-  // at any distance is 1 - exp(-density * depth) and the whole curve is one
-  // number. Density follows from the anchor rather than from the far clip.
-  const density = -Math.log(1 - HAZE_AT_CUE_DISTANCE) / CUE_DISTANCE;
-  const hazeAt = (metres: number): number => 1 - Math.exp(-density * metres);
-  fog.type = FOG_EXP;
+  // PlayCanvas's squared exponential: the shader keeps exp(-(depth * density)^2),
+  // so the haze is 1 - that and the whole curve is one number, the density.
+  const density = Math.sqrt(-Math.log(1 - HAZE_AT_ANCHOR)) / ANCHOR_DISTANCE;
+  const hazeAt = (metres: number): number => 1 - Math.exp(-((density * metres) ** 2));
+  fog.type = FOG_EXP2;
   fog.color = new Color(colour[0], colour[1], colour[2]);
   fog.density = density;
   (globalThis as { __ECHO_AIR__?: unknown }).__ECHO_AIR__ = {
     fogColor: colour,
     density,
-    law: "exp",
+    law: "exp2",
     haze: HAZE_RECORD.map((metres) => [metres, hazeAt(metres)] as const),
     farClip: options.farClip,
     horizon: horizon === null ? null : {
@@ -643,6 +667,14 @@ export interface SkyCompression {
   readonly aboveOne: number;
 }
 
+/** A per-index hash in [0,1): no period, so it cannot become a pattern. */
+const hashUnit = (index: number): number => {
+  let n = (index * 374761393) | 0;
+  n = (n ^ (n >>> 13)) * 1274126177;
+  n = n ^ (n >>> 16);
+  return (n >>> 0) / 4294967296;
+};
+
 export const compressSkyHighlights = (source: Uint8Array, width: number, height: number): SkyCompression => {
   const count = width * height;
   const decode = (offset: number): [number, number, number] => {
@@ -676,16 +708,35 @@ export const compressSkyHighlights = (source: Uint8Array, width: number, height:
       if (value > 1) aboveOne += 1;
       const folded = m > 0 ? value / (1 + value / m) : value;
       if (folded > peakAfter) peakAfter = folded;
-      bytes[offset + channel] = Math.max(0, Math.min(255, Math.round(Math.min(1, folded) * 255)));
+      // Dithered at the quantisation, which is the step that makes the band.
+      // Eight bits of *linear* light across a dawn sky is a few codes over a
+      // large area - one code is a 7.8% relative step at 0.05 - and an
+      // undithered gradient at that spacing is a set of hard edges, not a
+      // gradient. Half a code of per-texel noise turns each edge into a dither
+      // that the eye integrates and a screenshot cannot resolve. The hash has
+      // no period, so it cannot itself become a pattern when magnified.
+      const jitter = hashUnit(pixel * 3 + channel) - 0.5;
+      bytes[offset + channel] = Math.max(0, Math.min(255, Math.round(Math.min(1, folded) * 255 + jitter)));
     }
     bytes[offset + 3] = 255;
   }
   return { bytes, peakBefore: peak, peakAfter, aboveOne: Math.floor(aboveOne / 3) };
 };
 
+/** How far the grade leans toward a sunrise hour by default. */
+export const DAWN_WARM_BALANCE = 2;
+
 export interface SkyGradeOptions {
   /** Unit vector from the site toward the sun, which the horizon band follows. */
   readonly direction: readonly [number, number, number];
+  /** Peak added radiance of the horizon band. */
+  readonly bandAmplitude?: number;
+  /** How far the band reaches up, in degrees. */
+  readonly bandScaleDeg?: number;
+  /** How far the tint runs toward warm at the zenith, 0 to 1. */
+  readonly warmBalance?: number;
+  /** How far the added warm light reaches up, in degrees. */
+  readonly warmScaleDeg?: number;
 }
 
 export interface SkyGradeResult {
@@ -722,6 +773,11 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
   // Tint as a function of elevation: cool overhead, neutral at twenty degrees,
   // warm at the horizon. Interpolated, never stepped, so it cannot band.
   const tintFor = (elevationDeg: number): [number, number, number] => {
+    // Unchanged from the grade that was accepted, and deliberately so: the
+    // hour is carried by light added near the horizon, not by multiplying the
+    // sky's own colours. A multiplier that turns the low sky orange turns it
+    // orange all the way up, and the frame only shows twenty-odd degrees of
+    // elevation, so "up" is the top of the picture.
     if (elevationDeg >= 45) return [0.9, 0.97, 1.12];
     if (elevationDeg >= 20) {
       const t = (elevationDeg - 20) / 25;
@@ -729,14 +785,30 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
     }
     if (elevationDeg >= 4) {
       const t = (elevationDeg - 4) / 16;
-      return [lerp(1.07, 1, t), lerp(1, 1, t), lerp(0.92, 1, t)];
+      return [lerp(1.07, 1, t), 1, lerp(0.92, 1, t)];
     }
     const t = Math.max(0, (elevationDeg + 6) / 10);
     return [lerp(1.02, 1.07, t), 1, lerp(0.97, 0.92, t)];
   };
+  // The hour itself: warm light *added* over the low sky, thinning with height
+  // and gone well before the top of the frame. Additive cannot darken anything,
+  // and it cannot rotate the hue of sky it does not reach, so the zenith keeps
+  // the blue it shipped with.
+  const WARM_AMPLITUDE = 0.42;
+  const WARM_SCALE_DEG = options.warmScaleDeg ?? 9;
+  const smoothstep = (edge0: number, edge1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  };
   // The glow along the horizon: warm, strongest toward the sun, spreading both
   // ways and thinning as it rises.
-  const BAND = 0.085;
+  const BAND = options.bandAmplitude ?? 0.085;
+  const bandScale = options.bandScaleDeg ?? 2.6;
+  // Measured, not chosen: 2.6 puts the sky the camera sees at hue 52 and
+  // saturation 0.46 in the texture, which is 0.32 once the cube bake and the
+  // tone map take their share (the same build measured 0.262 here and 0.185 in
+  // a frame). That is the floor of the dawn band, not its ceiling.
+  const warm = Math.max(0, Math.min(4, options.warmBalance ?? DAWN_WARM_BALANCE));
   const chroma: [number, number][] = [];
   const bands = new Map<number, { sum: number; n: number }>();
   let sunSum = 0, sunN = 0, antiSum = 0, antiN = 0;
@@ -744,7 +816,14 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
     const elevationRad = (0.5 - (y + 0.5) / height) * Math.PI;
     const elevationDeg = (elevationRad * 180) / Math.PI;
     const tint = tintFor(elevationDeg);
-    const rise = Math.exp(-Math.max(0, elevationDeg) / 2.6);
+    const rise = Math.exp(-Math.max(0, elevationDeg) / bandScale);
+    // Masked off the first degree and a half so the band the air is solved from
+    // does not move, then rising smoothly: no edge, so it cannot band.
+    // Reaches zero by seventeen degrees, which is the top of the highest pose in
+    // the capture set. Above that it was costing saturation without adding
+    // warmth, which reads as haze rather than as a dawn.
+    const warmGlow = WARM_AMPLITUDE * warm * Math.exp(-Math.max(0, elevationDeg) / WARM_SCALE_DEG)
+      * smoothstep(1.5, 3.5, elevationDeg) * (1 - smoothstep(14, 17, elevationDeg));
     for (let x = 0; x < width; x += 1) {
       const azimuth = ((x + 0.5) / width) * 2 * Math.PI - Math.PI;
       // Angular distance from the sun's azimuth, 0 at the sun and pi opposite.
@@ -760,7 +839,8 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
       let max = 0;
       for (let channel = 0; channel < 3; channel += 1) {
         const base = (bytes[offset + channel] as number) / 255;
-        const value = base * tint[channel]! + glow * (channel === 0 ? 1 : channel === 1 ? 0.86 : 0.68);
+        const value = base * tint[channel]! + glow * (channel === 0 ? 1 : channel === 1 ? 0.86 : 0.68)
+          + warmGlow * (channel === 0 ? 1 : channel === 1 ? 0.55 : 0.2);
         const stored = Math.max(0, Math.min(1, value));
         bytes[offset + channel] = Math.round(stored * 255);
         if (channel === 0) lum = 0.2126 * stored;
@@ -871,17 +951,25 @@ export const compositeCirrus = (source: Uint8Array, width: number, height: numbe
     n = n ^ (n >>> 16);
     return ((n >>> 0) % 100000) / 100000;
   };
-  const valueNoise = (u: number, v: number): number => {
+  // Periodic in azimuth, and it has to be: the sky is an equirectangular map
+  // that wraps, so a lattice that does not wrap puts a different value either
+  // side of the join. That is a dead-straight vertical edge in the empty sky at
+  // the azimuth opposite the sun, which is exactly where a player looking away
+  // from the sun spends the frame. `period` is the number of lattice cells
+  // around the full circle, so the coordinate spans exactly one period and the
+  // hash is taken modulo it.
+  const valueNoise = (u: number, v: number, period: number): number => {
     const i = Math.floor(u);
     const j = Math.floor(v);
     const fu = u - i;
     const fv = v - j;
     const su = fu * fu * (3 - 2 * fu);
     const sv = fv * fv * (3 - 2 * fv);
-    const a = hash(i, j);
-    const b = hash(i + 1, j);
-    const c = hash(i, j + 1);
-    const d = hash(i + 1, j + 1);
+    const wrap = (k: number): number => ((k % period) + period) % period;
+    const a = hash(wrap(i), j);
+    const b = hash(wrap(i + 1), j);
+    const c = hash(wrap(i), j + 1);
+    const d = hash(wrap(i + 1), j + 1);
     return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
   };
   /** fBm stretched along the horizon, so the wisps run sideways. */
@@ -890,7 +978,10 @@ export const compositeCirrus = (source: Uint8Array, width: number, height: numbe
     let amplitudeHere = 0.5;
     let feature = finest * 2 ** (OCTAVES - 1);
     for (let octave = 0; octave < OCTAVES; octave += 1) {
-      sum += amplitudeHere * valueNoise(azimuthDeg / (feature * STRETCH), elevationDeg / feature);
+      // Cells around the full circle; at least two, so the wrap is never a
+      // single degenerate cell.
+      const period = Math.max(2, Math.round(360 / (feature * STRETCH)));
+      sum += amplitudeHere * valueNoise(((azimuthDeg + 180) / 360) * period, elevationDeg / feature, period);
       amplitudeHere *= 0.5;
       feature /= 2;
     }

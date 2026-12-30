@@ -121,6 +121,7 @@ export const createPlayerRuntime = (options: {
       scale: entity.scale ?? 1,
       ...(entity.asset.source !== "file" || entity.asset.bounds === undefined ? {} : { bounds: entity.asset.bounds }),
       ...(entity.asset.source !== "file" || entity.asset.boundsCentre === undefined ? {} : { boundsCentre: entity.asset.boundsCentre }),
+      ...(entity.asset.source !== "file" || entity.asset.boundsParts === undefined ? {} : { boundsParts: entity.asset.boundsParts }),
     })),
     ground,
     ...(surface === undefined ? {} : { surface }),
@@ -309,7 +310,7 @@ export const createPlayerRuntime = (options: {
       pivotZ - forwardZ * cameraDistance,
     );
     camera.setEulerAngles((pitch * 180) / Math.PI, (yaw * 180) / Math.PI, 0);
-    // Close in and the head fills the frame: hide it, exactly as first person does.
+    // Close in and the figure fills the frame: hide it, exactly as first person does.
     body.setFirstPerson(cameraDistance < 1.1);
   };
 

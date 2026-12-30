@@ -4,12 +4,31 @@
  *
  * Run: pnpm shots [-- --level giza/GIZA_FIELD_BASE.level.json]
  */
+import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { launch } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
+
+/**
+ * The commit these frames were rendered from.
+ *
+ * A frame that does not carry its sha gets mistaken for current within a week:
+ * the pit interior was captured once from a branch far behind main and read as
+ * evidence about main. CI sets GITHUB_SHA; a local run asks git. Unknown is
+ * reported as unknown rather than guessed.
+ */
+const commit = (): string => {
+  const fromCi = process.env.GITHUB_SHA;
+  if (fromCi !== undefined && fromCi !== "") return fromCi;
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    return "unknown";
+  }
+};
 
 /**
  * Frame statistics, measured from the saved PNG.
@@ -162,7 +181,20 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // length is not. The menu is not up here - capture mode does not draw it - and
   // that is better for this question than a frame with panels over the ground.
   { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, 7] },
+  // The spawn pose turned around: same ground point, same eye height, the same
+  // zero pitch, facing the other way. It is in the standard set because it cost
+  // nothing and it found a defect six hours of spawn frames could not - the
+  // skybox's cube face boundary shows as a dead-straight vertical edge in an
+  // empty sky, and at spawn the sun is in the frame and the eye goes to it.
+  { name: "37-spawn-reverse", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, -21] },
   { name: "01-arrival", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [8, 0.6, 6] },
+  // The pose that shows what a player sees when they look at their own feet.
+  // It exists for the first-person arms: at level gaze the hands sit 41 degrees
+  // outside a 68 degree vertical field, so a level frame can only ever prove
+  // they are absent. Only a real downward pitch puts them in the picture, and a
+  // pitched camera is not the same thing as a player looking down, so the pitch
+  // goes through the same setEye the runtime uses.
+  { name: "25-look-down", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 0.1, 3], pitch: -60 },
   { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
   { name: "03-pit-edge", at: [11.5, 0.0], eyeAbove: 1.7, lookAt: [12, -2.2, 7], pitch: -19 },
   { name: "04-pit-floor", at: [15, 9.5], eyeAbove: 1.7, lookAt: [7, -1.6, 3.5], pitch: -4 },
@@ -210,6 +242,14 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // toward 194 degrees: to the south and slightly west of it. This is the frame
   // a GPU run compares against the software renderer.
   { name: "21-tent-shadow", at: [-13.5, 1.0], eyeAbove: 1.7, lookAt: [-10.2, 0.6, 14.6], pitch: -8 },
+  // The rim, standing at the edge of the excavation and close to the cut face.
+  // This pose exists because the pit and the trench are 14.6 percent of the
+  // spawn frame and 122,000 triangles, and both reductions available for them -
+  // coarser face cells and fewer sphere bands - are invisible from spawn and
+  // only judgeable from here. At this distance a 10 cm lump is about 33 px and
+  // the face cells are 3 to 7 px, which is the size at which those two decisions
+  // can be made from a frame rather than from a triangle count.
+  { name: "26-rim-face", at: [10.6, 1.2], eyeAbove: 1.7, lookAt: [12.2, -1.8, 2.6], pitch: -22 },
   // The broom on the pit floor. It is here because this asset was visibly wrong
   // once - a 0.42 m stool stood at a 1.45 m broom's id - and a render is the
   // only check that would have caught it. The manifest y of a prop is an offset
@@ -230,6 +270,8 @@ const VIEWPOINTS: readonly Viewpoint[] = [
 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
+  const sha = commit();
+  console.error(`commit: ${sha}`);
   const server = await startPreviewServer(DEFAULT_URL);
   const { browser, page, consoleErrors } = await launch({ width, height });
 
@@ -445,7 +487,7 @@ const main = async (): Promise<void> => {
       console.error(`shot ${viewpoint.name} at ${Date.now() - started}ms`);
     }
 
-    console.log(JSON.stringify({ level, shots, consoleErrors }, null, 2));
+    console.log(JSON.stringify({ commit: sha, level, shots, consoleErrors }, null, 2));
     if (consoleErrors.length > 0) process.exitCode = 1;
     // A capture that produced nothing is a failed capture. `--from 21 --to 21`
     // against a list that has no 21 matches every viewpoint and skips them all,
