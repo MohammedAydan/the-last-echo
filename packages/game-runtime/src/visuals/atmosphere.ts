@@ -401,29 +401,29 @@ const FAR_FRACTION = 0.93;
  * colour. These two numbers are the whole of the reach: everything else about
  * the flat fog follows from them.
  *
- * It used to be anchored at the near cue, 4% at 40 m, on the reasoning that a
- * near cue is what separates the ground in front from the ground behind. On the
- * frame that turned out to be the wrong end of the curve to pin: the camera
- * solve puts every metre beyond 20 m inside 45 rows of the picture, so the
- * ground that has to converge on the sky lives between 20 m and about 900 m,
- * and 4% at 40 m left the whole of it between 2% and 60%. The ground did not
- * fail to converge; the fog never arrived.
+ * The anchor was half at 200 m, chosen when nothing stood on the far ground and
+ * the only job the air had was to make the last of it land on the sky. That
+ * anchor puts 100 per cent of the air on anything at 800 m - and 800 m is where
+ * the site's own facts now are: the pyramids stand at 804 to 911 m from the
+ * spawn and the village at 554. The one thing the player is meant to see first
+ * rendered as the fog colour itself. Not faint: absent.
  *
- * Half the way to the fog colour at 200 m is the anchor that makes the far
- * ground land on the sky: 900 m is then 97%, and the near field pays for it,
- * 6.7% at 20 m and 16% at 50 m.
+ * Half at 824 m is a density of 0.00101, and it is chosen from those distances
+ * rather than from a taste for clear air. Of the object itself: Khafre at 804 m
+ * keeps 52 per cent, Khufu at 884 keeps 45, Menkaure at 911 keeps 43, the
+ * village at 554 keeps 73, the Sphinx at 391 keeps 86 - and the far ground at
+ * the 1800 m clip still ends at 96 per cent, so the sky and the ground still
+ * meet in haze rather than in a hard line. The near field loses its wash along
+ * with it: 4 per cent at 200 m where it was half, 0.6 per cent at 75 m, which is
+ * the plateau edge the player walks to.
  *
- * On the law, because it decides the near field: PlayCanvas's EXP2 keeps
- * exp(-(depth * density)^2), so density is sqrt(-ln(1 - h)) / d and half at
- * 200 m is 0.00416. Plain EXP keeps exp(-depth * density), where the same half
- * at 200 m is 0.00347 - and that density puts 16% of the fog on the ground at
- * 50 m, which is a washed-out near field, not a cue. The near field and the far
- * convergence are only both reachable on the squared law: 0.00416 gives 2.7% at
- * 40 m, 4.2% at 50 m, 50% at 200 m and 99.7% at 900 m, which is the near cue
- * this branch wanted and the far convergence the frame needs.
+ * The law stays the squared exponential: PlayCanvas keeps exp(-(depth *
+ * density)^2), so one density sets the whole curve, and on it 0.00101 gives the
+ * 4 per cent at 200 m above without flattening the near field the way plain
+ * exponential would at the same reach.
  */
 const HAZE_AT_ANCHOR = 0.5;
-const ANCHOR_DISTANCE = 200;
+const ANCHOR_DISTANCE = 824;
 
 const HAZE_RECORD = [5, 10, 15, 40, 80, 150, 300, 600, 1200, 1800] as const;
 
