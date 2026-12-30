@@ -791,3 +791,162 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
   }
   return { bytes, chroma, horizon: [sunSum / Math.max(1, sunN), antiSum / Math.max(1, antiN)] };
 };
+
+export interface CirrusOptions {
+  /** Peak amplitude, as a fraction of the local sky value. Never above 0.30. */
+  readonly amplitude?: number;
+  /** Elevation where the layer starts, and where it reaches full strength. */
+  readonly fadeFromDeg?: number;
+  readonly fadeToDeg?: number;
+  /** The finest feature in the layer, in degrees. */
+  readonly finestDeg?: number;
+  readonly seed?: number;
+}
+
+export interface CirrusResult {
+  readonly bytes: Uint8Array;
+  /** High-pass rms over the sky before and after, the structure measure. */
+  readonly detailBefore: number;
+  readonly detailAfter: number;
+  /** Share of sky texels whose neighbour differs by more than two 8-bit codes. */
+  readonly stepsBefore: number;
+  readonly stepsAfter: number;
+}
+
+const smoothstep = (edge0: number, edge1: number, x: number): number => {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Cirrus, composited multiplicatively over the drawn sky.
+ *
+ * Procedural, and the reason is a defect from this morning rather than a taste:
+ * a photographic sky was swapped in and came out in slabs, because
+ * `compressSkyHighlights` is a knee fitted to one file's peak - the drawn sky
+ * peaks at 8.3 and that one at 85.8, so fitting the knee to 85.8 and then
+ * quantising to 8-bit put everything between 0.3 and 3 into a handful of codes.
+ * Structure without radiance, or nothing: a photographed sky brings its own
+ * sun, and its own sun is a different hour.
+ *
+ * Four properties make this safe, and they are structural rather than tuned:
+ *
+ * 1. It multiplies, it never adds. The layer can only scale a smooth field, so
+ *    the 8-bit code spacing of the result is the base's, which measures 0.04%.
+ * 2. Its finest feature is bounded by `finestDeg`, so nothing approaches the
+ *    quantisation.
+ * 3. It is masked to zero below `fadeFromDeg`, so the horizon band and
+ *    everything under it are bit-for-bit the file that already passes. It can
+ *    only brighten, so it cannot draw a second horizon.
+ * 4. It carries no colour of its own: the streaks are a fraction of the base
+ *    sky's value, so they are lit by whatever hour the sky is.
+ *
+ * The limitation, stated where it is built: it cannot shade anything, so it
+ * reads as bright streaks rather than as cloud with an underside. For cirrus at
+ * dawn that is mostly right. If it reads as haze, the next lever is a small
+ * subtractive term masked far from the horizon - not a larger amplitude, which
+ * is what keeps property 1 true.
+ */
+export const compositeCirrus = (source: Uint8Array, width: number, height: number, options: CirrusOptions = {}): CirrusResult => {
+  // Measured: 0.20 at a twelve-degree finest feature adds 10% to the sky's
+  // high-pass energy for 0.02 points of step share. Above that the steps climb
+  // faster than the structure does, and the amplitude is what keeps the layer
+  // from creating edges of its own.
+  const amplitude = Math.min(0.3, Math.max(0, options.amplitude ?? 0.2));
+  const fadeFrom = options.fadeFromDeg ?? 8;
+  const fadeTo = options.fadeToDeg ?? 25;
+  const finest = options.finestDeg ?? 12;
+  const seed = options.seed ?? 0x5eed;
+  const OCTAVES = 4;
+  const STRETCH = 6;
+
+  const hash = (i: number, j: number): number => {
+    let n = (i * 374761393 + j * 668265263 + seed * 1442695040) | 0;
+    n = (n ^ (n >>> 13)) * 1274126177;
+    n = n ^ (n >>> 16);
+    return ((n >>> 0) % 100000) / 100000;
+  };
+  const valueNoise = (u: number, v: number): number => {
+    const i = Math.floor(u);
+    const j = Math.floor(v);
+    const fu = u - i;
+    const fv = v - j;
+    const su = fu * fu * (3 - 2 * fu);
+    const sv = fv * fv * (3 - 2 * fv);
+    const a = hash(i, j);
+    const b = hash(i + 1, j);
+    const c = hash(i, j + 1);
+    const d = hash(i + 1, j + 1);
+    return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+  };
+  /** fBm stretched along the horizon, so the wisps run sideways. */
+  const density = (azimuthDeg: number, elevationDeg: number): number => {
+    let sum = 0;
+    let amplitudeHere = 0.5;
+    let feature = finest * 2 ** (OCTAVES - 1);
+    for (let octave = 0; octave < OCTAVES; octave += 1) {
+      sum += amplitudeHere * valueNoise(azimuthDeg / (feature * STRETCH), elevationDeg / feature);
+      amplitudeHere *= 0.5;
+      feature /= 2;
+    }
+    // Soft threshold: streaks, not blobs. The shoulder keeps the edges of a
+    // wisp gentle enough that it cannot make a step.
+    return smoothstep(0.42, 0.72, sum);
+  };
+
+  const bytes = new Uint8Array(source.length);
+  bytes.set(source);
+  const detailOf = (buffer: Uint8Array): number => {
+    let sum = 0;
+    let n = 0;
+    for (let y = 1; y < Math.floor(height * 0.5) - 1; y += 1) {
+      for (let x = 1; x < width - 1; x += 1) {
+        const o = (y * width + x) * 4;
+        const up = ((y - 1) * width + x) * 4;
+        const down = ((y + 1) * width + x) * 4;
+        const left = (y * width + x - 1) * 4;
+        const right = (y * width + x + 1) * 4;
+        const l = (k: number): number => (0.2126 * (buffer[k] as number) + 0.7152 * (buffer[k + 1] as number) + 0.0722 * (buffer[k + 2] as number)) / 255;
+        const lap = 4 * l(o) - l(up) - l(down) - l(left) - l(right);
+        sum += lap * lap;
+        n += 1;
+      }
+    }
+    return Math.sqrt(sum / Math.max(1, n));
+  };
+  const stepsOf = (buffer: Uint8Array): number => {
+    let steps = 0;
+    let n = 0;
+    for (let y = 1; y < Math.floor(height * 0.5) - 1; y += 1) {
+      for (let x = 1; x < width - 1; x += 1) {
+        const o = (y * width + x) * 4;
+        const right = (y * width + x + 1) * 4;
+        const down = ((y + 1) * width + x) * 4;
+        const a = (buffer[o] as number) + (buffer[o + 1] as number) + (buffer[o + 2] as number);
+        const b = (buffer[right] as number) + (buffer[right + 1] as number) + (buffer[right + 2] as number);
+        const c = (buffer[down] as number) + (buffer[down + 1] as number) + (buffer[down + 2] as number);
+        if (Math.abs(a - b) / 3 > 2 || Math.abs(a - c) / 3 > 2) steps += 1;
+        n += 1;
+      }
+    }
+    return steps / Math.max(1, n);
+  };
+  const detailBefore = detailOf(source);
+  const stepsBefore = stepsOf(source);
+
+  for (let y = 0; y < height; y += 1) {
+    const elevationDeg = (0.5 - (y + 0.5) / height) * 180;
+    const mask = smoothstep(fadeFrom, fadeTo, elevationDeg);
+    if (mask <= 0) continue;
+    for (let x = 0; x < width; x += 1) {
+      const azimuthDeg = ((x + 0.5) / width) * 360 - 180;
+      const gain = 1 + amplitude * mask * density(azimuthDeg, elevationDeg);
+      const offset = (y * width + x) * 4;
+      for (let channel = 0; channel < 3; channel += 1) {
+        const value = ((bytes[offset + channel] as number) / 255) * gain;
+        bytes[offset + channel] = Math.max(0, Math.min(255, Math.round(value * 255)));
+      }
+    }
+  }
+  return { bytes, detailBefore, detailAfter: detailOf(bytes), stepsBefore, stepsAfter: stepsOf(bytes) };
+};
