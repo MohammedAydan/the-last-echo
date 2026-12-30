@@ -293,7 +293,15 @@ export const buildScene = (
   // be, so the tint is (1.00, 1.27, 1.71).
   tintAdopted(materials.sandCut, [1, 1.27, 1.71]);
   tintAdopted(materials.sandCutBox, [1, 1.27, 1.71]);
-  tintAdopted(materials.strata, [1, 1.27, 1.71]);
+  // NOT the strata: its palette is already where the cut needed to be. The five
+  // bed colours average (0.586, 0.525, 0.441) in sRGB - saturation 0.25, luminance
+  // 0.247, which is the target this tint exists to reach. Multiplying them by the
+  // cut's blue lift turned them into (0.586, 0.586, 0.565): saturation 0.04, a pale
+  // neutral grey. In the composed frames that is the pale band along the pit rim
+  // and the trench edges that reads as ice, and it measured 0.07 saturation against
+  // the sand's 0.42 - the only surfaces in either frame that were not warm. The tint
+  // was derived from the cut scan's mean and applied to a material with a different
+  // mean, which is the same defect as copying a map without its companions.
   // The pit floor is its own surface: dirt that has been dug, walked on and
   // swept, and darker than the sand it came out of because it is compacted and
   // holds its moisture. The second pass is the same scan turned ninety degrees,
