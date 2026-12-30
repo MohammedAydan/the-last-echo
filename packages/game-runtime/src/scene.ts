@@ -21,6 +21,7 @@ const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
+import { CLOTH_UV_SCALE, clothUvScalesFor } from "@echo/shared-contracts";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
 import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
@@ -123,30 +124,12 @@ const BAG_RADIUS = 0.25;
  * A deterministic 0-1 from a string, so a per-entity variation is stable across
  * runs and identical in a capture and in a session.
  */
-// The swatch the hessian canvas scan was cut from, in metres. A scan is a
-// photograph of a piece of cloth of a known size, and that size is what makes
-// its thread count a physical fact rather than a look.
-const CLOTH_SWATCH_METRES = 0.269;
-// Cloth whose UVs are coarser than that swatch. `metresPerTile` is measured off
-// the GLB: the area of the panel divided by the area of its UV island, so it is
-// how much real surface one repeat of the scan covers on that mesh. The
-// multiplier is the ratio of the two and nothing else, so the next person can
-// re-measure the asset instead of trusting a constant.
-//
-// It is per asset and per material, never per material alone. The same
-// `mat.fabric.canvas_01` sits on the sandbags at a UV density the cloth agent
-// measured separately and tuned to 0.4, so a tiling change on the material
-// itself would fix the tent and break every bag in the level: a value applied to
-// the group when it belonged to the piece.
+// Two tents in the field base share one loaded material, so a cloth scale is
+// recorded on the material rather than applied once per instance: a multiplier
+// applied twice is a different number, not a bigger one. The table and the
+// lookup live in `cloth-scale.ts`, where a test can reach them without a
+// renderer.
 const clothScaled = new WeakSet<StandardMaterial>();
-const CLOTH_UV_SCALE: readonly { readonly asset: string; readonly material: string; readonly metresPerTile: number }[] = [
-  // 0.541 / 0.269 = 2.0. One repeat covers half a metre of tent, twice the swatch,
-  // so the yarns render at 2.2 x 3.1 mm instead of 1.1 x 1.6.
-  { asset: "prop.tent.bell", material: "mat.fabric.canvas_01", metresPerTile: 0.541 },
-  // 1.125 / 0.269 = 4.2, the worst surface in the level and the one a player
-  // stands inside: the lining's UVs are five times coarser than the swatch.
-  { asset: "prop.tent.bell", material: "mat.fabric.canvas_lining", metresPerTile: 1.125 }
-];
 
 const hash01 = (key: string): number => {
   let hash = 2166136261;
@@ -721,20 +704,18 @@ export const buildScene = (
       // Cloth whose UVs are coarser than the swatch it was scanned from. Scaled on
       // the instance's own material, per asset and per material, never on the
       // shared one.
-      const cloth = CLOTH_UV_SCALE.find((entry) => entry.asset === entity.asset.assetId);
-      if (cloth !== undefined) {
-        const scale = cloth.metresPerTile / CLOTH_SWATCH_METRES;
+      const clothAsset = CLOTH_UV_SCALE.some((entry) => entry.asset === entity.asset.assetId);
+      if (clothAsset) {
         loaded.forEach((node) => {
           const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
           for (const instance of render?.meshInstances ?? []) {
             const material = instance.material as StandardMaterial;
-            // The loader appends a suffix to some material variants, so the match
-            // is a prefix; the scale is applied once because each instance is
-            // visited once and carries the value forward.
-            if (!(material.name ?? "").startsWith(cloth.material)) continue;
-            // Two tents in the field base share one loaded material, so the scale
-            // is recorded on the material rather than applied once per instance:
-            // a multiplier applied twice is a different number, not a bigger one.
+            // Every row that names this material, not the first row that names
+            // this asset: the bell has two, and a lookup that stopped at the
+            // first left its lining unscaled for as long as it was written that
+            // way.
+            const scales = clothUvScalesFor(entity.asset.assetId, material.name ?? "");
+            if (scales.length === 0) continue;
             if (clothScaled.has(material)) continue;
             clothScaled.add(material);
             // The tent canvas reads pale grey once it stops behaving as a metal,
@@ -750,9 +731,11 @@ export const buildScene = (
             // 35 degrees, luminance 0.205 against the scan's 0.1995. It stays the
             // mid-value cloth it is and stops being grey.
             material.diffuse = new Color(1.08, 1.0, 0.8);
-            material.diffuseMapTiling = new Vec2(material.diffuseMapTiling.x * scale, material.diffuseMapTiling.y * scale);
-            material.normalMapTiling = new Vec2(material.normalMapTiling.x * scale, material.normalMapTiling.y * scale);
-            material.glossMapTiling = new Vec2(material.glossMapTiling.x * scale, material.glossMapTiling.y * scale);
+            for (const scale of scales) {
+              material.diffuseMapTiling = new Vec2(material.diffuseMapTiling.x * scale, material.diffuseMapTiling.y * scale);
+              material.normalMapTiling = new Vec2(material.normalMapTiling.x * scale, material.normalMapTiling.y * scale);
+              material.glossMapTiling = new Vec2(material.glossMapTiling.x * scale, material.glossMapTiling.y * scale);
+            }
             material.update();
           }
         });

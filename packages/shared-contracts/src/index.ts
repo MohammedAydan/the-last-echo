@@ -3,6 +3,7 @@ export * from "./ids.js";
 export * from "./level-manifest.js";
 export * from "./asset-registry.js";
 export * from "./prop-surfaces.js";
+export * from "./cloth-scale.js";
 export * from "./dialogue.js";
 export * from "./story-flags.js";
 export * from "./audio.js";
