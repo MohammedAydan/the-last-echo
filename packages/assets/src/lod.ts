@@ -85,6 +85,31 @@ export interface LodSelectionOptions {
   readonly switchDistancesM?: readonly number[];
 }
 
+/** A tier as it survives a rebuild, with the measurement it may carry. */
+export interface LodMeasurement {
+  readonly level: number;
+  readonly switchDistanceM?: number;
+}
+
+/**
+ * Which measured switch distances survive a rebuild.
+ *
+ * **A measurement survives a rebuild unless the thing it measured changed.** The
+ * distance is a property of one specific mesh, measured from the two GLBs: a tier
+ * whose geometry came back different has to be measured again, and a tier that
+ * came back byte-identical keeps the distance it already has. A build that drops
+ * a measurement it did not take re-bands the asset without changing a single
+ * triangle, and nothing in the registry would say so.
+ */
+export const carrySwitchDistances = (
+  previous: readonly LodMeasurement[],
+  changedLevels: readonly number[],
+): readonly LodMeasurement[] =>
+  previous
+    .filter((tier): tier is LodMeasurement & { readonly switchDistanceM: number } =>
+      tier.switchDistanceM !== undefined && !changedLevels.includes(tier.level))
+    .map((tier) => ({ level: tier.level, switchDistanceM: tier.switchDistanceM }));
+
 /** Metres of hysteresis that keep a boundary from flapping as the camera walks. */
 export const DEFAULT_LOD_HYSTERESIS_METRES = 4;
 
