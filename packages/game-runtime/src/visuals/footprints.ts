@@ -298,6 +298,20 @@ export interface FootprintLayer {
 export const createFootprintLayer = (options: FootprintLayerOptions): FootprintLayer => {
   const { app, root, heightAt, camera } = options;
   let now = 0;
+  /**
+   * When the print colours were last pushed to the GPU, in seconds.
+   *
+   * The fade is the only thing that changes in that buffer, and it runs over
+   * eight seconds. Uploading the whole ring every frame to advance it by one
+   * frame's worth is 60 full-buffer uploads a second for a value that moves by
+   * 0.2 percent - and it starts at the first footstep and, before this, never
+   * stopped. A buffer the previous frame may still be reading stalls the
+   * pipeline, so a player standing still paid nothing and a player walking paid
+   * for it every frame.
+   */
+  let printsUploadedAt = Number.NEGATIVE_INFINITY;
+  /** Twenty uploads a second: invisible for an eight second fade, a third of the cost. */
+  const PRINTS_UPLOAD_SECONDS = 0.05;
 
   const seed = options.seed ?? [];
   const seedCount = Math.min(seed.length, SEED_CAPACITY);
@@ -385,6 +399,9 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
       livePrints = Math.min(PRINT_CAPACITY, livePrints + 1);
       totalPrints += 1;
       prints.mesh.setPositions(prints.positions);
+      // One upload per new print, not one per frame: the position buffer has to
+      // land now, the colours can wait for the next write.
+      printsUploadedAt = Number.NEGATIVE_INFINITY;
     }
 
     if (DUST_SURFACES.has(step.surface)) {
@@ -407,7 +424,12 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
     }
   };
 
-  const writePrints = (): void => {
+  const writePrints = (force: boolean): void => {
+    // A print that expired this pass has to reach the buffer even if the
+    // interval says "not yet": its slot is the last thing that will ever be
+    // written to it, and the gate stops calling this function the moment the
+    // live count reaches zero.
+    let expiredAny = false;
     // Seeded slots are written once, at build time, and never again: they have
     // no birth, so there is nothing to fade.
     for (let slot = slotRing.liveRegion[0]; slot < slotRing.liveRegion[1]; slot += 1) {
@@ -422,12 +444,18 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
       if (fade <= 0) {
         ring[slot] = null;
         livePrints = Math.max(0, livePrints - 1);
+        expiredAny = true;
       }
       for (let vertex = 0; vertex < PRINT_VERTS; vertex += 1) {
         prints.colors[(base + vertex) * 4 + 3] = print.unit[vertex]! * fade;
       }
     }
+    // The fade is the only thing that changed, and it changed by one frame's
+    // worth. Upload at most twenty times a second, and always when a print was
+    // just added, so a new footprint appears on the frame it was made.
+    if (!force && !expiredAny && now - printsUploadedAt < PRINTS_UPLOAD_SECONDS) return;
     prints.mesh.setColors(prints.colors, 4);
+    printsUploadedAt = now;
   };
 
   const writeDust = (): void => {
@@ -480,7 +508,11 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
 
   const onUpdate = (dt: number): void => {
     now += dt;
-    if (totalPrints > 0) writePrints();
+    // Live prints, not prints ever made. `totalPrints` never falls back to zero,
+    // so gating on it meant a player who took one step at the spawn kept
+    // re-uploading a buffer that had been fully transparent for twenty-six
+    // seconds - for the rest of the session.
+    if (livePrints > 0) writePrints(false);
     if (livePuffs > 0) writeDust();
   };
   app.on("update", onUpdate);
