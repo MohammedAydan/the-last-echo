@@ -643,6 +643,14 @@ export interface SkyCompression {
   readonly aboveOne: number;
 }
 
+/** A per-index hash in [0,1): no period, so it cannot become a pattern. */
+const hashUnit = (index: number): number => {
+  let n = (index * 374761393) | 0;
+  n = (n ^ (n >>> 13)) * 1274126177;
+  n = n ^ (n >>> 16);
+  return (n >>> 0) / 4294967296;
+};
+
 export const compressSkyHighlights = (source: Uint8Array, width: number, height: number): SkyCompression => {
   const count = width * height;
   const decode = (offset: number): [number, number, number] => {
@@ -676,7 +684,15 @@ export const compressSkyHighlights = (source: Uint8Array, width: number, height:
       if (value > 1) aboveOne += 1;
       const folded = m > 0 ? value / (1 + value / m) : value;
       if (folded > peakAfter) peakAfter = folded;
-      bytes[offset + channel] = Math.max(0, Math.min(255, Math.round(Math.min(1, folded) * 255)));
+      // Dithered at the quantisation, which is the step that makes the band.
+      // Eight bits of *linear* light across a dawn sky is a few codes over a
+      // large area - one code is a 7.8% relative step at 0.05 - and an
+      // undithered gradient at that spacing is a set of hard edges, not a
+      // gradient. Half a code of per-texel noise turns each edge into a dither
+      // that the eye integrates and a screenshot cannot resolve. The hash has
+      // no period, so it cannot itself become a pattern when magnified.
+      const jitter = hashUnit(pixel * 3 + channel) - 0.5;
+      bytes[offset + channel] = Math.max(0, Math.min(255, Math.round(Math.min(1, folded) * 255 + jitter)));
     }
     bytes[offset + 3] = 255;
   }
