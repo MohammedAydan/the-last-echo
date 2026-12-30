@@ -23,6 +23,7 @@
 import { Entity, MeshInstance, type Application, type StandardMaterial } from "playcanvas";
 import { meshEntity } from "./mesh.js";
 import { SEED_CAPACITY, type SeededMark } from "./ground-marks.js";
+import { createPrintSlots } from "./print-slots.js";
 
 /** The step event the player controller fires. Read structurally: this file does not own that contract. */
 export interface FootstepLike {
@@ -233,12 +234,12 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
   const seedCount = Math.min(seed.length, SEED_CAPACITY);
   // Seeds take the front of the buffer and the ring gets the rest: one mesh, one
   // draw, and no way for a footstep to erase a mark somebody made last week.
-  const slots = seedCount + PRINT_CAPACITY;
+  const slotRing = createPrintSlots(seedCount, PRINT_CAPACITY);
+  const slots = slotRing.total;
   const prints = buildSoft(app, root, "footprints", options.printMaterial, slots * PRINT_VERTS, printIndices(slots));
   const dust = buildSoft(app, root, "footstep-dust", options.dustMaterial, PUFF_CAPACITY * PUFF_VERTS, puffIndices());
 
   const ring: (Print | null)[] = new Array(slots).fill(null);
-  let nextPrint = seedCount;
   let livePrints = 0;
   let totalPrints = 0;
   let leftFoot = false;
@@ -330,7 +331,7 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
     const y = groundUnder(fx, fz, right, forward);
 
     if (PRINT_SURFACES.has(step.surface)) {
-      const slot = nextPrint;
+      const slot = slotRing.next();
       const base = slot * PRINT_VERTS;
       fan(
         prints.positions,
@@ -356,7 +357,6 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
       fanAlpha(unit, 0, SOLE_SEGMENTS, 0.9);
       fanAlpha(unit, SOLE_SEGMENTS + 2, HEEL_SEGMENTS, 0.72);
       ring[slot] = { born: now, unit };
-      nextPrint = seedCount + ((nextPrint - seedCount + 1) % PRINT_CAPACITY);
       livePrints = Math.min(PRINT_CAPACITY, livePrints + 1);
       totalPrints += 1;
       prints.mesh.setPositions(prints.positions);
@@ -385,7 +385,7 @@ export const createFootprintLayer = (options: FootprintLayerOptions): FootprintL
   const writePrints = (): void => {
     // Seeded slots are written once, at build time, and never again: they have
     // no birth, so there is nothing to fade.
-    for (let slot = seedCount; slot < slots; slot += 1) {
+    for (let slot = slotRing.liveRegion[0]; slot < slotRing.liveRegion[1]; slot += 1) {
       const print = ring[slot] ?? null;
       const base = slot * PRINT_VERTS;
       if (print === null) {
