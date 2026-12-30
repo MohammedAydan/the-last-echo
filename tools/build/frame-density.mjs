@@ -130,11 +130,17 @@ const boxCorners = (centre, size, scale) => {
 
 let objects = 0;
 let pixels = 0;
+// Objects by distance band, because the count inside 25 m stopped being the
+// interesting one: the frame's problem is the middle distance, not the near
+// field, and a single number that ignores 25 to 60 m cannot show that.
+const bands = { "0-10": 0, "10-25": 0, "25-60": 0, "60-200": 0 };
 for (const entity of level.entities) {
   const scale = entity.scale ?? 1;
   const size = sizeOf(entity.asset);
   const centre = [entity.position[0], entity.position[1] + size[1] * scale * 0.5, entity.position[2]];
   const distance = Math.hypot(centre[0] - eye[0], centre[2] - eye[2]);
+  const band = distance < 10 ? "0-10" : distance < 25 ? "10-25" : distance < 60 ? "25-60" : "60-200";
+  if (distance <= 200) bands[band] += 1;
   if (distance > MAX_DISTANCE) continue;
   const corners = boxCorners(centre, size, scale);
   if (corners === null) continue;
@@ -153,6 +159,7 @@ const report = {
   propCoveragePercent: Number(((pixels / frame) * 100).toFixed(2)),
   groundHalfCoveragePercent: Number(((pixels / groundHalf) * 100).toFixed(2)),
   bareGroundHalfPercent: Number((100 - (pixels / groundHalf) * 100).toFixed(2)),
+  objectsByDistanceBand: bands,
 };
 
 console.log(JSON.stringify(report, null, 1));

@@ -678,6 +678,110 @@
       "yaw": 37,
       "scale": 1,
       "note": "Second coil by the west tent."
+    },
+    {
+      "id": "dump_crate_01",
+      "library": "Crate_Wooden_01",
+      "asset": "prop.crate.wooden_01",
+      "position": [
+        9.4,
+        0,
+        33.2
+      ],
+      "yaw": 12,
+      "scale": 1,
+      "note": "Supplies staged on the barrow run, waiting to go back out."
+    },
+    {
+      "id": "dump_crate_02",
+      "library": "Crate_Wooden_02",
+      "asset": "prop.crate.wooden_02",
+      "position": [
+        10.3,
+        0,
+        33.6
+      ],
+      "yaw": 64,
+      "scale": 1,
+      "note": "Second crate, stacked off the first."
+    },
+    {
+      "id": "dump_crate_03",
+      "library": "Crate_Military_02",
+      "asset": "prop.crate.military_02",
+      "position": [
+        8.6,
+        0,
+        34.4
+      ],
+      "yaw": -22,
+      "scale": 1,
+      "note": "Ammunition box used for tools."
+    },
+    {
+      "id": "dump_barrel_01",
+      "library": "Barrel_Steel_01",
+      "asset": "prop.barrel.steel_01",
+      "position": [
+        11.2,
+        0,
+        34.1
+      ],
+      "yaw": 8,
+      "scale": 1,
+      "note": "Water barrel at the dump."
+    },
+    {
+      "id": "dump_barrel_02",
+      "library": "Barrel_Wooden_01",
+      "asset": "prop.barrel.wooden_01",
+      "position": [
+        7.9,
+        0,
+        33.4
+      ],
+      "yaw": 41,
+      "scale": 1,
+      "note": "Empty barrel on its side."
+    },
+    {
+      "id": "dump_tarp_01",
+      "library": "Table_Field_01",
+      "asset": "prop.table.field_01",
+      "position": [
+        9.9,
+        0,
+        35.3
+      ],
+      "yaw": 96,
+      "scale": 1,
+      "note": "Folding table for the barrow run, folded flat."
+    },
+    {
+      "id": "dump_stones_01",
+      "library": "Rock_Small_01",
+      "asset": "env.rock.namaqualand_boulder_02",
+      "position": [
+        12.4,
+        0,
+        35.6
+      ],
+      "yaw": -14,
+      "scale": 0.3,
+      "note": "Spill from the last barrow load."
+    },
+    {
+      "id": "dump_stones_02",
+      "library": "Rock_Small_01",
+      "asset": "env.rock.namaqualand_boulder_02",
+      "position": [
+        7.2,
+        0,
+        35.9
+      ],
+      "yaw": 73,
+      "scale": 0.25,
+      "note": "Second spill, smaller."
     }
   ]
 }
