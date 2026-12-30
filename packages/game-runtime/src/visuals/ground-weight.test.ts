@@ -198,3 +198,31 @@ describe("the apron channel", () => {
     }
   });
 });
+
+describe("the weight map must not be mipmapped", () => {
+  /**
+   * The 1x1 mip of this map is the average weight of the whole box, and the
+   * sampler reaches it wherever the uv derivative is large - which is every
+   * distant ground pixel at a grazing angle, clamp-to-edge or not. So the average
+   * is not a curiosity: it is the value the far ground reads.
+   */
+  it("has a whole-box average well below sand, which is what a distant pixel would read", () => {
+    const values = groundWeightValues(disc(16), options);
+    let sum = 0;
+    for (const value of values) sum += value / 255;
+    const mean = sum / values.length;
+    // A 16 m disc inside a 64 m box is pi * 256 / 4096 of it: about 0.196 of dust.
+    expect(mean).toBeGreaterThan(0.75);
+    expect(mean).toBeLessThan(0.85);
+  });
+
+  it("keeps the border at sand, so the average and the border disagree by design", () => {
+    const values = groundWeightValues(disc(16), options);
+    const edges = border(values, GROUND_WEIGHT_SIZE);
+    expect(Math.min(...edges)).toBe(255);
+    // The two answers a naive sampler can give for the same distant point differ
+    // by a fifth of the map, and only one of them is the field's answer.
+    const mean = [...values].reduce((total, value) => total + value / 255, 0) / values.length;
+    expect(1 - mean).toBeGreaterThan(0.15);
+  });
+});

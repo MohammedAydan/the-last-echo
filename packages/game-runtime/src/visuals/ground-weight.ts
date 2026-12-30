@@ -118,7 +118,23 @@ export const groundWeightTexture = (
   apron?: (x: number, z: number) => number,
 ): Texture => {
   const size = options.size ?? GROUND_WEIGHT_SIZE;
-  const texture = createTexture(app, size, groundWeightPixels(weight, options, apron));
+  // No mip chain, and this is the whole reason the option exists.
+  //
+  // A mip chain averages the image, so the smallest mip of this map is the
+  // average weight of the 64 m box: the clearing is a 16 m radius inside it, so
+  // the 1x1 mip reads about 0.80, meaning "twenty percent dust" as a constant.
+  // Every pixel whose uv derivative is large enough to reach that mip - which is
+  // every distant ground pixel, at a grazing angle, whatever the clamp does to
+  // the address - then mixes twenty percent of the second set in. Clamp-to-edge
+  // does not save it, because the averaging happens in the mip, not at the edge.
+  //
+  // That is invisible while the second set is the same sand: the mix is sand with
+  // sand, which is the two percent the high-pass measurement found. It stops
+  // being invisible the moment the slot carries a different material, and then it
+  // is a neutral darkening of the whole far ground - which is exactly what a
+  // matched-base pair showed, and why the field's own values (all 1.0 out there)
+  // never explained it.
+  const texture = createTexture(app, size, groundWeightPixels(weight, options, apron), { mipmaps: false });
   texture.addressU = ADDRESS_CLAMP_TO_EDGE;
   texture.addressV = ADDRESS_CLAMP_TO_EDGE;
   return texture;

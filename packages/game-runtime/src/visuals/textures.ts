@@ -22,7 +22,20 @@ export const sampleField = (size: number, sample: Sample): Float32Array => {
   return values;
 };
 
-export const createTexture = (app: Application, size: number, pixels: Uint8ClampedArray): Texture => {
+export interface TextureOptions {
+  /**
+   * Whether to build a mip chain. True for colour, because a tiled colour map at
+   * a grazing angle collapses to noise without one.
+   *
+   * False for a map that is read as data rather than as colour. A mip chain
+   * averages the whole image, so the smallest mip of a weight map is the average
+   * weight of its box - which is not "the weight at a distant point", it is a
+   * constant applied to every distant point at once. See `groundWeightTexture`.
+   */
+  readonly mipmaps?: boolean;
+}
+
+export const createTexture = (app: Application, size: number, pixels: Uint8ClampedArray, options: TextureOptions = {}): Texture => {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -35,7 +48,7 @@ export const createTexture = (app: Application, size: number, pixels: Uint8Clamp
     width: size,
     height: size,
     format: PIXELFORMAT_RGBA8,
-    mipmaps: true,
+    mipmaps: options.mipmaps ?? true,
     // The plateau is seen at a grazing angle, and that is exactly the case a
     // trilinear filter cannot serve: without anisotropy the sand collapses to
     // its average colour a few metres out, which is why the ground read as one
