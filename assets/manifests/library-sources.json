@@ -50,6 +50,13 @@
       "licenseUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
       "licensePage": "https://www.usgs.gov/",
       "apiBase": ""
+    },
+    "quaternius": {
+      "name": "Quaternius",
+      "licenseName": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licensePage": "https://quaternius.com",
+      "apiBase": "https://quaternius.itch.io/"
     }
   },
   "items": [
@@ -2711,6 +2718,49 @@
       "triangleBudget": 3400,
       "textureCap": 512,
       "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
+    },
+    {
+      "assetId": "char.adam.body",
+      "kind": "char",
+      "provider": "quaternius",
+      "slug": "universal-base-characters",
+      "licenseRecordId": "QTN_UBC_ADAM_BODY",
+      "runtimePath": "assets/runtime/char/adam_body.glb",
+      "sourceDir": "assets/source/quaternius_characters_export",
+      "fetch": {
+        "type": "manual",
+        "pageUrl": "https://quaternius.itch.io/universal-base-characters",
+        "files": [
+          "Superhero_Male_FullBody.gltf",
+          "Superhero_Male_FullBody.bin",
+          "T_Superhero_Male_Dark.png",
+          "T_Superhero_Male_Normal.png",
+          "T_Superhero_Male_Roughness.png",
+          "T_Eye_Brown.png",
+          "T_Eye_Normal.png",
+          "T_Hair_1_BaseColor.png",
+          "T_Hair_1_Normal.png"
+        ]
+      },
+      "notes": "Adam's body. The Standard archive is a free itch download with no account; the two image names the glTF references that the archive does not ship are remapped by tools/assets/src/build-character.ts."
+    },
+    {
+      "assetId": "anim.adam.locomotion",
+      "kind": "anim",
+      "provider": "quaternius",
+      "slug": "universal-animation-library",
+      "licenseRecordId": "QTN_UAL_CLIPS",
+      "runtimePath": "assets/runtime/char/adam_clips.glb",
+      "sourceDir": "assets/source/quaternius_animation_library",
+      "fetch": {
+        "type": "manual",
+        "pageUrl": "https://quaternius.itch.io/universal-animation-library",
+        "files": [
+          "Unreal-Godot/UAL1_Standard.glb",
+          "Unreal-Godot/UAL2_Standard.glb"
+        ]
+      },
+      "notes": "Clips only; UAL2 is a separate free archive at https://quaternius.itch.io/universal-animation-library-2 . Same rig naming as the character, so no retargeting."
     }
   ]
 }
