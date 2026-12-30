@@ -213,11 +213,16 @@ const main = async (): Promise<void> => {
     await page.waitForTimeout(1500);
     // The recorder panel belongs to the player's UI, not to a place: hide it so
     // a capture shows the level.
-    await page.evaluate(() => {
-      for (const panel of keepHud ? [] : Array.from(document.querySelectorAll(".recorder-panel"))) {
+    // keepHud has to cross into the page: page.evaluate serialises this
+    // function and runs it in the browser, where a closure over a Node-side
+    // constant does not exist. Passing it as an argument is the whole fix, and
+    // the first version of this failed in CI with "keepHud is not defined".
+    await page.evaluate((keep) => {
+      if (keep) return;
+      for (const panel of Array.from(document.querySelectorAll(".recorder-panel"))) {
         (panel as HTMLElement).style.display = "none";
       }
-    });
+    }, keepHud);
 
     // Which renderer produced this frame. Without it a software capture and a
     // hardware capture print the same table and cannot be told apart.
