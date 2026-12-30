@@ -36,7 +36,15 @@ import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import type { SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { adoptMaps, blendGroundSets, setSurfaceMetres, tintAdopted } from "./visuals/materials.js";
+import {
+  adoptMaps,
+  blendGroundSets,
+  groundWeightVerdict,
+  setGroundWeightMap,
+  setSurfaceMetres,
+  tintAdopted,
+} from "./visuals/materials.js";
+import { GROUND_WEIGHT_METRES, groundWeightTexture } from "./visuals/ground-weight.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -367,6 +375,34 @@ export const buildScene = (
     const edge = distance - warp;
     return 1 - smoothstep(CLEARING_RADIUS - CLEARING_BLEND / 2, CLEARING_RADIUS + CLEARING_BLEND / 2, edge);
   };
+  // The clearing's weight, baked so the material can sample it per pixel.
+  //
+  // The field runs 1 in the middle of the clearing to 0 outside it; the shader's
+  // weight runs the other way, because mix(second, base, weight) makes 1.0 the
+  // plateau's own map, which is sand. So the field goes into the bake inverted, and
+  // the bake's border comes out 1.0 by construction - the box is 64 m and the
+  // clearing is 16, so the border is open sand. A border that is not 1.0 would draw
+  // a ring around the camp that reads as a lighting bug and is invisible from
+  // inside, so it is checked here and the boot stops rather than shipping it.
+  const groundWeight = (x: number, z: number): number => 1 - clearingAt(x, z);
+  const weightVerdict = groundWeightVerdict(
+    (u, v) =>
+      groundWeight(
+        CAMP_CENTRE[0] + (u - 0.5) * GROUND_WEIGHT_METRES,
+        CAMP_CENTRE[1] + (v - 0.5) * GROUND_WEIGHT_METRES,
+      ),
+  );
+  if (weightVerdict !== "ok") {
+    throw new Error(
+      `ground weight bake is ${weightVerdict}: the clearing's border is not open sand, and a border that is not sand draws a ring around the camp. Check that the field is passed inverted (1 - clearingAt).`,
+    );
+  }
+  setGroundWeightMap(
+    plateauMaterial,
+    groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }),
+    CAMP_CENTRE,
+    GROUND_WEIGHT_METRES,
+  );
   // The clearing is not a surface of its own and must not be one. Handing its
   // triangles to a second material put a hard edge at the halfway weight: on one
   // side a fifty-fifty sand-and-dust mix, on the other a hundred per cent dust,
