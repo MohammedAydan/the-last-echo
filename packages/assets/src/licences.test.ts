@@ -33,7 +33,20 @@ describe("auditLicences", () => {
 
   it("fails a row that is pending instead of approved", () => {
     const target = registry.assets.find((entry) => entry.status === "ready" && entry.licenseRecordId !== "project-original");
-    const planted = csvText.replace(new RegExp(`^${target?.licenseRecordId},(.*),approved$`, "m"), `${target?.licenseRecordId},$1,pending`);
+    expect(target).toBeDefined();
+    const pattern = new RegExp(`^${target?.licenseRecordId},(.*),approved$`, "m");
+    const planted = csvText.replace(pattern, `${target?.licenseRecordId},$1,pending`);
+    // The fixture has to be planted before the audit can be asked about it. When
+    // the CSV's shape moved - a trailing comma, a CRLF - this pattern matched
+    // nothing, nothing was planted, and the failure arrived on the assertion
+    // below as "expected false to be true": a message that reads as the change
+    // having broken the licence audit, when the truth was that this test never
+    // edited the file. A setup step that silently does nothing turns its own
+    // failure into the failure of whatever it was setting up.
+    expect(
+      planted,
+      `could not plant the fixture: ${String(pattern)} matched no row of ASSET_LICENSES.csv`,
+    ).not.toBe(csvText);
     const report = auditLicences({ registry, csvText: planted, fileExists: allFilesExist });
     expect(report.problems.some((problem) => problem.includes("not \"approved\""))).toBe(true);
   });
