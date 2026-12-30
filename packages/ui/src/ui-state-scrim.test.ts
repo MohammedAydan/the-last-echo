@@ -8,14 +8,12 @@ import { screenHasScrim, type UiScreen } from "./ui-state.js";
  * still looks plausible, which is how it survived a whole afternoon.
  */
 describe("screenHasScrim", () => {
-  it("dims the world behind the three modal screens", () => {
-    expect(screenHasScrim("menu")).toBe(true);
-    expect(screenHasScrim("paused")).toBe(true);
-    expect(screenHasScrim("settings")).toBe(true);
+  it("dims the world behind every screen that is not the game", () => {
+    const dimmed: UiScreen[] = ["loading", "title", "menu", "paused", "settings", "error"];
+    for (const screen of dimmed) expect(screenHasScrim(screen)).toBe(true);
   });
 
-  it("leaves nothing behind the screens that are the game", () => {
-    const transparent: UiScreen[] = ["loading", "title", "playing", "error"];
-    for (const screen of transparent) expect(screenHasScrim(screen)).toBe(false);
+  it("leaves nothing behind the game itself", () => {
+    expect(screenHasScrim("playing")).toBe(false);
   });
 });

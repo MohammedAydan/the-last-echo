@@ -23,7 +23,7 @@ const argument = (name: string, fallback: string): string => {
 const level = argument("level", "test/TEST_COURSE.level.json");
 const width = Number(argument("width", "1600"));
 const height = Number(argument("height", "900"));
-const screens = argument("screens", "title,menu,pause,settings,playing").split(",");
+const screens = argument("screens", "title,menu,paused,settings,playing").split(",");
 const prefix = argument("prefix", "ui");
 const locale = argument("locale", "ar");
 /** Camera pose for a HUD frame: from, then look at, as "x,y,z". */
@@ -272,11 +272,23 @@ const main = async (): Promise<void> => {
       // A screen that is dismissed has to take its layers with it. A scrim left
       // in the DOM dims everything after it, and the frame still looks plausible
       // - this is the assertion that turns that into a failure.
-      const leftover = (await page.evaluate(
-        () => document.querySelectorAll(".e-scrim").length,
-      )) as number;
-      if (leftover > 0 && screen !== "menu" && screen !== "paused" && screen !== "settings") {
-        throw new Error(`${String(leftover)} scrim layer(s) left in the DOM on the ${screen} screen`);
+      // The dim behind a screen is owned by the renderer: one layer on every
+      // screen that is not the game, none on the game itself. The count is read
+      // beside the screen the interface actually reached, not the name that was
+      // asked for, so a screen name the state machine does not know fails here
+      // instead of being photographed under a name it never had.
+      const dim = (await page.evaluate(() => ({
+        screen: (window as unknown as Record<string, any>)["__ECHO_UI__"]?.state?.().screen ?? null,
+        layers: document.querySelectorAll(".e-scrim").length,
+      }))) as { screen: string | null; layers: number };
+      if (dim.screen !== screen) {
+        throw new Error(`asked for the ${screen} screen and the interface is on ${String(dim.screen)}`);
+      }
+      const expectedScrims = screen === "playing" ? 0 : 1;
+      if (dim.layers !== expectedScrims) {
+        throw new Error(
+          `${String(dim.layers)} scrim layer(s) in the DOM on the ${screen} screen, expected ${String(expectedScrims)}`,
+        );
       }
       await page.evaluate((panelVisible: boolean) => {
         // The panel is #echo-recorder: the ported component kept the legacy id

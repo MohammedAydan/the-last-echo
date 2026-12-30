@@ -15,8 +15,6 @@ export interface Screen {
   dispose(): void;
 }
 
-const scrim = (doc: Document): HTMLElement => el(doc, "div", "e-scrim");
-
 /* ---- loading ----------------------------------------------------------- */
 
 export interface LoadingScreen extends Screen {
@@ -28,7 +26,6 @@ export const createLoadingScreen = (
   options: { strings: UiStrings; locale: Locale; build: string },
 ): LoadingScreen => {
   const root = el(doc, "div", "e-layer");
-  root.append(scrim(doc));
   const wrap = el(doc, "div", "e-loading");
   wrap.style.cssText =
     "position:absolute; inset:0; display:grid; align-content:center; justify-items:center; gap:2rem; padding:4rem;";
@@ -79,7 +76,6 @@ export const createTitleScreen = (
   },
 ): TitleScreen => {
   const root = el(doc, "div", "e-layer e-layer--interactive");
-  root.append(scrim(doc));
   const wrap = el(doc, "div", "e-title-screen");
   wrap.style.cssText =
     "position:absolute; inset:0; display:grid; grid-template-rows:1fr auto; padding-block-start:clamp(2rem,7vh,5rem); padding-block-end:clamp(3rem,11vh,8rem); padding-inline:clamp(2rem,7vw,7rem); align-items:end; justify-items:start;";
@@ -128,7 +124,6 @@ export const createMenuScreen = (
   },
 ): MenuScreen => {
   const root = el(doc, "div", "e-layer e-layer--interactive");
-  root.append(scrim(doc));
   const panel = createPanel(doc, { title: options.strings.mainMenu, ticks: true });
   panel.element.style.cssText =
     "position:absolute; inset-block-start:50%; inset-inline-start:clamp(2rem,8vw,8rem); transform:translateY(-50%); width:min(26rem,80vw);";
@@ -161,7 +156,6 @@ export const createPauseScreen = (
   },
 ): MenuScreen => {
   const root = el(doc, "div", "e-layer e-layer--interactive");
-  root.append(scrim(doc));
   const panel = createPanel(doc, { title: options.strings.paused, ticks: true });
   panel.element.style.cssText =
     "position:absolute; inset:0; margin:auto; width:min(24rem,80vw); height:fit-content;";
@@ -222,7 +216,6 @@ export const createSettingsScreen = (
 ): SettingsScreen => {
   const { strings, values, onChange } = options;
   const root = el(doc, "div", "e-layer e-layer--interactive");
-  root.append(scrim(doc));
   const panel = createPanel(doc, { title: strings.settings, ticks: true });
   panel.element.style.cssText =
     "position:absolute; inset:0; margin:auto; width:min(40rem,92vw); height:fit-content; max-height:88vh; align-content:start; overflow:auto;";
@@ -333,7 +326,6 @@ export const createErrorScreen = (
   },
 ): Screen => {
   const root = el(doc, "div", "e-layer e-layer--interactive");
-  root.append(scrim(doc));
   const panel = createPanel(doc, { title: options.strings.errorTitle, ticks: true });
   panel.element.style.cssText =
     "position:absolute; inset:0; margin:auto; width:min(38rem,92vw); height:fit-content; max-height:88vh; overflow:auto;";

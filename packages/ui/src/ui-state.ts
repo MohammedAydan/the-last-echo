@@ -31,13 +31,18 @@ const ALLOWED: Readonly<Record<UiScreen, readonly UiScreen[]>> = {
 /**
  * Which screens dim the world behind themselves.
  *
- * It is a rule rather than a line in the renderer because the scrim is a layer
- * with an owner: whoever appends it has to take it away. The renderer appends one
- * for these screens and owns every layer it appends; a screen that is not here
- * must leave nothing behind it, and the capture asserts that on the frame.
+ * The scrim is a layer with an owner, and the owner is the renderer: it appends
+ * one for every screen that is not the game and takes it away on the next
+ * render. Screens do not carry their own - they did, and those copies were
+ * invisible dead markup (a screen's root is not `.e-layer--shown`, so the scrim
+ * inside it computed to opacity 0), which meant the title screen was never
+ * dimmed while the capture counted two layers on the pause screen and one on the
+ * title and called the extra one a leak.
+ *
+ * Playing is the only screen that is the game itself, so it is the only one with
+ * no dim behind it.
  */
-export const screenHasScrim = (screen: UiScreen): boolean =>
-  screen === "menu" || screen === "paused" || screen === "settings";
+export const screenHasScrim = (screen: UiScreen): boolean => screen !== "playing";
 
 export const canTransition = (from: UiScreen, to: UiScreen): boolean => ALLOWED[from].includes(to);
 
