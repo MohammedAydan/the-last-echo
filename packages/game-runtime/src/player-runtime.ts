@@ -11,6 +11,7 @@ import {
   PlayerController,
   IDLE_INPUT,
   FIXED_STEP_SECONDS,
+  eyeHeightFor,
   firstPersonArms,
   gaitPose,
   planSteps,
@@ -371,6 +372,27 @@ export const createPlayerRuntime = (options: {
     return true;
   };
 
+  /**
+   * Put the body under the eye the capture asked for.
+   *
+   * The capture tools place the camera by absolute eye position (`setEye`) and
+   * suspend the per-frame camera sync, which is right for a still. But the body
+   * is placed from the controller, and the controller was not being moved — so
+   * the camera went to the viewpoint and the figure stayed where it was. At the
+   * player's own spawn that put the lens inside the figure's own arms: two
+   * forearms at enormous scale filling the lower half of the frame, which is
+   * what a first-person shot of your own shoulder looks like.
+   *
+   * The eye and the feet now come from the same request: the controller is
+   * teleported to the eye minus the current eye height, and the ground function
+   * it snaps to on the next update is the same one `groundAt` reported, so the
+   * body and the camera agree instead of agreeing by luck.
+   */
+  const followEye = (x: number, eyeY: number, z: number, yawDegrees: number, pitchDegrees: number): void => {
+    const eyeHeight = eyeHeightFor(controller.snapshot().stance);
+    controller.teleport([x, eyeY - eyeHeight, z], yawDegrees, pitchDegrees);
+  };
+
   const api: PlayerRuntime = {
     controller,
     climb,
@@ -396,11 +418,13 @@ export const createPlayerRuntime = (options: {
     },
     setViewFree: (position, yawDegrees, pitchDegrees) => {
       viewFree = true;
+      followEye(position[0], position[1] + 1.7, position[2], yawDegrees, pitchDegrees);
       camera.setPosition(position[0], position[1] + 1.7, position[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
     },
     setEye: (eye, yawDegrees, pitchDegrees) => {
       viewFree = true;
+      followEye(eye[0], eye[1], eye[2], yawDegrees, pitchDegrees);
       camera.setPosition(eye[0], eye[1], eye[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
     },
