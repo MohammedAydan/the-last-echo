@@ -339,6 +339,20 @@ export const buildScene = (
   adoptMaps(materials.sandCut, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.sandCutBox, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.strata, materialOverrides.cut, trimFor("cut", 0.75));
+  // `?pit=tint` puts the withdrawn dug-sand tint back on the pit's own cut faces,
+  // composing with their trim instead of replacing it, as an arm rather than a
+  // change: the numbers say it lifts the interior by 19% of its luminance and takes
+  // its saturation from 0.46 to 0.30, and whether that is enough to see the strata
+  // is a question only a frame answers.
+  //
+  // The tint is the one the comment above says was withdrawn: the excavated scan
+  // averages (0.321, 0.172, 0.085) in linear and (0.321, 0.219, 0.145) is where it
+  // needs to be, so the multiplier is (1.00, 1.27, 1.71). It goes on `sandCut`,
+  // which is the pit's cut faces, and not on `sandCutBox`, which is the cap ring,
+  // the skirt, the floor plates and the spoil - the surfaces it reached last time.
+  if (typeof location !== "undefined" && new URLSearchParams(location.search).get("pit") === "tint") {
+    tintAdopted(materials.sandCut, [1.0, 1.27, 1.71], { compose: true });
+  }
   // The excavated scan measured at a saturation of 0.46 against the sand's 0.16 -
   // nearly three times - at 44% below the sand's luminance, which is terracotta by
   // the numbers and reads as clay in the pit. Halving the chroma to about 0.30 and

@@ -678,8 +678,16 @@ export const blendGroundSets = (material: StandardMaterial, second: StandardMate
  * between the scan's mean channel values and the sand's. It is a measurement, not a
  * preference: each entry names the two readings it came from.
  */
-export const tintAdopted = (material: StandardMaterial, tint: Rgb): void => {
-  material.diffuse = new Color(tint[0], tint[1], tint[2]);
+export const tintAdopted = (material: StandardMaterial, tint: Rgb, options: { compose?: boolean } = {}): void => {
+  // `adoptMaps` writes the trim into the same colour, so a tint written the plain
+  // way REPLACES it - which is why the cut sand's tint was withdrawn: it did not
+  // compose with the 0.75 trim, it threw it away. Composing multiplies the trim
+  // already in the material instead, so a tint can adjust a surface's chroma
+  // without also deciding its exposure.
+  const base = options.compose
+    ? ([material.diffuse.r, material.diffuse.g, material.diffuse.b] as const)
+    : ([1, 1, 1] as const);
+  material.diffuse = new Color(base[0] * tint[0], base[1] * tint[1], base[2] * tint[2]);
   material.update();
 };
 
