@@ -11,7 +11,21 @@
       "colliderPath": "assets/runtime/colliders/generator_small_collider.glb",
       "triangles": 4106,
       "notes": "Petrol generator behind the work tent, fitted to the Yamaha EF2600 (2.6 kVA open frame): 510 x 415 x 425 mm overall, from the EF2600 owner's manual. Was 1.59 / 1.35 / 1.86 times that set.",
-      "lods": []
+      "lods": [],
+      "bounds": [
+        0.8086,
+        0.5861,
+        0.5382
+      ],
+      "boundsCentre": [
+        -0.0102,
+        0.2839,
+        0.0052
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/generator_small.glb",
+        "sha256": "ee3ea61c6817fc63d86739b91584f4a297ebde56d993ba923c095fc60b9e6425"
+      }
     },
     {
       "assetId": "prop.recorder.case",
@@ -21,7 +35,21 @@
       "licenseRecordId": "PROJECT_ORIGINAL_RECORDER",
       "colliderPath": "assets/runtime/colliders/recorder_case_collider.glb",
       "triangles": 856,
-      "notes": "The recorder. Leather case 30 x 23.5 x 15 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts."
+      "notes": "The recorder. Leather case 30 x 23.5 x 15 cm with a lid and base parting line, wrapped brass corner caps, latch, hinges, a handle on pins lying as if carried, an inset speaker grille with depth behind its bars, and a brass-rimmed dial. Project-original, authored in tools/assets/src/build-recorder.ts.",
+      "bounds": [
+        0.303,
+        0.151,
+        0.2349
+      ],
+      "boundsCentre": [
+        0,
+        0.0755,
+        -0.0017
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/recorder_case.glb",
+        "sha256": "13dcb206bc159c1c489ecf6606baee3e0191a992b40f75680450944795a6045e"
+      }
     },
     {
       "assetId": "prop.pipeline.probe",
@@ -30,7 +58,21 @@
       "runtimePath": "assets/runtime/test/prop_pipeline_probe.glb",
       "licenseRecordId": "project-original",
       "triangles": 12,
-      "notes": "Generated cube that proves the asset pipeline: generation, glTF validation, registry lookup, runtime load."
+      "notes": "Generated cube that proves the asset pipeline: generation, glTF validation, registry lookup, runtime load.",
+      "bounds": [
+        1,
+        1,
+        1
+      ],
+      "boundsCentre": [
+        0,
+        0,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/test/prop_pipeline_probe.glb",
+        "sha256": "f98aef0ffe1d7df8e39063d6d6acda0d451f2d1815f2b31ac267ca99eae27690"
+      }
     },
     {
       "assetId": "env.boulder.desert",
@@ -55,7 +97,21 @@
           "triangles": 300,
           "switchDistanceM": 20
         }
-      ]
+      ],
+      "bounds": [
+        1.6762,
+        1.373,
+        1.7088
+      ],
+      "boundsCentre": [
+        -0.0097,
+        0.6453,
+        0.004
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/boulder_01.glb",
+        "sha256": "7fea06f80ccc055493b358a34fbe588197536a550c094bb12ead4677ebb81e2d"
+      }
     },
     {
       "assetId": "env.rocks.sand_cluster",
@@ -73,7 +129,21 @@
           "runtimePath": "assets/runtime/lod/rock_sand_rocks_small_01_l1.glb",
           "triangles": 1199
         }
-      ]
+      ],
+      "bounds": [
+        4.6255,
+        0.5333,
+        3.8823
+      ],
+      "boundsCentre": [
+        -0.1616,
+        0.1622,
+        0.0255
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_sand_rocks_small_01.glb",
+        "sha256": "6a632ac55a894c622dec0a232111618717e13ef0861c0b897e9a746d20404f75"
+      }
     },
     {
       "assetId": "env.wood.dead_trunk",
@@ -98,7 +168,21 @@
           "triangles": 298,
           "switchDistanceM": 17.2
         }
-      ]
+      ],
+      "bounds": [
+        3.0502,
+        0.2875,
+        0.2773
+      ],
+      "boundsCentre": [
+        -0.014,
+        0.116,
+        -0.0321
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_dead_tree_trunk.glb",
+        "sha256": "1932447496bd6fbba3a1b111c3fe476e9521965a838aca9526903576aa97ff63"
+      }
     },
     {
       "assetId": "audio.ambience.room_tone_v1",
@@ -518,7 +602,21 @@
           "triangles": 390,
           "switchDistanceM": 43.1
         }
-      ]
+      ],
+      "bounds": [
+        0.8253,
+        0.3495,
+        0.4085
+      ],
+      "boundsCentre": [
+        0,
+        0.1668,
+        0.0086
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/crate_wooden_large.glb",
+        "sha256": "5a6751f9ea731f80c95b7259559cd309dcaa521cd31c9badee6e47eee787d757"
+      }
     },
     {
       "assetId": "prop.crate.wooden_02",
@@ -543,7 +641,21 @@
           "triangles": 315,
           "switchDistanceM": 25.1
         }
-      ]
+      ],
+      "bounds": [
+        0.5291,
+        0.4691,
+        1.1663
+      ],
+      "boundsCentre": [
+        0,
+        0.2009,
+        -0.0002
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/crate_wooden_small.glb",
+        "sha256": "11ac36ded02cf8966cdc72a8f97b9fca1f7cae489fa8fe77616e1eac4a3c9bf8"
+      }
     },
     {
       "assetId": "prop.crate.military_01",
@@ -562,7 +674,21 @@
           "triangles": 1632,
           "switchDistanceM": 20
         }
-      ]
+      ],
+      "bounds": [
+        1.2421,
+        0.4178,
+        0.7306
+      ],
+      "boundsCentre": [
+        0,
+        0.1751,
+        0.1054
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/crate_military.glb",
+        "sha256": "0fd04b9028321195b2b184e90d3d5c59dde4c50e4eede859f80e410da3325b7b"
+      }
     },
     {
       "assetId": "prop.barrel.steel_01",
@@ -585,7 +711,21 @@
           "runtimePath": "assets/runtime/lod/barrel_steel_l2.glb",
           "triangles": 352
         }
-      ]
+      ],
+      "bounds": [
+        0.563,
+        0.88,
+        0.563
+      ],
+      "boundsCentre": [
+        0,
+        0.4334,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/barrel_steel.glb",
+        "sha256": "56bd95bf9e0c1e137eb9487a26d50133ee14a116aaf3e05a9ef423cdb0e34c3f"
+      }
     },
     {
       "assetId": "prop.barrel.wooden_01",
@@ -604,7 +744,21 @@
           "triangles": 2000,
           "switchDistanceM": 14.5
         }
-      ]
+      ],
+      "bounds": [
+        0.7419,
+        0.8695,
+        0.7554
+      ],
+      "boundsCentre": [
+        0,
+        0.4363,
+        0.0068
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/barrel_wooden.glb",
+        "sha256": "31bbb04f8ba83303b9647c552642fd7d4e6b7483bd30d8dd83072faac0ad47e7"
+      }
     },
     {
       "assetId": "prop.chest.wooden_01",
@@ -623,7 +777,21 @@
           "triangles": 1948,
           "switchDistanceM": 26.3
         }
-      ]
+      ],
+      "bounds": [
+        0.9512,
+        0.5763,
+        0.7792
+      ],
+      "boundsCentre": [
+        0,
+        0.118,
+        0.1293
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/chest_wooden.glb",
+        "sha256": "d0e7d690db25045eaf60cac66d31b63f95fdf2e64d86c4c1bc47a14a2d7a7f00"
+      }
     },
     {
       "assetId": "prop.ladder.wooden_01",
@@ -642,7 +810,21 @@
           "triangles": 1485,
           "switchDistanceM": 3.3
         }
-      ]
+      ],
+      "bounds": [
+        0.9592,
+        1.3349,
+        0.5
+      ],
+      "boundsCentre": [
+        -0.0053,
+        -0.4373,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/ladder_wooden_long.glb",
+        "sha256": "6fb92660f457fd6a5444b3b60d3fd4f9484305753d75327c40879fc7f4a62c11"
+      }
     },
     {
       "assetId": "prop.plank.board_01",
@@ -667,7 +849,21 @@
           "triangles": 300,
           "switchDistanceM": 1.7
         }
-      ]
+      ],
+      "bounds": [
+        0.4499,
+        0.0413,
+        0.2466
+      ],
+      "boundsCentre": [
+        0.0007,
+        0.0207,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/plank_board.glb",
+        "sha256": "7fe543b5d5908c421b7aba23e4a6a491794fcd47afe95158dc7d29858eefdb65"
+      }
     },
     {
       "assetId": "prop.table.field_01",
@@ -678,7 +874,21 @@
       "sourcePath": "assets/source/polyhaven_wooden_table_02/wooden_table_02_1k.gltf",
       "colliderPath": "assets/runtime/colliders/table_field_collider.glb",
       "triangles": 196,
-      "notes": "Heavy trestle table. The registration and finds table in the work tent."
+      "notes": "Heavy trestle table. The registration and finds table in the work tent.",
+      "bounds": [
+        1.1344,
+        0.7995,
+        0.706
+      ],
+      "boundsCentre": [
+        0,
+        0.3996,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/table_field.glb",
+        "sha256": "bd5aa3bc777cf7d04ef543190a563666087c3678dd3d348b811a6f82bf10e90f"
+      }
     },
     {
       "assetId": "prop.tool.trowel_01",
@@ -689,7 +899,21 @@
       "sourcePath": "assets/source/polyhaven_trowel_01/trowel_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/tool_trowel_collider.glb",
       "triangles": 1499,
-      "notes": "Worn pointing trowel. The dig's signature hand tool."
+      "notes": "Worn pointing trowel. The dig's signature hand tool.",
+      "bounds": [
+        0.0989,
+        0.1026,
+        0.3468
+      ],
+      "boundsCentre": [
+        0,
+        0.0042,
+        0.0335
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/tool_trowel.glb",
+        "sha256": "9074b64ae06c037a821e7d4a103c0a2c8102d6e30e02199ee90353431cf1ffb7"
+      }
     },
     {
       "assetId": "prop.tool.spade_01",
@@ -714,7 +938,21 @@
           "triangles": 300,
           "switchDistanceM": 3
         }
-      ]
+      ],
+      "bounds": [
+        0.1681,
+        1.1008,
+        0.0454
+      ],
+      "boundsCentre": [
+        0,
+        0.0472,
+        -0.0002
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/tool_spade.glb",
+        "sha256": "9f277b38b3d69f554e6090deb8ad670fa3cc6d3256537c4a0fe4259d30c523c7"
+      }
     },
     {
       "assetId": "prop.tool.pickaxe_01",
@@ -739,7 +977,21 @@
           "triangles": 300,
           "switchDistanceM": 2.3
         }
-      ]
+      ],
+      "bounds": [
+        0.5497,
+        1.1154,
+        0.0691
+      ],
+      "boundsCentre": [
+        0.0097,
+        0.2035,
+        0.0118
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/tool_pickaxe.glb",
+        "sha256": "ae9a3f9d0fdcbee1b0ec5c0d4851e4519079eaa00db6fb9dd3104e5d0165395a"
+      }
     },
     {
       "assetId": "prop.tool.hammer_01",
@@ -764,7 +1016,21 @@
           "triangles": 300,
           "switchDistanceM": 1.1
         }
-      ]
+      ],
+      "bounds": [
+        0.099,
+        0.3001,
+        0.0243
+      ],
+      "boundsCentre": [
+        0.0052,
+        0.027,
+        0.0023
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/tool_hammer.glb",
+        "sha256": "3374583c811100e47551805d5a57545b71c7b989ae9f680eea933e077dc1f675"
+      }
     },
     {
       "assetId": "prop.tool.mallet_01",
@@ -775,7 +1041,21 @@
       "sourcePath": "assets/source/polyhaven_wooden_hammer_01/wooden_hammer_01_1k.gltf",
       "colliderPath": "assets/runtime/colliders/tool_mallet_collider.glb",
       "triangles": 1199,
-      "notes": "Wooden mallet. The tool that touches the object, not the trowel."
+      "notes": "Wooden mallet. The tool that touches the object, not the trowel.",
+      "bounds": [
+        0.1118,
+        0.279,
+        0.0234
+      ],
+      "boundsCentre": [
+        0.0019,
+        0.0157,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/tool_mallet.glb",
+        "sha256": "b5c3b58e227d504e3bbebfaea0aeda8ad5e2178849468b23dad3c85969cd661e"
+      }
     },
     {
       "assetId": "prop.bucket.wooden_01",
@@ -800,7 +1080,21 @@
           "triangles": 437,
           "switchDistanceM": 93.4
         }
-      ]
+      ],
+      "bounds": [
+        0.3663,
+        0.3564,
+        0.3407
+      ],
+      "boundsCentre": [
+        -0.0007,
+        0.1706,
+        0.0006
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/bucket_wooden.glb",
+        "sha256": "9558f9efcfb67221a07955a56a6b29165479ea04f4e6c01e0c2f9463facc4080"
+      }
     },
     {
       "assetId": "prop.can.watering_01",
@@ -825,7 +1119,21 @@
           "triangles": 501,
           "switchDistanceM": 20.3
         }
-      ]
+      ],
+      "bounds": [
+        0.1905,
+        0.1965,
+        0.4521
+      ],
+      "boundsCentre": [
+        0,
+        0.0973,
+        0.0515
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/can_watering.glb",
+        "sha256": "dd508356c7ee406794839d8999accafd04a4f53b61eb5ac28cee7adacb48aa3a"
+      }
     },
     {
       "assetId": "prop.lamp.oil_01",
@@ -848,7 +1156,21 @@
           "runtimePath": "assets/runtime/lod/lamp_oil_l2.glb",
           "triangles": 305
         }
-      ]
+      ],
+      "bounds": [
+        0.22,
+        0.8016,
+        0.22
+      ],
+      "boundsCentre": [
+        0,
+        0.4008,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/lamp_oil.glb",
+        "sha256": "44446d1fc76d651f3cbda522387725f5537af8631ddb7fdd2d3cdbe2871e6efd"
+      }
     },
     {
       "assetId": "prop.lantern.metal_01",
@@ -866,7 +1188,21 @@
           "runtimePath": "assets/runtime/lod/lantern_metal_l1.glb",
           "triangles": 1195
         }
-      ]
+      ],
+      "bounds": [
+        0.1211,
+        0.2939,
+        0.0958
+      ],
+      "boundsCentre": [
+        -0.0003,
+        0.1472,
+        -0.0003
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/lantern_metal.glb",
+        "sha256": "8e374ed4eeb334ddf7fe70f37cefaaeeb81541ff30b568ad99a1cd594b1267ad"
+      }
     },
     {
       "assetId": "prop.lantern.wooden_01",
@@ -884,7 +1220,21 @@
           "runtimePath": "assets/runtime/lod/lantern_wooden_l1.glb",
           "triangles": 1028
         }
-      ]
+      ],
+      "bounds": [
+        0.2446,
+        0.5465,
+        0.2203
+      ],
+      "boundsCentre": [
+        -0.0118,
+        0.1179,
+        0.0001
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/lantern_wooden.glb",
+        "sha256": "1df92aa0aeef86f13a5d15bd330cc323cdec6eab2a2a7daa58d89f9b7de72aab"
+      }
     },
     {
       "assetId": "prop.vessel.vase_01",
@@ -902,7 +1252,21 @@
           "runtimePath": "assets/runtime/lod/pottery_vase_l1.glb",
           "triangles": 1200
         }
-      ]
+      ],
+      "bounds": [
+        0.2176,
+        0.3091,
+        0.2176
+      ],
+      "boundsCentre": [
+        0,
+        0.1557,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/pottery_vase.glb",
+        "sha256": "fd6fe5beeb9f9e2b2c2e89d7530b932f42426e28e1839b3dbca54f30c98f8bec"
+      }
     },
     {
       "assetId": "prop.crockery.jug_01",
@@ -925,7 +1289,21 @@
           "runtimePath": "assets/runtime/lod/pottery_jug_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.275,
+        0.2113,
+        0.1675
+      ],
+      "boundsCentre": [
+        -0.0145,
+        0.1059,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/pottery_jug.glb",
+        "sha256": "15e50c46442db78e51c74441d8e0d6d1140494270c2595a480e134fdee363a1c"
+      }
     },
     {
       "assetId": "prop.board.chalkboard_01",
@@ -943,7 +1321,21 @@
           "runtimePath": "assets/runtime/lod/board_chalkboard_l1.glb",
           "triangles": 1190
         }
-      ]
+      ],
+      "bounds": [
+        0.9195,
+        1.509,
+        0.7587
+      ],
+      "boundsCentre": [
+        0.0136,
+        0.7545,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/board_chalkboard.glb",
+        "sha256": "6e04e8a9a6cfc2492049a0014c7c0bcb22ff7d1cbbbe3c1f819c053c7a1a30a7"
+      }
     },
     {
       "assetId": "env.rock.sandstone_01",
@@ -966,7 +1358,21 @@
           "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.1469,
+        0.0718,
+        0.089
+      ],
+      "boundsCentre": [
+        0.0032,
+        0.0213,
+        -0.0002
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_sandstone.glb",
+        "sha256": "efda9caf7a94df275b365b0eca8f72a95f6b869557aff194b92dd38e1db4efae"
+      }
     },
     {
       "assetId": "env.stone.firepit_01",
@@ -989,7 +1395,21 @@
           "runtimePath": "assets/runtime/lod/stone_firepit_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        1.4485,
+        0.3883,
+        1.4332
+      ],
+      "boundsCentre": [
+        -0.0121,
+        0.0007,
+        0.0017
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/stone_firepit.glb",
+        "sha256": "bb471e9807172ea860e2c8bc788d7872948af16f17a2b46850cd025e5859ad4d"
+      }
     },
     {
       "assetId": "mat.rope.coir_01",
@@ -999,7 +1419,21 @@
       "licenseRecordId": "ACG_ROPE001",
       "sourcePath": "assets/source/ambientcg_rope001/Rope001_1K-JPG_Color.jpg",
       "triangles": 2,
-      "notes": "Coir rope. Guy lines, hoist lines and the trench rail."
+      "notes": "Coir rope. Guy lines, hoist lines and the trench rail.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/rope_coir.glb",
+        "sha256": "0d324c9f536a459115add6582ce8bf081f6c45a7c68040ffc0d95cc7fa5bd0a1"
+      }
     },
     {
       "assetId": "mat.terracotta.clay_01",
@@ -1009,7 +1443,21 @@
       "licenseRecordId": "ACG_CLAY005",
       "sourcePath": "assets/source/ambientcg_clay005/Clay005_1K-JPG_Color.jpg",
       "triangles": 2,
-      "notes": "Smooth fired clay. Potsherds, bricks and the pottery shards in the spoil."
+      "notes": "Smooth fired clay. Potsherds, bricks and the pottery shards in the spoil.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/terracotta_clay.glb",
+        "sha256": "533e6b07967033fb22b30d8c34faf704f75cc4aa13f49faf3b73c9e5fdf24c74"
+      }
     },
     {
       "assetId": "sky.dawn.arid_01",
@@ -1055,7 +1503,21 @@
       "licenseRecordId": "PH_TEX_AERIAL_SAND",
       "sourcePath": "assets/source/polyhaven_tex_aerial_sand/aerial_sand_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched."
+      "notes": "Open desert sand, graded to pale grey-warm: the source albedo was warm enough to double the dawn light and read terracotta. Base colour desaturated and lifted; normal and roughness untouched.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/sand_desert.glb",
+        "sha256": "44e7ff8b57880e5e0cb44bfed44c7cb88ce795a823fc7106d32d29ad428e969a"
+      }
     },
     {
       "assetId": "mat.sand.excavated_01",
@@ -1065,7 +1527,21 @@
       "licenseRecordId": "PH_TEX_SANDY_GRAVEL_02",
       "sourcePath": "assets/source/polyhaven_tex_sandy_gravel_02/sandy_gravel_02_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Spoil-heap sand and gravel for the excavated squares."
+      "notes": "Spoil-heap sand and gravel for the excavated squares.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/sand_excavated.glb",
+        "sha256": "6b1b69e76f6dd65788c66fd0976bb95d93e452d3369ee9b70f2101c14d5a88d6"
+      }
     },
     {
       "assetId": "mat.mudbrick.wall_01",
@@ -1075,7 +1551,21 @@
       "licenseRecordId": "PH_TEX_CLAY_BLOCK_WALL",
       "sourcePath": "assets/source/polyhaven_tex_clay_block_wall/clay_block_wall_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Handmade clay blocks. Mudbrick courses for the mastaba footing."
+      "notes": "Handmade clay blocks. Mudbrick courses for the mastaba footing.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/mudbrick_wall.glb",
+        "sha256": "ab6bb4e5504c80b1c565951b3e7c23fcb19db8abc4f30af8e0e3c69787b2b40f"
+      }
     },
     {
       "assetId": "mat.limestone.block_01",
@@ -1085,7 +1575,21 @@
       "licenseRecordId": "PH_TEX_WHITE_SANDSTONE_BLOCKS_02",
       "sourcePath": "assets/source/polyhaven_tex_white_sandstone_blocks_02/white_sandstone_blocks_02_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Pale dressed limestone blocks for casing and paving."
+      "notes": "Pale dressed limestone blocks for casing and paving.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/limestone_block.glb",
+        "sha256": "c4863481c4b7a890c62d87f2d934e1467a11d96063a8d1ab4cbd4b412ea1c210"
+      }
     },
     {
       "assetId": "mat.timber.weathered_01",
@@ -1095,7 +1599,21 @@
       "licenseRecordId": "PH_TEX_BROWN_PLANKS_09",
       "sourcePath": "assets/source/polyhaven_tex_brown_planks_09/brown_planks_09_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Sun-bleached planks. Trench shoring, crate repair, scaffold decking."
+      "notes": "Sun-bleached planks. Trench shoring, crate repair, scaffold decking.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/timber_weathered.glb",
+        "sha256": "0f12290934df63d16adc22d9e8aaa47e3740da02c90554c21816c6c27cc061ca"
+      }
     },
     {
       "assetId": "mat.fabric.canvas_01",
@@ -1105,7 +1623,21 @@
       "licenseRecordId": "PH_TEX_HESSIAN_230",
       "sourcePath": "assets/source/polyhaven_tex_hessian_230/hessian_230_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Coarse jute canvas. Tent walls, awning, sandbag cloth, sacking."
+      "notes": "Coarse jute canvas. Tent walls, awning, sandbag cloth, sacking.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/fabric_canvas.glb",
+        "sha256": "be7dd30b4b57c790df514adbce97dc702fa273f8f3aedbd764deec269aede9d4"
+      }
     },
     {
       "assetId": "mat.fabric.tarp_01",
@@ -1115,7 +1647,21 @@
       "licenseRecordId": "PH_TEX_HESSIAN_380",
       "sourcePath": "assets/source/polyhaven_tex_hessian_380/hessian_380_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Finer hessian weave. Tarpaulins stretched over crates and the trench at night."
+      "notes": "Finer hessian weave. Tarpaulins stretched over crates and the trench at night.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/fabric_tarp.glb",
+        "sha256": "fbebee52b455adde6e47105234ae5366f05363df6b02ded0ca1a2fef833b7bb0"
+      }
     },
     {
       "assetId": "mat.steel.rusty_01",
@@ -1125,7 +1671,21 @@
       "licenseRecordId": "PH_TEX_METAL_PLATE",
       "sourcePath": "assets/source/polyhaven_tex_metal_plate/metal_plate_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Pitted rusty steel plate. Generator housing, drums, tools."
+      "notes": "Pitted rusty steel plate. Generator housing, drums, tools.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/steel_rusty.glb",
+        "sha256": "e88dd6233fd98de1df65134e33e4b5c6487d17ac2d03dfa90fe4c42c0dab40da"
+      }
     },
     {
       "assetId": "prop.ladder.wooden_03",
@@ -1143,7 +1703,21 @@
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_01_l1.glb",
           "triangles": 1748
         }
-      ]
+      ],
+      "bounds": [
+        0.6615,
+        2.1318,
+        0.2018
+      ],
+      "boundsCentre": [
+        0,
+        1.0678,
+        0.0272
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/ladder_wooden_long_01.glb",
+        "sha256": "f6fbb67bae34f237a103eb5597e560ae29ee5195858f06047bc85c9da05417ff"
+      }
     },
     {
       "assetId": "prop.ladder.leaning_01",
@@ -1153,7 +1727,21 @@
       "licenseRecordId": "project-original",
       "colliderPath": "assets/runtime/colliders/ladder_leaning_01_collider.glb",
       "triangles": 156,
-      "notes": "Leaning ladder, 3.5 m, two rails and twelve rungs, tilted 8 degrees in the mesh so it leans into the pit wall."
+      "notes": "Leaning ladder, 3.5 m, two rails and twelve rungs, tilted 8 degrees in the mesh so it leans into the pit wall.",
+      "bounds": [
+        0.475,
+        3.4659,
+        0.5771
+      ],
+      "boundsCentre": [
+        0,
+        1.733,
+        0.2436
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/ladder_leaning_01.glb",
+        "sha256": "4fe692eb30a9061f8b41c2d2e98113f39cfd4a7c4b04148c37489a6a8615a9de"
+      }
     },
     {
       "assetId": "env.scaffold.timber_01",
@@ -1163,7 +1751,21 @@
       "licenseRecordId": "project-original",
       "colliderPath": "assets/runtime/env/scaffold_timber_01_collider.glb",
       "triangles": 336,
-      "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board."
+      "notes": "Timber scaffold tower, 2.06 x 3.6 x 1.36 m, deck at 2.2 m. Posts, three ledger levels, transoms, diagonal bracing on both long faces, plank deck and toe board.",
+      "bounds": [
+        2.06,
+        3.6,
+        1.3475
+      ],
+      "boundsCentre": [
+        0,
+        1.8,
+        0.0062
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/scaffold_timber_01.glb",
+        "sha256": "fa526371e4b896a838c5a1a1a1d5b7aeaa2937c456c1da095c7a1e382629690e"
+      }
     },
     {
       "assetId": "audio.ambience.distant_horn_v1",
@@ -2754,7 +3356,21 @@
           "runtimePath": "assets/runtime/lod/rock_boulder_01_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        1.2643,
+        1.0777,
+        2.4012
+      ],
+      "boundsCentre": [
+        -0.0224,
+        0.5247,
+        -0.1336
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_boulder_01.glb",
+        "sha256": "5985453ad5cebe35c8e25100835dcba5816132ccf7f1ecc3dc2bb2d7e3c3caa8"
+      }
     },
     {
       "assetId": "env.temple.dendur",
@@ -2772,7 +3388,21 @@
           "runtimePath": "assets/runtime/lod/temple_dendur_l1.glb",
           "triangles": 1470
         }
-      ]
+      ],
+      "bounds": [
+        10.3295,
+        8.2187,
+        27.4445
+      ],
+      "boundsCentre": [
+        1.2336,
+        3.9724,
+        -4.5829
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/temple_dendur.glb",
+        "sha256": "9bb83850462aa7af3cc864a3d026919286748a09f7e7fb0494500f2f2cd6a7a2"
+      }
     },
     {
       "assetId": "prop.statue.yuny_renenutet",
@@ -2784,7 +3414,21 @@
       "colliderPath": "assets/runtime/colliders/statue_yuny_renenutet_collider.glb",
       "triangles": 8107,
       "notes": "Yuny and His Wife Renenutet, Met object 544740, full photogrammetry, real size 0.54 x 0.84 x 0.73 m. Hero prop at a 5000 budget and 1024 textures.",
-      "lods": []
+      "lods": [],
+      "bounds": [
+        54.2526,
+        83.008,
+        73.0386
+      ],
+      "boundsCentre": [
+        0.1159,
+        42.2325,
+        13.9237
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_yuny_renenutet.glb",
+        "sha256": "31b95a0b740869b304386bd6bdd2978f5bcbabcf7f8a83b7595233609df3c588"
+      }
     },
     {
       "assetId": "prop.tool.crowbar_01",
@@ -2809,7 +3453,21 @@
           "triangles": 300,
           "switchDistanceM": 0.5
         }
-      ]
+      ],
+      "bounds": [
+        0.0404,
+        0.5554,
+        0.1276
+      ],
+      "boundsCentre": [
+        0.0047,
+        -0.0182,
+        0.0309
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/crowbar_01.glb",
+        "sha256": "9694c62e3c36077060fac45c9c4524c0e9a9a06e559b9cbf34e2b17353454f90"
+      }
     },
     {
       "assetId": "prop.stool.folding_01",
@@ -2832,7 +3490,21 @@
           "runtimePath": "assets/runtime/lod/folding_01_l2.glb",
           "triangles": 349
         }
-      ]
+      ],
+      "bounds": [
+        0.527,
+        0.442,
+        0.5471
+      ],
+      "boundsCentre": [
+        0.0008,
+        0.221,
+        0.0017
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/folding_01.glb",
+        "sha256": "247d24324dfd0dc51d625b808b580eaaa1bbee1de96871bc455e7f68d31d6e5e"
+      }
     },
     {
       "assetId": "prop.jug.metal_01",
@@ -2855,7 +3527,21 @@
           "runtimePath": "assets/runtime/lod/metal_01_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.1968,
+        0.2875,
+        0.1955
+      ],
+      "boundsCentre": [
+        0.0004,
+        0.1436,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/metal_01.glb",
+        "sha256": "2f82ff5a047188a8c3af59397c04d7828d6f9d7f4af75eadfea0e4cb2398becd"
+      }
     },
     {
       "assetId": "prop.shoring.pier_01",
@@ -2873,7 +3559,21 @@
           "runtimePath": "assets/runtime/lod/pier_01_l1.glb",
           "triangles": 1607
         }
-      ]
+      ],
+      "bounds": [
+        3.0913,
+        7.5104,
+        6.2057
+      ],
+      "boundsCentre": [
+        1.2107,
+        2.7495,
+        0.1156
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/pier_01.glb",
+        "sha256": "b880c79371ca6f56b889cbf97f102dbd0124254d51804a91bb73381bdfda83ea"
+      }
     },
     {
       "assetId": "prop.bed.iron_01",
@@ -2891,7 +3591,21 @@
           "runtimePath": "assets/runtime/lod/iron_01_l1.glb",
           "triangles": 1199
         }
-      ]
+      ],
+      "bounds": [
+        0.9047,
+        1.2015,
+        2.0017
+      ],
+      "boundsCentre": [
+        0.0047,
+        0.6007,
+        0.0024
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/iron_01.glb",
+        "sha256": "dba4c1cdf028be5e649e1b89564fb26095ea5872f59b4faf831f94cc29e3f451"
+      }
     },
     {
       "assetId": "prop.compass.brass_01",
@@ -2910,7 +3624,21 @@
           "triangles": 1263,
           "switchDistanceM": 4
         }
-      ]
+      ],
+      "bounds": [
+        0.081,
+        0.0224,
+        0.1251
+      ],
+      "boundsCentre": [
+        0.003,
+        0.0093,
+        0.0219
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/brass_01.glb",
+        "sha256": "054b2910a4be8f77632c0c60764325de72574f16c96e573be5a6eb9c402222c3"
+      }
     },
     {
       "assetId": "prop.basket.wicker_02",
@@ -2935,7 +3663,21 @@
           "triangles": 300,
           "switchDistanceM": 62.9
         }
-      ]
+      ],
+      "bounds": [
+        0.383,
+        0.1174,
+        0.2939
+      ],
+      "boundsCentre": [
+        -0.0002,
+        0.0578,
+        0.0001
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/wicker_02.glb",
+        "sha256": "f5ef56677cc8cf73f5a202527ad8f6973561034dff6adb4e874c611edc7d4082"
+      }
     },
     {
       "assetId": "prop.basket.wicker_03",
@@ -2958,7 +3700,21 @@
           "runtimePath": "assets/runtime/lod/wicker_03_l2.glb",
           "triangles": 296
         }
-      ]
+      ],
+      "bounds": [
+        0.2302,
+        0.2205,
+        0.2159
+      ],
+      "boundsCentre": [
+        -0.0071,
+        0.0899,
+        0.0008
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/wicker_03.glb",
+        "sha256": "ff5a54b53f4c5b3f44fef81256b95ac3c2311bf41a5ff6fad1eb9404e18e71be"
+      }
     },
     {
       "assetId": "prop.broom.wooden_01",
@@ -2983,7 +3739,21 @@
           "switchDistanceM": 267.4
         }
       ],
-      "licenseRecordId": "PH_WOODEN_BROOM"
+      "licenseRecordId": "PH_WOODEN_BROOM",
+      "bounds": [
+        0.4902,
+        1.4528,
+        0.1125
+      ],
+      "boundsCentre": [
+        0,
+        0.6041,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/wooden_broom_01.glb",
+        "sha256": "502839e3708f43c17b7fcf8d50c1c873e366c69b36f9538d1b7df46b7f82874a"
+      }
     },
     {
       "assetId": "prop.bucket.wooden_02",
@@ -3008,7 +3778,21 @@
           "triangles": 588,
           "switchDistanceM": 7.3
         }
-      ]
+      ],
+      "bounds": [
+        0.6142,
+        0.408,
+        0.6139
+      ],
+      "boundsCentre": [
+        0.0004,
+        0.1467,
+        -0.0007
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/wooden_02.glb",
+        "sha256": "e78e38f4b598bddef1f63d2ed861ce85add9bfb50ac5315e7c432b1cac86ec35"
+      }
     },
     {
       "assetId": "prop.ladder.wooden_04",
@@ -3031,7 +3815,21 @@
           "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
           "triangles": 373
         }
-      ]
+      ],
+      "bounds": [
+        0.9895,
+        1.7222,
+        0.6181
+      ],
+      "boundsCentre": [
+        -0.0423,
+        0.8595,
+        -0.003
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/wooden_04.glb",
+        "sha256": "89beda67fd1e8f669f527a2ebb41839e23e34b56c23cd24c48030bc8f39e98e6"
+      }
     },
     {
       "assetId": "prop.sarcophagus.harkhebit",
@@ -3043,7 +3841,21 @@
       "colliderPath": "assets/runtime/colliders/sarcophagus_harkhebit_collider.glb",
       "triangles": 15999,
       "notes": "Sarcophagus of Harkhebit, Met object 548211. The decimator floors at 14,878 triangles on this mesh, so the budget is 16,000 and L0 is never built below that.",
-      "lods": []
+      "lods": [],
+      "bounds": [
+        1.2638,
+        1.3064,
+        2.5669
+      ],
+      "boundsCentre": [
+        -0.0216,
+        -1.004,
+        1.2871
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sarcophagus_harkhebit.glb",
+        "sha256": "686479a0f8eaa230389dc26620ddffdaffcca7023ba2018c50e699273ef57f9d"
+      }
     },
     {
       "assetId": "prop.statue.horus_falcon",
@@ -3066,7 +3878,21 @@
           "runtimePath": "assets/runtime/lod/statue_horus_falcon_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        20.2586,
+        72.4191,
+        47.7976
+      ],
+      "boundsCentre": [
+        -0.0095,
+        36.1426,
+        -0.1355
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_horus_falcon.glb",
+        "sha256": "cec832f2728efc2f4a79b65afd6687e1bb69303bf6b186fb050835d3784236b1"
+      }
     },
     {
       "assetId": "prop.relief.barley",
@@ -3078,7 +3904,21 @@
       "colliderPath": "assets/runtime/colliders/relief_barley_collider.glb",
       "triangles": 15000,
       "notes": "Ripe barley relief, Met object 544065, photogrammetry.",
-      "lods": []
+      "lods": [],
+      "bounds": [
+        0.5305,
+        0.2465,
+        0.0691
+      ],
+      "boundsCentre": [
+        -0.1652,
+        0.0258,
+        -0.5393
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/relief_barley.glb",
+        "sha256": "dda78c178a9bc9b140713550d3f24072160d593f635221ff76ba1d2b8ea65633"
+      }
     },
     {
       "assetId": "prop.statue.khonsu",
@@ -3101,7 +3941,21 @@
           "runtimePath": "assets/runtime/lod/statue_khonsu_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.6147,
+        2.4929,
+        0.8121
+      ],
+      "boundsCentre": [
+        0.0005,
+        -0.1386,
+        -0.0895
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_khonsu.glb",
+        "sha256": "c1bc296873953fa6c334a39ae0c1caab57ea2c959823cbbdc49515b219ce8ae0"
+      }
     },
     {
       "assetId": "prop.statue.ra_horakhty",
@@ -3124,7 +3978,21 @@
           "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.6776,
+        2.1689,
+        0.6999
+      ],
+      "boundsCentre": [
+        0.13,
+        0.0563,
+        -0.1892
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_ra_horakhty.glb",
+        "sha256": "9f0ba1172c40c13106175f284a3e2429ee76e060d2a2e87c1d293862176ee58b"
+      }
     },
     {
       "assetId": "prop.statue.hapi_scribe",
@@ -3147,7 +4015,21 @@
           "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.7221,
+        1.1206,
+        0.7513
+      ],
+      "boundsCentre": [
+        0.0227,
+        -0.0019,
+        0.0077
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_hapi_scribe.glb",
+        "sha256": "7b4bac81b4c599d8ebe06d420e9ccc2892c91526cc49f48e00d9b6bbc5cc8b60"
+      }
     },
     {
       "assetId": "prop.statue.thutmose_iii",
@@ -3170,7 +4052,21 @@
           "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.4974,
+        1.5223,
+        0.8319
+      ],
+      "boundsCentre": [
+        -0.0003,
+        0,
+        -0.0002
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_thutmose_iii.glb",
+        "sha256": "a1b1b64299a78ef66722ae7766a0d41e61410c59b31f72e2131b0a0811664041"
+      }
     },
     {
       "assetId": "prop.statue.pen_menkh",
@@ -3193,7 +4089,21 @@
           "runtimePath": "assets/runtime/lod/statue_pen_menkh_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        1.0028,
+        2.7001,
+        0.9715
+      ],
+      "boundsCentre": [
+        0.2373,
+        0.5442,
+        -0.3093
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_pen_menkh.glb",
+        "sha256": "2f147a76ad55485c159529874c7bcba292a808edcd95cefc48ba41ca93904e67"
+      }
     },
     {
       "assetId": "prop.statue.amun_ra",
@@ -3216,7 +4126,21 @@
           "runtimePath": "assets/runtime/lod/statue_amun_ra_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.9073,
+        2.5279,
+        1.1422
+      ],
+      "boundsCentre": [
+        -0.0163,
+        -0.007,
+        0.0912
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_amun_ra.glb",
+        "sha256": "d8b52d4f1673fcb789af2d5fe443a3fe28579944adca576b412defcbe21ad43a"
+      }
     },
     {
       "assetId": "prop.statue.ramesses_ii",
@@ -3239,7 +4163,21 @@
           "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l2.glb",
           "triangles": 299
         }
-      ]
+      ],
+      "bounds": [
+        28.4317,
+        48.7605,
+        14.5768
+      ],
+      "boundsCentre": [
+        -16.9088,
+        -2.9671,
+        -9.9027
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_ramesses_ii.glb",
+        "sha256": "f53255e49af35b3abb53318e62261bf95fe4b850edbf1c6a2b2e26b9d773fa3d"
+      }
     },
     {
       "assetId": "prop.bush.quiver_01",
@@ -3262,7 +4200,21 @@
           "runtimePath": "assets/runtime/lod/bush_quiver_01_l2.glb",
           "triangles": 298
         }
-      ]
+      ],
+      "bounds": [
+        0.2549,
+        0.4384,
+        0.2261
+      ],
+      "boundsCentre": [
+        -0.025,
+        0.2199,
+        0.0165
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/bush_quiver_01.glb",
+        "sha256": "3047da3dd67043208d2000b9057ccd952f4ae2ba176806d173ffe46dbf6a0584"
+      }
     },
     {
       "assetId": "env.veg.bark_debris_01",
@@ -3274,7 +4226,21 @@
       "colliderPath": "assets/runtime/env/veg_bark_debris_01_collider.glb",
       "triangles": 4238,
       "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
-      "lods": []
+      "lods": [],
+      "bounds": [
+        0.2419,
+        0.1089,
+        0.6766
+      ],
+      "boundsCentre": [
+        0.0121,
+        -0.0007,
+        -0.0431
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_bark_debris_01.glb",
+        "sha256": "c02ddb3bf1c20bf01340905a3d9f58f5e6ed4883f309a35b3cddafb968416142"
+      }
     },
     {
       "assetId": "env.veg.cheiridopsis_succulent",
@@ -3297,7 +4263,21 @@
           "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l2.glb",
           "triangles": 351
         }
-      ]
+      ],
+      "bounds": [
+        0.5936,
+        0.2687,
+        0.5582
+      ],
+      "boundsCentre": [
+        -0.016,
+        0.0912,
+        -0.011
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_cheiridopsis_succulent.glb",
+        "sha256": "afac8fc93e6d208786393c3f223c9c59f8ff30dbe7595b4e89b1190746c13b07"
+      }
     },
     {
       "assetId": "env.veg.dead_quiver_branch_02",
@@ -3320,7 +4300,21 @@
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.2873,
+        0.5264,
+        0.2004
+      ],
+      "boundsCentre": [
+        0.005,
+        0.2649,
+        0.0148
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_dead_quiver_branch_02.glb",
+        "sha256": "16f8c5821747eeff4a92cc94da202da76ef917bb24d407fa6fdfeaa942dc00b9"
+      }
     },
     {
       "assetId": "env.veg.dead_quiver_trunk",
@@ -3343,7 +4337,21 @@
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.3053,
+        1.9941,
+        0.2681
+      ],
+      "boundsCentre": [
+        -0.0179,
+        1.0089,
+        0.003
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_dead_quiver_trunk.glb",
+        "sha256": "ab510063f55577cdcfb074a9fbc4cb5f2b36a8167048ecc003665bbc00125772"
+      }
     },
     {
       "assetId": "env.veg.dead_tree_trunk_02",
@@ -3361,7 +4369,21 @@
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_02_l1.glb",
           "triangles": 1198
         }
-      ]
+      ],
+      "bounds": [
+        4.0476,
+        1.0502,
+        1.0491
+      ],
+      "boundsCentre": [
+        0.1011,
+        0.1981,
+        0.0257
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_dead_tree_trunk_02.glb",
+        "sha256": "62149dbf051dd65087b2a8c0f4f30ad38365965b581096af33d876d4bb3d34b2"
+      }
     },
     {
       "assetId": "env.veg.dry_branches_medium_01",
@@ -3373,7 +4395,21 @@
       "colliderPath": "assets/runtime/env/veg_dry_branches_medium_01_collider.glb",
       "triangles": 3997,
       "notes": "Desert vegetation, Poly Haven CC0. Solid geometry, no alpha needed.",
-      "lods": []
+      "lods": [],
+      "bounds": [
+        0.3216,
+        0.3401,
+        1.2965
+      ],
+      "boundsCentre": [
+        0.0253,
+        0.0307,
+        0.0139
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_dry_branches_medium_01.glb",
+        "sha256": "501af69dba38f4e080abddc627a76468fafa51df0447378baa595a43594551f5"
+      }
     },
     {
       "assetId": "env.veg.dry_quiver_leaf",
@@ -3396,7 +4432,21 @@
           "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l2.glb",
           "triangles": 298
         }
-      ]
+      ],
+      "bounds": [
+        0.1495,
+        0.429,
+        0.1916
+      ],
+      "boundsCentre": [
+        -0.0013,
+        -0.0218,
+        0.0042
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_dry_quiver_leaf.glb",
+        "sha256": "bc9223b1015210533680dbc5c129c7b1c565bf9e164fb58f49761c6cfc6a7645"
+      }
     },
     {
       "assetId": "env.veg.grass_medium_02",
@@ -3419,7 +4469,21 @@
           "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l2.glb",
           "triangles": 298
         }
-      ]
+      ],
+      "bounds": [
+        0.3542,
+        0.4053,
+        0.4326
+      ],
+      "boundsCentre": [
+        -0.0362,
+        0.1971,
+        0.0409
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_grass_medium_02.glb",
+        "sha256": "d727d6c1f95a9819e288a25d9d26f98d94d6973899263e542335d6caf182356c"
+      }
     },
     {
       "assetId": "env.veg.othonna_cerarioides",
@@ -3442,7 +4506,21 @@
           "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l2.glb",
           "triangles": 291
         }
-      ]
+      ],
+      "bounds": [
+        1.1989,
+        1.9271,
+        1.0889
+      ],
+      "boundsCentre": [
+        0.0188,
+        0.9025,
+        -0.0029
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_othonna_cerarioides.glb",
+        "sha256": "2f922b70c221140aa3a08c66aab934e3f679b367dfc6ad27f88593fee5eaed42"
+      }
     },
     {
       "assetId": "env.veg.root_cluster_01",
@@ -3465,7 +4543,21 @@
           "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l2.glb",
           "triangles": 561
         }
-      ]
+      ],
+      "bounds": [
+        4.1073,
+        1.5076,
+        2.6803
+      ],
+      "boundsCentre": [
+        -0.0083,
+        0.7101,
+        0.3477
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_root_cluster_01.glb",
+        "sha256": "20a46c3cee140e2b8c7f9fa65f61e88a62c095c7b7b46092057dad658c867d51"
+      }
     },
     {
       "assetId": "env.veg.root_cluster_02",
@@ -3488,7 +4580,21 @@
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l2.glb",
           "triangles": 383
         }
-      ]
+      ],
+      "bounds": [
+        1.4525,
+        0.1975,
+        2.2789
+      ],
+      "boundsCentre": [
+        -0.043,
+        0.0665,
+        0.0173
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_root_cluster_02.glb",
+        "sha256": "51dd8e15b01184e0af34b5bbc8db57c8aa8c0a91017df537e54242cb0798bca3"
+      }
     },
     {
       "assetId": "env.veg.searsia_lucida",
@@ -3511,7 +4617,21 @@
           "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l2.glb",
           "triangles": 289
         }
-      ]
+      ],
+      "bounds": [
+        1.7585,
+        2.2799,
+        1.8725
+      ],
+      "boundsCentre": [
+        0.0917,
+        1.1158,
+        0.1134
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_searsia_lucida.glb",
+        "sha256": "5abd84b684cf717b5b19dc68b6e52d7fc482614e175a5975b5c85571c62d624e"
+      }
     },
     {
       "assetId": "env.veg.single_root",
@@ -3534,7 +4654,21 @@
           "runtimePath": "assets/runtime/lod/veg_single_root_l2.glb",
           "triangles": 299
         }
-      ]
+      ],
+      "bounds": [
+        0.5552,
+        0.1769,
+        1.8359
+      ],
+      "boundsCentre": [
+        0.0499,
+        0.0073,
+        1.1709
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_single_root.glb",
+        "sha256": "07894b27b720b07b182a2241e4b3709a23a78a5d888efaa00f1c004f5b37f8ef"
+      }
     },
     {
       "assetId": "env.veg.tree_stump_01",
@@ -3557,7 +4691,21 @@
           "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        1.4255,
+        0.571,
+        1.5886
+      ],
+      "boundsCentre": [
+        -0.0716,
+        0.0927,
+        0.0356
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_tree_stump_01.glb",
+        "sha256": "db8ae33f389c8db5ad043c90bc6ea260ff2f3697e777d17b103a45638e552238"
+      }
     },
     {
       "assetId": "env.veg.tree_stump_02",
@@ -3580,7 +4728,21 @@
           "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l2.glb",
           "triangles": 299
         }
-      ]
+      ],
+      "bounds": [
+        1.5216,
+        0.5196,
+        1.3902
+      ],
+      "boundsCentre": [
+        0.043,
+        0.0275,
+        0.0224
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_tree_stump_02.glb",
+        "sha256": "df899172998297d77d7f83270760d367c918bc81ff05e3750049fec2c7ca67a1"
+      }
     },
     {
       "assetId": "env.veg.wild_rooibos_bush",
@@ -3603,7 +4765,21 @@
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l2.glb",
           "triangles": 591
         }
-      ]
+      ],
+      "bounds": [
+        0.6852,
+        0.533,
+        0.8279
+      ],
+      "boundsCentre": [
+        -0.0076,
+        0.2644,
+        -0.1075
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/veg_wild_rooibos_bush.glb",
+        "sha256": "b0579a299c67ce1121dc28d300434c9f2cd534b6a53a39c019cd2bd251b2fc41"
+      }
     },
     {
       "assetId": "prop.statue.thoth",
@@ -3626,7 +4802,21 @@
           "runtimePath": "assets/runtime/lod/thoth_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0237,
+        0.096,
+        0.0347
+      ],
+      "boundsCentre": [
+        0.0015,
+        0.0065,
+        0.0073
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/thoth.glb",
+        "sha256": "8049e24a255a30346932ebf07b22b1cf6a3808a120da53dd588971fd2ac98ce1"
+      }
     },
     {
       "assetId": "prop.statue.osiris",
@@ -3649,7 +4839,21 @@
           "runtimePath": "assets/runtime/lod/osiris_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0254,
+        0.1051,
+        0.0263
+      ],
+      "boundsCentre": [
+        0.0127,
+        0.0525,
+        -0.0132
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/osiris.glb",
+        "sha256": "33fa635b6af92281af6d345c9bb205cf0a43b9565a4ebe4b37ab5a6b4a61daed"
+      }
     },
     {
       "assetId": "prop.statue.brooklyn_woman",
@@ -3672,7 +4876,21 @@
           "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0165,
+        0.0558,
+        0.0199
+      ],
+      "boundsCentre": [
+        -0.004,
+        0.0294,
+        0.0001
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/brooklyn_woman.glb",
+        "sha256": "13d4c5205030ee7d78ff5fc8cf79ec36d492064c92892fa55db3ad66944d9c33"
+      }
     },
     {
       "assetId": "prop.statue.anubis",
@@ -3695,7 +4913,21 @@
           "runtimePath": "assets/runtime/lod/anubis_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0904,
+        0.0891,
+        0.07
+      ],
+      "boundsCentre": [
+        0.0452,
+        0.0446,
+        0.035
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/anubis.glb",
+        "sha256": "19ef022bba2c844c2d64cb3f49651ae2b75526de3cbaaf934fa030151f95e06d"
+      }
     },
     {
       "assetId": "prop.statue.anubis_head",
@@ -3718,7 +4950,21 @@
           "runtimePath": "assets/runtime/lod/anubis_head_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.1026,
+        0.1235,
+        0.0756
+      ],
+      "boundsCentre": [
+        0.0151,
+        0.0617,
+        0.0023
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/anubis_head.glb",
+        "sha256": "af0c5d143a514101b3a16927693c7497449804da6a510c82b5bd583bd18fdd55"
+      }
     },
     {
       "assetId": "prop.statue.taweret",
@@ -3741,7 +4987,21 @@
           "runtimePath": "assets/runtime/lod/taweret_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.1914,
+        0.1933,
+        0.0717
+      ],
+      "boundsCentre": [
+        -0.0089,
+        -0.0083,
+        0.0358
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/taweret.glb",
+        "sha256": "539a12f1c519fdfb078bec65541d52d3dab4df6c7445f087b585c0fe42e0d8dd"
+      }
     },
     {
       "assetId": "prop.statue.isis_bust",
@@ -3764,7 +5024,21 @@
           "runtimePath": "assets/runtime/lod/isis_bust_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0625,
+        0.15,
+        0.0625
+      ],
+      "boundsCentre": [
+        0,
+        0.075,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/isis_bust.glb",
+        "sha256": "480ae55c3cefce5282949baa60f061f103369a82a09c1090e0bae72d6038454c"
+      }
     },
     {
       "assetId": "prop.statue.sphinx_hatshepsut",
@@ -3787,7 +5061,21 @@
           "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0764,
+        0.12,
+        0.0812
+      ],
+      "boundsCentre": [
+        0.0275,
+        0.06,
+        0.0203
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sphinx_hatshepsut.glb",
+        "sha256": "9f33a92b597791d48607c7b821dab2621823c7ee0eacf5026b3f251ba986badb"
+      }
     },
     {
       "assetId": "prop.relief.horus",
@@ -3809,7 +5097,21 @@
           "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0598,
+        0.0681,
+        0.0047
+      ],
+      "boundsCentre": [
+        0.0299,
+        0.034,
+        -0.0024
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/relief_horus.glb",
+        "sha256": "c190e4a320d76f4b812e66f73b84d050e880296fc442c86ecb30f33522a0fdcd"
+      }
     },
     {
       "assetId": "prop.relief.queen",
@@ -3831,7 +5133,21 @@
           "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0339,
+        0.0376,
+        0.0028
+      ],
+      "boundsCentre": [
+        0.0158,
+        0.018,
+        -0.0013
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/relief_queen.glb",
+        "sha256": "0835fd8ae426b4b78ca31a17e393d9893415fc2abfc199eeae8e850b27501afe"
+      }
     },
     {
       "assetId": "mat.rock.excavated_soil_wall_01",
@@ -3841,7 +5157,21 @@
       "licenseRecordId": "PH_TEX_EXCAVATED_SOIL_WALL",
       "sourcePath": "assets/source/polyhaven_tex_excavated_soil_wall/excavated_soil_wall_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface."
+      "notes": "Excavated soil wall: the cut face of a trench, axe and shovel marks in the height map. The dig walls themselves, where geometry cannot carry the tool marks. Tile size 2.0 m: set UVs so one texture repeat covers 2.0 m on the surface.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/rock_excavated_soil_wall.glb",
+        "sha256": "bd820dcfc3dbebf6bdde260b46085f70233ae943cad42a42e5f289e2d4ab3681"
+      }
     },
     {
       "assetId": "mat.rock.cliff_side_01",
@@ -3851,7 +5181,21 @@
       "licenseRecordId": "PH_TEX_CLIFF_SIDE",
       "sourcePath": "assets/source/polyhaven_tex_cliff_side/cliff_side_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface."
+      "notes": "Cliff side: stratified rock face for the plateau edge, horizontal bedding planes. Tile size 1.83 m: set UVs so one texture repeat covers 1.83 m on the surface.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/rock_cliff_side.glb",
+        "sha256": "6c3123c841888458d47b45a65ffa262745edc99cf6217d692880d6a15b9bba73"
+      }
     },
     {
       "assetId": "mat.rock.quarry_wall_01",
@@ -3861,7 +5205,21 @@
       "licenseRecordId": "PH_TEX_QUARRY_WALL",
       "sourcePath": "assets/source/polyhaven_tex_quarry_wall/quarry_wall_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface."
+      "notes": "Quarry wall: chisel striations on a worked face, for the quarry floor and its back wall. Tile size 1.8 m: set UVs so one texture repeat covers 1.8 m on the surface.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/rock_quarry_wall.glb",
+        "sha256": "e1388f2fff25386dda0d2b12e8e74382a1a2b6ebf3ce03f398a3b4968d1d9f01"
+      }
     },
     {
       "assetId": "mat.sand.trampled_01",
@@ -3871,7 +5229,21 @@
       "licenseRecordId": "PH_TEX_SAND_01",
       "sourcePath": "assets/source/polyhaven_tex_sand_01/sand_01_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Sand 01 at a 1.5 m tile: trampled sand-clay for the working surfaces of the dig. Tile size 1.5 m: set UVs so one texture repeat covers 1.5 m on the surface."
+      "notes": "Sand 01 at a 1.5 m tile: trampled sand-clay for the working surfaces of the dig. Tile size 1.5 m: set UVs so one texture repeat covers 1.5 m on the surface.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/sand_trampled.glb",
+        "sha256": "7b64f34c17fd392cbc8eef44f4e37bc8dd96f75d00d398171f66ab8e5c8b07cf"
+      }
     },
     {
       "assetId": "mat.ground.dry_crust_01",
@@ -3881,7 +5253,21 @@
       "licenseRecordId": "PH_TEX_DRY_GROUND_01",
       "sourcePath": "assets/source/polyhaven_tex_dry_ground_01/dry_ground_01_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface."
+      "notes": "Dry ground 01 at a 4 m tile: cracked crust for the open plateau away from the trenches. Tile size 4.0 m: set UVs so one texture repeat covers 4.0 m on the surface.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/ground_dry_crust.glb",
+        "sha256": "ffb9fcafccb3bb38c0d4ab189255caced074d9c7c12c1bd067bf2ef748ccec7d"
+      }
     },
     {
       "assetId": "prop.relief.false_door_hero",
@@ -3893,7 +5279,21 @@
       "colliderPath": "assets/runtime/colliders/relief_false_door_collider.glb",
       "triangles": 21386,
       "notes": "Egyptian false door, c. 2400 BCE, Minneapolis Institute of Art, Sketchfab, CC0. The first library asset that arrives with a full PBR set (base colour + packed occlusion/roughness/metal), so its textures are kept as delivered rather than replaced by the stone set. One material, two meshes: the build merges them into a single primitive so the door is one draw call. HERO prop: 21386 triangles and....",
-      "lods": []
+      "lods": [],
+      "bounds": [
+        1.0114,
+        0.1039,
+        1.3533
+      ],
+      "boundsCentre": [
+        0.0624,
+        1.2353,
+        -0.1823
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/relief_false_door.glb",
+        "sha256": "a3cffa7eec8ec737873b0a708947a0294ac6738fd0d5149aeb97a8c90de555d1"
+      }
     },
     {
       "assetId": "env.rock.namaqualand_boulder_02",
@@ -3918,7 +5318,21 @@
           "triangles": 381,
           "switchDistanceM": 57.7
         }
-      ]
+      ],
+      "bounds": [
+        2.5237,
+        0.8804,
+        1.2284
+      ],
+      "boundsCentre": [
+        0.0863,
+        0.3807,
+        0.0076
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
+        "sha256": "9fabcba9eb005f498c27fc771997bfa054ec8220a7a3b56d9114ddda8e24508b"
+      }
     },
     {
       "assetId": "env.rock.namaqualand_boulder_03",
@@ -3941,7 +5355,21 @@
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_03_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        2.4029,
+        1.473,
+        3.0597
+      ],
+      "boundsCentre": [
+        0.1508,
+        0.7218,
+        0.1424
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
+        "sha256": "ed7e66aa332a09565753307395a35317892a99f8abf93f2c8c83337e40b38807"
+      }
     },
     {
       "assetId": "env.rock.namaqualand_boulder_04",
@@ -3966,7 +5394,21 @@
           "triangles": 300,
           "switchDistanceM": 35.3
         }
-      ]
+      ],
+      "bounds": [
+        2.5177,
+        1.8965,
+        2.4841
+      ],
+      "boundsCentre": [
+        -0.0775,
+        0.9188,
+        0.213
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
+        "sha256": "a7d7e6c0d7c367c84bde148ecc22830438ec54238eb6d03627d013d6314e3d80"
+      }
     },
     {
       "assetId": "env.rock.namaqualand_boulder_05",
@@ -3989,7 +5431,21 @@
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_05_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        1.364,
+        0.5337,
+        0.7462
+      ],
+      "boundsCentre": [
+        0.0469,
+        0.2616,
+        -0.0231
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
+        "sha256": "60d200be619637636d125a68ed7c6f2508d0f1885c1e3452ab80c3faf36337a1"
+      }
     },
     {
       "assetId": "env.rock.namaqualand_boulder_06",
@@ -4012,7 +5468,21 @@
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_06_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.6736,
+        0.6494,
+        1.211
+      ],
+      "boundsCentre": [
+        0.0164,
+        0.3067,
+        -0.0547
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
+        "sha256": "086545089a3d81de8be2dd2b2cd464f72167c719982936e5773639eec7797d1b"
+      }
     },
     {
       "assetId": "env.rock.namaqualand_boulders_01",
@@ -4035,7 +5505,21 @@
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulders_01_l2.glb",
           "triangles": 298
         }
-      ]
+      ],
+      "bounds": [
+        0.3773,
+        0.2512,
+        0.5838
+      ],
+      "boundsCentre": [
+        0.0291,
+        0.1235,
+        -0.0101
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
+        "sha256": "6dcab16945d3b71a32e52a2133ee91d26c99598721a67ac6137ef68602a7e62b"
+      }
     },
     {
       "assetId": "env.rock.namaqualand_rocks_01",
@@ -4058,7 +5542,21 @@
           "runtimePath": "assets/runtime/lod/rock_namaqualand_rocks_01_l2.glb",
           "triangles": 296
         }
-      ]
+      ],
+      "bounds": [
+        0.2292,
+        0.1505,
+        0.2118
+      ],
+      "boundsCentre": [
+        -0.0034,
+        0.0755,
+        -0.0014
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
+        "sha256": "e2ac182ffd9f4faca63de28b0f5fb169bc66a0c3e7bcb17fd15d4341b19ae6b9"
+      }
     },
     {
       "assetId": "env.rock.namaqualand_stones_01",
@@ -4081,7 +5579,21 @@
           "runtimePath": "assets/runtime/lod/rock_namaqualand_stones_01_l2.glb",
           "triangles": 296
         }
-      ]
+      ],
+      "bounds": [
+        1.0219,
+        0.0833,
+        0.1116
+      ],
+      "boundsCentre": [
+        -0.4306,
+        0.0394,
+        -0.0015
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_namaqualand_stones_01.glb",
+        "sha256": "486dce6e7f11b44e119725c9e44ab8786adfdbac2bf471780271ee5b4ace46f1"
+      }
     },
     {
       "assetId": "env.rock.moon_01",
@@ -4104,7 +5616,21 @@
           "runtimePath": "assets/runtime/lod/rock_moon_rock_01_l2.glb",
           "triangles": 294
         }
-      ]
+      ],
+      "bounds": [
+        0.2123,
+        0.0753,
+        0.1114
+      ],
+      "boundsCentre": [
+        0.0009,
+        0.0349,
+        0.0062
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_moon_rock_01.glb",
+        "sha256": "4f2281d093cbbf139cdc64b380858b3b8d9b9b5fd8bf03aca6aa75f6af95c5fe"
+      }
     },
     {
       "assetId": "env.rock.moon_03",
@@ -4127,7 +5653,21 @@
           "runtimePath": "assets/runtime/lod/rock_moon_rock_03_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.112,
+        0.0582,
+        0.0861
+      ],
+      "boundsCentre": [
+        0.0026,
+        0.0275,
+        -0.002
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_moon_rock_03.glb",
+        "sha256": "44b4f3a20ffcd53d9aefe8475bf70a1bc9b2e30d012c24d00ae32ad96004e83d"
+      }
     },
     {
       "assetId": "env.rock.moon_04",
@@ -4150,7 +5690,21 @@
           "runtimePath": "assets/runtime/lod/rock_moon_rock_04_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.1198,
+        0.0538,
+        0.1738
+      ],
+      "boundsCentre": [
+        0.0078,
+        0.0228,
+        -0.0001
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_moon_rock_04.glb",
+        "sha256": "fe0232b33ae95f659caf3cb39d1bf97836359818ae6f5a96131eb9c3678133d3"
+      }
     },
     {
       "assetId": "env.rock.moon_05",
@@ -4173,7 +5727,21 @@
           "runtimePath": "assets/runtime/lod/rock_moon_rock_05_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0717,
+        0.0734,
+        0.0811
+      ],
+      "boundsCentre": [
+        -0.0011,
+        0.0351,
+        0.0001
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_moon_rock_05.glb",
+        "sha256": "e4346ca08ede23c0f2835ee76b706b4b719d705f933fa481669e5929c745abe9"
+      }
     },
     {
       "assetId": "env.rock.moon_06",
@@ -4196,7 +5764,21 @@
           "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l2.glb",
           "triangles": 300
         }
-      ]
+      ],
+      "bounds": [
+        0.0857,
+        0.055,
+        0.0918
+      ],
+      "boundsCentre": [
+        0.0027,
+        0.0269,
+        -0.0033
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_moon_rock_06.glb",
+        "sha256": "c1b300a25cbb7ba68db315fcbf4591a3dc5cbfc28856b15c9cbf51e1f8f785f4"
+      }
     },
     {
       "assetId": "env.rock.namaqualand_cliff_02",
@@ -4214,7 +5796,21 @@
           "runtimePath": "assets/runtime/lod/rock_namaqualand_cliff_02_l1.glb",
           "triangles": 1200
         }
-      ]
+      ],
+      "bounds": [
+        20.2275,
+        7.1775,
+        6.5923
+      ],
+      "boundsCentre": [
+        0.4326,
+        3.4291,
+        -1.1028
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
+        "sha256": "63cca116f75a0d521ebe9b761d31a9cb2cb228bcde522ec475c131f046a467f4"
+      }
     },
     {
       "assetId": "sky.sunrise.aarfontein_dawn",
@@ -4360,7 +5956,21 @@
       "sourcePath": "assets/source/sketchfab_hiero_relief/scene.gltf",
       "colliderPath": "assets/runtime/colliders/relief_hiero_slab_collider.glb",
       "triangles": 33265,
-      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm."
+      "notes": "Old Egyptian relief with hieroglyphs, Rijksmuseum van Oudheden, Sketchfab, CC0. 953094 triangles as ten meshes sharing one material; the build joins them into one primitive and decimates to 40000. Scale is verified from the museum record: the file is in millimetres, so the longest side is 11 cm (0.001). Real dimensions 11 x 10.5 cm.",
+      "bounds": [
+        0.1083,
+        0.11,
+        0.0414
+      ],
+      "boundsCentre": [
+        0.0027,
+        -0.0548,
+        0.0109
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/relief_hiero_slab.glb",
+        "sha256": "f5ed9b1bf786a5ba6b57d2b289159b812e7768e01b4e98c96c21b73b35de75e2"
+      }
     },
     {
       "assetId": "prop.statue.tjairy_hathor",
@@ -4371,7 +5981,21 @@
       "sourcePath": "assets/source/sketchfab_tjairy_734bbbc5/scene.gltf",
       "colliderPath": "assets/runtime/colliders/statue_tjairy_hathor_collider.glb",
       "triangles": 19908,
-      "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it."
+      "notes": "Kneeling statue of Tjairy with Hathor, Rijksmuseum van Oudheden, Sketchfab, CC0. 204600 triangles, plain metal-rough. Size is UNFLAGGED: the file measures 0.54 x 1.30 x 0.79 m and no museum record confirms it.",
+      "bounds": [
+        4.7898,
+        7.8693,
+        3.249
+      ],
+      "boundsCentre": [
+        2.3979,
+        3.9376,
+        1.6245
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/statue_tjairy_hathor.glb",
+        "sha256": "3e9b687f9df3a1aed683906f4db7b6834c07c39d577e61e7326bf679e7a7d750"
+      }
     },
     {
       "assetId": "prop.sarcophagus.aset_iri_khites",
@@ -4382,7 +6006,21 @@
       "sourcePath": "assets/source/sketchfab_sarcophagus_aset/scene.gltf",
       "colliderPath": "assets/runtime/colliders/sarcophagus_aset_iri_khites_collider.glb",
       "triangles": 39995,
-      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul..."
+      "notes": "Sarcophagus of Aset-Iri-Khites, Sketchfab, CC0. 308796 triangles with five textures (three base colour, two metal-roughness), plain metal-rough with no extensions. THE discovery object of the dig. Size is UNFLAGGED: the file measures 2070.9 x 556.5 x 2264.5 units, and the millimetre unit is inferred from plausible size rather than from a museum record, so the build scales by 0.001 and the resul...",
+      "bounds": [
+        2.0699,
+        0.5559,
+        2.264
+      ],
+      "boundsCentre": [
+        -0.0035,
+        -0.0993,
+        0.16
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
+        "sha256": "0ec5be85d750827725dd82382f3adc6c1afb0b8eb20b53c33753faf20475287a"
+      }
     },
     {
       "assetId": "mat.relief.hiero_wall_a",
@@ -4391,7 +6029,21 @@
       "runtimePath": "assets/runtime/materials/relief_hiero_wall_a.glb",
       "licenseRecordId": "SKF_HIERO_SLAB",
       "triangles": 2,
-      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant a: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs."
+      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant a: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0,
+        0,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/relief_hiero_wall_a.glb",
+        "sha256": "d62d42d28d9084d58309778d97010b2fac53bb53a0418fa2bd5a77869e17eea4"
+      }
     },
     {
       "assetId": "mat.relief.hiero_wall_b",
@@ -4400,7 +6052,21 @@
       "runtimePath": "assets/runtime/materials/relief_hiero_wall_b.glb",
       "licenseRecordId": "SKF_HIERO_SLAB",
       "triangles": 2,
-      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant b: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs."
+      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant b: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0,
+        0,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/relief_hiero_wall_b.glb",
+        "sha256": "a7d9e1cb7604cee66e82bc5a6b7e19369cc505121aec4774482a5334ebe13e03"
+      }
     },
     {
       "assetId": "mat.relief.hiero_wall_c",
@@ -4409,7 +6075,21 @@
       "runtimePath": "assets/runtime/materials/relief_hiero_wall_c.glb",
       "licenseRecordId": "SKF_HIERO_SLAB",
       "triangles": 2,
-      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant c: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs."
+      "notes": "Hieroglyph relief baked off the RMO scan for walls, variant c: albedo and normal at 2048 from a 953094 triangle photogrammetry source, height map beside it for build-wall.ts. Tile 0.5 m so one owl glyph is about 18 cm, the size of real carved hieroglyphs.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0,
+        0,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/relief_hiero_wall_c.glb",
+        "sha256": "87caac80c9157615d94f205ee719056c298f1212a6155c7d8132178530d2c347"
+      }
     },
     {
       "assetId": "audio.ambience.rubble_walk_cc0_bed",
@@ -4482,7 +6162,21 @@
       "runtimePath": "assets/runtime/materials/relief_hiero_panel_a.glb",
       "licenseRecordId": "SKF_HIERO_SLAB",
       "triangles": 2,
-      "notes": "Inscribed panel from the RMO relief, the whole inscribed slab: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
+      "notes": "Inscribed panel from the RMO relief, the whole inscribed slab: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0,
+        0,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/relief_hiero_panel_a.glb",
+        "sha256": "d62d42d28d9084d58309778d97010b2fac53bb53a0418fa2bd5a77869e17eea4"
+      }
     },
     {
       "assetId": "mat.relief.hiero_panel_b",
@@ -4491,7 +6185,21 @@
       "runtimePath": "assets/runtime/materials/relief_hiero_panel_b.glb",
       "licenseRecordId": "SKF_HIERO_SLAB",
       "triangles": 2,
-      "notes": "Inscribed panel from the RMO relief, the owl glyph: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
+      "notes": "Inscribed panel from the RMO relief, the owl glyph: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0,
+        0,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/relief_hiero_panel_b.glb",
+        "sha256": "3d6c4b74b0d0653d769e9fce170cfac5b1a9553c312a6d082633ff1f1331d7a7"
+      }
     },
     {
       "assetId": "mat.relief.hiero_panel_c",
@@ -4500,7 +6208,21 @@
       "runtimePath": "assets/runtime/materials/relief_hiero_panel_c.glb",
       "licenseRecordId": "SKF_HIERO_SLAB",
       "triangles": 2,
-      "notes": "Inscribed panel from the RMO relief, the glyph below the owl: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01."
+      "notes": "Inscribed panel from the RMO relief, the glyph below the owl: albedo and normal at 2048 baked off the 953094 triangle scan. A PANEL, not a wall texture: place one or two inset into a plain stone wall, never tiled. Base walls use mat.limestone.block_01.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0,
+        0,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/relief_hiero_panel_c.glb",
+        "sha256": "47ce8079c094511fc1899bb75b2ab7a9c6bca14d89c373269438f9b03bee5b70"
+      }
     },
     {
       "assetId": "mat.rock.bedrock_face_01",
@@ -4510,7 +6232,21 @@
       "licenseRecordId": "PH_TEX_ROCK_FACE_03",
       "sourcePath": "assets/source/polyhaven_tex_rock_face_03/rock_face_03_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Limestone bedrock face, 2.7 m tile: pale, rough, not thin-bedded, so a dig wall reads as rock instead of timber. Poly Haven rock_face_03, CC0. Ships its height map for the displaced wall builder."
+      "notes": "Limestone bedrock face, 2.7 m tile: pale, rough, not thin-bedded, so a dig wall reads as rock instead of timber. Poly Haven rock_face_03, CC0. Ships its height map for the displaced wall builder.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/rock_bedrock_face.glb",
+        "sha256": "3e144e7a04aa0698eb988a8b18d7955a6785f8be8d30b854e36bc07cae3455cb"
+      }
     },
     {
       "assetId": "audio.ambience.wind_calm_pd",
@@ -5272,7 +7008,21 @@
       "licenseRecordId": "ACG_GROUND097",
       "sourcePath": "assets/source/ambientcg_ground097/Ground097_1K-JPG_Color.jpg",
       "triangles": 2,
-      "notes": "Wind-rippled desert sand, the plateau ground. Authored at a 1.20 m world tile: ripples land at a 10 cm wavelength. Graded toward the site palette so it sits with the other ground sets."
+      "notes": "Wind-rippled desert sand, the plateau ground. Authored at a 1.20 m world tile: ripples land at a 10 cm wavelength. Graded toward the site palette so it sits with the other ground sets.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/ground_sand_ripples.glb",
+        "sha256": "d062055f723f8e6e809d008bd1d6081448e9416ca1e20ecfa7d842c0a1f087ed"
+      }
     },
     {
       "assetId": "mat.ground.gravel_01",
@@ -5282,7 +7032,21 @@
       "licenseRecordId": "ACG_GRAVEL023",
       "sourcePath": "assets/source/ambientcg_gravel023/Gravel023_1K-JPG_Color.jpg",
       "triangles": 2,
-      "notes": "Small mixed gravel over sand for the pit rim apron and the traffic lines. Authored at a 1.00 m world tile. Graded to the site palette."
+      "notes": "Small mixed gravel over sand for the pit rim apron and the traffic lines. Authored at a 1.00 m world tile. Graded to the site palette.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/ground_gravel.glb",
+        "sha256": "de2ac395f8d90fee624d3aa686b05a5b51cb7da9cab8b8c5b611eac3d526a2a1"
+      }
     },
     {
       "assetId": "mat.ground.mud_crust_01",
@@ -5292,7 +7056,21 @@
       "licenseRecordId": "PH_TEX_MUD_CRACKED_DRY_03",
       "sourcePath": "assets/source/polyhaven_tex_mud_cracked_dry_03/mud_cracked_dry_03_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Sun-cracked mud crust for the low ground where water last sat. Authored at a 1.50 m world tile. Graded to the site palette."
+      "notes": "Sun-cracked mud crust for the low ground where water last sat. Authored at a 1.50 m world tile. Graded to the site palette.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/ground_mud_crust.glb",
+        "sha256": "0b5258f20749c32f3e79f689708658b9569f57844cff54db440cd0c2516e7df7"
+      }
     },
     {
       "assetId": "mat.ground.dusty_soil_01",
@@ -5302,7 +7080,21 @@
       "licenseRecordId": "PH_TEX_DIRT_AERIAL_03",
       "sourcePath": "assets/source/polyhaven_tex_dirt_aerial_03/dirt_aerial_03_Diffuse_1k.jpg",
       "triangles": 2,
-      "notes": "Fine dusty disturbed soil for the camp clearing and the rim apron. Authored at a 2.00 m world tile. Graded to the site palette."
+      "notes": "Fine dusty disturbed soil for the camp clearing and the rim apron. Authored at a 2.00 m world tile. Graded to the site palette.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/ground_dusty_soil.glb",
+        "sha256": "a725f2971d2546d024fbe3a4c3872a326957da4d44f0800bbe5830b075440720"
+      }
     },
     {
       "assetId": "env.terrain.plateau",
@@ -5312,7 +7104,21 @@
       "licenseRecordId": "USGS_TERRAIN_FAR_GROUND",
       "triangles": 116000,
       "lodSource": "delivered",
-      "notes": "Far ground beyond worldBounds as ONE mesh: real SRTM/GMTED relief with bedding terraces, wind-aligned dunes and incised washes. 2 m out to 430/90 m, then steps growing to a 60 m cap at the 2 km edge, so no cell is big enough to read as a flat board. An 800 x 120 m hole at exactly y=0 and a 15 m skirt on the outer edge only. One draw call, no LOD seams."
+      "notes": "Far ground beyond worldBounds as ONE mesh: real SRTM/GMTED relief with bedding terraces, wind-aligned dunes and incised washes. 2 m out to 430/90 m, then steps growing to a 60 m cap at the 2 km edge, so no cell is big enough to read as a flat board. An 800 x 120 m hole at exactly y=0 and a 15 m skirt on the outer edge only. One draw call, no LOD seams.",
+      "bounds": [
+        4800,
+        116.9889,
+        4120
+      ],
+      "boundsCentre": [
+        0,
+        10.4162,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/terrain/plateau.glb",
+        "sha256": "b0c6a0d45add7696200e81eae7fd8bc089507019c5a3cdb0414241570ee7d5ec"
+      }
     },
     {
       "assetId": "env.terrain.collider_fine",
@@ -5339,7 +7145,21 @@
       "runtimePath": "assets/runtime/scatter/pebble_01.glb",
       "licenseRecordId": "PROJECT_ORIGINAL_SCATTER",
       "triangles": 80,
-      "notes": "Small desert pebble, one of four variants for the rim band."
+      "notes": "Small desert pebble, one of four variants for the rim band.",
+      "bounds": [
+        0.035,
+        0.0121,
+        0.0327
+      ],
+      "boundsCentre": [
+        -0.0013,
+        -0.0002,
+        0.0007
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/scatter/pebble_01.glb",
+        "sha256": "6477e0fd7218fe7f640004b6f25ac495563b2e17379d31857759884fe8847bca"
+      }
     },
     {
       "assetId": "env.scatter.pebble_02",
@@ -5348,7 +7168,21 @@
       "runtimePath": "assets/runtime/scatter/pebble_02.glb",
       "licenseRecordId": "PROJECT_ORIGINAL_SCATTER",
       "triangles": 80,
-      "notes": "Small desert pebble, one of four variants for the rim band."
+      "notes": "Small desert pebble, one of four variants for the rim band.",
+      "bounds": [
+        0.07,
+        0.0319,
+        0.0612
+      ],
+      "boundsCentre": [
+        0.0025,
+        0.0004,
+        -0.0022
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/scatter/pebble_02.glb",
+        "sha256": "f65f295ad720624aa0ae32d10ad5c80c662f0e5af0c0d1be68e54a1da8c466c3"
+      }
     },
     {
       "assetId": "env.scatter.pebble_03",
@@ -5357,7 +7191,21 @@
       "runtimePath": "assets/runtime/scatter/pebble_03.glb",
       "licenseRecordId": "PROJECT_ORIGINAL_SCATTER",
       "triangles": 80,
-      "notes": "Gravel-sized pebble, one of four variants for the rim band."
+      "notes": "Gravel-sized pebble, one of four variants for the rim band.",
+      "bounds": [
+        0.0238,
+        0.0118,
+        0.025
+      ],
+      "boundsCentre": [
+        -0.0001,
+        -0.0001,
+        0.0004
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/scatter/pebble_03.glb",
+        "sha256": "6dd5f1f1d495fb0277c7b926e3a109a09a458796b6e407e0a74eca2a393cf367"
+      }
     },
     {
       "assetId": "env.scatter.pebble_04",
@@ -5366,7 +7214,21 @@
       "runtimePath": "assets/runtime/scatter/pebble_04.glb",
       "licenseRecordId": "PROJECT_ORIGINAL_SCATTER",
       "triangles": 80,
-      "notes": "Larger water-rounded pebble, one of four variants for the rim band."
+      "notes": "Larger water-rounded pebble, one of four variants for the rim band.",
+      "bounds": [
+        0.0823,
+        0.0679,
+        0.1
+      ],
+      "boundsCentre": [
+        0.0027,
+        0.0033,
+        0.0008
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/scatter/pebble_04.glb",
+        "sha256": "fb4456799b81dfad6e4f2496559423a5916c4f81224b69820ef2cd6f2285a1d7"
+      }
     },
     {
       "assetId": "env.scatter.shard_01",
@@ -5375,7 +7237,21 @@
       "runtimePath": "assets/runtime/scatter/shard_01.glb",
       "licenseRecordId": "PROJECT_ORIGINAL_SCATTER",
       "triangles": 20,
-      "notes": "Broken mudbrick fragment, laid on the spoil and the pit edge."
+      "notes": "Broken mudbrick fragment, laid on the spoil and the pit edge.",
+      "bounds": [
+        0.12,
+        0.017,
+        0.1065
+      ],
+      "boundsCentre": [
+        0.0056,
+        0,
+        0.0015
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/scatter/shard_01.glb",
+        "sha256": "914cbe9c9d479be14904befcbff830cb7c299e48a4181de253f3a082ca1daa33"
+      }
     },
     {
       "assetId": "env.scatter.shard_02",
@@ -5384,7 +7260,21 @@
       "runtimePath": "assets/runtime/scatter/shard_02.glb",
       "licenseRecordId": "PROJECT_ORIGINAL_SCATTER",
       "triangles": 20,
-      "notes": "Broken pottery shard, laid on the spoil and the pit edge."
+      "notes": "Broken pottery shard, laid on the spoil and the pit edge.",
+      "bounds": [
+        0.085,
+        0.0184,
+        0.0696
+      ],
+      "boundsCentre": [
+        -0.0425,
+        0,
+        -0.0306
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/scatter/shard_02.glb",
+        "sha256": "ce7fa5be78c7d48a9746b97ea29749b399975a1984679dbd8dceedcb516ecd07"
+      }
     },
     {
       "assetId": "env.scatter.twig_01",
@@ -5393,7 +7283,21 @@
       "runtimePath": "assets/runtime/scatter/twig_01.glb",
       "licenseRecordId": "PROJECT_ORIGINAL_SCATTER",
       "triangles": 50,
-      "notes": "Dry twig, 38 cm, for the camp clearing."
+      "notes": "Dry twig, 38 cm, for the camp clearing.",
+      "bounds": [
+        0.38,
+        0.0798,
+        0.0237
+      ],
+      "boundsCentre": [
+        0,
+        -0.0072,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/scatter/twig_01.glb",
+        "sha256": "bf41f85e5286e86f0324b08e97019bb0fa33c5bb1344b74e2a4df82ab034c37d"
+      }
     },
     {
       "assetId": "env.scatter.twig_02",
@@ -5402,7 +7306,21 @@
       "runtimePath": "assets/runtime/scatter/twig_02.glb",
       "licenseRecordId": "PROJECT_ORIGINAL_SCATTER",
       "triangles": 50,
-      "notes": "Dry twig, 26 cm, for the camp clearing."
+      "notes": "Dry twig, 26 cm, for the camp clearing.",
+      "bounds": [
+        0.26,
+        0.0448,
+        0.0162
+      ],
+      "boundsCentre": [
+        0,
+        -0.0036,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/scatter/twig_02.glb",
+        "sha256": "95369bf3719fe045714c9bd3f11b670f1dcbbc6a354c3d98d2d977b2bb508274"
+      }
     },
     {
       "assetId": "sky.dawn.desert_01_groundclamp",
@@ -5429,7 +7347,21 @@
           "runtimePath": "assets/runtime/lod/crate_military_02_l1.glb",
           "triangles": 1698
         }
-      ]
+      ],
+      "bounds": [
+        1.8153,
+        0.3009,
+        0.9744
+      ],
+      "boundsCentre": [
+        0.3486,
+        -0.1005,
+        0.0435
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/crate_military_02.glb",
+        "sha256": "f7f39f3c61e9822096f5994557056fc7d7d470e86795542fb12b56ba82ba08aa"
+      }
     },
     {
       "assetId": "prop.sandbag.pile_scan",
@@ -5451,7 +7383,21 @@
         0.62,
         0.55,
         0.48
-      ]
+      ],
+      "bounds": [
+        0.5914,
+        0.474,
+        0.826
+      ],
+      "boundsCentre": [
+        -0.0013,
+        0.237,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sandbag_pile_scan_01.glb",
+        "sha256": "4c108adb08926729faae724f6bd665a406a6b717fedf92c43c460df44d7f594e"
+      }
     },
     {
       "assetId": "prop.sandbag.scan_01",
@@ -5467,7 +7413,21 @@
         0.62,
         0.55,
         0.48
-      ]
+      ],
+      "bounds": [
+        0.55,
+        0.3169,
+        0.3943
+      ],
+      "boundsCentre": [
+        0,
+        0.1584,
+        0.0365
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sandbag_scan_01.glb",
+        "sha256": "9f31f2156d76e56efff95e5b062e6483a06379e52d8c740f37c5fa15ee7824ea"
+      }
     },
     {
       "assetId": "prop.sandbag.scan_02",
@@ -5483,7 +7443,21 @@
         0.62,
         0.55,
         0.48
-      ]
+      ],
+      "bounds": [
+        0.55,
+        0.2797,
+        0.3817
+      ],
+      "boundsCentre": [
+        0,
+        0.1398,
+        -0.0176
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sandbag_scan_02.glb",
+        "sha256": "999e8c43d3bb30fd420eca9c47d1e81587fdcb00d14bdd91f6680cf204f23601"
+      }
     },
     {
       "assetId": "prop.sandbag.scan_03",
@@ -5499,7 +7473,21 @@
         0.62,
         0.55,
         0.48
-      ]
+      ],
+      "bounds": [
+        0.55,
+        0.3146,
+        0.3897
+      ],
+      "boundsCentre": [
+        0,
+        0.1573,
+        0.0737
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sandbag_scan_03.glb",
+        "sha256": "2194e5d67f946f3bf150bfd5e1e2b905747155c57602391590defeb9c2a16e7b"
+      }
     },
     {
       "assetId": "prop.sandbag.scan_04",
@@ -5515,7 +7503,21 @@
         0.62,
         0.55,
         0.48
-      ]
+      ],
+      "bounds": [
+        0.55,
+        0.312,
+        0.3866
+      ],
+      "boundsCentre": [
+        0,
+        0.156,
+        -0.0016
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sandbag_scan_04.glb",
+        "sha256": "d930911fc1684318a90bb178a1f20469426cad004ba484d233838176679a4080"
+      }
     },
     {
       "assetId": "prop.table.small_01",
@@ -5538,7 +7540,21 @@
           "runtimePath": "assets/runtime/lod/table_small_l2.glb",
           "triangles": 479
         }
-      ]
+      ],
+      "bounds": [
+        0.9162,
+        0.5331,
+        0.44
+      ],
+      "boundsCentre": [
+        0,
+        0.2665,
+        -0.0001
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/table_small.glb",
+        "sha256": "8b91775660c06b5b44a1091fb7d64ccf068e745e45a47d9c862bc670ec57246d"
+      }
     },
     {
       "assetId": "prop.tent.bell",
@@ -5560,7 +7576,21 @@
           "runtimePath": "assets/runtime/lod/tent_bell_l2.glb",
           "triangles": 335
         }
-      ]
+      ],
+      "bounds": [
+        4.6622,
+        3.1248,
+        4.6642
+      ],
+      "boundsCentre": [
+        0.0021,
+        1.4376,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/tent_bell.glb",
+        "sha256": "2b395c8ef55e1ba951068f35be464a5d49ef45f4050bb78146ecb855d3f5829a"
+      }
     },
     {
       "assetId": "prop.basket.woven_01",
@@ -5582,7 +7612,21 @@
           "runtimePath": "assets/runtime/lod/basket_woven_l2.glb",
           "triangles": 354
         }
-      ]
+      ],
+      "bounds": [
+        0.2749,
+        0.3538,
+        0.2793
+      ],
+      "boundsCentre": [
+        0.0009,
+        0.1798,
+        -0.0009
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/basket_woven.glb",
+        "sha256": "551b3d803647fc6549dca3687aa776390e1978161408a72e68f86bccafee8c90"
+      }
     },
     {
       "assetId": "prop.rope.coil_01",
@@ -5604,7 +7648,21 @@
           "runtimePath": "assets/runtime/lod/rope_coil_01_l2.glb",
           "triangles": 328
         }
-      ]
+      ],
+      "bounds": [
+        0.4102,
+        0.3538,
+        0.3753
+      ],
+      "boundsCentre": [
+        -0.0012,
+        0.1871,
+        0.0054
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/rope_coil_01.glb",
+        "sha256": "4678248f27d7e9e931b8d72cff09dfb9e09825846d6c2aa3ae21a464a5ce9758"
+      }
     },
     {
       "assetId": "prop.tent.safari",
@@ -5626,7 +7684,21 @@
           "runtimePath": "assets/runtime/lod/tent_safari_l2.glb",
           "triangles": 468
         }
-      ]
+      ],
+      "bounds": [
+        8.0425,
+        3.0605,
+        6.4451
+      ],
+      "boundsCentre": [
+        0.0022,
+        1.4047,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/tent_safari.glb",
+        "sha256": "98e0eeaa55d84090326b69d802f9ec7d404861653a9f1077815f61052bd88602"
+      }
     },
     {
       "assetId": "mat.ground.dirt_01",
@@ -5636,7 +7708,21 @@
       "licenseRecordId": "PH_TEX_BROWN_MUD_DRY",
       "sourcePath": "assets/source/polyhaven_tex_brown_mud_dry/brown_mud_dry_Diffuse_4k.jpg",
       "triangles": 2,
-      "notes": "Dry compacted earth with small gravel, the floor of the excavation. Tiles at 2 m so the grain still reads at a metre; the second entry is the same scan turned 90 degrees to break the repeat."
+      "notes": "Dry compacted earth with small gravel, the floor of the excavation. Tiles at 2 m so the grain still reads at a metre; the second entry is the same scan turned 90 degrees to break the repeat.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/ground_dirt_01.glb",
+        "sha256": "c658919d2b09235035f45a69f14045597fa0a95e5c0017e3f92cb81b2d53dd78"
+      }
     },
     {
       "assetId": "mat.ground.dirt_02",
@@ -5646,7 +7732,21 @@
       "licenseRecordId": "PH_TEX_BROWN_MUD_DRY",
       "sourcePath": "assets/source/polyhaven_tex_brown_mud_dry/brown_mud_dry_Diffuse_4k.jpg",
       "triangles": 2,
-      "notes": "The dirt floor's second layer: the same scan turned 90 degrees, so the two passes never line up and the tiling stops reading as a grid."
+      "notes": "The dirt floor's second layer: the same scan turned 90 degrees, so the two passes never line up and the tiling stops reading as a grid.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/ground_dirt_02.glb",
+        "sha256": "93525cbb3afd3506b80a96fa4400cd0c59c5338cc46ae6f308d08183b0fce6dc"
+      }
     },
     {
       "assetId": "mat.stone.sandstone_01",
@@ -5656,7 +7756,21 @@
       "licenseRecordId": "PH_TEX_SANDSTONE_CRACKS",
       "sourcePath": "assets/source/polyhaven_tex_sandstone_cracks/sandstone_cracks_Diffuse_4k.jpg",
       "triangles": 2,
-      "notes": "Bedded sandstone for the cut faces of the trench: horizontal layers, uniform beige grain, no veins. Layers run with the horizon, so the UVs are rotated 90 degrees."
+      "notes": "Bedded sandstone for the cut faces of the trench: horizontal layers, uniform beige grain, no veins. Layers run with the horizon, so the UVs are rotated 90 degrees.",
+      "bounds": [
+        1,
+        0,
+        1
+      ],
+      "boundsCentre": [
+        0.5,
+        0,
+        0.5
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/materials/stone_sandstone.glb",
+        "sha256": "7939f0a98c042abb2dfceed2b752ad40a0d2bbe534bf32a3031741ebb4aff802"
+      }
     },
     {
       "assetId": "sky.dawn.desert_01_ibl",
@@ -5675,7 +7789,21 @@
       "licenseRecordId": "TLE_ORIGINAL_SANDBAG_01",
       "colliderPath": "assets/runtime/colliders/sandbag_01_collider.glb",
       "triangles": 350,
-      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 5% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 500 x 150 x 300 mm, 350 triangles."
+      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 5% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 500 x 150 x 300 mm, 350 triangles.",
+      "bounds": [
+        0.5,
+        0.15,
+        0.3
+      ],
+      "boundsCentre": [
+        0,
+        0.075,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sandbag_01.glb",
+        "sha256": "c0e08eeba89f58c9595a70097fb473884a9b58f2cb9e8b256aea5b2f56aedbea"
+      }
     },
     {
       "assetId": "prop.sandbag.filled_02",
@@ -5685,7 +7813,21 @@
       "licenseRecordId": "TLE_ORIGINAL_SANDBAG_02",
       "colliderPath": "assets/runtime/colliders/sandbag_02_collider.glb",
       "triangles": 350,
-      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 8% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 480 x 140 x 310 mm, 350 triangles."
+      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 8% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 480 x 140 x 310 mm, 350 triangles.",
+      "bounds": [
+        0.48,
+        0.14,
+        0.31
+      ],
+      "boundsCentre": [
+        0,
+        0.07,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sandbag_02.glb",
+        "sha256": "e8db7bf8caa6639e1753b94cbb532f58e17da663c2011bad841080dfb067cfff"
+      }
     },
     {
       "assetId": "prop.sandbag.filled_03",
@@ -5695,7 +7837,21 @@
       "licenseRecordId": "TLE_ORIGINAL_SANDBAG_03",
       "colliderPath": "assets/runtime/colliders/sandbag_03_collider.glb",
       "triangles": 350,
-      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 4% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 520 x 160 x 290 mm, 350 triangles."
+      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 4% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 520 x 160 x 290 mm, 350 triangles.",
+      "bounds": [
+        0.52,
+        0.1597,
+        0.29
+      ],
+      "boundsCentre": [
+        0,
+        0.0798,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sandbag_03.glb",
+        "sha256": "41e6503c6aecd7c4261e74179ed12d97372bb2baaa8f6449596a702b868c12a5"
+      }
     },
     {
       "assetId": "prop.sandbag.filled_04",
@@ -5705,7 +7861,21 @@
       "licenseRecordId": "TLE_ORIGINAL_SANDBAG_04",
       "colliderPath": "assets/runtime/colliders/sandbag_04_collider.glb",
       "triangles": 350,
-      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 9% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 500 x 130 x 300 mm, 350 triangles."
+      "notes": "Filled sandbag for the trench revetment: sewn shut along one long edge with a shallow seam groove, flat base, waist that swells bulge 9% under the weight of the course above. Subdivided-cube topology (no poles, welded shut), cloth-wrapped UVs at an 18 cm weave tile. 500 x 130 x 300 mm, 350 triangles.",
+      "bounds": [
+        0.5,
+        0.13,
+        0.3
+      ],
+      "boundsCentre": [
+        0,
+        0.065,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/props/sandbag_04.glb",
+        "sha256": "21e3404d2674956c91c4b40b7b8df36c0b57a4d18ccb4cf314e8358c69dd8557"
+      }
     },
     {
       "assetId": "audio.ambience.sand_hiss_pd",
