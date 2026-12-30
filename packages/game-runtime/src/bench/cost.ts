@@ -23,6 +23,33 @@ export interface FrameCost {
   /** Triangles, lines and points submitted in the previous frame. */
   readonly primitives: number;
   /**
+   * What the renderer was actually asked to do, as close as a production build
+   * can say it.
+   *
+   * The draw calls are exact in every build. The triangles are upper bounds: a
+   * walk of the graph cannot know what each camera culls, so both counts are
+   * before culling and overstate the passes they describe. The engine's own
+   * primitive counter would be exact and is not usable here - PlayCanvas
+   * documents it as available only in debug builds and compiles the increments
+   * out of the production bundle, so a capture against a release build reads 0
+   * whenever it is read, not only when it is read at the wrong moment.
+   */
+  readonly submitted: {
+    /** Draw calls in the forward pass: exact, all builds. */
+    readonly drawsForward: number;
+    /** Draw calls in the shadow pass: exact, all builds. */
+    readonly drawsShadow: number;
+    /** Enabled visible triangles: an upper bound on the forward pass, before culling. */
+    readonly forwardTriangles: number;
+    /** Enabled caster triangles: an upper bound on the shadow pass, before culling. */
+    readonly shadowTriangles: number;
+    /**
+     * The engine's own counter, kept so that a debug-build capture can prove the
+     * bounds above bracket the truth. Zero in every other build.
+     */
+    readonly engineCount: number;
+  };
+  /**
    * Bytes of texture resident on the GPU. This is the number that decides
    * whether the scene is affordable: ten 2k material textures is 160 MB before
    * anything is drawn.
@@ -126,6 +153,37 @@ const enabledTriangles = (root: {
       for (const primitive of instance.mesh.primitive) triangles += Math.floor(primitive.count / 3);
     }
   });
+  return triangles;
+};
+
+/**
+ * Triangles on every enabled shadow caster: what the shadow pass has to draw,
+ * before its camera culls anything. The draw calls for that pass are exact; this
+ * is the triangle side of it, and it is an upper bound by construction.
+ */
+const casterTriangles = (root: { children?: readonly unknown[] }): number => {
+  let triangles = 0;
+  interface Node {
+    enabled?: boolean;
+    children?: Node[];
+    render?: {
+      enabled?: boolean;
+      castShadows?: boolean;
+      meshInstances?: { visible?: boolean; mesh: { primitive: { count: number }[] } }[];
+    };
+  }
+  const visit = (node: Node): void => {
+    if (node.enabled === false) return;
+    const render = node.render;
+    if (render !== undefined && render.enabled !== false && render.castShadows === true) {
+      for (const instance of render.meshInstances ?? []) {
+        if (instance.visible === false) continue;
+        for (const primitive of instance.mesh.primitive) triangles += Math.floor(primitive.count / 3);
+      }
+    }
+    for (const child of node.children ?? []) visit(child);
+  };
+  for (const child of (root.children ?? []) as Node[]) visit(child);
   return triangles;
 };
 
@@ -272,13 +330,21 @@ export const attachCostProbe = (app: {
       for (const tier of Object.values(tierOf)) tiers[String(tier)] = (tiers[String(tier)] ?? 0) + 1;
     }
 
+    const forwardTriangles = enabledTriangles(app.root);
     const cost: FrameCost = {
       frame,
       frameTimeMs: Math.round(frameTimeMs * 10) / 10,
       drawCalls: app.stats.drawCallCount,
       drawCallsForward: app.stats.drawCalls.forward,
       drawCallsShadow: app.stats.drawCalls.shadow,
-      primitives: enabledTriangles(app.root),
+      primitives: forwardTriangles,
+      submitted: {
+        drawsForward: app.stats.drawCalls.forward,
+        drawsShadow: app.stats.drawCalls.shadow,
+        forwardTriangles,
+        shadowTriangles: casterTriangles(app.root),
+        engineCount: app.stats.primitiveCount,
+      },
       textureBytes: textureBytes(app),
       residentAssetBytes: fetchedAssetBytes(),
       drawGroups: meshInstancesByGroup(app.root),
