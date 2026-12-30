@@ -20,7 +20,7 @@
  * lives in the volumetric path below, which is opt-in because `AGENTS.md`
  * forbids high-cost volumetrics as a default.
  */
-import { Color, FOG_EXP2, FOG_NONE, type Application, type CameraFrame, type LightComponent } from "playcanvas";
+import { Color, FOG_EXP, FOG_NONE, type Application, type CameraFrame, type LightComponent } from "playcanvas";
 
 /** A colour in linear radiance, the space the fog and the skybox both work in. */
 export type LinearRgb = readonly [number, number, number];
@@ -288,8 +288,27 @@ export interface AirHandle {
  */
 const FAR_FRACTION = 0.93;
 
-/** Distance the air is solved against, so a 4 km far clip does not thin it to nothing. */
-const SOLVE_DISTANCE_CAP = 1800;
+/**
+ * The near cue, and the distance it is measured at.
+ *
+ * The air used to be FOG_EXP2 solved against the far clip - 93% of the fog at
+ * 1800 m - which puts no haze at 40 m and a cliff behind it. On exp2 the two are
+ * not separate decisions: optical depth goes with the square of the distance, a
+ * 56x factor between 40 m and 300 m against this law's 7.5x. That is why every
+ * multiplier tried tonight moved both ends together, and why 4x painted the far
+ * hills out while 3x showed no cue at all.
+ *
+ * Plain exponential is Beer-Lambert extinction: one mean free path, and the
+ * amount at any other distance follows linearly from it. At the anchor below,
+ * 40 m sits at 4% and 300 m at 26% - half what the shipped exp2 gave - so the
+ * near ground separates from the ground behind it while the far dune keeps most
+ * of its edge against the sky.
+ */
+const HAZE_AT_CUE_DISTANCE = 0.04;
+const CUE_DISTANCE = 40;
+
+/** Distances recorded on the air handle, so a probe can read the curve back. */
+const HAZE_RECORD = [5, 10, 15, 40, 80, 150, 300, 600, 1200, 1800] as const;
 
 export const configureAir = (app: Application, options: AirOptions): AirHandle => {
   const fog = app.scene.fog;
@@ -300,18 +319,20 @@ export const configureAir = (app: Application, options: AirOptions): AirHandle =
   const scale = horizon === null ? 1 : options.skyboxIntensity;
   const source = horizon === null ? options.fallback : horizon.mean;
   const colour: LinearRgb = [source[0] * scale, source[1] * scale, source[2] * scale];
-  const distance = Math.min(options.farClip, SOLVE_DISTANCE_CAP);
-  // PlayCanvas exp2 fog: factor = 1 - exp(-(density * depth)^2).
-  const reach = Math.sqrt(-Math.log(1 - FAR_FRACTION));
-  const density = reach / distance;
-  fog.type = FOG_EXP2;
+  // PlayCanvas exponential fog: factor = 1 - exp(-density * depth), so the haze
+  // at any distance is 1 - exp(-density * depth) and the whole curve is one
+  // number. Density follows from the anchor rather than from the far clip.
+  const density = -Math.log(1 - HAZE_AT_CUE_DISTANCE) / CUE_DISTANCE;
+  const hazeAt = (metres: number): number => 1 - Math.exp(-density * metres);
+  fog.type = FOG_EXP;
   fog.color = new Color(colour[0], colour[1], colour[2]);
   fog.density = density;
   (globalThis as { __ECHO_AIR__?: unknown }).__ECHO_AIR__ = {
     fogColor: colour,
     density,
-    farFraction: FAR_FRACTION,
-    solveDistance: distance,
+    law: "exp",
+    haze: HAZE_RECORD.map((metres) => [metres, hazeAt(metres)] as const),
+    farClip: options.farClip,
     horizon: horizon === null ? null : {
       mean: horizon.mean,
       sunward: horizon.sunward,
