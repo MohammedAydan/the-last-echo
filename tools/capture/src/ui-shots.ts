@@ -24,6 +24,23 @@ const width = Number(argument("width", "1600"));
 const height = Number(argument("height", "900"));
 const screens = argument("screens", "title,menu,pause,settings,playing").split(",");
 const prefix = argument("prefix", "ui");
+/**
+ * Screen points whose owning draw should be named, as `--pixels "x,y;x,y"`.
+ *
+ * The same shortlist as `shots --pixels`, for the UI frames: it walks the entity
+ * tree once per screenshot, projects the eight corners of each instance's world
+ * AABB with the scene's own camera, and prints the boxes that contain the point,
+ * nearest first, with entity, material and mesh names. It is a shortlist rather
+ * than an identification - the ground and the sky dome cover most pixels - and
+ * two equally close candidates is the cue for a draw-id pass.
+ */
+const pixels = argument("pixels", "")
+  .split(";")
+  .filter((pair) => pair.includes(","))
+  .map((pair) => {
+    const [x, y] = pair.split(",");
+    return { x: Number(x), y: Number(y) };
+  });
 const locale = argument("locale", "ar");
 /** Camera pose for a HUD frame: from, then look at, as "x,y,z". */
 const from = argument("from", "");
@@ -200,6 +217,63 @@ const main = async (): Promise<void> => {
       const path = resolve(REPORTS_DIR, `${prefix}-${screen}.png`);
       await capture(page, path);
       console.log(`${screen} -> ${path}`);
+      if (pixels.length > 0) {
+        const shortlist = await page.evaluate((points: { x: number; y: number }[]) => {
+          const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const cameraEntity = app?.root?.findByName?.("player-camera");
+          const camera = cameraEntity?.camera?.camera;
+          if (camera === undefined || camera === null) return { error: "no camera" };
+          const origin = cameraEntity.getPosition();
+          const Vec = origin.constructor;
+          const out = points.map((point) => ({ point, draws: [] as any[] }));
+          const stack: any[] = app.root === undefined ? [] : [app.root];
+          while (stack.length > 0) {
+            const node = stack.pop();
+            const instances = node?.render?.meshInstances;
+            if (Array.isArray(instances)) {
+              for (const instance of instances) {
+                const mesh = instance.mesh;
+                if (mesh === undefined || mesh === null) continue;
+                const aabb = mesh.aabb;
+                const min = aabb?.getMin?.() ?? aabb?.min;
+                const max = aabb?.getMax?.() ?? aabb?.max;
+                if (min === undefined || max === undefined) continue;
+                const matrix = node.getWorldTransform();
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                for (let corner = 0; corner < 8; corner += 1) {
+                  const point = new Vec(
+                    (corner & 1) === 0 ? min.x : max.x,
+                    (corner & 2) === 0 ? min.y : max.y,
+                    (corner & 4) === 0 ? min.z : max.z,
+                  );
+                  matrix.transformPoint(point, point);
+                  const screen = camera.worldToScreen(point);
+                  if (screen === null) continue;
+                  minX = Math.min(minX, screen.x); maxX = Math.max(maxX, screen.x);
+                  minY = Math.min(minY, screen.y); maxY = Math.max(maxY, screen.y);
+                }
+                if (!Number.isFinite(minX)) continue;
+                for (const entry of out) {
+                  const { x, y } = entry.point;
+                  if (x >= minX && x <= maxX && y >= minY && y <= maxY) {
+                    entry.draws.push({
+                      entity: node.name,
+                      material: instance.material?.name ?? "",
+                      mesh: mesh.name ?? "",
+                      distance: Math.round(origin.distance(node.getPosition()) * 100) / 100,
+                      box: [Math.round(minX), Math.round(minY), Math.round(maxX), Math.round(maxY)],
+                    });
+                  }
+                }
+              }
+            }
+            for (const child of node?.children ?? []) stack.push(child);
+          }
+          for (const entry of out) entry.draws.sort((a: any, b: any) => a.distance - b.distance);
+          return out;
+        }, pixels);
+        console.log(`pixel shortlist ${screen}: ${JSON.stringify(shortlist)}`);
+      }
       record(path, screen, await describe(page));
     }
     writeManifest();
