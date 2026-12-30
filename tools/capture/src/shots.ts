@@ -217,6 +217,14 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // toward 194 degrees: to the south and slightly west of it. This is the frame
   // a GPU run compares against the software renderer.
   { name: "21-tent-shadow", at: [-13.5, 1.0], eyeAbove: 1.7, lookAt: [-10.2, 0.6, 14.6], pitch: -8 },
+  // The rim, standing at the edge of the excavation and close to the cut face.
+  // This pose exists because the pit and the trench are 14.6 percent of the
+  // spawn frame and 122,000 triangles, and both reductions available for them -
+  // coarser face cells and fewer sphere bands - are invisible from spawn and
+  // only judgeable from here. At this distance a 10 cm lump is about 33 px and
+  // the face cells are 3 to 7 px, which is the size at which those two decisions
+  // can be made from a frame rather than from a triangle count.
+  { name: "26-rim-face", at: [10.6, 1.2], eyeAbove: 1.7, lookAt: [12.2, -1.8, 2.6], pitch: -22 },
   // The broom on the pit floor. It is here because this asset was visibly wrong
   // once - a 0.42 m stool stood at a 1.45 m broom's id - and a render is the
   // only check that would have caught it. The manifest y of a prop is an offset
