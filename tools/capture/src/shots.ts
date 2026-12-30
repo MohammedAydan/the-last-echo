@@ -115,6 +115,14 @@ interface Viewpoint {
  * the unit is in the name.
  */
 const VIEWPOINTS: readonly Viewpoint[] = [
+  // The pose the app opens on: the level's own spawn, camera at the spawn's
+  // rotation, which is pitch 0 looking along +z. It exists so a frame can be
+  // compared against one taken at another width: on flat ground a fixed screen
+  // row and a fixed forward distance are the same number when the pitch is zero,
+  // so a defect that keeps its row is screen-fixed and one that keeps its world
+  // length is not. The menu is not up here - capture mode does not draw it - and
+  // that is better for this question than a frame with panels over the ground.
+  { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, 7] },
   { name: "01-arrival", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [8, 0.6, 6] },
   { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
   { name: "03-pit-edge", at: [11.5, 0.0], eyeAbove: 1.7, lookAt: [12, -2.2, 7], pitch: -19 },

@@ -130,6 +130,18 @@ jobs:
           pnpm shots -- --from 1 --to 1 --ground clipmap --post --width 1600 --height 900 --prefix arrival 2>&1 | tee reports/capture-arrival-1600.txt
           pnpm shots -- --from 1 --to 1 --ground clipmap --post --width 1024 --height 576 --prefix arrival-small 2>&1 | tee reports/capture-arrival-1024.txt
 
+      # The spawn pose at two widths. The dashes on the near ground are a row at
+      # about 3.1 m ahead and nobody has established whether that row is fixed on
+      # the screen or fixed in the world. Pitch is exactly zero at this pose, so
+      # the two readings coincide and one pair of widths separates them: a world
+      # line keeps its world length and its pixel length scales with the frame, a
+      # screen row keeps its row in both.
+      - name: Capture the spawn pose at two widths
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --ground clipmap --post --width 1280 --height 720 --prefix spawn-1280 2>&1 | tee reports/capture-spawn-1280.txt
+          pnpm shots -- --from 0 --to 0 --ground clipmap --post --width 1920 --height 1080 --prefix spawn-1920 2>&1 | tee reports/capture-spawn-1920.txt
+
       # The player, walking, at the capture resolution and with the compose pass
       # on. #160 put the body on main and no frame has shown it at this size: the
       # body is the one thing in the project a unit test cannot check, because
@@ -168,7 +180,7 @@ jobs:
       - name: Assert the frames exist
         run: |
           set -eu
-          for frame in reports/arrival-01-arrival.png reports/arrival-small-01-arrival.png reports/player-03-third-walking.png reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
+          for frame in reports/spawn-1280-00-spawn.png reports/spawn-1920-00-spawn.png reports/arrival-01-arrival.png reports/arrival-small-01-arrival.png reports/player-03-third-walking.png reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
