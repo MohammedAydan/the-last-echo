@@ -307,6 +307,33 @@ export const buildScene = (
   // albedo of 0.93 - chalk, or white paint - standing on sand at 0.21, a ratio
   // of 4.5 to 1 where the real ratio between bedded sandstone and dry sand is
   // about 0.8 to 1.
+  // How the cut surfaces are drawn, on the record.
+  //
+  // A pit that reads as a black hole with a lit rim is one of two things: not lit -
+  // which the two `?light=` arms answer - or drawn with its back faces toward the
+  // camera, which is a material flag plus a winding. A back face is not lit by
+  // anything the sun does, so it survives every lighting experiment; the flag is
+  // the only cheap way to rule it out. `cull` says which side is kept,
+  // `twoSidedLighting` says whether the engine flips the normal for the other one,
+  // and the albedo is here because a dark terracotta scan in full shadow is a third
+  // explanation that needs no defect at all.
+  (globalThis as { __ECHO_CUT_MATERIALS__?: unknown }).__ECHO_CUT_MATERIALS__ = (
+    [
+      ["sand", materials.sand],
+      ["sandCut", materials.sandCut],
+      ["sandCutBox", materials.sandCutBox],
+      ["strata", materials.strata],
+      ["floorDirt", materials.floorDirt],
+    ] as const
+  ).map(([label, material]) => ({
+    label,
+    cull: material.cull,
+    twoSidedLighting: material.twoSidedLighting,
+    blendType: material.blendType,
+    depthWrite: material.depthWrite,
+    diffuse: [material.diffuse.r, material.diffuse.g, material.diffuse.b],
+    useSkybox: (material as unknown as { useSkybox?: boolean }).useSkybox ?? null,
+  }));
   adoptMaps(materials.sand, materialOverrides.ground, trimFor("ground", 1));
   adoptMaps(materials.sandBox, materialOverrides.ground, trimFor("ground", 1));
   adoptMaps(materials.sandCut, materialOverrides.cut, trimFor("cut", 0.75));
