@@ -116,6 +116,44 @@ const clearDebugLine = async (page: { evaluate: (fn: () => void) => Promise<unkn
   });
 };
 
+/**
+ * Clear the debug line, freeze, capture, resume.
+ *
+ * The freeze is a workaround for a capture wall, not a rendering choice: a
+ * software rasteriser is saturated by the render loop and will not hand the
+ * compositor a frame while it is drawing, so the screenshot times out with the
+ * scene perfectly fine. This is exactly what failed when this tool was re-run
+ * on the merged tree — `page.screenshot: Timeout 20000ms exceeded` with
+ * "fonts loaded" and nothing after it.
+ *
+ * The frame captured is the last one the loop presented, which is the posed
+ * frame. It changes when the scene is drawn, not what is drawn.
+ */
+const capture = async (
+  page: {
+    evaluate: (fn: () => void) => Promise<unknown>;
+    screenshot: (options: { path: string; timeout: number }) => Promise<unknown>;
+    waitForTimeout: (ms: number) => Promise<void>;
+  },
+  path: string,
+): Promise<void> => {
+  await clearDebugLine(page);
+  await page.evaluate(() => {
+    const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+    if (engine !== undefined) {
+      engine.autoRender = false;
+      engine.renderNextFrame = true;
+    }
+  });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path, timeout: 90_000 });
+  await page.evaluate(() => {
+    const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+    if (engine !== undefined) engine.autoRender = true;
+  });
+  await page.waitForTimeout(150);
+};
+
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
@@ -125,8 +163,7 @@ const main = async (): Promise<void> => {
       await page.goto(`${DEFAULT_URL}?capture=1&level=${level}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(loadingDelayMs);
       const path = resolve(REPORTS_DIR, `${prefix}-loading.png`);
-      await clearDebugLine(page);
-      await page.screenshot({ path, timeout: 20_000 });
+      await capture(page, path);
       console.log(`loading -> ${path}`);
       record(path, "loading", await describe(page));
       writeManifest();
@@ -161,8 +198,7 @@ const main = async (): Promise<void> => {
       }, [screen, locale]);
       await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${screen}.png`);
-      await clearDebugLine(page);
-      await page.screenshot({ path, timeout: 20_000 });
+      await capture(page, path);
       console.log(`${screen} -> ${path}`);
       record(path, screen, await describe(page));
     }
