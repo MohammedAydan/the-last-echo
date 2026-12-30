@@ -24,6 +24,7 @@ import {
   sandHeight,
   tiltStats,
   canvasHeight,
+  farSandHeight,
   strataHeight,
   strataJoint,
 } from "./surface-fields.js";
@@ -240,5 +241,45 @@ describe("a cut face is beds with joints, not a ribbed wall", () => {
       previous = value;
     }
     expect(crossings).toBeLessThanOrEqual(12);
+  });
+});
+
+describe("the far ground carries a scale a pixel can still resolve", () => {
+  // At 40 m from a 1.8 m eye one pixel row covers about 1.2 m of ground along
+  // depth, so a 1.2 m tile is one pixel wide and its mips have averaged it to a
+  // single value. This layer exists to carry 3 to 6 m, which is 4 to 8 pixels at
+  // that incidence. A field that is as steep as the near sand would be noise at
+  // that distance, and a field that is flat would not be there at all.
+  const medianSlope = (field: (u: number, v: number) => number, size: number, tileMetres: number): number => {
+    const step = tileMetres / size;
+    const slopes: number[] = [];
+    for (let y = 0; y < size; y += 2) {
+      for (let x = 0; x < size; x += 2) {
+        const u = x / size;
+        const v = y / size;
+        const dx = (field(u + 1 / size, v) - field(u - 1 / size, v)) / (2 * step);
+        slopes.push(Math.abs(dx));
+      }
+    }
+    slopes.sort((a, b) => a - b);
+    return slopes[Math.floor(slopes.length / 2)] as number;
+  };
+
+  it("is gentler than the near sand by a wide margin", () => {
+    const near = medianSlope(sandHeight, 256, 1.2);
+    const far = medianSlope(farSandHeight, 256, 12);
+    expect(far).toBeGreaterThan(0.01);
+    expect(far).toBeLessThan(near / 4);
+  });
+
+  it("still has relief, so it is a surface and not a tint", () => {
+    const heights = sampleField(128, farSandHeight);
+    let low = Infinity;
+    let high = -Infinity;
+    for (const value of heights) {
+      if (value < low) low = value;
+      if (value > high) high = value;
+    }
+    expect(high - low).toBeGreaterThan(0.35);
   });
 });
