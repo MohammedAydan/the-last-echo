@@ -6,7 +6,7 @@
  * the runtime (or a capture tool) can put any screen on screen without booting a
  * game behind it.
  */
-import { createButton, createMenu, createPanel, createPrompt, createRail, createReadout, createSlider, createSubtitleView, createSwitch, createTabs, el, type MenuItem, type Readout } from "./components.js";
+import { createButton, createMenu, createPanel, createPrompt, createRail, createReadout, createSegmented, createSlider, createSubtitleView, createSwitch, createTabs, el, type MenuItem, type Readout } from "./components.js";
 import type { UiStrings } from "./i18n.js";
 import type { Locale } from "./i18n.js";
 
@@ -215,6 +215,9 @@ export const createSettingsScreen = (
     values: UiSettingsValues;
     onChange: (next: Partial<UiSettingsValues>) => void;
     onClose: () => void;
+    /** Which section was open last time, so a change does not send you back. */
+    activeTab?: string;
+    onTabChange?: (id: string) => void;
   },
 ): SettingsScreen => {
   const { strings, values, onChange } = options;
@@ -231,9 +234,13 @@ export const createSettingsScreen = (
       { id: "interface", label: strings.sectionInterface },
       { id: "access", label: strings.sectionAccessibility },
     ],
-    activeId: "audio",
+    activeId: options.activeTab ?? "audio",
     onSelect: (id) => {
       for (const section of sections) section.element.hidden = section.id !== id;
+      // Every control change re-renders this screen from the runtime, which
+      // rebuilds it from scratch: without remembering the section, changing a
+      // value on the video tab jumped the panel back to audio.
+      options.onTabChange?.(id);
     },
   });
   const body = el(doc, "div");
@@ -268,7 +275,7 @@ export const createSettingsScreen = (
   // renderer resolves a preset, not a number.
   const video = el(doc, "div");
   video.append(
-    createTabs(doc, {
+    createSegmented(doc, {
       items: [
         { id: "full", label: strings.qualityFull },
         { id: "reduced", label: strings.qualityReduced },
@@ -285,8 +292,9 @@ export const createSettingsScreen = (
     { id: "interface", element: iface },
     { id: "access", element: access },
   ];
+  const openTab = options.activeTab ?? "audio";
   for (const section of sections) {
-    section.element.hidden = section.id !== "audio";
+    section.element.hidden = section.id !== openTab;
     body.append(section.element);
   }
   const footer = el(doc, "div");

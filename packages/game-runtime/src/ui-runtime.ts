@@ -168,6 +168,11 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
   };
 
   let hasSave = false;
+  // A screen that is rebuilt rather than updated has to remember everything the
+  // user told it. The settings panel is rebuilt from this runtime on every
+  // change, so the open section lives here; forgetting it sent the player back
+  // to audio every time they touched a control on another tab.
+  let settingsTab = "audio";
   let errorState: { readonly kind: "runtime" | "validation"; readonly lines: readonly string[] } | null = null;
   let loading: LoadingScreen | null = null;
   let current: Screen | null = null;
@@ -323,6 +328,10 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
       const panel: SettingsScreen = createSettingsScreen(doc, {
         strings: t(),
         values: settings,
+        activeTab: settingsTab,
+        onTabChange: (id: string) => {
+          settingsTab = id;
+        },
         onChange: (next) => {
           settings = { ...settings, ...next };
           persist();

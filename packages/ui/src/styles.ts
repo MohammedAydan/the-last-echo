@@ -488,6 +488,29 @@ const COMPONENT_CSS = `
 .e-strip__help { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; }
 .e-strip__help span { display: inline-flex; align-items: center; gap: 0.25rem; font-size: var(--e-text-micro); color: var(--e-bone-muted); }
 
+/* ---- segmented control ------------------------------------------------- */
+/* Square corners and a hairline: the same instrument language as the panels,
+   not a pill. The selected option is filled, not underlined - an underline is
+   what a tab means in this interface. */
+.e-seg { display: inline-flex; border: 1px solid var(--e-hairline); border-radius: 2px; overflow: hidden; }
+.e-seg__option {
+  appearance: none;
+  border: 0;
+  border-inline-end: 1px solid var(--e-hairline);
+  background: transparent;
+  color: var(--e-bone-dim);
+  font: inherit;
+  font-size: var(--e-text-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.42rem 0.9rem;
+  cursor: pointer;
+}
+.e-seg__option:last-child { border-inline-end: 0; }
+.e-root[lang="ar"] .e-seg__option { letter-spacing: 0; text-transform: none; font-size: var(--e-text-small); }
+.e-seg__option[aria-checked="true"] { background: rgba(223, 168, 96, 0.16); color: var(--e-bone); }
+.e-seg__option:focus-visible { outline: 1px solid var(--e-hairline-strong); outline-offset: -2px; }
+
 /* ---- transitions ------------------------------------------------------- */
 .e-fade { opacity: 0; transition: opacity var(--e-base) var(--e-enter); }
 .e-fade[data-shown="true"] { opacity: 1; }
