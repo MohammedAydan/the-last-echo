@@ -8,6 +8,11 @@ name: Render
 
 on:
   workflow_dispatch:
+    inputs:
+      ambient:
+        description: "Set to linear to capture the ambient both ways from one build"
+        type: string
+        default: ""
   pull_request:
     paths:
       - "packages/game-runtime/src/visuals/**"
@@ -160,6 +165,28 @@ jobs:
           for view in 6 22; do
             pnpm shots -- --from "$view" --to "$view" --ground clipmap --post 1 --prefix "post" 2>&1 | tee "reports/capture-post-$view.txt"
           done
+
+      # The ambient, both readings, from one build: (0.18, 0.17, 0.16) as it is
+      # assigned today, and the same perceptual values decoded to linear. The
+      # code cannot say whether the numbers were meant as perceptual or linear;
+      # two frames from one tree can, because the difference is a factor of six
+      # and a half.
+      - name: Capture the ambient both ways
+        if: github.event_name == 'workflow_dispatch' && inputs.ambient == 'linear'
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --post 0 --prefix ambient-as-assigned 2>&1 | tee reports/capture-ambient-as-assigned.txt
+          pnpm shots -- --from 0 --to 0 --post 0 --query "ambient=linear" --prefix ambient-linear 2>&1 | tee reports/capture-ambient-linear.txt
+          # A pair that is one frame twice passes every check except the one
+          # nobody runs: are these two different things. A query flag the harness
+          # silently ignores produces exactly that, and two identical frames are
+          # the most convincing possible false negative. Byte equality is the
+          # right test: the same frame rendered twice is the same file.
+          if cmp -s reports/giza-ambient-as-assigned-00-spawn.png reports/giza-ambient-linear-00-spawn.png; then
+            echo "::error::the two ambient captures are byte-identical; the comparison is one frame twice and proves nothing"
+            exit 1
+          fi
+          echo "::notice::the two ambient frames differ"
 
       # The same pose at two widths, because that is the one comparison that
       # separates a world-fixed defect from a screen-fixed one. Dashes fixed in

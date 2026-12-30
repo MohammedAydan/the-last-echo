@@ -121,6 +121,9 @@ const keepHud = argument("hud", "0") === "1";
  */
 const hideBody = argument("body", "1") === "0";
 const bodyQuery = hideBody ? "&body=off" : "";
+// An arbitrary extra query string, so a measurement switch can be compared
+// against the shipped path from the same build: `--query "ambient=linear"`.
+const extraQuery = argument("query", "") === "" ? "" : `&${argument("query", "")}`;
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
@@ -255,7 +258,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}${extraQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });

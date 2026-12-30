@@ -176,9 +176,34 @@ export interface LightingHandle {
   dispose(): void;
 }
 
+/**
+ * The ambient, and the question of what its numbers mean.
+ *
+ * `scene.ambientLight` is linear: the shader adds it to the lighting before tone
+ * mapping, with no decode. So (0.18, 0.17, 0.16) is either a perceptual value
+ * that was never converted - in which case the ambient is about six and a half
+ * times brighter than it was meant to be - or it is a linear value that was
+ * chosen as one, in which case it is exactly right. The code cannot say which,
+ * and nobody should have to remember.
+ *
+ * `?ambient=linear` answers it by rendering the other reading: the same
+ * perceptual values decoded to linear, 0.0272 against 0.18. Two frames from one
+ * build, one query string apart, and the difference is large enough that the
+ * eye picks the one the scene was lit around.
+ */
+const AMBIENT_SRGB = [0.18, 0.17, 0.16] as const;
+
+/** sRGB to linear, the transfer function the renderer would apply if it decoded. */
+const toLinear = (value: number): number =>
+  value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+
 /** One shadow-casting sun, one cool sky fill, and filmic tone mapping. */
 export const buildLighting = (app: Application, parent: Entity): LightingHandle => {
-  app.scene.ambientLight = new Color(0.18, 0.17, 0.16);
+  const ambientLinear = typeof window !== "undefined"
+    && new URLSearchParams(window.location.search).get("ambient") === "linear";
+  app.scene.ambientLight = ambientLinear
+    ? new Color(toLinear(AMBIENT_SRGB[0]), toLinear(AMBIENT_SRGB[1]), toLinear(AMBIENT_SRGB[2]))
+    : new Color(AMBIENT_SRGB[0], AMBIENT_SRGB[1], AMBIENT_SRGB[2]);
 
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
