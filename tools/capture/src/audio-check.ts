@@ -39,13 +39,29 @@ interface ProbeMeasurement {
  * reporting that time passed.
  */
 let phase = "startup";
-const WATCHDOG_MS = 120_000;
-const watchdog = setTimeout(() => {
-  console.error(`STALLED in "${phase}" after ${WATCHDOG_MS / 1000} s; the browser call never returned.`);
-  console.error(`console errors so far: ${"see the log above"}`);
-  process.exit(1);
-}, WATCHDOG_MS);
-watchdog.unref();
+const WATCHDOG_MS = 180_000;
+let watchdog: ReturnType<typeof setTimeout> | undefined;
+/**
+ * Re-arm the watchdog. It used to be one timer for the whole run, so a stall
+ * could only ever name the phase the run was in when the total budget ran out -
+ * and a phase that legitimately takes a minute on a slow runner looked the same
+ * as one that had hung. Every phase now gets its own budget, and the message
+ * names the phase that stopped moving.
+ */
+const armWatchdog = (): void => {
+  if (watchdog !== undefined) clearTimeout(watchdog);
+  watchdog = setTimeout(() => {
+    console.error(`STALLED in "${phase}" after ${WATCHDOG_MS / 1000} s of no progress; the browser call never returned.`);
+    console.error(`console errors so far: ${"see the log above"}`);
+    process.exit(1);
+  }, WATCHDOG_MS);
+  watchdog.unref();
+};
+const setPhase = (next: string): void => {
+  phase = next;
+  armWatchdog();
+};
+armWatchdog();
 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
@@ -59,57 +75,74 @@ const main = async (): Promise<void> => {
 
   const failures: string[] = [];
   try {
-    phase = "navigate";
+    setPhase("navigate");
     await page.goto(`${DEFAULT_URL}?capture=1&level=test/TEST_COURSE.level.json`, { waitUntil: "domcontentloaded" });
-    phase = "boot to ready";
+    setPhase("boot to ready");
     const bootMs = await waitForReady(page);
     console.log(`boot to ready: ${bootMs} ms`);
-    phase = "wait for __ECHO_AUDIO__";
+    setPhase("wait for __ECHO_AUDIO__");
     await page.waitForFunction(() => window.__ECHO_AUDIO__ !== undefined, undefined, { timeout: 15_000 });
 
-    phase = "unlock the audio context";
+    setPhase("unlock the audio context");
     await page.evaluate(async () => {
       await window.__ECHO_AUDIO__!.unlock();
     });
-    phase = "wait for six decoded assets";
-    await page.waitForFunction(() => (window.__ECHO_AUDIO__?.snapshot().decodedAssets ?? 0) >= 6, undefined, {
-      timeout: 20_000,
-    });
+    // Wait for the whole decode set, not for six of it. The probe phase below
+    // renders its own audio in an OfflineAudioContext, and doing that while the
+    // runtime was still decoding the other 180 assets put both on one thread:
+    // the phase that takes about ten seconds here ran past two minutes on a
+    // runner and the watchdog called it a stall. Settling first costs a few
+    // seconds and makes the measurement phase's cost predictable.
+    setPhase("wait for the decode set to settle");
+    try {
+      await page.waitForFunction(
+        () => {
+          const snapshot = window.__ECHO_AUDIO__?.snapshot();
+          if (snapshot === undefined) return false;
+          const decoded = snapshot.decodedAssets ?? 0;
+          const pending = snapshot.undecodedAssets?.length ?? 0;
+          return decoded >= 6 && pending === 0;
+        },
+        undefined,
+        { timeout: 60_000 },
+      );
+    } catch {
+      const pending = await page.evaluate(() => window.__ECHO_AUDIO__?.snapshot().undecodedAssets?.length ?? 0);
+      console.warn(`decode set did not settle in 60 s; ${pending} assets still undecoded, measuring anyway`);
+    }
 
-    phase = "read the audio snapshot";
+    setPhase("read the audio snapshot");
     const state = await page.evaluate(() => window.__ECHO_AUDIO__!.snapshot());
 
     // 1. Offline render: every core sound must produce signal, and the model
     //    must make a far sound quieter than a near one, and a wall duller.
-    phase = "offline probes";
     // The probe list is passed in rather than written into the closure: this
     // function is serialised and run in the page, so a module constant would
     // not be there. The list itself lives in audio-probe-assets.ts, where a
     // unit test can check every id against the runtime registry.
-    const probes = await page.evaluate(
-      async (specs: {
-        single: readonly ProbeSpec[];
-        distance: readonly ProbeSpec[];
-        occlusion: readonly ProbeSpec[];
-        reverb: readonly ProbeSpec[];
-      }): Promise<{
-        single: readonly ProbeMeasurement[];
-        distance: readonly ProbeMeasurement[];
-        occlusion: readonly ProbeMeasurement[];
-        reverb: readonly ProbeMeasurement[];
-      }> => {
-        const audio = window.__ECHO_AUDIO__!;
-        const single = await audio.probe(specs.single);
-        const distance = await audio.probe(specs.distance);
-        const occlusion = await audio.probe(specs.occlusion);
-        const reverb = await audio.probe(specs.reverb);
-        return { single, distance, occlusion, reverb };
-      },
-      { single: SINGLE_PROBES, distance: DISTANCE_PROBES, occlusion: OCCLUSION_PROBES, reverb: REVERB_PROBES },
-    );
+    //
+    // One call per group, so a stall names the group and the log carries how
+    // long each took.
+    const runGroup = async (group: string, specs: readonly ProbeSpec[]): Promise<readonly ProbeMeasurement[]> => {
+      setPhase(`offline probes: ${group}`);
+      const startedAt = Date.now();
+      const measured = await page.evaluate(
+        async (requests: readonly ProbeSpec[]): Promise<readonly ProbeMeasurement[]> =>
+          window.__ECHO_AUDIO__!.probe(requests),
+        specs,
+      );
+      console.log(`probe group "${group}": ${measured.length} assets in ${Date.now() - startedAt} ms`);
+      return measured;
+    };
+
+    const single = await runGroup("single", SINGLE_PROBES);
+    const distance = await runGroup("distance", DISTANCE_PROBES);
+    const occlusion = await runGroup("occlusion", OCCLUSION_PROBES);
+    const reverb = await runGroup("reverb", REVERB_PROBES);
+    const probes = { single, distance, occlusion, reverb };
 
     // 2. Live bus: play events on the running graph and measure the master.
-    phase = "live measurement";
+    setPhase("live measurement");
     const live = await page.evaluate(async () => {
       const audio = window.__ECHO_AUDIO__!;
       const before = audio.snapshot().eventsPlayed;
@@ -135,7 +168,7 @@ const main = async (): Promise<void> => {
     });
 
     // 3. A real walk: footsteps must reach the audio system from the player.
-    phase = "walk and listen";
+    setPhase("walk and listen");
     await page.keyboard.down("KeyW");
     await page.waitForTimeout(2500);
     await page.keyboard.up("KeyW");
@@ -146,7 +179,7 @@ const main = async (): Promise<void> => {
     const walkSteps = afterWalk.lastEvents.filter((event) => event.eventId.startsWith("audio.step."));
     const surfaces = [...new Set(walkSteps.map((event) => event.eventId.replace("audio.step.", "")))];
 
-    phase = "screenshot";
+    setPhase("screenshot");
     await page.screenshot({ path: resolve(REPORTS_DIR, "audio-check.png") });
 
     const summary = {
