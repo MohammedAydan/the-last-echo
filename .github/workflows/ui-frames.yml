@@ -58,6 +58,18 @@ jobs:
           pnpm ui:shots -- --loading 1 --level giza/GIZA_FIELD_BASE.level.json \
             --delay 6000 --prefix "giza" 2>&1 | tee reports/ui-loading.txt
 
+      # The dash shortlist: name the draws that own the bright band along the
+      # bottom of the paused frame. It is a row of marks, not one pixel - the
+      # band spans x 505 to 1446 and it moves between runs, so this probes a
+      # grid across it in the same frame it names, on the level the band was
+      # measured on. Without --level the capture is a different camera entirely.
+      - name: Name the draws that own the dash band
+        run: |
+          set -euo pipefail
+          pnpm ui:shots -- --level giza/GIZA_FIELD_BASE.level.json \
+            --screens paused --prefix dashprobe --pixels "510,826;580,826;650,826;720,826;790,826;860,826;930,826;1000,826;1070,826;1140,826;1210,826;1280,826;1350,826;1420,826;510,831;580,831;650,831;720,831;790,831;860,831;930,831;1000,831;1070,831;1140,831;1210,831;1280,831;1350,831;1420,831;510,836;580,836;650,836;720,836;790,836;860,836;930,836;1000,836;1070,836;1140,836;1210,836;1280,836;1350,836;1420,836;510,841;580,841;650,841;720,841;790,841;860,841;930,841;1000,841;1070,841;1140,841;1210,841;1280,841;1350,841;1420,841" \
+            2>&1 | tee reports/capture-dashprobe.txt
+
       # The HUD needs a level with interactables and dialogue in front of the
       # camera; the puzzle level is the one that has them.
       - name: HUD on the puzzle level
