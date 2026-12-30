@@ -28,6 +28,17 @@ const ALLOWED: Readonly<Record<UiScreen, readonly UiScreen[]>> = {
   error: ["loading"],
 };
 
+/**
+ * Which screens dim the world behind themselves.
+ *
+ * It is a rule rather than a line in the renderer because the scrim is a layer
+ * with an owner: whoever appends it has to take it away. The renderer appends one
+ * for these screens and owns every layer it appends; a screen that is not here
+ * must leave nothing behind it, and the capture asserts that on the frame.
+ */
+export const screenHasScrim = (screen: UiScreen): boolean =>
+  screen === "menu" || screen === "paused" || screen === "settings";
+
 export const canTransition = (from: UiScreen, to: UiScreen): boolean => ALLOWED[from].includes(to);
 
 export type UiEvent =
