@@ -170,6 +170,15 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // pitched camera is not the same thing as a player looking down, so the pitch
   // goes through the same setEye the runtime uses.
   { name: "25-look-down", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 0.1, 3], pitch: -60 },
+  // First person, looking down, in four steps. The body's own arms are drawn in
+  // first person and damped rather than hidden; these poses exist to see where
+  // the wrist enters the frame and whether the shoulder end reads as a cut-off
+  // tube. Level gaze is the control: the design says nothing of the player is
+  // visible there, and one frame settles whether that still holds.
+  { name: "33-fp-level", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: 0 },
+  { name: "34-fp-down-40", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -40 },
+  { name: "35-fp-down-60", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -60 },
+  { name: "36-fp-down-80", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -80 },
   { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
   { name: "03-pit-edge", at: [11.5, 0.0], eyeAbove: 1.7, lookAt: [12, -2.2, 7], pitch: -19 },
   { name: "04-pit-floor", at: [15, 9.5], eyeAbove: 1.7, lookAt: [7, -1.6, 3.5], pitch: -4 },
