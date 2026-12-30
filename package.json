@@ -66,7 +66,8 @@
     "placement:audit": "tsx tools/placement/src/audit.ts",
     "build:prop-bounds": "tsx tools/assets/src/build-prop-bounds.ts",
     "bake:far-ground": "tsx tools/bake/src/far-ground.ts",
-    "check:far-ground": "tsx tools/bake/src/far-ground.ts --check"
+    "check:far-ground": "tsx tools/bake/src/far-ground.ts --check",
+    "far-ground:density": "tsx tools/bake/src/far-ground-density.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
