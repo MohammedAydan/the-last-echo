@@ -130,15 +130,17 @@ jobs:
           pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --width 1600 --height 900 --prefix arrival 2>&1 | tee reports/capture-arrival-1600.txt
           pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --width 1024 --height 576 --prefix arrival-small 2>&1 | tee reports/capture-arrival-1024.txt
 
-      # The arrival pose with the player's own body hidden. Same camera, same
+      # The arrival pose with the player's own figure hidden. Same camera, same
       # build, one entity removed: whatever disappears from the pair was the
       # figure, and whatever stays belongs to the scene. The first-person frames
       # showed a slab of white cloth in the left third and two forearms at
       # enormous scale, and a frame cannot say which of those the body owns.
+      # `?body=off` hides the figure only; `?player=off` would remove the runtime
+      # and with it the camera control, and the pair would differ by viewpoint too.
       - name: Capture the arrival pose with the body hidden
         run: |
           set -euo pipefail
-          pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --width 1600 --height 900 --player 0 --prefix arrival-noplayer 2>&1 | tee reports/capture-arrival-noplayer.txt
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --width 1600 --height 900 --body 0 --prefix arrival-bodyoff 2>&1 | tee reports/capture-arrival-bodyoff.txt
 
       # The spawn pose at two widths. The dashes on the near ground are a row at
       # about 3.1 m ahead and nobody has established whether that row is fixed on
@@ -199,7 +201,7 @@ jobs:
       - name: Assert the frames exist
         run: |
           set -eu
-          for frame in reports/arrival-hud-01-arrival.png reports/arrival-noplayer-01-arrival.png reports/spawn-1280-00-spawn.png reports/spawn-1920-00-spawn.png reports/arrival-01-arrival.png reports/arrival-small-01-arrival.png reports/player-03-third-walking.png reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
+          for frame in reports/arrival-hud-01-arrival.png reports/arrival-bodyoff-01-arrival.png reports/spawn-1280-00-spawn.png reports/spawn-1920-00-spawn.png reports/arrival-01-arrival.png reports/arrival-small-01-arrival.png reports/player-03-third-walking.png reports/giza-03-pit-edge.png reports/giza-06-camp-wide.png reports/giza-07-tents.png reports/giza-19-wall-close.png reports/giza-20-wall-from-rim.png reports/giza-22-broom.png reports/giza-23-broom-from-rim.png reports/giza-24-sandbag-row.png; do
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done

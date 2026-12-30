@@ -108,16 +108,19 @@ const postQuery = flag("post") ? "&post=1" : "";
  */
 const keepHud = argument("hud", "0") === "1";
 /**
- * Hide the player's own body, keeping the camera where it was asked to stand.
+ * Hide the player's own figure, keeping the camera exactly where it was asked to
+ * stand.
  *
- * A first-person frame that shows a slab of white cloth or two enormous
- * forearms has two possible owners: the figure's own body, or something in the
- * scene behind it. --player 0 removes the first of those, so the same viewpoint
- * with and without the body separates them. It hides the body entity rather
- * than switching the view mode, because the camera is the thing being judged
- * and it must not move between the pair.
+ * A first-person frame that shows a slab of white cloth or two enormous forearms
+ * has two possible owners: the figure's own body, or something in the scene
+ * behind it. One frame cannot say which, and the pair can only separate them if
+ * the camera does not move between the two. `?body=off` hides the body entity
+ * and leaves the runtime, and with it the camera control, in place. `?player=off`
+ * is not that: it removes the runtime, so the frames would differ by viewpoint as
+ * well as by body.
  */
-const hidePlayer = argument("player", "1") === "0";
+const hideBody = argument("body", "1") === "0";
+const bodyQuery = hideBody ? "&body=off" : "";
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
@@ -231,7 +234,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
@@ -251,17 +254,19 @@ const main = async (): Promise<void> => {
       }
     }, keepHud);
 
-    // The player's body, if this frame is a control. The body is posed every
-    // frame from the controller and only its transform is written, so hiding it
-    // once here survives the whole run.
-    const playerBody = await page.evaluate((hide) => {
+    // Whether the body really is hidden, read from the entity rather than from
+    // the query string. A control that quietly kept the figure would look like
+    // a scene problem in the pair, which is the opposite of its job.
+    const bodyState = await page.evaluate(() => {
       const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       const body = app?.root?.findByName?.("player-body");
-      if (body === undefined || body === null) return { hidden: false, found: false };
-      if (hide) body.enabled = false;
-      return { hidden: hide, found: true };
-    }, hidePlayer);
-    console.log(`player body: ${JSON.stringify(playerBody)}`);
+      return {
+        query: new URLSearchParams(location.search).get("body"),
+        found: body !== undefined && body !== null,
+        enabled: body?.enabled ?? null,
+      };
+    });
+    console.log(`player body: ${JSON.stringify(bodyState)}`);
 
     // Which pipeline this page is actually running.
     //
