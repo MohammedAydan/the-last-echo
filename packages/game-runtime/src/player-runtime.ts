@@ -22,7 +22,7 @@ import {
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
-import { climbExit, structureColliders, supersededColliders, temporaryAccess, wallColliders } from "@echo/support";
+import { climbExit, propBoxColliders, restingY, structureColliders, supersededColliders, temporaryAccess, wallColliders } from "@echo/support";
 import { createPlayerBody, type PlayerBody } from "./visuals/player-body.js";
 
 /**
@@ -146,13 +146,33 @@ export const createPlayerRuntime = (options: {
     max: box.max,
     surface: "stone" as const,
   }));
+  // Props are colliders too, from the size each asset's GLB was measured at by
+  // `build:prop-bounds` and carried on its registry entry. The base of a prop is
+  // the surface it stands on, not the manifest's y, which is an offset above it:
+  // the same rule the renderer places them by.
+  const propCollision = propBoxColliders(
+    level.entities.map((entity) => ({
+      id: entity.id,
+      assetId: entity.asset.assetId,
+      position: [
+        entity.position[0],
+        restingY(entity.position[1], ground(entity.position[0], entity.position[2])),
+        entity.position[2],
+      ] as const,
+      yaw: entity.yaw,
+      scale: entity.scale ?? 1,
+      ...(entity.asset.source !== "file" || entity.asset.bounds === undefined ? {} : { bounds: entity.asset.bounds }),
+      ...(entity.asset.source !== "file" || entity.asset.boundsCentre === undefined ? {} : { boundsCentre: entity.asset.boundsCentre }),
+    })),
+  );
+
   // The colliders are obstacles: the level's structures, whatever the manifest
   // still authors that no structure describes, the walls of every cut, and the
   // temporary way in. The one shape that is not an obstacle is a heap: a spoil
   // slope is ground you can climb, and it is passed as a ramp rather than as a
   // box that would make it a wall.
   const world = new CollisionWorld(
-    [...structureCollision.boxes, ...authored, ...walls, ...access],
+    [...structureCollision.boxes, ...propCollision.boxes, ...authored, ...walls, ...access],
     ground,
     surface,
     { ramps: structureCollision.ramps },
