@@ -14,7 +14,21 @@ import type { MaterialLibrary } from "./materials.js";
 import { isTwoSetGround, setSurfaceMetres } from "./materials.js";
 import { groundMacroTone } from "./ground-tone.js";
 
-export const SUN_AZIMUTH_DEG = 14;
+/**
+ * Where the sun stands, in the compass the skyline established: +Z is north,
+ * +X is east, and the azimuth is degrees clockwise from north.
+ *
+ * 117 degrees is the December sunrise at Giza, and it is the reason the scene
+ * reads the way it does. The pyramids stand at 273 to 338 from the spawn, so a
+ * sun at 117 is behind the player and their stone is lit; the sun that was here
+ * before, 14, sat behind them and turned the one thing the site is famous for
+ * into a dark silhouette. It was also impossible: at 22 degrees of elevation
+ * the sun is never north-north-east at Giza, at any hour of any month.
+ *
+ * The cost is that the opening view is front-lit, and the sun's own warmth is
+ * on the player's back rather than in the frame.
+ */
+export const SUN_AZIMUTH_DEG = 117;
 export const SUN_ELEVATION_DEG = 22;
 /**
  * How far the sun's shadow map reaches, in metres.
