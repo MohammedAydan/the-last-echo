@@ -26,9 +26,12 @@ export interface ClothUvScale {
 }
 
 export const CLOTH_UV_SCALE: readonly ClothUvScale[] = [
-  // 0.541 / 0.269 = 2.0. One repeat covers half a metre of tent, twice the swatch,
-  // so the yarns render at 2.2 x 3.1 mm instead of 1.1 x 1.6.
-  { asset: "prop.tent.bell", material: "mat.fabric.canvas_01", metresPerTile: 0.541 },
+  // 0.5593 / 0.269 = 2.08. Measured on the asset as it stands after the rebuild
+  // of 30 Dec: 24.21 m2 of canvas over 77.40 m2 of UV island, both panels that
+  // bind the material. The 0.541 this row carried was the same measurement on the
+  // pre-rebuild mesh, 3% coarser, and it left the canvas landing at 0.278 m per
+  // repeat instead of the swatch.
+  { asset: "prop.tent.bell", material: "mat.fabric.canvas_01", metresPerTile: 0.5593 },
   // 1.125 / 0.269 = 4.2, the worst surface in the level and the one a player
   // stands inside: the lining's UVs are five times coarser than the swatch.
   { asset: "prop.tent.bell", material: "mat.fabric.canvas_lining", metresPerTile: 1.125 },
