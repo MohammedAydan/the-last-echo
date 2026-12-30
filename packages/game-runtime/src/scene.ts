@@ -27,6 +27,7 @@ import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
+import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
@@ -172,7 +173,7 @@ const FAR_TILE_METRES = 12;
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
 /** A PBR set adopted onto a copy of the procedural sand material. */
-const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: string): GroundSurface => {
+const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: GroundKind): GroundSurface => {
   const material = base.clone();
   adoptMaps(material, maps);
   return { kind, material, tileMetres };
@@ -293,7 +294,15 @@ export const buildScene = (
   // be, so the tint is (1.00, 1.27, 1.71).
   tintAdopted(materials.sandCut, [1, 1.27, 1.71]);
   tintAdopted(materials.sandCutBox, [1, 1.27, 1.71]);
-  tintAdopted(materials.strata, [1, 1.27, 1.71]);
+  // NOT the strata: its palette is already where the cut needed to be. The five
+  // bed colours average (0.586, 0.525, 0.441) in sRGB - saturation 0.25, luminance
+  // 0.247, which is the target this tint exists to reach. Multiplying them by the
+  // cut's blue lift turned them into (0.586, 0.586, 0.565): saturation 0.04, a pale
+  // neutral grey. In the composed frames that is the pale band along the pit rim
+  // and the trench edges that reads as ice, and it measured 0.07 saturation against
+  // the sand's 0.42 - the only surfaces in either frame that were not warm. The tint
+  // was derived from the cut scan's mean and applied to a material with a different
+  // mean, which is the same defect as copying a map without its companions.
   // The pit floor is its own surface: dirt that has been dug, walked on and
   // swept, and darker than the sand it came out of because it is compacted and
   // holds its moisture. The second pass is the same scan turned ninety degrees,
@@ -333,7 +342,8 @@ export const buildScene = (
   // (1.164, 1.014, 0.918), which leaves the apron 14% below the sand in luminance
   // at the sand's own hue - gravel, not concrete.
   tintAdopted(gravel.material, [1.164, 1.014, 0.918]);
-  const mud = groundSet(materials.sand, materialOverrides.mud, 1.5, "mud");
+  // No mud set: no reachable ground kind produces it, so GroundKind does not admit
+  // it and there is nothing here to build. The takes stay in the library.
   const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
   // The clearing's soil is the second set of the plateau's own material, not a
   // surface of its own, so its metres have to be set here: blendGroundSets copies
@@ -350,7 +360,7 @@ export const buildScene = (
   const groundSets = {
     ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
     gravel,
-    mud,
+    // No mud set: no reachable ground kind produces it (see GROUND_KINDS).
     dust,
   } as const;
   // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
