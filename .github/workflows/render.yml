@@ -77,6 +77,13 @@ jobs:
       # which stood as a stool for weeks because no frame looked at it. They run in one job so the
       # artifact holds the whole set and the user sees the pit, the camp and the
       # tents in one message rather than three.
+      # The cost probe records the pose it actually drew (spawn, edge or
+      # unknown) and the row merge's state at the shutter, so an artifact says
+      # what was on screen rather than what the code intended.
+      #
+      # It measures one pose. The edge pose would be a second invocation with
+      # its own --out and twenty more minutes of software rasteriser, so it runs
+      # on request only - do not add it back for completeness.
       - name: Capture the viewpoints
         run: |
           set -euo pipefail
