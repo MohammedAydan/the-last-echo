@@ -144,9 +144,15 @@ const main = async (): Promise<void> => {
     console.log(`ready in ${bootMs} ms`);
     await page.waitForTimeout(1200);
     await page.evaluate(() => document.fonts.ready);
-    // The player runtime is exposed after the app reports ready; a pose taken
-    // before it exists has no ground function to derive an eye from.
-    await page.waitForFunction(() => (window as unknown as Record<string, unknown>)["__ECHO_PLAYER__"] !== undefined, undefined, { timeout: 30_000 });
+    // A pose needs the player runtime, and only a pose does: a failed boot has
+    // no player and its error screen still has to be photographable.
+    if (viewpointName !== "" || (from !== "" && look !== "")) {
+      await page.waitForFunction(
+        () => (window as unknown as Record<string, unknown>)["__ECHO_PLAYER__"] !== undefined,
+        undefined,
+        { timeout: 30_000 },
+      );
+    }
     if (viewpointName !== "") {
       if (viewpoint === undefined) {
         throw new Error(`no viewpoint named ${viewpointName}; the set has ${VIEWPOINTS.length}`);

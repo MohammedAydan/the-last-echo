@@ -17,6 +17,7 @@ import {
   createPauseScreen,
   createSettingsScreen,
   createTitleScreen,
+  createErrorScreen,
   createScrim,
   directionOf,
   initialUiState,
@@ -66,6 +67,14 @@ export interface UiRuntime {
   setLoading(step: string, progress: number | null): void;
   readonly hud: HudScreen;
   setLocale(locale: "ar" | "en"): void;
+  /** Whether there is a save to continue, asked of the save runtime. */
+  setHasSave(hasSave: boolean): void;
+  /**
+   * The screen a failed boot lands on, in the player's language. `kind` picks
+   * the string; the detail lines are kept as they came, because they are the
+   * report and translating a stack trace helps nobody.
+   */
+  showError(kind: "runtime" | "validation", lines: readonly string[]): void;
   /**
    * The HUD readings, from the runtime's own state. Nothing here is invented:
    * a value the runtime does not have is an empty reading, and an empty reading
@@ -73,7 +82,7 @@ export interface UiRuntime {
    */
   setHud(readings: {
     readonly recorder: string | null;
-    readonly bearingDegrees: number;
+    readonly bearingDegrees: number | null;
     readonly clipsHeld: number | null;
     readonly clipsCapacity: number | null;
     readonly echoMs: number | null;
@@ -87,7 +96,29 @@ const loadSettings = (doc: Document): UiSettings => {
     const raw = doc.defaultView?.localStorage.getItem(STORAGE_KEY);
     if (raw === null || raw === undefined) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<UiSettings>;
-    return { ...DEFAULT_SETTINGS, ...parsed };
+    // Stored settings are data, and data can be stale or corrupt: a uiScale of
+    // 99 scales the interface to nothing readable and a locale of "fr" makes the
+    // string table undefined and throws on the next lookup. Every field is
+    // checked against the same bounds the controls offer, and anything else
+    // falls back to the default.
+    const merged = { ...DEFAULT_SETTINGS, ...parsed } as UiSettings;
+    const unit = (value: unknown, fallback: number): number =>
+      typeof value === "number" && Number.isFinite(value) ? Math.min(1.6, Math.max(0, value)) : fallback;
+    const flag = (value: unknown, fallback: boolean): boolean =>
+      typeof value === "boolean" ? value : fallback;
+    return {
+      master: unit(merged.master, DEFAULT_SETTINGS.master),
+      footsteps: unit(merged.footsteps, DEFAULT_SETTINGS.footsteps),
+      music: unit(merged.music, DEFAULT_SETTINGS.music),
+      sensitivity: Math.min(2.5, Math.max(0.2, unit(merged.sensitivity, DEFAULT_SETTINGS.sensitivity))),
+      invertY: flag(merged.invertY, DEFAULT_SETTINGS.invertY),
+      subtitles: flag(merged.subtitles, DEFAULT_SETTINGS.subtitles),
+      subtitleSize: Math.min(1.6, Math.max(0.8, unit(merged.subtitleSize, DEFAULT_SETTINGS.subtitleSize))),
+      locale: merged.locale === "en" || merged.locale === "ar" ? merged.locale : DEFAULT_SETTINGS.locale,
+      uiScale: Math.min(1.6, Math.max(0.8, unit(merged.uiScale, DEFAULT_SETTINGS.uiScale))),
+      reduceMotion: flag(merged.reduceMotion, DEFAULT_SETTINGS.reduceMotion),
+      highContrast: flag(merged.highContrast, DEFAULT_SETTINGS.highContrast),
+    };
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -124,6 +155,8 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     options.onSettingsChange(settings);
   };
 
+  let hasSave = false;
+  let errorState: { readonly kind: "runtime" | "validation"; readonly lines: readonly string[] } | null = null;
   let loading: LoadingScreen | null = null;
   let current: Screen | null = null;
   const t = (): UiStrings => strings[settings.locale];
@@ -170,8 +203,10 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     hud.echo.setLabel(t().hudEcho);
     hud.echo.setValue(readings.echoMs === null ? "—" : `${String(Math.round(readings.echoMs))} ${t().millis}`);
     hud.bearing.setLabel(t().hudBearing);
-    const degrees = Math.round((((readings.bearingDegrees % 360) + 360) % 360));
-    hud.bearing.setValue(`${String(degrees).padStart(3, "0")}° ${cardinal(degrees)}`);
+    const degrees = Math.round((((readings.bearingDegrees ?? 0) % 360) + 360) % 360);
+    hud.bearing.setValue(
+      readings.bearingDegrees === null ? "—" : `${String(degrees).padStart(3, "0")}° ${cardinal(degrees)}`,
+    );
   };
 
   const clear = (): void => {
@@ -211,13 +246,13 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
       });
       current = title;
       root.append(title.element);
-      title.setHasSave(false);
+      title.setHasSave(hasSave);
       return;
     }
     if (screen === "menu") {
       const menu = createMenuScreen(doc, {
         strings: t(),
-        hasSave: false,
+        hasSave,
         onSelect: (id) => {
           if (id === "settings") dispatch({ type: "openSettings" });
           else if (id === "back") dispatch({ type: "closeMenu" });
@@ -241,6 +276,20 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
       current = pause;
       root.append(pause.element);
       pause.focus();
+      return;
+    }
+    if (screen === "error") {
+      const detail = errorState;
+      const errorScreen = createErrorScreen(doc, {
+        strings: t(),
+        title: t()[detail?.kind === "validation" ? "errorValidation" : "errorRuntime"],
+        lines: detail?.lines ?? [],
+        onRetry: () => {
+          doc.defaultView?.location.reload();
+        },
+      });
+      current = errorScreen;
+      root.append(errorScreen.element);
       return;
     }
     if (screen === "settings") {
@@ -300,6 +349,22 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     },
     setLoading: (step: string, progress: number | null) => loading?.setStep(step, progress),
     setHud,
+    showError: (kind: "runtime" | "validation", lines: readonly string[]) => {
+      errorState = { kind, lines };
+      dispatch({ type: "failed" });
+      // The loading state is the only one that may fail, and a screen that has
+      // already moved on must still be able to show this.
+      if (state.screen !== "error") {
+        state = { ...state, screen: "error" };
+        render();
+      }
+    },
+    setHasSave: (next: boolean) => {
+      hasSave = next;
+      // The title and the menu are built from it, so they are rebuilt when it
+      // changes rather than being drawn once with a guess.
+      if (state.screen === "title" || state.screen === "menu") render();
+    },
     setLocale: (locale: "ar" | "en") => {
       settings = { ...settings, locale };
       persist();
@@ -318,6 +383,18 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     },
     setLoading: (step: string, progress: number | null) => loading?.setStep(step, progress),
     setHud,
+    showError: (kind: "runtime" | "validation", lines: readonly string[]) => {
+      errorState = { kind, lines };
+      dispatch({ type: "failed" });
+      if (state.screen !== "error") {
+        state = { ...state, screen: "error" };
+        render();
+      }
+    },
+    setHasSave: (next: boolean) => {
+      hasSave = next;
+      if (state.screen === "title" || state.screen === "menu") render();
+    },
     hud,
     setLocale: (locale: "ar" | "en") => {
       settings = { ...settings, locale };

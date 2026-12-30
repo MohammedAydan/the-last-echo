@@ -19,20 +19,6 @@
         letter-spacing: 0.02em;
         pointer-events: none;
       }
-      #echo-error {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        align-content: center;
-        gap: 12px;
-        padding: 48px;
-        background: rgba(10, 8, 6, 0.94);
-        color: #e8ddc6;
-        font-family: system-ui, sans-serif;
-      }
-      #echo-error[hidden] { display: none; }
-      #echo-error h1 { margin: 0; font-size: 20px; font-weight: 600; }
-      #echo-error ul { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.6; }
 
 #echo-prompt {
   position: fixed;
