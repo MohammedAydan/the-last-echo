@@ -1588,6 +1588,162 @@
       "yaw": 37,
       "scale": 1,
       "interactive": false
+    },
+    {
+      "id": "lantern_table_01",
+      "asset": "prop.lantern.metal_01",
+      "position": [
+        -1.15,
+        0.92,
+        12.3
+      ],
+      "yaw": 24,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "lantern_tent_a",
+      "asset": "prop.lantern.metal_01",
+      "position": [
+        -5.85,
+        0,
+        9.1
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "lantern_trench",
+      "asset": "prop.lantern.metal_01",
+      "position": [
+        4.4,
+        0,
+        0.15
+      ],
+      "yaw": 12,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "crate_period_01",
+      "asset": "prop.crate.wooden_01",
+      "position": [
+        -3.1,
+        0,
+        13.7
+      ],
+      "yaw": 21,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "bucket_01",
+      "asset": "prop.bucket.wooden_01",
+      "position": [
+        0.7,
+        0,
+        11.2
+      ],
+      "yaw": 30,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "bucket_02",
+      "asset": "prop.bucket.wooden_01",
+      "position": [
+        2.5,
+        0,
+        6.3
+      ],
+      "yaw": 74,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "chair_01",
+      "asset": "prop.stool.folding_01",
+      "position": [
+        -2.6,
+        0,
+        11.2
+      ],
+      "yaw": 148,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "chair_02",
+      "asset": "prop.stool.folding_01",
+      "position": [
+        -0.7,
+        0,
+        10.8
+      ],
+      "yaw": 196,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "broom_01",
+      "asset": "prop.broom.wooden_01",
+      "position": [
+        -5.4,
+        0,
+        11.6
+      ],
+      "yaw": 35,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "stones_spoil_01",
+      "asset": "env.rock.namaqualand_boulder_02",
+      "position": [
+        24.5,
+        0,
+        14.2
+      ],
+      "yaw": 15,
+      "scale": 0.35,
+      "interactive": false
+    },
+    {
+      "id": "stones_spoil_02",
+      "asset": "env.rock.namaqualand_boulder_02",
+      "position": [
+        25.2,
+        0,
+        15.6
+      ],
+      "yaw": 80,
+      "scale": 0.35,
+      "interactive": false
+    },
+    {
+      "id": "stones_camp_01",
+      "asset": "env.rock.namaqualand_boulder_02",
+      "position": [
+        -9.4,
+        0,
+        13.2
+      ],
+      "yaw": 120,
+      "scale": 0.35,
+      "interactive": false
+    },
+    {
+      "id": "rope_coil_01",
+      "asset": "prop.rope.coil_01",
+      "position": [
+        18.4,
+        0,
+        0.1
+      ],
+      "yaw": 35,
+      "scale": 1,
+      "interactive": false
     }
   ],
   "structures": [

@@ -6,7 +6,7 @@
     {
       "id": "lantern_table_01",
       "library": "Lantern_01",
-      "asset": "prop.lantern.hurricane_01",
+      "asset": "prop.lantern.metal_01",
       "position": [
         -1.15,
         0.92,
@@ -19,7 +19,7 @@
     {
       "id": "lantern_tent_a",
       "library": "Lantern_01",
-      "asset": "prop.lantern.hurricane_01",
+      "asset": "prop.lantern.metal_01",
       "position": [
         -5.85,
         0,
@@ -32,11 +32,11 @@
     {
       "id": "lantern_trench",
       "library": "Lantern_01",
-      "asset": "prop.lantern.hurricane_01",
+      "asset": "prop.lantern.metal_01",
       "position": [
         4.4,
         0,
-        0.6
+        0.15
       ],
       "yaw": 12,
       "scale": 1,
@@ -45,7 +45,7 @@
     {
       "id": "crate_period_01",
       "library": "crate_period",
-      "asset": "prop.crate.period_01",
+      "asset": "prop.crate.wooden_01",
       "position": [
         -3.1,
         0,
@@ -97,7 +97,7 @@
     {
       "id": "bucket_01",
       "library": "bucket",
-      "asset": "prop.bucket.metal_01",
+      "asset": "prop.bucket.wooden_01",
       "position": [
         0.7,
         0,
@@ -110,15 +110,15 @@
     {
       "id": "bucket_02",
       "library": "bucket",
-      "asset": "prop.bucket.metal_01",
+      "asset": "prop.bucket.wooden_01",
       "position": [
         2.5,
         0,
-        9.4
+        6.3
       ],
       "yaw": 74,
       "scale": 1,
-      "note": "Second bucket by the cut."
+      "note": "On the trench's south apron, not inside it: the authored spot was on the floor and the surface there is the wall band."
     },
     {
       "id": "basket_01",
@@ -149,7 +149,7 @@
     {
       "id": "chair_01",
       "library": "chair",
-      "asset": "prop.chair.folding_01",
+      "asset": "prop.stool.folding_01",
       "position": [
         -2.6,
         0,
@@ -162,7 +162,7 @@
     {
       "id": "chair_02",
       "library": "chair",
-      "asset": "prop.chair.folding_01",
+      "asset": "prop.stool.folding_01",
       "position": [
         -0.7,
         0,
@@ -188,7 +188,7 @@
     {
       "id": "broom_01",
       "library": "broom",
-      "asset": "prop.broom.bristle_01",
+      "asset": "prop.broom.wooden_01",
       "position": [
         -5.4,
         0,
@@ -318,40 +318,40 @@
     {
       "id": "stones_spoil_01",
       "library": "stone_01",
-      "asset": "env.rock.small_01",
+      "asset": "env.rock.namaqualand_boulder_02",
       "position": [
-        20.2,
+        24.5,
         0,
-        13.4
+        14.2
       ],
       "yaw": 15,
-      "scale": 1,
+      "scale": 0.35,
       "note": "Rubble spilling off the spoil."
     },
     {
       "id": "stones_spoil_02",
       "library": "stone_01",
-      "asset": "env.rock.small_01",
+      "asset": "env.rock.namaqualand_boulder_02",
       "position": [
-        16.4,
+        25.2,
         0,
-        16.1
+        15.6
       ],
       "yaw": 80,
-      "scale": 1,
+      "scale": 0.35,
       "note": "Second stone off the spoil."
     },
     {
       "id": "stones_camp_01",
       "library": "stone_01",
-      "asset": "env.rock.small_01",
+      "asset": "env.rock.namaqualand_boulder_02",
       "position": [
-        -6.2,
+        -9.4,
         0,
-        6.4
+        13.2
       ],
       "yaw": 120,
-      "scale": 1,
+      "scale": 0.35,
       "note": "A stone the camp has been walking round for a week."
     },
     {
@@ -435,15 +435,15 @@
     {
       "id": "rope_coil_01",
       "library": "Rope Coil - Low Poly Medieval",
-      "asset": "prop.artifact.rope_coil_01",
+      "asset": "prop.rope.coil_01",
       "position": [
         18.4,
         0,
-        12.1
+        0.1
       ],
       "yaw": 35,
       "scale": 1,
-      "note": "Spoil side, where rope is dropped."
+      "note": "On the pit's north rim by the stake, not inside the pit."
     },
     {
       "id": "flint_01",

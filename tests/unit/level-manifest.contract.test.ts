@@ -153,6 +153,19 @@ describe("level manifest contract", () => {
         "litter_stool_01",
         "litter_rope_01",
         "litter_rope_02",
+        "lantern_table_01",
+        "lantern_tent_a",
+        "lantern_trench",
+        "crate_period_01",
+        "bucket_01",
+        "bucket_02",
+        "chair_01",
+        "chair_02",
+        "broom_01",
+        "stones_spoil_01",
+        "stones_spoil_02",
+        "stones_camp_01",
+        "rope_coil_01",
       ]);
     }
   });
