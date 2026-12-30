@@ -27,6 +27,7 @@ import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
+import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
@@ -172,7 +173,7 @@ const FAR_TILE_METRES = 12;
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
 /** A PBR set adopted onto a copy of the procedural sand material. */
-const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: string): GroundSurface => {
+const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: GroundKind): GroundSurface => {
   const material = base.clone();
   adoptMaps(material, maps);
   return { kind, material, tileMetres };
@@ -341,7 +342,8 @@ export const buildScene = (
   // (1.164, 1.014, 0.918), which leaves the apron 14% below the sand in luminance
   // at the sand's own hue - gravel, not concrete.
   tintAdopted(gravel.material, [1.164, 1.014, 0.918]);
-  const mud = groundSet(materials.sand, materialOverrides.mud, 1.5, "mud");
+  // No mud set: no reachable ground kind produces it, so GroundKind does not admit
+  // it and there is nothing here to build. The takes stay in the library.
   const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
   // The clearing's soil is the second set of the plateau's own material, not a
   // surface of its own, so its metres have to be set here: blendGroundSets copies
@@ -358,7 +360,7 @@ export const buildScene = (
   const groundSets = {
     ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
     gravel,
-    mud,
+    // No mud set: no reachable ground kind produces it (see GROUND_KINDS).
     dust,
   } as const;
   // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
