@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
+import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import { requireFile, type ResolvedLevel } from "@echo/level-loader";
@@ -19,6 +19,8 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
+import { bakeSunIntoEquirect, compressSkyHighlights, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
@@ -342,6 +344,17 @@ export interface SkyTextures {
    * scene can multiply it back. 1 means the sky fitted in range as it was.
    */
   readonly exposure: number;
+  /**
+   * The horizon band of the file that is actually drawn, in linear radiance.
+   * The air takes its colour from this, so a fogged silhouette converges on
+   * the sky above it instead of on a colour someone remembered.
+   */
+  readonly horizon: HorizonSample | null;
+  /**
+   * The sun's measured radiance from the file that lights the scene. The glow
+   * is scaled from it, because the file that is drawn may not contain the sun.
+   */
+  readonly sunRadiance: LinearRgb | null;
 }
 
 /**
@@ -360,11 +373,22 @@ export interface SkyTextures {
  * The copy matters: the atlas is built from this texture too, so the original
  * stays untouched for anything that reads it later.
  */
-const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number } => {
+/**
+ * Radiance above which a texel of the lighting source is the sun's disc.
+ *
+ * Measured on `qwantani_sunrise_puresky`: the sky's own 99.9th percentile is
+ * 8.1 and the disc peaks at 1050, so 12 keeps every bit of sky and takes the
+ * disc down by two orders of magnitude. The disc's energy is carried by the
+ * directional light; leaving it in the ambient gives every reflective surface
+ * a second sun twenty degrees from the one casting its shadow.
+ */
+const SUN_CLAMP_RADIANCE = 12;
+
+const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number; bytes: Uint8Array; width: number; height: number } => {
   const level = source.lock() as unknown;
   if (!(level instanceof Uint8Array) || level.length < 4) {
     source.unlock();
-    return { texture: source, exposure: 1 };
+    return { texture: source, exposure: 1, bytes: new Uint8Array(0), width: source.width, height: source.height };
   }
   const copy = new Uint8Array(level.length);
   copy.set(level);
@@ -381,7 +405,36 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
   // and rings it. Three stops of headroom above 1.0 keep the sun and its
   // immediate glare and leave the rest of the sky its precision.
   const HEADROOM_STOPS = 3;
+  /** Radiance above which a texel of the lighting source is the sun's disc.
+   *  Measured on `qwantani_sunrise_puresky`: the sky's own 99.9th percentile is
+   *  8.1 and the disc peaks at 1050, so 12 keeps every bit of sky and takes the
+   *  disc down by two orders of magnitude. */
   const shift = Math.max(0, maxExponent - (136 + HEADROOM_STOPS));
+  // Dither, applied to the mantissa before the shift - and only when a shift
+  // actually spends range. Two things were wrong with the first version of
+  // this: it ran on every file, including the drawn skybox, whose shift is
+  // zero and whose gradient therefore needed no help; and it used a 4x4 Bayer
+  // block, which is a pattern with a pitch. Four texels of a 1024-wide
+  // equirect is 1.4 degrees of azimuth, which a magnified skybox resolves as
+  // stripes - the same defect this was meant to remove, at a different scale.
+  // The dither is now a per-texel hash, which has no period to resolve.
+  const hashDither = (index: number): number => {
+    let n = (index * 374761393) | 0;
+    n = (n ^ (n >>> 13)) * 1274126177;
+    n = n ^ (n >>> 16);
+    return ((n >>> 0) % 1024) / 1024 - 0.5;
+  };
+  if (shift > 0) {
+    for (let pixel = 0; pixel < copy.length / 4; pixel += 1) {
+      const offset = pixel * 4;
+      if (copy[offset + 3] === 0) continue;
+      const bias = hashDither(pixel);
+      for (let channel = 0; channel < 3; channel += 1) {
+        const value = (copy[offset + channel] as number) + bias;
+        copy[offset + channel] = value < 0 ? 0 : value > 255 ? 255 : Math.round(value);
+      }
+    }
+  }
   if (shift > 0) {
     for (let i = 3; i < copy.length; i += 4) {
       const exponent = (copy[i] as number) - shift;
@@ -399,11 +452,17 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
     mipmaps: false,
     addressU: ADDRESS_REPEAT,
     addressV: ADDRESS_CLAMP_TO_EDGE,
-    minFilter: FILTER_NEAREST,
-    magFilter: FILTER_NEAREST,
+    // Linear, not nearest. This texture is the source of the cubemap bake, so
+    // its filtering is the filtering of the sky: with nearest, the reprojection
+    // samples a gradient at single texels and every texel boundary that crosses
+    // a cube face becomes a step, which is the vertical banding across the
+    // horizon. `smoothSky` above already made this point for the loaded file,
+    // and then this copy, which is what the bake actually reads, threw it away.
+    minFilter: FILTER_LINEAR,
+    magFilter: FILTER_LINEAR,
   });
   texture.upload();
-  return { texture, exposure: 2 ** shift };
+  return { texture, exposure: 2 ** shift, bytes: copy, width: source.width, height: source.height };
 };
 
 /**
@@ -461,11 +520,13 @@ const loadSkyTextures = async (
   // HDR still lights the scene, so the bounce and the reflections are the ones
   // the shot actually had.
   let skyboxSource = equirect;
+  let skyboxUrl: string | null = null;
   const skyboxAsset = environment.skyboxAsset;
   if (skyboxAsset !== null && skyboxAsset !== undefined && skyboxAsset !== environment.skyAsset) {
     const skyResolved = resolver.resolve(skyboxAsset as AssetId, { requireReady: true });
     if (skyResolved.ok) {
-      const skyboxTexture = new Asset(`asset:${skyboxAsset}`, "texture", { url: requireFile(skyResolved.value).url });
+      skyboxUrl = requireFile(skyResolved.value).url;
+      const skyboxTexture = new Asset(`asset:${skyboxAsset}`, "texture", { url: skyboxUrl });
       await new Promise<void>((resolve, reject) => {
         skyboxTexture.once("load", () => resolve());
         skyboxTexture.once("error", (error: unknown) => reject(new GameBootError(`skybox ${skyboxAsset}: ${String(error)}`, [])));
@@ -484,10 +545,104 @@ const loadSkyTextures = async (
   // The skybox may be a different file from the one that lights the scene; it
   // gets the same exposure trim so the two agree on scale.
   const skyboxPre = skyboxSource === equirect ? pre : preExposedSky(skyboxSource, app.graphicsDevice);
-  const skybox = EnvLighting.generateSkyboxCubemap(skyboxPre.texture);
-  const lighting = EnvLighting.generateLightingSource(pre.texture);
+  // The drawn sky is baked into an 8-bit cubemap, so anything above 1.0 in the
+  // file becomes a flat plateau: measured, this file's horizon band peaks at
+  // 8.3, which is why its glow arrives with no falloff at all. Folded in before
+  // the bake, monotonically, so the shape survives and the level is left to
+  // skyboxIntensity.
+  const folded = skyboxPre.bytes.length === skyboxPre.width * skyboxPre.height * 4
+    ? compressSkyHighlights(skyboxPre.bytes, skyboxPre.width, skyboxPre.height)
+    : null;
+  // The sun goes into the sky rather than in front of it: a disc with limb
+  // darkening and a continuous aureole, baked before the cubemap exists, so the
+  // falloff is a curve by construction and the brightest thing in the frame is
+  // subject to the same fold and the same compose pass as the rest of it.
+  const sunlit = folded === null
+    ? null
+    : bakeSunIntoEquirect(folded.bytes, skyboxPre.width, skyboxPre.height, {
+        direction: sunDirection(),
+        horizonLuminance: 0.88,
+      });
+  const skyboxTexture = sunlit === null ? skyboxPre.texture : new Texture(app.graphicsDevice, {
+    name: "sky-drawn-folded",
+    width: skyboxPre.width,
+    height: skyboxPre.height,
+    levels: [sunlit.bytes],
+    format: PIXELFORMAT_RGBA8,
+    // Linear 8-bit, already folded: no RGBE decode on the way in, which is
+    // the default type for an RGBA8 texture.
+    srgb: false,
+    mipmaps: false,
+    addressU: ADDRESS_REPEAT,
+    addressV: ADDRESS_CLAMP_TO_EDGE,
+    minFilter: FILTER_LINEAR,
+    magFilter: FILTER_LINEAR,
+  });
+  skyboxTexture?.upload();
+  const skybox = EnvLighting.generateSkyboxCubemap(skyboxTexture ?? skyboxPre.texture);
+  (globalThis as { __ECHO_SKY_FOLD__?: unknown }).__ECHO_SKY_FOLD__ = folded === null
+    ? null
+    : { peakBefore: folded.peakBefore, peakAfter: folded.peakAfter, aboveOne: folded.aboveOne };
+  // The sun is measured from the file that lights the scene, because that is
+  // the sun the shadows agree with and the drawn file may not have one at all.
+  let sunRadiance: LinearRgb | null = null;
+  let sunAzimuthDeg = SUN_AZIMUTH_DEG;
+  try {
+    const sun = sampleSun(parseRadiance(new Uint8Array(await (await fetch(requireFile(resolved.value).url)).arrayBuffer())));
+    sunRadiance = sun.radiance;
+    sunAzimuthDeg = sun.azimuthDeg;
+  } catch {
+    sunRadiance = null;
+  }
+  // The ambient is prepared apart from the sky: its sun is turned to the
+  // light's azimuth and its disc is clamped, so the scene is lit by one sun in
+  // one place rather than by three in three.
+  const prepared = pre.bytes.length === pre.width * pre.height * 4
+    ? prepareLightingSky(pre.bytes, pre.width, pre.height, {
+        azimuthShiftDeg: SUN_AZIMUTH_DEG - sunAzimuthDeg,
+        clampRadiance: SUN_CLAMP_RADIANCE,
+      })
+    : null;
+  const lightingTexture = prepared === null ? null : new Texture(app.graphicsDevice, {
+    name: "sky-lighting-prepared",
+    width: pre.width,
+    height: pre.height,
+    levels: [prepared.bytes],
+    format: PIXELFORMAT_RGBA8,
+    type: TEXTURETYPE_RGBE,
+    srgb: false,
+    mipmaps: false,
+    addressU: ADDRESS_REPEAT,
+    addressV: ADDRESS_CLAMP_TO_EDGE,
+    minFilter: FILTER_LINEAR,
+    magFilter: FILTER_LINEAR,
+  });
+  lightingTexture?.upload();
+  const lighting = EnvLighting.generateLightingSource(lightingTexture ?? pre.texture);
+  (globalThis as { __ECHO_SKY_PREP__?: unknown }).__ECHO_SKY_PREP__ = prepared === null
+    ? null
+    : { shiftedDegrees: prepared.shiftedDegrees, clampedTexels: prepared.clampedTexels, sunAzimuthDeg };
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
-  return { skybox, atlas, exposure: pre.exposure };
+  // What the air is. The fog colour has to equal the sky it sits under, and
+  // the only honest source for that is the file that is drawn: its horizon
+  // band, read in linear radiance, sampled here because this is where the URL
+  // is known. A parse failure is not fatal - the air falls back to the
+  // procedural haze colour - but it is recorded, because a silent fallback is
+  // how a seam comes back without anyone noticing.
+  let horizon: HorizonSample | null = null;
+  if (skyboxUrl !== null) {
+    try {
+      const response = await fetch(skyboxUrl);
+      if (response.ok) {
+        horizon = sampleHorizon(parseRadiance(new Uint8Array(await response.arrayBuffer())), {
+          sunAzimuthDeg: SUN_AZIMUTH_DEG,
+        });
+      }
+    } catch {
+      horizon = null;
+    }
+  }
+  return { skybox, atlas, exposure: pre.exposure, horizon, sunRadiance };
 };
 
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
@@ -570,7 +725,11 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const shadows = createShadowBudget({
     root: scene.root,
     camera: scene.camera,
-    distance: data.value.level.manifest.environment?.shadowDistance ?? 45,
+    // Never past the map: the sun's shadow map covers SUN_SHADOW_DISTANCE, so a
+    // caster beyond it is a draw into a map with no pixels out there. The
+    // level's own number wins when it sets one, because a level may move the
+    // sun; the fallback is the map's own reach, not a larger guess.
+    distance: data.value.level.manifest.environment?.shadowDistance ?? SUN_SHADOW_DISTANCE,
     minExtent: data.value.level.manifest.environment?.shadowMinExtent ?? 0.6,
     overrides,
   });

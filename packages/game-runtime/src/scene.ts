@@ -21,8 +21,9 @@ const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, type GroundSurface } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
+import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
@@ -36,9 +37,17 @@ import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import type { SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { adoptMaps, blendGroundSets } from "./visuals/materials.js";
+import { adoptMaps, blendGroundSets, setSurfaceMetres } from "./visuals/materials.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
+
+
+
+// The exposure the tonemap is applied at. One scalar, deliberately: the scene's
+// linear radiance is what it is, and this is the one number that decides where
+// the frame sits on the curve. Chosen from the measured linear distribution
+// (docs/EXPOSURE_PROBE.md) rather than by eye.
+const SCENE_EXPOSURE = 0.7;
 
 export interface SceneEnvironment {
   readonly materials: MaterialLibrary;
@@ -185,6 +194,11 @@ export const buildScene = (
   let clipmapGround: ClipmapGround | null = null;
 
   const bounds = level.manifest.worldBounds;
+  // The far ground reaches 2 km. A far clip of 1.1 km cut it off and left the
+  // sky filling the gap: the horizon showed the skybox, not the terrain, and
+  // whatever the sky had below its own horizon read as landscape. It is named
+  // here because the air is solved against it rather than picked by eye.
+  const farClip = Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200);
   const lighting = buildLighting(app, root);
   // A real HDR sky replaces the procedural dome, and lights the scene as an
   // environment: that is what gives metal and cloth their reflections and the
@@ -215,6 +229,19 @@ export const buildScene = (
     // sand out and flattens every shadow.
     app.scene.ambientLight = new Color(0.072, 0.076, 0.086);
   }
+  // The air: one colour, taken from the sky's own horizon band and scaled by the
+  // same intensity the skybox is drawn at, with the density solved from the far
+  // clip. Before this, the fog was a remembered sand colour at a density that
+  // saturated by 800 m, so the far ground ended in a warm wall under a cool sky.
+  const air = configureAir(app, {
+    horizon: skyTextures?.horizon ?? null,
+    skyboxIntensity: skyTextures === null ? 1 : app.scene.skyboxIntensity,
+    farClip,
+    fallback: [HORIZON_COLOUR.r, HORIZON_COLOUR.g, HORIZON_COLOUR.b],
+  });
+  // The sun is not drawn here any more: it is baked into the sky texture, so
+  // there is no geometry in front of the sky and no second thing composited
+  // over it.
   const materials = createMaterialLibrary(app);
   // A library PBR set replaces the procedural one on the surfaces it belongs
   // to, while the geometry, the tiling and the cut holes stay exactly as they
@@ -270,6 +297,11 @@ export const buildScene = (
   // surface rather than a change of colour.
   const gravel = groundSet(materials.sand, materialOverrides.apron, 1.0, "gravel");
   const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
+  // The clearing's soil is the second set of the plateau's own material, not a
+  // surface of its own, so its metres have to be set here: blendGroundSets copies
+  // the second material's tiling into the detail slot, and without this it would
+  // copy the scan's rather than the world scale the set is drawn at.
+  setSurfaceMetres(dust.material, dust.tileMetres);
   // The plateau's own copy of the sand material, because it is the one that can
   // mix a second set per vertex. A copy rather than the library's material: every
   // other ground set clones `materials.sand`, and a shader chunk installed on the
@@ -305,8 +337,14 @@ export const buildScene = (
     const edge = distance - warp;
     return 1 - smoothstep(CLEARING_RADIUS - CLEARING_BLEND / 2, CLEARING_RADIUS + CLEARING_BLEND / 2, edge);
   };
+  // The clearing is not a surface of its own and must not be one. Handing its
+  // triangles to a second material put a hard edge at the halfway weight: on one
+  // side a fifty-fifty sand-and-dust mix, on the other a hundred per cent dust,
+  // with the grain scale jumping from 1.2 m to 2.0 m at the same line, and the
+  // line following triangle boundaries because triangles are bucketed by their
+  // centres. The mix already carries the clearing, from 1 in the middle to 0
+  // outside, so the ground is one material and the weight does the work.
   const surfaceAt = (x: number, z: number): GroundSurface => {
-    if (clearingAt(x, z) >= 0.5) return groundSets.dust;
     if (insideCut(cuts, x, z, 6)) return groundSets.gravel;
     return groundSets.ripples;
   };
@@ -671,10 +709,7 @@ export const buildScene = (
     clearColor: horizonColour(),
     fov: 68,
     nearClip: 0.05,
-    // The far ground reaches 2 km. A far clip of 1.1 km cut it off and left the
-    // sky filling the gap: the horizon showed the skybox, not the terrain, and
-    // whatever the sky had below its own horizon read as landscape.
-    farClip: Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200),
+    farClip,
     toneMapping: TONEMAP_ACES,
   });
   // Two cameras matter for a frame budget: the spawn the player starts from, and
@@ -732,6 +767,7 @@ export const buildScene = (
   const forced = new URLSearchParams(window.location.search).get("post") === "1";
   const softwareRenderer = detectSoftwareRenderer(rendererName) !== null && !forced;
   const frame = cameraComponent === undefined || softwareRenderer ? null : new CameraFrame(app, cameraComponent);
+  let volumetricAir: ReturnType<typeof configureVolumetricAir> | null = null;
   if (frame !== null && cameraComponent !== undefined) {
     // The frame tonemaps in its own pass, so the camera hands it linear light.
     // With both set to ACES the highlights were squeezed twice and the sky
@@ -742,14 +778,48 @@ export const buildScene = (
     frame.rendering.sceneDepthMap = true;
     frame.ssao.enabled = true;
     frame.ssao.type = SSAOTYPE_LIGHTING;
-    frame.ssao.radius = 1.6;
+    // The radius is in world units (PlayCanvas 2.25 sizes the disk from the
+    // projection: ssDiskRadius = 0.5 * height * proj[5] * radius / -z). At 1.6 m
+    // it only darkened the last metre of a crease, which is a sandbag seam and
+    // nothing else. The pit is the case that matters: a 3 to 4 m revetment
+    // meeting the floor is a junction whose occluder stands 3 m away, so 3 m is
+    // the smallest radius that reaches it.
+    frame.ssao.radius = 3;
+    // The pass normalises by radius: peak = 0.1 * radius and the intensity is
+    // scaled by it, so going 1.6 -> 3 at the old 0.5 would roughly double the
+    // accumulated occlusion and turn the pit grey. 0.3 is the same look, larger.
+    frame.ssao.intensity = 0.3;
     frame.ssao.samples = 16;
     frame.bloom.enabled = true;
     frame.bloom.intensity = 0.05;
     frame.bloom.blurLevel = 8;
     frame.taa.enabled = true;
+    // Air with the sun in it, and shafts from the lamp heads: opt-in, because
+    // `AGENTS.md` forbids high-cost volumetrics as a default and the capture
+    // checks that judge a frame run on a software rasteriser. `?fog=volumetric`.
+    const volumetric = new URLSearchParams(window.location.search).get("fog") === "volumetric";
+    volumetricAir = volumetric && frame !== null
+      ? configureVolumetricAir(app, frame, {
+          light: lighting.sun.light ?? null,
+          horizon: skyTextures?.horizon ?? null,
+          fallback: [HORIZON_COLOUR.r, HORIZON_COLOUR.g, HORIZON_COLOUR.b],
+          sunAzimuthDeg: SUN_AZIMUTH_DEG,
+          farClip,
+        })
+      : null;
+    app.scene.exposure = SCENE_EXPOSURE;
     frame.update();
-    cameraComponent.framePasses = [frame.createRenderPass()];
+    // The frame builds its own render pass in its constructor and `update()`
+    // configures that one. `createRenderPass()` returns a second, separate pass
+    // that nothing ever updates, and the camera was rendering that one: its
+    // compose pass kept the class default of TONEMAP_LINEAR, so the frame
+    // gamma-encoded linear HDR with nothing compressing the top of the range.
+    // Measured on the deployed build, at one pose: the sky's top 40% was 34.3%
+    // pure white and the ground had 39% less saturation than the same scene
+    // tonemapped. The frame's own pass is the one that has to be rendered.
+    const framedPass = (frame as unknown as { renderPassCamera?: ReturnType<typeof frame.createRenderPass> })
+      .renderPassCamera;
+    cameraComponent.framePasses = [framedPass ?? frame.createRenderPass()];
   }
 
   return {
@@ -780,6 +850,8 @@ export const buildScene = (
       if (frame !== null && cameraComponent !== undefined) cameraComponent.framePasses = [];
       frame?.destroy();
       materials.dispose();
+      air.dispose();
+      volumetricAir?.dispose();
       sky?.dispose();
       lighting.dispose();
       for (const material of standInMaterials) material.destroy();

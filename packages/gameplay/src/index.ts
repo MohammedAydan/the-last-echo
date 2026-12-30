@@ -6,6 +6,8 @@ export * from "./player/settings.js";
 export * from "./player/movement.js";
 export * from "./player/collision.js";
 export * from "./player/controller.js";
+export * from "./player/gait.js";
+export * from "./player/fixed-step.js";
 export * from "./audio/footsteps.js";
 export * from "./audio/ground-surface.js";
 export * from "./audio/interaction-sounds.js";
