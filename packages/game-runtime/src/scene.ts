@@ -842,14 +842,34 @@ export const buildScene = (
   // change, not a level of detail: the geometry is identical.
   const rowSwitches: RowSwitch[] = [];
   const mergedRow = buildMergedRow(app, root, "merged-row:sandbag", rowBags);
+  // The cost harness asks which form the row was drawn in, because a draw count
+  // without it cannot say whether the switch was engaged. Published from the
+  // switch itself: what the frame was drawn from, not what was intended.
+  const publishRowMerge = (): void => {
+    const scope = globalThis as {
+      __ECHO_ROW_MERGE__?: { state: "near" | "merged"; segments: number; pieces: number };
+    };
+    const pieces = rowBags.reduce((count, bag) => count + (bag.enabled ? 1 : 0), 0);
+    if (mergedRow === null) {
+      scope.__ECHO_ROW_MERGE__ = { state: "near", segments: 0, pieces };
+      return;
+    }
+    scope.__ECHO_ROW_MERGE__ = {
+      state: mergedRow.enabled ? "merged" : "near",
+      segments: mergedRow.enabled ? mergedRow.children.length : 0,
+      pieces,
+    };
+  };
   if (mergedRow !== null) {
     rowSwitches.push(
       createRowSwitch({
         setNearVisible: (visible) => {
           for (const bag of rowBags) bag.enabled = visible;
+          publishRowMerge();
         },
         setMergedVisible: (visible) => {
           mergedRow.enabled = visible;
+          publishRowMerge();
         },
       }, rowPivots(rowBags), undefined, BAG_RADIUS),
     );
@@ -906,6 +926,11 @@ export const buildScene = (
     );
   }
   if (cameraPreset !== "edge") camera.setEulerAngles(0, level.manifest.spawn.rotationY, 0);
+  // The pose a frame was drawn from is part of the measurement: two cost files
+  // without it are indistinguishable, and the two poses do not cost the same.
+  // Published here rather than read from the URL, so an unknown `?camera=` name
+  // reports the spawn it actually drew instead of the name it was given.
+  (globalThis as { __ECHO_CAMERA_POSE__?: string }).__ECHO_CAMERA_POSE__ = cameraPreset === "edge" ? "edge" : "spawn";
   root.addChild(camera);
 
   // Prints and dust come off the footstep event the player already fires, so the
