@@ -66,14 +66,22 @@ export const createShadowBudget = (options: {
   // Every caster the size rule kept, with the number and its provenance, for the
   // cost probe to publish. Cleared each pass so it describes this frame.
   const measures = new Map<string, CasterMeasure>();
+  // What this pass cleared, by name. A cleared caster that is casting when the
+  // frame is read was re-enabled by something after the decision, and the two
+  // lists together say which.
+  const cleared: string[] = [];
 
   const remember = (entity: Entity & RenderNode): void => {
     if (!initial.has(entity)) initial.set(entity, entity.render?.castShadows === true);
   };
 
   const publish = (): void => {
-    (globalThis as unknown as { __ECHO_CASTER_MEASURES__?: Record<string, CasterMeasure> })
-      .__ECHO_CASTER_MEASURES__ = Object.fromEntries(measures);
+    const scope = globalThis as unknown as {
+      __ECHO_CASTER_MEASURES__?: Record<string, CasterMeasure>;
+      __ECHO_CASTER_CLEARED__?: string[];
+    };
+    scope.__ECHO_CASTER_MEASURES__ = Object.fromEntries(measures);
+    scope.__ECHO_CASTER_CLEARED__ = [...cleared];
   };
 
   return {
@@ -84,6 +92,7 @@ export const createShadowBudget = (options: {
         if (entity.render !== undefined) entity.render.castShadows = wasCasting;
       }
       measures.clear();
+      cleared.length = 0;
       const camera = options.camera.getPosition();
       casting = 0;
       options.root.forEach((node) => {
@@ -152,6 +161,7 @@ export const createShadowBudget = (options: {
           // Nothing measurable: keep the caster rather than guess it away.
           if (source !== "unmeasured" && extent < minExtent) {
             entity.render.castShadows = false;
+            cleared.push(entity.name ?? "unnamed");
             return;
           }
         }
