@@ -50,7 +50,13 @@ const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): numb
     const forward = camera?.forward;
     const bearing =
       forward === undefined ? 0 : ((Math.atan2(forward.x, -forward.z) * 180) / Math.PI + 360) % 360;
-    ui.setHud({ recorder: snapshot?.recorder.state ?? null, bearingDegrees: bearing });
+    ui.setHud({
+      recorder: snapshot?.recorder.state ?? null,
+      bearingDegrees: bearing,
+      clipsHeld: snapshot?.clipsHeld ?? null,
+      clipsCapacity: snapshot?.clipsCapacity ?? null,
+      echoMs: snapshot?.echoMs ?? null,
+    });
     const prompt = game.interaction?.prompt();
     if (prompt === null || prompt === undefined) ui.hud.prompt.hide();
     else {

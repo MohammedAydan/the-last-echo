@@ -29,6 +29,10 @@ import { createRecorderPanel } from "@echo/ui";
 
 export interface RecorderRuntimeSnapshot {
   readonly recorder: RecorderSnapshot;
+  /** What the resting HUD shows: clips held, the shelf's capacity, the echo. */
+  readonly clipsHeld: number;
+  readonly clipsCapacity: number;
+  readonly echoMs: number | null;
   readonly activePuzzle: string;
   readonly solved: readonly string[];
   readonly noises: readonly RecorderNoise[];
@@ -163,6 +167,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
       answer(puzzleId, value);
     },
   });
+  view.setOpen(false);
   doc.body.append(view.element);
 
   const stateLabel = (state: RecorderState): string => {
@@ -213,6 +218,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
         { key: "R", label: "سجّل" },
         { key: "P", label: "شغّل عند المؤشر" },
         { key: "F", label: "فلتر" },
+        { key: "I", label: "الأدوات" },
         { key: "E", label: "تفاعل" },
       ],
     });
@@ -283,6 +289,12 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
         break;
       case "KeyP":
         playAtCrosshair();
+        break;
+      case "KeyI":
+        // The instrument: the calibration panel opens and closes here. The
+        // resting HUD carries what the mechanic needs at a glance, so the panel
+        // is a deliberate act rather than a permanent third of the screen.
+        view.setOpen(!view.isOpen());
         break;
       case "Digit1":
       case "Digit2":
@@ -385,14 +397,20 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
   render();
 
   const api: RecorderRuntime = {
-    snapshot: () => ({
-      recorder: recorder.snapshot(),
+    snapshot: () => {
+      const inner = recorder.snapshot();
+      return {
+      recorder: inner,
+      clipsHeld: inner.clips.length,
+      clipsCapacity: inner.capacity,
+      echoMs: inner.echoDelayMs,
       activePuzzle,
       solved: puzzleSession.solved(),
       noises: [...noises],
       lastFeedback,
       panelText: view.element.textContent ?? "",
-    }),
+      };
+    },
     press: () => recorder.press(),
     release: () => recorder.release(),
     cycleFilter: () => {

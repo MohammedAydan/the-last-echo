@@ -55,6 +55,9 @@ export interface UiStrings {
   readonly hudRecorder: string;
   readonly hudSignal: string;
   readonly hudBearing: string;
+  readonly hudClips: string;
+  readonly hudEcho: string;
+  readonly millis: string;
   readonly cardinalN: string;
   readonly cardinalNE: string;
   readonly cardinalE: string;
@@ -121,6 +124,9 @@ const AR: UiStrings = {
   hudRecorder: "المسجل",
   hudSignal: "الإشارة",
   hudBearing: "الاتجاه",
+  hudClips: "المقاطع",
+  hudEcho: "الارتداد",
+  millis: "مللي",
   cardinalN: "شمال",
   cardinalNE: "شمال شرق",
   cardinalE: "شرق",
@@ -187,6 +193,9 @@ const EN: UiStrings = {
   hudRecorder: "Recorder",
   hudSignal: "Signal",
   hudBearing: "Bearing",
+  hudClips: "Clips",
+  hudEcho: "Echo",
+  millis: "ms",
   cardinalN: "north",
   cardinalNE: "north-east",
   cardinalE: "east",
