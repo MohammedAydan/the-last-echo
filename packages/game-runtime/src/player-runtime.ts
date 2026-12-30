@@ -163,6 +163,13 @@ export const createPlayerRuntime = (options: {
   // The body is the point: without it the game is a camera, and a camera is not
   // a person. It hangs off the scene root and follows the controller each frame.
   const body = createPlayerBody(app, app.root);
+  // `?body=off` hides the figure and nothing else, so a capture can shoot the
+  // same viewpoint twice and the difference between the two frames is exactly
+  // the player. `?player=off` is not that: it removes the runtime, and with it
+  // the camera control the capture needs, so the two frames would differ by the
+  // viewpoint as well as by the body.
+  const bodyHidden = new URLSearchParams(window.location.search).get("body") === "off";
+  if (bodyHidden) body.setVisible(false);
 
   // Declared before the key handler that toggles it, and used by the api below:
   // one function, so a key press and a capture cannot disagree about the mode.
@@ -413,13 +420,20 @@ export const createPlayerRuntime = (options: {
         placeThirdPerson(1);
         return;
       }
-      camera.setPosition(position[0], position[1] + 1.7, position[2]);
+      // Same rule as the free path: the stance decides the eye height, so a
+      // crouched capture and a standing one differ by the crouch and not by a
+      // constant.
+      camera.setPosition(position[0], position[1] + eyeHeightFor(controller.snapshot().stance), position[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
     },
     setViewFree: (position, yawDegrees, pitchDegrees) => {
       viewFree = true;
-      followEye(position[0], position[1] + 1.7, position[2], yawDegrees, pitchDegrees);
-      camera.setPosition(position[0], position[1] + 1.7, position[2]);
+      // The eye is the stance's eye, not 1.70: a foot position plus a hard-coded
+      // standing height puts a crouched player's camera 0.65 m above their own
+      // head, which is the same defect the body placement had.
+      const eye = position[1] + eyeHeightFor(controller.snapshot().stance);
+      followEye(position[0], eye, position[2], yawDegrees, pitchDegrees);
+      camera.setPosition(position[0], eye, position[2]);
       camera.setEulerAngles(pitchDegrees, yawDegrees, 0);
     },
     setEye: (eye, yawDegrees, pitchDegrees) => {
