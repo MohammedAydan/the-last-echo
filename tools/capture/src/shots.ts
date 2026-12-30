@@ -179,6 +179,16 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // where the pair can be judged against each other rather than against a
   // diagram. Eighty is where a collar appears if the cut end is not far enough
   // out.
+  // The transition, in six-degree steps. The hands sit 7 degrees below the
+  // bottom edge at level gaze, so somewhere between level and twenty down they
+  // cross into the frame. Whether that crossing is continuous is the one thing a
+  // single still cannot answer: arms rising into view and two objects appearing
+  // are the same picture at the frame either side of the pop.
+  { name: "28-pitch-00", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: 0 },
+  { name: "29-pitch-06", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -6 },
+  { name: "30-pitch-12", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -12 },
+  { name: "31-pitch-18", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -18 },
+  { name: "32-pitch-24", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -24 },
   { name: "26-hands", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 0.4, 4], pitch: -20 },
   { name: "27-look-down-80", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, -1.2, -3], pitch: -80 },
   { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
