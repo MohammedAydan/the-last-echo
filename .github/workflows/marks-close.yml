@@ -1,0 +1,58 @@
+name: Marks close-up
+
+# One question, one frame: are the seeded ground marks actually drawn? The spawn
+# and arrival poses look down the corridor and the prints are too small to read
+# there, so this captures three viewpoints that look at the ground close up.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  frames:
+    name: Close ground frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Production web build
+        run: pnpm build
+
+      - name: Capture the ground close up
+        run: |
+          set -euo pipefail
+          for view in 3 22 24; do
+            pnpm shots -- --from "$view" --to "$view" --ground clipmap --post 1 --width 1600 --height 900 --prefix marks 2>&1 | tee "reports/capture-marks-$view.txt"
+          done
+
+      - name: Upload the frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: marks-frames
+          path: reports/*.png
+          retention-days: 7
+
+      - name: Upload the capture log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: marks-frames-log
+          path: reports/*.txt
+          retention-days: 7
+          if-no-files-found: ignore
