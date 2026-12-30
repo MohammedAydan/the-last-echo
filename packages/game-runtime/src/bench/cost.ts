@@ -38,6 +38,18 @@ export interface FrameCost {
   readonly drawGroups: Record<string, number>;
   /** Entities that cast a shadow, grouped by name. */
   readonly shadowCasters: Record<string, number>;
+  /**
+   * For each caster the size rule kept: the extent it measured and where the
+   * measurement came from. A kept caster is a decision, and a decision without
+   * its number is an argument.
+   */
+  readonly casterMeasures: Record<string, { extent: number; source: string; parent: string }> | null;
+  /**
+   * Casters the size rule cleared that are casting anyway. A non-empty list here
+   * means something re-enabled them after the decision, or the decision never
+   * reached what draws.
+   */
+  readonly casterReenabled: string[];
   /** Enabled triangles per scene group. */
   readonly trianglesByGroup: Record<string, number>;
   /**
@@ -46,6 +58,13 @@ export interface FrameCost {
    * frame count wearing a tier's name, and it survived in reports for a day.
    */
   readonly tiers: Readonly<Record<string, number>> | null;
+  /**
+   * Which tier each entity is drawing, by entity id. The histogram above says
+   * how many props sit at each tier; this says which ones, so a claim about a
+   * named asset ("the rocks are on L1") can be read off the frame instead of
+   * inferred from a count.
+   */
+  readonly tierOf: Readonly<Record<string, number>> | null;
   /**
    * The camera pose this frame was drawn from: `spawn` for the pose the player
    * judges the frame from, `edge` for the preset that sees the whole site, and
@@ -283,8 +302,15 @@ export const attachCostProbe = (app: {
       residentAssetBytes: fetchedAssetBytes(),
       drawGroups: meshInstancesByGroup(app.root),
       shadowCasters: shadowCasterGroups(app.root),
+      casterMeasures: (scope as unknown as { __ECHO_CASTER_MEASURES__?: Record<string, { extent: number; source: string; parent: string }> }).__ECHO_CASTER_MEASURES__ ?? null,
+      casterReenabled: (() => {
+        const cleared = (scope as unknown as { __ECHO_CASTER_CLEARED__?: string[] }).__ECHO_CASTER_CLEARED__ ?? [];
+        const casting = shadowCasterGroups(app.root);
+        return cleared.filter((name) => (casting[name.replace(/-\d+$/, "")] ?? 0) > 0);
+      })(),
       trianglesByGroup: trianglesByGroup(app.root),
       tiers,
+      tierOf: tierOf === undefined ? null : { ...tierOf },
       camera: typeof scope.__ECHO_CAMERA_POSE__ === "string" ? scope.__ECHO_CAMERA_POSE__ : "unknown",
       rowMerge: scope.__ECHO_ROW_MERGE__ ?? { state: "absent", segments: 0, pieces: 0 },
     };

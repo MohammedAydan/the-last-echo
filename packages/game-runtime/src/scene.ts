@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application } from "playcanvas";
+import { Asset, BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application, type Material, type MeshInstance } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -20,6 +20,7 @@ import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMa
 const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
+import { copyCasters } from "./visuals/shadow-budget.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
@@ -37,8 +38,9 @@ import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
+import { chooseLodTier, lodLadder } from "@echo/assets";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { buildMergedRow, createRowSwitch, rowPivots, type RowSwitch } from "./visuals/row-merge.js";
+import { buildMergedRow, createRowSwitch, rowPivots, suppressRowCasters, type RowSwitch } from "./visuals/row-merge.js";
 import {
   adoptMaps,
   blendGroundSets,
@@ -71,6 +73,13 @@ export interface SceneHandle {
   readonly structureNodeCount: number;
   /** Contact patches drawn, split by where their footprint came from. */
   readonly contactPatches: { readonly props: number; readonly structures: number };
+  /**
+   * Called after a tier switch. The shadow budget decides for the base at boot
+   * and the tier inherits that decision when it is switched in; without this the
+   * two one-shot passes can run in the order that undoes the rule, and nothing
+   * looks again until the camera has moved twenty metres.
+   */
+  readonly setTierSwitchHandler: (handler: (() => void) | undefined) => void;
   /** Far ground beyond worldBounds, null when no terrain was delivered. */
   readonly terrain: TerrainHandle | null;
   /**
@@ -212,6 +221,36 @@ const standInMaterial = (colour: Color, emissive: boolean): StandardMaterial => 
   return material;
 };
 
+
+/**
+ * Frees the maps a tier shipped for itself, once nothing can draw with them.
+ *
+ * A tier GLB embeds its own downscaled copies of the base's maps, and they are
+ * uploaded when the asset loads - before any instance binds a material - so
+ * pointing the instances at the base's material leaves the uploads resident.
+ * Thirty-five megabytes of them, for tiers that are only ever drawn instead of
+ * the base.
+ *
+ * The safety condition is that every instance of this node was re-pointed in the
+ * same synchronous block that instantiated it, inside the asset's own load
+ * callback. No frame can run between the two: the render loop runs from
+ * `frameend`, and this is one uninterrupted callback. A material is only
+ * released when every instance that referenced it was re-pointed, so a tier
+ * whose names do not match keeps its maps and stays textured.
+ */
+const releaseTierMaps = (material: Material, keep: ReadonlySet<unknown>, done: Set<unknown>): void => {
+  if (done.has(material)) return;
+  done.add(material);
+  const maps = material as unknown as Record<string, unknown>;
+  for (const key of ["diffuseMap", "normalMap", "glossMap", "metalnessMap", "emissiveMap", "aoMap", "heightMap", "opacityMap", "clearCoatMap", "clearCoatNormalMap", "clearCoatGlossMap", "sheenMap", "sheenGlossMap", "iridescenceMap", "iridescenceThicknessMap"]) {
+    const texture = maps[key] as { destroy?: () => void } | null | undefined;
+    if (texture === null || texture === undefined || keep.has(texture) || done.has(texture)) continue;
+    done.add(texture);
+    texture.destroy?.();
+  }
+  material.destroy();
+};
+
 export const buildScene = (
   app: Application,
   level: ResolvedLevel,
@@ -260,6 +299,16 @@ export const buildScene = (
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
     // sand out and flattens every shadow.
+    //
+    // It is also not read at all. `StandardMaterial` picks its ambient source in
+    // `updateLightingOptions`: AMBIENTSH, then ENVALATLAS when there is a scene
+    // atlas and a reflection source, then CONSTANT, and `scene.ambientLight` is
+    // only used under CONSTANT. Every lit surface here reflects the atlas, so
+    // this value never reaches the shader. Measured: eleven times this number
+    // moved the deepest shadow by one level of 255. Kept because a material with
+    // no reflection source still falls back to it, and because the units should
+    // still be right - but do not tune a shadow's colour here.
+    // `docs/ATLAS_PROBE.md`.
     app.scene.ambientLight = new Color(0.072, 0.076, 0.086);
   }
   // The air: one colour, taken from the sky's own horizon band and scaled by the
@@ -636,6 +685,37 @@ export const buildScene = (
   // materials, so grading the first one already covers the other eighty-five.
   const graded = new Set<string>();
 
+  // A scan arrives with its own white balance. Where the registry grades it, the
+  // albedo comes down toward the ground it stands on before anything is drawn.
+  // A tier is the same surface simplified, so it takes the same grade: without
+  // this a prop changes colour the moment the switch hands it a lighter copy.
+  const applyAlbedoGrade = (node: Entity, grade: readonly [number, number, number]): void => {
+    node.forEach((child) => {
+      const render = (child as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
+      for (const instance of render?.meshInstances ?? []) {
+        const material = instance.material as StandardMaterial;
+        const base = material.diffuse;
+        material.diffuse = new Color(base.r * grade[0], base.g * grade[1], base.b * grade[2]);
+        material.update();
+      }
+    });
+  };
+
+  // Level of detail. An asset that ships lighter copies keeps its own entities
+  // (see the weld rule below), so each one gets a holder that swaps between the
+  // base mesh and its tiers as the camera moves. The tiers are fetched in the
+  // background and the base mesh keeps drawing until one arrives: a prop that
+  // vanishes while its lighter copy downloads is worse than a prop at full
+  // detail for another second.
+  interface LodSubject {
+    readonly entityId: string;
+    readonly holder: Entity;
+    readonly base: Entity;
+    readonly tiers: { readonly level: number; readonly node: Entity; readonly triangles?: number; readonly switchDistanceM?: number }[];
+    current: number;
+  }
+  const lodSubjects: LodSubject[] = [];
+
   for (const entity of level.entities) {
     const loaded = instances.get(entity.id);
     if (loaded !== undefined) {
@@ -690,15 +770,7 @@ export const buildScene = (
       const grade = entity.asset.source === "file" ? entity.asset.albedoGrade : undefined;
       if (grade !== undefined && !graded.has(entity.asset.assetId)) {
         graded.add(entity.asset.assetId);
-        loaded.forEach((node) => {
-          const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
-          for (const instance of render?.meshInstances ?? []) {
-            const material = instance.material as StandardMaterial;
-            const base = material.diffuse;
-            material.diffuse = new Color(base.r * grade[0], base.g * grade[1], base.b * grade[2]);
-            material.update();
-          }
-        });
+        applyAlbedoGrade(loaded, grade);
       }
       // A woven scan arrives at whatever UV density the prop was authored at,
       // and this one was authored at four repeats across a half-metre bag: the
@@ -798,6 +870,103 @@ export const buildScene = (
         continue;
       }
       if (keepOwnShadow) rowBags.push(loaded);
+      const tierList = entity.asset.source === "file" ? (entity.asset.lods ?? []) : [];
+      if (tierList.length > 0) {
+        // The holder carries the level's transform so a tier can be dropped in
+        // beside the base mesh without repeating it. The base keeps its name,
+        // which is how per-entity rules find it.
+        const holder = new Entity(`lod:${entity.id}`);
+        holder.setPosition(
+          entity.position[0],
+          restingY(entity.position[1], heightAt(entity.position[0], entity.position[2])),
+          entity.position[2],
+        );
+        holder.setEulerAngles(entity.pitch ?? 0, entity.yaw, 0);
+        holder.setLocalScale(scale, scale, scale);
+        holder.addChild(loaded);
+        loaded.setLocalPosition(0, 0, 0);
+        loaded.setLocalEulerAngles(0, 0, 0);
+        loaded.setLocalScale(1, 1, 1);
+        root.addChild(holder);
+        const subject: LodSubject = { entityId: entity.id, holder, base: loaded, tiers: [], current: 0 };
+        lodSubjects.push(subject);
+        // A tier is the same surface at lower detail, so it draws with the same
+        // material. It ships its own downscaled copies of the maps, and both
+        // sets end up resident: thirty-five megabytes of texture, at spawn, for
+        // tiers that are only ever drawn instead of the base and never beside
+        // it. The tier's instances are pointed at the base's materials instead,
+        // which is the same image on the same UVs, so the tier's own copies are
+        // never bound and never reach the GPU.
+        const baseMaterials = new Map<string, Material>();
+        loaded.forEach((child) => {
+          const render = (child as Entity & { render?: { meshInstances?: readonly MeshInstance[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const name = instance.material?.name;
+            if (typeof name === "string" && name.length > 0) baseMaterials.set(name, instance.material as Material);
+          }
+        });
+        // The base's own maps are never released, whatever a tier happens to
+        // share with it.
+        const baseMaps = new Set<unknown>();
+        for (const material of baseMaterials.values()) {
+          const maps = material as unknown as Record<string, unknown>;
+          for (const key of ["diffuseMap", "normalMap", "glossMap", "metalnessMap", "emissiveMap", "aoMap", "heightMap", "opacityMap"]) {
+            if (maps[key] !== null && maps[key] !== undefined) baseMaps.add(maps[key]);
+          }
+        }
+        const released = new Set<unknown>();
+        for (const tier of tierList) {
+          const tierAsset = new Asset(`lod:${entity.id}:${tier.level}`, "container", { url: tier.url });
+          app.assets.add(tierAsset);
+          tierAsset.once("load", () => {
+            const container = tierAsset.resource as { instantiateRenderEntity?: () => Entity };
+            // A tier that will not instantiate is dropped, not fatal: the base
+            // mesh still draws and the switch keeps asking for a tier it has.
+            if (typeof container.instantiateRenderEntity !== "function") return;
+            const node = container.instantiateRenderEntity();
+            node.name = `${entity.id}:lod${tier.level}`;
+            node.enabled = false;
+            const replaced = new Set<Material>();
+            let keepOwn = false;
+            node.forEach((child) => {
+              const renderable = child as Entity & {
+                render?: { castShadows: boolean; receiveShadows: boolean; meshInstances?: readonly MeshInstance[] };
+              };
+              if (renderable.render === undefined) return;
+              renderable.render.receiveShadows = true;
+              // Casting is not set here. A tier stands where its base stands, so
+              // it casts what the base casts, and the switch copies the shadow
+              // budget's answer across when it swaps a tier in. Setting it on
+              // unconditionally put twenty-seven draws into the shadow pass - a
+              // crowbar, a latch, a bung, a bucket handle - which is exactly what
+              // the budget's minimum extent exists to keep out.
+              for (const instance of renderable.render.meshInstances ?? []) {
+                const name = instance.material?.name;
+                const shared = typeof name === "string" ? baseMaterials.get(name) : undefined;
+                if (shared === undefined) {
+                  // A miss keeps the tier's own material and its own maps: the
+                  // saving is best-effort, never a wrong-looking object.
+                  keepOwn = true;
+                  continue;
+                }
+                replaced.add(instance.material as Material);
+                instance.material = shared;
+              }
+            });
+            if (!keepOwn) for (const material of replaced) releaseTierMaps(material, baseMaps, released);
+            if (grade !== undefined) applyAlbedoGrade(node, grade);
+            holder.addChild(node);
+            subject.tiers.push({
+              level: tier.level,
+              node,
+              ...(tier.triangles === undefined ? {} : { triangles: tier.triangles }),
+              ...(tier.switchDistanceM === undefined ? {} : { switchDistanceM: tier.switchDistanceM }),
+            });
+          });
+          app.assets.load(tierAsset);
+        }
+        continue;
+      }
       root.addChild(loaded);
       continue;
     }
@@ -845,6 +1014,13 @@ export const buildScene = (
   // a single caster, hidden until the row is far enough away that the gaps
   // between bags and the shadows in them are under a pixel. This is a batching
   // change, not a level of detail: the geometry is identical.
+  //
+  // `?row=weld` is a measurement switch: the welded mesh becomes the row's only
+  // form at every distance, so one build can render the welded row and the
+  // eighty-six bags from the same tree and the two frames can be compared.
+  const weldedRowOnly = typeof window === "undefined"
+    ? false
+    : new URLSearchParams(window.location.search).get("row") === "weld";
   const rowSwitches: RowSwitch[] = [];
   const mergedRow = buildMergedRow(app, root, "merged-row:sandbag", rowBags);
   // The cost harness asks which form the row was drawn in, because a draw count
@@ -866,18 +1042,28 @@ export const buildScene = (
     };
   };
   if (mergedRow !== null) {
-    rowSwitches.push(
-      createRowSwitch({
-        setNearVisible: (visible) => {
-          for (const bag of rowBags) bag.enabled = visible;
-          publishRowMerge();
-        },
-        setMergedVisible: (visible) => {
-          mergedRow.enabled = visible;
-          publishRowMerge();
-        },
-      }, rowPivots(rowBags), undefined, BAG_RADIUS),
-    );
+    if (weldedRowOnly) {
+      // The welded row takes over from the individual bags, and it casts what
+      // they cast: nothing. See `suppressRowCasters` for why that has to be said
+      // out loud rather than inherited.
+      suppressRowCasters(mergedRow);
+      for (const bag of rowBags) bag.enabled = false;
+      mergedRow.enabled = true;
+      publishRowMerge();
+    } else {
+      rowSwitches.push(
+        createRowSwitch({
+          setNearVisible: (visible) => {
+            for (const bag of rowBags) bag.enabled = visible;
+            publishRowMerge();
+          },
+          setMergedVisible: (visible) => {
+            mergedRow.enabled = visible;
+            publishRowMerge();
+          },
+        }, rowPivots(rowBags), undefined, BAG_RADIUS),
+      );
+    }
   }
 
   // Rubble along the rim of every cut: one merged mesh per material, and every
@@ -969,6 +1155,40 @@ export const buildScene = (
     seed: marks.marks,
   });
 
+  // The switch. Distance is the only input, the asset's own measured surface
+  // error sets the bands, and hysteresis keeps a boundary from flapping as the
+  // camera walks. Only assets that ship tiers are here: a welded group is one
+  // merged mesh per asset per chunk and has no per-entity mesh to swap, so the
+  // weld rule and this switch cannot fight over the same entity.
+  let tierSwitchHandler: (() => void) | undefined;
+  const tierScope = globalThis as unknown as { __ECHO_TIER_OF__?: Record<string, number> };
+  const tierOf: Record<string, number> = {};
+  tierScope.__ECHO_TIER_OF__ = tierOf;
+  app.on("update", () => {
+    const eye = camera.getPosition();
+    for (const subject of lodSubjects) {
+      const position = subject.holder.getPosition();
+      const distance = Math.hypot(position.x - eye.x, position.y - eye.y, position.z - eye.z);
+      const ladder = lodLadder(subject.tiers);
+      const selection = ladder.tiers.length === 0
+        ? { level: 0, culled: false }
+        : chooseLodTier(ladder.tiers, distance, {
+            currentLevel: subject.current,
+            ...(ladder.switchDistancesM === undefined ? {} : { switchDistancesM: ladder.switchDistancesM }),
+          });
+      if (selection.level !== subject.current) {
+        subject.current = selection.level;
+        subject.base.enabled = selection.level === 0;
+        for (const tier of subject.tiers) {
+          tier.node.enabled = tier.level === selection.level;
+          if (tier.node.enabled) copyCasters(subject.base, tier.node);
+        }
+        tierSwitchHandler?.();
+      }
+      tierOf[subject.entityId] = subject.current;
+    }
+  });
+
   // Post-processing belongs to the camera, not the scene. SSAO gives the
   // contact darkening that puts a crate on the ground instead of near it,
   // bloom lets sun-facing metal and the lamp heads glow, TAA takes the stair
@@ -1048,6 +1268,9 @@ export const buildScene = (
   }
 
   return {
+    setTierSwitchHandler: (handler: (() => void) | undefined) => {
+      tierSwitchHandler = handler;
+    },
     root,
     camera,
     entityCount: level.entities.length,
