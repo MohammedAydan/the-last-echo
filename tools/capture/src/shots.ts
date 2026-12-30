@@ -162,6 +162,12 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // length is not. The menu is not up here - capture mode does not draw it - and
   // that is better for this question than a frame with panels over the ground.
   { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, 7] },
+  // The spawn pose turned around: same ground point, same eye height, the same
+  // zero pitch, facing the other way. It is in the standard set because it cost
+  // nothing and it found a defect six hours of spawn frames could not - the
+  // skybox's cube face boundary shows as a dead-straight vertical edge in an
+  // empty sky, and at spawn the sun is in the frame and the eye goes to it.
+  { name: "37-spawn-reverse", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, -21] },
   { name: "01-arrival", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [8, 0.6, 6] },
   // The pose that shows what a player sees when they look at their own feet.
   // It exists for the first-person arms: at level gaze the hands sit 41 degrees
