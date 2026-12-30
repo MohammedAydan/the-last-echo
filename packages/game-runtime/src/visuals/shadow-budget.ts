@@ -102,3 +102,34 @@ export const createShadowBudget = (options: {
     },
   };
 };
+
+/** Whether anything in this entity or under it is casting right now. */
+const castsAtAll = (entity: Entity): boolean => {
+  let casting = false;
+  entity.forEach((node) => {
+    const render = (node as Entity & { render?: { castShadows?: boolean } }).render;
+    if (render?.castShadows === true) casting = true;
+  });
+  return casting;
+};
+
+/**
+ * Gives `to` the caster decision the budget already made for `from`.
+ *
+ * A tier node replaces its base mesh at a distance, so it stands where the base
+ * stands and should cast what the base casts. The budget decides per entity and
+ * only ever walks what exists when it runs; a tier is instantiated from a GLB
+ * that arrives after boot, so nothing has decided for it. Left to itself it
+ * turns casting on for every mesh it owns, which put twenty-seven draws into the
+ * spawn shadow pass - a crowbar, a crate latch, a barrel bung, a bucket handle -
+ * every one of them smaller than the minimum extent the budget uses to keep
+ * exactly those out.
+ */
+export const copyCasters = (from: Entity, to: Entity): void => {
+  const casting = castsAtAll(from);
+  to.forEach((node) => {
+    const render = (node as Entity & { render?: { castShadows?: boolean } }).render;
+    if (render === undefined) return;
+    render.castShadows = casting;
+  });
+};

@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { Asset, BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application } from "playcanvas";
+import { Asset, BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application, type Material, type MeshInstance } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -20,6 +20,7 @@ import { Asset, BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, Sta
 const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
+import { copyCasters } from "./visuals/shadow-budget.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
@@ -806,6 +807,21 @@ export const buildScene = (
         root.addChild(holder);
         const subject: LodSubject = { entityId: entity.id, holder, base: loaded, tiers: [], current: 0 };
         lodSubjects.push(subject);
+        // A tier is the same surface at lower detail, so it draws with the same
+        // material. It ships its own downscaled copies of the maps, and both
+        // sets end up resident: thirty-five megabytes of texture, at spawn, for
+        // tiers that are only ever drawn instead of the base and never beside
+        // it. The tier's instances are pointed at the base's materials instead,
+        // which is the same image on the same UVs, so the tier's own copies are
+        // never bound and never reach the GPU.
+        const baseMaterials = new Map<string, Material>();
+        loaded.forEach((child) => {
+          const render = (child as Entity & { render?: { meshInstances?: readonly MeshInstance[] } }).render;
+          for (const instance of render?.meshInstances ?? []) {
+            const name = instance.material?.name;
+            if (typeof name === "string" && name.length > 0) baseMaterials.set(name, instance.material as Material);
+          }
+        });
         for (const tier of tierList) {
           const tierAsset = new Asset(`lod:${entity.id}:${tier.level}`, "container", { url: tier.url });
           app.assets.add(tierAsset);
@@ -818,10 +834,21 @@ export const buildScene = (
             node.name = `${entity.id}:lod${tier.level}`;
             node.enabled = false;
             node.forEach((child) => {
-              const renderable = child as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
-              if (renderable.render !== undefined) {
-                renderable.render.castShadows = true;
-                renderable.render.receiveShadows = true;
+              const renderable = child as Entity & {
+                render?: { castShadows: boolean; receiveShadows: boolean; meshInstances?: readonly MeshInstance[] };
+              };
+              if (renderable.render === undefined) return;
+              renderable.render.receiveShadows = true;
+              // Casting is not set here. A tier stands where its base stands, so
+              // it casts what the base casts, and the switch copies the shadow
+              // budget's answer across when it swaps a tier in. Setting it on
+              // unconditionally put twenty-seven draws into the shadow pass - a
+              // crowbar, a latch, a bung, a bucket handle - which is exactly what
+              // the budget's minimum extent exists to keep out.
+              for (const instance of renderable.render.meshInstances ?? []) {
+                const name = instance.material?.name;
+                const shared = typeof name === "string" ? baseMaterials.get(name) : undefined;
+                if (shared !== undefined) instance.material = shared;
               }
             });
             if (grade !== undefined) applyAlbedoGrade(node, grade);
@@ -1006,7 +1033,10 @@ export const buildScene = (
       if (selection.level !== subject.current) {
         subject.current = selection.level;
         subject.base.enabled = selection.level === 0;
-        for (const tier of subject.tiers) tier.node.enabled = tier.level === selection.level;
+        for (const tier of subject.tiers) {
+          tier.node.enabled = tier.level === selection.level;
+          if (tier.node.enabled) copyCasters(subject.base, tier.node);
+        }
       }
       tierOf[subject.entityId] = subject.current;
     }
