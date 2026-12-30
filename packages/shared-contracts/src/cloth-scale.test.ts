@@ -18,8 +18,16 @@ describe("the cloth UV scale table", () => {
 
   it("serves the bell's lining and its canvas separately", () => {
     // Both rows belong to one asset, which is what a `find` could not express.
-    expect(clothUvScalesFor("prop.tent.bell", "mat.fabric.canvas_01")).toEqual([0.541 / CLOTH_SWATCH_METRES]);
-    expect(clothUvScalesFor("prop.tent.bell", "mat.fabric.canvas_lining")).toEqual([1.125 / CLOTH_SWATCH_METRES]);
+    // The numbers are read from the table rather than restated: this test is
+    // about which row a material reaches, and a copy of the value here would
+    // have to be edited every time the asset is re-measured - which is how a
+    // test starts pinning yesterday's mesh.
+    const row = (material: string): number =>
+      CLOTH_UV_SCALE.find((entry) => entry.asset === "prop.tent.bell" && entry.material === material)?.metresPerTile ??
+      Number.NaN;
+    expect(clothUvScalesFor("prop.tent.bell", "mat.fabric.canvas_01")).toEqual([row("mat.fabric.canvas_01") / CLOTH_SWATCH_METRES]);
+    expect(clothUvScalesFor("prop.tent.bell", "mat.fabric.canvas_lining")).toEqual([row("mat.fabric.canvas_lining") / CLOTH_SWATCH_METRES]);
+    expect(row("mat.fabric.canvas_01")).not.toBe(row("mat.fabric.canvas_lining"));
   });
 
   it("serves both tents, so a fix for one is a fix for the other", () => {
@@ -48,6 +56,8 @@ describe("the cloth UV scale table", () => {
   });
 
   it("still matches a variant the loader has suffixed", () => {
-    expect(clothUvScalesFor("prop.tent.bell", "mat.fabric.canvas_01.lod1")).toEqual([0.541 / CLOTH_SWATCH_METRES]);
+    expect(clothUvScalesFor("prop.tent.bell", "mat.fabric.canvas_01.lod1")).toEqual(
+      clothUvScalesFor("prop.tent.bell", "mat.fabric.canvas_01")
+    );
   });
 });
