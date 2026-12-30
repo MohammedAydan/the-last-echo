@@ -4,12 +4,31 @@
  *
  * Run: pnpm shots [-- --level giza/GIZA_FIELD_BASE.level.json]
  */
+import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { launch } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
+
+/**
+ * The commit these frames were rendered from.
+ *
+ * A frame that does not carry its sha gets mistaken for current within a week:
+ * the pit interior was captured once from a branch far behind main and read as
+ * evidence about main. CI sets GITHUB_SHA; a local run asks git. Unknown is
+ * reported as unknown rather than guessed.
+ */
+const commit = (): string => {
+  const fromCi = process.env.GITHUB_SHA;
+  if (fromCi !== undefined && fromCi !== "") return fromCi;
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    return "unknown";
+  }
+};
 
 /**
  * Frame statistics, measured from the saved PNG.
@@ -251,6 +270,8 @@ const VIEWPOINTS: readonly Viewpoint[] = [
 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
+  const sha = commit();
+  console.error(`commit: ${sha}`);
   const server = await startPreviewServer(DEFAULT_URL);
   const { browser, page, consoleErrors } = await launch({ width, height });
 
@@ -466,7 +487,7 @@ const main = async (): Promise<void> => {
       console.error(`shot ${viewpoint.name} at ${Date.now() - started}ms`);
     }
 
-    console.log(JSON.stringify({ level, shots, consoleErrors }, null, 2));
+    console.log(JSON.stringify({ commit: sha, level, shots, consoleErrors }, null, 2));
     if (consoleErrors.length > 0) process.exitCode = 1;
     // A capture that produced nothing is a failed capture. `--from 21 --to 21`
     // against a list that has no 21 matches every viewpoint and skips them all,
