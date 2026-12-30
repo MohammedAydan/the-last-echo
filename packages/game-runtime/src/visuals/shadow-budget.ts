@@ -86,13 +86,24 @@ export const createShadowBudget = (options: {
           return;
         }
         if (override !== true) {
-          let extent = 0;
+          // The extent comes from the instance's own bounds, not from
+          // `mesh.aabb`. A mesh that has never been drawn carries an empty
+          // bounding box - half extents of zero - so reading it reports every
+          // unrendered prop as zero-sized and the rule then does the opposite of
+          // its job: `extent > 0` is false, the caster is kept, and a crate latch
+          // goes on casting a shadow. The instance's AABB is computed on demand
+          // from the mesh and the node's transform, so it is a measurement
+          // whenever it is asked for.
+          let extent = Number.POSITIVE_INFINITY;
           for (const instance of entity.render.meshInstances ?? []) {
-            const half = (instance as { mesh?: { aabb?: { halfExtents?: { x: number; y: number; z: number } } } }).mesh?.aabb?.halfExtents;
+            const half = (instance as { aabb?: { halfExtents?: { x: number; y: number; z: number } } }).aabb?.halfExtents;
             if (half === undefined) continue;
-            extent = Math.max(extent, Math.min(half.x, half.y, half.z) * 2);
+            const smallest = Math.min(Math.abs(half.x), Math.abs(half.y), Math.abs(half.z)) * 2;
+            if (!Number.isFinite(smallest)) continue;
+            extent = Math.min(extent, smallest);
           }
-          if (extent > 0 && extent < minExtent) {
+          // Nothing measurable: keep the caster rather than guess it away.
+          if (Number.isFinite(extent) && extent < minExtent) {
             entity.render.castShadows = false;
             return;
           }
