@@ -224,6 +224,27 @@ const main = async (): Promise<void> => {
       }
     }, keepHud);
 
+    // Which pipeline this page is actually running.
+    //
+    // A capture taken without the compose pass is a frame of a pipeline the game
+    // does not ship, and the flag that is supposed to guarantee it is invisible
+    // in the output: post on and post off produced byte-identical frames on this
+    // runner, so the flag alone proves nothing. scene.ts sets the camera's
+    // toneMapping to TONEMAP_NONE_VALUE (6) only when it has built a CameraFrame,
+    // and the camera's own tonemap is ACES (4) when it has not - so this reads
+    // the renderer's own state instead of trusting the query string.
+    const pipeline = await page.evaluate(() => {
+      const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const camera = app?.root?.findByName?.("player-camera");
+      return {
+        search: location.search,
+        toneMapping: camera?.camera?.toneMapping ?? null,
+        exposure: app?.scene?.exposure ?? null,
+        hasFrame: camera?.camera?.framePasses !== undefined ? (camera.camera.framePasses ?? []).length : null,
+      };
+    });
+    console.log(`pipeline: ${JSON.stringify(pipeline)}`);
+
     // Which renderer produced this frame. Without it a software capture and a
     // hardware capture print the same table and cannot be told apart.
     const device = await page.evaluate(() => {
