@@ -21,7 +21,7 @@ import {
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
-import { climbExit, temporaryAccess, wallColliders } from "@echo/support";
+import { climbExit, structureColliders, supersededColliders, temporaryAccess, wallColliders } from "@echo/support";
 import { createPlayerBody, type PlayerBody } from "./visuals/player-body.js";
 
 /**
@@ -106,7 +106,22 @@ export const createPlayerRuntime = (options: {
 }): PlayerRuntime => {
   const { app, canvas, level, camera, interactions, ground, surface } = options;
 
-  const authored = (level.manifest.colliders ?? []).map((collider) => ({
+  // The level's structures are the colliders: a centre, three half extents and
+  // the rotation they were drawn at, generated from the manifest rather than
+  // authored beside it. Twelve hand-written boxes covered this level's pit, its
+  // trench and one tent that had moved; twenty-seven structures and a hundred and
+  // nineteen props were walk-through geometry.
+  const structures = level.manifest.structures ?? [];
+  const structureCollision = structureColliders(structures);
+
+  // An authored box that a structure's footprint covers is a stale copy of that
+  // structure, not a second opinion: `tent_a_body` sits over the trench while
+  // `tent_a` is three metres away, so keeping both puts a wall where there is no
+  // tent and leaves the tent itself walkable. Whatever survives the audit is
+  // something no structure describes - a prop's own box, the pit rim - and it
+  // stays.
+  const audit = supersededColliders(structures, level.manifest.colliders ?? []);
+  const authored = audit.kept.map((collider) => ({
     id: collider.id,
     min: collider.min,
     max: collider.max,
@@ -130,11 +145,17 @@ export const createPlayerRuntime = (options: {
     max: box.max,
     surface: "stone" as const,
   }));
-  // The colliders are obstacles: authored ones, the walls of every cut, and the
-  // temporary way in. What is under the feet when nothing is blocking is the
-  // ground, and it comes from the scene so the player walks on the same surface
-  // the props rest on.
-  const world = new CollisionWorld([...authored, ...walls, ...access], ground, surface);
+  // The colliders are obstacles: the level's structures, whatever the manifest
+  // still authors that no structure describes, the walls of every cut, and the
+  // temporary way in. The one shape that is not an obstacle is a heap: a spoil
+  // slope is ground you can climb, and it is passed as a ramp rather than as a
+  // box that would make it a wall.
+  const world = new CollisionWorld(
+    [...structureCollision.boxes, ...authored, ...walls, ...access],
+    ground,
+    surface,
+    { ramps: structureCollision.ramps },
+  );
 
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)
