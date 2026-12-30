@@ -15,6 +15,10 @@
  * bag wall was never built, and the player stopped 0.4 m further north against the
  * cut wall instead. The numbers looked plausible. That is the whole argument.
  *
+ * **Yaw is radians.** `yaw: 180` is 180 rad — a valid number that walks 36.8 degrees
+ * off due south rather than due north — so this walks due north with `Math.PI`, which
+ * is what "north into the revetment" was always meant to be.
+ *
  * Run: npx vitest run tests/gameplay/wall-stop.test.ts
  */
 import { describe, expect, it } from "vitest";
@@ -61,7 +65,7 @@ const BAG_MIN_Z = 0.42;
 const BAG_MAX_Z = 0.91;
 
 const walkNorth = (world: CollisionWorld, spawn: readonly [number, number, number] = [11.5, 0, -1.5]) => {
-  const player = new PlayerController({ world, spawn, yaw: 180 });
+  const player = new PlayerController({ world, spawn, yaw: Math.PI });
   const input = { ...IDLE_INPUT, forward: 1 };
   for (let frame = 0; frame < 240; frame += 1) player.update(1 / 60, input);
   return player.snapshot();
