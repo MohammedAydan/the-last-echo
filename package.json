@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "validate:data": "tsx tools/validation/src/validate-data.ts",
     "validate:gltf": "tsx tools/assets/src/validate-gltf.ts",
+    "check:tent-canvas": "tsx tools/assets/src/check-tent-canvas.ts",
     "validate:licenses": "tsx tools/assets/src/audit-licenses.ts",
     "smoke": "tsx tools/capture/src/smoke.ts",
     "bench": "tsx tools/capture/src/run.ts",
