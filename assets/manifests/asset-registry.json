@@ -94,7 +94,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/boulder_01_l2.glb",
-          "triangles": 300,
+          "triangles": 480,
           "switchDistanceM": 20
         }
       ],
@@ -165,7 +165,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_tree_trunk_l2.glb",
-          "triangles": 298,
+          "triangles": 480,
           "switchDistanceM": 17.2
         }
       ],
@@ -638,7 +638,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crate_wooden_small_l2.glb",
-          "triangles": 315,
+          "triangles": 477,
           "switchDistanceM": 25.1
         }
       ],
@@ -709,7 +709,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/barrel_steel_l2.glb",
-          "triangles": 352
+          "triangles": 479
         }
       ],
       "bounds": [
@@ -741,7 +741,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/barrel_wooden_l1.glb",
-          "triangles": 2000,
+          "triangles": 2016,
           "switchDistanceM": 14.5
         }
       ],
@@ -774,7 +774,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/chest_wooden_l1.glb",
-          "triangles": 1948,
+          "triangles": 1952,
           "switchDistanceM": 26.3
         }
       ],
@@ -807,7 +807,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_l1.glb",
-          "triangles": 1485,
+          "triangles": 1454,
           "switchDistanceM": 3.3
         }
       ],
@@ -973,7 +973,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_spade_l2.glb",
-          "triangles": 300,
+          "triangles": 400,
           "switchDistanceM": 3
         }
       ],
@@ -1050,7 +1050,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/tool_pickaxe_l2.glb",
-          "triangles": 300,
+          "triangles": 400,
           "switchDistanceM": 2.3
         }
       ],
@@ -1191,7 +1191,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bucket_wooden_l2.glb",
-          "triangles": 437,
+          "triangles": 408,
           "switchDistanceM": 93.4
         }
       ],
@@ -1256,7 +1256,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/can_watering_l2.glb",
-          "triangles": 501,
+          "triangles": 503,
           "switchDistanceM": 20.3
         }
       ],
@@ -1294,7 +1294,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/lamp_oil_l2.glb",
-          "triangles": 305
+          "triangles": 350
         }
       ],
       "bounds": [
@@ -1358,7 +1358,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/lantern_wooden_l1.glb",
-          "triangles": 1028
+          "triangles": 924
         }
       ],
       "bounds": [
@@ -1427,7 +1427,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/pottery_jug_l2.glb",
-          "triangles": 300
+          "triangles": 400
         }
       ],
       "bounds": [
@@ -1459,7 +1459,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/board_chalkboard_l1.glb",
-          "triangles": 1190
+          "triangles": 806
         }
       ],
       "bounds": [
@@ -1496,7 +1496,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_sandstone_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -1533,7 +1533,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/stone_firepit_l2.glb",
-          "triangles": 300
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -1841,7 +1841,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/ladder_wooden_long_01_l1.glb",
-          "triangles": 1748
+          "triangles": 1730
         }
       ],
       "bounds": [
@@ -3678,7 +3678,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_boulder_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -3710,7 +3710,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/temple_dendur_l1.glb",
-          "triangles": 1470
+          "triangles": 1438
         }
       ],
       "bounds": [
@@ -3774,7 +3774,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/crowbar_01_l2.glb",
-          "triangles": 300,
+          "triangles": 460,
           "switchDistanceM": 0.5
         }
       ],
@@ -3812,7 +3812,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/folding_01_l2.glb",
-          "triangles": 349
+          "triangles": 477
         }
       ],
       "bounds": [
@@ -3849,7 +3849,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/metal_01_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -3881,7 +3881,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/pier_01_l1.glb",
-          "triangles": 1607
+          "triangles": 1170
         }
       ],
       "bounds": [
@@ -3945,7 +3945,7 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/brass_01_l1.glb",
-          "triangles": 1263,
+          "triangles": 1125,
           "switchDistanceM": 4
         }
       ],
@@ -3984,7 +3984,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_02_l2.glb",
-          "triangles": 300,
+          "triangles": 480,
           "switchDistanceM": 62.9
         }
       ],
@@ -4022,7 +4022,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wicker_03_l2.glb",
-          "triangles": 296
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -4053,13 +4053,13 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/wooden_broom_01_l1.glb",
-          "triangles": 1013,
+          "triangles": 2929,
           "switchDistanceM": 0
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_broom_01_l2.glb",
-          "triangles": 592,
+          "triangles": 1436,
           "switchDistanceM": 267.4
         }
       ],
@@ -4099,7 +4099,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_02_l2.glb",
-          "triangles": 588,
+          "triangles": 586,
           "switchDistanceM": 7.3
         }
       ],
@@ -4163,7 +4163,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_04_l2.glb",
-          "triangles": 373
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4288,7 +4288,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_horus_falcon_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4351,7 +4351,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_khonsu_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4388,7 +4388,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ra_horakhty_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4425,7 +4425,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_hapi_scribe_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4462,7 +4462,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_thutmose_iii_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4499,7 +4499,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_pen_menkh_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4536,7 +4536,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_amun_ra_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4573,7 +4573,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/statue_ramesses_ii_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4610,7 +4610,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/bush_quiver_01_l2.glb",
-          "triangles": 298
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4673,7 +4673,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_cheiridopsis_succulent_l2.glb",
-          "triangles": 351
+          "triangles": 314
         }
       ],
       "bounds": [
@@ -4710,7 +4710,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_branch_02_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4747,7 +4747,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dead_quiver_trunk_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -4842,7 +4842,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_dry_quiver_leaf_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -4879,7 +4879,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_grass_medium_02_l2.glb",
-          "triangles": 298
+          "triangles": 477
         }
       ],
       "bounds": [
@@ -4916,7 +4916,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_othonna_cerarioides_l2.glb",
-          "triangles": 291
+          "triangles": 467
         }
       ],
       "bounds": [
@@ -4953,7 +4953,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_01_l2.glb",
-          "triangles": 561
+          "triangles": 557
         }
       ],
       "bounds": [
@@ -4985,12 +4985,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l1.glb",
-          "triangles": 1203
+          "triangles": 817
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_root_cluster_02_l2.glb",
-          "triangles": 383
+          "triangles": 388
         }
       ],
       "bounds": [
@@ -5027,7 +5027,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_searsia_lucida_l2.glb",
-          "triangles": 289
+          "triangles": 469
         }
       ],
       "bounds": [
@@ -5064,7 +5064,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_single_root_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5101,7 +5101,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_01_l2.glb",
-          "triangles": 300
+          "triangles": 479
         }
       ],
       "bounds": [
@@ -5138,7 +5138,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_tree_stump_02_l2.glb",
-          "triangles": 299
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5170,12 +5170,12 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l1.glb",
-          "triangles": 1211
+          "triangles": 1083
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/veg_wild_rooibos_bush_l2.glb",
-          "triangles": 591
+          "triangles": 430
         }
       ],
       "bounds": [
@@ -5212,7 +5212,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/thoth_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5249,7 +5249,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/osiris_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5286,7 +5286,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/brooklyn_woman_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5323,7 +5323,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5360,7 +5360,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/anubis_head_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5397,7 +5397,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/taweret_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5434,7 +5434,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/isis_bust_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5471,7 +5471,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/sphinx_hatshepsut_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5507,7 +5507,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_horus_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5543,7 +5543,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/relief_queen_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5727,7 +5727,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_02_l2.glb",
-          "triangles": 381,
+          "triangles": 480,
           "switchDistanceM": 57.7
         }
       ],
@@ -5765,7 +5765,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5803,7 +5803,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_04_l2.glb",
-          "triangles": 300,
+          "triangles": 480,
           "switchDistanceM": 35.3
         }
       ],
@@ -5841,7 +5841,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5878,7 +5878,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulder_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -5915,7 +5915,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_boulders_01_l2.glb",
-          "triangles": 298
+          "triangles": 478
         }
       ],
       "bounds": [
@@ -5952,7 +5952,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_rocks_01_l2.glb",
-          "triangles": 296
+          "triangles": 394
         }
       ],
       "bounds": [
@@ -5989,7 +5989,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_namaqualand_stones_01_l2.glb",
-          "triangles": 296
+          "triangles": 392
         }
       ],
       "bounds": [
@@ -6026,7 +6026,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_01_l2.glb",
-          "triangles": 294
+          "triangles": 474
         }
       ],
       "bounds": [
@@ -6063,7 +6063,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_03_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -6100,7 +6100,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_04_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -6137,7 +6137,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_05_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -6174,7 +6174,7 @@
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/rock_moon_rock_06_l2.glb",
-          "triangles": 300
+          "triangles": 480
         }
       ],
       "bounds": [
@@ -7751,7 +7751,7 @@
       "licenseRecordId": "PH_OLD_MILITARY_CRATE",
       "sourcePath": "assets/source/polyhaven_old_military_crate/old_military_crate_1k.gltf",
       "colliderPath": "assets/runtime/colliders/crate_military_02_collider.glb",
-      "triangles": 3995,
+      "triangles": 7990,
       "notes": "Pair of old military crates, 1.8 m long as delivered. Supply crates stacked at the camp edge.",
       "lods": [
         {
@@ -7975,13 +7975,13 @@
       "runtimePath": "assets/runtime/props/tent_bell.glb",
       "licenseRecordId": "SKF_BELL_TENT",
       "colliderPath": "assets/runtime/colliders/tent_bell_collider.glb",
-      "triangles": 1802,
+      "triangles": 1834,
       "notes": "Bell tent rebuilt from its photogrammetry scan: the lathe is only a reference surface, 3.0 m wide with a 1.6 m wall, and each vertex is displaced by the scan's own radial deviation so the canvas folds are real. 1,800 triangles.",
       "lods": [
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/tent_bell_l1.glb",
-          "triangles": 895
+          "triangles": 901
         },
         {
           "level": 2,
