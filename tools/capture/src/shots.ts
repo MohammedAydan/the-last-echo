@@ -295,13 +295,17 @@ const main = async (): Promise<void> => {
     // drew is the only one of those three that a measurement cannot infer.
     const groundDraws = await page.evaluate(() => {
       const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
-      const found: { entity: string; material: string | null; mesh: string | null }[] = [];
-      const interesting = /ground|clipmap|strata|level|slab|ring|scatter|cut|structure|matte|stone|floor|sand|wall/i;
-      // Iterative on purpose. A recursive arrow inside this callback is rewritten
+      const found: { entity: string; material: string | null }[] = [];
+      // Match the surfaces the question is about, not every mesh whose name
+      // happens to contain a word like "sand". The first version matched
+      // "sandbag" and "floor" and filled its window with 49 sandbags and six
+      // tools, so the ground the frame was drawn with never appeared in the list
+      // at all - a filter that answered a different question very thoroughly.
+      const materialWanted = /cut|ground|clipmap|strata|matte|limestone|stone/i;
+      const entityWanted = /^(merged:|ground|clipmap|strata|cut|pit|trench|spoil|slab|ring)/i;
+      // Iterative on purpose: a recursive arrow inside this callback is rewritten
       // by the bundler's keep-names pass into `__name(walk, "walk")`, and `__name`
-      // does not exist in the page: the first CI run of the recursive version died
-      // with "ReferenceError: __name is not defined" and lost every frame of the
-      // run. A stack has no name for the bundler to keep.
+      // does not exist in the page.
       const stack: any[] = app?.root === undefined ? [] : [app.root];
       while (stack.length > 0) {
         const node = stack.pop();
@@ -309,14 +313,25 @@ const main = async (): Promise<void> => {
         if (Array.isArray(instances)) {
           for (const instance of instances) {
             const material = instance?.material?.name ?? null;
-            if (interesting.test(node.name ?? "") || (material !== null && interesting.test(material))) {
-              found.push({ entity: node.name ?? "", material, mesh: instance?.mesh?.name ?? null });
+            const entity = node.name ?? "";
+            if (entityWanted.test(entity) || (material !== null && materialWanted.test(material))) {
+              found.push({ entity, material });
             }
           }
         }
         for (const child of node?.children ?? []) stack.push(child);
       }
-      return { count: found.length, draws: found.slice(0, 64) };
+      // Grouped by material, because the question is "which material draws the
+      // pit floor", not "list every mesh in the level".
+      const byMaterial: Record<string, { count: number; entities: string[] }> = {};
+      for (const draw of found) {
+        const key = draw.material ?? "(no material)";
+        if (byMaterial[key] === undefined) byMaterial[key] = { count: 0, entities: [] };
+        const entry = byMaterial[key];
+        entry.count += 1;
+        if (entry.entities.length < 4 && !entry.entities.includes(draw.entity)) entry.entities.push(draw.entity);
+      }
+      return { draws: found.length, byMaterial };
     });
     console.log(`ground draws: ${JSON.stringify(groundDraws)}`);
 
