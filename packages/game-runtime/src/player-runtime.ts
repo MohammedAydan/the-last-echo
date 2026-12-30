@@ -11,6 +11,7 @@ import {
   PlayerController,
   IDLE_INPUT,
   FIXED_STEP_SECONDS,
+  firstPersonArms,
   gaitPose,
   planSteps,
   type PlayerInput,
@@ -253,16 +254,19 @@ export const createPlayerRuntime = (options: {
     const snapshot = controller.snapshot();
     body.root.setPosition(snapshot.position[0], snapshot.position[1], snapshot.position[2]);
     body.root.setEulerAngles(0, (snapshot.yaw * 180) / Math.PI, 0);
-    body.update(
-      gaitPose({
-        phase: snapshot.phase,
-        planted: snapshot.planted,
-        speed: snapshot.speed,
-        stance: snapshot.stance,
-        jogging: input.jog && snapshot.stance === "stand",
-        idleSeconds: controller.idleSeconds(),
-      }),
-    );
+    const pose = gaitPose({
+      phase: snapshot.phase,
+      planted: snapshot.planted,
+      speed: snapshot.speed,
+      stance: snapshot.stance,
+      jogging: input.jog && snapshot.stance === "stand",
+      idleSeconds: controller.idleSeconds(),
+    });
+    // First person: the arms come up into a hold, because at the sides they are
+    // outside the frustum and the player sees no part of their own body at all.
+    // Third person: they hang and swing with the walk, which is where they read
+    // as a person rather than as a mannequin.
+    body.update(mode === "first" ? firstPersonArms(pose) : pose);
   };
 
   /**
