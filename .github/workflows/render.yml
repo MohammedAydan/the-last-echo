@@ -176,6 +176,18 @@ jobs:
       # whether a person reads as a person is a picture. Post is forced here for
       # the same reason the level frames force it — a player frame without the
       # compose pass is a frame of a pipeline the game does not ship.
+      # The dash band: a row of bright marks in the bottom forty pixels of the
+      # paused frame, scene rather than interface. This names the draws that own
+      # points across it, and reports how many entities it walked and how many
+      # boxes it projected, because an empty answer and a walk that never ran
+      # look identical from the outside.
+      - name: Name the draws that own the dash band
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --post 1 --width 1600 --height 900 \
+            --pixels "800,700;400,800;1200,800;510,831;1000,831;1420,831" \
+            --prefix bandprobe 2>&1 | tee reports/capture-bandprobe.txt
+
       - name: Capture the player walking
         run: |
           set -euo pipefail
