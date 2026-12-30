@@ -30,6 +30,44 @@ interface FrameStats {
   readonly darkUnder60: number;
 }
 
+
+/**
+ * Clipped pixels: which ones, how many, and where.
+ *
+ * A count alone cannot say whether a bright frame is a blown sky, a blown tent
+ * side or a bloom halo, and the three have different fixes. The mask is written
+ * beside the frame so the answer is a picture rather than an inference.
+ */
+const measureClip = async (
+  path: string,
+  outPath: string,
+): Promise<{ count: number; box: [number, number, number, number] | null }> => {
+  const { data, info } = await sharp(path).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const mask = Buffer.alloc(info.width * info.height);
+  let count = 0;
+  let minX = info.width, minY = info.height, maxX = -1, maxY = -1;
+  for (let y = 0; y < info.height; y += 1) {
+    for (let x = 0; x < info.width; x += 1) {
+      const at = (y * info.width + x) * info.channels;
+      const r = (data[at] ?? 0) / 255;
+      const g = (data[at + 1] ?? 0) / 255;
+      const b = (data[at + 2] ?? 0) / 255;
+      if (r > 0.98 || g > 0.98 || b > 0.98) {
+        mask[y * info.width + x] = 255;
+        count += 1;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  await sharp(mask, { raw: { width: info.width, height: info.height, channels: 1 } })
+    .png()
+    .toFile(outPath);
+  return { count, box: count === 0 ? null : [minX, minY, maxX, maxY] };
+};
+
 const measureFrame = async (path: string): Promise<FrameStats> => {
   const { data, info } = await sharp(path)
     .resize(160, 90, { fit: "fill" })
@@ -170,6 +208,15 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // pitched camera is not the same thing as a player looking down, so the pitch
   // goes through the same setEye the runtime uses.
   { name: "25-look-down", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 0.1, 3], pitch: -60 },
+  // First person, looking down, in four steps. The body's own arms are drawn in
+  // first person and damped rather than hidden; these poses exist to see where
+  // the wrist enters the frame and whether the shoulder end reads as a cut-off
+  // tube. Level gaze is the control: the design says nothing of the player is
+  // visible there, and one frame settles whether that still holds.
+  { name: "33-fp-level", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: 0 },
+  { name: "34-fp-down-40", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -40 },
+  { name: "35-fp-down-60", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -60 },
+  { name: "36-fp-down-80", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 1.7, 7], pitch: -80 },
   { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
   { name: "03-pit-edge", at: [11.5, 0.0], eyeAbove: 1.7, lookAt: [12, -2.2, 7], pitch: -19 },
   { name: "04-pit-floor", at: [15, 9.5], eyeAbove: 1.7, lookAt: [7, -1.6, 3.5], pitch: -4 },
@@ -337,6 +384,22 @@ const main = async (): Promise<void> => {
 
     // Which renderer produced this frame. Without it a software capture and a
     // hardware capture print the same table and cannot be told apart.
+    // What the sky is actually drawn at. Two HDR files drive it - one lights the
+    // scene and one is drawn - and the drawn sky's multiplier comes from the
+    // lighting file's pre-exposure shift, so a shift of 32 turns a trim of 0.2
+    // into 6.4. That number decides whether the sky clips, and it is one line to
+    // print rather than an afternoon of arithmetic. The app publishes it for
+    // exactly this.
+    const drawnSky = await page.evaluate(() => {
+      const sky = (window as unknown as Record<string, any>)["__ECHO_SKY__"];
+      if (sky === undefined || sky === null) return { error: "no sky global" };
+      return {
+        exposure: sky.exposure,
+        intensity: sky.intensity,
+        skyboxIntensity: sky.skyboxIntensity,
+      };
+    });
+    console.error(`sky: ${JSON.stringify(drawnSky)}`);
     const device = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       const gl = engine?.graphicsDevice?.gl;
@@ -454,6 +517,13 @@ const main = async (): Promise<void> => {
       // An eye inside geometry renders a flat wash of one surface: no depth, no
       // edges, almost no variance. Measure the saved frame rather than trust the
       // coordinates, because a viewpoint can look sane and still be inside a wall.
+      // Where the frame clips. A count of clipped pixels says how much; a mask
+      // says what - the ground, a tent, bloom, or a fold plateau in the sky all
+      // clip differently and each has a different fix. 0.98 display is the
+      // threshold the post lane reports against.
+      const clipPath = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}-clip.png`);
+      const clipped = await measureClip(path, clipPath);
+      console.error(`clipped ${viewpoint.name}: ${JSON.stringify(clipped)}`);
       const frameStats = await measureFrame(path);
       console.error(`frame stats ${viewpoint.name}: ${JSON.stringify(frameStats)}`);
       shots.push(path);
