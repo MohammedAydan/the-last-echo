@@ -15,13 +15,14 @@
  *
  * Run: pnpm build:lod
  */
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { NodeIO, type Document } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
+import { carrySwitchDistances } from "@echo/assets";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const REGISTRY = resolve(REPO_ROOT, "assets/manifests/asset-registry.json");
@@ -33,6 +34,8 @@ interface LodLevel {
   level: number;
   runtimePath: string;
   triangles?: number;
+  /** Measured one-pixel switch distance. Not this tool's to invent or discard. */
+  switchDistanceM?: number;
 }
 
 interface RegistryEntry {
@@ -128,6 +131,8 @@ const main = async (): Promise<void> => {
   const registry = JSON.parse(readFileSync(REGISTRY, "utf8")) as Registry;
   const rows: { assetId: string; l0: number; l1: number | null; l2: number | null; bytes: number; problems: string[] }[] = [];
   const problems: string[] = [];
+  let carriedMeasurements = 0;
+  let droppedMeasurements = 0;
 
   for (const entry of registry.assets) {
     if (entry.status !== "ready") continue;
@@ -170,6 +175,10 @@ const main = async (): Promise<void> => {
 
     const lods: LodLevel[] = [];
     const rowProblems: string[] = [];
+    // Which tiers this run rewrote. Their measured switch distances cannot be
+    // carried forward; every other tier keeps the distance it already had.
+    const changedLevels: number[] = [];
+    const previousLods = entry.lods ?? [];
     let bytes = 0;
     for (const { level, budget } of budgets) {
       const base = basename(entry.runtimePath, ".glb");
@@ -200,11 +209,29 @@ const main = async (): Promise<void> => {
         continue;
       }
       mkdirSync(dirname(destination), { recursive: true });
-      writeFileSync(destination, data);
+      // A tier that comes back byte-identical has not changed, so the distance
+      // measured from it still describes it. A tier that comes back different is
+      // a different mesh and its measurement is gone, not carried: a distance
+      // for geometry that no longer exists is worse than no distance at all.
+      const before = existsSync(destination) ? readFileSync(destination) : null;
+      const unchanged = before !== null && before.equals(data);
+      if (!unchanged) {
+        writeFileSync(destination, data);
+        changedLevels.push(level);
+      }
       bytes += statSync(destination).size;
       lods.push({ level, runtimePath, triangles });
     }
 
+    const carried = carrySwitchDistances(previousLods, changedLevels);
+    for (const tier of lods) {
+      const measurement = carried.find((candidate) => candidate.level === tier.level);
+      if (measurement?.switchDistanceM !== undefined) tier.switchDistanceM = measurement.switchDistanceM;
+    }
+    carriedMeasurements += lods.filter((tier) => tier.switchDistanceM !== undefined).length;
+    droppedMeasurements += previousLods.filter(
+      (tier) => tier.switchDistanceM !== undefined && !lods.some((kept) => kept.level === tier.level && kept.switchDistanceM !== undefined),
+    ).length;
     entry.lods = lods;
     rows.push({
       assetId: entry.assetId,
@@ -218,6 +245,9 @@ const main = async (): Promise<void> => {
   }
 
   writeFileSync(REGISTRY, `${JSON.stringify(registry, null, 2)}\n`);
+  console.log(
+    `${carriedMeasurements} measured switch distance(s) carried; ${droppedMeasurements} dropped because the tier they measured changed or went away`,
+  );
 
   const total = (pick: (row: (typeof rows)[number]) => number | null): number =>
     rows.reduce((sum, row) => sum + (pick(row) ?? 0), 0);
