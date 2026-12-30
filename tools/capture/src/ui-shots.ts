@@ -42,6 +42,18 @@ const viewpointName = argument("viewpoint", "");
  * frame of the panel itself asks for it with --panel 1.
  */
 const showPanel = argument("panel", "0") === "1";
+
+/**
+ * How long one screenshot may take.
+ *
+ * This is a deadline on a software rasteriser, not on a person's patience. A
+ * 1600x900 frame of this level measures about 12.5 s under SwiftShader, and a CI
+ * runner shooting while other render jobs share the box can double that; a 20 s
+ * budget left under eight seconds of headroom and the job failed on a frame the
+ * page had already drawn. Two minutes is not generous for a frame that costs
+ * 12.5 s, it is the first number with room for the box being busy.
+ */
+const SCREENSHOT_TIMEOUT_MS = Number(argument("shot-timeout", "120000"));
 const viewpoint = VIEWPOINTS.find((entry) => entry.name === viewpointName);
 /** The loading screen exists only while the level is booting, so it is its own run. */
 const loadingOnly = argument("loading", "0") === "1";
@@ -164,7 +176,7 @@ const main = async (): Promise<void> => {
       await page.goto(`${DEFAULT_URL}?capture=1&level=${level}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(loadingDelayMs);
       const path = resolve(REPORTS_DIR, `${prefix}-loading.png`);
-      await page.screenshot({ path, timeout: 20_000 });
+      await page.screenshot({ path, timeout: SCREENSHOT_TIMEOUT_MS });
       console.log(`loading -> ${path}`);
       record(path, "loading", await describe(page));
       writeManifest();
@@ -245,7 +257,7 @@ const main = async (): Promise<void> => {
       }, showPanel);
       await page.waitForTimeout(120);
       const path = resolve(REPORTS_DIR, `${prefix}-${screen}.png`);
-      await page.screenshot({ path, timeout: 20_000 });
+      await page.screenshot({ path, timeout: SCREENSHOT_TIMEOUT_MS });
       console.log(`${screen} -> ${path}`);
       record(path, screen, await describe(page));
     }
