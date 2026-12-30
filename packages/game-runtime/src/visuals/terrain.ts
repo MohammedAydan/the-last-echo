@@ -159,6 +159,19 @@ export const terrainToneTexture = (
   return colourTexture(app, size, scaled, (level) => [level, level, level]);
 };
 
+/**
+ * What each far ring's material ended up wired with, readable from the page.
+ *
+ * The far ground is drawn by its own ring materials, not by the clipmap, so the
+ * ground dump never looked at it - and the far ground is exactly where a
+ * matched-base pair showed a darkened band. A frame can say the band moved; only
+ * this can say which texture sits in the detail slot and in which mode, which is
+ * the difference between the tone tile arriving and the nine-tile sample
+ * arriving instead.
+ */
+const ringWiring: Record<string, unknown>[] = [];
+(globalThis as { __ECHO_FAR_RINGS__?: unknown }).__ECHO_FAR_RINGS__ = () => ringWiring;
+
 /** The ground material with the two-sample tiling a ring needs. */
 const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Texture, toneMetres = 1): StandardMaterial => {
   const material = source.clone();
@@ -183,6 +196,17 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Textu
     material.diffuseDetailMapRotation = 0;
     material.diffuseDetailMode = "mul";
   }
+  ringWiring.push({
+    source: source.name ?? null,
+    tileMetres,
+    toneRequested: tone !== undefined,
+    detailMap: material.diffuseDetailMap?.name ?? null,
+    detailIsTone: tone !== undefined && material.diffuseDetailMap === tone,
+    detailMode: material.diffuseDetailMode,
+    detailTiling: [material.diffuseDetailMapTiling.x, material.diffuseDetailMapTiling.y],
+    twoSetParameter: material.getParameter("twoSetGround") !== undefined,
+    customDiffuse: material.shaderChunks.glsl.get("diffuse") !== undefined,
+  });
   material.update();
   return material;
 };
