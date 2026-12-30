@@ -340,6 +340,18 @@ const main = async (): Promise<void> => {
       return { count: found.length, draws: found.slice(0, 64) };
     });
     console.log(`ground draws: ${JSON.stringify(groundDraws)}`);
+    // Probe, for the g23/g24 pair: what the weight bake holds at the points the
+    // captures measure, and what each cloned set is wired with. Read-only, and
+    // it changes no pixel. Both arms of the pair carry this same line.
+    const groundState = await page.evaluate(() => {
+      const w = window as unknown as Record<string, any>;
+      const mats = w["__ECHO_GROUND_MATERIALS__"];
+      return {
+        ground: w["__ECHO_GROUND__"] ?? null,
+        materials: typeof mats === "function" ? mats() : null,
+      };
+    });
+    console.error(`ground state: ${JSON.stringify(groundState)}`);
 
     // Which renderer produced this frame. Without it a software capture and a
     // hardware capture print the same table and cannot be told apart.
