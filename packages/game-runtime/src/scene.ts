@@ -244,6 +244,24 @@ export const buildScene = (
     // sand out and flattens every shadow.
     app.scene.ambientLight = new Color(0.072, 0.076, 0.086);
   }
+  // Diagnostic arms for a place that reads black. `?light=sun` leaves the sun and
+  // switches off everything else - the sky's own light, the fill light - and draws
+  // the skybox at zero intensity, so the frame is the sun alone on black.
+  // `?light=ibl` leaves the sky and switches the sun off. Two frames say which
+  // source a surface is not getting, which a single frame cannot: a black pit is
+  // equally consistent with no sun, no sky, or neither.
+  const lightArm = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("light");
+  if (lightArm === "sun" || lightArm === "ibl") {
+    const fill = root.findByName("sky-fill") as (Entity & { light?: { intensity: number } }) | null;
+    const sun = lighting.sun as Entity & { light?: { intensity: number } };
+    if (lightArm === "sun") {
+      if (fill !== null && fill.light !== undefined) fill.light.intensity = 0;
+      app.scene.skyboxIntensity = 0;
+    } else if (sun.light !== undefined) {
+      sun.light.intensity = 0;
+    }
+    (globalThis as { __ECHO_LIGHT_ARM__?: unknown }).__ECHO_LIGHT_ARM__ = lightArm;
+  }
   // The air: one colour, taken from the sky's own horizon band and scaled by the
   // same intensity the skybox is drawn at, with the density solved from the far
   // clip. Before this, the fog was a remembered sand colour at a density that
