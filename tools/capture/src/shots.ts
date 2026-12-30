@@ -4,12 +4,31 @@
  *
  * Run: pnpm shots [-- --level giza/GIZA_FIELD_BASE.level.json]
  */
+import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { launch } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
+
+/**
+ * The commit these frames were rendered from.
+ *
+ * A frame that does not carry its sha gets mistaken for current within a week:
+ * the pit interior was captured once from a branch far behind main and read as
+ * evidence about main. CI sets GITHUB_SHA; a local run asks git. Unknown is
+ * reported as unknown rather than guessed.
+ */
+const commit = (): string => {
+  const fromCi = process.env.GITHUB_SHA;
+  if (fromCi !== undefined && fromCi !== "") return fromCi;
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    return "unknown";
+  }
+};
 
 /**
  * Frame statistics, measured from the saved PNG.
@@ -147,6 +166,9 @@ const pixels = argument("pixels", "")
  */
 const hideBody = argument("body", "1") === "0";
 const bodyQuery = hideBody ? "&body=off" : "";
+// `--weld` draws the sandbag row as its welded mesh at every distance, so a
+// capture can be compared against the individual bags from the same build.
+const rowQuery = flag("weld") ? "&row=weld" : "";
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
@@ -188,6 +210,12 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // length is not. The menu is not up here - capture mode does not draw it - and
   // that is better for this question than a frame with panels over the ground.
   { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, 7] },
+  // The spawn pose turned around: same ground point, same eye height, the same
+  // zero pitch, facing the other way. It is in the standard set because it cost
+  // nothing and it found a defect six hours of spawn frames could not - the
+  // skybox's cube face boundary shows as a dead-straight vertical edge in an
+  // empty sky, and at spawn the sun is in the frame and the eye goes to it.
+  { name: "37-spawn-reverse", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, -21] },
   { name: "01-arrival", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [8, 0.6, 6] },
   // The pose that shows what a player sees when they look at their own feet.
   // It exists for the first-person arms: at level gaze the hands sit 41 degrees
@@ -271,11 +299,13 @@ const VIEWPOINTS: readonly Viewpoint[] = [
 
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
+  const sha = commit();
+  console.error(`commit: ${sha}`);
   const server = await startPreviewServer(DEFAULT_URL);
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
@@ -556,7 +586,7 @@ const main = async (): Promise<void> => {
       console.error(`shot ${viewpoint.name} at ${Date.now() - started}ms`);
     }
 
-    console.log(JSON.stringify({ level, shots, consoleErrors }, null, 2));
+    console.log(JSON.stringify({ commit: sha, level, shots, consoleErrors }, null, 2));
     if (consoleErrors.length > 0) process.exitCode = 1;
     // A capture that produced nothing is a failed capture. `--from 21 --to 21`
     // against a list that has no 21 matches every viewpoint and skips them all,

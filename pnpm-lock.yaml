@@ -297,6 +297,9 @@ importers:
 
   packages/game-runtime:
     dependencies:
+      '@echo/assets':
+        specifier: workspace:*
+        version: link:../assets
       '@echo/audio-system':
         specifier: workspace:*
         version: link:../audio-system
@@ -376,6 +379,22 @@ importers:
         specifier: workspace:*
         version: link:../terrain
     devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
+  packages/masonry-ci:
+    dependencies:
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../masonry
+    devDependencies:
+      tsx:
+        specifier: 4.23.16
+        version: 4.23.16
       typescript:
         specifier: 7.1.2
         version: 7.1.2

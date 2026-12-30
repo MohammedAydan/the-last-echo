@@ -121,6 +121,7 @@ export const createPlayerRuntime = (options: {
       scale: entity.scale ?? 1,
       ...(entity.asset.source !== "file" || entity.asset.bounds === undefined ? {} : { bounds: entity.asset.bounds }),
       ...(entity.asset.source !== "file" || entity.asset.boundsCentre === undefined ? {} : { boundsCentre: entity.asset.boundsCentre }),
+      ...(entity.asset.source !== "file" || entity.asset.boundsParts === undefined ? {} : { boundsParts: entity.asset.boundsParts }),
     })),
     ground,
     ...(surface === undefined ? {} : { surface }),
