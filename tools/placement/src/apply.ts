@@ -78,7 +78,15 @@ for (const placement of plan.placements) {
     byId.set(placement.id, entity);
     placed += 1;
   } else {
-    Object.assign(existing, entity);
+    // A plan places props; it does not decide whether an existing prop can be
+    // used. Overwriting the whole entity dropped `interactive` to false and left
+    // the `interactionId` behind, which the schema refuses - and would have taken
+    // the open-crate interaction off a crate that had one. Position, yaw and
+    // scale are the placement's business; interactivity is the level's.
+    existing.position = entity.position;
+    existing.yaw = entity.yaw;
+    if (entity.scale === undefined) delete existing.scale;
+    else existing.scale = entity.scale;
     updated += 1;
   }
 }

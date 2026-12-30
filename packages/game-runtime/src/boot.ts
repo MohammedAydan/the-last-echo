@@ -652,8 +652,30 @@ const loadSkyTextures = async (
   // is known. A parse failure is not fatal - the air falls back to the
   // procedural haze colour - but it is recorded, because a silent fallback is
   // how a seam comes back without anyone noticing.
+  // ...and it is read from the texture that is actually drawn, not from the
+  // file on disk. The two are not the same colour. The file's horizon band is
+  // 2.311 in linear radiance; the drawn sky at the horizon is that band after
+  // the highlight fold, 0.612, a factor of 3.77 darker. That never showed while
+  // the fog was too thin to reach the far ground: a fog that does not arrive
+  // hides a fog colour that is wrong, and fixing either one alone gives a
+  // horizon with a bright band on it. So the sample is taken from the composed
+  // bytes - folded, graded, cirrus and sun in - and scaled by the exposure the
+  // pre-bake divided out, which is the radiance the skybox is drawn at.
   let horizon: HorizonSample | null = null;
-  if (skyboxUrl !== null) {
+  if (sunlit !== null) {
+    const count = skyboxPre.width * skyboxPre.height;
+    const data = new Float32Array(count * 3);
+    for (let pixel = 0; pixel < count; pixel += 1) {
+      for (let channel = 0; channel < 3; channel += 1) {
+        data[pixel * 3 + channel] = ((sunlit.bytes[pixel * 4 + channel] as number) / 255) * skyboxPre.exposure;
+      }
+    }
+    horizon = sampleHorizon({ width: skyboxPre.width, height: skyboxPre.height, data }, {
+      sunAzimuthDeg: SUN_AZIMUTH_DEG,
+    });
+  } else if (skyboxUrl !== null) {
+    // No composed bytes means nothing was drawn; fall back to the file, and say
+    // so, because a silent fallback is how a seam comes back unnoticed.
     try {
       const response = await fetch(skyboxUrl);
       if (response.ok) {
