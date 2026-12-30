@@ -140,7 +140,10 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     // The clone is not in the two-set WeakSet, so the guard inside
     // setSurfaceMetres cannot see that this material's detail slot carries the
     // camp's dust. The original is in hand here, so the answer is passed in.
-    setSurfaceMetres(material, surface.tileMetres, { band: !isTwoSetGround(surface.material) });
+    setSurfaceMetres(material, surface.tileMetres, {
+      band: !isTwoSetGround(surface.material),
+      ...(surface.detailMetres === undefined ? {} : { detailMetres: surface.detailMetres }),
+    });
     // The tone rides in the vertex colour, which only ever darkens: the engine
     // clamps the attribute at 1.0, so the field runs from 1.0 down.
     material.diffuseVertexColor = true;
@@ -200,8 +203,18 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     for (const [kind, bucket] of buckets) {
       const existing = previous.find((candidate) => candidate.kind === kind);
       const mesh = existing?.mesh ?? new Mesh(app.graphicsDevice);
-      mesh.clear(true, false);
-      mesh.setPositions(level.positions, 3, level.positions.length / 3);
+      // `clear` destroys the vertex buffer, so the setters below allocate a new
+      // one - and a buffer the frame in flight may still be reading is the one
+      // thing that costs far more than the bytes it carries. The ground rebuilds
+      // its finest level every 15 cm of walking (the snap is the cell), so this
+      // ran on most frames a moving player drew. PlayCanvas allocates a larger
+      // buffer by itself when the data does not fit, so the clear is only needed
+      // when the level genuinely grew - which is when the geometry, not the
+      // viewer, changed.
+      const vertexCount = level.positions.length / 3;
+      const capacity = existing?.mesh.vertexBuffer?.numVertices ?? 0;
+      if (existing === undefined || vertexCount > capacity) mesh.clear(true, false);
+      mesh.setPositions(level.positions, 3, vertexCount);
       mesh.setUvs(0, level.uvs, 2, level.uvs.length / 2);
       mesh.setNormals(normals, 3, level.positions.length / 3);
       mesh.setColors(colours, 4, vertices);

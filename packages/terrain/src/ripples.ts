@@ -26,8 +26,15 @@ export interface RippleOptions {
 
 export const DEFAULT_RIPPLES: RippleOptions = {
   centre: [0, 0],
-  radius: 26,
-  fade: 8,
+  // 19.2 m, not 26. The clipmap's levels are 0.15 m cells over 9.6 m, 0.30 over
+  // 19.2, then 0.60, so a 0.65 m wavelength has 4.3 samples at the innermost
+  // level, 2.2 in the second, and 1.1 in the third - below the limit. Past
+  // 19.2 m the ripple was not drawn, it was a random offset per vertex, and
+  // because the boundary is a fixed distance from the camera it crawled across
+  // the ground as the player walked. The field now dies at the last level that
+  // can sample it.
+  radius: 19.2,
+  fade: 6.4,
   wavelength: 0.65,
   amplitude: 0.025,
 };

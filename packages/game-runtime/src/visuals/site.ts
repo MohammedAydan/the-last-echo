@@ -322,6 +322,9 @@ export interface GroundSurface {
   readonly material: StandardMaterial;
   /** World metres one repeat of the maps covers. */
   readonly tileMetres: number;
+  /** World metres the normal detail repeats over, when it is not the tile over
+   *  the material's detail repeat. Absent means the material's own default. */
+  readonly detailMetres?: number;
 }
 
 /**
