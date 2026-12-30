@@ -763,6 +763,12 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // plateau. It is recomputed when the camera has moved far enough for the
   // answer to be different, which is a handful of times in a session.
   shadows.update();
+  // A mesh's bounds are computed on first use, so the boot pass measures nothing
+  // it has not drawn yet and the size rule cannot fire: every unrendered part
+  // reports an empty box. One more pass after the first frame, when every visible
+  // mesh has a real AABB, is what makes the rule apply at all. It costs one
+  // shadow map invalidation, once.
+  app.once("frameend", () => shadows.update());
   let budgetCentre = scene.camera.getPosition().clone();
   app.on("update", () => {
     const position = scene.camera.getPosition();
