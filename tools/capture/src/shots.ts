@@ -355,10 +355,20 @@ const main = async (): Promise<void> => {
         // throw here is a reading, not a reason to lose the frame.
         materialsError = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
       }
+      const rings = w["__ECHO_FAR_RINGS__"];
+      let farRings: unknown = null;
+      let farRingsError: string | null = null;
+      try {
+        farRings = typeof rings === "function" ? rings() : null;
+      } catch (e) {
+        farRingsError = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+      }
       return {
         ground: w["__ECHO_GROUND__"] ?? null,
         materials,
         materialsError,
+        farRings,
+        farRingsError,
       };
     });
     console.error(`ground state: ${JSON.stringify(groundState)}`);
