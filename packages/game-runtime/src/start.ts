@@ -94,11 +94,16 @@ const buildLabel = (): string => {
   return meta ?? "dev";
 };
 
-const startHudFeed = (ui: UiRuntime, game: GameHandle): number =>
+const startHudFeed = (ui: UiRuntime, game: GameHandle, captureMode: boolean): number =>
   window.setInterval(() => {
     const snapshot = game.recorder?.snapshot();
     const status = game.status;
-    ui.hud.setStatus(`${status.levelId ?? "—"} · ${status.frameCount} f · ${snapshot?.recorder.state ?? "idle"}`);
+    // The status readout is a development instrument, not part of the game: a
+    // frame captured for someone to look at must not carry "3 f · idle" across
+    // the bottom of it. It stays on in play where a developer is reading it.
+    if (!captureMode) {
+      ui.hud.setStatus(`${status.levelId ?? "—"} · ${status.frameCount} f · ${snapshot?.recorder.state ?? "idle"}`);
+    }
     const prompt = game.interaction?.prompt();
     if (prompt === null || prompt === undefined) ui.hud.prompt.hide();
     else {
@@ -163,7 +168,7 @@ export const startRuntime = (): void => {
       ui.setScreen(captureMode ? (requestedScreen === null ? "playing" : (requestedScreen as never)) : "title");
       // The feed runs in capture mode too: a capture of the HUD must be the
       // HUD the player gets, prompt and all, not a HUD with its prompt missing.
-      feed = startHudFeed(ui, handle);
+      feed = startHudFeed(ui, handle, captureMode);
       if (handle.status.warnings.length > 0) console.warn("level warnings", handle.status.warnings);
     })
     .catch((error: unknown) => {

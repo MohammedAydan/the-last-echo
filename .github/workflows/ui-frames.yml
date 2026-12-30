@@ -14,6 +14,7 @@ on:
       - "packages/game-runtime/src/start.ts"
       - "packages/game-runtime/src/hud.css"
       - "tools/capture/src/ui-shots.ts"
+      - "tools/capture/src/viewpoints.ts"
 
 concurrency:
   group: ui-frames-${{ github.ref }}
@@ -58,6 +59,16 @@ jobs:
           pnpm ui:shots -- --loading 1 --level giza/GIZA_FIELD_BASE.level.json \
             --delay 6000 --prefix "giza" 2>&1 | tee reports/ui-loading.txt
 
+      # The HUD over the level the player actually stands in, from a named
+      # viewpoint: the same camera a viewpoint capture uses, with its eye
+      # derived from the runtime's ground, so the interface frame and the level
+      # frame can be laid side by side and are the same place.
+      - name: HUD on Giza, from the arrival viewpoint
+        run: |
+          set -euo pipefail
+          pnpm ui:shots -- --level giza/GIZA_FIELD_BASE.level.json \
+            --screens playing --prefix "giza-playing" --viewpoint 01-arrival 2>&1 | tee reports/ui-playing.txt
+
       # The HUD needs a level with interactables and dialogue in front of the
       # camera; the puzzle level is the one that has them.
       - name: HUD on the puzzle level
@@ -69,7 +80,7 @@ jobs:
       - name: Assert every frame exists and is not empty
         run: |
           set -eu
-          for frame in giza-title-title giza-menu-menu giza-paused-paused giza-settings-settings giza-loading giza-hud-playing; do
+          for frame in giza-title-title giza-menu-menu giza-paused-paused giza-settings-settings giza-loading giza-playing-playing giza-hud-playing; do
             path="reports/$frame.png"
             if [ ! -s "$path" ]; then
               echo "::error::missing or empty frame: $path"
@@ -79,8 +90,27 @@ jobs:
             echo "$frame: $(wc -c < "$path") bytes"
           done
 
+      # Every frame travels with the facts that make it evidence: the commit it
+      # was taken from, the level, the pose, the eye and the post state. A frame
+      # without its manifest is a picture, and a picture cannot be compared to
+      # another picture across a camera convention change.
+      - name: Assert every frame carries its manifest
+        run: |
+          set -eu
+          for manifest in giza-title giza-menu giza-paused giza-settings giza giza-playing giza-hud; do
+            path="reports/$manifest-manifest.json"
+            if [ ! -s "$path" ]; then
+              echo "::error::missing manifest: $path"
+              ls -la reports
+              exit 1
+            fi
+            echo "$manifest: $(jq -c '.frames[] | {screen, build, viewpoint, paused}' "$path")"
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: ui-frames
-          path: reports/*.png
+          path: |
+            reports/*.png
+            reports/*-manifest.json
           if-no-files-found: error
