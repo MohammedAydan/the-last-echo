@@ -21,6 +21,7 @@ import { createRelief, pitFloorHeight, type Bounds, type Cut } from "@echo/terra
 
 export type { Bounds } from "@echo/terrain";
 export * from "./collision.js";
+export * from "./wall-merge.js";
 
 
 /**
