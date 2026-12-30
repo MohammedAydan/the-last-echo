@@ -345,6 +345,11 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     state: () => ({ ...state }),
     setScreen: (screen: UiScreen) => {
       state = { ...state, screen };
+      // The same notification a dispatched transition sends. A screen set
+      // directly - which is what the capture handle does - used to skip it, so a
+      // frame of the pause screen was a pause menu over a world that was still
+      // running, and the manifest's own paused field said false.
+      options.onPauseChange(state.screen === "paused" || state.screen === "settings");
       render();
     },
     setLoading: (step: string, progress: number | null) => loading?.setStep(step, progress),
@@ -379,6 +384,11 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     state: () => ({ ...state }),
     setScreen: (screen: UiScreen) => {
       state = { ...state, screen };
+      // The same notification a dispatched transition sends. A screen set
+      // directly - which is what the capture handle does - used to skip it, so a
+      // frame of the pause screen was a pause menu over a world that was still
+      // running, and the manifest's own paused field said false.
+      options.onPauseChange(state.screen === "paused" || state.screen === "settings");
       render();
     },
     setLoading: (step: string, progress: number | null) => loading?.setStep(step, progress),
