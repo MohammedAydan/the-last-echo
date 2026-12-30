@@ -36,16 +36,6 @@ const startHud = (levelId: string, entityCount: number, frameCounter: () => numb
     hud.textContent = `${levelId} · ${entityCount} entities · ${fps.toFixed(1)} fps`;
   }, 500);
 
-  return {
-    setVisible: (next: boolean) => {
-      visible = next;
-      panel.style.display = next ? "block" : "none";
-    },
-    toggle: () => {
-      visible = !visible;
-      panel.style.display = visible ? "block" : "none";
-    },
-  };
 };
 
 
@@ -122,6 +112,17 @@ const startDebugPanel = (canvas: HTMLCanvasElement, source: DebugSource): DebugP
       `frame     ${flags.frameMs ?? "?"} ms   ${flags.fps ?? "?"} fps`,
     ].join("\n");
   }, 500);
+
+  return {
+    setVisible: (next: boolean) => {
+      visible = next;
+      panel.style.display = next ? "block" : "none";
+    },
+    toggle: () => {
+      visible = !visible;
+      panel.style.display = visible ? "block" : "none";
+    },
+  };
 };
 
 export const startRuntime = (): void => {

@@ -20,14 +20,13 @@ import { BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMa
 const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
-import { dropStage, resolveQuality } from "./visuals/quality.js";
+import { dropStage, QUALITY_STAGE_ORDER, resolveQuality, type QualityStage } from "./visuals/quality.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
 import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
-import type { Cut } from "@echo/terrain";
 import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
@@ -1158,9 +1157,16 @@ export const buildScene = (
   // stage can be switched off underneath it, and a software rasteriser always
   // resolves to `off` - which is what keeps every capture we have already judged
   // measuring the thing it measured.
-  const stageOverride = (name: string): boolean | undefined => {
-    const value = qualityParams.get(name);
-    return value === null ? undefined : value !== "off";
+  // Only the stages the URL actually names, because `exactOptionalPropertyTypes`
+  // is on: an override that is present and `undefined` is a different thing from
+  // one that is absent, and the resolver reads the difference.
+  const stageOverrides = (): Partial<Record<QualityStage, boolean>> => {
+    const result: Partial<Record<QualityStage, boolean>> = {};
+    for (const name of QUALITY_STAGE_ORDER) {
+      const value = qualityParams.get(name);
+      if (value !== null) result[name] = value !== "off";
+    }
+    return result;
   };
   // The setting belongs to the UI: it survives a restart, and the renderer does
   // not. So the renderer reads it and never writes it - one owner, one direction -
@@ -1183,7 +1189,7 @@ export const buildScene = (
   const quality = resolveQuality({
     requested: requestedQuality,
     software: softwareRenderer,
-    overrides: { ssao: stageOverride("ssao"), bloom: stageOverride("bloom"), taa: stageOverride("taa") },
+    overrides: stageOverrides(),
   });
   const frame = cameraComponent === undefined || !quality.frame ? null : new CameraFrame(app, cameraComponent);
   let volumetricAir: ReturnType<typeof configureVolumetricAir> | null = null;
@@ -1292,7 +1298,7 @@ export const buildScene = (
       const next = resolveQuality({
         requested: nextRequest,
         software: softwareRenderer,
-        overrides: { ssao: stageOverride("ssao"), bloom: stageOverride("bloom"), taa: stageOverride("taa") },
+        overrides: stageOverrides(),
       });
       live = next;
       dropped.length = 0;

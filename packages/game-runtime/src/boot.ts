@@ -86,7 +86,7 @@ export interface GameHandle {
   readonly level: ResolvedLevel;
   readonly scene: SceneHandle;
   readonly bench: BenchApi;
-  readonly cost: CostProbe;
+  readonly cost: CostProbe | null;
   readonly status: AppStatus;
   dispose(): void;
 }
