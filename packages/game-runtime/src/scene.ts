@@ -49,6 +49,7 @@ import {
   tintAdopted,
 } from "./visuals/materials.js";
 import { GROUND_WEIGHT_METRES, groundWeightTexture } from "./visuals/ground-weight.js";
+import { apronWeight } from "./visuals/ground-apron.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -440,9 +441,22 @@ export const buildScene = (
       `ground weight bake is ${weightVerdict}: the clearing's border is not open sand, and a border that is not sand draws a ring around the camp. Check that the field is passed inverted (1 - clearingAt).`,
     );
   }
+  // The apron's weight: 1 on the gravel that skirts the trench, 0 on open sand.
+  // The material reads the green channel as SAND-ness (`1 - gravel`), so this
+  // goes in as gravel-ness and `groundWeightPixels` inverts it.
+  //
+  // It was never passed. `groundWeightPixels` writes green as `1 - gravel` with
+  // `gravel` defaulting to 0 when the argument is missing, so green came out 255
+  // for every texel, the shader's `gravelWeight = 1.0 - weights.g` was 0 at every
+  // pixel, and both the gravel albedo (the named sampler) and the gravel relief
+  // (the weighted whiteout in the normal chunk) ran against a zero weight. The
+  // apron has not been drawn in a single frame since it was added, and it failed
+  // silently: a blend with a zero weight looks exactly like a blend nobody asked
+  // for.
+  const apronAt = (x: number, z: number): number => apronWeight(cuts, x, z);
   setGroundWeightMap(
     plateauMaterial,
-    groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }),
+    groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }, apronAt),
     CAMP_CENTRE,
     GROUND_WEIGHT_METRES,
   );
@@ -469,7 +483,27 @@ export const buildScene = (
       z,
       metresFromCentre: Math.hypot(x - CAMP_CENTRE[0], z - CAMP_CENTRE[1]),
       setWeight: groundWeight(x, z),
+      apron: apronAt(x, z),
     })),
+    // Whether the apron's channel carries anything at all, over the same box the
+    // bake covers. `max` was 0 before the field was passed and 0 is what a
+    // missing argument looks like from inside the shader.
+    apron: (() => {
+      let max = 0;
+      let aboveHalf = 0;
+      let samples = 0;
+      for (let j = 0; j < 128; j += 1) {
+        for (let i = 0; i < 128; i += 1) {
+          const x = CAMP_CENTRE[0] + ((i + 0.5) / 128 - 0.5) * GROUND_WEIGHT_METRES;
+          const z = CAMP_CENTRE[1] + ((j + 0.5) / 128 - 0.5) * GROUND_WEIGHT_METRES;
+          const value = apronAt(x, z);
+          max = Math.max(max, value);
+          if (value > 0.5) aboveHalf += 1;
+          samples += 1;
+        }
+      }
+      return { max, shareAboveHalf: aboveHalf / samples };
+    })(),
   };
   // The clearing is not a surface of its own and must not be one. Handing its
   // triangles to a second material put a hard edge at the halfway weight: on one
