@@ -130,8 +130,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.row == 'weld'
         run: |
           set -euo pipefail
-          pnpm shots -- --from 1 --to 1 --post 0 --prefix row-individual 2>&1 | tee reports/capture-row-individual.txt
-          pnpm shots -- --from 1 --to 1 --post 0 --weld --prefix row-weld 2>&1 | tee reports/capture-row-weld.txt
+          pnpm shots -- --from 0 --to 0 --post 0 --prefix row-individual 2>&1 | tee reports/capture-row-individual.txt
+          pnpm shots -- --from 0 --to 0 --post 0 --weld --prefix row-weld 2>&1 | tee reports/capture-row-weld.txt
           rm -f reports/cost-weld.jsonl
           pnpm cost -- --frames 30 --row weld --out reports/cost-weld.jsonl 2>&1 | tee reports/cost-weld.txt
           echo "::notice::welded row measured: md5 $(md5sum reports/cost-weld.jsonl | cut -d' ' -f1)"
@@ -270,6 +270,8 @@ jobs:
           path: |
             reports/cost.jsonl
             reports/cost.txt
+            reports/cost-*.jsonl
+            reports/cost-*.txt
           if-no-files-found: warn
 
       - name: Upload the capture log
