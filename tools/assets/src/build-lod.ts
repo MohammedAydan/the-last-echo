@@ -8,10 +8,11 @@
  * materials and the same baked transforms.
  *
  * The tiers are a triangle budget each, not a ratio of whatever the simplifier
- * felt like: L1 is half of L0 with a floor of 600, L2 is a quarter with a floor
- * of 300. A mesh that misses its budget by more than twice fails the build,
- * the same rule the library build uses, because a tier that is not cheaper is
- * worse than no tier at all.
+ * felt like: L1 is half of L0 capped at 1200, and L2 is 40% of that cap, which
+ * scales with the asset instead of chasing an absolute floor no detailed mesh
+ * can reach. A mesh that misses its budget by more than twice ships no tier, and
+ * neither does one that comes back less than 20% lighter than the tier above it:
+ * a tier that is not cheaper is worse than no tier at all.
  *
  * Run: pnpm build:lod
  */
@@ -128,6 +129,10 @@ const decimate = async (
 
 const main = async (): Promise<void> => {
   await MeshoptSimplifier.ready;
+  // `--only <assetId>...` rebuilds just those assets, which is how a single
+  // broken tier gets fixed without rewriting every other tier in the tree and
+  // losing the switch distances measured against them.
+  const only = process.argv.slice(2).filter((argument) => !argument.startsWith("--"));
   const registry = JSON.parse(readFileSync(REGISTRY, "utf8")) as Registry;
   const rows: { assetId: string; l0: number; l1: number | null; l2: number | null; bytes: number; problems: string[] }[] = [];
   const problems: string[] = [];
@@ -137,6 +142,7 @@ const main = async (): Promise<void> => {
   for (const entry of registry.assets) {
     if (entry.status !== "ready") continue;
     if (entry.kind !== "prop" && entry.kind !== "env") continue;
+    if (only.length > 0 && !only.includes(entry.assetId)) continue;
     const source = resolve(REPO_ROOT, entry.runtimePath);
     const l0 = entry.triangles ?? triangleCount(await io.read(source));
     // A scan whose topology will not decimate can ship variants that were built

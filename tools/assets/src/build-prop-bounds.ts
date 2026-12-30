@@ -61,6 +61,8 @@ interface Measurement {
   readonly centre: readonly [number, number, number];
   readonly parts: readonly BoundsPart[] | null;
   readonly sha256: string;
+  /** Triangles the file ships, which the registry row has to agree with. */
+  readonly triangles: number;
 }
 
 const round = (value: number): number => Math.round(value * 10000) / 10000;
@@ -215,6 +217,7 @@ const measureParts = (bytes: Buffer): readonly BoundsPart[] | null => {
 };
 
 interface GltfAccessor {
+  count?: number;
   min?: number[];
   max?: number[];
 }
@@ -226,8 +229,16 @@ interface GltfNode {
   rotation?: number[];
   scale?: number[];
 }
+interface GltfPrimitive {
+  attributes: Record<string, number>;
+  /** Absent on an unindexed primitive, which is drawn in position order. */
+  indices?: number;
+  /** glTF's default is 4, TRIANGLES; anything else is not three vertices a face. */
+  mode?: number;
+}
+
 interface Gltf {
-  meshes?: { primitives: { attributes: Record<string, number> }[] }[];
+  meshes?: { primitives: GltfPrimitive[] }[];
   accessors?: GltfAccessor[];
   nodes?: GltfNode[];
   scenes?: { nodes?: number[] }[];
@@ -374,7 +385,43 @@ const measure = (entry: RegistryEntry): Measurement | { error: string } => {
   if (box === null) return { error: "no POSITION accessor with min/max" };
   const category = propCategoryOf(entry.assetId);
   const parts = SHAPED_CATEGORIES.has(category) ? measureParts(bytes) : null;
-  return { size: box.size, centre: box.centre, parts, sha256: sha256(bytes) };
+  return { size: box.size, centre: box.centre, parts, sha256: sha256(bytes), triangles: trianglesOf(bytes) };
+};
+
+
+/**
+ * Triangles a GLB actually ships.
+ *
+ * The registry's `triangles` is what every budget in the project multiplies by
+ * the placed count, and it was never verified against the file. `prop.crate.
+ * military_02` claimed 3,995 and shipped 7,990 - exactly double, the signature of
+ * a row left behind by a rebuild - and the number looked entirely reasonable
+ * while every total built on it was half of nothing.
+ *
+ * Counted the way a renderer counts: index count over three, or positions over
+ * three when a primitive is unindexed.
+ */
+const trianglesOf = (bytes: Buffer): number => {
+  const { json } = glbChunks(bytes);
+  const gltf = json as Gltf;
+  let total = 0;
+  for (const mesh of gltf.meshes ?? []) {
+    for (const primitive of mesh.primitives ?? []) {
+      // Only TRIANGLES counts as triangles. A strip or a fan over the same vertex
+      // buffer is a different number of faces, and a line or a point is none.
+      if ((primitive.mode ?? 4) !== 4) continue;
+      const index = primitive.indices;
+      const positions = primitive.attributes.POSITION;
+      const count =
+        index !== undefined
+          ? (gltf.accessors?.[index]?.count ?? 0)
+          : positions === undefined
+            ? 0
+            : (gltf.accessors?.[positions]?.count ?? 0);
+      total += Math.floor(count / 3);
+    }
+  }
+  return total;
 };
 
 /** Every asset id any level places, so a prop with no bounds cannot hide. */
@@ -413,6 +460,15 @@ const main = (): void => {
       continue;
     }
     measured += 1;
+    // The triangle count is checked before the bounds, because it is the field
+    // every budget is built on and the one nothing was verifying.
+    if (entry.triangles !== undefined && entry.triangles !== result.triangles) {
+      if (check) {
+        problems.push(`${entry.assetId}: registry claims ${entry.triangles} triangles, the file ships ${result.triangles}`);
+        continue;
+      }
+      entry.triangles = result.triangles;
+    }
     if (
       sameTriple(entry.bounds, result.size)
       && sameTriple(entry.boundsCentre, result.centre)
@@ -434,6 +490,37 @@ const main = (): void => {
     entry.boundsFrom = { path: entry.runtimePath, sha256: result.sha256 };
     if (result.parts === null) delete entry.boundsParts;
     else entry.boundsParts = result.parts;
+  }
+
+  // The tiers ship their own files, so their rows are verified the same way.
+  let tiersMeasured = 0;
+  let tiersStale = 0;
+  for (const entry of registry.assets) {
+    for (const tier of (entry.lods ?? []) as { level: number; runtimePath: string; triangles?: number }[]) {
+      if (!tier.runtimePath.endsWith(".glb")) continue;
+      const bytes = readFileSync(resolve(REPO_ROOT, tier.runtimePath));
+      const actual = trianglesOf(bytes);
+      tiersMeasured += 1;
+      // A tier that ships the base mesh is not a tier. It costs a draw call, a
+      // file and a texture set to save nothing the player can measure, and the
+      // row looks correct because it is a real measurement of a file that should
+      // never have been built: `prop.broom.wooden_01` L1 shipped exactly its
+      // base's 2,929 triangles. Checked in both modes, because this is a defect
+      // rather than a stale number.
+      const baseTriangles = typeof entry.triangles === "number" ? entry.triangles : undefined;
+      if (baseTriangles !== undefined && actual >= baseTriangles) {
+        problems.push(
+          `${entry.assetId} L${tier.level}: ships ${actual} triangles against a base of ${baseTriangles}, so it is not a lighter tier`,
+        );
+      }
+      if (tier.triangles === undefined || tier.triangles === actual) continue;
+      tiersStale += 1;
+      if (check) {
+        problems.push(`${entry.assetId} L${tier.level}: registry claims ${tier.triangles} triangles, the file ships ${actual}`);
+        continue;
+      }
+      tier.triangles = actual;
+    }
   }
 
   // A prop a level places with no bounds has no collider, and a warning at
@@ -478,12 +565,15 @@ const main = (): void => {
   }
 
   if (check) {
-    console.log(`${measured} GLB assets measured, ${unchanged} already correct, 0 stale, ${categories.size} prop categories classified`);
+    // The tier count is reported so a run that measured nothing looks different
+    // from a run that measured everything and found it correct. A check that
+    // passes because it had nothing to check is not a check.
+    console.log(`${measured} GLB assets measured, ${unchanged} already correct, 0 stale, ${tiersMeasured} tiers measured, 0 stale, ${categories.size} prop categories classified`);
     return;
   }
 
   writeFileSync(registryPath, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
-  console.log(`${measured} GLB assets measured (${unchanged} already correct) written to ${REGISTRY}`);
+  console.log(`${measured} GLB assets measured (${unchanged} already correct), ${tiersMeasured} tiers measured (${tiersStale} refreshed) written to ${REGISTRY}`);
   console.log(`${categories.size} prop categories classified: ${[...categories].sort().join(", ")}`);
 };
 
