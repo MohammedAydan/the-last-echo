@@ -37,7 +37,7 @@ jobs:
       - name: Capture the ground close up
         run: |
           set -euo pipefail
-          for view in 3 22 24; do
+          for view in 0 3 22 24; do
             pnpm shots -- --from "$view" --to "$view" --ground clipmap --post 1 --width 1600 --height 900 --prefix marks 2>&1 | tee "reports/capture-marks-$view.txt"
           done
 
