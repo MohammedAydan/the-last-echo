@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { compressSkyHighlights, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -545,7 +545,34 @@ const loadSkyTextures = async (
   // The skybox may be a different file from the one that lights the scene; it
   // gets the same exposure trim so the two agree on scale.
   const skyboxPre = skyboxSource === equirect ? pre : preExposedSky(skyboxSource, app.graphicsDevice);
-  const skybox = EnvLighting.generateSkyboxCubemap(skyboxPre.texture);
+  // The drawn sky is baked into an 8-bit cubemap, so anything above 1.0 in the
+  // file becomes a flat plateau: measured, this file's horizon band peaks at
+  // 8.3, which is why its glow arrives with no falloff at all. Folded in before
+  // the bake, monotonically, so the shape survives and the level is left to
+  // skyboxIntensity.
+  const folded = skyboxPre.bytes.length === skyboxPre.width * skyboxPre.height * 4
+    ? compressSkyHighlights(skyboxPre.bytes, skyboxPre.width, skyboxPre.height)
+    : null;
+  const skyboxTexture = folded === null ? skyboxPre.texture : new Texture(app.graphicsDevice, {
+    name: "sky-drawn-folded",
+    width: skyboxPre.width,
+    height: skyboxPre.height,
+    levels: [folded.bytes],
+    format: PIXELFORMAT_RGBA8,
+    // Linear 8-bit, already folded: no RGBE decode on the way in, which is
+    // the default type for an RGBA8 texture.
+    srgb: false,
+    mipmaps: false,
+    addressU: ADDRESS_REPEAT,
+    addressV: ADDRESS_CLAMP_TO_EDGE,
+    minFilter: FILTER_LINEAR,
+    magFilter: FILTER_LINEAR,
+  });
+  skyboxTexture?.upload();
+  const skybox = EnvLighting.generateSkyboxCubemap(skyboxTexture ?? skyboxPre.texture);
+  (globalThis as { __ECHO_SKY_FOLD__?: unknown }).__ECHO_SKY_FOLD__ = folded === null
+    ? null
+    : { peakBefore: folded.peakBefore, peakAfter: folded.peakAfter, aboveOne: folded.aboveOne };
   // The sun is measured from the file that lights the scene, because that is
   // the sun the shadows agree with and the drawn file may not have one at all.
   let sunRadiance: LinearRgb | null = null;
