@@ -139,7 +139,7 @@ export const buildSky = (app: Application, parent: Entity, bounds: { x: number; 
   // Additive shells give the glow a soft falloff without a post pass.
   const glowMaterials: StandardMaterial[] = [];
   const glows: Entity[] = [];
-  for (const [scale, opacity] of [[0.014, 0.05], [0.03, 0.03], [0.06, 0.015]] as const) {
+  for (const [scale, opacity] of [[0.014, 0.025], [0.03, 0.015], [0.06, 0.0075]] as const) {
     const material = new StandardMaterial();
     material.useLighting = false;
     material.useFog = false;
