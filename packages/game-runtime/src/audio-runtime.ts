@@ -1057,6 +1057,15 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
         filter.connect(offlineGraph.buses.get("sfx") ?? offlineGraph.master);
       } else {
         const panner = pannerFor(offline, [0, 0, -distance], 60);
+        // The probe measures the distance gain model, not the panner's
+        // colouration, and it builds a fresh OfflineAudioContext for every
+        // request. HRTF makes each of those load the impulse database, and on
+        // a headless runner that load can leave startRendering() waiting
+        // forever: the distance group stalled for 180 s there while taking
+        // 240 ms here. Equal-power gives the same direction with no database.
+        // The live graph keeps HRTF, and the live and walk measurements below
+        // still exercise it.
+        panner.panningModel = "equalpower";
         filter.connect(panner);
         panner.connect(offlineGraph.buses.get("sfx") ?? offlineGraph.master);
       }
