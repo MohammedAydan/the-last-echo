@@ -286,8 +286,18 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
       detailMap: material.diffuseDetailMap?.name ?? null,
       detailMode: material.diffuseDetailMode,
       detailTiling: [material.diffuseDetailMapTiling.x, material.diffuseDetailMapTiling.y],
-      aoMap: material.aoMap?.name ?? null,
+      // The weight map is built from a canvas and has no name, so a name reports
+      // "" for present-and-unnamed and null for absent - two different states that
+      // read alike. The size cannot be misread: the bake is 256 square, the
+      // `?weight=white` probe is 1 square, and absent is null. If pinning the
+      // weight changes no pixel, this says whether the map reached the set or
+      // whether the shader ever sampled it.
+      aoMap: material.aoMap === null ? null : {
+        name: material.aoMap.name,
+        size: [material.aoMap.width, material.aoMap.height],
+      },
       aoChannel: material.aoMapChannel,
+      aoIntensity: material.aoIntensity,
       // Read raw, not through `isTwoSetGround`: this dump has to run on a tree
       // that predates the marker it is meant to inspect, or it is a check that
       // cannot fire on the very arm it exists to diagnose.

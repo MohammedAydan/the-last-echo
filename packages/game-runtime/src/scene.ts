@@ -481,6 +481,9 @@ export const buildScene = (
   // 2. The border, which is what every point outside the box reads.
   (globalThis as { __ECHO_GROUND__?: unknown }).__ECHO_GROUND__ = {
     campCentre: CAMP_CENTRE,
+    // Which arm this page is: false is the baked weight, true is the 1x1 white
+    // probe that takes the detail slot out of the picture.
+    weightPinned,
     boxMetres: GROUND_WEIGHT_METRES,
     border: groundWeightBorder((u, v) =>
       groundWeight(
