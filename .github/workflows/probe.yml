@@ -1,0 +1,65 @@
+name: Probe
+
+# One probe, one run.
+#
+# The Render workflow runs eighteen steps under a twenty minute timeout, and two
+# runs in a row were cancelled at exactly twenty minutes with the probe they were
+# dispatched for still pending. A question that costs two minutes should not sit
+# behind twenty minutes of questions nobody asked.
+
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Probe block to run: topdown, frustum, balance, lights, material, bias, env, shadow, sun, dist, level, ground"
+        required: true
+        type: string
+      viewpoint:
+        description: "Viewpoint number the probe starts from"
+        required: false
+        default: "21"
+        type: string
+
+concurrency:
+  group: probe-${{ github.ref }}-${{ inputs.probe }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Probe ${{ inputs.probe }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Production web build
+        run: pnpm build
+
+      - name: Run the probe
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from "${{ inputs.viewpoint }}" --to "${{ inputs.viewpoint }}" --probe "${{ inputs.probe }}" 2>&1 | tee "reports/capture-probe-${{ inputs.probe }}.txt"
+
+      - name: Upload the frames and the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-${{ inputs.probe }}-${{ github.run_id }}
+          path: |
+            reports/*.png
+            reports/capture-probe-${{ inputs.probe }}.txt
+          if-no-files-found: warn

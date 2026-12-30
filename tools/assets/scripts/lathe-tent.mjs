@@ -11,6 +11,9 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { prune } from '@gltf-transform/functions';
 import sharp from 'sharp';
 
+/** One full turn of the strands, in metres. Must match cord.ts. */
+const LAY_METRES = 0.085;
+
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const [srcPath, outPath, diameterArg, heightArg] = process.argv.slice(2);
 const D = Number(diameterArg || 3.0);
@@ -22,6 +25,38 @@ const DOOR_W = 0.8, DOOR_H = 1.65;
 
 // --- the reference surface ---------------------------------------------------
 const radiusAt = (y) => (y <= WALL_H ? R : Math.max(0, R * (1 - (y - WALL_H) / (H - WALL_H))));
+
+// The reference surface above is a straight taper from the eave to the apex,
+// and a straight taper is a cone: it is what a tent looks like with no canvas
+// on it. Three things move the canvas off that line, and all three are radial,
+// so the lathe keeps its topology and its triangle count.
+//
+//   sag   eight guy ropes pull at eight points and the fabric between them
+//         carries its own weight, so the roof dips between the ropes. Deepest
+//         halfway up the slope, nothing at the eave (the wall is pegged) and
+//         nothing at the pole (the canvas is gathered).
+//   oval  a pegged-out tent is not a circle in plan: it is wider across the
+//         door than it is deep.
+//   crown the canvas gathers at the pole instead of tapering to a point, so
+//         the last ring stands off the axis and the pole leaves from a small
+//         flat gathering.
+const SAG = 0.045, OVAL = 0.03, CROWN = 0.22, CONCAVE = 0.05;
+const canvasShape = (y, a) => {
+  const t = Math.min(1, Math.max(0, (y - WALL_H) / (H - WALL_H)));
+  const roof = y <= WALL_H ? 0 : Math.sin(Math.PI * Math.pow(t, 0.85));
+  const dip = 1 - SAG * (0.5 - 0.5 * Math.cos(8 * a)) * roof;
+  const oval = 1 + OVAL * -Math.cos(2 * a);
+  // Concave, not straight: the canvas between the eave and the pole carries its
+  // own weight, so the slope sags inward halfway up.
+  const concave = 1 - CONCAVE * Math.sin(Math.PI * Math.pow(t, 0.9)) * (y <= WALL_H ? 0 : 1);
+  return dip * oval * concave;
+};
+const crownFloor = (y, rad) => {
+  const from = WALL_H + 0.85 * (H - WALL_H);
+  if (y <= from) return rad;
+  const lift = Math.min(1, (y - from) / (0.15 * (H - WALL_H)));
+  return Math.max(rad, CROWN * lift);
+};
 
 // --- measure the scan's deviation from it ------------------------------------
 const src = await io.read(srcPath);
@@ -96,7 +131,8 @@ for (let r = 0; r <= WALL_RINGS; r += 1) {
     const a = (s / SEG) * Math.PI * 2;
     const cx = Math.cos(a), cz = Math.sin(a);
     const base = radiusAt(y);
-    const rad = Math.max(0.02, base + deviation(y, cx * base, cz * base));
+    const shaped = Math.max(0.02, base + deviation(y, cx * base, cz * base)) * canvasShape(y, a);
+    const rad = crownFloor(y, shaped);
     pos.push(cx * rad, y, cz * rad);
     uv.push((s / SEG) * UV_ACROSS, (y / H) * UV_UP);
   }
@@ -115,7 +151,7 @@ for (let c = 1; c <= CONE_RINGS; c += 1) {
   ringY.push(y); ringStart.push(pos.length / 3);
   for (let s = 0; s < SEG; s += 1) {
     const a = (s / SEG) * Math.PI * 2;
-    const rad = Math.max(0.01, eaveR[s] * (1 - t));
+    const rad = crownFloor(y, Math.max(0.01, eaveR[s] * (1 - t)) * canvasShape(y, a));
     pos.push(Math.cos(a) * rad, y, Math.sin(a) * rad);
     uv.push((s / SEG) * UV_ACROSS, (y / H) * UV_UP);
   }
@@ -137,6 +173,39 @@ for (let r = 0; r < RINGS; r += 1) {
 const apex = pos.length / 3;
 pos.push(0, H, 0); uv.push(0.5, UV_UP);
 for (let s = 0; s < SEG; s += 1) idx.push(ringStart[RINGS] + s, apex, ringStart[RINGS] + (s + 1) % SEG);
+// --- the door has thickness --------------------------------------------------
+// The opening was cut out of the canvas, but the canvas has no thickness, so
+// the cut left an edge of nothing and from in front the door is a hole in a
+// sheet with a second sheet behind it. A tent door has a jamb, a head and a
+// sill, and the light that gets in through it falls on those faces. Four
+// strips run from the canvas back to the lining: thirty-two triangles.
+{
+  const hx = DOOR_W / 2;
+  const STEPS = 4;
+  // The canvas radius at the door, taken from the lathe rather than from R: the
+  // scan's canvas stands a few centimetres inside the nominal wall.
+  const doorR = (y) => radiusAt(y) * canvasShape(y, Math.PI / 2);
+  const zAt = (x, y, inset) => {
+    const r = Math.max(0.3, doorR(y) - inset);
+    return Math.sqrt(Math.max(0.04, r * r - x * x));
+  };
+  const strip = (edge) => {
+    const base = pos.length / 3;
+    for (let s = 0; s <= STEPS; s += 1) {
+      const [x, y] = edge(s / STEPS);
+      pos.push(x, y, zAt(x, y, 0), x, y, zAt(x, y, LINING_INSET));
+      uv.push(0, 0, 0, 0);
+    }
+    for (let s = 0; s < STEPS; s += 1) {
+      const a0 = base + s * 2, a1 = a0 + 1, b0 = a0 + 2, b1 = a0 + 3;
+      idx.push(a0, a1, b1, a0, b1, b0);
+    }
+  };
+  strip((u) => [-hx + 2 * hx * u, 0.02]);
+  strip((u) => [-hx + 2 * hx * u, DOOR_H]);
+  strip((u) => [-hx, 0.02 + (DOOR_H - 0.02) * u]);
+  strip((u) => [hx, 0.02 + (DOOR_H - 0.02) * u]);
+}
 const body = { pos: pos.slice(), uv: uv.slice(), idx: idx.slice() };
 
 // --- an inner lining, so the door shows canvas and not a void ----------------
@@ -223,18 +292,23 @@ function tube(list, from, to, radius, sides = 5) {
   const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
   const bx2 = uy * tz - uz * ty, by2 = uz * tx - ux * tz, bz2 = ux * ty - uy * tx;
   const base = list.pos.length / 3;
+  list.v = (list.v ?? 0);
   for (let s = 0; s < sides; s += 1) {
     const a = (s / sides) * Math.PI * 2;
     const ox = (tx * Math.cos(a) + bx2 * Math.sin(a)) * radius;
     const oy = (ty * Math.cos(a) + by2 * Math.sin(a)) * radius;
     const oz = (tz * Math.cos(a) + bz2 * Math.sin(a)) * radius;
     list.pos.push(ax + ox, ay + oy, az + oz, bx + ox, by + oy, bz + oz);
-    list.uv.push(s / sides, 0, s / sides, 1);
+    // u once around the tube, v along it in lay-lengths: the convention the
+    // runtime's cord.ts uses for the ropes it builds in code, so one rope
+    // material shows the same lay on a modelled guy rope and a generated one.
+    list.uv.push(s / sides, list.v / LAY_METRES, s / sides, (list.v + len) / LAY_METRES);
   }
   for (let s = 0; s < sides; s += 1) {
     const a0 = base + s * 2, a1 = base + ((s + 1) % sides) * 2;
     list.idx.push(a0, a1, a1 + 1, a0, a1 + 1, a0 + 1);
   }
+  list.v += len;
 }
 const wood = { pos: [], uv: [], idx: [] };
 const rope = { pos: [], uv: [], idx: [] };
@@ -272,9 +346,61 @@ const liningMat = doc.createMaterial('mat.fabric.canvas_lining').setBaseColorFac
 if (canvasTex) liningMat.setBaseColorTexture(doc.createTexture('canvas_lining').setMimeType('image/jpeg').setImage(canvasTex));
 const woodMat = doc.createMaterial('mat.wood.pole').setBaseColorFactor([0.30, 0.20, 0.12, 1]).setRoughnessFactor(0.85).setMetallicFactor(0);
 const ropeMat = doc.createMaterial('mat.rope.hemp').setBaseColorFactor([0.34, 0.35, 0.37, 1]).setRoughnessFactor(0.95).setMetallicFactor(0);
+// Angle-weighted vertex normals, welded by position.
+//
+// These were missing from every primitive this script wrote: the canvas, the
+// lining, the flaps, the poles and the ropes all shipped with positions and
+// UVs and nothing else, so the shader had no surface to light and each of them
+// read as a flat cut-out of a tent. A normal costs no triangle and no draw.
+function normalsFor(posList, idxList) {
+  const weld = new Map();
+  const key = (i) => `${posList[i * 3].toFixed(4)},${posList[i * 3 + 1].toFixed(4)},${posList[i * 3 + 2].toFixed(4)}`;
+  for (let i = 0; i < posList.length / 3; i += 1) {
+    const k = key(i);
+    if (!weld.has(k)) weld.set(k, []);
+    weld.get(k).push(i);
+  }
+  const acc = new Float64Array(posList.length);
+  for (let t = 0; t < idxList.length; t += 3) {
+    const [a, b, c] = [idxList[t], idxList[t + 1], idxList[t + 2]];
+    const P = (i) => [posList[i * 3], posList[i * 3 + 1], posList[i * 3 + 2]];
+    const [pa, pb, pc] = [P(a), P(b), P(c)];
+    const e1 = [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]];
+    const e2 = [pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]];
+    const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    const len = Math.hypot(...n);
+    if (len < 1e-12) continue;
+    const un = [n[0] / len, n[1] / len, n[2] / len];
+    for (const [p, q, r] of [[a, b, c], [b, c, a], [c, a, b]]) {
+      const u = [P(q)[0] - P(p)[0], P(q)[1] - P(p)[1], P(q)[2] - P(p)[2]];
+      const v = [P(r)[0] - P(p)[0], P(r)[1] - P(p)[1], P(r)[2] - P(p)[2]];
+      const lu = Math.hypot(...u), lv = Math.hypot(...v);
+      const cosang = Math.min(1, Math.max(-1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (lu * lv || 1)));
+      const ang = Math.acos(cosang);
+      acc[p * 3] += un[0] * ang; acc[p * 3 + 1] += un[1] * ang; acc[p * 3 + 2] += un[2] * ang;
+    }
+  }
+  const out = new Float32Array(posList.length);
+  for (let i = 0; i < posList.length / 3; i += 1) {
+    let nx = 0, ny = 0, nz = 0;
+    for (const j of weld.get(key(i))) { nx += acc[j * 3]; ny += acc[j * 3 + 1]; nz += acc[j * 3 + 2]; }
+    const len = Math.hypot(nx, ny, nz);
+    if (len < 1e-9) {
+      const rl = Math.hypot(posList[i * 3], posList[i * 3 + 2]);
+      out[i * 3] = rl > 1e-9 ? posList[i * 3] / rl : 0;
+      out[i * 3 + 1] = rl > 1e-9 ? 0 : 1;
+      out[i * 3 + 2] = rl > 1e-9 ? posList[i * 3 + 2] / rl : 0;
+      continue;
+    }
+    out[i * 3] = nx / len; out[i * 3 + 1] = ny / len; out[i * 3 + 2] = nz / len;
+  }
+  return out;
+}
+
 function part(list, material) {
   const p = doc.createPrimitive().setMaterial(material)
     .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(list.pos)).setBuffer(buffer))
+    .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(normalsFor(list.pos, list.idx)).setBuffer(buffer))
     .setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(list.uv)).setBuffer(buffer))
     .setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(list.idx)).setBuffer(buffer));
   mesh.addPrimitive(p);

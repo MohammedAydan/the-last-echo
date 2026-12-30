@@ -206,24 +206,6 @@ const windBed = (seed: number, sampleRate: number, seconds: number): Float32Arra
   return channels;
 };
 
-const generatorBed = (seed: number, sampleRate: number, seconds: number): Float32Array[] => {
-  const noise = makeNoise(seed);
-  const low = onePoleLowpass(900, sampleRate);
-  const hum = render({
-    seconds: seconds + 0.5,
-    sampleRate,
-    render: (t) => {
-      const fundamental = Math.sin(2 * Math.PI * 55 * t) * 0.5;
-      const second = Math.sin(2 * Math.PI * 110 * t) * 0.22;
-      const third = Math.sin(2 * Math.PI * 165 * t) * 0.1;
-      const rattle = low(noise()) * 0.18 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 3.1 * t));
-      return fundamental + second + third + rattle;
-    },
-  });
-  normalise(hum, 0.55);
-  const mono = foldLoop(hum, sampleRate);
-  return [mono, mono.slice()];
-};
 
 const roomTone = (seed: number, sampleRate: number, seconds: number): Float32Array[] => {
   const channels: Float32Array[] = [];
@@ -464,7 +446,8 @@ const main = (): void => {
 
   // Ambience beds.
   out.push({ name: "ambience_wind_open_v1.wav", channels: windBed(9001, 16000, 8), sampleRate: 16000 });
-  out.push({ name: "ambience_generator_v1.wav", channels: generatorBed(9101, 16000, 6), sampleRate: 16000 });
+  // The camp generator is a field recording now (audio.ambience.generator_petrol_pd).
+  // Regenerating a synthesised copy here would put two machines in the camp.
   out.push({ name: "ambience_room_tone_v1.wav", channels: roomTone(9201, 16000, 6), sampleRate: 16000 });
   out.push({ name: "ambience_tunnel_v1.wav", channels: tunnelBed(9301, 16000, 6), sampleRate: 16000 });
   const camp = windBed(9401, 16000, 8);

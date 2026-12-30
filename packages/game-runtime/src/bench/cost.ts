@@ -40,8 +40,35 @@ export interface FrameCost {
   readonly shadowCasters: Record<string, number>;
   /** Enabled triangles per scene group. */
   readonly trianglesByGroup: Record<string, number>;
-  /** How many drawn entities sit at each LOD tier. Tier 0 only until LOD lands. */
-  readonly tiers: Readonly<Record<string, number>>;
+  /**
+   * How many drawn entities sit at each LOD tier, or null when nothing published
+   * a tier map. Null is the honest value: a default of {0: frameCount} is a
+   * frame count wearing a tier's name, and it survived in reports for a day.
+   */
+  readonly tiers: Readonly<Record<string, number>> | null;
+  /**
+   * The camera pose this frame was drawn from: `spawn` for the pose the player
+   * judges the frame from, `edge` for the preset that sees the whole site, and
+   * `unknown` when the scene published nothing.
+   *
+   * Without it a cost file is two indistinguishable runs. The two poses do not
+   * cost the same - the sandbag row alone is 86 forward draws at spawn and one
+   * past its merge distance - so a diff between files taken from different
+   * poses reads as a regression that never happened.
+   */
+  readonly camera: string;
+  /** Which form the merged sandbag row was drawn in, and how many pieces it took. */
+  readonly rowMerge: RowMergeState;
+}
+
+/** Which form a merged row was drawn in this frame, as the scene published it. */
+export interface RowMergeState {
+  /** `near` draws the individual pieces, `merged` the batched form. */
+  readonly state: "near" | "merged" | "absent";
+  /** Enabled chunks of the batched form: one per material, or one per segment. */
+  readonly segments: number;
+  /** Enabled pieces of the individual form. */
+  readonly pieces: number;
 }
 
 /** How many frames the ring keeps. At 60 fps that is ten seconds. */
@@ -53,6 +80,10 @@ interface CostGlobal {
   /** Filled in by the LOD switch once it exists: entity id to tier. */
   __ECHO_TIER_OF__?: Record<string, number>;
   __ECHO_APP__?: { frameCount: number };
+  /** Published by the scene: the pose the frame is drawn from. */
+  __ECHO_CAMERA_POSE__?: string;
+  /** Published by the row switch: which form the merged rows are drawn in. */
+  __ECHO_ROW_MERGE__?: RowMergeState;
 }
 
 /** Bytes the browser fetched from the runtime asset tree. */
@@ -219,6 +250,7 @@ export const attachCostProbe = (app: {
   scope.__ECHO_COST_LOG__ = frames;
   let last = performance.now();
   let frame = 0;
+  let warnedNoTierMap = false;
 
   const onFrameEnd = (): void => {
     const now = performance.now();
@@ -226,15 +258,18 @@ export const attachCostProbe = (app: {
     last = now;
     frame += 1;
 
-    const tierOf = scope.__ECHO_TIER_OF__ ?? {};
-    const tiers: Record<string, number> = {};
-    const tierValues = Object.values(tierOf);
-    if (tierValues.length === 0) {
-      // No LOD yet: every drawn entity is tier 0, and saying so is better than
-      // reporting an empty histogram that looks like nothing was drawn.
-      tiers["0"] = scope.__ECHO_APP__?.frameCount ?? 0;
+    const tierOf = scope.__ECHO_TIER_OF__;
+    let tiers: Record<string, number> | null = null;
+    if (tierOf === undefined) {
+      // Fail loudly rather than invent a histogram: a fallback here is how a
+      // frame count came to be reported as "every entity is tier 0".
+      if (!warnedNoTierMap) {
+        warnedNoTierMap = true;
+        console.warn("cost: no __ECHO_TIER_OF__ published; tier counts are unknown, not zero");
+      }
     } else {
-      for (const tier of tierValues) tiers[String(tier)] = (tiers[String(tier)] ?? 0) + 1;
+      tiers = {};
+      for (const tier of Object.values(tierOf)) tiers[String(tier)] = (tiers[String(tier)] ?? 0) + 1;
     }
 
     const cost: FrameCost = {
@@ -250,6 +285,8 @@ export const attachCostProbe = (app: {
       shadowCasters: shadowCasterGroups(app.root),
       trianglesByGroup: trianglesByGroup(app.root),
       tiers,
+      camera: typeof scope.__ECHO_CAMERA_POSE__ === "string" ? scope.__ECHO_CAMERA_POSE__ : "unknown",
+      rowMerge: scope.__ECHO_ROW_MERGE__ ?? { state: "absent", segments: 0, pieces: 0 },
     };
     scope.__ECHO_COST__ = cost;
     frames.push(cost);

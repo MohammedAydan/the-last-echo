@@ -19,6 +19,19 @@ be picked up without re-deriving the problem.
    smaller than a pixel at 150 m, so the plateau reads as one flat plane at
    distance. Needs macro variation at 30 to 80 metres. Deferred before the
    Phase 0 render because it changes the look.
+   *Closed:* both the plateau and the far ground now carry `groundMacro` at 40 m
+   in their vertex colour, one field and one multiply on both sides of the join
+   (`ground: the far ground carries the plateau's tone`).
+
+3a. **The clipmap draws the ground about a grade brighter than the slab did.**
+   At viewpoint 06 the clipmap reads +6/+10/+13 at the join, y 400-420, and
+   +17/+25/+26 at y 470-520, with the horizon identical at 136,111,81 against
+   135,111,80. It is not a seam: the two paths agree to 0.0000 m on the boundary
+   and to 3 degrees of normal. It is not a second colour field either: the tone
+   was rewritten to one field for both and the gap did not move. It is the two
+   paths drawing the same surface differently, and it belongs to the ground's
+   material pass, not to the clipmap. Do not chase it by matching the slab, which
+   is a before-reference and not a shipping path.
 
 4. **The IBL comes from a different sky than the one drawn.** The level draws
    `sky.dawn.desert_01_groundclamp` and lights with `sky.sunrise.qwantani_sunrise_puresky`.

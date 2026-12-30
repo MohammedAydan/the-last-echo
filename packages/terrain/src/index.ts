@@ -15,3 +15,20 @@ export {
   type ReliefWorld,
 } from "./relief.js";
 export { pitFloorHeight } from "./floor.js";
+export {
+  buildClipmap,
+  buildClipmapLevel,
+  clipmapStats,
+  placeLevels,
+  levelLayout,
+  DEFAULT_CLIPMAP,
+  type ClipmapConfig,
+  type ClipmapOptions,
+  type ClipmapStats,
+  type LevelGeometry,
+  type LevelPlacement,
+  type RecentreResult,
+  type Rect,
+} from "./clipmap.js";
+export { createRipples, DEFAULT_RIPPLES, type RippleOptions } from "./ripples.js";
+export { createGround, sampleFootprint, type CutSurface, type FootprintSample, type GroundSample, type GroundWorld } from "./ground.js";

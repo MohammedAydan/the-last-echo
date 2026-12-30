@@ -138,3 +138,28 @@ SRTM terrain data courtesy of the U.S. Geological Survey.
 - Used in: `audio.footstep.gravel_ccby_v1`, `audio.footstep.gravel_ccby_v2`,
   `audio.footstep.gravel_ccby_v3` (event `audio.step.gravel`)
 - Changes: three steps cut, mono 32 kHz, peak normalised.
+
+### Walking on sand
+
+- Author: Richard Bentley
+- Source: https://archive.org/details/aporee_37542_42986 (radio aporee, Gronant Beach)
+- Licence: Public Domain Mark 1.0 — https://creativecommons.org/publicdomain/mark/1.0/
+- Used in: `audio.surface.sand_walk_pd` (event `audio.surface.sand_walk`)
+- Changes: 20 strides folded into a 10.40 s loop, high-passed, mono 48 kHz.
+
+### Walking on stone
+
+- Author: maciej janasik
+- Source: https://archive.org/details/aporee_30477_35071 (radio aporee, Acropolis gate)
+- Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+- Used in: `audio.surface.stone_walk_ccby` (event `audio.surface.stone_walk`) and
+  `audio.step.stone_stop_ccby` (event `audio.step.stone_stop`)
+- Changes: 20 strides folded into an 8.80 s loop; one 0.42 s stop accent cut from the same walk.
+
+### Pebbles, and the stop that ends them
+
+- Author: Vincent Duseigne
+- Source: https://archive.org/details/aporee_38574_44087 (radio aporee, Penly)
+- Licence: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+- Used in: `audio.step.gravel_stop_ccby` (event `audio.step.gravel_stop`)
+- Changes: one 0.42 s footfall cut 25 ms before the transient.
