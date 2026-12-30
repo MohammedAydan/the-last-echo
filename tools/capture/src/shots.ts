@@ -170,6 +170,17 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // pitched camera is not the same thing as a player looking down, so the pitch
   // goes through the same setEye the runtime uses.
   { name: "25-look-down", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 0.1, 3], pitch: -60 },
+  // The first-person pair, at the two pitches that answer two questions. At level
+  // gaze the hands sit 41 degrees below the axis and the vertical field is 68, so
+  // a pitch-zero frame can only show that they are absent - it is captured
+  // anyway, because "not visible at level gaze" is itself the answer to a
+  // question about whether the player sees their own body. Twenty degrees down
+  // puts both hands in the picture with the horizon still in frame, which is
+  // where the pair can be judged against each other rather than against a
+  // diagram. Eighty is where a collar appears if the cut end is not far enough
+  // out.
+  { name: "26-hands", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 0.4, 4], pitch: -20 },
+  { name: "27-look-down-80", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, -1.2, -3], pitch: -80 },
   { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
   { name: "03-pit-edge", at: [11.5, 0.0], eyeAbove: 1.7, lookAt: [12, -2.2, 7], pitch: -19 },
   { name: "04-pit-floor", at: [15, 9.5], eyeAbove: 1.7, lookAt: [7, -1.6, 3.5], pitch: -4 },
