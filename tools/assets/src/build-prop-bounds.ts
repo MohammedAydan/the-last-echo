@@ -507,9 +507,10 @@ const main = (): void => {
       // never have been built: `prop.broom.wooden_01` L1 shipped exactly its
       // base's 2,929 triangles. Checked in both modes, because this is a defect
       // rather than a stale number.
-      if (entry.triangles !== undefined && actual >= entry.triangles) {
+      const baseTriangles = typeof entry.triangles === "number" ? entry.triangles : undefined;
+      if (baseTriangles !== undefined && actual >= baseTriangles) {
         problems.push(
-          `${entry.assetId} L${tier.level}: ships ${actual} triangles against a base of ${entry.triangles}, so it is not a lighter tier`,
+          `${entry.assetId} L${tier.level}: ships ${actual} triangles against a base of ${baseTriangles}, so it is not a lighter tier`,
         );
       }
       if (tier.triangles === undefined || tier.triangles === actual) continue;
