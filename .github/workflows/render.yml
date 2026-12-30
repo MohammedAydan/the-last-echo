@@ -8,6 +8,11 @@ name: Render
 
 on:
   workflow_dispatch:
+    inputs:
+      ambient:
+        description: "Set to linear to capture the ambient both ways from one build"
+        type: string
+        default: ""
   pull_request:
     paths:
       - "packages/game-runtime/src/visuals/**"
