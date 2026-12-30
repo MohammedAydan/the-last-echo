@@ -291,18 +291,6 @@ const FAR_FRACTION = 0.93;
 /** Distance the air is solved against, so a 4 km far clip does not thin it to nothing. */
 const SOLVE_DISTANCE_CAP = 1800;
 
-/**
- * How much air, as a multiple of what the far-clip solve gives.
- *
- * The solve fixes where the fog converges; this fixes how much of the frame is
- * between you and it. Raising it costs nothing and is the cheapest depth a
- * desert frame can be given, but it has to stay low enough that the ground under
- * your feet is not hazed. At 5x the applied density is 0.00453, which is 0.2%
- * haze at 10 m, 3.2% at 40 m and 12.3% at 80 m: a prop at arm's length is
- * untouched and the distance separates.
- */
-const AERIAL_DENSITY_SCALE = 5;
-
 export const configureAir = (app: Application, options: AirOptions): AirHandle => {
   const fog = app.scene.fog;
   const horizon = options.horizon;
@@ -315,16 +303,7 @@ export const configureAir = (app: Application, options: AirOptions): AirHandle =
   const distance = Math.min(options.farClip, SOLVE_DISTANCE_CAP);
   // PlayCanvas exp2 fog: factor = 1 - exp(-(density * depth)^2).
   const reach = Math.sqrt(-Math.log(1 - FAR_FRACTION));
-  // The solve gives the shape - fog that converges on the sky at the far clip
-  // rather than saturating early - but it sets how far the air reaches, not how
-  // much of it there is. At the solved value the frame held full contrast to the
-  // horizon: 2.3% haze at 80 m, which is no aerial perspective at all, so the
-  // ground read as a flat slab with objects standing on it. The scale is the
-  // amount, and it is chosen for the near field rather than the far one: at 5x
-  // the applied density is 0.00453, so a surface 10 m away is 0.2% hazed, one at
-  // 40 m is 3.2% and one at 80 m is 12.3%. A prop at arm's length is untouched
-  // while the distance separates.
-  const density = (reach / distance) * AERIAL_DENSITY_SCALE;
+  const density = reach / distance;
   fog.type = FOG_EXP2;
   fog.color = new Color(colour[0], colour[1], colour[2]);
   fog.density = density;
