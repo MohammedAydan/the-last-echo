@@ -297,7 +297,14 @@ const main = async (): Promise<void> => {
       const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       const found: { entity: string; material: string | null; mesh: string | null }[] = [];
       const interesting = /ground|clipmap|strata|level|slab|ring|scatter|cut|structure|matte|stone|floor|sand|wall/i;
-      const walk = (node: any): void => {
+      // Iterative on purpose. A recursive arrow inside this callback is rewritten
+      // by the bundler's keep-names pass into `__name(walk, "walk")`, and `__name`
+      // does not exist in the page: the first CI run of the recursive version died
+      // with "ReferenceError: __name is not defined" and lost every frame of the
+      // run. A stack has no name for the bundler to keep.
+      const stack: any[] = app?.root === undefined ? [] : [app.root];
+      while (stack.length > 0) {
+        const node = stack.pop();
         const instances = node?.render?.meshInstances;
         if (Array.isArray(instances)) {
           for (const instance of instances) {
@@ -307,9 +314,8 @@ const main = async (): Promise<void> => {
             }
           }
         }
-        for (const child of node?.children ?? []) walk(child);
-      };
-      if (app?.root !== undefined) walk(app.root);
+        for (const child of node?.children ?? []) stack.push(child);
+      }
       return { count: found.length, draws: found.slice(0, 64) };
     });
     console.log(`ground draws: ${JSON.stringify(groundDraws)}`);
