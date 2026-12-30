@@ -299,6 +299,16 @@ export const buildScene = (
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
     // sand out and flattens every shadow.
+    //
+    // It is also not read at all. `StandardMaterial` picks its ambient source in
+    // `updateLightingOptions`: AMBIENTSH, then ENVALATLAS when there is a scene
+    // atlas and a reflection source, then CONSTANT, and `scene.ambientLight` is
+    // only used under CONSTANT. Every lit surface here reflects the atlas, so
+    // this value never reaches the shader. Measured: eleven times this number
+    // moved the deepest shadow by one level of 255. Kept because a material with
+    // no reflection source still falls back to it, and because the units should
+    // still be right - but do not tune a shadow's colour here.
+    // `docs/ATLAS_PROBE.md`.
     app.scene.ambientLight = new Color(0.072, 0.076, 0.086);
   }
   // The air: one colour, taken from the sky's own horizon band and scaled by the
