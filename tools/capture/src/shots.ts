@@ -346,9 +346,19 @@ const main = async (): Promise<void> => {
     const groundState = await page.evaluate(() => {
       const w = window as unknown as Record<string, any>;
       const mats = w["__ECHO_GROUND_MATERIALS__"];
+      let materials: unknown = null;
+      let materialsError: string | null = null;
+      try {
+        materials = typeof mats === "function" ? mats() : null;
+      } catch (e) {
+        // The materials dump reads symbols one arm of the pair may not have, so a
+        // throw here is a reading, not a reason to lose the frame.
+        materialsError = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+      }
       return {
         ground: w["__ECHO_GROUND__"] ?? null,
-        materials: typeof mats === "function" ? mats() : null,
+        materials,
+        materialsError,
       };
     });
     console.error(`ground state: ${JSON.stringify(groundState)}`);
