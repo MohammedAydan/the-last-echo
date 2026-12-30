@@ -2518,6 +2518,6 @@
       ]
     },
     "skyboxAsset": "sky.dawn.desert_01_groundclamp",
-    "shadowMinExtent": 0.1
+    "shadowMinExtent": 0.25
   }
 }
