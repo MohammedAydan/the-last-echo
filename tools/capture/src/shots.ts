@@ -127,6 +127,32 @@ const postQuery = flag("post") ? "&post=1" : "";
  */
 const keepHud = argument("hud", "0") === "1";
 /**
+ * Screen points whose owning draw should be named, as `--pixels "x,y;x,y"`.
+ *
+ * Walks the scene once per viewpoint, projects the eight corners of each mesh's
+ * world bounding box with the scene's own camera, and prints the boxes that
+ * contain the point, nearest first, with entity, material and mesh names. It is
+ * a shortlist rather than an identification: the ground and the sky dome cover
+ * most pixels, so two equally close candidates is the cue for a draw-id pass.
+ *
+ * It reads both component kinds. A render component and a model component each
+ * carry their own mesh instances, and the terrain is not guaranteed to be the
+ * first. The first version of this walk read only render components and
+ * reported nothing for fifty-six points over bare ground, which is what a walk
+ * that cannot see the ground looks like.
+ *
+ * It also reports what it walked. An empty answer and a walk that never ran look
+ * identical from the outside, and the difference is the whole diagnosis.
+ */
+const pixels = argument("pixels", "")
+  .split(";")
+  .filter((pair) => pair.includes(","))
+  .map((pair) => {
+    const [x, y] = pair.split(",");
+    return { x: Number(x), y: Number(y) };
+  });
+
+/**
  * Hide the player's own figure, keeping the camera exactly where it was asked to
  * stand.
  *
@@ -481,6 +507,76 @@ const main = async (): Promise<void> => {
       await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
       await page.screenshot({ path });
+      if (pixels.length > 0) {
+        const shortlist = await page.evaluate((points: { x: number; y: number }[]) => {
+          const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          if (app === undefined || app === null) return { error: "no engine global" };
+          const cameraEntity =
+            app.root?.findByName?.("player-camera") ?? app.systems?.camera?.cameras?.[0]?.entity;
+          const camera = cameraEntity?.camera?.camera;
+          if (camera === undefined || camera === null) return { error: "no camera" };
+          const origin = cameraEntity.getPosition();
+          const Vec = origin.constructor;
+          const out = points.map((point) => ({ point, draws: [] as any[] }));
+          let walked = 0;
+          let boxes = 0;
+          const nodes: any[] = [];
+          if (typeof app.root?.forEach === "function") {
+            app.root.forEach((node: any) => nodes.push(node));
+          } else if (app.root !== undefined) {
+            const stack: any[] = [app.root];
+            while (stack.length > 0) {
+              const node = stack.pop();
+              nodes.push(node);
+              for (const child of node?.children ?? []) stack.push(child);
+            }
+          }
+          walked = nodes.length;
+          for (const node of nodes) {
+            for (const instances of [node?.render?.meshInstances, node?.model?.meshInstances]) {
+              if (!Array.isArray(instances)) continue;
+              for (const instance of instances) {
+                const mesh = instance?.mesh;
+                const aabb = mesh?.aabb;
+                const min = aabb?.getMin?.() ?? aabb?.min;
+                const max = aabb?.getMax?.() ?? aabb?.max;
+                if (min === undefined || max === undefined) continue;
+                const matrix = node.getWorldTransform();
+                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+                for (let corner = 0; corner < 8; corner += 1) {
+                  const cornerPoint = new Vec(
+                    (corner & 1) === 0 ? min.x : max.x,
+                    (corner & 2) === 0 ? min.y : max.y,
+                    (corner & 4) === 0 ? min.z : max.z,
+                  );
+                  matrix.transformPoint(cornerPoint, cornerPoint);
+                  const screen = camera.worldToScreen(cornerPoint);
+                  if (screen === null || screen === undefined) continue;
+                  minX = Math.min(minX, screen.x); maxX = Math.max(maxX, screen.x);
+                  minY = Math.min(minY, screen.y); maxY = Math.max(maxY, screen.y);
+                }
+                if (!Number.isFinite(minX)) continue;
+                boxes += 1;
+                for (const entry of out) {
+                  const { x, y } = entry.point;
+                  if (x >= minX && x <= maxX && y >= minY && y <= maxY) {
+                    entry.draws.push({
+                      entity: node.name,
+                      material: instance.material?.name ?? "",
+                      mesh: mesh.name ?? "",
+                      distance: Math.round(origin.distance(node.getPosition()) * 100) / 100,
+                      box: [Math.round(minX), Math.round(minY), Math.round(maxX), Math.round(maxY)],
+                    });
+                  }
+                }
+              }
+            }
+          }
+          for (const entry of out) entry.draws.sort((a: any, b: any) => a.distance - b.distance);
+          return { points: out, walked, boxes };
+        }, pixels);
+        console.error(`pixel shortlist ${viewpoint.name}: ${JSON.stringify(shortlist)}`);
+      }
       // An eye inside geometry renders a flat wash of one surface: no depth, no
       // edges, almost no variance. Measure the saved frame rather than trust the
       // coordinates, because a viewpoint can look sane and still be inside a wall.
