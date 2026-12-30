@@ -753,6 +753,13 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     shadows.update();
   });
 
+  // The row switches are the cheapest thing in the frame: one distance to the
+  // nearest bag per row, and a change only when the answer flips.
+  app.on("update", () => {
+    const position = scene.camera.getPosition();
+    for (const row of scene.rowSwitches) row.update(position);
+  });
+
   app.start();
 
   status.glRenderer = captureEnvironment(app, options.canvas).glRenderer;
