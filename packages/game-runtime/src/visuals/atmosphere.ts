@@ -848,14 +848,19 @@ const smoothstep = (edge0: number, edge1: number, x: number): number => {
  * is what keeps property 1 true.
  */
 export const compositeCirrus = (source: Uint8Array, width: number, height: number, options: CirrusOptions = {}): CirrusResult => {
-  // Measured: 0.20 at a twelve-degree finest feature adds 10% to the sky's
-  // high-pass energy for 0.02 points of step share. Above that the steps climb
-  // faster than the structure does, and the amplitude is what keeps the layer
-  // from creating edges of its own.
-  const amplitude = Math.min(0.3, Math.max(0, options.amplitude ?? 0.2));
+  // Swept, not guessed. Texture-level numbers for the shipped pair:
+  //   12 deg / 0.20 -> structure x1.10, step share 3.09%   (the timid bundle)
+  //    6 deg / 0.30 -> structure x1.20, step share 3.61%   (the shipped one)
+  //    6 deg / 0.40 -> structure x1.26, step share 4.65%, and 591 clipped
+  //                    texels: the gain reaches 1.40 and the brightest sky
+  //                    hits the ceiling, which is a defect rather than a look.
+  // The texture's step share is not the frame's - the cube's filtering and the
+  // magnification average it away - so the ceiling here is a guard rail, not
+  // the acceptance test. Clipping is the real limit and it arrives at 0.40.
+  const amplitude = Math.min(0.5, Math.max(0, options.amplitude ?? 0.3));
   const fadeFrom = options.fadeFromDeg ?? 8;
   const fadeTo = options.fadeToDeg ?? 25;
-  const finest = options.finestDeg ?? 12;
+  const finest = options.finestDeg ?? 6;
   const seed = options.seed ?? 0x5eed;
   const OCTAVES = 4;
   const STRETCH = 6;
