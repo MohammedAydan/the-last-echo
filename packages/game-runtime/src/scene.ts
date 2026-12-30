@@ -50,6 +50,7 @@ import {
 } from "./visuals/materials.js";
 import { GROUND_WEIGHT_METRES, groundWeightTexture } from "./visuals/ground-weight.js";
 import { apronWeight } from "./visuals/ground-apron.js";
+import { CLOTH_SWATCH_METRES, clothScalesFor } from "./visuals/cloth-scale.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -125,30 +126,11 @@ const BAG_RADIUS = 0.25;
  * A deterministic 0-1 from a string, so a per-entity variation is stable across
  * runs and identical in a capture and in a session.
  */
-// The swatch the hessian canvas scan was cut from, in metres. A scan is a
-// photograph of a piece of cloth of a known size, and that size is what makes
-// its thread count a physical fact rather than a look.
-const CLOTH_SWATCH_METRES = 0.269;
-// Cloth whose UVs are coarser than that swatch. `metresPerTile` is measured off
-// the GLB: the area of the panel divided by the area of its UV island, so it is
-// how much real surface one repeat of the scan covers on that mesh. The
-// multiplier is the ratio of the two and nothing else, so the next person can
-// re-measure the asset instead of trusting a constant.
-//
-// It is per asset and per material, never per material alone. The same
-// `mat.fabric.canvas_01` sits on the sandbags at a UV density the cloth agent
-// measured separately and tuned to 0.4, so a tiling change on the material
-// itself would fix the tent and break every bag in the level: a value applied to
-// the group when it belonged to the piece.
+// The swatch and the per-asset UV scales live in `visuals/cloth-scale.ts`, with the
+// reachability test that goes with them: one asset can carry two materials at
+// different UV densities and both have to be reachable, which a `find` lookup
+// silently prevented.
 const clothScaled = new WeakSet<StandardMaterial>();
-const CLOTH_UV_SCALE: readonly { readonly asset: string; readonly material: string; readonly metresPerTile: number }[] = [
-  // 0.541 / 0.269 = 2.0. One repeat covers half a metre of tent, twice the swatch,
-  // so the yarns render at 2.2 x 3.1 mm instead of 1.1 x 1.6.
-  { asset: "prop.tent.bell", material: "mat.fabric.canvas_01", metresPerTile: 0.541 },
-  // 1.125 / 0.269 = 4.2, the worst surface in the level and the one a player
-  // stands inside: the lining's UVs are five times coarser than the swatch.
-  { asset: "prop.tent.bell", material: "mat.fabric.canvas_lining", metresPerTile: 1.125 }
-];
 
 const hash01 = (key: string): number => {
   let hash = 2166136261;
@@ -809,8 +791,7 @@ export const buildScene = (
       // Cloth whose UVs are coarser than the swatch it was scanned from. Scaled on
       // the instance's own material, per asset and per material, never on the
       // shared one.
-      const cloth = CLOTH_UV_SCALE.find((entry) => entry.asset === entity.asset.assetId);
-      if (cloth !== undefined) {
+      for (const cloth of clothScalesFor(entity.asset.assetId)) {
         const scale = cloth.metresPerTile / CLOTH_SWATCH_METRES;
         loaded.forEach((node) => {
           const render = (node as Entity & { render?: { meshInstances: readonly { material: unknown }[] } }).render;
@@ -837,7 +818,9 @@ export const buildScene = (
             // which takes the albedo to (0.594, 0.474, 0.281) - saturation 0.53, hue
             // 35 degrees, luminance 0.205 against the scan's 0.1995. It stays the
             // mid-value cloth it is and stops being grey.
-            material.diffuse = new Color(1.08, 1.0, 0.8);
+            if (cloth.tint !== undefined) {
+              material.diffuse = new Color(cloth.tint[0], cloth.tint[1], cloth.tint[2]);
+            }
             material.diffuseMapTiling = new Vec2(material.diffuseMapTiling.x * scale, material.diffuseMapTiling.y * scale);
             material.normalMapTiling = new Vec2(material.normalMapTiling.x * scale, material.normalMapTiling.y * scale);
             material.glossMapTiling = new Vec2(material.glossMapTiling.x * scale, material.glossMapTiling.y * scale);
