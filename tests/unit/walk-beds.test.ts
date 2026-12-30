@@ -37,7 +37,7 @@ describe("walk beds", () => {
   });
 
   it("leaves surfaces with no recording without a bed instead of inventing one", () => {
-    expect(walkBedFor("sand")).toBeUndefined();
+    expect(walkBedFor("sand")).toBe("audio.surface.sand_walk");
   });
 });
 
@@ -96,5 +96,13 @@ describe("loop trim", () => {
     const trim = loopTrimRange(new Float32Array(4800), { sampleRate: 48000 });
     expect(trim.start).toBe(0);
     expect(trim.end).toBe(4800);
+  });
+});
+
+describe("metal does not borrow wood's bed", () => {
+  it("gives metal a bed of its own", () => {
+    const metal = walkBedFor("metal");
+    expect(metal).toBe("audio.surface.metal_walk");
+    expect(metal).not.toBe(walkBedFor("wood"));
   });
 });

@@ -20,10 +20,19 @@ import type { StructureSpec } from "@echo/shared-contracts";
 import { createRelief, pitFloorHeight, type Bounds, type Cut } from "@echo/terrain";
 
 export type { Bounds } from "@echo/terrain";
+export * from "./collision.js";
+export * from "./wall-merge.js";
 
 
-/** The ledge an excavation leaves between its opening and its floor. */
-const ledgeFor = (w: number, d: number): number => Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
+/**
+ * The ledge an excavation leaves between its opening and its floor.
+ *
+ * Exported because the mesh builder needs the same number to lay out the cut
+ * faces, and it used to carry its own copy of this formula. A formula written
+ * twice agrees until someone changes one of them, and then the ground and the
+ * geometry disagree in a way no test catches.
+ */
+export const ledgeFor = (w: number, d: number): number => Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
 
 /** The wall a trench leaves between its opening and its floor. */
 const trenchWallFor = (w: number, d: number): number => Math.min(0.55, Math.min(w, d) * 0.18);
@@ -97,6 +106,60 @@ export const floorFor = (spec: StructureSpec): CutFloor | null => {
 export const cutFloors = (structures: readonly StructureSpec[]): readonly CutFloor[] =>
   structures.map(floorFor).filter((floor): floor is CutFloor => floor !== null);
 
+/**
+ * The ledge band of a cut: the ring between its opening and the floor inside it.
+ *
+ * This is not a second measurement of the pit. The opening is `cutFor`, the floor
+ * is `floorFor`, and the band is the opening minus the floor — for the main pit
+ * that is the 1.64 m ring from the rim in to the floor edge at z 2.64, and both
+ * of those numbers already existed. Derived here so the band cannot drift from
+ * the two rectangles that make it.
+ *
+ * What it is for: inside a cut, the sampler used to answer "nothing measured
+ * here" for the whole ring, which is the same answer it gave for the open hole.
+ * A footprint standing on the ring is on ground at the top of the cut, not over
+ * the void, and the two have to be distinguishable.
+ *
+ * Only excavations have one. A trench's ring is `trenchWallFor` — the wall's own
+ * thickness, a face rather than a bench — so it stays part of the cut.
+ */
+export interface LedgeBand {
+  readonly id: string;
+  readonly covers: (x: number, z: number) => boolean;
+  readonly height: (x: number, z: number) => number;
+}
+
+export const ledgeBandFor = (
+  spec: StructureSpec,
+  relief: (x: number, z: number) => number,
+): LedgeBand | null => {
+  if (spec.kind !== "excavation") return null;
+  const floor = floorFor(spec);
+  if (floor === null) return null;
+  const halfX = spec.size[0] / 2;
+  const halfZ = spec.size[2] / 2;
+  return {
+    id: spec.id,
+    covers: (x, z) => {
+      const [lx, lz] = localOf(floor, x, z);
+      const inOpening = Math.abs(lx) <= halfX && Math.abs(lz) <= halfZ;
+      const offFloor = Math.abs(lx) > floor.halfX || Math.abs(lz) > floor.halfZ;
+      return inOpening && offFloor;
+    },
+    // The band is the rim: its surface is the plateau, sampled by the same relief
+    // the plateau uses, so the two meet exactly where the opening starts.
+    height: (x, z) => relief(x, z),
+  };
+};
+
+export const ledgeBands = (
+  structures: readonly StructureSpec[],
+  relief: (x: number, z: number) => number,
+): readonly LedgeBand[] =>
+  structures
+    .map((spec) => ledgeBandFor(spec, relief))
+    .filter((band): band is LedgeBand => band !== null);
+
 const localOf = (floor: CutFloor, x: number, z: number): readonly [number, number] => {
   const yaw = (-floor.yaw * Math.PI) / 180;
   const dx = x - floor.centreX;
@@ -115,6 +178,8 @@ export interface SupportContext {
   readonly floors: readonly CutFloor[];
   /** The plateau relief for this world, bound once instead of per query. */
   readonly relief: (x: number, z: number) => number;
+  /** The ledge bands: solid ground inside a cut's opening, outside its floor. */
+  readonly ledges: readonly LedgeBand[];
 }
 
 /**
@@ -135,7 +200,8 @@ export const supportContext = (
   const cuts = structures
     .filter((spec) => spec.kind === "excavation" || spec.kind === "trench")
     .map(cutFor);
-  return { bounds, cuts, floors: cutFloors(structures), relief: createRelief({ bounds, cuts }) };
+  const relief = createRelief({ bounds, cuts });
+  return { bounds, cuts, floors: cutFloors(structures), relief, ledges: ledgeBands(structures, relief) };
 };
 
 /**
@@ -269,7 +335,55 @@ export const temporaryAccess = (structures: readonly StructureSpec[]): readonly 
   if (permanent) return [];
   const boxes: WallBox[] = [];
   for (const floor of cutFloors(structures)) {
-    if (floor.id !== "pit_main") continue;
+    // A cut with no way out is a room with the door painted on it. The pit has
+    // its own staircase and a gap in the wall for it; every other cut is a
+    // sealed rectangle of collider from floor to rim, and a player who drops
+    // into one cannot leave it. This is a stopgap and it is named like one:
+    // boxes, inside the cut's own floor rectangle, until a real staircase
+    // exists for that cut. It disappears on its own the day the level carries
+    // stairs for the whole site.
+    if (floor.id !== "pit_main") {
+      const spec = structures.find((candidate) => candidate.id === floor.id);
+      if (spec === undefined) continue;
+      const top = spec.position[1];
+      const bottom = top - spec.size[1] - 0.2;
+      const rise = 0.22;
+      const tread = 0.3;
+      const steps = Math.max(1, Math.ceil((top - (bottom + 0.2)) / rise));
+      const run = steps * tread;
+      // The staircase runs along the cut's own local x, up towards +x, and it
+      // has to fit inside the floor rectangle or it climbs into the wall.
+      const fit = Math.min(1, floor.halfX * 2 / Math.max(run, 0.001));
+      const stepRun = run * fit;
+      const width = Math.min(1.4, Math.max(0.6, floor.halfZ * 2 - 0.2));
+      const startLocalX = floor.halfX - stepRun;
+      const yaw = (floor.yaw * Math.PI) / 180;
+      const cos = Math.cos(yaw);
+      const sin = Math.sin(yaw);
+      for (let index = 0; index < steps; index += 1) {
+        const a = startLocalX + (stepRun * index) / steps;
+        const b = startLocalX + (stepRun * (index + 1)) / steps;
+        const y = top - ((index + 1) * (top - bottom)) / steps;
+        const corners: readonly (readonly [number, number])[] = [
+          [a, -width / 2],
+          [b, -width / 2],
+          [a, width / 2],
+          [b, width / 2],
+        ];
+        const world = corners.map(([lx, lz]) => [
+          floor.centreX + lx * cos + lz * sin,
+          floor.centreZ - lx * sin + lz * cos,
+        ] as const);
+        const xs = world.map((point) => point[0]);
+        const zs = world.map((point) => point[1]);
+        boxes.push({
+          id: `temp_access_${floor.id}_step_${index}`,
+          min: [Math.min(...xs), bottom, Math.min(...zs)],
+          max: [Math.max(...xs), y, Math.max(...zs)],
+        });
+      }
+      continue;
+    }
     const spec = structures.find((candidate) => candidate.id === floor.id);
     if (spec === undefined) continue;
     const top = spec.position[1];
@@ -294,3 +408,118 @@ export const temporaryAccess = (structures: readonly StructureSpec[]): readonly 
   }
   return boxes;
 };
+
+/**
+ * The surface the level draws, and the only one anything samples.
+ *
+ * The plateau carries wind ripples near the camp; a cut floor does not, because
+ * it is a dug floor and the clipmap does not draw over it at all. This is the
+ * one function that knows both, so the mesh, the props and anything else that
+ * asks where the ground is get the same answer.
+ *
+ * It exists because they used to disagree. The clipmap drew `supportAt +
+ * ripples` while props were placed on `supportAt`, so every prop within the
+ * ripple field stood up to 2.5 cm under the ground it was standing on: small
+ * enough to look like nothing, large enough to read as wrong once you notice.
+ */
+export const groundSurface = (
+  context: SupportContext,
+  ripple: (x: number, z: number) => number,
+): ((x: number, z: number) => number) => {
+  const inside = (x: number, z: number): boolean =>
+    context.cuts.some((cut) => x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1);
+  return (x, z) => {
+    const height = supportAt(x, z, context);
+    return inside(x, z) ? height : height + ripple(x, z);
+  };
+};
+/**
+ * Colliders for the props the player must not walk through.
+ *
+ * The player's collision world was built from the level's authored colliders,
+ * the walls of every cut and the temporary stairs, and from no prop at all:
+ * crates, the survey table, the recorder case and the tents were walk-through,
+ * which is what "there is no physics" looks like from inside the game.
+ *
+ * A prop's box comes from the bounds of the model it draws, at the transform
+ * the scene placed it with, so there is one source of truth for where a prop
+ * is: whatever the renderer used. Boxes flatter than the player's step height
+ * are left out - a sandbag course is a step, not a wall, and turning eighty-six
+ * bags into walls would fence the camp off from itself.
+ */
+export interface PropVolume {
+  readonly id: string;
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+}
+
+export interface PropCollider {
+  readonly id: string;
+  readonly min: readonly [number, number, number];
+  readonly max: readonly [number, number, number];
+  readonly surface: "sand";
+}
+
+export const propColliders = (
+  volumes: readonly PropVolume[],
+  stepHeight = 0.35,
+  minimumFootprint = 0.12,
+): readonly PropCollider[] => {
+  const colliders: PropCollider[] = [];
+  for (const volume of volumes) {
+    const height = volume.max[1] - volume.min[1];
+    const width = volume.max[0] - volume.min[0];
+    const depth = volume.max[2] - volume.min[2];
+    if (height <= stepHeight) continue;
+    if (width < minimumFootprint || depth < minimumFootprint) continue;
+    colliders.push({ id: volume.id, min: volume.min, max: volume.max, surface: "sand" });
+  }
+  return colliders;
+};
+
+/**
+ * Where a ladder out of a cut puts the player.
+ *
+ * A ladder inside a cut stands on the cut's floor and leans on its rim, so
+ * "climb it" means "end up on the plateau beside the hole", not "end up at the
+ * top of the ladder" — the top of the ladder is directly above the hole, and a
+ * player placed there falls straight back in. The exit is therefore taken from
+ * the cut's own rectangle: the nearest edge to the ladder, and a stride beyond
+ * it, at the plateau's height there.
+ *
+ * The rim comes from the same relief the ground is drawn with, so the exit is
+ * on the surface the player will be standing on and not on a plane beside it.
+ */
+export const climbExit = (
+  structures: readonly StructureSpec[],
+  bounds: Bounds,
+  x: number,
+  z: number,
+  clearance = 0.9,
+): { readonly x: number; readonly y: number; readonly z: number } | null => {
+  const context = supportContext(structures, bounds);
+  for (const spec of structures) {
+    const floor = context.floors.find((candidate) => candidate.id === spec.id);
+    if (floor === undefined) continue;
+    // The cut's own rectangle in world axes, which is the hole a player falls
+    // into. Its floor rectangle is smaller - the dig leaves a ledge - and
+    // stepping off the floor by a stride can still leave the player inside the
+    // hole, standing on the ledge ring above the drop.
+    const cut = cutFor(spec);
+    if (!(x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1)) continue;
+    const east = cut.x1 - x;
+    const west = x - cut.x0;
+    const north = cut.z1 - z;
+    const south = z - cut.z0;
+    const nearest = Math.min(east, west, north, south);
+    let outX = x;
+    let outZ = z;
+    if (nearest === east) outX = cut.x1 + clearance;
+    else if (nearest === west) outX = cut.x0 - clearance;
+    else if (nearest === north) outZ = cut.z1 + clearance;
+    else outZ = cut.z0 - clearance;
+    return { x: outX, y: context.relief(outX, outZ), z: outZ };
+  }
+  return null;
+};
+

@@ -12,7 +12,17 @@ export interface InteractionContext {
 }
 
 export type InteractionResult =
-  | { readonly kind: "handled"; readonly events: readonly StoryEvent[] }
+  | {
+      readonly kind: "handled";
+      readonly events: readonly StoryEvent[];
+      /**
+       * The interaction is a climb: the runtime that owns the player moves them
+       * out of the cut. The handler cannot do it itself - it has no player and
+       * no geometry - and a climb that only records to a ledger is a prompt on
+       * a ladder that does nothing.
+       */
+      readonly climb?: true;
+    }
   | { readonly kind: "rejected"; readonly reason: string };
 
 export interface IInteractable {

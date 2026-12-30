@@ -75,7 +75,40 @@ export interface LodSelectionOptions {
   readonly hysteresisMetres?: number;
   /** The tier being drawn now, so the switch can refuse to flap. */
   readonly currentLevel?: number;
+  /**
+   * Measured one-pixel distance for each tier, in ladder order after L0. When
+   * given, the bands come from the asset's own surface error instead of an even
+   * split, because a wicker basket and a sandbag do not lose the same amount of
+   * shape when they are simplified (measured: 9.4 cm against 7.6 mm, a switch at
+   * 62.9 m against 5.1 m). Even bands are the fallback, not the rule.
+   */
+  readonly switchDistancesM?: readonly number[];
 }
+
+/** A tier as it survives a rebuild, with the measurement it may carry. */
+export interface LodMeasurement {
+  readonly level: number;
+  readonly switchDistanceM?: number;
+}
+
+/**
+ * Which measured switch distances survive a rebuild.
+ *
+ * **A measurement survives a rebuild unless the thing it measured changed.** The
+ * distance is a property of one specific mesh, measured from the two GLBs: a tier
+ * whose geometry came back different has to be measured again, and a tier that
+ * came back byte-identical keeps the distance it already has. A build that drops
+ * a measurement it did not take re-bands the asset without changing a single
+ * triangle, and nothing in the registry would say so.
+ */
+export const carrySwitchDistances = (
+  previous: readonly LodMeasurement[],
+  changedLevels: readonly number[],
+): readonly LodMeasurement[] =>
+  previous
+    .filter((tier): tier is LodMeasurement & { readonly switchDistanceM: number } =>
+      tier.switchDistanceM !== undefined && !changedLevels.includes(tier.level))
+    .map((tier) => ({ level: tier.level, switchDistanceM: tier.switchDistanceM }));
 
 /** Metres of hysteresis that keep a boundary from flapping as the camera walks. */
 export const DEFAULT_LOD_HYSTERESIS_METRES = 4;
@@ -110,6 +143,20 @@ export const chooseLodTier = (
   const current = options.currentLevel;
   if (cull !== undefined && cull > 0 && distanceMeters > cull + (current === undefined ? 0 : hysteresis)) {
     return { level: ladder[top] ?? 0, culled: true };
+  }
+
+  const measured = options.switchDistancesM;
+  if (measured !== undefined && measured.length === top) {
+    // Index is how many measured thresholds this distance has passed.
+    let index = 0;
+    for (const threshold of measured) if (distanceMeters > threshold) index += 1;
+    if (current === undefined || hysteresis <= 0) return at(index);
+    const currentIndex = Math.max(0, ladder.indexOf(current));
+    // Leaving the current tier needs the distance to clear the boundary it would
+    // cross by the hysteresis, in whichever direction it is moving.
+    if (index > currentIndex && distanceMeters < (measured[currentIndex] ?? Infinity) + hysteresis) return at(currentIndex);
+    if (index < currentIndex && distanceMeters > (measured[index] ?? 0) - hysteresis) return at(currentIndex);
+    return at(index);
   }
 
   const band = cull !== undefined && cull > 0 ? cull / ladder.length : undefined;
