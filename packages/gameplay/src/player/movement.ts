@@ -12,6 +12,16 @@ export const EYE_HEIGHT_CROUCH = 1.05;
 export const CROUCH_TRANSITION_PER_SECOND = 6;
 export const STEP_HEIGHT = 0.35;
 export const GRAVITY = -18;
+/**
+ * Downhill acceleration on ground too steep to stand on, in m/s^2.
+ *
+ * It is not `GRAVITY * sin(theta)` because the slope is measured from a height
+ * field, and a height field's steepest "slope" is the vertical face of a cut:
+ * sin(89 deg) is 1, so the true value would fling a player off the rim. A fixed
+ * slide is the shape of the behaviour that matters — you do not stand on it, you
+ * end up at the bottom — without pretending the field is a surface.
+ */
+export const SLIDE_ACCELERATION = 14;
 
 export const SPEEDS: Readonly<Record<`${Stance}:${Gait}`, number>> = {
   "stand:walk": 2.6,
