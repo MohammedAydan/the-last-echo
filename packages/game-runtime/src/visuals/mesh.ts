@@ -44,6 +44,81 @@ export const ball = (parent: Entity, name: string, size: Point, position: Point,
   return entity;
 };
 
+/**
+ * A box whose texture does not start at the same place on every copy.
+ *
+ * The engine's box primitive carries the same 0..1 UVs on every face of every
+ * box, so a run of boards cut from one timber shows the same grain, the same
+ * knot and the same dark streak in the same place on each of them, and the run
+ * reads as wallpaper with a repeating motif. This writes the twelve triangles
+ * by hand so each board can carry its own offset and scale into the texture.
+ *
+ * Cost is the engine box's: twelve triangles, one draw call, one mesh instance.
+ * Only the UVs differ.
+ */
+export const board = (
+  app: Application,
+  parent: Entity,
+  name: string,
+  size: Point,
+  position: Point,
+  material: Material,
+  uv: { readonly u: number; readonly v: number; readonly scale: number },
+  cast = true,
+): Entity => {
+  // Outward normal, then the two tangents of the face, wound so that u cross v
+  // is the normal and the triangles come out facing the world.
+  const faces: readonly { readonly n: Point; readonly u: Point; readonly v: Point }[] = [
+    { n: [1, 0, 0], u: [0, 0, -1], v: [0, 1, 0] },
+    { n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] },
+    { n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, -1] },
+    { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
+    { n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] },
+    { n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] },
+  ];
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const [sx, sy, sz] = size;
+  for (const face of faces) {
+    const base = positions.length / 3;
+    for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      for (let axis = 0; axis < 3; axis += 1) {
+        const extent = [sx, sy, sz][axis]!;
+        positions.push(
+          (face.n[axis]! * extent) / 2 + (face.u[axis]! * su * extent) / 2 + (face.v[axis]! * sv * extent) / 2,
+        );
+        normals.push(face.n[axis]!);
+      }
+      // The offset is in tiles, not in metres, so the same phase reads the same
+      // way on a wide board and a narrow one.
+      uvs.push((su * 0.5 + 0.5) * uv.scale + uv.u, (sv * 0.5 + 0.5) * uv.scale + uv.v);
+    }
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+
+  const mesh = new Mesh(app.graphicsDevice);
+  mesh.setPositions(new Float32Array(positions));
+  mesh.setNormals(new Float32Array(normals));
+  mesh.setUvs(0, new Float32Array(uvs));
+  mesh.setIndices(new Uint32Array(indices));
+  mesh.update(PRIMITIVE_TRIANGLES);
+
+  const entity = new Entity(name);
+  entity.addComponent("render", { material });
+  entity.setLocalScale(1, 1, 1);
+  entity.setLocalPosition(position[0], position[1], position[2]);
+  parent.addChild(entity);
+  const render = (entity as Entity & { render?: RenderComponent }).render;
+  if (render !== undefined) {
+    const instance = new MeshInstance(mesh, material, entity);
+    render.meshInstances = [instance];
+  }
+  shade(entity, cast, true);
+  return entity;
+};
+
 /** A box stretched between two points: beams, braces, ropes, ladders. */
 export const beam = (parent: Entity, name: string, from: Point, to: Point, thickness: number, material: Material, cast = true): Entity => {
   const dx = to[0] - from[0];
@@ -76,6 +151,8 @@ export interface MeshData {
    * per vertex without saying so renders the colour as garbage.
    */
   readonly colors?: readonly number[];
+  /** Three per vertex, or four when the material reads the alpha channel. */
+  readonly colorComponents?: 3 | 4;
 }
 
 /** One mesh, one draw call: used for the ground so it can carry holes. */
@@ -84,7 +161,7 @@ export const meshEntity = (app: Application, parent: Entity, name: string, data:
   mesh.setPositions(new Float32Array(data.positions));
   mesh.setNormals(new Float32Array(data.normals));
   mesh.setUvs(0, new Float32Array(data.uvs));
-  if (data.colors !== undefined) mesh.setColors(new Float32Array(data.colors), 3);
+  if (data.colors !== undefined) mesh.setColors(new Float32Array(data.colors), data.colorComponents ?? 3);
   mesh.setIndices(new Uint32Array(data.indices));
   mesh.update(PRIMITIVE_TRIANGLES);
 

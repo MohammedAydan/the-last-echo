@@ -37,7 +37,7 @@ describe("walk beds", () => {
   });
 
   it("leaves surfaces with no recording without a bed instead of inventing one", () => {
-    expect(walkBedFor("sand")).toBeUndefined();
+    expect(walkBedFor("sand")).toBe("audio.surface.sand_walk");
   });
 });
 

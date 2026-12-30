@@ -25,34 +25,37 @@ export interface CutSurface {
 /**
  * What the ground is at a point.
  *
- * Both variants carry a height, because a cut has a floor and a caller that only
- * needs to rest something on it should not have to look it up again. What the
- * tag adds is that a caller who needs to know *which* surface it is on — the
- * player walking down into a pit, an audit checking a prop is not floating over
- * one — can find out.
+ * Four answers, because there are four questions and they are not the same one:
+ *
+ *  - `plateau`: the ground the level is built on.
+ *  - `ledge`: solid ground at the top of a cut, inside its opening and outside
+ *    its floor. Something standing entirely on it is on ground.
+ *  - `cut`: a cut with a floor under the point, carrying that floor's height.
+ *  - `cut-no-floor`: a cut with no floor under the point and no measured height
+ *    at all. The field is absent rather than null: a null is a value, and there
+ *    is no value here. A plausible zero is the same lie that put a player on the
+ *    number 0 over the excavation for a day.
  */
 export type GroundSample =
   | { readonly kind: "plateau"; readonly height: number }
+  | { readonly kind: "ledge"; readonly height: number; readonly cut: Cut }
   | { readonly kind: "cut"; readonly height: number; readonly cut: Cut }
-  /**
-   * A cut with no floor registered under it. There is no height, and the type
-   * says so: a caller cannot read one without having matched on a kind that
-   * tells it there is nothing there. A plausible zero here would be the same
-   * lie that put a player on the number 0 over the excavation for a day.
-   */
-  | { readonly kind: "cut-no-floor"; readonly height: null; readonly cut: Cut };
+  | { readonly kind: "cut-no-floor"; readonly cut: Cut };
 
 export interface GroundWorld {
   readonly bounds: Bounds;
   readonly cuts?: readonly Cut[];
   /** Cut floors, innermost first. The first that covers the point wins. */
   readonly surfaces?: readonly CutSurface[];
+  /** Ledge bands: solid ground inside a cut's opening, outside its floor. */
+  readonly ledges?: readonly CutSurface[];
 }
 
 export const createGround = (world: GroundWorld): ((x: number, z: number) => GroundSample) => {
   const relief = createRelief(world.cuts === undefined ? { bounds: world.bounds } : { bounds: world.bounds, cuts: world.cuts });
   const cuts = world.cuts ?? [];
   const surfaces = world.surfaces ?? [];
+  const ledges = world.ledges ?? [];
   const inside = (x: number, z: number, cut: Cut): boolean =>
     x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1;
 
@@ -62,10 +65,20 @@ export const createGround = (world: GroundWorld): ((x: number, z: number) => Gro
       const cut = cuts.find((candidate) => inside(x, z, candidate));
       return { kind: "cut", height: surface.height(x, z), cut: cut ?? { x0: x, x1: x, z0: z, z1: z } };
     }
-    // A cut with no floor registered is still a cut: saying "plateau" there would
-    // be the same lie in a new place.
     const cut = cuts.find((candidate) => inside(x, z, candidate));
-    if (cut !== undefined) return { kind: "cut-no-floor", height: null, cut };
+    if (cut !== undefined) {
+      // The ledge is ground, at the height of the plateau it was cut into, and it
+      // sits inside the cut rectangle. Naming it separately is what stops "solid
+      // ground at the top of the excavation" and "nothing measured here" from
+      // being the same answer.
+      for (const ledge of ledges) {
+        if (ledge.covers(x, z)) return { kind: "ledge", height: ledge.height(x, z), cut };
+      }
+      // A cut with no floor registered is still a cut: saying "plateau" there
+      // would be the same lie in a new place, and inventing a height would be
+      // the same lie the other way round.
+      return { kind: "cut-no-floor", cut };
+    }
     return { kind: "plateau", height: relief(x, z) };
   };
 };
@@ -84,14 +97,19 @@ export interface FootprintSample {
   readonly straddles: boolean;
   readonly allCut: boolean;
   readonly allPlateau: boolean;
+  /** Every sample is on a ledge: solid ground at the top of a cut. */
+  readonly allLedge: boolean;
+  /** True when any sample sits in a cut that declares no floor. */
+  readonly hasMissingFloor: boolean;
+  /** The kinds found under the footprint, so a caller can name the mix. */
+  readonly kinds: readonly string[];
   /**
    * Lowest and highest surface under the footprint, from the samples that have
-   * one. Null when no sample does.
+   * one. Null when no sample does, which is the condition that refuses: there is
+   * no measured height anywhere under this footprint.
    */
   readonly lowest: number | null;
   readonly highest: number | null;
-  /** True when any sample sits in a cut that declares no floor. */
-  readonly hasMissingFloor: boolean;
   readonly samples: readonly GroundSample[];
 }
 
@@ -112,14 +130,19 @@ export const sampleFootprint = (
   }
   const anyCut = samples.some((sample) => sample.kind === "cut");
   const anyPlateau = samples.some((sample) => sample.kind === "plateau");
-  const heights = samples.map((sample) => sample.height).filter((height): height is number => height !== null);
+  const anyLedge = samples.some((sample) => sample.kind === "ledge");
+  const heights = samples
+    .map((sample) => (sample.kind === "cut-no-floor" ? null : sample.height))
+    .filter((height): height is number => height !== null);
   return {
     straddles: anyCut && anyPlateau,
-    allCut: anyCut && !anyPlateau,
-    allPlateau: anyPlateau && !anyCut,
+    allCut: anyCut && !anyPlateau && !anyLedge,
+    allPlateau: anyPlateau && !anyCut && !anyLedge,
+    allLedge: anyLedge && !anyCut && !anyPlateau,
+    hasMissingFloor: samples.some((sample) => sample.kind === "cut-no-floor"),
+    kinds: [...new Set(samples.map((sample) => sample.kind))].sort(),
     lowest: heights.length === 0 ? null : Math.min(...heights),
     highest: heights.length === 0 ? null : Math.max(...heights),
-    hasMissingFloor: samples.some((sample) => sample.kind === "cut-no-floor"),
     samples,
   };
 };

@@ -46,10 +46,10 @@ describe("checkAudioRegistry", () => {
       }
     }
     const shared = [...seen.entries()].filter(([, ids]) => ids.length > 1).map(([id, ids]) => `${id}: ${ids.join(" + ")}`).sort();
-    expect(shared).toEqual([
-      "audio.step.woodmetal_cc0_v1: audio.step.wood + audio.step.metal",
-      "audio.step.woodmetal_cc0_v2: audio.step.wood + audio.step.metal",
-    ]);
+    // Wood and metal used to share these two takes, which made metal a surface
+    // with wood's sound. No event shares a sample with another any more, and
+    // this is the assertion that notices if one starts to.
+    expect(shared).toEqual([]);
   });
 
   it("carries a byte count, so the ceiling is a number and not a wish", () => {
