@@ -75,7 +75,10 @@ const main = async (): Promise<void> => {
     // way, since it owns the camera and would overwrite the pose.
     const cameraArg = process.argv.indexOf("--camera");
     const camera = cameraArg >= 0 ? process.argv[cameraArg + 1] : undefined;
-    const query = camera === undefined ? "?capture=1" : `?capture=1&player=off&camera=${encodeURIComponent(camera)}`;
+    const rowArg = process.argv.indexOf("--row");
+    const row = rowArg >= 0 ? process.argv[rowArg + 1] : undefined;
+    const rowQuery = row === undefined ? "" : `&row=${encodeURIComponent(row)}`;
+    const query = camera === undefined ? `?capture=1${rowQuery}` : `?capture=1&player=off&camera=${encodeURIComponent(camera)}${rowQuery}`;
     await page.goto(`${DEFAULT_URL}${query}`, { waitUntil: "domcontentloaded" });
     const bootMs = await waitForReady(page);
     console.log(`boot to ready: ${bootMs} ms`);

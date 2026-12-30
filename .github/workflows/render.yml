@@ -8,6 +8,11 @@ name: Render
 
 on:
   workflow_dispatch:
+    inputs:
+      row:
+        description: "Set to weld to capture the sandbag row in both forms from one build"
+        type: string
+        default: ""
   pull_request:
     paths:
       - "packages/game-runtime/src/visuals/**"
@@ -174,6 +179,28 @@ jobs:
             pnpm shots -- --from "$view" --to "$view" --ground clipmap --post 1 --prefix "post" 2>&1 | tee "reports/capture-post-$view.txt"
           done
 
+      # The sandbag row, both ways, from one build: the individual bags and the
+      # welded mesh at the same pose with one query string between them. A
+      # comparison across two builds is not a comparison, and the claim being
+      # tested is that welding the row changes nothing visible.
+      - name: Capture the sandbag row both ways
+        if: github.event_name == 'workflow_dispatch' && inputs.row == 'weld'
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --post 0 --prefix row-individual 2>&1 | tee reports/capture-row-individual.txt
+          pnpm shots -- --from 0 --to 0 --post 0 --weld --prefix row-weld 2>&1 | tee reports/capture-row-weld.txt
+          # A pair that is one frame twice passes every check except the one
+          # nobody runs: are these two different things. A query flag the harness
+          # ignores produces exactly that.
+          if cmp -s reports/giza-row-individual-00-spawn.png reports/giza-row-weld-00-spawn.png; then
+            echo "::error::the two row captures are byte-identical; the comparison is one frame twice and proves nothing"
+            exit 1
+          fi
+          echo "::notice::the two row frames differ"
+          rm -f reports/cost-weld.jsonl
+          pnpm cost -- --frames 30 --row weld --out reports/cost-weld.jsonl 2>&1 | tee reports/cost-weld.txt
+          echo "::notice::welded row measured: md5 $(md5sum reports/cost-weld.jsonl | cut -d' ' -f1)"
+
       # The same pose at two widths, because that is the one comparison that
       # separates a world-fixed defect from a screen-fixed one. Dashes fixed in
       # the world keep their world position and change their pixel count; a
@@ -327,6 +354,8 @@ jobs:
           path: |
             reports/cost.jsonl
             reports/cost.txt
+            reports/cost-*.jsonl
+            reports/cost-*.txt
           if-no-files-found: warn
 
       - name: Upload the capture log
