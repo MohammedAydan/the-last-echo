@@ -32,6 +32,7 @@ import { createEdgeRidge, createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terr
 import type { Cut } from "@echo/terrain";
 import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
+import { buildSkyline } from "./visuals/skyline.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
@@ -646,6 +647,11 @@ export const buildScene = (
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
   if (skyTextures === null) buildDunes(root, bounds, materials);
+  // The Giza skyline: three pyramids on the far ground at their real
+  // dimensions and their real bearings from the spawn, 804 to 911 m out. They
+  // are the one thing that makes this site Giza rather than a desert, and they
+  // have to be in the first frame the player sees.
+  buildSkyline(app, root, materials, heightAt);
   // Every piece that stands on the ground gets a soft dark patch under it. One
   // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
   // costs one draw call and no texture.
