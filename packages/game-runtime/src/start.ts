@@ -4,6 +4,7 @@
  */
 import { GameBootError, mountGame, type GameHandle } from "./boot.js";
 import { createUiRuntime, type UiRuntime } from "./ui-runtime.js";
+import { compassBearing } from "./compass.js";
 import { speakerLabelAr } from "@echo/ui";
 
 
@@ -34,8 +35,7 @@ const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): numb
     const forward = camera?.forward;
     // No camera means no heading. It does not mean north: a missing value that
     // renders as a confident 000 would be believed.
-    const bearing =
-      forward === undefined ? null : ((Math.atan2(forward.x, -forward.z) * 180) / Math.PI + 360) % 360;
+    const bearing = forward === undefined ? null : compassBearing(forward);
     ui.setHud({
       recorder: snapshot?.recorder.state ?? null,
       bearingDegrees: bearing,

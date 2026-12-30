@@ -182,12 +182,17 @@ const main = async (): Promise<void> => {
       };
       const eye = parse(from);
       const target = parse(look);
-      await page.evaluate(([a, b, c, d, e, f]) => {
-        const player = (window as unknown as Record<string, any>)["__ECHO_PLAYER__"];
-        const yaw = (Math.atan2(-(d - a), -(f - c)) * 180) / Math.PI;
-        const pitch = (Math.atan2(e - b, Math.hypot(d - a, f - c)) * 180) / Math.PI;
-        player.setEye([a, b, c], yaw, pitch);
-      }, [eye[0], eye[1], eye[2], target[0], target[1], target[2]]);
+      await page.evaluate(
+        (v: { eye: [number, number, number]; target: [number, number, number] }) => {
+          const player = (window as unknown as Record<string, any>)["__ECHO_PLAYER__"];
+          const [a, b, c] = v.eye;
+          const [d, e, f] = v.target;
+          const yaw = (Math.atan2(-(d - a), -(f - c)) * 180) / Math.PI;
+          const pitch = (Math.atan2(e - b, Math.hypot(d - a, f - c)) * 180) / Math.PI;
+          player.setEye([a, b, c], yaw, pitch);
+        },
+        { eye, target },
+      );
       posedEye = eye;
       await page.waitForTimeout(600);
     }

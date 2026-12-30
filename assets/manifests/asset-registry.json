@@ -8509,6 +8509,22 @@
         "loop": true,
         "eventId": "audio.surface.metal_walk"
       }
+    },
+    {
+      "assetId": "ui.font.noto_sans_arabic_arabic",
+      "kind": "ui",
+      "status": "ready",
+      "runtimePath": "assets/runtime/ui/noto_sans_arabic_arabic.woff2",
+      "licenseRecordId": "FONT_NOTO_SANS_ARABIC",
+      "notes": "Arabic subset of Noto Sans Arabic, served as interface type. Not drawn by the scene: the registry carries it so the licence row is attached to the file it covers."
+    },
+    {
+      "assetId": "ui.font.noto_sans_arabic_latin",
+      "kind": "ui",
+      "status": "ready",
+      "runtimePath": "assets/runtime/ui/noto_sans_arabic_latin.woff2",
+      "licenseRecordId": "FONT_NOTO_SANS_ARABIC",
+      "notes": "Latin subset of Noto Sans Arabic, for the English locale. Same licence row as the Arabic subset."
     }
   ]
 }
