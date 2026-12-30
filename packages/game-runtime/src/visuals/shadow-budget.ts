@@ -13,6 +13,22 @@
  */
 import type { Entity } from "playcanvas";
 
+/**
+ * What the size rule measured for one entity, and where the measurement came
+ * from.
+ *
+ * `source` matters as much as the value: a part measured from the mesh's own
+ * bounds, the instance's, or nothing at all are three different faults, and the
+ * number alone cannot tell them apart. Published for the cost probe so a kept
+ * caster can be explained by the frame rather than by an argument.
+ */
+export interface CasterMeasure {
+  readonly extent: number;
+  readonly source: "instance" | "mesh" | "unmeasured";
+  /** The entity's parent name, so a part under a holder is visible as one. */
+  readonly parent: string;
+}
+
 export interface ShadowBudget {
   /** Recompute which objects cast. Call once per frame. */
   update(): void;
@@ -47,9 +63,17 @@ export const createShadowBudget = (options: {
   // is one-way: a caster removed while the camera was far away could never come
   // back when the camera returned, so the budget could only be computed once.
   const initial = new Map<Entity & RenderNode, boolean>();
+  // Every caster the size rule kept, with the number and its provenance, for the
+  // cost probe to publish. Cleared each pass so it describes this frame.
+  const measures = new Map<string, CasterMeasure>();
 
   const remember = (entity: Entity & RenderNode): void => {
     if (!initial.has(entity)) initial.set(entity, entity.render?.castShadows === true);
+  };
+
+  const publish = (): void => {
+    (globalThis as unknown as { __ECHO_CASTER_MEASURES__?: Record<string, CasterMeasure> })
+      .__ECHO_CASTER_MEASURES__ = Object.fromEntries(measures);
   };
 
   return {
@@ -59,6 +83,7 @@ export const createShadowBudget = (options: {
       for (const [entity, wasCasting] of initial) {
         if (entity.render !== undefined) entity.render.castShadows = wasCasting;
       }
+      measures.clear();
       const camera = options.camera.getPosition();
       casting = 0;
       options.root.forEach((node) => {
@@ -95,23 +120,44 @@ export const createShadowBudget = (options: {
           // from the mesh and the node's transform, so it is a measurement
           // whenever it is asked for.
           let extent = Number.POSITIVE_INFINITY;
+          let source: CasterMeasure["source"] = "unmeasured";
           for (const instance of entity.render.meshInstances ?? []) {
-            const half = (instance as { aabb?: { halfExtents?: { x: number; y: number; z: number } } }).aabb?.halfExtents;
-            if (half === undefined) continue;
-            const smallest = Math.min(Math.abs(half.x), Math.abs(half.y), Math.abs(half.z)) * 2;
-            // A flat zero on every axis is an unmeasured bound, not a size: the
-            // rule must not read it as "small enough to stop casting".
-            if (!Number.isFinite(smallest) || smallest <= 0) continue;
-            extent = Math.min(extent, smallest);
+            const typed = instance as {
+              aabb?: { halfExtents?: { x: number; y: number; z: number } };
+              mesh?: { aabb?: { halfExtents?: { x: number; y: number; z: number } } };
+            };
+            const measured = [
+              ["instance", typed.aabb?.halfExtents],
+              ["mesh", typed.mesh?.aabb?.halfExtents],
+            ] as const;
+            for (const [from, half] of measured) {
+              if (half === undefined) continue;
+              const smallest = Math.min(Math.abs(half.x), Math.abs(half.y), Math.abs(half.z)) * 2;
+              // A flat zero on every axis is an unmeasured bound, not a size: the
+              // rule must not read it as "small enough to stop casting".
+              if (!Number.isFinite(smallest) || smallest <= 0) continue;
+              if (smallest < extent) {
+                extent = smallest;
+                source = from;
+              }
+            }
+          }
+          if (source !== "unmeasured") {
+            measures.set(entity.name ?? "unnamed", {
+              extent,
+              source,
+              parent: (entity as unknown as { parent?: { name?: string } }).parent?.name ?? "",
+            });
           }
           // Nothing measurable: keep the caster rather than guess it away.
-          if (Number.isFinite(extent) && extent < minExtent) {
+          if (source !== "unmeasured" && extent < minExtent) {
             entity.render.castShadows = false;
             return;
           }
         }
         casting += 1;
       });
+      publish();
     },
   };
 };

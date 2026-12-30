@@ -38,6 +38,12 @@ export interface FrameCost {
   readonly drawGroups: Record<string, number>;
   /** Entities that cast a shadow, grouped by name. */
   readonly shadowCasters: Record<string, number>;
+  /**
+   * For each caster the size rule kept: the extent it measured and where the
+   * measurement came from. A kept caster is a decision, and a decision without
+   * its number is an argument.
+   */
+  readonly casterMeasures: Record<string, { extent: number; source: string; parent: string }> | null;
   /** Enabled triangles per scene group. */
   readonly trianglesByGroup: Record<string, number>;
   /**
@@ -290,6 +296,7 @@ export const attachCostProbe = (app: {
       residentAssetBytes: fetchedAssetBytes(),
       drawGroups: meshInstancesByGroup(app.root),
       shadowCasters: shadowCasterGroups(app.root),
+      casterMeasures: (scope as unknown as { __ECHO_CASTER_MEASURES__?: Record<string, { extent: number; source: string; parent: string }> }).__ECHO_CASTER_MEASURES__ ?? null,
       trianglesByGroup: trianglesByGroup(app.root),
       tiers,
       tierOf: tierOf === undefined ? null : { ...tierOf },

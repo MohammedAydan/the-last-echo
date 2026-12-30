@@ -67,3 +67,13 @@ describe("the shadow size rule", () => {
     expect(casts(unmeasured)).toBe(true);
   });
 });
+
+describe("what the rule publishes about a kept caster", () => {
+  it("records the extent and says where it was measured from", () => {
+    const rock = part("rock", { x: 1.4, y: 0.9, z: 1.1 });
+    budgetFor([rock]).update();
+    const published = (globalThis as unknown as { __ECHO_CASTER_MEASURES__?: Record<string, { extent: number; source: string; parent: string }> })
+      .__ECHO_CASTER_MEASURES__;
+    expect(published?.["rock"]).toEqual({ extent: 1.8, source: "instance", parent: "" });
+  });
+});
