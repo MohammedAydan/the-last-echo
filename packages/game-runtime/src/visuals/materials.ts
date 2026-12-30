@@ -310,7 +310,23 @@ void getAlbedo() {
         vec3 albedoTexture = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
         #ifdef STD_DIFFUSEDETAIL_TEXTURE
             vec3 albedoSecond = {STD_DIFFUSEDETAIL_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSEDETAIL_TEXTURE_NAME}, {STD_DIFFUSEDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSEDETAIL_TEXTURE_CHANNEL};
-            #ifdef STD_DIFFUSE_VERTEX
+            #ifdef STD_AO_TEXTURE
+                // NOT OCCLUSION. This material reuses the aoMap slot to carry the
+                // two-set blend weight, because it is the only texture slot a
+                // two-set ground has free and because the AO term is switched off
+                // (aoIntensity is zero, which mixes the occlusion back to 1.0). If
+                // you are looking for ambient occlusion here, there is none.
+                //
+                // The weight map wins when there is one. Its uv is the aoMap's,
+                // and that transform is set to map world metres into the box:
+                // both ground paths write UV0 as world position, so the weight is
+                // sampled by where the pixel is rather than by how big the cell
+                // it belongs to is. That is the whole point - the per-vertex
+                // weight's fidelity ran from 0.15 m under the player to 19.2 m at
+                // the horizon, and a boundary cannot be smooth when its
+                // resolution is a function of distance.
+                float setWeight = texture2DBias({STD_AO_TEXTURE_NAME}, {STD_AO_TEXTURE_UV}, {STD_TEXTURE_BIAS}).{STD_AO_TEXTURE_CHANNEL};
+            #elif defined(STD_DIFFUSE_VERTEX)
                 float setWeight = saturate(vVertexColor.a);
             #else
                 float setWeight = 1.0;
@@ -339,6 +355,104 @@ void getAlbedo() {
  * cell can only ever produce a boundary on a cell edge, and a circle drawn on a
  * grid is a circle drawn in steps.
  */
+/** The box a ground weight map covers, in metres, centred on the camp. */
+export const GROUND_WEIGHT_BOX_METRES = 64;
+
+/**
+ * Where a world position lands in the weight map, as the aoMap transform that the
+ * shader applies to UV0.
+ *
+ * The ground's UV0 is world position in metres on both paths, so the transform is
+ * the whole mapping: `uv = world * (1 / box) + (0.5 - centre / box)`. At the centre
+ * that gives 0.5, and at the edge of the box it gives 1.0, which is why the map is
+ * sampled with clamp-to-edge and why its border has to hold the value the ground
+ * has outside the box.
+ */
+export const groundWeightTiling = (boxMetres: number = GROUND_WEIGHT_BOX_METRES): number => 1 / boxMetres;
+
+export const groundWeightOffset = (
+  centre: readonly [number, number],
+  boxMetres: number = GROUND_WEIGHT_BOX_METRES,
+): readonly [number, number] => [0.5 - centre[0] / boxMetres, 0.5 - centre[1] / boxMetres];
+
+/**
+ * Install a baked weight map on a two-set ground material.
+ *
+ * The bake belongs to whoever owns the field; this owns the sampling. It goes in
+ * the aoMap slot because that is the only texture slot a two-set ground has free,
+ * and because the AO term is switched off here: with `aoIntensity` at zero the
+ * engine mixes the occlusion back to 1.0, so the slot costs the lighting nothing
+ * and the chunk reads it as the weight instead.
+ */
+export const setGroundWeightMap = (
+  material: StandardMaterial,
+  texture: Texture,
+  centre: readonly [number, number],
+  boxMetres: number = GROUND_WEIGHT_BOX_METRES,
+): void => {
+  material.aoMap = texture;
+  material.aoIntensity = 0;
+  material.aoMapChannel = "r";
+  const tiling = groundWeightTiling(boxMetres);
+  material.aoMapTiling = new Vec2(tiling, tiling);
+  const offset = groundWeightOffset(centre, boxMetres);
+  material.aoMapOffset = new Vec2(offset[0], offset[1]);
+  material.update();
+};
+
+/**
+ * Check a baked weight map's border before it is installed.
+ *
+ * Outside the box the ground is open sand, so the weight there is 1, and the map is
+ * sampled clamp-to-edge: whatever the border holds is what the ground shows from the
+ * edge of the box to the horizon. A bake that leaves its border dark therefore draws
+ * a ring around the camp that looks exactly like a lighting bug, and it is invisible
+ * in any frame taken inside the box. So the border is checked rather than assumed,
+ * and the bake is refused rather than installed.
+ */
+export const groundWeightBorder = (value: (u: number, v: number) => number, samples = 64): { min: number; max: number } => {
+  let low = Infinity;
+  let high = -Infinity;
+  const visit = (u: number, v: number): void => {
+    const weight = value(u, v);
+    if (weight < low) low = weight;
+    if (weight > high) high = weight;
+  };
+  for (let i = 0; i < samples; i += 1) {
+    const t = i / (samples - 1);
+    visit(t, 0);
+    visit(t, 1);
+    visit(0, t);
+    visit(1, t);
+  }
+  return { min: low, max: high };
+};
+
+/** Whether a baked field is safe to install: its border must be sand, within 1%. */
+export const groundWeightBorderIsSand = (value: (u: number, v: number) => number): boolean => {
+  const border = groundWeightBorder(value);
+  return border.min >= 0.99 && border.max <= 1.01;
+};
+
+export type GroundWeightVerdict = "ok" | "inverted" | "border-not-sand";
+
+/**
+ * What is wrong with a baked field, named rather than merely failed.
+ *
+ * The field this is baked from returns 1 at the camp centre and 0 outside, and the
+ * shader's weight is the other way round: 1 selects the material's own map, which is
+ * sand. So the commonest mistake is not a bad bake but a bake of the field in the
+ * wrong direction, and it looks identical to a broken bake if all you are told is
+ * that the border failed. Saying "inverted" turns an hour of debugging the bake into
+ * one minus sign at the call site.
+ */
+export const groundWeightVerdict = (value: (u: number, v: number) => number): GroundWeightVerdict => {
+  const border = groundWeightBorder(value);
+  if (border.min >= 0.99 && border.max <= 1.01) return "ok";
+  if (border.max <= 0.01 && value(0.5, 0.5) > 0.5) return "inverted";
+  return "border-not-sand";
+};
+
 const twoSetMaterials = new WeakSet<StandardMaterial>();
 
 /** Whether this material mixes two sets, so a builder knows not to take its detail slot. */
@@ -354,6 +468,25 @@ export const blendGroundSets = (material: StandardMaterial, second: StandardMate
   // material's alone and every other ground set keeps the stock chunk.
   (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("diffuse", TWO_SET_GROUND_ALBEDO);
   twoSetMaterials.add(material);
+  material.update();
+};
+
+/**
+ * Tint an adopted scan to the palette it has to live in.
+ *
+ * A scan carries its own colour, and `adoptMaps` can only scale it: `trim` is one
+ * number, so it moves a scan up and down the brightness axis and cannot change its
+ * chroma or its hue at all. That is why a gravel scan measured at a saturation of
+ * 0.07 next to sand at 0.16 stayed grey through every trim it was given - a
+ * brightness fix cannot reach a chroma problem, and darkening it or lifting it only
+ * made the same grey brighter or darker.
+ *
+ * So the tint is a per-channel multiplier in linear light, derived from the ratio
+ * between the scan's mean channel values and the sand's. It is a measurement, not a
+ * preference: each entry names the two readings it came from.
+ */
+export const tintAdopted = (material: StandardMaterial, tint: Rgb): void => {
+  material.diffuse = new Color(tint[0], tint[1], tint[2]);
   material.update();
 };
 
