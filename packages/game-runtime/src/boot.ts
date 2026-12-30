@@ -19,6 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
+import { SUN_SHADOW_DISTANCE } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
@@ -570,7 +571,11 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const shadows = createShadowBudget({
     root: scene.root,
     camera: scene.camera,
-    distance: data.value.level.manifest.environment?.shadowDistance ?? 45,
+    // Never past the map: the sun's shadow map covers SUN_SHADOW_DISTANCE, so a
+    // caster beyond it is a draw into a map with no pixels out there. The
+    // level's own number wins when it sets one, because a level may move the
+    // sun; the fallback is the map's own reach, not a larger guess.
+    distance: data.value.level.manifest.environment?.shadowDistance ?? SUN_SHADOW_DISTANCE,
     minExtent: data.value.level.manifest.environment?.shadowMinExtent ?? 0.6,
     overrides,
   });
