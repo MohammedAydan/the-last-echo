@@ -23,17 +23,13 @@ const region = (buf: Uint8Array, from: number, to: number) => {
       const s=mx>0?d/mx:0; hx+=Math.cos(h*Math.PI/180)*s; hy+=Math.sin(h*Math.PI/180)*s; sat+=s; lum+=l; n++; } }
   return { hue:((Math.atan2(hy/n,hx/n)*180/Math.PI)+360)%360, sat:sat/n, luma:lum/n };
 };
-const bands: [string, number, number][] = [["top 17-23", 17, 23], ["mid 9-15", 9, 15], ["low 2-6", 2, 6], ["horizon 0-1.5", 0, 1.5], ["zenith 60-90", 60, 90]];
+const bands: [string, number, number][] = [["0-1.5", 0, 1.5], ["2-6", 2, 6], ["9-15", 9, 15], ["17-22", 17, 22], ["30-45", 30, 45], ["60-90", 60, 90]];
 for (const [name, opts] of [
   ["baseline", { warmBalance: 0 }],
-  ["w1.5 s9", { warmBalance: 1.5, warmScaleDeg: 9 }],
-  ["w2 s12", { warmBalance: 2, warmScaleDeg: 12 }],
-  ["w2 s9", { warmBalance: 2, warmScaleDeg: 9 }],
-  ["w2.4 s10", { warmBalance: 2.4, warmScaleDeg: 10 }],
+  ["dawn (mask 17)", {}],
 ] as [string, Record<string, number>][]) {
   const g = gradeSky(folded.bytes, img.width, img.height, { direction: dir, ...opts });
   const c = compositeCirrus(g.bytes, img.width, img.height);
-  let clip = 0; for (let i=0;i<c.bytes.length;i+=4) if (Math.max(c.bytes[i]!,c.bytes[i+1]!,c.bytes[i+2]!)>=255) clip++;
   const line = bands.map(([n,a,b]) => { const r = region(c.bytes,a,b); return `${n} ${r.hue.toFixed(0)}/${r.sat.toFixed(2)}/${r.luma.toFixed(3)}`; }).join(" | ");
-  console.log(`${name.padEnd(10)} ${line} | steps ${(100*c.stepsAfter).toFixed(2)}% clip ${clip}`);
+  console.log(`${name.padEnd(10)} ${line}`);
 }

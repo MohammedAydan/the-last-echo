@@ -135,23 +135,23 @@ describe("configureAir", () => {
   const application = (): Application =>
     ({ scene: { fog: { type: "none", color: null, density: 0 } } }) as unknown as Application;
 
-  it("anchors the air at 4 percent at 40 m, on an exponential falloff", () => {
+  it("anchors the air at half the way to the fog colour at 200 m", () => {
     const air = configureAir(application(), {
       horizon: null,
       skyboxIntensity: 1,
       farClip: 4200,
       fallback: [0.552, 0.445, 0.314],
     });
-    // Beer-Lambert: one mean free path, and the haze at any distance follows
-    // linearly from it. The anchor is the near cue, not the far clip.
-    expect(air.density).toBeCloseTo(-Math.log(1 - 0.04) / 40, 9);
-    const hazeAt = (metres: number): number => 1 - Math.exp(-air.density * metres);
-    expect(hazeAt(40)).toBeCloseTo(0.04, 6);
-    expect(hazeAt(300)).toBeCloseTo(0.264, 3);
-    expect(hazeAt(300)).toBeLessThan(0.35);
-    // And the law itself: exp2 squared the distance, which is why every scale
-    // moved the near cue and the far edge together.
-    expect(air.density * 300 / (air.density * 40)).toBeCloseTo(7.5, 6);
+    // The reach is pinned where the far ground actually is, not at the far clip
+    // and not at the near cue: everything past 20 m lives inside 45 rows of the
+    // frame, so the air has to have arrived by a few hundred metres.
+    expect(air.density).toBeCloseTo(Math.sqrt(-Math.log(0.5)) / 200, 9);
+    const hazeAt = (metres: number): number => 1 - Math.exp(-((air.density * metres) ** 2));
+    expect(hazeAt(200)).toBeCloseTo(0.5, 6);
+    expect(hazeAt(900)).toBeGreaterThan(0.99);
+    // And the near field is left alone: a cue, not a wash.
+    expect(hazeAt(50)).toBeLessThan(0.05);
+    expect(hazeAt(20)).toBeLessThan(0.01);
   });
 
   it("scales the fog colour by the same intensity the skybox is drawn at", () => {
