@@ -93,3 +93,39 @@ plus the guard fix that lets the dust exist.
 The fix: the parameter marker survives `clone()` and the WeakSet does not, and
 the clipmap passes the original material's answer in explicitly, because a clone
 cannot answer for itself.
+
+### The chunk's own band sample is deleted
+
+It was the third change in `THREE_SET_GROUND_ALBEDO` and it is gone. It fetched
+the base map again at nine tiles and blended it in with `detailMode_overlay`,
+unguarded, and that function is not a brightener below 0.5: it returns
+`2*c1*c2`. On the plateau c1 is the sand map's own linear value, 0.2 to 0.35,
+and c2 is the same map at another texel, so the product lands near 0.3 and the
+result is c1 times about 0.6. Per channel the ratios are 0.61 in red, 0.62 in
+green and 0.68 in blue - the channel that loses most is the one whose two texels
+are smallest - so the overlay did not only darken the sand, it cooled it.
+
+That is the darkening the matched-base capture found, and it is why the branch
+was darker than main even with both frames on the same base. Main's plateau
+never had this term: its nine-tile sample sat in the detail slot, and the
+two-set chunk's own copy uses that slot as a mix partner and never applies the
+stock detail overlay, so on main the sample was mixed with itself. This chunk
+applied it as a real overlay on top of the rotated 1/2.7 sample.
+
+The four patches also inverted, and the mix explains that rather than the
+overlay: the band ran before the gravel mix, so inside the box
+`mix(albedoTexture, albedoGravel, gravelWeight)` put the gravel albedo back for
+`gravelWeight` of the pixel and discarded that share of the darkening. Outside
+the box the gravel weight is zero and the darkened sand is final. A darkening
+that shrinks as the gravel weight rises is the signature of a term applied
+ahead of the mix.
+
+Deleted rather than guarded, because the term had no job. It bought two percent
+of high-pass RMS in both the 3-10 m and the 10-40 m bands, and the rotated
+1/2.7 sample in the same chunk already carries the large-scale break-up.
+
+The flatness is not the ground's spectrum. Surface structure measured by the
+horizontal method stops at about a metre, and the band this branch set out to
+fill was mid-scale albedo. The frame reads flat because of the aerial
+perspective, measured at 0.22 off the sky, which is haze between the eye and
+the ground and not a property of the ground. No albedo layer fixes that.

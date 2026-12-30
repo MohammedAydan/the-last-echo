@@ -468,18 +468,23 @@ export const groundWeightVerdict = (value: (u: number, v: number) => number): Gr
  * The albedo chunk for a ground that mixes THREE sets: the plateau's ripples,
  * the camp's dust, and the apron's gravel.
  *
- * Three changes on top of the engine's own `diffuse` chunk, and it is a copy for
+ * Two changes on top of the engine's own `diffuse` chunk, and it is a copy for
  * the same reason the two-set one is: everything not listed here has to keep
  * doing exactly what the standard material did.
  *
- * 1. The band sample. The same colour map, sampled nine tiles wide - 10.8 m on
- *    the plateau - and overlaid, which is what `setSurfaceMetres` already writes
- *    for every ground except a two-set one, whose detail slot is the second
- *    surface. Here it is a second fetch of the base map at a scaled uv instead
- *    of a slot, so it costs no texture and does not evict the dust.
- * 2. The dust mix, unchanged: the detail slot is the second set and its weight is
+ * There was a third: the base map fetched again nine tiles wide and blended in
+ * with `detailMode_overlay`, meant to fill the mid-scale band the plateau is
+ * empty in. It is gone, because that function is not a brightener. Below 0.5 it
+ * returns `2*c1*c2`, and on this surface c1 is the sand map's own linear value
+ * (0.2 to 0.35) and c2 is the same map at another texel, so the plateau was
+ * being multiplied by about 0.6 - and by 0.61 in red against 0.68 in blue, so
+ * it cooled as well as darkened. It bought two percent of high-pass RMS in the
+ * 3-10 m band and lost a third of the albedo, which is the wrong trade. The
+ * rotated 1/2.7 sample below carries the large-scale break-up the band was for.
+ *
+ * 1. The dust mix, unchanged: the detail slot is the second set and its weight is
  *    the weight texture's alpha.
- * 3. The gravel mix: a named sampler, `gravelAlbedo`, and the weight texture's
+ * 2. The gravel mix: a named sampler, `gravelAlbedo`, and the weight texture's
  *    green channel, which is stored as SAND-ness so 1 keeps the ripples. It is a
  *    named sampler because there is no free slot left - the emissive and lightmap
  *    slots would each have to be neutralised with a define, and two carriers are
@@ -577,12 +582,6 @@ void getAlbedo() {
                 float gravelWeight = 0.0;
             #endif
             albedoTexture = mix(albedoSecond, albedoTexture, setWeight);
-            // The band: the base map nine tiles wide, overlaid so it varies the
-            // colour without moving its mean. A multiply would darken the whole
-            // plateau by the map's average, and the ground's albedo is anchored to
-            // a measured scan.
-            vec3 albedoBand = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV} * 0.1111111, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
-            albedoTexture = detailMode_overlay(albedoTexture, albedoBand);
             vec3 albedoGravel = texture2DBias(gravelAlbedo, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS}).rgb;
             albedoTexture = mix(albedoTexture, albedoGravel, gravelWeight);
         #endif
