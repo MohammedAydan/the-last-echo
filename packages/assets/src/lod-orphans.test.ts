@@ -23,18 +23,13 @@ const registry = registryData as unknown as AssetRegistry;
  * appeared in the first place.
  */
 const UNCLAIMED_ON_PURPOSE: Readonly<Record<string, string>> = {
-  // The registry records an L1 for each of these and no L2, while the file on
-  // disk is a real L2 that an earlier build produced. The row and the file
-  // disagree, and the file is the only lighter copy of its asset in the repo.
-  "assets/runtime/lod/iron_01_l2.glb": "L2 of prop.bed.iron_01, whose row records only L1",
-  "assets/runtime/lod/lantern_metal_l2.glb": "L2 of prop.lantern.metal_01, whose row records only L1",
-  "assets/runtime/lod/pottery_vase_l2.glb": "L2 of prop.vessel.vase_01, whose row records only L1",
-  "assets/runtime/lod/rock_namaqualand_cliff_02_l2.glb": "L2 of env.rock.namaqualand_cliff_02, whose row records only L1",
-  "assets/runtime/lod/veg_dead_tree_trunk_02_l2.glb": "L2 of env.veg.dead_tree_trunk_02, whose row records only L1",
+  // Seven files that were unclaimed when this list was written are now rows:
+  // five L2s whose assets recorded only L1, and the sarcophagus's two tiers,
+  // which recorded none. Each was measured off the file and checked for the
+  // attributes a drawn mesh needs - POSITION, NORMAL, TEXCOORD_0, a material and
+  // its textures - before it was claimed. The two below failed that check.
   // These two assets record no tiers at all. Their files are from an earlier
   // build that the current one does not reproduce.
-  "assets/runtime/lod/sarcophagus_aset_iri_khites_l1.glb": "L1 of prop.sarcophagus.aset_iri_khites, whose row records no tiers",
-  "assets/runtime/lod/sarcophagus_aset_iri_khites_l2.glb": "L2 of prop.sarcophagus.aset_iri_khites, whose row records no tiers",
   // The statue's tiers are stale in the worst way: the current build stops at
   // 4,591 triangles and refuses both, and the files carry no material, no UVs
   // and no normals. Nothing draws the statue. They are kept, not used.
