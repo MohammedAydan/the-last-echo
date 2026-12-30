@@ -13,6 +13,7 @@ import { beam, board, box, cylinder, lump, meshEntity, type Point } from "./mesh
 import { hash } from "./scatter.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
+import { scaleForDeclaredSize } from "./structure-size.js";
 
 export interface StructureContext {
   readonly app: Application;
@@ -2172,6 +2173,41 @@ const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, g
 };
 
 /** Builds every structure and returns the number of render nodes created. */
+/**
+ * The model's own size in metres, unioned over every mesh under it.
+ *
+ * Mesh bounds are in mesh space and the container's nodes carry no transform of
+ * their own in this project's models, so the union is the model's size. A model
+ * that ever ships a transformed node would need the transform applied here; the
+ * unit test reads the shipped tent and would notice.
+ */
+const modelExtent = (model: Entity): [number, number, number] | null => {
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
+  let found = false;
+  model.forEach((node) => {
+    const render = (node as Entity & { render?: { meshInstances?: readonly { mesh?: { aabb?: { getMin(): { x: number; y: number; z: number }; getMax(): { x: number; y: number; z: number } } } }[] } }).render;
+    for (const instance of render?.meshInstances ?? []) {
+      const aabb = instance.mesh?.aabb;
+      if (aabb === undefined) continue;
+      const min = aabb.getMin();
+      const max = aabb.getMax();
+      minX = Math.min(minX, min.x);
+      minY = Math.min(minY, min.y);
+      minZ = Math.min(minZ, min.z);
+      maxX = Math.max(maxX, max.x);
+      maxY = Math.max(maxY, max.y);
+      maxZ = Math.max(maxZ, max.z);
+      found = true;
+    }
+  });
+  return found ? [maxX - minX, maxY - minY, maxZ - minZ] : null;
+};
+
 export const buildStructures = (
   ctx: StructureContext,
   parent: Entity,
@@ -2198,6 +2234,13 @@ export const buildStructures = (
       group.addChild(model);
       model.setLocalPosition(0, 0, 0);
       model.setLocalEulerAngles(0, 0, 0);
+      // The model's own bounds, not the level's: the level's size is what the
+      // structure has to be, and the model is whatever the artist delivered.
+      const extent = modelExtent(model);
+      if (extent !== null) {
+        const scale = scaleForDeclaredSize(extent, spec.size);
+        model.setLocalScale(scale[0], scale[1], scale[2]);
+      }
       model.forEach((node) => {
         const renderable = node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } };
         if (renderable.render !== undefined) {

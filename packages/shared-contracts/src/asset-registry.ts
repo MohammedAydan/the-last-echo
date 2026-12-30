@@ -96,6 +96,18 @@ export interface AssetRegistryEntry {
    * hashes to this, so a model that changed size cannot keep its old collider.
    */
   readonly boundsFrom?: { readonly path: string; readonly sha256: string };
+  /**
+   * Boxes that follow the shape, in the asset's frame, when one box does not.
+   *
+   * A ladder's bounding box is 0.96 x 1.33 x 0.50 m and the ladder fills 4 percent
+   * of it: the player is stopped by the space beside the ladder, which reads as an
+   * invisible wall. `build:prop-bounds` slices the model along its long axis and
+   * records a box per slice, so the collider follows the thing it is for.
+   */
+  readonly boundsParts?: readonly {
+    readonly size: readonly [number, number, number];
+    readonly centre: readonly [number, number, number];
+  }[];
 }
 
 export interface AssetRegistry {

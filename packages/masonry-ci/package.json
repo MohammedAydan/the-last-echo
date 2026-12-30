@@ -1,0 +1,24 @@
+{
+  "name": "@echo/masonry-ci",
+  "version": "0.1.0",
+  "private": true,
+  "library": true,
+  "type": "module",
+  "description": "The masonry kit's CI assertions: nine guards, every one proved red against a deliberately broken input before it goes green. A checker of the kit's output, not part of the kit.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@echo/masonry": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "evidence": "tsx red-evidence.ts"
+  },
+  "devDependencies": {
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
