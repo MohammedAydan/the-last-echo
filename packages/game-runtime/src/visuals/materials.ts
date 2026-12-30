@@ -245,7 +245,17 @@ const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor
  */
 const GROUND_BAND_RATIO = 9;
 
-export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number): void => {
+export interface SurfaceMetresOptions {
+  /**
+   * Whether to write the nine-tile band sample into the detail slot. False for a
+   * material whose detail slot carries a second set - and the caller has to say
+   * so, because a clone of a two-set material is not in the WeakSet and the
+   * clipmap draws with exactly such a clone.
+   */
+  readonly band?: boolean;
+}
+
+export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number, options: SurfaceMetresOptions = {}): void => {
   const repeats = 1 / tileMetres;
   material.diffuseMapTiling = new Vec2(repeats, repeats);
   material.normalMapTiling = new Vec2(repeats, repeats);
@@ -269,7 +279,7 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number)
   // runs and still mixes - it mixes the same map with itself, so the second set
   // silently stops existing and the boundary becomes a material switch. Same
   // guard the slab builder keeps for its own second sample.
-  if (material.diffuseMap !== null && !isTwoSetGround(material)) {
+  if (material.diffuseMap !== null && options.band !== false && !isTwoSetGround(material)) {
     material.diffuseDetailMap = material.diffuseMap;
     material.diffuseDetailMapTiling = new Vec2(repeats / GROUND_BAND_RATIO, repeats / GROUND_BAND_RATIO);
     material.diffuseDetailMode = "overlay";
@@ -453,21 +463,192 @@ export const groundWeightVerdict = (value: (u: number, v: number) => number): Gr
   return "border-not-sand";
 };
 
+
+/**
+ * The albedo chunk for a ground that mixes THREE sets: the plateau's ripples,
+ * the camp's dust, and the apron's gravel.
+ *
+ * Two changes on top of the engine's own `diffuse` chunk, and it is a copy for
+ * the same reason the two-set one is: everything not listed here has to keep
+ * doing exactly what the standard material did.
+ *
+ * There was a third: the base map fetched again nine tiles wide and blended in
+ * with `detailMode_overlay`, meant to fill the mid-scale band the plateau is
+ * empty in. It is gone, because that function is not a brightener. Below 0.5 it
+ * returns `2*c1*c2`, and on this surface c1 is the sand map's own linear value
+ * (0.2 to 0.35) and c2 is the same map at another texel, so the plateau was
+ * being multiplied by about 0.6 - and by 0.61 in red against 0.68 in blue, so
+ * it cooled as well as darkened. It bought two percent of high-pass RMS in the
+ * 3-10 m band and lost a third of the albedo, which is the wrong trade. The
+ * rotated 1/2.7 sample below carries the large-scale break-up the band was for.
+ *
+ * 1. The dust mix, unchanged: the detail slot is the second set and its weight is
+ *    the weight texture's alpha.
+ * 2. The gravel mix: a named sampler, `gravelAlbedo`, and the weight texture's
+ *    green channel, which is stored as SAND-ness so 1 keeps the ripples. It is a
+ *    named sampler because there is no free slot left - the emissive and lightmap
+ *    slots would each have to be neutralised with a define, and two carriers are
+ *    not enough for an albedo and a normal. This is the first use of a texture
+ *    bound by `setParameter` in this codebase, so `blendGroundSets` reads the
+ *    parameter back and warns if it did not take: a silent no-op here would look
+ *    exactly like a blend that is simply not wanted.
+ */
+/**
+ * The normal chunk for the same three-set material.
+ *
+ * The engine's own chunk with one addition: the apron's normal, blended by the
+ * same weight the albedo uses. Gravel shaded with the plateau's ripple normal is
+ * gravel with sand ripples in its relief, which is worse than no blend at all.
+ *
+ * The blend is a weighted whiteout, not a lerp. Two unit vectors averaged are
+ * shorter than either, so a 50/50 lerp flattens the surface exactly where the two
+ * materials meet and the seam reads as a worn path - the classic tell of a blended
+ * terrain shader. The whiteout keeps the combined tilt instead:
+ *
+ *   n = normalize(vec3(n1.xy + n2.xy * w, n1.z * mix(1.0, n2.z, w)))
+ *
+ * At w = 0 it is exactly n1, at w = 1 it is the standard whiteout, and in between
+ * it walks from one surface's relief to the other's without collapsing either.
+ */
+const THREE_SET_GROUND_NORMAL = `
+#define GRAVEL_NORMAL
+#ifdef STD_NORMAL_TEXTURE
+	uniform float material_bumpiness;
+#endif
+#ifdef STD_NORMALDETAIL_TEXTURE
+	uniform float material_normalDetailMapBumpiness;
+	vec3 blendNormals(vec3 n1, vec3 n2) {
+		n1 += vec3(0, 0, 1);
+		n2 *= vec3(-1, -1, 1);
+		return n1 * dot(n1, n2) / n1.z - n2;
+	}
+#endif
+#ifdef GRAVEL_NORMAL
+	uniform sampler2D gravelNormal;
+	uniform float gravelNormalBumpiness;
+#endif
+void getNormal() {
+#ifdef STD_NORMAL_TEXTURE
+	vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+	normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
+	#ifdef STD_NORMALDETAIL_TEXTURE
+		vec3 normalDetailMap = {STD_NORMALDETAIL_TEXTURE_DECODE}(texture2DBias({STD_NORMALDETAIL_TEXTURE_NAME}, {STD_NORMALDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+		normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness);
+		normalMap = blendNormals(normalMap, normalDetailMap);
+	#endif
+	#ifdef GRAVEL_NORMAL
+		#ifdef STD_AO_TEXTURE
+			float gravelWeight = 1.0 - texture2DBias({STD_AO_TEXTURE_NAME}, {STD_AO_TEXTURE_UV}, {STD_TEXTURE_BIAS}).g;
+		#else
+			float gravelWeight = 0.0;
+		#endif
+		vec3 gravelNormalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias(gravelNormal, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+		gravelNormalMap = mix(vec3(0.0, 0.0, 1.0), gravelNormalMap, gravelNormalBumpiness);
+		normalMap = normalize(vec3(
+			normalMap.xy + gravelNormalMap.xy * gravelWeight,
+			max(normalMap.z * mix(1.0, gravelNormalMap.z, gravelWeight), 1e-3)
+		));
+	#endif
+	dNormalW = normalize(dTBN * normalMap);
+#else
+	dNormalW = dVertexNormalW;
+#endif
+}
+`;
+
+const THREE_SET_GROUND_ALBEDO = `
+uniform vec3 material_diffuse;
+uniform sampler2D gravelAlbedo;
+#include "detailModesPS"
+void getAlbedo() {
+    dAlbedo = material_diffuse.rgb;
+    #ifdef STD_DIFFUSE_TEXTURE
+        vec3 albedoTexture = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        #ifdef STD_DIFFUSEDETAIL_TEXTURE
+            vec3 albedoSecond = {STD_DIFFUSEDETAIL_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSEDETAIL_TEXTURE_NAME}, {STD_DIFFUSEDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSEDETAIL_TEXTURE_CHANNEL};
+            #ifdef STD_AO_TEXTURE
+                // NOT OCCLUSION. The aoMap slot carries the blend weights: alpha
+                // is the clearing's dust, green is the apron's gravel stored as
+                // SAND-ness, red is a copy of alpha for inspection. See
+                // ground-weight.ts. The AO term itself is switched off.
+                vec4 weights = texture2DBias({STD_AO_TEXTURE_NAME}, {STD_AO_TEXTURE_UV}, {STD_TEXTURE_BIAS});
+                float setWeight = weights.{STD_AO_TEXTURE_CHANNEL};
+                float gravelWeight = 1.0 - weights.g;
+            #elif defined(STD_DIFFUSE_VERTEX)
+                float setWeight = saturate(vVertexColor.a);
+                float gravelWeight = 0.0;
+            #else
+                float setWeight = 1.0;
+                float gravelWeight = 0.0;
+            #endif
+            albedoTexture = mix(albedoSecond, albedoTexture, setWeight);
+            vec3 albedoGravel = texture2DBias(gravelAlbedo, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS}).rgb;
+            albedoTexture = mix(albedoTexture, albedoGravel, gravelWeight);
+        #endif
+        vec2 rotatedUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.37037037;
+        vec3 albedoRotated = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, rotatedUv, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        albedoTexture = detailMode_overlay(albedoTexture, albedoRotated);
+        dAlbedo *= albedoTexture;
+    #endif
+    #ifdef STD_DIFFUSE_VERTEX
+        dAlbedo *= saturate(vVertexColor.{STD_DIFFUSE_VERTEX_CHANNEL});
+    #endif
+}
+`;
+
+/**
+ * Whether this material mixes two sets, so a builder knows not to take its detail
+ * slot.
+ *
+ * Read from a parameter rather than a WeakSet of material objects. The clipmap
+ * draws with a CLONE of the plateau material - `materialFor` clones per surface
+ * kind - and a WeakSet keyed on the object cannot see a clone, so the guard never
+ * fired on the material that actually draws the plateau. `setSurfaceMetres` then
+ * wrote the nine-tile band sample into the detail slot, evicting the dust, and
+ * the two-set chunk mixed the sand with itself. Parameters survive `clone()`;
+ * a WeakSet cannot. That is the whole bug in one sentence.
+ */
+const TWO_SET_PARAMETER = "twoSetGround";
 const twoSetMaterials = new WeakSet<StandardMaterial>();
 
-/** Whether this material mixes two sets, so a builder knows not to take its detail slot. */
-export const isTwoSetGround = (material: StandardMaterial): boolean => twoSetMaterials.has(material);
+export const isTwoSetGround = (material: StandardMaterial): boolean =>
+  twoSetMaterials.has(material) || material.getParameter(TWO_SET_PARAMETER) !== undefined;
 
-export const blendGroundSets = (material: StandardMaterial, second: StandardMaterial): void => {
+export const blendGroundSets = (material: StandardMaterial, second: StandardMaterial, apron?: StandardMaterial): void => {
   const detail = second.diffuseMap;
   if (detail === null || material.diffuseMap === null) return;
   material.diffuseDetailMap = detail;
   material.diffuseDetailMapTiling = new Vec2(second.diffuseMapTiling.x, second.diffuseMapTiling.y);
   material.diffuseDetailMapOffset = new Vec2(second.diffuseMapOffset.x, second.diffuseMapOffset.y);
-  // `shaderChunks` is on the material rather than the app, so the override is this
-  // material's alone and every other ground set keeps the stock chunk.
-  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("diffuse", TWO_SET_GROUND_ALBEDO);
+  const chunks = material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } };
+  if (apron === undefined || apron.diffuseMap === null) {
+    // `shaderChunks` is on the material rather than the app, so the override is
+    // this material's alone and every other ground set keeps the stock chunk.
+    chunks.shaderChunks.glsl.set("diffuse", TWO_SET_GROUND_ALBEDO);
+  } else {
+    chunks.shaderChunks.glsl.set("diffuse", THREE_SET_GROUND_ALBEDO);
+    chunks.shaderChunks.glsl.set("normalMap", THREE_SET_GROUND_NORMAL);
+    material.setParameter("gravelAlbedo", apron.diffuseMap);
+    if (apron.normalMap !== null) {
+      material.setParameter("gravelNormal", apron.normalMap);
+      // The apron's own tilt, at the strength its scan carries. Named so it can be
+      // tuned from a frame rather than rebuilt.
+      material.setParameter("gravelNormalBumpiness", 1);
+      if (material.getParameter("gravelNormal") === undefined || material.getParameter("gravelNormal") === null) {
+        console.warn("ground: gravelNormal did not bind as a named sampler; the apron will shade with the ripple normal");
+      }
+    }
+    // The first texture in this codebase bound by name rather than by a slot. A
+    // bind that silently does not take is exactly how the castShadow line hid for
+    // weeks, so it is read back and shouted about rather than discovered later as
+    // a blend that never happened.
+    const readBack = material.getParameter("gravelAlbedo");
+    if (readBack === undefined || readBack === null) {
+      console.warn("ground: gravelAlbedo did not bind as a named sampler; the apron will not blend");
+    }
+  }
   twoSetMaterials.add(material);
+  material.setParameter(TWO_SET_PARAMETER, 1);
   material.update();
 };
 

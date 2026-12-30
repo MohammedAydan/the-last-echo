@@ -8,6 +8,11 @@ name: Render
 
 on:
   workflow_dispatch:
+    inputs:
+      row:
+        description: "Set to weld to capture the sandbag row in both forms from one build"
+        type: string
+        default: ""
   pull_request:
     paths:
       - "packages/game-runtime/src/visuals/**"
@@ -129,11 +134,42 @@ jobs:
       # It measures one pose. The edge pose would be a second invocation with
       # its own --out and twenty more minutes of software rasteriser, so it runs
       # on request only - do not add it back for completeness.
+      # The base a frame was built from, written where the frames are.
+      #
+      # An A/B pair is only a comparison when both frames come from the same
+      # base. Two branches cut at different times are two scenes, and every
+      # delta between them carries whatever landed on main in between. That is
+      # not a subtle error: this morning a pair spanning two mains attributed a
+      # sky grade to a fog change and read as a 57 percent improvement.
+      - name: Record the base this frame was built from
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          {
+            echo "head: $(git rev-parse HEAD)"
+            echo "branch: ${GITHUB_REF_NAME}"
+            echo "merge_base_with_main: $(git merge-base HEAD origin/main || echo unknown)"
+            echo "main_at_dispatch: $(git rev-parse origin/main)"
+          } | tee reports/base.txt
+
       - name: Capture the viewpoints
         run: |
           set -euo pipefail
           for view in 0 3 6 7 22 23 24 37; do
             pnpm shots -- --from "$view" --to "$view" --post 0 2>&1 | tee "reports/capture-$view.txt"
+          done
+
+      # The post-processing pair. Every capture before this one ran with the
+      # whole post stack switched off, because scene.ts disables it on a software
+      # rasteriser and the harness runs SwiftShader. `--post 1` forces it on, so
+      # these two frames are the same camera, the same level and the same build
+      # with one query string between them: the image the game actually draws,
+      # and the stripped one it has been judged by.
+      - name: Capture the post-processing pair
+        run: |
+          set -euo pipefail
+          for post in 0 1; do
+            pnpm shots -- --from 6 --to 6 --post "$post" --prefix "post-$post" 2>&1 | tee "reports/capture-post-$post.txt"
           done
 
       # The cut faces, close up: 19 from inside the pit, 20 from the rim, which
@@ -168,6 +204,28 @@ jobs:
           for view in 6 22; do
             pnpm shots -- --from "$view" --to "$view" --ground clipmap --post 1 --prefix "post" 2>&1 | tee "reports/capture-post-$view.txt"
           done
+
+      # The sandbag row, both ways, from one build: the individual bags and the
+      # welded mesh at the same pose with one query string between them. A
+      # comparison across two builds is not a comparison, and the claim being
+      # tested is that welding the row changes nothing visible.
+      - name: Capture the sandbag row both ways
+        if: github.event_name == 'workflow_dispatch' && inputs.row == 'weld'
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --post 0 --prefix row-individual 2>&1 | tee reports/capture-row-individual.txt
+          pnpm shots -- --from 0 --to 0 --post 0 --weld --prefix row-weld 2>&1 | tee reports/capture-row-weld.txt
+          # A pair that is one frame twice passes every check except the one
+          # nobody runs: are these two different things. A query flag the harness
+          # ignores produces exactly that.
+          if cmp -s reports/giza-row-individual-00-spawn.png reports/giza-row-weld-00-spawn.png; then
+            echo "::error::the two row captures are byte-identical; the comparison is one frame twice and proves nothing"
+            exit 1
+          fi
+          echo "::notice::the two row frames differ"
+          rm -f reports/cost-weld.jsonl
+          pnpm cost -- --frames 30 --row weld --out reports/cost-weld.jsonl 2>&1 | tee reports/cost-weld.txt
+          echo "::notice::welded row measured: md5 $(md5sum reports/cost-weld.jsonl | cut -d' ' -f1)"
 
       # The same pose at two widths, because that is the one comparison that
       # separates a world-fixed defect from a screen-fixed one. Dashes fixed in
@@ -221,6 +279,18 @@ jobs:
       # whether a person reads as a person is a picture. Post is forced here for
       # the same reason the level frames force it — a player frame without the
       # compose pass is a frame of a pipeline the game does not ship.
+      # The dash band: a row of bright marks in the bottom forty pixels of the
+      # paused frame, scene rather than interface. This names the draws that own
+      # points across it, and reports how many entities it walked and how many
+      # boxes it projected, because an empty answer and a walk that never ran
+      # look identical from the outside.
+      - name: Name the draws that own the dash band
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --post 1 --width 1600 --height 900 \
+            --pixels "800,700;400,800;1200,800;510,831;1000,831;1420,831" \
+            --prefix bandprobe 2>&1 | tee reports/capture-bandprobe.txt
+
       - name: Capture the player walking
         run: |
           set -euo pipefail
@@ -322,6 +392,8 @@ jobs:
           path: |
             reports/cost.jsonl
             reports/cost.txt
+            reports/cost-*.jsonl
+            reports/cost-*.txt
           if-no-files-found: warn
 
       - name: Upload the capture log
