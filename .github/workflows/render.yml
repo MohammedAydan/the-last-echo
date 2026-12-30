@@ -133,12 +133,52 @@ jobs:
             echo "$frame: $(wc -c < "$frame") bytes"
           done
 
+      # What one frame costs, as a file, so a change that alters draw calls can
+      # be argued with by someone who was not there when it ran.
+      #
+      # `reports/cost.jsonl` is deleted first, on purpose. The upload step below
+      # runs with `if: always()`, so a run whose measurement failed used to
+      # upload the committed copy of that file as if it were the run's result:
+      # three different branches produced byte-identical "measurements" before
+      # anyone noticed, and every draw-call number quoted from them was a
+      # comparison of a file with itself. With the file removed first, a run
+      # that measured something has a file and a run that measured nothing does
+      # not - which is a stronger guarantee than comparing timestamps, because
+      # there is nothing stale left to compare against.
+      #
+      # The step stays non-blocking: a cost regression is a number to read, not
+      # a gate on a queue that already serialises. But it fails loudly rather
+      # than quietly, so a missing measurement is visible on the run.
+      - name: Measure the frame cost
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          rm -f reports/cost.jsonl
+          pnpm cost -- --frames 30 --out reports/cost.jsonl 2>&1 | tee reports/cost.txt
+          if [ ! -s reports/cost.jsonl ]; then
+            echo "::error::the cost harness produced no reports/cost.jsonl; this run has no frame-cost measurement"
+            exit 1
+          fi
+          echo "::notice::cost measured: $(wc -l < reports/cost.jsonl) frame(s), md5 $(md5sum reports/cost.jsonl | cut -d' ' -f1)"
+
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:
           name: giza-frames
           path: reports/*.png
           retention-days: 14
+
+      # No `if-no-files-found: warn` silence here: when the measurement failed,
+      # the log says why and there is deliberately no jsonl beside it.
+      - name: Upload the cost counters
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cost
+          path: |
+            reports/cost.jsonl
+            reports/cost.txt
+          if-no-files-found: warn
 
       - name: Upload the capture log
         if: always()

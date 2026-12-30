@@ -33,6 +33,7 @@ import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/s
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
 import { createFootprintLayer } from "./visuals/footprints.js";
+import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
@@ -292,8 +293,21 @@ export const buildScene = (
   // is the ratio between the target and the scan's own means: the scan averages
   // (0.321, 0.172, 0.085) in linear, and (0.321, 0.219, 0.145) is where it needs to
   // be, so the tint is (1.00, 1.27, 1.71).
-  tintAdopted(materials.sandCut, [1, 1.27, 1.71]);
-  tintAdopted(materials.sandCutBox, [1, 1.27, 1.71]);
+  // No tint on the cut sand. The tint was aimed at the pit's terracotta, and the
+  // surfaces it actually reached are the ones that are not the pit interior: the
+  // cap ring and the skirt round every excavation, the floor plates, the ledge, the
+  // trodden patches and the spoil heaps, all of which are drawn with sandCutBox.
+  // Its own adopted trim of 0.75 already produces the dark matte cut the builder
+  // asks for in its own comment, and tintAdopted REPLACES that trim rather than
+  // composing with it, so the cut surfaces went from a luminance of 0.150 to 0.235
+  // - 57% brighter - and their saturation from 0.46 to 0.30. In the composed frames
+  // that is the pale band along the pit lip and the grey trench floor.
+  //
+  // The pit interior's walls are not this material at all: they are limestone with a
+  // per-bed vertex tint, so a tint aimed at them here never touched them.
+  //
+  // sandCut is deliberately left untinted as well: nothing in the level draws with
+  // it, so a tint on it would be a number pretending to do something.
   // NOT the strata: its palette is already where the cut needed to be. The five
   // bed colours average (0.586, 0.525, 0.441) in sRGB - saturation 0.25, luminance
   // 0.247, which is the target this tint exists to reach. Multiplying them by the
@@ -815,6 +829,24 @@ export const buildScene = (
   // Prints and dust come off the footstep event the player already fires, so the
   // marks appear wherever the player actually walks instead of where a script
   // guessed they would.
+  // The marks that were already there. The layer only ever drew where the player
+  // walked, and a still frame is the first second of a session, so no capture
+  // could ever show one. These are seeded from the level's own anchors, so they
+  // are in the ground whether or not anyone has walked on it.
+  const markSpec = GROUND_MARKS[level.manifest.levelId];
+  const marks = markSpec === undefined
+    ? { marks: [], unresolved: [] as readonly string[] }
+    : expandGroundMarks(
+        markSpec,
+        { entities: level.entities, structures: level.manifest.structures ?? [] },
+        { position: level.manifest.spawn.position },
+      );
+  if (marks.unresolved.length > 0) {
+    // An anchor that names nothing draws nothing and says nothing, which is the
+    // silent-wrong failure: the test in tests/unit/ground-marks.test.ts fails on
+    // it first, and this is the line that would have shown it in the field.
+    console.warn(`ground marks: ${marks.unresolved.length} anchor(s) name nothing: ${marks.unresolved.join(", ")}`);
+  }
   const footprints = createFootprintLayer({
     app,
     root,
@@ -822,6 +854,7 @@ export const buildScene = (
     camera,
     printMaterial: materials.footprint,
     dustMaterial: materials.dust,
+    seed: marks.marks,
   });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the
