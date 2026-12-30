@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { APRON_OPTIONS, apronWeight, distanceToCuts, wanderAt, type ApronCut } from "./ground-apron.js";
+import { GROUND_KINDS, surfaceForGround } from "@echo/gameplay";
+import { APRON_OPTIONS, apronWeight, distanceToCuts, groundKindForApron, wanderAt, type ApronCut } from "./ground-apron.js";
 
 const cut: ApronCut = { x0: 0, x1: 20, z0: 0, z1: 10 };
 
@@ -71,5 +72,26 @@ describe("apronWeight", () => {
 
   it("is deterministic", () => {
     expect(at(3.3, 17.2)).toBe(at(3.3, 17.2));
+  });
+});
+
+describe("groundKindForApron", () => {
+  it("answers in the vocabulary the footstep model actually speaks", () => {
+    // This is the assertion that was missing for a whole branch. `groundKindAt`
+    // answered "sand", `surfaceForGround` knows ripples, dust and gravel, and it
+    // threw from inside the step - so the player travelled 19 cm in two seconds
+    // and all 793 tests passed. A type annotation stops a new word; this stops
+    // the mapping being wrong at run time, and both were needed.
+    for (const weight of [0, 0.25, 0.49, 0.5, 0.75, 1]) {
+      const kind = groundKindForApron(weight);
+      expect(GROUND_KINDS).toContain(kind);
+      expect(() => surfaceForGround(kind)).not.toThrow();
+    }
+  });
+
+  it("is the sand take off the apron and the gravel take on it", () => {
+    expect(surfaceForGround(groundKindForApron(0))).toBe("sand");
+    expect(surfaceForGround(groundKindForApron(1))).toBe("gravel");
+    expect(groundKindForApron(0.49)).not.toBe(groundKindForApron(0.5));
   });
 });

@@ -49,7 +49,7 @@ import {
   tintAdopted,
 } from "./visuals/materials.js";
 import { GROUND_WEIGHT_METRES, groundWeightTexture } from "./visuals/ground-weight.js";
-import { apronWeight } from "./visuals/ground-apron.js";
+import { apronWeight, groundKindForApron } from "./visuals/ground-apron.js";
 import { CLOTH_SWATCH_METRES, clothScalesFor } from "./visuals/cloth-scale.js";
 import { createTexture } from "./visuals/textures.js";
 import { trimFor } from "./visuals/surface-exposure.js";
@@ -529,7 +529,7 @@ export const buildScene = (
   // kind \"sand\"" from inside the step, and the player could not walk. A
   // function whose return type is a different list of words from its consumer's
   // argument type is a compile error waiting for someone to write the type down.
-  const groundKindAt = (x: number, z: number): GroundKind => (apronAt(x, z) >= 0.5 ? "gravel" : "dust");
+  const groundKindAt = (x: number, z: number): GroundKind => groundKindForApron(apronAt(x, z));
   // A capture arm that takes the weight out of the picture without touching the
   // material: `?weight=white` installs a 1x1 white map in the aoMap slot, so every
   // pixel reads setWeight 1 and the detail slot cannot reach the frame at all.

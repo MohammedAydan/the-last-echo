@@ -21,6 +21,8 @@
  */
 
 /** One cut, as the level states it: an axis-aligned rectangle in metres. */
+import type { GroundKind } from "@echo/gameplay";
+
 export interface ApronCut {
   readonly x0: number;
   readonly x1: number;
@@ -141,3 +143,18 @@ export const apronWeight = (cuts: readonly ApronCut[], x: number, z: number, opt
   const pushed = options.offset - distance + options.wander * wanderAt(x, z, options.noiseMetres);
   return smoothstep(0, options.band, pushed);
 };
+
+/**
+ * The ground kind under a point, decided by the apron's own weight.
+ *
+ * The renderer draws a gravel apron over sand, and the footstep model wants a
+ * `GroundKind` rather than a weight, so the midpoint decides. `dust` is what that
+ * model calls the plateau's ground, and `SURFACE_FOR_GROUND` already maps it to
+ * the sand surface, so the sound is the sand take either way.
+ *
+ * Typed as `GroundKind` on purpose. This once answered `"gravel" | "sand"` - a
+ * list of words that is not the list `surfaceForGround` accepts - so every step
+ * on the plateau threw from inside the step, the player moved 19 cm in two
+ * seconds, and every test in the repository passed.
+ */
+export const groundKindForApron = (weight: number): GroundKind => (weight >= 0.5 ? "gravel" : "dust");
