@@ -246,7 +246,25 @@ export const buildScene = (
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
     // sand out and flattens every shadow.
-    app.scene.ambientLight = new Color(0.072, 0.076, 0.086);
+    //
+    // THE UNIT IS sRGB, NOT LINEAR. The engine converts this field before it
+    // reaches the shader (`dispatchGlobalLights` calls `Color.linear` on it), so
+    // a value written here as if it were linear arrives about eleven times
+    // darker than it reads. The previous (0.072, 0.076, 0.086) was meant as a
+    // whisper and was in fact 0.006 linear - nothing - which is why a surface
+    // the sun could not reach and the sky could barely see came out black
+    // rather than dark.
+    //
+    // These are sRGB values that arrive at a linear ambient of
+    // (0.062, 0.068, 0.086): a mean magnitude of 0.072, and cool rather than
+    // warm. The hue is the point. The only light that reaches a shadowed
+    // surface is the sky, so shadowed ground is warm albedo under blue
+    // skylight: cooler and less saturated than the sunlit sand beside it. That
+    // split, warm where the sun lands and cool where it does not, is most of
+    // what separates a photograph of a desert from a render of one, and a warm
+    // fill would flatten it into beige everywhere. The value stays between the
+    // sky's hue and the sand's so a shadow reads as shade and not as moonlight.
+    app.scene.ambientLight = new Color(0.276, 0.289, 0.325);
   }
   // The air: one colour, taken from the sky's own horizon band and scaled by the
   // same intensity the skybox is drawn at, with the density solved from the far
