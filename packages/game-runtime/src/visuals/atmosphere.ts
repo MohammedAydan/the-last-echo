@@ -786,3 +786,123 @@ export const gradeSky = (source: Uint8Array, width: number, height: number, opti
   }
   return { bytes, chroma, horizon: [sunSum / Math.max(1, sunN), antiSum / Math.max(1, antiN)] };
 };
+
+export interface DrawnSkyOptions {
+  /** Degrees to turn the file so its warm side sits behind the light's azimuth. */
+  readonly rotateDeg: number;
+  /** Radiance above which a texel is the file's own sun and is clamped out. */
+  readonly clampRadiance: number;
+  /** Degrees over which the lower half is blended into the horizon band. */
+  readonly blendDegrees?: number;
+}
+
+export interface DrawnSkyResult {
+  readonly bytes: Uint8Array;
+  readonly rotatedDegrees: number;
+  readonly clampedTexels: number;
+  /** Detail (high-pass rms) above and below the horizon, before any change. */
+  readonly upperDetail: number;
+  readonly lowerDetail: number;
+  /** Whether the lower half was a photographed landscape and was clamped. */
+  readonly clampedLower: boolean;
+}
+
+/**
+ * Prepares the file the player sees, as distinct from the one that lights.
+ *
+ * A photographed sky is a landscape: its lower half is ground, so drawn as a
+ * skybox it reads as fields and shrubs past the end of the terrain. The asset
+ * the level used carried a hand-made "ground clamp" derivative for that reason;
+ * this does it in the bake so the level can name a sky directly, and it decides
+ * by measurement - if the lower half has far more detail than the upper half,
+ * it is a landscape - rather than by a flag someone has to remember to set.
+ *
+ * The rotation is a column shift, which is exact on an equirectangular file:
+ * the horizon stays horizontal and the gradient is untouched.
+ */
+export const prepareDrawnSky = (source: Uint8Array, width: number, height: number, options: DrawnSkyOptions): DrawnSkyResult => {
+  const count = width * height;
+  const values = new Float32Array(count * 3);
+  for (let pixel = 0; pixel < count; pixel += 1) {
+    const offset = pixel * 4;
+    const exponent = source[offset + 3] as number;
+    const scale = exponent === 0 ? 0 : 2 ** (exponent - 136);
+    values[pixel * 3] = ((source[offset] as number) + 0.5) * scale;
+    values[pixel * 3 + 1] = ((source[offset + 1] as number) + 0.5) * scale;
+    values[pixel * 3 + 2] = ((source[offset + 2] as number) + 0.5) * scale;
+  }
+  const luminance = (pixel: number): number =>
+    0.2126 * (values[pixel * 3] as number) + 0.7152 * (values[pixel * 3 + 1] as number) + 0.0722 * (values[pixel * 3 + 2] as number);
+  /** High-pass rms over a half of the image, the same measure used on the assets. */
+  const detail = (fromRow: number, toRow: number): number => {
+    let sum = 0;
+    let n = 0;
+    for (let y = Math.max(1, fromRow); y < Math.min(height - 1, toRow); y += 1) {
+      for (let x = 1; x < width - 1; x += 1) {
+        const p = y * width + x;
+        const lap = 4 * luminance(p) - luminance(p - width) - luminance(p + width) - luminance(p - 1) - luminance(p + 1);
+        sum += lap * lap;
+        n += 1;
+      }
+    }
+    return Math.sqrt(sum / Math.max(1, n));
+  };
+  const horizon = Math.floor(height * 0.5);
+  const upperDetail = detail(2, horizon);
+  const lowerDetail = detail(horizon, height - 2);
+  // A landscape carries several times the detail of a sky. The threshold is
+  // deliberately wide: a wrong yes clamps a sky that did not need it, a wrong no
+  // puts fields under the desert.
+  const clampedLower = lowerDetail > upperDetail * 1.8;
+
+  const shiftPixels = Math.round((options.rotateDeg / 360) * width);
+  const out = new Uint8Array(source.length);
+  let clampedTexels = 0;
+  const blendRows = Math.max(1, Math.round(((options.blendDegrees ?? 3) / 180) * height));
+  for (let y = 0; y < height; y += 1) {
+    // How far into the clamp blend this row is: 0 above the horizon, 1 below it.
+    const below = y - horizon;
+    const blend = below <= 0 ? 0 : Math.min(1, below / blendRows);
+    const bandRow = Math.max(0, Math.min(height - 1, horizon - 1));
+    for (let x = 0; x < width; x += 1) {
+      const sourceX = ((x + shiftPixels) % width + width) % width;
+      const from = y * width + sourceX;
+      const to = (y * width + x) * 4;
+      let r = values[from * 3] as number;
+      let g = values[from * 3 + 1] as number;
+      let b = values[from * 3 + 2] as number;
+      const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      if (light > options.clampRadiance) {
+        const factor = options.clampRadiance / light;
+        r *= factor;
+        g *= factor;
+        b *= factor;
+        clampedTexels += 1;
+      }
+      if (clampedLower && blend > 0) {
+        const band = bandRow * width + sourceX;
+        r = r * (1 - blend) + (values[band * 3] as number) * blend;
+        g = g * (1 - blend) + (values[band * 3 + 1] as number) * blend;
+        b = b * (1 - blend) + (values[band * 3 + 2] as number) * blend;
+      }
+      // Back to RGBE, which is what the fold reads.
+      const largest = Math.max(r, g, b);
+      if (largest <= 0) {
+        out[to] = 0;
+        out[to + 1] = 0;
+        out[to + 2] = 0;
+        out[to + 3] = 0;
+        continue;
+      }
+      let exponent = 136;
+      while (largest >= 2 ** (exponent - 135) && exponent < 255) exponent += 1;
+      while (largest < 2 ** (exponent - 136) && exponent > 1) exponent -= 1;
+      const scale = 2 ** (exponent - 136);
+      out[to] = Math.max(0, Math.min(255, Math.round(r / scale - 0.5)));
+      out[to + 1] = Math.max(0, Math.min(255, Math.round(g / scale - 0.5)));
+      out[to + 2] = Math.max(0, Math.min(255, Math.round(b / scale - 0.5)));
+      out[to + 3] = exponent;
+    }
+  }
+  return { bytes: out, rotatedDegrees: (shiftPixels / width) * 360, clampedTexels, upperDetail, lowerDetail, clampedLower };
+};
