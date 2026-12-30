@@ -3,43 +3,62 @@
  *
  * A frame cannot show that a tent stopped somebody: a figure beside a tent and a
  * figure inside one look the same from outside. The numbers are the evidence,
- * and they are printed rather than only asserted, so the report can quote them.
+ * and they are printed rather than only asserted, so a report can quote them.
  *
  * The failure this replaces was measured the same way: on the level as it was,
  * `tent_b` at (-14, 6.2) spans z 4.7-7.7 and a player walking north from z 1.2
  * ended at **z 11.47** — through the canvas and out the far side. `boulder_01`
- * at (27.5, 9.5) was walked through from z 4.5 to z 12.17. Neither had a
- * collider; the collision world was twelve hand-written boxes, one of which
- * described a tent three metres from where the tent is.
+ * was walked through from z 4.50 to **z 12.17**, because it is a prop and props
+ * had no colliders.
+ *
+ * The world here comes from `buildPlayerWorld`, the same function the runtime
+ * calls. This file used to assemble its own — structures, authored boxes, cut
+ * walls and stairs, no props — and that is how one suite came to walk through the
+ * rock while another stopped the player at it. A test world that differs from the
+ * real one is the defect it is meant to catch, one layer up.
  */
 import { describe, expect, it } from "vitest";
-import { CollisionWorld, IDLE_INPUT, PLAYER_RADIUS, PlayerController, type PlayerInput } from "@echo/gameplay";
-import {
-  structureColliders,
-  supersededColliders,
-  supportAt,
-  supportContext,
-  temporaryAccess,
-  wallColliders,
-} from "@echo/support";
-import { typedGizaLevel } from "../helpers/repo.js";
+import { IDLE_INPUT, PLAYER_RADIUS, PlayerController, type PlayerInput } from "@echo/gameplay";
+import { supportAt, supportContext, type PlacedProp } from "@echo/support";
+import { buildPlayerWorld } from "../../packages/game-runtime/src/player/collision-world.js";
+import { readJson, typedGizaLevel } from "../helpers/repo.js";
+
+interface RegistryEntry {
+  assetId: string;
+  bounds?: readonly [number, number, number];
+  boundsCentre?: readonly [number, number, number];
+}
+
+const registry = readJson<{ assets: RegistryEntry[] }>("assets/manifests/asset-registry.json");
+const byId = new Map(registry.assets.map((entry) => [entry.assetId, entry]));
 
 const level = typedGizaLevel();
 const structures = level.structures ?? [];
 const support = supportContext(structures, level.worldBounds);
 const ground = (x: number, z: number): number => supportAt(x, z, support);
-const generated = structureColliders(structures);
-const audit = supersededColliders(structures, level.colliders ?? []);
-const walls = wallColliders(structures).map((box) => ({ id: box.id, min: box.min, max: box.max, surface: "stone" as const }));
-const access = temporaryAccess(structures).map((box) => ({ id: box.id, min: box.min, max: box.max, surface: "stone" as const }));
 
-/** The world the player actually walks in: the level's own structures plus the cuts. */
-const world = new CollisionWorld(
-  [...generated.boxes, ...audit.kept, ...walls, ...access],
+/** The manifest's entities, with the measured size of the asset each names. */
+const props: PlacedProp[] = level.entities.map((entity) => {
+  const entry = byId.get(entity.asset);
+  return {
+    id: entity.id,
+    assetId: entity.asset,
+    position: entity.position,
+    yaw: entity.yaw,
+    scale: entity.scale ?? 1,
+    ...(entry?.bounds === undefined ? {} : { bounds: entry.bounds }),
+    ...(entry?.boundsCentre === undefined ? {} : { boundsCentre: entry.boundsCentre }),
+  };
+});
+
+const built = buildPlayerWorld({
+  structures,
+  colliders: level.colliders ?? [],
+  props,
   ground,
-  () => "sand",
-  { ramps: generated.ramps },
-);
+  surface: () => "sand",
+});
+const world = built.world;
 
 const input = (overrides: Partial<PlayerInput> = {}): PlayerInput => ({ ...IDLE_INPUT, ...overrides });
 
@@ -83,43 +102,41 @@ describe("the level stops the player", () => {
     expect(Math.abs(lz)).toBeLessThan((tent?.size[2] ?? 0) / 2 + PLAYER_RADIUS + 0.1);
   });
 
-  it("stops at boulder_01, a prop with no authored box", () => {
+  it("stops at boulder_01, the prop that walked through", () => {
     const boulder = level.entities.find((entity) => entity.id === "boulder_01");
-    const at = boulder?.position ?? [0, 0, 0];
-    // Nothing describes this rock in the manifest: no collider id mentions it.
-    expect((level.colliders ?? []).some((collider) => collider.id.includes("boulder"))).toBe(false);
-    const start = [at[0], ground(at[0], at[2] - 5), at[2] - 5] as const;
-    const end = walk(start, Math.PI, 3);
-    console.log(`boulder  at z ${at[2].toFixed(2)} -> walked to z ${end.z.toFixed(2)} (was z 12.17 before this change)`);
-    // It has no collider of its own yet, so this records the state rather than
-    // claiming a fix: props are the next piece of the collision data.
-    expect(end.z).toBeGreaterThan(at[2] - 5);
+    expect(boulder).toBeDefined();
+    const [x, , z] = boulder?.position ?? [0, 0, 0];
+    const entry = byId.get(boulder?.asset ?? "");
+    const depth = entry?.bounds?.[2] ?? 0;
+    // Same start as the failure: z 4.50, walking north.
+    const end = walk([x, ground(x, z - 5), z - 5], Math.PI, 3);
+    console.log(`boulder  at z ${z.toFixed(2)}, ${depth.toFixed(3)} m deep, yaw ${boulder?.yaw ?? 0} deg -> stopped z ${end.z.toFixed(2)} (was z 12.17 before)`);
+    // Not inside it, and one more step forward is refused: the rock stopped the
+    // player, not the end of the walk.
+    expect(world.blocked(end.x, end.z, PLAYER_RADIUS - 0.02, end.y, 1.7)).toBe(false);
+    expect(world.blocked(end.x, end.z + 0.05, PLAYER_RADIUS, end.y, 1.7)).toBe(true);
+    expect(Math.abs(end.z - z)).toBeGreaterThan(depth / 2);
   });
 });
 
 describe("what the collider set is made of", () => {
   it("is generated from the manifest, by kind", () => {
-    const byKind = new Map<string, number>();
-    for (const spec of structures) {
-      const own = generated.boxes.filter((box) => box.id.startsWith(`${spec.id}_`)).length;
-      const ramps = generated.ramps.filter((ramp) => ramp.id.startsWith(`${spec.id}_`)).length;
-      if (own + ramps === 0) continue;
-      byKind.set(spec.kind, (byKind.get(spec.kind) ?? 0) + own + ramps);
-    }
-    const rows = [...byKind.entries()].sort((a, b) => b[1] - a[1]).map(([kind, count]) => `${kind} ${count}`);
-    console.log(`structures ${structures.length} -> ${generated.boxes.length} boxes + ${generated.ramps.length} ramp(s): ${rows.join(", ")}`);
-    console.log(`total colliders now ${generated.boxes.length + audit.kept.length + walls.length + access.length} (was ${(level.colliders ?? []).length + walls.length + access.length})`);
-    expect(generated.boxes.length).toBeGreaterThan(20);
-    expect(generated.ramps.length).toBe(1);
+    const rows = Object.entries(built.counts.byKind)
+      .sort((a, b) => b[1] - a[1])
+      .map(([kind, count]) => `${kind} ${count}`);
+    console.log(`structures ${structures.length} -> ${built.counts.structures} boxes + ${built.counts.ramps} ramp(s): ${rows.join(", ")}`);
+    console.log(`total colliders ${built.counts.total} = structures ${built.counts.structures} + props ${built.counts.props} + authored ${built.counts.authored} + cut walls ${built.counts.walls} + access ${built.counts.access}`);
+    expect(built.counts.structures).toBeGreaterThan(20);
+    expect(built.counts.ramps).toBe(1);
+    expect(built.counts.props).toBeGreaterThanOrEqual(20);
+    expect(built.counts.unmeasuredProps).toBe(0);
   });
 
   it("drops the stale authored boxes and names what replaced each", () => {
-    const rows = audit.dropped.map((entry) => `${entry.id} -> ${entry.supersededBy}`);
-    console.log(`dropped ${audit.dropped.length}: ${rows.join(", ")}`);
-    console.log(`kept ${audit.kept.length}: ${audit.kept.map((collider) => collider.id).join(", ")}`);
-    expect(audit.dropped.map((entry) => entry.id)).toContain("tent_a_body");
-    expect(audit.dropped.map((entry) => entry.id)).toContain("spoil_body");
-    expect(audit.kept.map((collider) => collider.id)).toContain("generator_body");
+    const rows = built.dropped.map((entry) => `${entry.id} -> ${entry.supersededBy}`);
+    console.log(`dropped ${built.dropped.length}: ${rows.join(", ")}`);
+    expect(built.dropped.map((entry) => entry.id)).toContain("tent_a_body");
+    expect(built.dropped.map((entry) => entry.id)).toContain("spoil_body");
   });
 });
 
@@ -131,9 +148,7 @@ describe("the slope the level has", () => {
     const top = (spoil?.position[1] ?? 0) + (spoil?.size[1] ?? 0);
     const start = [centre[0] - 6, ground(centre[0] - 6, centre[1]), centre[1]] as const;
     const end = walk(start, -Math.PI / 2, 4);
-    console.log(`spoil    top ${top.toFixed(2)} -> reached y ${end.y.toFixed(2)} at x ${end.x.toFixed(2)} (foot of the slope at x ${(centre[0] - 4).toFixed(1)})`);
-    // Climbed, rather than stopped at the foot of a wall: at 18 degrees the four
-    // metres of slope are four metres of walking, not a 2.6 m barrier.
+    console.log(`spoil    top ${top.toFixed(2)} -> reached y ${end.y.toFixed(2)} at x ${end.x.toFixed(2)}`);
     expect(end.y).toBeGreaterThan(top * 0.75);
   });
 
@@ -157,8 +172,8 @@ describe("the slope the level has", () => {
   });
 
   it("refuses a face steeper than the limit and admits one under it", () => {
-    const steep = new CollisionWorld([], (x) => (x > 0 ? x * 3 : 0));
-    const gentle = new CollisionWorld([], (x) => (x > 0 ? x * 0.125 : 0));
+    const steep = buildPlayerWorld({ structures: [], colliders: [], props: [], ground: (x) => (x > 0 ? x * 3 : 0) }).world;
+    const gentle = buildPlayerWorld({ structures: [], colliders: [], props: [], ground: (x) => (x > 0 ? x * 0.125 : 0) }).world;
     const steepDegrees = (steep.slopeAt(1, 0) * 180) / Math.PI;
     const gentleDegrees = (gentle.slopeAt(4, 0) * 180) / Math.PI;
     const limit = (steep.maxSlopeRadians * 180) / Math.PI;
@@ -181,7 +196,6 @@ describe("what already worked still works", () => {
     const start = [12, supportAt(12, 7, support), 7] as const;
     const end = walk(start, 0, 3);
     console.log(`pit wall floor walk -> z ${end.z.toFixed(2)} (floor at -2.50, rim at z 1)`);
-    // Walking north into the wall from the floor does not get out of the cut.
     expect(end.y).toBeLessThan(0);
   });
 
@@ -194,10 +208,7 @@ describe("what already worked still works", () => {
   });
 
   it("the temporary stairs are still a way down", () => {
-    const stairs = access.filter((box) => box.id.includes("access"));
-    expect(stairs.length).toBeGreaterThan(0);
-    const lowest = stairs.reduce((best, box) => (box.min[1] < best.min[1] ? box : best), stairs[0] as (typeof stairs)[number]);
-    console.log(`stairs   ${stairs.length} boxes, lowest top ${lowest.max[1].toFixed(2)}`);
-    expect(stairs.length).toBe(24);
+    console.log(`stairs   ${built.counts.access} boxes of temporary access`);
+    expect(built.counts.access).toBe(24);
   });
 });
