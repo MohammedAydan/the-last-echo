@@ -127,7 +127,7 @@ const AR: UiStrings = {
   on: "مفتوح",
   off: "مقفول",
   apply: "طبّق",
-  close: "اقفل",
+  close: "أغلق",
   interact: "تفاعل",
   record: "سجّل",
   hudRecorder: "المسجل",
