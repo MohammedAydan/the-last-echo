@@ -99,6 +99,12 @@ const flag = (name: string): boolean => {
 };
 const postQuery = flag("post") ? "&post=1" : "";
 /**
+ * Ambient occlusion off, for the pair that asks what a 3 m radius SSAO is doing
+ * in a desert. It is a URL flag the runtime reads; nothing else about the frame
+ * changes.
+ */
+const ssaoQuery = argument("ssao", "on") === "off" ? "&ssao=off" : "";
+/**
  * Keep the recorder panel on screen. It is hidden by default because it belongs
  * to the player's UI rather than to a place, and a frame of a viewpoint is a
  * frame of the world. But it is also the game's core instrument and it is on by
@@ -249,7 +255,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${ssaoQuery}${groundQuery}${bodyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
