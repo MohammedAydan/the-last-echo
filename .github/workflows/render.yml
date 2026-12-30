@@ -176,6 +176,17 @@ jobs:
       # whether a person reads as a person is a picture. Post is forced here for
       # the same reason the level frames force it — a player frame without the
       # compose pass is a frame of a pipeline the game does not ship.
+      # What a 3 m radius ambient occlusion pass is doing in a desert. Open sand
+      # has nothing to occlude; a 3 to 4 m revetment at the pit rim is the case
+      # the radius was chosen for. Same pose, only AO differing.
+      - name: Capture with ambient occlusion off, at spawn and at the pit rim
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --post 1 --width 1280 --height 720 --prefix ao-on 2>&1 | tee reports/capture-ao-on.txt
+          pnpm shots -- --from 0 --to 0 --post 1 --width 1280 --height 720 --ssao off --prefix ao-off 2>&1 | tee reports/capture-ao-off.txt
+          pnpm shots -- --from 3 --to 3 --post 1 --width 1280 --height 720 --prefix ao-on-rim 2>&1 | tee reports/capture-ao-on-rim.txt
+          pnpm shots -- --from 3 --to 3 --post 1 --width 1280 --height 720 --ssao off --prefix ao-off-rim 2>&1 | tee reports/capture-ao-off-rim.txt
+
       - name: Capture the player walking
         run: |
           set -euo pipefail

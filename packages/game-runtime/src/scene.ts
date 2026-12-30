@@ -985,6 +985,10 @@ export const buildScene = (
   // ?post=1 forces the effects on even on a software rasteriser, so a capture
   // can show them; it is slower and it is still not a hardware measurement.
   const forced = new URLSearchParams(window.location.search).get("post") === "1";
+  // ?ssao=off skips the ambient occlusion pass, for the capture that asks what
+  // it is doing. It changes no default: the pass is on unless the URL says
+  // otherwise, and the flag exists so a pair can differ by AO and nothing else.
+  const ssaoOff = new URLSearchParams(window.location.search).get("ssao") === "off";
   const softwareRenderer = detectSoftwareRenderer(rendererName) !== null && !forced;
   const frame = cameraComponent === undefined || softwareRenderer ? null : new CameraFrame(app, cameraComponent);
   let volumetricAir: ReturnType<typeof configureVolumetricAir> | null = null;
@@ -996,7 +1000,7 @@ export const buildScene = (
     frame.rendering.toneMapping = TONEMAP_ACES;
     // SSAO reconstructs depth, so the frame has to keep a depth map.
     frame.rendering.sceneDepthMap = true;
-    frame.ssao.enabled = true;
+    frame.ssao.enabled = !ssaoOff;
     frame.ssao.type = SSAOTYPE_LIGHTING;
     // The radius is in world units (PlayCanvas 2.25 sizes the disk from the
     // projection: ssDiskRadius = 0.5 * height * proj[5] * radius / -z). At 1.6 m
