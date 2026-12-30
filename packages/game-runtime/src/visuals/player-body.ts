@@ -192,7 +192,13 @@ const createCloth = (app: Application): ClothLibrary => {
 export interface PlayerBody {
   readonly root: Entity;
   readonly partCount: number;
+  /** Meshes still drawn in first person: the arms, and only the arms. */
+  readonly firstPersonPartCount: number;
   update(pose: JointPose): void;
+  /**
+   * Hide everything the first-person camera is inside: torso, robe, legs,
+   * satchel and head. The arms stay, so the player still has hands.
+   */
   setFirstPerson(firstPerson: boolean): void;
   setVisible(visible: boolean): void;
   dispose(): void;
@@ -223,6 +229,26 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
 
   let parts = 0;
 
+  // A first-person camera sits inside the figure, and every part of it that the
+  // camera is inside is drawn in front of the lens: at the spawn viewpoint the
+  // chest and the robe fill the bottom half of the frame from edge to edge, so
+  // a player looking at their feet sees a white dome instead of sand. Nothing
+  // about that is particular to one pose or one pitch — it is the body being in
+  // the way of its own eye.
+  //
+  // So first person draws the arms and nothing else: no torso, no robe, no
+  // legs, no satchel, no head. Parts are hidden by default and the arm block
+  // opts in with `buildingArm`, which means a part added later is hidden until
+  // someone says otherwise, rather than drawn until someone notices.
+  //
+  // Known consequence, recorded here so a missing shadow in a later frame is
+  // not a mystery: a disabled mesh is skipped by the shadow pass too, so the
+  // player casts no shadow while the camera is first person. Most games solve
+  // that with a shadow-only proxy — a capsule with castShadows on and no
+  // renderable geometry — and that is a separate job, not done here.
+  const hiddenInFirstPerson: Entity[] = [];
+  let buildingArm = false;
+
   const meshPart = (
     owner: Entity,
     name: string,
@@ -250,6 +276,7 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
       render.receiveShadows = true;
     }
     parts += 1;
+    if (!buildingArm) hiddenInFirstPerson.push(entity);
     return entity;
   };
 
@@ -430,6 +457,9 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
   );
 
   // --- arms ---------------------------------------------------------------
+  // The one block a first-person camera keeps: the arms are the only part of the
+  // figure that is not between the eye and the world.
+  buildingArm = true;
   const arm = (side: "left" | "right"): { shoulder: Entity; elbow: Entity } => {
     const sign = side === "left" ? -1 : 1;
     const shoulder = joint(torso, `${side}-shoulder`, [sign * BODY.shoulderWidth, BODY.shoulderY, 0]);
@@ -486,6 +516,7 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
   };
   const leftArm = arm("left");
   const rightArm = arm("right");
+  buildingArm = false;
 
   // --- legs ---------------------------------------------------------------
   const leg = (side: "left" | "right"): { thigh: Entity; knee: Entity; ankle: Entity } => {
@@ -610,11 +641,10 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
     rightElbow: rightArm.elbow,
   };
 
-  const hiddenInFirstPerson = [head];
-
   const api: PlayerBody = {
     root,
     partCount: parts,
+    firstPersonPartCount: parts - hiddenInFirstPerson.length,
     update: (pose) => {
       joints.pelvis.setLocalPosition(0, BODY.hipY + pose.pelvisY, 0);
       joints.pelvis.setLocalEulerAngles(0, 0, pose.pelvisRoll * DEGREES);
@@ -636,6 +666,8 @@ export const createPlayerBody = (app: Application, parent: Entity): PlayerBody =
       joints.rightElbow.setLocalEulerAngles(pose.rightElbow * DEGREES, 0, 0);
     },
     setFirstPerson: (firstPerson) => {
+      // Meshes, not joints: the shoulders hang off the torso, so disabling the
+      // torso entity would take the arms with it.
       for (const entity of hiddenInFirstPerson) entity.enabled = !firstPerson;
     },
     setVisible: (visible) => {
