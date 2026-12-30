@@ -202,19 +202,21 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
     shadowType: SHADOW_PCF3,
-    // 0.2, and what it means in metres is unsettled.
+    // 0.2, and the arithmetic says it is world units rather than normalised depth.
     //
-    // This comment used to claim the value is in normalised depth, so 0.06 over a
-    // 150 m range would be nine metres of bias and 0.2 would be thirty - which
-    // would erase every shadow or throw them thirty metres from their casters.
-    // Frames at 0.2 show shadows attached under the canopy, beside the tents and
-    // from the crates, so that arithmetic cannot be right about this engine
-    // version: either the value is in world units, or the effective depth range is
-    // far smaller than the shadow distance. Do not tune against either story until
-    // `?bias=` has been read at two values on one pose - if the shadows do not
-    // move between 0 and 0.2, the bias is doing nothing; if they move by
-    // centimetres, it is world units; if they move by metres, the normalised story
-    // is right and 0.2 is a bug.
+    // The shadow camera covers SUN_SHADOW_DISTANCE, which is 32 m and not the
+    // 150 m an earlier version of this comment claimed. If the bias were normalised
+    // depth, 0.2 would be 6.4 m of it, and at a 22 degree sun that shifts a shadow
+    // 6.4 / tan(22) = 15.8 m sideways - a crate's shadow would land fifteen metres
+    // from the crate. The frames show shadows attached under the canopy, beside the
+    // tents and from the crates, so the value cannot be normalised depth: 0.2 m in
+    // world units is 0.5 m of sideways shift, which is the slight peter-panning
+    // those frames do show.
+    //
+    // Settled properly by `?bias=` at two values on one pose rather than by this
+    // argument: if nothing moves between 0 and 0.2 the bias does nothing at that
+    // value; centimetres of shift means world units; metres means normalised depth
+    // and 0.2 is a bug.
     shadowBias: 0.2,
     normalOffsetBias: 0.05,
   });
