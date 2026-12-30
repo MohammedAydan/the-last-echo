@@ -64,7 +64,9 @@
     "audio:refresh": "tsx tools/audio/src/refresh-audio-meta.ts",
     "footstep:check": "tsx tools/capture/src/footstep-check.ts",
     "placement:audit": "tsx tools/placement/src/audit.ts",
-    "build:prop-bounds": "tsx tools/assets/src/build-prop-bounds.ts"
+    "build:prop-bounds": "tsx tools/assets/src/build-prop-bounds.ts",
+    "bake:far-ground": "tsx tools/bake/src/far-ground.ts",
+    "check:far-ground": "tsx tools/bake/src/far-ground.ts --check"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
