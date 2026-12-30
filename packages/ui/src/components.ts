@@ -308,6 +308,34 @@ export const createRail = (
   };
 };
 
+/* ---- scrim -------------------------------------------------------------- */
+
+/**
+ * The world, dimmed, behind anything modal.
+ *
+ * A panel at 93% opacity over a scene with a pale sky in it is not opaque: 7%
+ * of a sky 200 luminance units brighter than the ground arrives as a visible
+ * rectangle whose edges are the panel's and the horizon's. Raising the panel's
+ * alpha fixes that by making the panel a rectangle, which is the material
+ * deleted rather than repaired.
+ *
+ * So the world is dimmed instead, once, by this: one quad behind whatever is
+ * open. Then the 7% that comes through is 7% of something nearly uniform, the
+ * panel reads the same wherever it sits, and the player can see that the game
+ * has stopped taking input. It is one component rather than a property of each
+ * panel, because a panel that has to remember to dim the world will forget.
+ */
+export const createScrim = (doc: Document): HTMLElement => {
+  // The scrim is the one the layers already use: a radial and a linear gradient,
+  // darkest at the bottom, animated in by the layer it sits in. Reusing it keeps
+  // one dimming treatment in the interface instead of two that will drift.
+  const layer = el(doc, "div", "e-layer e-layer--shown");
+  const element = el(doc, "div", "e-scrim");
+  element.setAttribute("aria-hidden", "true");
+  layer.append(element);
+  return layer;
+};
+
 /* ---- readout ------------------------------------------------------------ */
 
 /**
