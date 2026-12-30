@@ -81,7 +81,23 @@ const from = Number(argument("from", "1"));
 // Post-processing is off by default on a software rasteriser; --post forces it
 // on so a capture shows what a GPU build looks like. Still not a hardware
 // measurement, only a picture.
-const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
+/**
+ * A boolean flag, because `--post` on its own is how it gets written.
+ *
+ * This was `argument("post", "0") === "1"`, which needs a value: the workflow
+ * passed a bare `--post` for years, argv[i+1] was the next flag, the comparison
+ * failed and postQuery came out empty. Every frame from that step was the
+ * camera's fallback rather than the compose pass, and nothing said so - post on
+ * and post off produced identical files. Accept both spellings, and the flag
+ * cannot be written the wrong way again.
+ */
+const flag = (name: string): boolean => {
+  const index = process.argv.indexOf(`--${name}`);
+  if (index < 0) return false;
+  const next = process.argv[index + 1];
+  return next === undefined || next.startsWith("--") ? true : next === "1";
+};
+const postQuery = flag("post") ? "&post=1" : "";
 /**
  * Keep the recorder panel on screen. It is hidden by default because it belongs
  * to the player's UI rather than to a place, and a frame of a viewpoint is a

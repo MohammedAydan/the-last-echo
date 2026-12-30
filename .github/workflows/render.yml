@@ -114,7 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           for view in 6 22; do
-            pnpm shots -- --from "$view" --to "$view" --ground clipmap --post --prefix "post" 2>&1 | tee "reports/capture-post-$view.txt"
+            pnpm shots -- --from "$view" --to "$view" --ground clipmap --post 1 --prefix "post" 2>&1 | tee "reports/capture-post-$view.txt"
           done
 
       # The same pose at two widths, because that is the one comparison that
@@ -127,8 +127,8 @@ jobs:
       - name: Capture the arrival pose at two widths
         run: |
           set -euo pipefail
-          pnpm shots -- --from 1 --to 1 --ground clipmap --post --width 1600 --height 900 --prefix arrival 2>&1 | tee reports/capture-arrival-1600.txt
-          pnpm shots -- --from 1 --to 1 --ground clipmap --post --width 1024 --height 576 --prefix arrival-small 2>&1 | tee reports/capture-arrival-1024.txt
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --width 1600 --height 900 --prefix arrival 2>&1 | tee reports/capture-arrival-1600.txt
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --width 1024 --height 576 --prefix arrival-small 2>&1 | tee reports/capture-arrival-1024.txt
 
       # The spawn pose at two widths. The dashes on the near ground are a row at
       # about 3.1 m ahead and nobody has established whether that row is fixed on
@@ -139,8 +139,8 @@ jobs:
       - name: Capture the spawn pose at two widths
         run: |
           set -euo pipefail
-          pnpm shots -- --from 0 --to 0 --ground clipmap --post --width 1280 --height 720 --prefix spawn-1280 2>&1 | tee reports/capture-spawn-1280.txt
-          pnpm shots -- --from 0 --to 0 --ground clipmap --post --width 1920 --height 1080 --prefix spawn-1920 2>&1 | tee reports/capture-spawn-1920.txt
+          pnpm shots -- --from 0 --to 0 --ground clipmap --post 1 --width 1280 --height 720 --prefix spawn-1280 2>&1 | tee reports/capture-spawn-1280.txt
+          pnpm shots -- --from 0 --to 0 --ground clipmap --post 1 --width 1920 --height 1080 --prefix spawn-1920 2>&1 | tee reports/capture-spawn-1920.txt
 
       # The same pose with the recorder panel left on. It is hidden by default
       # because it belongs to the player's UI rather than to a place, but it is
@@ -149,7 +149,7 @@ jobs:
       - name: Capture the arrival pose with the recorder panel on
         run: |
           set -euo pipefail
-          pnpm shots -- --from 1 --to 1 --ground clipmap --post --hud 1 --width 1600 --height 900 --prefix arrival-hud 2>&1 | tee reports/capture-arrival-hud.txt
+          pnpm shots -- --from 1 --to 1 --ground clipmap --post 1 --hud 1 --width 1600 --height 900 --prefix arrival-hud 2>&1 | tee reports/capture-arrival-hud.txt
 
       # The player, walking, at the capture resolution and with the compose pass
       # on. #160 put the body on main and no frame has shown it at this size: the
