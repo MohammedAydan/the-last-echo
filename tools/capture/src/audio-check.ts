@@ -24,6 +24,28 @@ interface ProbeMeasurement {
   readonly tailRms: number;
 }
 
+/**
+ * Where the check is, so a stall can say so.
+ *
+ * This step hung for twenty-five minutes on main: the app booted, printed
+ * "boot to ready: 5060 ms", and then nothing until the job died. The reason is
+ * that `page.evaluate` has no default timeout - an `unlock()` or a `probe()`
+ * that never resolves waits forever, and a browser call that never returns is
+ * indistinguishable from a slow machine until the job's own wall expires.
+ *
+ * A crash and a hang are different failures. The process-level catch upstream
+ * covers the first; this covers the second, and it names the phase rather than
+ * reporting that time passed.
+ */
+let phase = "startup";
+const WATCHDOG_MS = 120_000;
+const watchdog = setTimeout(() => {
+  console.error(`STALLED in "${phase}" after ${WATCHDOG_MS / 1000} s; the browser call never returned.`);
+  console.error(`console errors so far: ${"see the log above"}`);
+  process.exit(1);
+}, WATCHDOG_MS);
+watchdog.unref();
+
 const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
@@ -36,22 +58,29 @@ const main = async (): Promise<void> => {
 
   const failures: string[] = [];
   try {
+    phase = "navigate";
     await page.goto(`${DEFAULT_URL}?capture=1&level=test/TEST_COURSE.level.json`, { waitUntil: "domcontentloaded" });
+    phase = "boot to ready";
     const bootMs = await waitForReady(page);
     console.log(`boot to ready: ${bootMs} ms`);
+    phase = "wait for __ECHO_AUDIO__";
     await page.waitForFunction(() => window.__ECHO_AUDIO__ !== undefined, undefined, { timeout: 15_000 });
 
+    phase = "unlock the audio context";
     await page.evaluate(async () => {
       await window.__ECHO_AUDIO__!.unlock();
     });
+    phase = "wait for six decoded assets";
     await page.waitForFunction(() => (window.__ECHO_AUDIO__?.snapshot().decodedAssets ?? 0) >= 6, undefined, {
       timeout: 20_000,
     });
 
+    phase = "read the audio snapshot";
     const state = await page.evaluate(() => window.__ECHO_AUDIO__!.snapshot());
 
     // 1. Offline render: every core sound must produce signal, and the model
     //    must make a far sound quieter than a near one, and a wall duller.
+    phase = "offline probes";
     const probes = await page.evaluate(
       async (): Promise<{
           single: readonly ProbeMeasurement[];
@@ -102,6 +131,7 @@ const main = async (): Promise<void> => {
     );
 
     // 2. Live bus: play events on the running graph and measure the master.
+    phase = "live measurement";
     const live = await page.evaluate(async () => {
       const audio = window.__ECHO_AUDIO__!;
       const before = audio.snapshot().eventsPlayed;
@@ -127,6 +157,7 @@ const main = async (): Promise<void> => {
     });
 
     // 3. A real walk: footsteps must reach the audio system from the player.
+    phase = "walk and listen";
     await page.keyboard.down("KeyW");
     await page.waitForTimeout(2500);
     await page.keyboard.up("KeyW");
@@ -137,6 +168,7 @@ const main = async (): Promise<void> => {
     const walkSteps = afterWalk.lastEvents.filter((event) => event.eventId.startsWith("audio.step."));
     const surfaces = [...new Set(walkSteps.map((event) => event.eventId.replace("audio.step.", "")))];
 
+    phase = "screenshot";
     await page.screenshot({ path: resolve(REPORTS_DIR, "audio-check.png") });
 
     const summary = {
@@ -200,4 +232,15 @@ const main = async (): Promise<void> => {
   }
 };
 
-await main();
+try {
+  await main();
+} catch (error) {
+  // A check that dies must say where and why. Without this the only evidence is
+  // a step that turned red with no FAIL line in it.
+  console.error(`CRASH in "${phase}": ${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}`);
+  if (error instanceof Error && error.stack !== undefined) console.error(error.stack);
+  process.exit(2);
+} finally {
+  clearTimeout(watchdog);
+  console.log(`audio check finished, phase "${phase}", exit ${process.exitCode ?? 0}`);
+}
