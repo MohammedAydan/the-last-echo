@@ -36,6 +36,12 @@ const look = argument("look", "");
  * frame taken at the same name are the same camera and can be compared.
  */
 const viewpointName = argument("viewpoint", "");
+/**
+ * The recorder panel is the player's instrument, not part of the resting HUD:
+ * it is opened with a key. A HUD frame shows the game with it closed, and a
+ * frame of the panel itself asks for it with --panel 1.
+ */
+const showPanel = argument("panel", "0") === "1";
 const viewpoint = VIEWPOINTS.find((entry) => entry.name === viewpointName);
 /** The loading screen exists only while the level is booting, so it is its own run. */
 const loadingOnly = argument("loading", "0") === "1";
@@ -186,6 +192,14 @@ const main = async (): Promise<void> => {
         handle?.setScreen(name);
       }, [screen, locale]);
       await page.waitForTimeout(600);
+      await page.evaluate((panelVisible: boolean) => {
+        // The panel is #echo-recorder: the ported component kept the legacy id
+        // so the deaf-playthrough check can still drive it.
+        for (const panel of Array.from(document.querySelectorAll("#echo-recorder, .recorder-panel"))) {
+          (panel as HTMLElement).style.display = panelVisible ? "" : "none";
+        }
+      }, showPanel);
+      await page.waitForTimeout(120);
       const path = resolve(REPORTS_DIR, `${prefix}-${screen}.png`);
       await page.screenshot({ path, timeout: 20_000 });
       console.log(`${screen} -> ${path}`);
