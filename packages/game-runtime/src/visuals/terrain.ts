@@ -19,6 +19,7 @@
  */
 import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
+import { VALLEY, displaceFarGround, displaceHeightFields, type ValleyProfile } from "./valley.js";
 import { colourTexture } from "./textures.js";
 import { toneTileValue } from "./tone-tile.js";
 
@@ -120,6 +121,10 @@ export interface TerrainOptions {
   readonly material: StandardMaterial;
   /** World metres one repeat of the material's maps covers. */
   readonly tileMetres: number;
+  /** The play area: the valley's fall starts at its edge and never crosses it. */
+  readonly bounds: { readonly x: number; readonly z: number };
+  /** The valley cut. Off by `enabled: false` and the bake's own surface is back. */
+  readonly valley?: ValleyProfile;
 }
 
 export interface TerrainHandle {
@@ -200,6 +205,12 @@ export const buildTerrain = (
 ): TerrainHandle => {
   const root = new Entity("far-ground");
   parent.addChild(root);
+  // The valley, before anything is measured or drawn: the height fields and the
+  // mesh are one surface, and both have to carry the fall or `heightAt` puts a
+  // prop on ground that is not there.
+  const valley = options.valley ?? VALLEY;
+  const cut = displaceFarGround(rings, options.bounds, valley);
+  const samples = displaceHeightFields(fields, options.bounds, valley);
   const material = ringMaterial(
     options.material,
     options.tileMetres,
@@ -224,6 +235,15 @@ export const buildTerrain = (
     });
     root.addChild(ring);
   }
+  (globalThis as { __ECHO_VALLEY__?: unknown }).__ECHO_VALLEY__ = {
+    enabled: valley.enabled,
+    depth: valley.depth,
+    run: valley.run,
+    sector: [valley.fromBearing, valley.toBearing],
+    meshVertices: cut.vertices,
+    meshVerticesMoved: cut.moved,
+    heightSamplesMoved: samples,
+  };
   return {
     root,
     heightAt: (x: number, z: number): number => groundHeight(fields, x, z),

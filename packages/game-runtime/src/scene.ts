@@ -582,6 +582,7 @@ export const buildScene = (
   const terrain = terrainAssets === null
     ? null
     : buildTerrain(app, root, terrainAssets.rings, terrainAssets.fields, {
+        bounds,
         // The far ground's own sand, not the plateau's and not the library's
         // near sand: at 40 m one pixel row covers 1.17 m of ground along depth,
         // so the 1.2 m tile the plateau uses is a single pixel wide out there and
