@@ -1013,6 +1013,11 @@ export const buildScene = (
     frame.bloom.enabled = true;
     frame.bloom.intensity = 0.05;
     frame.bloom.blurLevel = 8;
+    // Zero, the default, blooms the whole scene; at eight blur levels the
+    // radius doubles eight times, so the sun's own disc was spread across a
+    // third of the frame. One puts the threshold above the sky and the glow
+    // and leaves the disc blooming.
+    frame.bloom.threshold = 1;
     frame.taa.enabled = true;
     // Air with the sun in it, and shafts from the lamp heads: opt-in, because
     // `AGENTS.md` forbids high-cost volumetrics as a default and the capture
