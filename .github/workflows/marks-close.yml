@@ -41,6 +41,15 @@ jobs:
             pnpm shots -- --from "$view" --to "$view" --ground clipmap --post 1 --width 1600 --height 900 --prefix marks 2>&1 | tee "reports/capture-marks-$view.txt"
           done
 
+      # The atlas pair: the same pose, the same build, twice, once with the
+      # environment atlas taken out. The delta on shadowed sand is exactly what
+      # the atlas delivers, and both frames went through the same tone curve, so
+      # nothing has to be converted to compare them.
+      - name: Capture the spawn pose without the environment atlas
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --ground clipmap --post 1 --width 1600 --height 900 --atlas 0 --prefix noatlas 2>&1 | tee "reports/capture-noatlas-0.txt"
+
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:

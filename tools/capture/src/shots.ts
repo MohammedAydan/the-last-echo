@@ -121,6 +121,17 @@ const keepHud = argument("hud", "0") === "1";
  */
 const hideBody = argument("body", "1") === "0";
 const bodyQuery = hideBody ? "&body=off" : "";
+/**
+ * Take the environment atlas out of the frame.
+ *
+ * The atlas is the only path to shadow colour in this scene: every material
+ * reflects it, so `ambientLight` is never read. `--atlas 0` zeroes
+ * `skyboxIntensity`, which scales the skybox and the image-based lighting
+ * together, so a pair of frames at the same pose with and without it differs by
+ * exactly what the atlas delivers - no pi, no albedo, no exposure and no tone
+ * curve in the comparison, because both went through the same curve.
+ */
+const atlasQuery = argument("atlas", "1") === "0" ? "&atlas=0" : "";
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
@@ -234,7 +245,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}${atlasQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });

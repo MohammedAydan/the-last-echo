@@ -239,6 +239,14 @@ export const buildScene = (
     // its own brightness instead of becoming a flat white disc.
     const SKY_EXPOSURE = 0.2;
     app.scene.skyboxIntensity = intensity * skyTextures.exposure * SKY_EXPOSURE;
+    // A capture that wants to know what the environment atlas delivers, rather
+    // than what the whole scene adds up to, needs the same frame with the atlas
+    // taken out: `?atlas=0` zeroes the one number that scales both the skybox
+    // and the image-based lighting, so the delta between the pair is the atlas
+    // and nothing else. Capture only; a session never passes it.
+    if (new URLSearchParams(window.location.search).get("atlas") === "0") {
+      app.scene.skyboxIntensity = 0;
+    }
     (globalThis as { __ECHO_SKY__?: unknown }).__ECHO_SKY__ = {
       exposure: skyTextures.exposure,
       intensity,
