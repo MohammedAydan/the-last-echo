@@ -41,8 +41,14 @@ describe("a cloned ground set", () => {
     expect(clone).not.toBe(plateau);
     expect(clone.shaderChunks.glsl.get("diffuse")).toBe(plateau.shaderChunks.glsl.get("diffuse"));
     expect(clone.shaderChunks.glsl.get("normalMap")).toBe(plateau.shaderChunks.glsl.get("normalMap"));
-    expect(clone.getParameter("gravelAlbedo")).toBe(gravel.diffuseMap);
-    expect(clone.getParameter("gravelNormal")).toBe(gravel.normalMap);
+    // This engine's `getParameter` hands back the stored record - `{ scopeId,
+    // data }` - and not the value, so the identity worth pinning is the record's
+    // `data`. Comparing the record to a texture failed on a clone that was wired
+    // correctly, which is the least useful kind of red: it says the feature is
+    // broken when the test is.
+    const parameter = (name: string): unknown => (clone.getParameter(name) as { data: unknown }).data;
+    expect(parameter("gravelAlbedo")).toBe(gravel.diffuseMap);
+    expect(parameter("gravelNormal")).toBe(gravel.normalMap);
   });
 
   it("keeps the clone recognisable as two-set, which the guard needs", () => {
