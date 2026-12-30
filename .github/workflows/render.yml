@@ -126,6 +126,24 @@ jobs:
       # It measures one pose. The edge pose would be a second invocation with
       # its own --out and twenty more minutes of software rasteriser, so it runs
       # on request only - do not add it back for completeness.
+      # The base a frame was built from, written where the frames are.
+      #
+      # An A/B pair is only a comparison when both frames come from the same
+      # base. Two branches cut at different times are two scenes, and every
+      # delta between them carries whatever landed on main in between. That is
+      # not a subtle error: this morning a pair spanning two mains attributed a
+      # sky grade to a fog change and read as a 57 percent improvement.
+      - name: Record the base this frame was built from
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          {
+            echo "head: $(git rev-parse HEAD)"
+            echo "branch: ${GITHUB_REF_NAME}"
+            echo "merge_base_with_main: $(git merge-base HEAD origin/main || echo unknown)"
+            echo "main_at_dispatch: $(git rev-parse origin/main)"
+          } | tee reports/base.txt
+
       - name: Capture the viewpoints
         run: |
           set -euo pipefail
