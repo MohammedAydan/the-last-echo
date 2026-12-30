@@ -166,7 +166,14 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
       colours[v * 4] = tone.r;
       colours[v * 4 + 1] = tone.g;
       colours[v * 4 + 2] = tone.b;
-      colours[v * 4 + 3] = options.blend === undefined ? 1 : options.blend(level.positions[v * 3] as number, level.positions[v * 3 + 2] as number);
+      // Inverted here, and only here. The field runs 1 in the middle of the
+      // clearing to 0 outside it, and three consumers read it that way: surfaceAt,
+      // the footstep model's groundKindAt, and the comment on clearingAt itself.
+      // The shader's setWeight runs the other way: mix(albedoSecond, albedoTexture,
+      // setWeight) makes 1.0 the material's own map, which is sand, and 0.0 the
+      // second set, which is dust. Feeding the field in directly drew the camp as
+      // sand and the open plateau as dust.
+      colours[v * 4 + 3] = options.blend === undefined ? 1 : 1 - options.blend(level.positions[v * 3] as number, level.positions[v * 3 + 2] as number);
     }
 
     // Which ground set each triangle is in, decided at the triangle's own centre
