@@ -784,7 +784,12 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
       (2 * (data.value.level.manifest.environment?.shadowDistance ?? SUN_SHADOW_DISTANCE) * Math.tan((60 * Math.PI) / 360) * (16 / 9)) /
       2048,
     minTexels: 2,
-    minScreenPixels: 2,
+    // Six screen pixels, not two. A shadow a couple of pixels across is not a
+    // shadow anyone reads, and the number is what makes the rule distance-aware:
+    // a 0.15 m part casts within 19 m and stops beyond it, a 0.25 m part stops
+    // at 32 m, which is the edge of the map anyway. Two pixels would have put
+    // both thresholds past the map's own reach, where the rule never fires.
+    minScreenPixels: 6,
     viewportHeight: app.graphicsDevice.height,
     fovDegrees: 60,
     overrides,
@@ -809,7 +814,15 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   let budgetCentre = scene.camera.getPosition().clone();
   app.on("update", () => {
     const position = scene.camera.getPosition();
-    if (Math.hypot(position.x - budgetCentre.x, position.z - budgetCentre.z) < 20) return;
+    // Five metres, not twenty. The screen-pixel rule's shortest threshold is
+    // 19 m - a 0.15 m part at six pixels - so a 20 m re-solve interval would be
+    // as coarse as the distance it is judging: a part that should have stopped
+    // casting at 19 m would keep casting until the camera had moved 20 m, and
+    // the rule would fire at an arbitrary point in that band instead of where it
+    // was designed to. The two numbers are coupled: raise a threshold, and this
+    // interval has to stay well under the smallest one. It is a comparison per
+    // part, not a rebuild, so five metres costs nothing worth measuring.
+    if (Math.hypot(position.x - budgetCentre.x, position.z - budgetCentre.z) < 5) return;
     budgetCentre = position.clone();
     shadows.update();
   });
