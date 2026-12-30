@@ -186,6 +186,13 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // the cloth agent's pose: in the camp between the tents and the canopy, six or
   // seven metres from both.
   { name: "07-tents", at: [-6.5, 11.5], eyeAbove: 1.7, lookAt: [-12.5, 1.3, 10] },
+  // Inside the bell tent, which is the only place the lining can be seen. It is
+  // the surface a player stands next to and the one cloth change nobody has a
+  // frame of: its UVs were 4.18x coarser than the canvas and the loader's table
+  // never reached the row that corrected them. Standing at the tent's own
+  // position (structures[17], -10.2, 0, 14.6) with the eye at 1.7 m and looking
+  // at the wall 1.3 m away, so the lining fills the frame rather than the door.
+  { name: "38-tent-interior", at: [-10.2, 14.6], eyeAbove: 1.7, lookAt: [-11.5, 1.1, 14.6] },
   { name: "08-survey-table", at: [0.2, 9.2], eyeAbove: 1.7, lookAt: [-1.8, 0.9, 12], pitch: -12 },
   { name: "09-spoil-and-horizon", at: [16, 19], eyeAbove: 1.7, lookAt: [30, 2.5, 10] },
   { name: "10-pit-low-angle", at: [5, 11], eyeAbove: 1.7, lookAt: [14, 2.2, 3], pitch: 5 },
