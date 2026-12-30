@@ -217,6 +217,7 @@ const measureParts = (bytes: Buffer): readonly BoundsPart[] | null => {
 };
 
 interface GltfAccessor {
+  count?: number;
   min?: number[];
   max?: number[];
 }
@@ -228,8 +229,16 @@ interface GltfNode {
   rotation?: number[];
   scale?: number[];
 }
+interface GltfPrimitive {
+  attributes: Record<string, number>;
+  /** Absent on an unindexed primitive, which is drawn in position order. */
+  indices?: number;
+  /** glTF's default is 4, TRIANGLES; anything else is not three vertices a face. */
+  mode?: number;
+}
+
 interface Gltf {
-  meshes?: { primitives: { attributes: Record<string, number> }[] }[];
+  meshes?: { primitives: GltfPrimitive[] }[];
   accessors?: GltfAccessor[];
   nodes?: GltfNode[];
   scenes?: { nodes?: number[] }[];
@@ -398,10 +407,17 @@ const trianglesOf = (bytes: Buffer): number => {
   let total = 0;
   for (const mesh of gltf.meshes ?? []) {
     for (const primitive of mesh.primitives ?? []) {
+      // Only TRIANGLES counts as triangles. A strip or a fan over the same vertex
+      // buffer is a different number of faces, and a line or a point is none.
+      if ((primitive.mode ?? 4) !== 4) continue;
       const index = primitive.indices;
-      const count = index !== undefined
-        ? (gltf.accessors?.[index]?.count ?? 0)
-        : (gltf.accessors?.[primitive.attributes.POSITION]?.count ?? 0);
+      const positions = primitive.attributes.POSITION;
+      const count =
+        index !== undefined
+          ? (gltf.accessors?.[index]?.count ?? 0)
+          : positions === undefined
+            ? 0
+            : (gltf.accessors?.[positions]?.count ?? 0);
       total += Math.floor(count / 3);
     }
   }
