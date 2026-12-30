@@ -145,6 +145,11 @@ export const GROUND_MARKS: Readonly<Record<string, GroundMarkSpecs>> = {
       // because they are older, and the discs below are lower again because they
       // are trodden ground rather than prints.
       //
+      // The barrow run: the line the spoil was carried along, from the camp
+      // through the dump to the heap. Two tracks, one each way, because a
+      // barrow run is walked twice as often as it is walked.
+      { kind: "track", from: "canopy_mess", to: "spoil_main", prints: 40, alpha: 0.3, wander: 0.3 },
+      { kind: "track", from: "spoil_main", to: { anchor: "trench_west", offset: [4.5, -2.2] }, prints: 34, alpha: 0.26, wander: 0.34 },
       // Trodden ground under the mess canopy: three soft discs, very low alpha.
       // A stain is worse than nothing, so this is wear, not dirt.
       { kind: "patch", at: "canopy_mess", radius: 2.4, alpha: 0.11, offset: [0, -0.6] },

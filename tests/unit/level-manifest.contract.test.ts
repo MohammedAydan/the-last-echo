@@ -166,6 +166,14 @@ describe("level manifest contract", () => {
         "stones_spoil_02",
         "stones_camp_01",
         "rope_coil_01",
+        "dump_crate_01",
+        "dump_crate_02",
+        "dump_crate_03",
+        "dump_barrel_01",
+        "dump_barrel_02",
+        "dump_tarp_01",
+        "dump_stones_01",
+        "dump_stones_02",
       ]);
     }
   });

@@ -170,6 +170,11 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // pitched camera is not the same thing as a player looking down, so the pitch
   // goes through the same setEye the runtime uses.
   { name: "25-look-down", at: [-2.5, -7], eyeAbove: 1.7, lookAt: [-2.5, 0.1, 3], pitch: -60 },
+  // Thirty metres out, looking back at the site. The only pose that can tell
+  // "the mid-ground is empty" from "the mid-ground is far away": from the spawn
+  // everything between 25 and 60 m is compressed into a band a few pixels deep,
+  // and from out here it is the subject.
+  { name: "38-midground-back", at: [-2.5, 23], eyeAbove: 1.7, lookAt: [-2.5, 1.5, -5] },
   { name: "02-dig-overview", at: [1, -3], eyeAbove: 1.7, lookAt: [13, -1.2, 7] },
   { name: "03-pit-edge", at: [11.5, 0.0], eyeAbove: 1.7, lookAt: [12, -2.2, 7], pitch: -19 },
   { name: "04-pit-floor", at: [15, 9.5], eyeAbove: 1.7, lookAt: [7, -1.6, 3.5], pitch: -4 },
