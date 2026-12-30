@@ -1162,13 +1162,41 @@ export const buildScene = (
     const value = qualityParams.get(name);
     return value === null ? undefined : value !== "off";
   };
+  // The setting belongs to the UI: it survives a restart, and the renderer does
+  // not. So the renderer reads it and never writes it - one owner, one direction -
+  // and the read is optional, because the two branches can land in either order.
+  // Absent is a normal state, not an error: it means the UI build is not this one.
+  const uiQuality = (): string | null => {
+    const ui = (globalThis as { __ECHO_UI__?: { quality?: () => unknown } }).__ECHO_UI__;
+    if (ui === undefined || typeof ui.quality !== "function") return null;
+    const value = ui.quality();
+    return typeof value === "string" ? value : null;
+  };
+  const urlQuality = qualityParams.get("quality");
+  // A URL beats the setting, because a capture has to be able to pin a preset the
+  // player's saved choice would otherwise override.
+  const qualitySource = urlQuality !== null ? "url" : uiQuality() !== null ? "ui" : "default";
+  const requestedQuality = urlQuality ?? uiQuality();
+  if (qualitySource === "default" && !softwareRenderer) {
+    console.info("[quality] no ?quality= and no __ECHO_UI__.quality(); using the renderer's own default");
+  }
   const quality = resolveQuality({
-    requested: qualityParams.get("quality"),
+    requested: requestedQuality,
     software: softwareRenderer,
     overrides: { ssao: stageOverride("ssao"), bloom: stageOverride("bloom"), taa: stageOverride("taa") },
   });
   const frame = cameraComponent === undefined || !quality.frame ? null : new CameraFrame(app, cameraComponent);
   let volumetricAir: ReturnType<typeof configureVolumetricAir> | null = null;
+  if (frame === null && quality.frame) {
+    // Asked for a frame on a renderer that has none. The frame is built once, in
+    // this function, so this is not a settings change that can be applied live -
+    // say so rather than quietly running something else.
+    (globalThis as { __ECHO_QUALITY_PENDING__?: unknown }).__ECHO_QUALITY_PENDING__ = {
+      requested: requestedQuality,
+      source: qualitySource,
+      reason: "the camera frame is built at scene build time; this needs a reload",
+    };
+  }
   if (frame !== null && cameraComponent !== undefined) {
     // The frame tonemaps in its own pass, so the camera hands it linear light.
     // With both set to ACES the highlights were squeezed twice and the sky
@@ -1242,7 +1270,8 @@ export const buildScene = (
     const auto = qualityParams.get("quality") === null && Number.isFinite(budget) && budget > 0;
     const publishQuality = (): void => {
       (globalThis as { __ECHO_QUALITY__?: unknown }).__ECHO_QUALITY__ = {
-        preset: qualityParams.get("quality") ?? (auto ? "auto" : "full"),
+        requested: requestedQuality ?? (auto ? "auto" : "full"),
+        source: qualitySource,
         software: softwareRenderer,
         budget: auto ? budget : null,
         dropped,
@@ -1250,6 +1279,30 @@ export const buildScene = (
       };
     };
     publishQuality();
+    // The setting can change while the game runs. Poll it once a frame - a function
+    // call and a string compare - and re-resolve when it does. A preset that would
+    // need the frame when there is none cannot be applied live, because the frame
+    // is built once in this function; that case is recorded rather than silently
+    // ignored.
+    let appliedRequest = requestedQuality;
+    app.on("update", () => {
+      const nextRequest = qualityParams.get("quality") ?? uiQuality();
+      if (nextRequest === appliedRequest) return;
+      appliedRequest = nextRequest;
+      const next = resolveQuality({
+        requested: nextRequest,
+        software: softwareRenderer,
+        overrides: { ssao: stageOverride("ssao"), bloom: stageOverride("bloom"), taa: stageOverride("taa") },
+      });
+      live = next;
+      dropped.length = 0;
+      frame.ssao.enabled = next.ssao;
+      frame.bloom.enabled = next.bloom;
+      frame.taa.enabled = next.taa;
+      frame.rendering.sceneDepthMap = next.ssao;
+      frame.update();
+      publishQuality();
+    });
     if (auto) {
       let sampled = 0;
       let total = 0;
