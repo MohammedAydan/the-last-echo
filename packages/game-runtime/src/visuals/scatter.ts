@@ -40,8 +40,14 @@ export interface ScatterHandle {
   dispose(): void;
 }
 
-/** Deterministic hash in [0, 1), the same family the ground macro uses. */
-const hash = (a: number, b: number, seed: number): number => {
+/**
+ * Deterministic hash in [0, 1), the same family the ground macro uses.
+ *
+ * Exported because a modular walk is the trap this exists to avoid: `(i * 73) %
+ * 31` looks random in the source and lays out a perfect lattice on the ground.
+ * Anything that needs scatter positions uses this, not a second generator.
+ */
+export const hash = (a: number, b: number, seed: number): number => {
   let n = (a * 374761393 + b * 668265263 + seed * 1442695041) | 0;
   n = (n ^ (n >>> 13)) * 1274126177;
   return (((n ^ (n >>> 16)) >>> 0) % 100000) / 100000;

@@ -8,20 +8,22 @@
  * materials and the same baked transforms.
  *
  * The tiers are a triangle budget each, not a ratio of whatever the simplifier
- * felt like: L1 is half of L0 with a floor of 600, L2 is a quarter with a floor
- * of 300. A mesh that misses its budget by more than twice fails the build,
- * the same rule the library build uses, because a tier that is not cheaper is
- * worse than no tier at all.
+ * felt like: L1 is half of L0 capped at 1200, and L2 is 40% of that cap, which
+ * scales with the asset instead of chasing an absolute floor no detailed mesh
+ * can reach. A mesh that misses its budget by more than twice ships no tier, and
+ * neither does one that comes back less than 20% lighter than the tier above it:
+ * a tier that is not cheaper is worse than no tier at all.
  *
  * Run: pnpm build:lod
  */
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { NodeIO, type Document } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
+import { carrySwitchDistances } from "@echo/assets";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const REGISTRY = resolve(REPO_ROOT, "assets/manifests/asset-registry.json");
@@ -33,6 +35,8 @@ interface LodLevel {
   level: number;
   runtimePath: string;
   triangles?: number;
+  /** Measured one-pixel switch distance. Not this tool's to invent or discard. */
+  switchDistanceM?: number;
 }
 
 interface RegistryEntry {
@@ -125,13 +129,20 @@ const decimate = async (
 
 const main = async (): Promise<void> => {
   await MeshoptSimplifier.ready;
+  // `--only <assetId>...` rebuilds just those assets, which is how a single
+  // broken tier gets fixed without rewriting every other tier in the tree and
+  // losing the switch distances measured against them.
+  const only = process.argv.slice(2).filter((argument) => !argument.startsWith("--"));
   const registry = JSON.parse(readFileSync(REGISTRY, "utf8")) as Registry;
   const rows: { assetId: string; l0: number; l1: number | null; l2: number | null; bytes: number; problems: string[] }[] = [];
   const problems: string[] = [];
+  let carriedMeasurements = 0;
+  let droppedMeasurements = 0;
 
   for (const entry of registry.assets) {
     if (entry.status !== "ready") continue;
     if (entry.kind !== "prop" && entry.kind !== "env") continue;
+    if (only.length > 0 && !only.includes(entry.assetId)) continue;
     const source = resolve(REPO_ROOT, entry.runtimePath);
     const l0 = entry.triangles ?? triangleCount(await io.read(source));
     // A scan whose topology will not decimate can ship variants that were built
@@ -170,6 +181,10 @@ const main = async (): Promise<void> => {
 
     const lods: LodLevel[] = [];
     const rowProblems: string[] = [];
+    // Which tiers this run rewrote. Their measured switch distances cannot be
+    // carried forward; every other tier keeps the distance it already had.
+    const changedLevels: number[] = [];
+    const previousLods = entry.lods ?? [];
     let bytes = 0;
     for (const { level, budget } of budgets) {
       const base = basename(entry.runtimePath, ".glb");
@@ -200,11 +215,29 @@ const main = async (): Promise<void> => {
         continue;
       }
       mkdirSync(dirname(destination), { recursive: true });
-      writeFileSync(destination, data);
+      // A tier that comes back byte-identical has not changed, so the distance
+      // measured from it still describes it. A tier that comes back different is
+      // a different mesh and its measurement is gone, not carried: a distance
+      // for geometry that no longer exists is worse than no distance at all.
+      const before = existsSync(destination) ? readFileSync(destination) : null;
+      const unchanged = before !== null && before.equals(data);
+      if (!unchanged) {
+        writeFileSync(destination, data);
+        changedLevels.push(level);
+      }
       bytes += statSync(destination).size;
       lods.push({ level, runtimePath, triangles });
     }
 
+    const carried = carrySwitchDistances(previousLods, changedLevels);
+    for (const tier of lods) {
+      const measurement = carried.find((candidate) => candidate.level === tier.level);
+      if (measurement?.switchDistanceM !== undefined) tier.switchDistanceM = measurement.switchDistanceM;
+    }
+    carriedMeasurements += lods.filter((tier) => tier.switchDistanceM !== undefined).length;
+    droppedMeasurements += previousLods.filter(
+      (tier) => tier.switchDistanceM !== undefined && !lods.some((kept) => kept.level === tier.level && kept.switchDistanceM !== undefined),
+    ).length;
     entry.lods = lods;
     rows.push({
       assetId: entry.assetId,
@@ -218,6 +251,9 @@ const main = async (): Promise<void> => {
   }
 
   writeFileSync(REGISTRY, `${JSON.stringify(registry, null, 2)}\n`);
+  console.log(
+    `${carriedMeasurements} measured switch distance(s) carried; ${droppedMeasurements} dropped because the tier they measured changed or went away`,
+  );
 
   const total = (pick: (row: (typeof rows)[number]) => number | null): number =>
     rows.reduce((sum, row) => sum + (pick(row) ?? 0), 0);

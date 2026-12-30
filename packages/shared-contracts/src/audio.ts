@@ -40,9 +40,6 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
       asset("audio.footstep.sand_cc0_v1"),
       asset("audio.footstep.sand_cc0_v2"),
       asset("audio.footstep.sand_cc0_v3"),
-      asset("audio.footstep.sand_v1"),
-      asset("audio.footstep.sand_v2"),
-      asset("audio.footstep.sand_v3"),
     ],
     gainDb: -6,
     pitchJitterCents: 70,
@@ -86,7 +83,10 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.step.metal"),
     bus: "sfx",
-    variants: [asset("audio.step.woodmetal_cc0_v1"), asset("audio.step.woodmetal_cc0_v2"), 
+    // The shared wood/metal takes are out of the metal pool: a step on the
+    // generator and a step on a crate were the same file, so metal was not a
+    // surface, it was wood with a different name.
+    variants: [
       asset("audio.footstep.metal_cc0_v1"),
       asset("audio.footstep.metal_cc0_v2"),
       asset("audio.footstep.metal_cc0_v3"),
@@ -235,18 +235,11 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.ambience.wind_open"),
     bus: "ambience",
-    variants: [asset("audio.ambience.wind_calm_pd"), asset("audio.ambience.wind_desert_cc0"), asset("audio.ambience.wind_desert_ccby"), asset("audio.ambience.wind_open_v1")],
+    // The synthesised copy is out of the pool: its centroid was 2825 Hz against
+    // 975, 1104 and 254 for the three real beds, so one play in four was a hiss
+    // nearly two octaves too bright in the dominant bed of the level.
+    variants: [asset("audio.ambience.wind_calm_pd"), asset("audio.ambience.wind_desert_cc0"), asset("audio.ambience.wind_desert_ccby")],
     gainDb: -8,
-    pitchJitterCents: 0,
-    spatial: false,
-    maxDistance: 0,
-    loop: true,
-  },
-  {
-    id: event("audio.ambience.camp"),
-    bus: "ambience",
-    variants: [asset("audio.ambience.camp_v1")],
-    gainDb: -14,
     pitchJitterCents: 0,
     spatial: false,
     maxDistance: 0,
@@ -255,12 +248,24 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.ambience.generator"),
     bus: "ambience",
-    variants: [asset("audio.ambience.generator_v1")],
+    variants: [asset("audio.ambience.generator_petrol_pd")],
     gainDb: -10,
     pitchJitterCents: 0,
     spatial: true,
     maxDistance: 25,
     loop: true,
+  },
+  {
+    // Two takes, both verified as Arabic speech by a recogniser. Four more were
+    // delivered and left out: two were not speech and two could not be checked.
+    id: event("audio.ambience.camp_voice"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.camp_voice_pd_v1"), asset("audio.ambience.camp_voice_pd_v2")],
+    gainDb: -18,
+    pitchJitterCents: 60,
+    spatial: true,
+    maxDistance: 30,
+    loop: false,
   },
   {
     id: event("audio.ambience.room_tone"),
@@ -621,13 +626,15 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   // delivered and never peak-normalised: a peak-normalised fire would sit 15 dB
   // over the wind it is meant to sit under.
   {
+    // A real fire: 124 crackle events per minute, where the two files it replaces
+    // measured zero above median +6 dB and were rumbles named fire.
     id: event("audio.ambience.fire_camp"),
     bus: "ambience",
-    variants: [asset("audio.ambience.fire_camp_cc0"), asset("audio.ambience.fire_close_ccby")],
-    gainDb: -10,
-    pitchJitterCents: 0,
-    spatial: false,
-    maxDistance: 0,
+    variants: [asset("audio.ambience.fire_camp_pd"), asset("audio.foley.crackle_fire_pd_v1"), asset("audio.foley.crackle_fire_pd_v2"), asset("audio.foley.crackle_fire_pd_v3")],
+    gainDb: -12,
+    pitchJitterCents: 40,
+    spatial: true,
+    maxDistance: 20,
     loop: true,
   },
   {
@@ -832,6 +839,77 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     spatial: false,
     maxDistance: 0,
     loop: true,
+  },
+  {
+    // Sand and stone are where the player spends the level, and they had no bed:
+    // a one-shot per step with nothing under it reads as a click in a vacuum.
+    // -15 dB is the measured point where the bed is clear in the gaps between
+    // steps and adds under 1 dB to the step itself.
+    id: event("audio.surface.sand_walk"),
+    bus: "ambience",
+    variants: [asset("audio.surface.sand_walk_pd")],
+    gainDb: -15,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    // Metal had no bed of its own and shared wood's, so a crate and the generator
+    // were the same object underfoot. Sixteen strides of the five real metal
+    // takes, sequenced at a 0.52 s stride with ±2.5 dB and ±40 cents per step,
+    // then folded 150 ms so the loop wraps audio into audio. Edited from
+    // recordings, not synthesised.
+    id: event("audio.surface.metal_walk"),
+    bus: "ambience",
+    variants: [asset("audio.surface.metal_walk_cc0")],
+    gainDb: -15,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    id: event("audio.surface.stone_walk"),
+    bus: "ambience",
+    variants: [asset("audio.surface.stone_walk_ccby")],
+    gainDb: -15,
+    pitchJitterCents: 0,
+    spatial: false,
+    maxDistance: 0,
+    loop: true,
+  },
+  {
+    // Distance layer only: sand moving out past the spoil heap, never near.
+    id: event("audio.ambience.sand_hiss"),
+    bus: "ambience",
+    variants: [asset("audio.ambience.sand_hiss_pd")],
+    gainDb: -30,
+    pitchJitterCents: 0,
+    spatial: true,
+    maxDistance: 120,
+    loop: true,
+  },
+  {
+    // The last footfall when the player stops, in place of a normal take.
+    id: event("audio.step.stone_stop"),
+    bus: "sfx",
+    variants: [asset("audio.step.stone_stop_ccby")],
+    gainDb: -4,
+    pitchJitterCents: 40,
+    spatial: true,
+    maxDistance: 22,
+    loop: false,
+  },
+  {
+    id: event("audio.step.gravel_stop"),
+    bus: "sfx",
+    variants: [asset("audio.step.gravel_stop_ccby")],
+    gainDb: -6,
+    pitchJitterCents: 40,
+    spatial: true,
+    maxDistance: 22,
+    loop: false,
   },
   {
     id: event("audio.surface.wood_metal_walk"),

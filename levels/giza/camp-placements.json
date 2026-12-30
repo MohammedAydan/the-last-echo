@@ -6,7 +6,7 @@
     {
       "id": "lantern_table_01",
       "library": "Lantern_01",
-      "asset": "prop.lantern.hurricane_01",
+      "asset": "prop.lantern.metal_01",
       "position": [
         -1.15,
         0.92,
@@ -19,7 +19,7 @@
     {
       "id": "lantern_tent_a",
       "library": "Lantern_01",
-      "asset": "prop.lantern.hurricane_01",
+      "asset": "prop.lantern.metal_01",
       "position": [
         -5.85,
         0,
@@ -32,20 +32,20 @@
     {
       "id": "lantern_trench",
       "library": "Lantern_01",
-      "asset": "prop.lantern.hurricane_01",
+      "asset": "prop.lantern.metal_01",
       "position": [
         4.4,
         0,
-        8.2
+        0.15
       ],
       "yaw": 12,
       "scale": 1,
-      "note": "At the trench shoring, on the rim."
+      "note": "At the pit's north rim, on the shoring line, where the light falls into the trench."
     },
     {
       "id": "crate_period_01",
       "library": "crate_period",
-      "asset": "prop.crate.period_01",
+      "asset": "prop.crate.wooden_01",
       "position": [
         -3.1,
         0,
@@ -97,7 +97,7 @@
     {
       "id": "bucket_01",
       "library": "bucket",
-      "asset": "prop.bucket.metal_01",
+      "asset": "prop.bucket.wooden_01",
       "position": [
         0.7,
         0,
@@ -110,15 +110,15 @@
     {
       "id": "bucket_02",
       "library": "bucket",
-      "asset": "prop.bucket.metal_01",
+      "asset": "prop.bucket.wooden_01",
       "position": [
         2.5,
         0,
-        9.4
+        6.3
       ],
       "yaw": 74,
       "scale": 1,
-      "note": "Second bucket by the cut."
+      "note": "On the trench's south apron, not inside it: the authored spot was on the floor and the surface there is the wall band."
     },
     {
       "id": "basket_01",
@@ -149,7 +149,7 @@
     {
       "id": "chair_01",
       "library": "chair",
-      "asset": "prop.chair.folding_01",
+      "asset": "prop.stool.folding_01",
       "position": [
         -2.6,
         0,
@@ -162,7 +162,7 @@
     {
       "id": "chair_02",
       "library": "chair",
-      "asset": "prop.chair.folding_01",
+      "asset": "prop.stool.folding_01",
       "position": [
         -0.7,
         0,
@@ -188,7 +188,7 @@
     {
       "id": "broom_01",
       "library": "broom",
-      "asset": "prop.broom.bristle_01",
+      "asset": "prop.broom.wooden_01",
       "position": [
         -5.4,
         0,
@@ -242,13 +242,13 @@
       "library": "trowel",
       "asset": "prop.tool.trowel_01",
       "position": [
-        0.9,
+        0.2,
         0,
-        9.9
+        9.2
       ],
       "yaw": 40,
       "scale": 1,
-      "note": "Left where it was put down at the rim."
+      "note": "On the trench floor where the wall is being cleaned, resting on the floor rather than the wall band."
     },
     {
       "id": "prybar_01",
@@ -318,40 +318,40 @@
     {
       "id": "stones_spoil_01",
       "library": "stone_01",
-      "asset": "env.rock.small_01",
+      "asset": "env.rock.namaqualand_boulder_02",
       "position": [
-        20.2,
+        24.5,
         0,
-        13.4
+        14.2
       ],
       "yaw": 15,
-      "scale": 1,
+      "scale": 0.35,
       "note": "Rubble spilling off the spoil."
     },
     {
       "id": "stones_spoil_02",
       "library": "stone_01",
-      "asset": "env.rock.small_01",
+      "asset": "env.rock.namaqualand_boulder_02",
       "position": [
-        16.4,
+        25.2,
         0,
-        16.1
+        15.6
       ],
       "yaw": 80,
-      "scale": 1,
+      "scale": 0.35,
       "note": "Second stone off the spoil."
     },
     {
       "id": "stones_camp_01",
       "library": "stone_01",
-      "asset": "env.rock.small_01",
+      "asset": "env.rock.namaqualand_boulder_02",
       "position": [
-        -6.2,
+        -9.4,
         0,
-        6.4
+        13.2
       ],
       "yaw": 120,
-      "scale": 1,
+      "scale": 0.35,
       "note": "A stone the camp has been walking round for a week."
     },
     {
@@ -435,15 +435,15 @@
     {
       "id": "rope_coil_01",
       "library": "Rope Coil - Low Poly Medieval",
-      "asset": "prop.artifact.rope_coil_01",
+      "asset": "prop.rope.coil_01",
       "position": [
         18.4,
         0,
-        12.1
+        0.1
       ],
       "yaw": 35,
       "scale": 1,
-      "note": "Spoil side, where rope is dropped."
+      "note": "On the pit's north rim by the stake, not inside the pit."
     },
     {
       "id": "flint_01",
@@ -574,6 +574,110 @@
       "yaw": 70,
       "scale": 1,
       "note": "Amphora on the tent floor, against the wall."
+    },
+    {
+      "id": "litter_mallet_01",
+      "library": "Mallet_01",
+      "asset": "prop.tool.mallet_01",
+      "position": [
+        -1.86,
+        0,
+        10.62
+      ],
+      "yaw": 31,
+      "scale": 1,
+      "note": "Dropped by the peg box, head towards the tent."
+    },
+    {
+      "id": "litter_mallet_02",
+      "library": "Mallet_01",
+      "asset": "prop.tool.mallet_01",
+      "position": [
+        -6.42,
+        0,
+        12.18
+      ],
+      "yaw": -14,
+      "scale": 1,
+      "note": "Second mallet, where the second pair worked."
+    },
+    {
+      "id": "litter_jug_metal_01",
+      "library": "Jug_Metal_01",
+      "asset": "prop.jug.metal_01",
+      "position": [
+        -4.62,
+        0,
+        14.42
+      ],
+      "yaw": 17,
+      "scale": 1,
+      "note": "Tin jug on its side by the mess bench."
+    },
+    {
+      "id": "litter_crockery_01",
+      "library": "Crockery_Jug_01",
+      "asset": "prop.crockery.jug_01",
+      "position": [
+        -0.88,
+        0,
+        12.94
+      ],
+      "yaw": -58,
+      "scale": 1,
+      "note": "Water jug at the table's end."
+    },
+    {
+      "id": "litter_vessel_01",
+      "library": "Vessel_01",
+      "asset": "prop.vessel.vase_01",
+      "position": [
+        -1.24,
+        0,
+        13.18
+      ],
+      "yaw": 73,
+      "scale": 1,
+      "note": "Find vessel, washed and set out."
+    },
+    {
+      "id": "litter_stool_01",
+      "library": "Stool_01",
+      "asset": "prop.stool.folding_01",
+      "position": [
+        -2.36,
+        0,
+        11.16
+      ],
+      "yaw": -28,
+      "scale": 1,
+      "note": "Folding stool at the table, pulled out."
+    },
+    {
+      "id": "litter_rope_01",
+      "library": "Rope_01",
+      "asset": "prop.rope.coil_01",
+      "position": [
+        -8.94,
+        0,
+        12.24
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "note": "Coil hung off the tent line."
+    },
+    {
+      "id": "litter_rope_02",
+      "library": "Rope_01",
+      "asset": "prop.rope.coil_01",
+      "position": [
+        -11.62,
+        0,
+        8.92
+      ],
+      "yaw": 37,
+      "scale": 1,
+      "note": "Second coil by the west tent."
     }
   ]
 }

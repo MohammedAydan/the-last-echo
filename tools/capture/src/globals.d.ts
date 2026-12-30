@@ -29,6 +29,9 @@ interface EchoPlayerSnapshot {
   readonly stance: "stand" | "crouch";
   readonly speed: number;
   readonly onGround: boolean;
+  /** 0..1 through the current step; 0 is a foot plant. */
+  readonly phase: number;
+  readonly planted: "left" | "right";
 }
 
 interface EchoInteractionApi {
@@ -40,6 +43,16 @@ interface EchoInteractionApi {
 interface EchoPlayerApi {
   setView(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
   setViewFree?(position: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  /** Poses the eye at an absolute height. The capture tool's only pose call. */
+  setEye?(eye: readonly [number, number, number], yawDegrees: number, pitchDegrees: number): void;
+  /** The ground under a point, so a viewpoint's height is a property of the level. */
+  groundAt?(x: number, z: number): number;
+  /** First person is the game; third person exists so the body can be seen. */
+  setMode(mode: "first" | "third"): void;
+  toggleMode(): void;
+  readonly mode: "first" | "third";
+  /** Capture-only: hold a movement input so a frame shows the figure walking. */
+  setInput(input: { forward?: number; strafe?: number; jog?: boolean; crouch?: boolean } | null): void;
   snapshot(): EchoPlayerSnapshot;
   prompt(): { ar: string; en: string; interactionId: string } | null;
 }
