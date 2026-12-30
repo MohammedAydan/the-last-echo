@@ -27,11 +27,13 @@ import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
+import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
 import { createFootprintLayer } from "./visuals/footprints.js";
+import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import type { SurfaceType } from "@echo/gameplay";
@@ -172,7 +174,7 @@ const FAR_TILE_METRES = 12;
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
 /** A PBR set adopted onto a copy of the procedural sand material. */
-const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: string): GroundSurface => {
+const groundSet = (base: StandardMaterial, maps: StandardMaterial | undefined, tileMetres: number, kind: GroundKind): GroundSurface => {
   const material = base.clone();
   adoptMaps(material, maps);
   return { kind, material, tileMetres };
@@ -291,9 +293,30 @@ export const buildScene = (
   // is the ratio between the target and the scan's own means: the scan averages
   // (0.321, 0.172, 0.085) in linear, and (0.321, 0.219, 0.145) is where it needs to
   // be, so the tint is (1.00, 1.27, 1.71).
-  tintAdopted(materials.sandCut, [1, 1.27, 1.71]);
-  tintAdopted(materials.sandCutBox, [1, 1.27, 1.71]);
-  tintAdopted(materials.strata, [1, 1.27, 1.71]);
+  // No tint on the cut sand. The tint was aimed at the pit's terracotta, and the
+  // surfaces it actually reached are the ones that are not the pit interior: the
+  // cap ring and the skirt round every excavation, the floor plates, the ledge, the
+  // trodden patches and the spoil heaps, all of which are drawn with sandCutBox.
+  // Its own adopted trim of 0.75 already produces the dark matte cut the builder
+  // asks for in its own comment, and tintAdopted REPLACES that trim rather than
+  // composing with it, so the cut surfaces went from a luminance of 0.150 to 0.235
+  // - 57% brighter - and their saturation from 0.46 to 0.30. In the composed frames
+  // that is the pale band along the pit lip and the grey trench floor.
+  //
+  // The pit interior's walls are not this material at all: they are limestone with a
+  // per-bed vertex tint, so a tint aimed at them here never touched them.
+  //
+  // sandCut is deliberately left untinted as well: nothing in the level draws with
+  // it, so a tint on it would be a number pretending to do something.
+  // NOT the strata: its palette is already where the cut needed to be. The five
+  // bed colours average (0.586, 0.525, 0.441) in sRGB - saturation 0.25, luminance
+  // 0.247, which is the target this tint exists to reach. Multiplying them by the
+  // cut's blue lift turned them into (0.586, 0.586, 0.565): saturation 0.04, a pale
+  // neutral grey. In the composed frames that is the pale band along the pit rim
+  // and the trench edges that reads as ice, and it measured 0.07 saturation against
+  // the sand's 0.42 - the only surfaces in either frame that were not warm. The tint
+  // was derived from the cut scan's mean and applied to a material with a different
+  // mean, which is the same defect as copying a map without its companions.
   // The pit floor is its own surface: dirt that has been dug, walked on and
   // swept, and darker than the sand it came out of because it is compacted and
   // holds its moisture. The second pass is the same scan turned ninety degrees,
@@ -333,7 +356,8 @@ export const buildScene = (
   // (1.164, 1.014, 0.918), which leaves the apron 14% below the sand in luminance
   // at the sand's own hue - gravel, not concrete.
   tintAdopted(gravel.material, [1.164, 1.014, 0.918]);
-  const mud = groundSet(materials.sand, materialOverrides.mud, 1.5, "mud");
+  // No mud set: no reachable ground kind produces it, so GroundKind does not admit
+  // it and there is nothing here to build. The takes stay in the library.
   const dust = groundSet(materials.sand, materialOverrides.dust, 2.0, "dust");
   // The clearing's soil is the second set of the plateau's own material, not a
   // surface of its own, so its metres have to be set here: blendGroundSets copies
@@ -350,7 +374,7 @@ export const buildScene = (
   const groundSets = {
     ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
     gravel,
-    mud,
+    // No mud set: no reachable ground kind produces it (see GROUND_KINDS).
     dust,
   } as const;
   // The dry pools are out. A surface chosen per cell cannot follow an ellipse:
@@ -809,6 +833,24 @@ export const buildScene = (
   // Prints and dust come off the footstep event the player already fires, so the
   // marks appear wherever the player actually walks instead of where a script
   // guessed they would.
+  // The marks that were already there. The layer only ever drew where the player
+  // walked, and a still frame is the first second of a session, so no capture
+  // could ever show one. These are seeded from the level's own anchors, so they
+  // are in the ground whether or not anyone has walked on it.
+  const markSpec = GROUND_MARKS[level.manifest.levelId];
+  const marks = markSpec === undefined
+    ? { marks: [], unresolved: [] as readonly string[] }
+    : expandGroundMarks(
+        markSpec,
+        { entities: level.entities, structures: level.manifest.structures ?? [] },
+        { position: level.manifest.spawn.position },
+      );
+  if (marks.unresolved.length > 0) {
+    // An anchor that names nothing draws nothing and says nothing, which is the
+    // silent-wrong failure: the test in tests/unit/ground-marks.test.ts fails on
+    // it first, and this is the line that would have shown it in the field.
+    console.warn(`ground marks: ${marks.unresolved.length} anchor(s) name nothing: ${marks.unresolved.join(", ")}`);
+  }
   const footprints = createFootprintLayer({
     app,
     root,
@@ -816,6 +858,7 @@ export const buildScene = (
     camera,
     printMaterial: materials.footprint,
     dustMaterial: materials.dust,
+    seed: marks.marks,
   });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the

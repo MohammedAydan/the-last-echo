@@ -20,6 +20,7 @@ import type { StructureSpec } from "@echo/shared-contracts";
 import { createRelief, pitFloorHeight, type Bounds, type Cut } from "@echo/terrain";
 
 export type { Bounds } from "@echo/terrain";
+export * from "./collision.js";
 
 
 /**
