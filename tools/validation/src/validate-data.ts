@@ -7,11 +7,12 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AssetRegistry, ContractIssue } from "@echo/shared-contracts";
+import type { AssetId, AssetRegistry, ContractIssue } from "@echo/shared-contracts";
 import { loadLevel, validateAgainstSchema } from "@echo/level-loader";
 import { validateDialogueDocument } from "@echo/narrative";
 import { knownStoryTriggerIds } from "@echo/narrative";
 import { createDefaultInteractions } from "@echo/gameplay";
+import { generatedAssetIds } from "@echo/masonry";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const LEVELS_DIR = resolve(REPO_ROOT, "levels");
@@ -50,6 +51,8 @@ const main = (): void => {
     const raw = JSON.parse(readFileSync(file, "utf8")) as unknown;
     const result = loadLevel(raw, {
       registry,
+      // The same set the runtime passes: a kit piece has no registry entry.
+      generatedAssets: generatedAssetIds() as readonly AssetId[],
       knownStoryTriggers: knownStoryTriggerIds,
       knownInteractions: interactions.ids(),
     });

@@ -38,6 +38,7 @@ import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
+import { buildMasonry } from "./visuals/masonry.js";
 import { buildMergedRow, createRowSwitch, rowPivots, type RowSwitch } from "./visuals/row-merge.js";
 import {
   adoptMaps,
@@ -69,6 +70,8 @@ export interface SceneHandle {
   readonly camera: Entity;
   readonly entityCount: number;
   readonly structureNodeCount: number;
+  /** Kit pieces drawn from the level's own placements. */
+  readonly masonryNodeCount: number;
   /** Contact patches drawn, split by where their footprint came from. */
   readonly contactPatches: { readonly props: number; readonly structures: number };
   /** Far ground beyond worldBounds, null when no terrain was delivered. */
@@ -592,6 +595,13 @@ export const buildScene = (
   // the surface it stands on for the kinds that stand on the ground, and the
   // builder adds it here rather than reading the number as a world height.
   const structureNodeCount = buildStructures({ app, lib: materials, ground: heightAt }, root, structures, structureInstances);
+  // The kit's pieces are built in code, so they have no file to load and the
+  // resolver never sees them: the level names them by id and the kit answers with
+  // the mesh it measured. A kit piece must not go through restingY(..., heightAt(...))
+  // — its placements are already measured against the ground and re-resting moves
+  // the base — which is why it is built here, beside the structures, and not in
+  // the entity loop below.
+  const masonryNodeCount = buildMasonry({ app, lib: materials }, root, level.entities);
   // The code-built pieces get their patches here, before the merge pass welds
   // them: after welding there is no per-piece box left to measure. Their
   // footprint comes from the geometry the builder drew, one level down from the
@@ -1047,6 +1057,7 @@ export const buildScene = (
     camera,
     entityCount: level.entities.length,
     structureNodeCount,
+    masonryNodeCount,
     contactPatches: { props: propPatchCount, structures: structurePatchCount },
     terrain,
     ground: heightAt,
