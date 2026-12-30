@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { bakeSunIntoEquirect, compressSkyHighlights, gradeSky, parseRadiance, prepareDrawnSky, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { bakeSunIntoEquirect, compressSkyHighlights, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -537,20 +537,6 @@ const loadSkyTextures = async (
       if (loaded !== undefined) skyboxSource = smoothSky(loaded);
     }
   }
-  let horizon: HorizonSample | null = null;
-  let drawnSunAzimuth: number | null = null;
-  if (skyboxUrl !== null) {
-    try {
-      const response = await fetch(skyboxUrl);
-      if (response.ok) {
-        const image = parseRadiance(new Uint8Array(await response.arrayBuffer()));
-        horizon = sampleHorizon(image, { sunAzimuthDeg: SUN_AZIMUTH_DEG });
-        drawnSunAzimuth = sampleSun(image).azimuthDeg;
-      }
-    } catch {
-      horizon = null;
-    }
-  }
   // Both products come from the pre-exposed texture. The engine scales the
   // environment sample by `skyboxIntensity` too (`processEnvironment` is shared
   // by the skybox and the image-based lighting), so the two have to sit on the
@@ -564,30 +550,9 @@ const loadSkyTextures = async (
   // 8.3, which is why its glow arrives with no falloff at all. Folded in before
   // the bake, monotonically, so the shape survives and the level is left to
   // skyboxIntensity.
-  // The drawn file is prepared apart from the lighting one: turned so its own
-  // warm side sits behind the light's azimuth, and its own sun clamped out so
-  // the only disc in the sky is the one baked at the light's direction. The
-  // lower half is clamped to a band only if it is a photographed landscape,
-  // decided by measuring it - a sky with a photographed horizon line under a
-  // desert is the worst outcome available and the quietest.
-  const drawn = skyboxPre.bytes.length === skyboxPre.width * skyboxPre.height * 4
-    ? prepareDrawnSky(skyboxPre.bytes, skyboxPre.width, skyboxPre.height, {
-        rotateDeg: SUN_AZIMUTH_DEG - (drawnSunAzimuth ?? SUN_AZIMUTH_DEG),
-        clampRadiance: SUN_CLAMP_RADIANCE,
-      })
+  const folded = skyboxPre.bytes.length === skyboxPre.width * skyboxPre.height * 4
+    ? compressSkyHighlights(skyboxPre.bytes, skyboxPre.width, skyboxPre.height)
     : null;
-  (globalThis as { __ECHO_SKY_DRAWN__?: unknown }).__ECHO_SKY_DRAWN__ = drawn === null
-    ? null
-    : {
-        rotatedDegrees: drawn.rotatedDegrees,
-        clampedTexels: drawn.clampedTexels,
-        upperDetail: drawn.upperDetail,
-        lowerDetail: drawn.lowerDetail,
-        clampedLower: drawn.clampedLower,
-      };
-  const folded = drawn === null
-    ? null
-    : compressSkyHighlights(drawn.bytes, skyboxPre.width, skyboxPre.height);
   // The sun goes into the sky rather than in front of it: a disc with limb
   // darkening and a continuous aureole, baked before the cubemap exists, so the
   // falloff is a curve by construction and the brightest thing in the frame is
@@ -674,6 +639,19 @@ const loadSkyTextures = async (
   // is known. A parse failure is not fatal - the air falls back to the
   // procedural haze colour - but it is recorded, because a silent fallback is
   // how a seam comes back without anyone noticing.
+  let horizon: HorizonSample | null = null;
+  if (skyboxUrl !== null) {
+    try {
+      const response = await fetch(skyboxUrl);
+      if (response.ok) {
+        horizon = sampleHorizon(parseRadiance(new Uint8Array(await response.arrayBuffer())), {
+          sunAzimuthDeg: SUN_AZIMUTH_DEG,
+        });
+      }
+    } catch {
+      horizon = null;
+    }
+  }
   return { skybox, atlas, exposure: pre.exposure, horizon, sunRadiance };
 };
 
