@@ -523,7 +523,13 @@ export const buildScene = (
   // the field's midpoint, `distance <= 5.5 + 1.5 * wander(x, z)`, so between 4 and
   // 7 m, ragged instead of a rectangle offset. The frame and the footstep change
   // together, which is the point.
-  const groundKindAt = (x: number, z: number): "gravel" | "sand" => (apronAt(x, z) >= 0.5 ? "gravel" : "sand");
+  // Typed as the vocabulary it feeds, not as the words this file happens to use.
+  // It was `"gravel" | "sand"`, and `surfaceForGround` knows `ripples`, `dust`
+  // and `gravel` - so every step on the plateau threw "no surface for ground
+  // kind \"sand\"" from inside the step, and the player could not walk. A
+  // function whose return type is a different list of words from its consumer's
+  // argument type is a compile error waiting for someone to write the type down.
+  const groundKindAt = (x: number, z: number): GroundKind => (apronAt(x, z) >= 0.5 ? "gravel" : "dust");
   // A capture arm that takes the weight out of the picture without touching the
   // material: `?weight=white` installs a 1x1 white map in the aoMap slot, so every
   // pixel reads setWeight 1 and the detail slot cannot reach the frame at all.
