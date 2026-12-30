@@ -51,6 +51,7 @@ import {
 import { GROUND_WEIGHT_METRES, groundWeightTexture } from "./visuals/ground-weight.js";
 import { apronWeight } from "./visuals/ground-apron.js";
 import { CLOTH_SWATCH_METRES, clothScalesFor } from "./visuals/cloth-scale.js";
+import { createTexture } from "./visuals/textures.js";
 import { trimFor } from "./visuals/surface-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
@@ -450,9 +451,22 @@ export const buildScene = (
   // 7 m, ragged instead of a rectangle offset. The frame and the footstep change
   // together, which is the point.
   const groundKindAt = (x: number, z: number): "gravel" | "sand" => (apronAt(x, z) >= 0.5 ? "gravel" : "sand");
+  // A capture arm that takes the weight out of the picture without touching the
+  // material: `?weight=white` installs a 1x1 white map in the aoMap slot, so every
+  // pixel reads setWeight 1 and the detail slot cannot reach the frame at all.
+  //
+  // It exists to separate two things a frame cannot: a darkening that comes
+  // through the weight and the detail slot, and a darkening that is in the chunk's
+  // shading and does not care what the weight is. If a band that moved between two
+  // arms still moves with the weight pinned to 1, the slot is exonerated and the
+  // term is in the lighting.
+  const weightPinned =
+    typeof location !== "undefined" && new URLSearchParams(location.search).get("weight") === "white";
   setGroundWeightMap(
     plateauMaterial,
-    groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }, apronAt),
+    weightPinned
+      ? createTexture(app, 1, new Uint8ClampedArray([255, 255, 255, 255]))
+      : groundWeightTexture(app, groundWeight, { centre: CAMP_CENTRE, metres: GROUND_WEIGHT_METRES }, apronAt),
     CAMP_CENTRE,
     GROUND_WEIGHT_METRES,
   );
