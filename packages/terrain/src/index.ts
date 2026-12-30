@@ -8,10 +8,12 @@
 export { fbm, mod } from "./noise.js";
 export {
   createRelief,
+  PIT_STAIR_NOTCH,
   RELIEF_SPAN,
   RELIEF_WARP,
   type Bounds,
   type Cut,
+  type ReliefNotch,
   type ReliefWorld,
 } from "./relief.js";
 export { pitFloorHeight } from "./floor.js";
