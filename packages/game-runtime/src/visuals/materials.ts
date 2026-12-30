@@ -540,7 +540,17 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   // asset. This is an exposure trim, not a colour: with the maps passed
   // through untouched the sand renders at a median luminance of 173 out of
   // 255 and the grain flattens, so the albedo comes down evenly instead.
-  target.diffuse = new Color(trim, trim, trim * 0.97);
+  //
+  // The trim is derived from the scan's own luminance (`trimFor`), so it is
+  // only meaningful as a multiplier on that scan. Applied to a slot that did
+  // not adopt a map it becomes an absolute colour, and an absolute colour
+  // derived from a dark scan is a near-white one: the floor's trim is 0.994,
+  // which turned a slot with no map into flat near-white at 0.99 against a
+  // scan that measures 0.114. So the trim is written only where a map was
+  // actually adopted, and a slot without one keeps the descriptor's pigment.
+  if (target.diffuseMap !== null) {
+    target.diffuse = new Color(trim, trim, trim * 0.97);
+  }
   // Metalness follows the map, not the code path. `useMetalness` switches the
   // shader to the metallic workflow, and with no metalness map the scalar it
   // uses is `metalness`, whose default is 1: the diffuse term is dropped and
