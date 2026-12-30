@@ -9,6 +9,7 @@ export * from "./player/controller.js";
 export * from "./player/gait.js";
 export * from "./player/fixed-step.js";
 export * from "./audio/footsteps.js";
+export * from "./audio/ground-surface.js";
 export * from "./audio/interaction-sounds.js";
 export * from "./threat/listener.js";
 export * from "./puzzles/echo-puzzles.js";
