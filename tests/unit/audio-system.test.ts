@@ -36,7 +36,7 @@ import {
 } from "@echo/shared-contracts";
 import { INTERACTION_SOUNDS, SURFACES, soundsForInteraction } from "@echo/gameplay";
 import { AMBIENCE_PROFILES } from "@echo/audio-system";
-import { loadRegistry } from "../helpers/repo.js";
+import { levelInteractions, loadRegistry } from "../helpers/repo.js";
 
 const zone = (overrides: Partial<AudioZone> = {}): AudioZone => ({
   id: "test_room" as AudioZoneId,
@@ -316,10 +316,26 @@ describe("surfaces", () => {
 });
 
 describe("interaction sounds", () => {
+  const levels = levelInteractions();
+
+  it("gives every interaction in every shipped level a sound", () => {
+    const silent: string[] = [];
+    for (const { file, interactionIds } of levels) {
+      for (const id of interactionIds) {
+        if (soundsForInteraction(id) === undefined) silent.push(`${id} (${file})`);
+      }
+    }
+    expect(silent, "interactions a player can use with no sound").toEqual([]);
+  });
+
+  it("names no interaction that no shipped level contains", () => {
+    const placed = new Set(levels.flatMap((level) => level.interactionIds));
+    const dead = Object.keys(INTERACTION_SOUNDS).filter((id) => !placed.has(id));
+    expect(dead, "sounds for interactions no level has").toEqual([]);
+  });
+
   it("names a catalog event for every interaction that makes a sound", () => {
-    const entries = Object.entries(INTERACTION_SOUNDS);
-    expect(entries.length).toBeGreaterThan(4);
-    for (const [interactionId, sound] of entries) {
+    for (const [interactionId, sound] of Object.entries(INTERACTION_SOUNDS)) {
       expect(audioEventDefinition(sound.enter), `${interactionId} enter`).toBeDefined();
       if (sound.exit !== undefined) expect(audioEventDefinition(sound.exit), `${interactionId} exit`).toBeDefined();
     }
@@ -327,6 +343,5 @@ describe("interaction sounds", () => {
 
   it("has no sound for an interaction it does not know", () => {
     expect(soundsForInteraction("not_an_interaction")).toBeUndefined();
-    expect(soundsForInteraction("open_door")?.enter).toBe("audio.foley.door.wood_open");
   });
 });

@@ -6,6 +6,7 @@
  * player causes. A cue is never layered: a new one fades the old one out.
  */
 import { MusicDirector } from "@echo/audio-system";
+import { INTERACTION_RAN_EVENT } from "@echo/shared-contracts";
 import type { Application } from "playcanvas";
 import type { AudioRuntime } from "./audio-runtime.js";
 
@@ -58,7 +59,7 @@ export const createMusicRuntime = ({ app, audio }: MusicRuntimeOptions): MusicRu
     if (discoveryTaken || !TRENCH_INTERACTIONS.has(id)) return;
     discoveryTaken = director.firstDiscovery();
   };
-  app.on("echo:interaction", onInteraction);
+  app.on(INTERACTION_RAN_EVENT, onInteraction);
 
   const dominantProfile = (): string | null => {
     const zones = audio.snapshot().zones;
@@ -108,7 +109,7 @@ export const createMusicRuntime = ({ app, audio }: MusicRuntimeOptions): MusicRu
     bigBeat: () => director.bigBeat(),
     update,
     dispose: () => {
-      app.off("echo:interaction", onInteraction);
+      app.off(INTERACTION_RAN_EVENT, onInteraction);
       app.off("update", update);
       audio.stopMusic({ fadeSeconds: 0.2 });
     },

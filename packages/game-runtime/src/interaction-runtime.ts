@@ -10,7 +10,13 @@ import type { Application } from "playcanvas";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { PlayerRuntime } from "./player-runtime.js";
 import { StoryStateStore } from "@echo/narrative";
-import type { InteractionId, StoryEvent } from "@echo/shared-contracts";
+import {
+  INTERACTION_CLIMB_EVENT,
+  INTERACTION_RAN_EVENT,
+  INTERACTION_REJECTED_EVENT,
+  type InteractionId,
+  type StoryEvent,
+} from "@echo/shared-contracts";
 
 export interface InteractionRuntime {
   readonly story: StoryStateStore;
@@ -74,18 +80,18 @@ export const createInteractionRuntime = (options: InteractionRuntimeOptions): In
     if (interactable === undefined) return null;
     const result = await interactable.interact(context());
     if (result.kind === "rejected") {
-      options.app.fire("echo:interaction:rejected", { interactionId: current.interactionId, reason: result.reason });
+      options.app.fire(INTERACTION_REJECTED_EVENT, { interactionId: current.interactionId, reason: result.reason });
       return null;
     }
     if (result.climb === true) {
       // A ladder is the one interaction whose consequence is a move, and the
       // move belongs to whatever owns the player, not to the handler.
       const climbed = player.climb(current.interactionId);
-      options.app.fire("echo:interaction:climb", { interactionId: current.interactionId, climbed });
+      options.app.fire(INTERACTION_CLIMB_EVENT, { interactionId: current.interactionId, climbed });
     }
     if (!completed.includes(current.interactionId)) completed.push(current.interactionId);
     const problems = story.applyAll(result.events);
-    options.app.fire("echo:interaction", { interactionId: current.interactionId, events: result.events, problems });
+    options.app.fire(INTERACTION_RAN_EVENT, { interactionId: current.interactionId, events: result.events, problems });
     return { interactionId: current.interactionId, events: result.events };
   };
 
