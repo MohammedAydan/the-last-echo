@@ -174,6 +174,17 @@ const main = async (): Promise<void> => {
   try {
     if (loadingOnly) {
       await page.goto(`${DEFAULT_URL}?capture=1&level=${level}`, { waitUntil: "domcontentloaded" });
+      // The loading screen is only up until the game mounts, so a fixed delay is
+      // a race: on a fast runner the boot finished first and the frame was the
+      // playing screen with the HUD in the corner, which read as a loading screen
+      // with no indicator. The screen is set explicitly instead, so the frame is
+      // the loading screen on every machine.
+      await page.waitForFunction(
+        () => (window as unknown as Record<string, any>)["__ECHO_UI__"] !== undefined,
+        undefined,
+        { timeout: 60_000 },
+      );
+      await page.evaluate(() => (window as unknown as Record<string, any>)["__ECHO_UI__"].setScreen("loading"));
       await page.waitForTimeout(loadingDelayMs);
       const path = resolve(REPORTS_DIR, `${prefix}-loading.png`);
       await page.screenshot({ path, timeout: SCREENSHOT_TIMEOUT_MS });
