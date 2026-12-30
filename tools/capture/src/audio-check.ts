@@ -15,6 +15,7 @@ import { resolve } from "node:path";
 import { launch, waitForReady } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
+import { DISTANCE_PROBES, OCCLUSION_PROBES, REVERB_PROBES, SINGLE_PROBES, type ProbeSpec } from "./audio-probe-assets.js";
 
 interface ProbeMeasurement {
   readonly assetId: string;
@@ -81,53 +82,30 @@ const main = async (): Promise<void> => {
     // 1. Offline render: every core sound must produce signal, and the model
     //    must make a far sound quieter than a near one, and a wall duller.
     phase = "offline probes";
+    // The probe list is passed in rather than written into the closure: this
+    // function is serialised and run in the page, so a module constant would
+    // not be there. The list itself lives in audio-probe-assets.ts, where a
+    // unit test can check every id against the runtime registry.
     const probes = await page.evaluate(
-      async (): Promise<{
-          single: readonly ProbeMeasurement[];
-          distance: readonly ProbeMeasurement[];
-          occlusion: readonly ProbeMeasurement[];
-          reverb: readonly ProbeMeasurement[];
-        }> => {
+      async (specs: {
+        single: readonly ProbeSpec[];
+        distance: readonly ProbeSpec[];
+        occlusion: readonly ProbeSpec[];
+        reverb: readonly ProbeSpec[];
+      }): Promise<{
+        single: readonly ProbeMeasurement[];
+        distance: readonly ProbeMeasurement[];
+        occlusion: readonly ProbeMeasurement[];
+        reverb: readonly ProbeMeasurement[];
+      }> => {
         const audio = window.__ECHO_AUDIO__!;
-        const single = await audio.probe([
-          { assetId: "audio.footstep.sand_v1" },
-          { assetId: "audio.footstep.stone_v1" },
-          { assetId: "audio.footstep.metal_v1" },
-          { assetId: "audio.puzzle.pulse_v1" },
-          { assetId: "audio.ambience.wind_open_v1", gainDb: -6 },
-          { assetId: "audio.ambience.wind_desert_cc0", gainDb: -6 },
-          { assetId: "audio.ambience.tunnel_drip_cc0", gainDb: -6 },
-          { assetId: "audio.ambience.street_night_v1", gainDb: -6 },
-          { assetId: "audio.ambience.city_hum_cc0", gainDb: -6 },
-          { assetId: "audio.ambience.birds_dawn_cc0", gainDb: -6 },
-          { assetId: "audio.cloth.move_cc0_v1", gainDb: -6 },
-          { assetId: "audio.music.sting_desert_mystic_cc0", gainDb: -6 },
-          { assetId: "audio.sfx.door.wood_open_cc0", gainDb: -6 },
-          { assetId: "audio.sfx.hatch.metal_close_cc0", gainDb: -6 },
-          { assetId: "audio.sfx.pick.stone_ccby_v1", gainDb: -6 },
-          { assetId: "audio.sfx.canvas.rustle_ccby_v1", gainDb: -6 },
-          { assetId: "audio.footstep.wood_cc0_v1", gainDb: -6 },
-          { assetId: "audio.footstep.gravel_cc0_v1", gainDb: -6 },
-          { assetId: "audio.footstep.mud_cc0_v1", gainDb: -6 },
-          { assetId: "audio.sfx.tent.flap_open_ccby", gainDb: -6 },
-          { assetId: "audio.sfx.sand.slide_cc0_v1", gainDb: -6 },
-          { assetId: "audio.recorder.click_v1" },
-        ]);
-        const distance = await audio.probe([
-          { assetId: "audio.puzzle.pulse_v1", distanceMetres: 2, gainDb: -3 },
-          { assetId: "audio.puzzle.pulse_v1", distanceMetres: 20, gainDb: -3 },
-        ]);
-        const occlusion = await audio.probe([
-          { assetId: "audio.puzzle.pulse_v1", distanceMetres: 6, gainDb: -3, occlusion: 0 },
-          { assetId: "audio.puzzle.pulse_v1", distanceMetres: 6, gainDb: -3, occlusion: 0.9 },
-        ]);
-        // A short click, so anything after 0.35 s is the room answering.
-        const reverb = await audio.probe([
-          { assetId: "audio.recorder.click_v1", gainDb: 0 },
-          { assetId: "audio.recorder.click_v1", gainDb: 0, reverb: "tunnel" },
-        ]);
+        const single = await audio.probe(specs.single);
+        const distance = await audio.probe(specs.distance);
+        const occlusion = await audio.probe(specs.occlusion);
+        const reverb = await audio.probe(specs.reverb);
         return { single, distance, occlusion, reverb };
       },
+      { single: SINGLE_PROBES, distance: DISTANCE_PROBES, occlusion: OCCLUSION_PROBES, reverb: REVERB_PROBES },
     );
 
     // 2. Live bus: play events on the running graph and measure the master.
@@ -177,7 +155,7 @@ const main = async (): Promise<void> => {
       failedAssets: state.failedAssets,
       zones: state.zones,
       emitters: state.emitters,
-      probes: probes.single.map((entry) => ({ assetId: entry.assetId, rms: Number(entry.rms.toFixed(4)), peak: Number(entry.peak.toFixed(3)) })),
+      probes: probes.single.map((entry) => ({ assetId: entry.assetId, frames: entry.frames, rms: Number(entry.rms.toFixed(4)), peak: Number(entry.peak.toFixed(3)) })),
       distanceNear: Number((probes.distance[0]?.rms ?? 0).toFixed(4)),
       distanceFar: Number((probes.distance[1]?.rms ?? 0).toFixed(4)),
       occlusionClear: Number((probes.occlusion[0]?.rms ?? 0).toFixed(4)),
@@ -198,7 +176,15 @@ const main = async (): Promise<void> => {
     console.log(JSON.stringify(summary, null, 2));
 
     for (const entry of probes.single) {
-      if (entry.rms <= 0.0005) failures.push(`${entry.assetId} rendered silence (rms ${entry.rms.toFixed(5)})`);
+      // A probe whose id the runtime cannot resolve renders nothing and comes
+      // back with zero frames. Calling that "rendered silence" cost two nights
+      // on an id that was fiction rather than an asset that was broken, so the
+      // two cases are named differently and both carry the frame count.
+      if (entry.frames === 0) {
+        failures.push(`${entry.assetId} is not in the runtime registry: no file to measure, so this id proves nothing`);
+      } else if (entry.rms <= 0.0005) {
+        failures.push(`${entry.assetId} rendered silence (rms ${entry.rms.toFixed(5)}, ${entry.frames} frames)`);
+      }
     }
     const near = probes.distance[0]?.rms ?? 0;
     const far = probes.distance[1]?.rms ?? 0;
