@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GROUND_KINDS, SURFACE_FOR_GROUND } from "@echo/gameplay";
+import { GROUND_KINDS, SURFACE_FOR_GROUND, surfaceForGround } from "@echo/gameplay";
 import { audioEventDefinition } from "@echo/shared-contracts";
 
 describe("ground kind to surface", () => {
@@ -13,5 +13,20 @@ describe("ground kind to surface", () => {
     // better failure because it is noticeable. This keeps it from happening at
     // all for a kind the renderer can actually return.
     expect(silent).toEqual([]);
+  });
+});
+
+describe("an unmapped ground kind fails instead of becoming sand", () => {
+  it("throws rather than defaulting", () => {
+    // The defect this replaces was `?? "sand"` at the call site: a ground kind
+    // nobody had decided about sounded like sand, which is a lie a player cannot
+    // see. A throw is a bug report.
+    expect(() => surfaceForGround("quicksand")).toThrow(/no surface for ground kind "quicksand"/);
+  });
+
+  it("still answers for every kind the renderer declares", () => {
+    for (const kind of GROUND_KINDS) {
+      expect(() => surfaceForGround(kind)).not.toThrow();
+    }
   });
 });

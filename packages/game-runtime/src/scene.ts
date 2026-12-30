@@ -33,9 +33,10 @@ import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/s
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
 import { createFootprintLayer } from "./visuals/footprints.js";
+import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
 import { buildRubble } from "./visuals/rubble.js";
 import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
-import type { SurfaceType } from "@echo/gameplay";
+import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
 import {
   adoptMaps,
@@ -440,13 +441,9 @@ export const buildScene = (
   // The four drawn surfaces, named for the footstep model. The camp's dusty
   // soil is sand under a foot: same grain, dry and walked over, and the library
   // has no separate soil step.
-  const SURFACE_NAMES: Readonly<Record<string, SurfaceType>> = {
-    ripples: "sand",
-    gravel: "gravel",
-    mud: "mud",
-    dust: "sand",
-  };
-  const surfaceUnder = (x: number, z: number): SurfaceType => SURFACE_NAMES[surfaceAt(x, z).kind] ?? "sand";
+  // The ground kind to the surface it sounds like, from the one exhaustive
+  // table. No default: an unmapped kind throws rather than quietly becoming sand.
+  const surfaceUnder = (x: number, z: number): SurfaceType => surfaceForGround(surfaceAt(x, z).kind);
 
   // A prop stands on whatever is under it: the pit floor inside the dig, the
   // plateau elsewhere. Defined before the ground so the clipmap can sample the
@@ -691,6 +688,19 @@ export const buildScene = (
             // a multiplier applied twice is a different number, not a bigger one.
             if (clothScaled.has(material)) continue;
             clothScaled.add(material);
+            // The tent canvas reads pale grey once it stops behaving as a metal,
+            // and the reason is its own albedo rather than anything the renderer
+            // does to it: the scan averages sRGB (0.550, 0.474, 0.351), a hue of
+            // 37 degrees at a saturation of 0.36, and in the composed frame the tent
+            // renders at (0.532, 0.463, 0.371) - essentially its albedo, with no
+            // specular wash to blame. Under a warm low sun and a tone curve that
+            // compresses chroma, a 0.36 saturation lands at 0.30 and reads neutral.
+            //
+            // So the fix is chroma at constant luminance: blue down 20%, red up 8%,
+            // which takes the albedo to (0.594, 0.474, 0.281) - saturation 0.53, hue
+            // 35 degrees, luminance 0.205 against the scan's 0.1995. It stays the
+            // mid-value cloth it is and stops being grey.
+            material.diffuse = new Color(1.08, 1.0, 0.8);
             material.diffuseMapTiling = new Vec2(material.diffuseMapTiling.x * scale, material.diffuseMapTiling.y * scale);
             material.normalMapTiling = new Vec2(material.normalMapTiling.x * scale, material.normalMapTiling.y * scale);
             material.glossMapTiling = new Vec2(material.glossMapTiling.x * scale, material.glossMapTiling.y * scale);
@@ -832,6 +842,24 @@ export const buildScene = (
   // Prints and dust come off the footstep event the player already fires, so the
   // marks appear wherever the player actually walks instead of where a script
   // guessed they would.
+  // The marks that were already there. The layer only ever drew where the player
+  // walked, and a still frame is the first second of a session, so no capture
+  // could ever show one. These are seeded from the level's own anchors, so they
+  // are in the ground whether or not anyone has walked on it.
+  const markSpec = GROUND_MARKS[level.manifest.levelId];
+  const marks = markSpec === undefined
+    ? { marks: [], unresolved: [] as readonly string[] }
+    : expandGroundMarks(
+        markSpec,
+        { entities: level.entities, structures: level.manifest.structures ?? [] },
+        { position: level.manifest.spawn.position },
+      );
+  if (marks.unresolved.length > 0) {
+    // An anchor that names nothing draws nothing and says nothing, which is the
+    // silent-wrong failure: the test in tests/unit/ground-marks.test.ts fails on
+    // it first, and this is the line that would have shown it in the field.
+    console.warn(`ground marks: ${marks.unresolved.length} anchor(s) name nothing: ${marks.unresolved.join(", ")}`);
+  }
   const footprints = createFootprintLayer({
     app,
     root,
@@ -839,6 +867,7 @@ export const buildScene = (
     camera,
     printMaterial: materials.footprint,
     dustMaterial: materials.dust,
+    seed: marks.marks,
   });
 
   // Post-processing belongs to the camera, not the scene. SSAO gives the

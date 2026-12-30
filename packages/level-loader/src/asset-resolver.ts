@@ -25,6 +25,10 @@ export interface ResolvedFileAsset extends ResolvedAssetCommon {
   /** Lighter copies of the same asset, resolved to fetchable URLs. */
   readonly lods?: readonly { readonly level: number; readonly url: string; readonly triangles?: number }[];
   readonly triangles?: number;
+  /** Measured size in metres, in the asset's own frame; absent means unmeasured. */
+  readonly bounds?: readonly [number, number, number];
+  /** The centre of `bounds` in the asset's frame. */
+  readonly boundsCentre?: readonly [number, number, number];
 }
 
 /**
@@ -164,6 +168,8 @@ export class AssetResolver {
       ...(entry.triangles === undefined ? {} : { triangles: entry.triangles }),
       ...(entry.shadowCaster === undefined ? {} : { shadowCaster: entry.shadowCaster }),
       ...(entry.albedoGrade === undefined ? {} : { albedoGrade: entry.albedoGrade }),
+      ...(entry.bounds === undefined ? {} : { bounds: entry.bounds }),
+      ...(entry.boundsCentre === undefined ? {} : { boundsCentre: entry.boundsCentre }),
     };
     return ok(resolved);
   }

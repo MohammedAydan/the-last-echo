@@ -7,7 +7,6 @@
  */
 import type { Application, Entity } from "playcanvas";
 import {
-  CollisionWorld,
   PlayerController,
   IDLE_INPUT,
   FIXED_STEP_SECONDS,
@@ -22,8 +21,9 @@ import {
 import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
-import { climbExit, temporaryAccess, wallColliders } from "@echo/support";
+import { climbExit } from "@echo/support";
 import { createPlayerBody, type PlayerBody } from "./visuals/player-body.js";
+import { buildPlayerWorld } from "./player/collision-world.js";
 
 /**
  * How the game is seen. First person is the game (the story bible calls it
@@ -107,35 +107,25 @@ export const createPlayerRuntime = (options: {
 }): PlayerRuntime => {
   const { app, canvas, level, camera, interactions, ground, surface } = options;
 
-  const authored = (level.manifest.colliders ?? []).map((collider) => ({
-    id: collider.id,
-    min: collider.min,
-    max: collider.max,
-    surface: collider.surface,
-  }));
-  // A cut is a hole with a floor and sides. The floor comes from the structure
-  // rectangle through the ground function; the sides are generated from the same
-  // rectangle here, so a new excavation cannot be dug without walls.
-  const walls = wallColliders(level.manifest.structures ?? []).map((box) => ({
-    id: box.id,
-    min: box.min,
-    max: box.max,
-    surface: "stone" as const,
-  }));
-  // A temporary way down into the excavation until the stone stairs land. It is
-  // generated from the level's own structure rectangle and it disappears on its
-  // own the moment the level contains the real stairs.
-  const access = temporaryAccess(level.manifest.structures ?? []).map((box) => ({
-    id: box.id,
-    min: box.min,
-    max: box.max,
-    surface: "stone" as const,
-  }));
-  // The colliders are obstacles: authored ones, the walls of every cut, and the
-  // temporary way in. What is under the feet when nothing is blocking is the
-  // ground, and it comes from the scene so the player walks on the same surface
-  // the props rest on.
-  const world = new CollisionWorld([...authored, ...walls, ...access], ground, surface);
+  // One place assembles the collision world, and the tests call the same
+  // function: a test world built by hand is a test that can disagree with the
+  // game and still pass.
+  const built = buildPlayerWorld({
+    structures: level.manifest.structures ?? [],
+    colliders: level.manifest.colliders ?? [],
+    props: level.entities.map((entity) => ({
+      id: entity.id,
+      assetId: entity.asset.assetId,
+      position: entity.position,
+      yaw: entity.yaw,
+      scale: entity.scale ?? 1,
+      ...(entity.asset.source !== "file" || entity.asset.bounds === undefined ? {} : { bounds: entity.asset.bounds }),
+      ...(entity.asset.source !== "file" || entity.asset.boundsCentre === undefined ? {} : { boundsCentre: entity.asset.boundsCentre }),
+    })),
+    ground,
+    ...(surface === undefined ? {} : { surface }),
+  });
+  const world = built.world;
 
   const interactables = level.entities
     .filter((entity) => entity.interactive && entity.interactionId !== undefined)
