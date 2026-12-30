@@ -106,10 +106,12 @@ export interface TerrainAssets {
 export interface TerrainOptions {
   /**
    * Colour variation at the scale of tens of metres, the same field the plateau
-   * carries. It rides in the far ground's vertex colour, so both sides of the
-   * join vary by the same mechanism and by the same amount: the plateau was
-   * multiplied by a 40 m field and the far ground was overlaying a 60 m texture,
-   * and "close" at a grazing angle reads as a line.
+   * carries, baked into a tile and multiplied per pixel from the detail slot.
+   *
+   * Per pixel and not per vertex, because this mesh's vertices are 107 m apart
+   * on its first ring: a vertex colour across that is a hundred metre ramp, and
+   * a hundred metre ramp beside the plateau's 40 m one is a visible line at the
+   * join. The texture does not care how far apart the vertices are.
    */
   readonly tone: (x: number, z: number) => number;
   /** World metres one repeat of the tone covers, so the bake tiles on the field's own period. */

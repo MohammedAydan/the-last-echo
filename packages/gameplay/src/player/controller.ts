@@ -12,6 +12,7 @@ import {
   GRAVITY,
   PLAYER_RADIUS,
   STEP_HEIGHT,
+  SLIDE_ACCELERATION,
   ACCELERATION,
   DECELERATION,
   MAX_PITCH,
@@ -24,6 +25,7 @@ import {
   type Stance,
 } from "./movement.js";
 import { sanitizePlayerSettings, type PlayerSettings } from "./settings.js";
+import type { Foot } from "./gait.js";
 
 export interface PlayerInput {
   readonly forward: number;
@@ -40,7 +42,31 @@ export const IDLE_INPUT: PlayerInput = { forward: 0, strafe: 0, jog: false, crou
 export interface FootstepEvent {
   readonly surface: SurfaceType;
   readonly noise: number;
+  /** Which foot landed. The audio contract only needs the surface; the figure
+   * needs the side, and one event should carry both or they will drift. */
+  readonly side: Foot;
+  /**
+   * Where the foot landed, not where the body is. A step 0.35 m to the left of
+   * the capsule centre is a step the listener hears in the wrong place.
+   */
   readonly position: readonly [number, number, number];
+  readonly eventId: string;
+}
+
+/**
+ * The footfall that ends a walk.
+ *
+ * A step that starts and never finishes is what makes a world feel mechanical:
+ * weight is sold by the stop, not by the step. The audio side already carries
+ * stop takes; nothing fired them, because the controller had no way to say "the
+ * player has come to rest". This is that event, in the same shape as a footstep
+ * so it travels the same path.
+ */
+export interface HaltEvent {
+  readonly surface: SurfaceType;
+  readonly position: readonly [number, number, number];
+  readonly side: Foot;
+  /** `audio.step.<surface>_stop`, the id the stop takes are registered under. */
   readonly eventId: string;
 }
 
@@ -63,6 +89,9 @@ export interface PlayerSnapshot {
   readonly stance: Stance;
   readonly speed: number;
   readonly onGround: boolean;
+  /** 0..1 through the current step; 0 is a foot plant. Drives the walk cycle. */
+  readonly phase: number;
+  readonly planted: Foot;
 }
 
 export class PlayerController {
@@ -83,6 +112,14 @@ export class PlayerController {
   private travelled = 0;
   private strideAccumulator = 0;
   private onGround = true;
+  /** The foot that planted last; it is the one the walk cycle starts from. */
+  private planted: Foot = "left";
+  /** Time since the last step, so an idle figure breathes instead of freezing. */
+  private sinceStep = 0;
+  /** True while the player is moving, so the change to rest can be noticed once. */
+  private wasMoving = false;
+  /** The footfall that ended the last walk, until something reads it. */
+  private pendingHalt: HaltEvent | null = null;
 
   constructor(options: {
     world: CollisionWorld;
@@ -116,6 +153,8 @@ export class PlayerController {
       stance: this.stance,
       speed: Math.hypot(this.velocityX, this.velocityZ),
       onGround: this.onGround,
+      phase: this.gaitPhase(),
+      planted: this.planted,
     };
   }
 
@@ -159,23 +198,100 @@ export class PlayerController {
       this.onGround = true;
     }
 
+    // A slope steeper than the player can stand on: gravity wins and the body
+    // slides down it. Without this, "walkable" would only be a word the ground
+    // was checked against, and a player who stepped onto a steep face would
+    // stand on it as if it were a floor.
+    if (this.onGround && !this.world.isWalkable(this.x, this.z)) {
+      const downhill = this.world.downhillAt(this.x, this.z);
+      if (downhill !== null) {
+        const slide = SLIDE_ACCELERATION * dt;
+        this.velocityX += downhill.x * slide;
+        this.velocityZ += downhill.z * slide;
+      }
+    }
+
     const speed = Math.hypot(this.velocityX, this.velocityZ);
     const distance = speed * dt;
     this.travelled += distance;
 
+    // Coming to rest. `speed > 0.25` is the same threshold the step itself uses,
+    // so the stop is the other end of the same condition rather than a second
+    // idea of what moving means.
+    if (this.wasMoving && speed <= 0.25) {
+      const surface = this.world.surfaceAt(this.x, this.z, this.y);
+      this.pendingHalt = {
+        surface,
+        position: this.footPosition(this.planted),
+        side: this.planted,
+        eventId: `audio.step.${surface}_stop`,
+      };
+    }
+    this.wasMoving = speed > 0.25;
+
     const stride = gait === "jog" ? STRIDE_JOG : STRIDE_WALK;
     this.strideAccumulator += distance;
+    this.sinceStep += dt;
     if (speed > 0.25 && this.strideAccumulator >= stride) {
       this.strideAccumulator -= stride;
-      const surface = this.world.surfaceAt(this.x, this.z);
+      this.sinceStep = 0;
+      const surface = this.world.surfaceAt(this.x, this.z, this.y);
+      const foot = this.planted;
+      // The step is taken on the foot that is about to land, and then the other
+      // foot is the next one: the cycle and the events are the same clock.
+      this.planted = foot === "left" ? "right" : "left";
       return {
         surface,
         noise: stepNoise(speed, this.stance),
-        position: [this.x, this.y, this.z],
+        side: foot,
+        position: this.footPosition(foot),
         eventId: footstepEvent(surface),
       };
     }
     return null;
+  }
+
+  /**
+   * Where the named foot is, in world space, at the instant it plants. The
+   * lateral offset is the hip's half-width rotated by the yaw; the forward
+   * offset is where a foot lands under a body that is moving.
+   */
+  private footPosition(foot: Foot): readonly [number, number, number] {
+    const lateral = (foot === "right" ? 1 : -1) * 0.11;
+    const rightX = Math.cos(this.yaw);
+    const rightZ = -Math.sin(this.yaw);
+    return [this.x + rightX * lateral, this.y, this.z + rightZ * lateral];
+  }
+
+  /**
+   * 0..1 through the current step. It is the stride accumulator itself rather
+   * than a separate timer, so the walk cycle cannot drift from the footsteps it
+   * is supposed to be making.
+   */
+  gaitPhase(): number {
+    const stride = this.speed() > 3.5 ? STRIDE_JOG : STRIDE_WALK;
+    return Math.max(0, Math.min(1, this.strideAccumulator / stride));
+  }
+
+  /** Takes the footfall that ended the last walk, if there is one. */
+  drainHalt(): HaltEvent | null {
+    const halt = this.pendingHalt;
+    this.pendingHalt = null;
+    return halt;
+  }
+
+  /** The foot that will plant at the end of this step. */
+  plantedFoot(): Foot {
+    return this.planted;
+  }
+
+  /** Seconds since the last footstep; the figure uses it to settle when idle. */
+  idleSeconds(): number {
+    return this.sinceStep;
+  }
+
+  private speed(): number {
+    return Math.hypot(this.velocityX, this.velocityZ);
   }
 
   /** Places the player without simulating movement. Used by capture tooling. */
@@ -234,13 +350,29 @@ export class PlayerController {
   }
 
   /**
+   * Whether the capsule may occupy a point at the current height.
+   *
+   * Two different questions, and they were one: a box in the way is an
+   * obstacle, and ground too steep to stand on is a wall the player cannot
+   * climb. The step height answers the first, the slope limit the second, and a
+   * single `blocked` call could only answer the first — which is why a face in
+   * the height field was as walkable as a floor.
+   */
+  private canEnter(x: number, z: number, height: number): boolean {
+    if (this.world.blocked(x, z, PLAYER_RADIUS, this.y, height)) return false;
+    if (this.world.isWalkable(x, z)) return true;
+    const destination = this.world.supportHeight(x, z, PLAYER_RADIUS, this.y + STEP_HEIGHT);
+    return destination <= this.y + 0.02;
+  }
+
+  /**
    * Axis-separated resolution: try X, then Z, then a single step-up. Moving into
    * a wall stops that axis and keeps the other, so the player slides along it
    * instead of sticking.
    */
   private moveWithCollision(dx: number, dz: number): void {
     const height = this.eyeHeight;
-    if (!this.world.blocked(this.x + dx, this.z, PLAYER_RADIUS, this.y, height)) {
+    if (this.canEnter(this.x + dx, this.z, height)) {
       this.x += dx;
     } else {
       const top = this.world.blockingTop(this.x + dx, this.z, PLAYER_RADIUS, this.y, height);
@@ -254,7 +386,7 @@ export class PlayerController {
         this.y = top;
       }
     }
-    if (!this.world.blocked(this.x, this.z + dz, PLAYER_RADIUS, this.y, height)) {
+    if (this.canEnter(this.x, this.z + dz, height)) {
       this.z += dz;
     } else {
       const top = this.world.blockingTop(this.x, this.z + dz, PLAYER_RADIUS, this.y, height);
