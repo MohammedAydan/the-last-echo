@@ -42,3 +42,24 @@ structure stops at about a metre: 3-10 cm carries 48% of the energy on the
 gravel side and 9% on the ripple side, 10-30 cm 31% and 38%, 30 cm-1 m 19% and
 44%, 1-3 m 2% and 9%, and above 3 m about 0.2%. That is the band this branch
 fills.
+
+## The beat question, measured rather than hoped
+
+Two ripple fields over the same ground at similar wavelengths beat at a period
+of metres, and that reads as a pattern in the sand. So the far set's own
+structure was measured instead of assumed: `farSandHeight` sampled at 256 over
+its 12 m tile, detrended, radially binned.
+
+    3.00-6.00 m   47% of the energy
+    1.50-3.00 m   50%
+    0.75-1.50 m    3%
+    below 0.75 m   0%
+
+It carries nothing below 0.75 m at all - a 4.7 cm texel cannot, and the field
+does not try. So the far set has no ripple in it, and the near ripple (10 cm)
+against it cannot beat at a visible scale: two fields at 0.1 m and 1.5 m beat
+at 10.7 cm, which is under a pixel from about 2 m out. The 8 to 13 m overlap is
+a blend of two different bands, not two copies of one.
+
+The beat that does exist is the far set against itself, at its 12 m and 44 m
+samples, and that is what the 3.7x ratio is for.
