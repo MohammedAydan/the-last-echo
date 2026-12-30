@@ -17,6 +17,7 @@
  * Run: pnpm build:library [--only=<substring>]
  */
 import { Document, NodeIO, type Node, type Texture } from "@gltf-transform/core";
+import { wrapResize } from "./tileable.js";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, join, prune, simplify, weld } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
@@ -187,20 +188,47 @@ const gradeAlbedo = async (
   };
 };
 
-/** Caps every embedded texture at `cap` pixels, re-encoding to JPEG. */
+/**
+ * Caps every embedded texture at `cap` pixels.
+ *
+ * Two things here are load-bearing for a tiled ground. The resize is
+ * **wrap-aware** (`tileable.ts`): a clamped filter averages each edge against a
+ * copy of itself, and the result tiles with a hard line every tile - which is
+ * exactly what the plateau's sand carried, on an asset that ships as a seamless
+ * ambientCG tile, so the seam was ours and not the scan's. And a normal map is
+ * encoded as **PNG**, because JPEG's 8-pixel DCT blocks do not wrap and put a
+ * second discontinuity on the map the eye actually reads.
+ */
 const resizeTextures = async (document: Document, cap: number): Promise<void> => {
+  const normalTextures = new Set(
+    document.getRoot().listMaterials().map((material) => material.getNormalTexture()).filter((texture) => texture !== null),
+  );
   for (const texture of document.getRoot().listTextures()) {
     const image = texture.getImage();
     if (!image) continue;
+    const isNormal = normalTextures.has(texture);
     const metadata = await sharp(Buffer.from(image)).metadata();
     const width = metadata.width ?? 0;
     const height = metadata.height ?? 0;
-    if (Math.max(width, height) <= cap) continue;
-    const resized = await sharp(Buffer.from(image))
-      .resize(cap, cap, { fit: "inside", kernel: "lanczos3" })
-      .jpeg({ quality: 92 })
-      .toBuffer();
-    texture.setImage(new Uint8Array(resized)).setMimeType("image/jpeg");
+    if (Math.max(width, height) <= cap) {
+      if (isNormal && texture.getMimeType() !== "image/png") {
+        const png = await sharp(Buffer.from(image)).png({ compressionLevel: 9 }).toBuffer();
+        texture.setImage(new Uint8Array(png)).setMimeType("image/png");
+      }
+      continue;
+    }
+    const encoded = width === height
+      ? await (async () => {
+          const raw = await sharp(Buffer.from(image)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+          const wrapped = wrapResize(
+            { width: raw.info.width, height: raw.info.height, pixels: new Uint8Array(raw.data) },
+            cap,
+          );
+          const pipeline = sharp(Buffer.from(wrapped.pixels), { raw: { width: cap, height: cap, channels: 4 } });
+          return isNormal ? pipeline.png({ compressionLevel: 9 }).toBuffer() : pipeline.jpeg({ quality: 92 }).toBuffer();
+        })()
+      : await sharp(Buffer.from(image)).resize(cap, cap, { fit: "inside", kernel: "lanczos3" }).jpeg({ quality: 92 }).toBuffer();
+    texture.setImage(new Uint8Array(encoded)).setMimeType(isNormal && width === height ? "image/png" : "image/jpeg");
   }
 };
 
