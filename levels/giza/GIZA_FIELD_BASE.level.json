@@ -1744,6 +1744,29 @@
       "yaw": 35,
       "scale": 1,
       "interactive": false
+    },
+    {
+      "id": "masonry_casing_lower",
+      "asset": "env.masonry.casing_block",
+      "position": [
+        12,
+        -2.636,
+        3.765
+      ],
+      "yaw": 0,
+      "scale": 1,
+      "interactive": false
+    },
+    {
+      "id": "masonry_casing_upper",
+      "asset": "env.masonry.casing_block",
+      "position": [
+        12,
+        -1.176,
+        3.043
+      ],
+      "yaw": 0,
+      "interactive": false
     }
   ],
   "structures": [

@@ -6,6 +6,7 @@ import {
   err,
   issue,
   ok,
+  type AssetId,
   type AssetRegistry,
   type ContractIssue,
   type Result,
@@ -17,6 +18,7 @@ import {
   type ResolvedLevel,
 } from "@echo/level-loader";
 import { knownStoryTriggerIds } from "@echo/narrative";
+import { generatedAssetIds } from "@echo/masonry";
 import type { InteractionRegistry } from "@echo/gameplay";
 
 export interface RuntimeData {
@@ -70,6 +72,10 @@ export const loadRuntimeData = async (options: LoadOptions): Promise<Result<Runt
 
   const loaded = loadLevel(levelRaw.value, {
     registry,
+    // The kit's pieces are built in code: no registry entry, no file to fetch.
+    // Validated against this set, an id the kit does not generate stays an error
+    // rather than an entity that silently never appears.
+    generatedAssets: generatedAssetIds() as readonly AssetId[],
     knownStoryTriggers: knownStoryTriggerIds,
     knownInteractions: options.interactions.ids(),
     ...(options.requireReadyAssets === undefined ? {} : { requireReadyAssets: options.requireReadyAssets }),

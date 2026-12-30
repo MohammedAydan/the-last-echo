@@ -1,3 +1,4 @@
+import { isKitPiece } from "@echo/masonry";
 import { describe, expect, it } from "vitest";
 import type { LevelManifest } from "@echo/shared-contracts";
 import { buildClipmapLevel, createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
@@ -62,6 +63,10 @@ const audit = (level: LevelManifest, place: (authoredY: number, support: number)
   for (const entity of level.entities ?? []) {
     const bounds = fixture.bounds[entity.asset];
     if (bounds === undefined) {
+      // A piece the kit builds in code has no file and no bounding box, and it is
+      // not a prop: the audit is about props resting on something. Asking for its
+      // model would fail forever, because there is deliberately nothing to find.
+      if (isKitPiece(entity.id)) continue;
       missing.push(`${entity.id}:${entity.asset}`);
       continue;
     }
@@ -202,6 +207,16 @@ describe("the ledge band of a cut", () => {
     expect(band!.covers(12, 4)).toBe(false); // out on the floor
     expect(band!.covers(12, 0.5)).toBe(false); // outside the opening
     expect(band!.covers(25, 7)).toBe(false); // outside the opening on the east
+  });
+
+  it("opens where the pit's stairs leave the plateau", () => {
+    // The band is solid ground at the rim, and a staircase cannot descend through
+    // solid ground. Where the pit's stairs run — the same z 3.75 to 5.45 the west
+    // wall is open at — the band has to be open too, or the player walks out over
+    // a shelf and falls off the end of it.
+    expect(band!.covers(3.5, 4.6)).toBe(false);
+    expect(band!.covers(3.5, 3.2)).toBe(true);
+    expect(band!.covers(3.5, 6.5)).toBe(true);
   });
 
   it("measures the ring from the floor the excavation actually lays", () => {

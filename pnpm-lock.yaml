@@ -309,6 +309,9 @@ importers:
       '@echo/level-loader':
         specifier: workspace:*
         version: link:../level-loader
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../masonry
       '@echo/material':
         specifier: workspace:*
         version: link:../material
@@ -464,6 +467,9 @@ importers:
         specifier: workspace:*
         version: link:../terrain
     devDependencies:
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../masonry
       typescript:
         specifier: 7.1.2
         version: 7.1.2
@@ -562,6 +568,9 @@ importers:
       '@echo/level-loader':
         specifier: workspace:*
         version: link:../../packages/level-loader
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../../packages/masonry
       '@echo/narrative':
         specifier: workspace:*
         version: link:../../packages/narrative

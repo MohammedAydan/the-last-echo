@@ -144,7 +144,19 @@ export const ledgeBandFor = (
       const [lx, lz] = localOf(floor, x, z);
       const inOpening = Math.abs(lx) <= halfX && Math.abs(lz) <= halfZ;
       const offFloor = Math.abs(lx) > floor.halfX || Math.abs(lz) > floor.halfZ;
-      return inOpening && offFloor;
+      // The band is solid ground at the rim, and a staircase cannot descend
+      // through solid ground. Where the pit's stairs leave the plateau the band
+      // has to be open, exactly as the wall it meets is open: the same gap, in
+      // the same place, or the stairs start under a shelf and the player walks
+      // out over them and falls into the hole the shelf ends at.
+      const inAccess =
+        floor.id === "pit_main" &&
+        floor.yaw === 0 &&
+        lx < -floor.halfX &&
+        lx >= -halfX &&
+        z > ACCESS_GAP.z0 &&
+        z < ACCESS_GAP.z1;
+      return inOpening && offFloor && !inAccess;
     },
     // The band is the rim: its surface is the plateau, sampled by the same relief
     // the plateau uses, so the two meet exactly where the opening starts.
@@ -330,8 +342,18 @@ export const wallColliders = (structures: readonly StructureSpec[], segment = 2)
  * fails if both exist at once: a temporary way in that survives the real one is
  * two ways in, which is how a level ends up with a staircase to nowhere.
  */
-export const temporaryAccess = (structures: readonly StructureSpec[]): readonly WallBox[] => {
-  const permanent = structures.some((spec) => /stairs?/i.test(spec.id) || /stairs?/i.test(String(spec.model ?? "")));
+export const temporaryAccess = (
+  structures: readonly StructureSpec[],
+  placed: readonly string[] = [],
+): readonly WallBox[] => {
+  // A structure is one way the real stairs can arrive. The other is a placed
+  // piece: the masonry kit's stairs are entities in the level, not structures, so
+  // a rule that only looked at structures would never fire and the temporary
+  // staircase would outlive the real one. Both paths are checked here, because a
+  // test that covers only one of them is how this survived.
+  const permanent =
+    placed.some((id) => /stairs?/i.test(id)) ||
+    structures.some((spec) => /stairs?/i.test(spec.id) || /stairs?/i.test(String(spec.model ?? "")));
   if (permanent) return [];
   const boxes: WallBox[] = [];
   for (const floor of cutFloors(structures)) {
