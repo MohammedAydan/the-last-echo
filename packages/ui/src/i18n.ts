@@ -76,8 +76,11 @@ export interface UiStrings {
   readonly recorderCaptured: string;
   readonly recorderPlaying: string;
   readonly version: string;
-  readonly session: string;
   readonly errorTitle: string;
+  readonly errorRuntime: string;
+  readonly errorValidation: string;
+  readonly errorRetry: string;
+  readonly session: string;
 }
 
 const AR: UiStrings = {
@@ -145,6 +148,9 @@ const AR: UiStrings = {
   recorderCaptured: "مسجّل",
   recorderPlaying: "بيشغّل",
   version: "نسخة",
+  errorRuntime: "المحرّك ما قدرش يبدأ",
+  errorValidation: "المستوى ما عدّاش التحقق",
+  errorRetry: "حاول تاني",
   session: "جلسة",
   errorTitle: "اللعبة ما قامتش",
 };
@@ -214,6 +220,9 @@ const EN: UiStrings = {
   recorderCaptured: "Captured",
   recorderPlaying: "Playing",
   version: "Build",
+  errorRuntime: "The runtime could not start",
+  errorValidation: "The level did not pass validation",
+  errorRetry: "Try again",
   session: "Session",
   errorTitle: "The game did not start",
 };

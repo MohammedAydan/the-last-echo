@@ -40,21 +40,21 @@ export const createLoadingScreen = (
   );
   const rail = createRail(doc, { indeterminate: true });
   rail.element.style.width = "min(34rem, 68vw)";
+  // No percentage and no build id. The runtime reports no progress - setLoading
+  // had no callers and a bar that never moves is worse than one that admits it
+  // is indeterminate - and the build marker is the string "dev" in every build,
+  // so it read as a version while being a placeholder.
   const step = el(doc, "div", "e-loading__step");
-  step.style.cssText = "display:flex; justify-content:space-between; width:min(34rem,68vw); gap:1rem;";
+  step.style.cssText = "display:flex; justify-content:center; width:min(34rem,68vw);";
   const stepLabel = el(doc, "span", "e-label", options.strings.loading);
-  const stepValue = el(doc, "span", "e-label e-num", "");
-  step.append(stepLabel, stepValue);
-  const foot = el(doc, "div", "e-label", `${options.strings.version} ${options.build}`);
-  foot.style.cssText = "position:absolute; inset-block-end:2rem; inset-inline-start:2rem; opacity:.5;";
-  wrap.append(mark, rail.element, step, foot);
+  step.append(stepLabel);
+  wrap.append(mark, rail.element, step);
   root.append(wrap);
 
   return {
     element: root,
     setStep: (label: string, progress: number | null) => {
       stepLabel.textContent = label;
-      stepValue.textContent = progress === null ? "" : `${Math.round(progress * 100)}%`;
       rail.set(progress);
     },
     dispose: () => root.remove(),
@@ -165,16 +165,16 @@ export const createPauseScreen = (
   const panel = createPanel(doc, { title: options.strings.paused, ticks: true });
   panel.element.style.cssText =
     "position:absolute; inset:0; margin:auto; width:min(24rem,80vw); height:fit-content;";
+  // No Restart: the level is mounted once at boot, so restarting is not a thing
+  // the runtime can do, and a menu row that silently resumes is a row that lies.
   const items: MenuItem[] = [
     { id: "resume", label: options.strings.resume },
     { id: "settings", label: options.strings.settings },
-    { id: "restart", label: options.strings.restart },
     { id: "title", label: options.strings.mainMenu },
   ];
   const menu = createMenu(doc, { items, onSelect: (id) => {
     if (id === "resume") options.onResume();
     else if (id === "settings") options.onSettings();
-    else if (id === "restart") options.onRestart();
     else options.onTitle();
   } });
   panel.body.append(menu.element);
@@ -241,7 +241,6 @@ export const createSettingsScreen = (
   const audio = el(doc, "div");
   audio.append(
     createSlider(doc, { label: strings.masterVolume, min: 0, max: 1, step: 0.05, value: values.master, format: percent, onInput: (v) => onChange({ master: v }) }).element,
-    createSlider(doc, { label: strings.footsteps, min: 0, max: 1, step: 0.05, value: values.footsteps, format: percent, onInput: (v) => onChange({ footsteps: v }) }).element,
     createSlider(doc, { label: strings.music, min: 0, max: 1, step: 0.05, value: values.music, format: percent, onInput: (v) => onChange({ music: v }) }).element,
   );
   const controls = el(doc, "div");
@@ -252,7 +251,7 @@ export const createSettingsScreen = (
   const iface = el(doc, "div");
   iface.append(
     createSlider(doc, { label: strings.uiScale, min: 0.8, max: 1.6, step: 0.05, value: values.uiScale, format: (v) => `${Math.round(v * 100)}%`, onInput: (v) => onChange({ uiScale: v }) }).element,
-    createSwitch(doc, { label: `${strings.language} — العربية`, checked: values.locale === "en", onChange: (v) => onChange({ locale: v ? "en" : "ar" }), onLabel: "English", offLabel: "العربية" }).element,
+    createSwitch(doc, { label: strings.language, checked: values.locale === "en", onChange: (v) => onChange({ locale: v ? "en" : "ar" }), onLabel: "English", offLabel: "العربية" }).element,
   );
   const access = el(doc, "div");
   access.append(
@@ -287,6 +286,43 @@ export const createSettingsScreen = (
     focus: () => undefined,
     dispose: () => root.remove(),
   };
+};
+
+/* ---- error ------------------------------------------------------------- */
+
+/**
+ * The screen a failed boot lands on.
+ *
+ * It was a legacy div with raw 20px type and hard-coded English, outside the
+ * design system and outside the string table, and the loading screen stayed
+ * behind it because the interface never left the loading state. This is the
+ * same panel as everything else, in the player's language, with the detail
+ * lines kept as they came because they are the report.
+ */
+export const createErrorScreen = (
+  doc: Document,
+  options: {
+    strings: UiStrings;
+    title: string;
+    lines: readonly string[];
+    onRetry: () => void;
+  },
+): Screen => {
+  const root = el(doc, "div", "e-layer e-layer--interactive");
+  root.append(scrim(doc));
+  const panel = createPanel(doc, { title: options.strings.errorTitle, ticks: true });
+  panel.element.style.cssText =
+    "position:absolute; inset:0; margin:auto; width:min(38rem,92vw); height:fit-content; max-height:88vh; overflow:auto;";
+  const heading = el(doc, "p", "e-label", options.title);
+  const list = el(doc, "ul");
+  list.style.cssText = "margin:.75rem 0 0; padding-inline-start:1.1rem; display:grid; gap:.35rem;";
+  for (const line of options.lines) list.append(el(doc, "li", "e-hud__line", line));
+  const footer = el(doc, "div");
+  footer.style.cssText = "display:flex; justify-content:flex-end; margin-block-start:1.25rem;";
+  footer.append(createButton(doc, { label: options.strings.errorRetry, variant: "primary", onClick: options.onRetry }));
+  panel.body.append(heading, list, footer);
+  root.append(panel.element);
+  return { element: root, dispose: () => root.remove() };
 };
 
 /* ---- HUD --------------------------------------------------------------- */
