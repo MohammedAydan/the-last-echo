@@ -25,6 +25,7 @@ interface ProbeMeasurement {
 }
 
 const main = async (): Promise<void> => {
+  const startedAt = Date.now();
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
   const { browser, page, consoleErrors } = await launch({
@@ -194,10 +195,32 @@ const main = async (): Promise<void> => {
       for (const failure of failures) console.error(`FAIL ${failure}`);
       process.exitCode = 1;
     }
+    // Always printed, pass or fail. A check that says nothing on success and
+    // nothing on a crash cannot be told apart from one that never ran, and this
+    // one exited 1 on main with no message at all.
+    const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
+    console.log(`AUDIO CHECK: ${failures.length === 0 ? "pass" : `fail (${failures.length})`} in ${elapsed}s`);
   } finally {
-    await browser.close();
+    // A browser that has already died rejects on close, and that rejection used
+    // to escape as an exit code with no message - which reads exactly like an
+    // assertion failure in the log.
+    try {
+      await browser.close();
+    } catch (error) {
+      console.error(`browser close failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
     server.stop();
   }
 };
 
-await main();
+// Two different meanings need two different numbers: 1 is "the check found
+// something", 2 is "the check itself died". Without this split a crash and a
+// failure are the same line in the log and every red run costs a re-run to
+// tell which one it is.
+try {
+  await main();
+} catch (error) {
+  console.error("CRASH the audio check died before it could report a result");
+  console.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+  process.exitCode = 2;
+}
