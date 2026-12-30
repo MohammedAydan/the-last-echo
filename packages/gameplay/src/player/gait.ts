@@ -90,21 +90,41 @@ export const LEG_LENGTH = THIGH_LENGTH + SHIN_LENGTH;
 export const CROUCH = { thigh: 1.54, knee: 2.62, ankle: 0.5 } as const;
 
 /**
- * Where the hands sit when the game is first person.
+ * Where the arms hang when the game is first person and the player is carrying
+ * nothing.
  *
- * The shipped camera has a 68 degree vertical field, so the bottom edge of the
- * view is 34 degrees below the eye, and a point `h` below the eye is only on
- * screen if it is at least 1.48 x h in front of it. Hanging at the sides, the
- * hands are 0.95 m below the eye and no distance forward at all, which is why
- * the player could see no part of their own body.
+ * The previous pose held the hands at chest height, 0.45 m in front of the eye
+ * and 0.25 m below it, to get them inside the view cone. It worked, and it read
+ * as holding your hands up: palms toward the camera, fingers splayed, and the
+ * two arms filling the bottom 42 percent of the frame. **A pose chosen to be
+ * visible is a pose chosen to be wrong**, because a person walking across a
+ * desert with empty hands does not hold them in front of their face.
  *
- * At a 53 degree shoulder and a 79 degree elbow the wrist lands 0.45 m in front
- * of the eye and 0.25 m below it: 29 degrees down, which is inside the cone with
- * five degrees of margin, and at the bottom of the frame where hands belong.
- * They are the same six meshes that were already being drawn; only the angles
- * changed, so this costs no draw calls.
+ * So these angles are the relaxed ones and the hands are out of frame when the
+ * player looks level, which is what looking level means:
+ *
+ * | joint | angle | what it gives |
+ * |---|---|---|
+ * | shoulder | 12.6 deg forward | the arm hangs, just ahead of the body |
+ * | elbow | 17 deg flexion | the soft bend a standing person's arm has |
+ * | wrist | 0.54 m below the shoulder | 0.77 m below the eye, 0.20 m forward |
+ *
+ * At 75 degrees below the eye the hands are well outside the 34 degree cone, so
+ * they are not on screen at level gaze — and they enter it as soon as the player
+ * looks down, which is the gesture that means "what am I standing on". The arms
+ * also swing with the walk, at 60 percent of the third-person amplitude, so they
+ * are alive at the edge of the frame rather than frozen.
+ *
+ * This is the honest reading of the geometry: with the eye at 1.70 m, a hand
+ * within 34 degrees of level is at least chest high, and a hand at chest height
+ * with nothing in it is a hand held up. The alternative — hands in frame while
+ * walking — needs something in them, which is the recorder, and that is a
+ * different job with a different pose.
  */
-export const FIRST_PERSON_HOLD = { shoulder: 0.925, elbow: 1.38 } as const;
+export const FIRST_PERSON_REST = { shoulder: 0.22, elbow: 0.3 } as const;
+
+/** How much of the walk's arm swing survives in first person. */
+export const FIRST_PERSON_SWING = 0.6;
 
 /** The upper arm and forearm lengths the hold is solved from, in metres. */
 export const UPPER_ARM = 0.32;
@@ -118,17 +138,21 @@ export const wristOffset = (shoulder: number, elbow: number): { down: number; fo
 });
 
 /**
- * The pose with the arms brought into a first-person hold.
+ * The pose with the arms in their first-person rest.
  *
- * Applied only in first person: in third person the arms belong at the sides,
- * swinging with the walk.
+ * The walk's swing is kept, scaled down: a first-person figure whose arms are
+ * pinned looks like a mannequin, and one whose arms swing at the full
+ * third-person amplitude sweeps through the bottom of the frame.
+ *
+ * Applied only in first person; in third person the arms hang and swing as the
+ * walk poses them.
  */
 export const firstPersonArms = (pose: JointPose): JointPose => ({
   ...pose,
-  leftShoulder: FIRST_PERSON_HOLD.shoulder,
-  leftElbow: FIRST_PERSON_HOLD.elbow,
-  rightShoulder: FIRST_PERSON_HOLD.shoulder,
-  rightElbow: FIRST_PERSON_HOLD.elbow,
+  leftShoulder: FIRST_PERSON_REST.shoulder + pose.leftShoulder * FIRST_PERSON_SWING,
+  leftElbow: FIRST_PERSON_REST.elbow + Math.max(0, pose.leftElbow - ELBOW_BASE.walk) * FIRST_PERSON_SWING,
+  rightShoulder: FIRST_PERSON_REST.shoulder + pose.rightShoulder * FIRST_PERSON_SWING,
+  rightElbow: FIRST_PERSON_REST.elbow + Math.max(0, pose.rightElbow - ELBOW_BASE.walk) * FIRST_PERSON_SWING,
 });
 export const TORSO_LEAN = { walk: 0.05, jog: 0.16 } as const;
 
