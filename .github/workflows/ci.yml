@@ -44,6 +44,13 @@ jobs:
       - name: glTF validation (Khronos validator)
         run: pnpm validate:gltf
 
+      # The LOD chain and the triangle budget were audited only when someone
+      # remembered to run this: it measures each mesh's simplification floor and
+      # fails anything that cannot reach its budget. The checks were right and
+      # never ran, which is the same as not having them.
+      - name: Library audit (LOD chain and triangle budget)
+        run: pnpm audit:library
+
       - name: Production web build
         run: pnpm build
 
@@ -75,6 +82,15 @@ jobs:
       - name: The desktop bundle boots with its level and assets
         run: pnpm check:desktop-bundle
 
+      # The baked levels are derived, so they are not committed. That makes their
+      # absence from the artifact a silent failure: the runtime fetches a file
+      # nothing produced and the screen stays blank with no error. Bake, then assert.
+      - name: Bake the levels
+        run: pnpm bake:levels
+
+      - name: The artifact carries the baked levels
+        run: pnpm check:bake
+
       - name: Upload runtime build
         uses: actions/upload-artifact@v4
         with:
@@ -83,10 +99,17 @@ jobs:
           retention-days: 14
 
   # Windows packaging cannot run on a Linux runner. This is the only place a
-  # Windows build can be produced, so it runs for every pull request and on
-  # demand. It is the slow job; if it is red, the reason is in its log.
+  # Windows build can be produced, and it takes nine to eleven minutes, so it is
+  # off the pull-request path on purpose: it runs on main after a merge, where a
+  # break is visible in the main history, and on demand before a release. Its
+  # own concurrency group means a second merge does not cancel it, because a
+  # cancelled run is a break nobody sees.
   package-windows:
     name: Tauri Windows bundle
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    concurrency:
+      group: windows-bundle-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: windows-latest
     # The Rust build takes nine to eleven minutes on a shared Windows runner.
     # The job had no cap at all, so a build that hung would sit there for the

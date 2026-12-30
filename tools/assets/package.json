@@ -4,7 +4,14 @@
   "private": true,
   "type": "module",
   "description": "CLI: glTF validation, licence audit, pipeline probe asset generation.",
-  "scripts": { "typecheck": "tsc -b" },
-  "dependencies": { "@echo/shared-contracts": "workspace:*" },
-  "devDependencies": { "typescript": "7.1.2" }
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@echo/shared-contracts": "workspace:*",
+    "@echo/assets": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
 }

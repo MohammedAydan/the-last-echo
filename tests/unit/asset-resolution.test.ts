@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AssetResolver, toRuntimeUrl } from "@echo/level-loader";
+import { AssetResolver, requireFile, toRuntimeUrl } from "@echo/level-loader";
 import type { AssetId, AssetRegistry } from "@echo/shared-contracts";
 import { loadRegistry } from "../helpers/repo.js";
 
@@ -79,5 +79,54 @@ describe("asset id resolution", () => {
   it("rejects an unsupported extension", () => {
     const result = toRuntimeUrl("assets/runtime/test/probe.exe");
     expect(result.ok).toBe(false);
+  });
+});
+
+describe("assets built in code", () => {
+  const GENERATED = ["env.masonry.casing_block" as AssetId];
+
+  it("resolves a declared generated id without a registry entry or a url", () => {
+    const resolver = new AssetResolver(registryWith("assets/runtime/prop/generator_small.glb"), GENERATED);
+    const resolved = resolver.resolve("env.masonry.casing_block" as AssetId);
+    expect(resolved.ok).toBe(true);
+    if (!resolved.ok) return;
+    expect(resolved.value.source).toBe("generated");
+    expect(resolved.value.status).toBe("ready");
+    // The namespace comes off the id, not from a list written here.
+    expect(resolved.value.kind).toBe("env");
+    expect("url" in resolved.value).toBe(false);
+  });
+
+  // The red proof. A near miss is not a generated asset: it resolves exactly as
+  // it would have without the set, which is an unknown-asset failure. A prefix
+  // rule would have accepted `env.masonry.casing_blockk` and drawn nothing.
+  it("still fails a near-miss id as an unknown asset", () => {
+    const resolver = new AssetResolver(registryWith("assets/runtime/prop/generator_small.glb"), GENERATED);
+    const resolved = resolver.resolve("env.masonry.casing_blockk" as AssetId);
+    expect(resolved.ok).toBe(false);
+    if (resolved.ok) return;
+    expect(resolved.error.code).toBe("asset.unknown");
+    // And the same id without the set injected is unknown too: the set is the
+    // only thing that makes it valid, which is what makes it a declaration.
+    const bare = new AssetResolver(registryWith("assets/runtime/prop/generator_small.glb"));
+    const bareResolved = bare.resolve("env.masonry.casing_block" as AssetId);
+    expect(bareResolved.ok).toBe(false);
+  });
+
+  it("resolves a registered asset to a file asset, not a generated one", () => {
+    const resolver = new AssetResolver(registryWith("assets/runtime/prop/generator_small.glb"), GENERATED);
+    const resolved = resolver.resolve("prop.generator.small" as AssetId);
+    expect(resolved.ok).toBe(true);
+    if (!resolved.ok) return;
+    expect(resolved.value.source).toBe("file");
+    if (resolved.value.source !== "file") return;
+    expect(resolved.value.url).toBe("./assets/runtime/prop/generator_small.glb");
+  });
+
+  it("refuses to hand a url for a generated asset", () => {
+    const resolver = new AssetResolver(registryWith("assets/runtime/prop/generator_small.glb"), GENERATED);
+    const resolved = resolver.resolve("env.masonry.casing_block" as AssetId);
+    if (!resolved.ok) throw new Error("expected a generated asset");
+    expect(() => requireFile(resolved.value)).toThrow(/generated in code and has no file/);
   });
 });

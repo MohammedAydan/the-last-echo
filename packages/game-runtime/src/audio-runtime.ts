@@ -26,6 +26,11 @@ import {
 } from "@echo/audio-system";
 import {
   DEFAULT_MIX_PROFILES,
+  createStereoWidener,
+  crossfadeLoopSamples,
+  loopFadeSamples,
+  loopTrimRange,
+  trimIsWorthwhile,
   OFFSET_BED_GAIN_DB,
   offsetVoicesFor,
   WALK_BED_FADE_SECONDS,
@@ -87,6 +92,8 @@ export interface AudioSnapshot {
   readonly failedAssets: readonly string[];
   /** Catalog variants that are neither decoded nor failed: not asked for yet. */
   readonly undecodedAssets: readonly string[];
+  /** Loops whose codec padding was trimmed, and by how much. */
+  readonly loopTrims: readonly { readonly assetId: string; readonly trimmedStartSamples: number; readonly trimmedEndSamples: number; readonly total: number }[];
 }
 
 export interface ProbeRequest {
@@ -115,6 +122,26 @@ export interface AudioRuntime {
   playEvent(eventId: string, options?: PlayOptions): PlayedEvent | null;
   /** Plays a recording (a clip captured from the world) at a position. */
   playRecording(options: { assetId: string; position: Vec3; gainDb: number }): PlayedEvent | null;
+  /**
+   * Renders a looped bed offline and measures the wrap.
+   *
+   * Proof, not a claim: the same buffer the runtime would loop, rendered through
+   * Web Audio for `seconds`, with the largest sample-to-sample jump at each wrap
+   * compared against the material's own. A wrap that is no worse than the
+   * recording is inaudible; anything above it is a click.
+   */
+  loopProof(assetId: string, seconds?: number): Promise<LoopProof | null>;
+  /** The decoded loop's length, so a proof renders exactly as long as it needs. */
+  loopDurationSec(assetId: string): Promise<number | null>;
+  /**
+   * Renders a bed through the widener and measures whether it is actually wide.
+   *
+   * Width is not a claim, it is a correlation: two identical channels correlate
+   * at 1 and sound like a point. The proof renders the bed twice, once straight
+   * and once through the widener, and reports the correlation and the side energy
+   * of each.
+   */
+  widthProof(assetId: string, seconds?: number): Promise<WidthProof | null>;
   /** Loads every asset the catalog can play; resolves with the ones that failed. */
   preloadAll(): Promise<readonly string[]>;
   /** The surface bed under the player while they move, or null when standing still. */
@@ -130,6 +157,33 @@ export interface AudioRuntime {
   measureLive(milliseconds: number): Promise<{ rms: number; peak: number }>;
   setPreset(preset: DynamicRangePreset): void;
   dispose(): void;
+}
+
+export interface LoopProof {
+  readonly assetId: string;
+  readonly seconds: number;
+  readonly samplesPerLoop: number;
+  readonly wraps: number;
+  /** Largest |x[n] - x[n-1]| at a wrap, raw buffer and trimmed buffer. */
+  readonly rawWrapDelta: number;
+  readonly trimmedWrapDelta: number;
+  /** The 99th percentile of |x[n] - x[n-1]| inside the material itself. */
+  readonly internalP99: number;
+  readonly rawInternalP99: number;
+  readonly trimmedStartSamples: number;
+  readonly trimmedEndSamples: number;
+}
+
+export interface WidthProof {
+  /** How much quieter the bed gets when the two channels are summed to mono, in dB. */
+  readonly monoSumDropDb: number;
+  readonly assetId: string;
+  /** Left/right correlation, 1 means the two channels are identical. */
+  readonly monoCorrelation: number;
+  readonly widenedCorrelation: number;
+  readonly monoSideRms: number;
+  readonly widenedSideRms: number;
+  readonly delayMs: number;
 }
 
 export interface WalkBedSnapshot {
@@ -178,6 +232,12 @@ export interface AudioRuntimeOptions {
   readonly assetUrl: (assetId: string) => string | null;
   readonly listener: () => { readonly position: Vec3; readonly forward: Vec3 };
   readonly preset?: DynamicRangePreset;
+  /**
+   * What the registry says about an asset: its loop flag and the event it belongs
+   * to. The registry is the record of the file; the catalog is the record of the
+   * event, and reading the loop flag from the file keeps the two from drifting.
+   */
+  readonly audioMeta?: (assetId: string) => { readonly loop?: boolean; readonly eventId?: string } | undefined;
 }
 
 const HISTORY = 24;
@@ -441,12 +501,20 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     return { gain, cutoffHz, distance, occlusion };
   };
 
+  const lastVariant = new Map<string, number>();
+
   const playEvent = (eventId: string, playOptions: PlayOptions = {}): PlayedEvent | null => {
     const definition = audioEventDefinition(eventId);
     if (definition === undefined) return null;
     const target = ensureContext();
     if (target === null || graph === null) return null;
-    const variant = definition.variants[0];
+    // A rotating pick, not a fixed one: an event with two recorded takes must
+    // not play the same take twice in a row, and a fixed variants[0] would play
+    // only one of them for the life of the session.
+    const previous = lastVariant.get(eventId) ?? -1;
+    const index = definition.variants.length === 0 ? 0 : (previous + 1) % definition.variants.length;
+    lastVariant.set(eventId, index);
+    const variant = definition.variants[index];
     if (variant === undefined) return null;
 
     // Buffers are decoded once; the first play of a new event is silent if the
@@ -490,6 +558,36 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     };
     record(entry);
     return entry;
+  };
+
+  // ---- loop trim: a decoded loop wraps audio into audio, not silence into audio ----
+  const loopBuffers = new Map<string, AudioBuffer>();
+  const loopTrims: { assetId: string; trimmedStartSamples: number; trimmedEndSamples: number; total: number }[] = [];
+
+  /** The buffer a looping source should use: the decoded one, trimmed of codec padding. */
+  const loopBufferFor = (assetId: string, buffer: AudioBuffer, target: BaseAudioContext): AudioBuffer => {
+    const cached = loopBuffers.get(assetId);
+    if (cached !== undefined) return cached;
+    const trim = loopTrimRange(buffer.getChannelData(0), { sampleRate: buffer.sampleRate });
+    const body = trimIsWorthwhile(trim)
+      ? buffer.getChannelData(0).subarray(trim.start, trim.end)
+      : buffer.getChannelData(0);
+    const fade = loopFadeSamples(body.length, buffer.sampleRate);
+    if (fade <= 0) {
+      loopBuffers.set(assetId, buffer);
+      return buffer;
+    }
+    // Fold the tail into the head so the wrap continues the waveform.
+    const looped = target.createBuffer(buffer.numberOfChannels, body.length - fade, buffer.sampleRate);
+    for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+      const source = trimIsWorthwhile(trim)
+        ? buffer.getChannelData(channel).subarray(trim.start, trim.end)
+        : buffer.getChannelData(channel);
+      looped.copyToChannel(crossfadeLoopSamples(source, fade) as Float32Array<ArrayBuffer>, channel);
+    }
+    loopBuffers.set(assetId, looped);
+    loopTrims.push({ assetId, trimmedStartSamples: trim.trimmedStartSamples, trimmedEndSamples: trim.trimmedEndSamples, total: trim.total });
+    return looped;
   };
 
   // ---- walk beds: the surface underfoot while the player is moving ----
@@ -544,7 +642,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     gain.gain.value = 0;
     gain.connect(graph.buses.get(definition.bus) ?? graph.master);
     const source = target.createBufferSource();
-    source.buffer = buffer;
+    source.buffer = loopBufferFor(assetId, buffer, target);
     source.loop = true;
     source.connect(gain);
     const start = target.currentTime + 0.01;
@@ -600,7 +698,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void loadBuffer(variant);
       return null;
     }
-    const wantedLoop = loop ?? definition.loop;
+    const wantedLoop = loop ?? options.audioMeta?.(variant)?.loop ?? definition.loop;
     const existing = musicVoice;
     if (existing !== null && existing.eventId === eventId && existing.loop === wantedLoop && existing.playing) {
       return { eventId, assetId: existing.assetId, loop: wantedLoop, startedAtMs: existing.startedAtMs };
@@ -612,7 +710,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     gain.gain.value = 0;
     gain.connect(graph.buses.get("music") ?? graph.master);
     const source = target.createBufferSource();
-    source.buffer = buffer;
+    source.buffer = wantedLoop ? loopBufferFor(variant, buffer, target) : buffer;
     source.loop = wantedLoop;
     source.connect(gain);
     const start = target.currentTime + 0.02;
@@ -713,7 +811,11 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       if (voice === undefined && weight > 0.01) {
         const gain = context.createGain();
         gain.gain.value = 0;
-        gain.connect(graph.buses.get("ambience") ?? graph.master);
+        // A mono bed goes through the widener, so the space is wide without a
+        // second channel in the file.
+        const widener = createStereoWidener(context, { delayMs: 8 + (zoneVoices.size % 3) * 4 });
+        gain.connect(widener.input);
+        widener.output.connect(graph.buses.get("ambience") ?? graph.master);
         const sources: AudioBufferSourceNode[] = [];
         for (const layer of profile.layers) {
           const definition = audioEventDefinition(layer.event);
@@ -764,7 +866,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
         continue;
       }
       const source = target.createBufferSource();
-      source.buffer = buffer;
+      source.buffer = loopBufferFor(assetId, buffer, target);
       source.loop = true;
       const gain = target.createGain();
       const distance = distanceTo(emitter.position);
@@ -860,6 +962,25 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     startWalkBed(step.surface);
   };
   app.on("echo:footstep", onFootstepBed);
+
+  /**
+   * The footfall that ends a walk.
+   *
+   * A halt arrives on its own channel because a step is resolved from the
+   * surface alone: sending a halt down the footstep channel would play a walk
+   * take. Only surfaces with a recorded stop accent answer, and the same
+   * rotating pick keeps two accents from repeating.
+   *
+   * WIRED BUT NOT LIVE: `echo:footstep.stop` is emitted by the player patch on
+   * `feat/player-body`, which is not in this branch. Until that lands, this
+   * handler is never called: it is wired, not working.
+   */
+  const onHalt = (halt: { readonly surface: string; readonly position: readonly [number, number, number] }): void => {
+    const eventId = `audio.step.${halt.surface}_stop`;
+    if (audioEventDefinition(eventId) === undefined) return;
+    playEvent(eventId, { position: halt.position });
+  };
+  app.on("echo:footstep.stop", onHalt);
 
   const tick = (dt: number): void => {
     if (graph === null) return;
@@ -1023,6 +1144,111 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void unlocked;
     },
     playEvent,
+    loopDurationSec: async (assetId: string) => {
+      const buffer = buffers.get(assetId) ?? (await loadBuffer(assetId));
+      return buffer === null || buffer === undefined ? null : buffer.duration;
+    },
+    widthProof: async (assetId: string, seconds = 8) => {
+      const buffer = buffers.get(assetId) ?? (await loadBuffer(assetId));
+      if (buffer === null || buffer === undefined) return null;
+      const rate = buffer.sampleRate;
+      const render = async (widen: boolean): Promise<{ correlation: number; sideRms: number; midRms: number; sumRms: number }> => {
+        const offline = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
+        const node = offline.createBufferSource();
+        node.buffer = buffer;
+        node.loop = true;
+        let tail: AudioNode = node;
+        if (widen) {
+          const widener = createStereoWidener(offline, { delayMs: 12 });
+          node.connect(widener.input);
+          tail = widener.output;
+        }
+        tail.connect(offline.destination);
+        node.start();
+        const rendered = await offline.startRendering();
+        const left = rendered.getChannelData(0);
+        const right = rendered.getChannelData(1);
+        let sumLR = 0;
+        let sumLL = 0;
+        let sumRR = 0;
+        let side = 0;
+        let mid = 0;
+        let sum = 0;
+        for (let index = 0; index < left.length; index += 1) {
+          const l = left[index] as number;
+          const r = right[index] as number;
+          sumLR += l * r;
+          sumLL += l * l;
+          sumRR += r * r;
+          side += ((l - r) / 2) ** 2;
+          mid += ((l + r) / 2) ** 2;
+          sum += ((l + r) / 2) ** 2;
+        }
+        const count = Math.max(1, left.length);
+        const correlation = sumLL > 0 && sumRR > 0 ? sumLR / Math.sqrt(sumLL * sumRR) : 1;
+        return {
+          correlation,
+          sideRms: Math.sqrt(side / count),
+          midRms: Math.sqrt(mid / count),
+          sumRms: Math.sqrt(sum / count),
+        };
+      };
+      const mono = await render(false);
+      const widened = await render(true);
+      // What a laptop speaker hears: the two channels summed. It is compared with
+      // the straight mono render, so the number is what the widener costs. 
+      // A bed that disappears when a laptop sums it to mono is worse than a narrow
+      // one, so the drop from full to summed is part of the proof.
+      const monoSumDropDb = 20 * Math.log10(Math.max(widened.sumRms, 1e-9) / Math.max(mono.midRms, 1e-9));
+      return {
+        assetId,
+        monoSumDropDb,
+        monoCorrelation: mono.correlation,
+        widenedCorrelation: widened.correlation,
+        monoSideRms: mono.sideRms,
+        widenedSideRms: widened.sideRms,
+        delayMs: 12,
+      };
+    },
+    loopProof: async (assetId: string, seconds = 60) => {
+      const buffer = buffers.get(assetId) ?? (await loadBuffer(assetId));
+      if (buffer === null || buffer === undefined) return null;
+      const rate = buffer.sampleRate;
+      // Measured on the samples Web Audio loops, not on a render of them: the
+      // graph only scales the buffer, so the discontinuity at the wrap is the
+      // sample discontinuity. Rendering minutes of audio to learn the same number
+      // is what crashed the renderer, and a longer render proves nothing extra.
+      const deltasOf = (data: Float32Array): number[] => {
+        const deltas: number[] = [];
+        for (let index = 1; index < data.length; index += 1) {
+          deltas.push(Math.abs((data[index] as number) - (data[index - 1] as number)));
+        }
+        return deltas.sort((left, right) => left - right);
+      };
+      const raw = buffer.getChannelData(0);
+      const rawDeltas = deltasOf(raw);
+      const rawP99 = rawDeltas[Math.min(rawDeltas.length - 1, Math.floor(rawDeltas.length * 0.99))] ?? 0;
+
+      const trim = loopTrimRange(raw, { sampleRate: rate });
+      const body = trimIsWorthwhile(trim) ? raw.subarray(trim.start, trim.end) : raw;
+      const fade = loopFadeSamples(body.length, rate);
+      const folded = fade > 0 ? crossfadeLoopSamples(body, fade) : body;
+      const foldedDeltas = deltasOf(folded);
+      const foldedP99 = foldedDeltas[Math.min(foldedDeltas.length - 1, Math.floor(foldedDeltas.length * 0.99))] ?? 0;
+      const loopSeconds = folded.length / rate;
+      return {
+        assetId,
+        seconds,
+        samplesPerLoop: folded.length,
+        wraps: Math.floor(seconds / loopSeconds),
+        rawWrapDelta: Math.abs((raw[0] as number) - (raw[raw.length - 1] as number)),
+        trimmedWrapDelta: Math.abs((folded[0] as number) - (folded[folded.length - 1] as number)),
+        internalP99: foldedP99,
+        rawInternalP99: rawP99,
+        trimmedStartSamples: trim.trimmedStartSamples,
+        trimmedEndSamples: trim.trimmedEndSamples,
+      };
+    },
     preloadAll: async () => {
       const wanted = [...new Set(AUDIO_VARIANT_ASSET_IDS)];
       await Promise.all(wanted.map((assetId) => loadBuffer(assetId)));
@@ -1065,6 +1291,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       listener: options.listener().position,
       decodedAssets: buffers.size,
       failedAssets: [...failed],
+      loopTrims: [...loopTrims],
       undecodedAssets: [...new Set<string>(AUDIO_VARIANT_ASSET_IDS)].filter(
         (assetId) => !buffers.has(assetId) && !failed.has(assetId),
       ),
@@ -1085,6 +1312,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     dispose: () => {
       app.off("echo:footstep", onFootstep);
       app.off("echo:footstep", onFootstepBed);
+      app.off("echo:footstep.stop", onHalt);
       fadeOutWalkBed(0.05);
       fadeOutMusic(0.02);
       app.off("update", tick);

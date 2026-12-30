@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadLevel } from "@echo/level-loader";
 import { knownStoryTriggerIds } from "@echo/narrative";
-import { createPhase0Interactions } from "@echo/gameplay";
+import { createDefaultInteractions } from "@echo/gameplay";
 import { clone, loadGizaLevel, loadRegistry } from "../helpers/repo.js";
 
 /**
@@ -13,7 +13,7 @@ import { clone, loadGizaLevel, loadRegistry } from "../helpers/repo.js";
 const context = (registry = loadRegistry()) => ({
   registry,
   knownStoryTriggers: knownStoryTriggerIds,
-  knownInteractions: createPhase0Interactions().ids(),
+  knownInteractions: createDefaultInteractions().ids(),
 });
 
 type Mutable = Record<string, unknown>;

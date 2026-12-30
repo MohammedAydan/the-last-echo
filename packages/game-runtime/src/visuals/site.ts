@@ -5,12 +5,26 @@
  * shadows, air that thickens toward the horizon so sky and ground meet in haze
  * instead of a hard line, and ground geometry that can have holes in it.
  */
-import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
-import { createTexture, fbm } from "./textures.js";
+// FOG_EXP2 is gone with the fog itself: the air is solved in `atmosphere.ts`
+// from the sky's own horizon band, and this file no longer sets it.
+import { BLEND_ADDITIVE, Color, Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
+import { createRelief, type Cut } from "@echo/terrain";
+import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
+import { isTwoSetGround, setSurfaceMetres } from "./materials.js";
+import { groundMacroTone } from "./ground-tone.js";
 
 export const SUN_AZIMUTH_DEG = 14;
 export const SUN_ELEVATION_DEG = 22;
+/**
+ * How far the sun's shadow map reaches, in metres.
+ *
+ * Exported because it is an invariant, not a taste: the caster budget in
+ * `boot.ts` decides which objects pay for a shadow draw, and a budget that
+ * reaches further than the map is paying for draws the map has no pixels to
+ * show. The two numbers are one number, so they are one constant.
+ */
+export const SUN_SHADOW_DISTANCE = 32;
 // The haze takes the dust colour measured from aarfontein_sunrise one degree
 // above the horizon on the anti-sun side, #c4a898, converted to linear because
 // that is the space the fog and the clear colour are applied in. The sun side
@@ -174,7 +188,7 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     // only source: it is the key, not the whole exposure.
     intensity: 1.05,
     castShadows: true,
-    shadowDistance: 32,
+    shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
     shadowType: SHADOW_PCF3,
     // shadowBias is in normalised depth, so it scales with the shadow camera's
@@ -183,7 +197,16 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     shadowBias: 0.2,
     normalOffsetBias: 0.05,
   });
-  sun.setEulerAngles(-SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
+  // PlayCanvas aims a directional light along its node's -Y, not its -Z: the
+  // renderer takes the world matrix's Y column and negates it
+  // (`wtm.getY(directional._direction).mulScalar(-1)` in the engine). Aiming
+  // this node with the sun's elevation as a pitch therefore put the light at
+  // 90 - elevation, which is 68 degrees above the horizon instead of 22: the
+  // scene was lit from almost overhead, the sky's own sun disc sat where the
+  // light was not, and no shadow ever fell where the sun said it should. The
+  // pitch that puts -Y along the sun is 90 - elevation, and the azimuth is
+  // unchanged because it is a rotation about the axis the engine reads.
+  sun.setEulerAngles(90 - SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
   sun.setLocalPosition(0, 40, 0);
   parent.addChild(sun);
 
@@ -194,19 +217,16 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     intensity: 0.12,
     castShadows: false,
   });
-  fill.setEulerAngles(-38, SUN_AZIMUTH_DEG + 165, 0);
+  // The same convention as the sun above: a directional light points along its
+  // node's -Y, so the pitch is 90 minus the elevation it should have. At -38 it
+  // was sitting at 52 degrees instead of 38, which is a fill from closer to
+  // overhead than intended.
+  fill.setEulerAngles(90 - 38, SUN_AZIMUTH_DEG + 165, 0);
   parent.addChild(fill);
 
-  const fog = app.scene.fog;
-  // Linear fog with a start and an end, not an exponential curve. The plateau
-  // is a flat slab 800 m long and the ground beyond it is real relief: with a
-  // curve, the join between them stays visible for hundreds of metres because
-  // the fog only becomes total somewhere past the far clip. A linear ramp that
-  // is complete at 350 m dissolves the join before the eye can find it.
-  fog.type = FOG_EXP2;
-  fog.color = HORIZON_COLOUR;
-  fog.density = 0.0019;
-
+  // The air is not set here any more: it is solved from the sky's own horizon
+  // band in `visuals/atmosphere.ts`, because a fog colour that was remembered
+  // instead of measured is what put a warm wall under a cool sky.
   return {
     sun,
     dispose: () => {
@@ -216,20 +236,6 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   };
 };
 
-export interface Cut {
-  readonly x0: number;
-  readonly x1: number;
-  readonly z0: number;
-  readonly z1: number;
-}
-
-/**
- * Broad, slow variation in the sand's value, sampled per ground slab. Texture
- * tiling cannot supply this: a four metre tile is fully mip-blurred by fifteen
- * metres, which is why the plateau read as one flat plane. The wavelength is
- * long enough that neighbouring slabs differ by a few percent and the steps
- * between them stay invisible, and short enough to break the horizon up.
- */
 const MACRO_WAVELENGTH = 47;
 
 const macroNoise = (x: number, z: number): number => {
@@ -283,33 +289,6 @@ const inside = (cut: Cut, x: number, z: number): boolean => x > cut.x0 && x < cu
  * level. Amplitude stays inside 40 cm, which is what a prop can sit on without
  * floating.
  */
-export const RELIEF_SPAN = 512;
-export const RELIEF_WARP = 0.045;
-
-export const groundRelief = (
-  x: number,
-  z: number,
-  cuts: readonly Cut[] = [],
-  bounds: { readonly x: number; readonly z: number } = { x: 1e9, z: 1e9 },
-): number => {
-  const u = x / RELIEF_SPAN;
-  const v = z / RELIEF_SPAN;
-  const warpU = (fbm(u * 5, v * 5, 3, 2, 12.9) - 0.5) * RELIEF_WARP;
-  const warpV = (fbm(u * 5 + 0.37, v * 5 + 0.11, 3, 2, 44.1) - 0.5) * RELIEF_WARP;
-  const field = fbm(u + warpU, v + warpV, 96, 4, 71.3) - 0.5;
-  const tilt = Math.sin(x * 0.021 + z * 0.013);
-  let value = 0.85 * field + 0.06 * tilt;
-  const edge = Math.min(bounds.x / 2 - Math.abs(x), bounds.z / 2 - Math.abs(z));
-  if (edge < 6) value *= Math.max(0, edge) / 6;
-  for (const cut of cuts) {
-    const dx = Math.max(cut.x0 - x, 0, x - cut.x1);
-    const dz = Math.max(cut.z0 - z, 0, z - cut.z1);
-    const distance = Math.hypot(dx, dz);
-    if (distance < 3) value *= distance / 3;
-  }
-  return value;
-};
-
 export interface GroundGrid {
   /** Edge length of one cell in metres. */
   readonly size: number;
@@ -330,7 +309,19 @@ export interface GroundSurface {
   readonly tileMetres: number;
 }
 
-export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2): Entity => {
+/**
+ * Colour variation at the scale of tens of metres.
+ *
+ * The ground tile is 1.2 m, so past about 150 m one tile is smaller than one
+ * pixel and the minification averages the whole thing to a single value: the
+ * field beyond the camp reads as one flat brown. A variation that is 40 m
+ * across survives that averaging, because it is far larger than a pixel at any
+ * distance the player can stand.
+ *
+ * It fades in away from the camp: the ground the player walks on keeps the
+ * pixel it had, and what changes is the distance.
+ */
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2, camp: readonly [number, number] = [0, 0]): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
   for (const cut of cuts) {
@@ -381,19 +372,20 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // it was authored at however big the slab is. A shared material would
       // stretch one tile across two hundred metres.
       const tile = surface.tileMetres;
+      // A material that mixes a second set keeps the detail slot for that set and
+      // carries its own second sample of the tile inside its albedo chunk.
+      const twoSet = isTwoSetGround(surface.material);
       const slab = surface.material.clone();
+      slab.diffuseVertexColor = true;
       // One texture space for the whole plateau, not one per slab. The mesh
       // below carries world-metre UVs, so the tiling is one tile per `tile`
       // metres and there is no offset to speak of: the grain runs across a cell
       // edge exactly as it runs across the middle of a cell.
-      slab.diffuseMapTiling = new Vec2(1 / tile, 1 / tile);
-      slab.normalMapTiling = new Vec2(1 / tile, 1 / tile);
-      slab.diffuseMapOffset = new Vec2(0, 0);
-      slab.normalMapOffset = new Vec2(0, 0);
+      setSurfaceMetres(slab, tile);
       // A second sample of the same map, rotated 90 degrees and 2.7x larger.
       // The two periods never line up, so the tile stops reading as a grid even
       // though it is one texture sampled twice.
-      if (slab.diffuseMap !== null) {
+      if (slab.diffuseMap !== null && !twoSet) {
         slab.diffuseDetailMap = slab.diffuseMap;
         slab.diffuseDetailMapTiling = new Vec2(1 / (tile * 2.7), 1 / (tile * 2.7));
         slab.diffuseDetailMapRotation = 90;
@@ -409,29 +401,36 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // box has four. Two metres is the step the ridge wavelength can carry
       // without turning into a terrace; the coarse cells outside the dig are cut
       // at the same two metres so the surface does not step down between them.
+      const relief = createRelief({ bounds, cuts });
       const stepsX = Math.max(1, Math.min(24, Math.ceil(width / 2)));
       const stepsZ = Math.max(1, Math.min(24, Math.ceil(depth / 2)));
       const count = (stepsX + 1) * (stepsZ + 1);
       const positions = new Float32Array(count * 3);
       const normals = new Float32Array(count * 3);
       const uvs = new Float32Array(count * 2);
+      const colours = new Float32Array(count * 4);
       for (let iy = 0; iy <= stepsZ; iy += 1) {
         for (let ix2 = 0; ix2 <= stepsX; ix2 += 1) {
           const at = iy * (stepsX + 1) + ix2;
           const px = x0 + (width * ix2) / stepsX;
           const pz = z0 + (depth * iy) / stepsZ;
-          const py = groundRelief(px, pz, cuts, bounds);
+          const py = relief(px, pz);
           positions[at * 3] = px;
           positions[at * 3 + 1] = py;
           positions[at * 3 + 2] = pz;
-          const dx = (groundRelief(px + 0.35, pz, cuts, bounds) - groundRelief(px - 0.35, pz, cuts, bounds)) / 0.7;
-          const dz = (groundRelief(px, pz + 0.35, cuts, bounds) - groundRelief(px, pz - 0.35, cuts, bounds)) / 0.7;
+          const dx = (relief(px + 0.35, pz) - relief(px - 0.35, pz)) / 0.7;
+          const dz = (relief(px, pz + 0.35) - relief(px, pz - 0.35)) / 0.7;
           const length = Math.hypot(dx, 1, dz);
           normals[at * 3] = -dx / length;
           normals[at * 3 + 1] = 1 / length;
           normals[at * 3 + 2] = -dz / length;
           uvs[at * 2] = px;
           uvs[at * 2 + 1] = pz;
+          const tone = groundMacroTone(px, pz, camp);
+          colours[at * 4] = tone.r;
+          colours[at * 4 + 1] = tone.g;
+          colours[at * 4 + 2] = tone.b;
+          colours[at * 4 + 3] = 1;
         }
       }
       const indices = new Uint32Array(stepsX * stepsZ * 6);
@@ -451,6 +450,7 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       mesh.setPositions(positions, 3, count);
       mesh.setNormals(normals, 3, count);
       mesh.setUvs(0, uvs, 2, count);
+      mesh.setColors(colours, 4, count);
       mesh.setIndices(indices);
       mesh.update(PRIMITIVE_TRIANGLES);
       const node = new Entity(`ground-slab-${ix}-${iz}-${surface.kind}`);

@@ -7,41 +7,7 @@
  * ground from showing a repeating grid at a distance.
  */
 import { ADDRESS_REPEAT, PIXELFORMAT_RGBA8, Texture, type Application } from "playcanvas";
-
-const fract = (value: number): number => value - Math.floor(value);
-const mod = (value: number, period: number): number => ((value % period) + period) % period;
-
-const hash = (x: number, y: number, seed: number): number => fract(Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453);
-
-/** Value noise on an integer lattice with a period, so the tile wraps. */
-const periodicNoise = (x: number, y: number, period: number, seed: number): number => {
-  const x0 = Math.floor(x);
-  const y0 = Math.floor(y);
-  const fx = x - x0;
-  const fy = y - y0;
-  const sx = fx * fx * (3 - 2 * fx);
-  const sy = fy * fy * (3 - 2 * fy);
-  const a = hash(mod(x0, period), mod(y0, period), seed);
-  const b = hash(mod(x0 + 1, period), mod(y0, period), seed);
-  const c = hash(mod(x0, period), mod(y0 + 1, period), seed);
-  const d = hash(mod(x0 + 1, period), mod(y0 + 1, period), seed);
-  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
-};
-
-/** Fractal noise over u,v in [0,1); wraps at the tile edge on every octave. */
-export const fbm = (u: number, v: number, baseFrequency: number, octaves: number, seed: number): number => {
-  let value = 0;
-  let amplitude = 1;
-  let frequency = baseFrequency;
-  let total = 0;
-  for (let octave = 0; octave < octaves; octave += 1) {
-    value += periodicNoise(u * frequency, v * frequency, frequency, seed + octave * 17) * amplitude;
-    total += amplitude;
-    amplitude *= 0.5;
-    frequency *= 2;
-  }
-  return value / total;
-};
+import { mod } from "@echo/terrain";
 
 export type Sample = (u: number, v: number) => number;
 export type Rgb = readonly [number, number, number];
@@ -84,41 +50,136 @@ export const createTexture = (app: Application, size: number, pixels: Uint8Clamp
 
 const clampByte = (value: number): number => (value < 0 ? 0 : value > 255 ? 255 : Math.round(value));
 
-/** Colour map: the height field modulates a base colour. */
-export const colourTexture = (app: Application, size: number, heights: Float32Array, colour: (height: number, u: number, v: number) => Rgb): Texture => {
+/**
+ * Colour map: the height field modulates a base colour, and the surface's own
+ * cavities darken it.
+ *
+ * The cavity term is what a grain's shadow actually is: a texel sitting below
+ * the grains around it. Without it a generated surface is a print of a colour
+ * and reads as flat however much noise went into it, because every millimetre of
+ * it reflects the same amount of light. It is baked into the albedo rather than
+ * carried as an AO map on purpose: an AO map costs a texture per surface and a
+ * sample per pixel to darken what the albedo can darken for nothing, and
+ * PlayCanvas multiplies AO into indirect light only, which leaves a cavity in
+ * full sun undarkened.
+ */
+export const colourTexture = (
+  app: Application,
+  size: number,
+  heights: Float32Array,
+  colour: (height: number, u: number, v: number) => Rgb,
+  cavity?: Float32Array,
+  cavityStrength = 0.35,
+): Texture => {
   const pixels = new Uint8ClampedArray(size * size * 4);
+  // The cavity field is normalised against its own maximum so the strength is a
+  // fraction of the darkest pit this surface has, not of an arbitrary height.
+  let peak = 0;
+  if (cavity !== undefined) for (let index = 0; index < cavity.length; index += 1) peak = Math.max(peak, cavity[index] ?? 0);
+  const scale = peak > 0 ? cavityStrength / peak : 0;
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const index = y * size + x;
       const height = heights[index] ?? 0;
       const [r, g, b] = colour(height, x / size, y / size);
-      pixels[index * 4] = clampByte(r);
-      pixels[index * 4 + 1] = clampByte(g);
-      pixels[index * 4 + 2] = clampByte(b);
+      const shade = cavity === undefined ? 1 : 1 - Math.min(1, (cavity[index] ?? 0) * scale);
+      pixels[index * 4] = clampByte(r * shade);
+      pixels[index * 4 + 1] = clampByte(g * shade);
+      pixels[index * 4 + 2] = clampByte(b * shade);
       pixels[index * 4 + 3] = 255;
     }
   }
   return createTexture(app, size, pixels);
 };
 
-/** Tangent-space normal map from a height field, using wrapped differences. */
-export const normalTexture = (app: Application, size: number, heights: Float32Array, strength: number): Texture => {
+/**
+ * Tangent-space normal map from a height field, using wrapped differences.
+ *
+ * The tilt is specified as an **angle**, not a multiplier on the raw gradient,
+ * because the raw gradient's size is a property of the field's numbers rather
+ * than of the surface. The previous version multiplied the per-texel difference
+ * by a constant and normalised: the differences between neighbouring texels of
+ * a smooth field are a few thousandths, so every map it produced was within a
+ * couple of degrees of flat, and a normal map that flat catches no light at all.
+ * Here the gradient field is scaled so that its 95th percentile sits at
+ * `tiltDegrees`, which makes the number in the descriptor mean something a
+ * person can check: sand at 26 degrees is sand, at 2 degrees it is paper.
+ *
+ * Alpha is left opaque. It was carrying the gloss map for a while, because the
+ * normal decode reads xyz only and a free channel is a free channel - but these
+ * textures are built into a 2D canvas, and a canvas stores its pixels
+ * premultiplied. Writing a gloss of 0.08 into alpha makes the browser divide the
+ * colour by it on the way back out, and an eight-bit normal's x and y come back
+ * quantised to about ten levels: the relief would have been quietly noisier the
+ * flatter the surface was, which is the opposite of what a normal map is for.
+ * The gloss gets its own small map instead.
+ */
+export const normalTexture = (
+  app: Application,
+  size: number,
+  heights: Float32Array,
+  tiltDegrees: number,
+): Texture => {
   const pixels = new Uint8ClampedArray(size * size * 4);
   const at = (x: number, y: number): number => heights[mod(y, size) * size + mod(x, size)] ?? 0;
+  const rawX = new Float32Array(size * size);
+  const rawY = new Float32Array(size * size);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
-      const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
-      const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
+      const index = y * size + x;
+      rawX[index] = at(x + 1, y) - at(x - 1, y);
+      rawY[index] = at(x, y + 1) - at(x, y - 1);
+    }
+  }
+  // 95th percentile of the gradient magnitude: the steep face of the surface,
+  // ignoring the few outliers a single stray texel would otherwise set.
+  const magnitudes = new Float32Array(size * size);
+  for (let index = 0; index < magnitudes.length; index += 1) {
+    magnitudes[index] = Math.hypot(rawX[index] ?? 0, rawY[index] ?? 0);
+  }
+  const sorted = Array.from(magnitudes).sort((a, b) => a - b);
+  const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] ?? 0;
+  const target = Math.tan((Math.min(75, Math.max(0, tiltDegrees)) * Math.PI) / 180);
+  const scale = p95 > 0 ? target / p95 : 0;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const index = y * size + x;
+      const dx = (rawX[index] ?? 0) * scale;
+      const dy = (rawY[index] ?? 0) * scale;
       const length = Math.hypot(dx, dy, 1);
-      const index = (y * size + x) * 4;
-      pixels[index] = clampByte(((dx / length) * 0.5 + 0.5) * 255);
-      pixels[index + 1] = clampByte(((dy / length) * 0.5 + 0.5) * 255);
-      pixels[index + 2] = clampByte((1 / length) * 0.5 * 255 + 127.5);
-      pixels[index + 3] = 255;
+      pixels[index * 4] = clampByte(((dx / length) * 0.5 + 0.5) * 255);
+      pixels[index * 4 + 1] = clampByte(((dy / length) * 0.5 + 0.5) * 255);
+      pixels[index * 4 + 2] = clampByte(((1 / length) * 0.5 + 0.5) * 255);
+      pixels[index * 4 + 3] = 255;
     }
   }
   return createTexture(app, size, pixels);
 };
+
+/**
+ * The gloss map, as its own texture.
+ *
+ * Small on purpose: roughness varies over centimetres, not millimetres, so 128
+ * pixels over the same tile as the colour carries every bit of the variation the
+ * eye can see, and costs 64 KB instead of the 1 MB a full-size copy would. The
+ * value goes into all three channels so the material's channel selector cannot
+ * read the wrong byte, and alpha stays 255 so the canvas never premultiplies.
+ */
+export const glossTexture = (app: Application, size: number, gloss: Float32Array): Texture => {
+  const pixels = new Uint8ClampedArray(size * size * 4);
+  for (let index = 0; index < size * size; index += 1) {
+    const value = clampByte((gloss[index] ?? 0) * 255);
+    pixels[index * 4] = value;
+    pixels[index * 4 + 1] = value;
+    pixels[index * 4 + 2] = value;
+    pixels[index * 4 + 3] = 255;
+  }
+  return createTexture(app, size, pixels);
+};
+
+/** A shared detail normal: the grain or fibre a surface needs at arm's length. */
+export const detailNormalTexture = (app: Application, size: number, field: Sample, tiltDegrees: number): Texture =>
+  normalTexture(app, size, sampleField(size, field), tiltDegrees);
 
 /** Flat greyscale map used where a material needs a uniform response. */
 export const flatTexture = (app: Application, size: number, grey: number): Texture => {

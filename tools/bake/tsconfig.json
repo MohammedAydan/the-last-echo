@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": ".types",
+    "tsBuildInfoFile": ".types/.tsbuildinfo",
+    "composite": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../../packages/shared-contracts"
+    },
+    {
+      "path": "../../packages/level-loader"
+    },
+    {
+      "path": "../../packages/scene"
+    }
+  ]
+}

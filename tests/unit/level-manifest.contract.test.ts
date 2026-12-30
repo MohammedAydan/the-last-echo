@@ -143,6 +143,29 @@ describe("level manifest contract", () => {
         "rod_floor_01",
         "spade_floor_01",
         "pickaxe_floor_01",
+        "basket_01",
+        "basket_02",
+        "litter_mallet_01",
+        "litter_mallet_02",
+        "litter_jug_metal_01",
+        "litter_crockery_01",
+        "litter_vessel_01",
+        "litter_stool_01",
+        "litter_rope_01",
+        "litter_rope_02",
+        "lantern_table_01",
+        "lantern_tent_a",
+        "lantern_trench",
+        "crate_period_01",
+        "bucket_01",
+        "bucket_02",
+        "chair_01",
+        "chair_02",
+        "broom_01",
+        "stones_spoil_01",
+        "stones_spoil_02",
+        "stones_camp_01",
+        "rope_coil_01",
       ]);
     }
   });
@@ -196,7 +219,13 @@ describe("level manifest contract", () => {
   it("rejects an interaction id on a non-interactive entity", () => {
     const issues = issuesFor((manifest) => {
       const entities = manifest["entities"] as Record<string, unknown>[];
-      entities[0]!["interactionId"] = "inspect_recorder_case";
+      // A boulder, by id rather than by position: the position of the first
+      // non-interactive entity moves every time a prop is wired, and a test that
+      // says "entity 0" quietly stops testing anything the day entity 0 becomes
+      // interactive.
+      const boulder = entities.find((entity) => entity["id"] === "boulder_01");
+      expect(boulder).toBeDefined();
+      boulder!["interactionId"] = "inspect_recorder_case";
     });
     expect(issues.some((problem) => problem.code === "schema.not")).toBe(true);
   });
@@ -229,5 +258,39 @@ describe("level manifest contract", () => {
       zones.push({ ...zones[0], profile: "desert_near" });
     });
     expect(issues.some((problem) => problem.code === "level.duplicate_zone")).toBe(true);
+  });
+});
+
+// The path a real typo takes: the level file itself, loaded through the same
+// loader the game uses, with the generated set injected the way the runtime
+// injects it. A unit test of the set would pass while the first entity failed.
+describe("generated assets in a real level", () => {
+  const GENERATED = ["env.masonry.casing_block"] as const;
+
+  const withEntityAsset = (asset: string, generated: readonly string[]) => {
+    const manifest = clone(loadGizaLevel()) as { entities: { asset: string }[] };
+    manifest.entities[0]!.asset = asset;
+    return loadLevel(manifest, { ...context(), generatedAssets: generated });
+  };
+
+  it("loads a level whose entity names a generated asset", () => {
+    const result = withEntityAsset("env.masonry.casing_block", GENERATED);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const entity = result.value.level.entities[0];
+    expect(entity?.asset.source).toBe("generated");
+    expect("url" in (entity?.asset ?? {})).toBe(false);
+  });
+
+  it("rejects a near-miss id in the level as an unknown asset", () => {
+    const result = withEntityAsset("env.masonry.casing_blockk", GENERATED);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.map((entry) => entry.code)).toContain("asset.unknown");
+  });
+
+  it("rejects the generated id too when the set was not injected", () => {
+    const result = withEntityAsset("env.masonry.casing_block", []);
+    expect(result.ok).toBe(false);
   });
 });

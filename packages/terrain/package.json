@@ -1,0 +1,20 @@
+{
+  "name": "@echo/terrain",
+  "version": "0.1.0",
+  "private": true,
+  "library": true,
+  "type": "module",
+  "description": "Heightfield sampling and periodic noise: the ground's shape as a function of x/z, with no engine and no mesh.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

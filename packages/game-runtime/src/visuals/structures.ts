@@ -5,9 +5,12 @@
  * footprint is centred on the origin and y = 0 is the ground. The structure's
  * position, yaw and size come from the manifest, so the layout stays data.
  */
-import { CULLFACE_NONE, Color, Entity, Vec2, type Application } from "playcanvas";
+import { CULLFACE_NONE, Color, Entity, Vec2, type Application, type Material, type StandardMaterial } from "playcanvas";
 import type { StructureSpec } from "@echo/shared-contracts";
-import { ball, beam, box, cylinder, meshEntity, type Point } from "./mesh.js";
+import { pitFloorHeight } from "@echo/terrain";
+import { ledgeFor } from "@echo/support";
+import { beam, board, box, cylinder, lump, meshEntity, type Point } from "./mesh.js";
+import { hash } from "./scatter.js";
 import type { MaterialLibrary } from "./materials.js";
 import { CUT_FACE_TILE_METERS, cutFaceSwell } from "./cut-face-relief.js";
 import { scaleForDeclaredSize } from "./structure-size.js";
@@ -15,7 +18,55 @@ import { scaleForDeclaredSize } from "./structure-size.js";
 export interface StructureContext {
   readonly app: Application;
   readonly lib: MaterialLibrary;
+  /**
+   * The surface under a point, the one every prop is placed on.
+   *
+   * A structure's manifest y is an offset above the ground it stands on, for
+   * the kinds that stand on the ground: a tent, a canopy's posts, a lamp, the
+   * survey table, a spoil heap, a stake. They were placed at the raw y, so a
+   * lamp authored over the trench stood 2.15 m in the air with the trench floor
+   * underneath it, and a tent sat a hand's width inside the relief it was meant
+   * to stand on. The kinds that are authored in absolute heights - a revetment
+   * inside a cut, a rope strung along the rim, a sign set into a trench wall -
+   * are not in GROUND_KINDS and keep their own y.
+   */
+  readonly ground?: (x: number, z: number) => number;
 }
+
+/** Kinds whose manifest y is an offset above the surface they stand on. */
+const GROUND_KINDS: ReadonlySet<string> = new Set([
+  "tent",
+  "canopy",
+  "lamp",
+  "table",
+  "crate",
+  "spoil",
+  "stake",
+]);
+
+
+/**
+ * Limestone with its sheen taken off.
+ *
+ * The limestone set is scanned from a dressed stone surface, and its gloss (0.22)
+ * puts a specular highlight on anything rounded that uses it — on the cut face it
+ * read at 249, brighter than any sand in the frame, and on a 5 cm chip on the pit
+ * floor it reads as a bright dot with a soft halo. One definition, used by the
+ * face and by the chips, so neither can drift back.
+ */
+const matteStone = (source: StandardMaterial): StandardMaterial => {
+  const material = source.clone();
+  material.gloss = 0.05;
+  material.specular = new Color(0.02, 0.02, 0.02);
+  // A clone inherits the library material's workflow flags, and taking the
+  // sheen off is not enough on its own: with metalness on and no metalness map
+  // the diffuse term is dropped and the stone reflects the sky instead. The
+  // cut face in shade read as pale grey for exactly that reason.
+  material.useMetalness = false;
+  material.metalness = 0;
+  material.update();
+  return material;
+};
 
 const ring = (
   parent: Entity,
@@ -123,6 +174,8 @@ const cutFace = (
   normal: readonly [number, number],
   bottom: number,
   top: number,
+  phase: readonly [number, number],
+  tileScale: number,
 ): void => {
   const height = top - bottom;
   const dx = to[0] - from[0];
@@ -141,18 +194,26 @@ const cutFace = (
   // so nothing can interpolate across it, and a 1.6 cm joint between the two
   // rows so the seam reads as a groove cut in the stone.
   const jointHalf = 0.008;
-  const rows: { readonly y: number; readonly bed: number; readonly joint: boolean }[] = [];
+  // How far a joint is pulled back from the stone either side of it. The two
+  // joint rows share one depth, so the 1.6 cm between them is a vertical wall
+  // and the joint is the groove the comment below promises; the pull is a
+  // constant, not a function of the bed's own thickness, so both rows get the
+  // same number and cannot tilt.
+  const jointGroove = 0.012;
+  const rows: { readonly y: number; readonly bed: number; readonly joint: boolean; readonly boundary: number }[] = [];
   let bedStart = bottom;
   for (let index = 0; index < STRATA_BANDS.length; index += 1) {
     const band = STRATA_BANDS[index]!;
     const bedEnd = index === STRATA_BANDS.length - 1 ? top : Math.min(top, bedStart + height * band.thickness);
     const inner = Math.max(1, Math.round(Math.max(0.02, bedEnd - bedStart - jointHalf * 2) / 0.2));
     for (let step = 0; step <= inner; step += 1) {
-      rows.push({ y: bedStart + jointHalf + ((bedEnd - bedStart - jointHalf * 2) * step) / inner, bed: index, joint: false });
+      const y = bedStart + jointHalf + ((bedEnd - bedStart - jointHalf * 2) * step) / inner;
+      // A non-joint row's boundary is its own height: only joints share one.
+      rows.push({ y, bed: index, joint: false, boundary: y });
     }
     if (index < STRATA_BANDS.length - 1) {
-      rows.push({ y: bedEnd - jointHalf, bed: index, joint: true });
-      rows.push({ y: bedEnd + jointHalf, bed: index + 1, joint: true });
+      rows.push({ y: bedEnd - jointHalf, bed: index, joint: true, boundary: bedEnd });
+      rows.push({ y: bedEnd + jointHalf, bed: index + 1, joint: true, boundary: bedEnd });
     }
     bedStart = bedEnd;
   }
@@ -165,9 +226,15 @@ const cutFace = (
 
   const wander = (t: number): number => Math.sin(t * 3.1) * 0.5 + Math.sin(t * 7.7 + 1.9) * 0.3 + Math.sin(t * 17.3 + 4.1) * 0.2;
 
+  // The tile starts at a different place in every section. One 2.7 m tile
+  // repeated across an eleven metre cut shows the same patch of rock four times
+  // and the wall reads as a printed roll; the offset moves the tile within each
+  // section and the scale stretches it a few per cent, so the repeat has nothing
+  // to lock onto. Relief and UVs take the same transform, so the shading still
+  // agrees with the stone - what changes is where the stone starts.
   const relief = (along: number, y: number): number => {
-    const u = along / CUT_FACE_TILE_METERS;
-    const v = (y - bottom) / CUT_FACE_TILE_METERS;
+    const u = ((along + phase[0]) / CUT_FACE_TILE_METERS) * tileScale;
+    const v = (((y - bottom) + phase[1]) / CUT_FACE_TILE_METERS) * tileScale;
     const swell = cutFaceSwell(u, v);
     const fromTop = (top - y) / height;
     const fromBottom = (y - bottom) / height;
@@ -179,9 +246,9 @@ const cutFace = (
     // material every one of them would otherwise recede, and the section would
     // have no ledges at all.
     const bedStep = (band.tint - 0.66) * 0.06;
-    // A joint between two beds is a shadowed groove a centimetre and a half
-    // deep, not a slot. At five centimetres it went black, and a black line
-    // across a wall reads as a drawn line.
+    // The seam is a shadowed groove, not a slot: 1.2 cm, applied as a constant
+    // pull on both joint rows below. At five centimetres it went black, and a
+    // black line across a wall reads as a drawn line.
     const seam = band.edge < 0.04 ? (0.04 - band.edge) * 0.38 : 0;
     // Corners of a dug hole are not square: the edges spall where the face
     // turns, so the last half metre at each end falls away.
@@ -209,9 +276,18 @@ const cutFace = (
   const point = (column: number, row: number): readonly [number, number, number] => {
     const t = column / across;
     const along = t * length;
-    const y = rows[Math.min(rowCount - 1, Math.max(0, row))]?.y ?? bottom;
+    const entry = rows[Math.min(rowCount - 1, Math.max(0, row))];
+    const y = entry?.y ?? bottom;
     const fromBottom = (y - bottom) / height;
-    const depth = relief(along, y) - batter * (1 - fromBottom);
+    // A joint row is displaced at its bed boundary, not at its own height, so
+    // the two rows of a joint carry one depth between them and the strip is
+    // vertical. Displaced at their own heights they took the two beds' `bedStep`
+    // values, which differ by up to 3.5 cm, and 3.5 cm compressed into 1.6 cm
+    // tilts the strip up to 61 degrees: a ledge that sees the sky where the wall
+    // sees half of it, and the bright white line that put it here.
+    const at = entry?.joint === true ? entry.boundary : y;
+    const groove = entry?.joint === true ? jointGroove : 0;
+    const depth = relief(along, at) - groove - batter * (1 - fromBottom);
     return [from[0] + dx * t + normal[0] * depth, y, from[1] + dz * t + normal[1] * depth];
   };
 
@@ -222,7 +298,7 @@ const cutFace = (
       normals.push(0, 0, 0);
       // UVs in metres over the set's own 2.7 m tile, so the scan lands at the
       // size it was measured at and the relief lines up with the normal map.
-      uvs.push(((column / across) * length) / CUT_FACE_TILE_METERS, (y - bottom) / CUT_FACE_TILE_METERS);
+      uvs.push((((column / across) * length + phase[0]) / CUT_FACE_TILE_METERS) * tileScale, (((y - bottom) + phase[1]) / CUT_FACE_TILE_METERS) * tileScale);
     }
   }
   for (let row = 0; row < rowCount - 1; row += 1) {
@@ -296,20 +372,26 @@ const cutFace = (
     }
   }
 
-  const material = ctx.lib.limestone.clone();
+  const material = matteStone(ctx.lib.limestone);
   material.diffuseMapTiling = new Vec2(1, 1);
   // The normal repeats at twice the albedo's rate: the scan's grain and its
   // pitting are the size a hand sees at arm's length, and at one repeat over
   // 2.7 m they are too coarse to read as grit. The bedding comes from the
   // geometry and the tint, so the finer normal does not fight it.
   material.normalMapTiling = new Vec2(2.2, 2.2);
+  // The detail normal is the grain a hand sees at arm's length. Its tiling is a
+  // multiple of the surface's own, so it has to be set wherever that is set: a
+  // cloned material otherwise carries the descriptor's number into a mesh whose
+  // UVs are in different units, and the grain comes out at a size that looks
+  // plausible and is wrong.
+  material.normalDetailMapTiling = new Vec2(8.8, 8.8);
   material.aoMapTiling = new Vec2(1, 1);
   // A cut face in dry sun does not have a specular sheen. The limestone set is
   // scanned for a dressed stone surface and its gloss puts a highlight on the
   // face that reads at 249, which is brighter than any sand in the frame: the
   // face looked wet. The tint is not the thing to lower — the sheen is.
-  material.gloss = 0.05;
-  material.specular = new Color(0.02, 0.02, 0.02);
+  // Gloss and specular come from `matteStone`; they are set there so that a
+  // chip on the floor and a face of the cut cannot disagree about it.
   // The beds are vertex colours, and playcanvas does not use them unless the
   // material says so: `diffuseVertexColor` is false by default and the shader
   // then ignores the COLOR stream entirely. Nine tints were being written into
@@ -354,10 +436,20 @@ const strataRing = (
   const halfW = innerW / 2;
   const halfD = innerD / 2;
   const wallTop = top - capHeight;
-  cutFace(ctx, parent, `${name}-face-n`, [-halfW, -halfD], [halfW, -halfD], [0, 1], bottom, wallTop);
-  cutFace(ctx, parent, `${name}-face-s`, [halfW, halfD], [-halfW, halfD], [0, -1], bottom, wallTop);
-  cutFace(ctx, parent, `${name}-face-w`, [-halfW, halfD], [-halfW, -halfD], [1, 0], bottom, wallTop);
-  cutFace(ctx, parent, `${name}-face-e`, [halfW, -halfD], [halfW, halfD], [-1, 0], bottom, wallTop);
+  // Each face of each section starts its tile somewhere else, and none of them
+  // at the same scale. Deterministic from the section's own name, so the trench
+  // looks the same every run and the offsets can be reasoned about.
+  let seed = 0;
+  for (let index = 0; index < name.length; index += 1) seed = (seed * 31 + name.charCodeAt(index)) % 100003;
+  const facePhase = (step: number): readonly [number, number] => {
+    const a = (seed + step * 6151) % 100003;
+    return [((a % 97) / 97) * CUT_FACE_TILE_METERS, (((a * 7) % 89) / 89) * CUT_FACE_TILE_METERS];
+  };
+  const faceScale = (step: number): number => 0.94 + (((seed + step * 3571) % 61) / 61) * 0.13;
+  cutFace(ctx, parent, `${name}-face-n`, [-halfW, -halfD], [halfW, -halfD], [0, 1], bottom, wallTop, facePhase(0), faceScale(0));
+  cutFace(ctx, parent, `${name}-face-s`, [halfW, halfD], [-halfW, halfD], [0, -1], bottom, wallTop, facePhase(1), faceScale(1));
+  cutFace(ctx, parent, `${name}-face-w`, [-halfW, halfD], [-halfW, -halfD], [1, 0], bottom, wallTop, facePhase(2), faceScale(2));
+  cutFace(ctx, parent, `${name}-face-e`, [halfW, -halfD], [halfW, halfD], [-1, 0], bottom, wallTop, facePhase(3), faceScale(3));
   return 4;
 };
 
@@ -369,6 +461,13 @@ const strataRing = (
  * poured. It is a displaced grid rather than a box for the same reason the face
  * is: a flat plane of one colour is the single loudest blockout tell in the
  * frame, and it is directly under the camera in every pit shot.
+ */
+/**
+ * The dug floor's height at a point in the structure's own frame.
+ *
+ * Exported because placement asks the same question: a bucket authored on the
+ * pit floor has to stand on the surface the mesh draws, undulation and ruts
+ * included, or it hovers a few centimetres over the dips.
  */
 const pitFloor = (
   ctx: StructureContext,
@@ -385,24 +484,7 @@ const pitFloor = (
   const indices: number[] = [];
   const colors: number[] = [];
 
-  const height = (x: number, z: number): number => {
-    const u = x / 5.3;
-    const v = z / 5.3;
-    // A dug floor is uneven at the scale of a spade: eight to ten centimetres
-    // between the high spots and the low, plus the fine chop of the trowel.
-    const swell =
-      Math.sin(u * 2.7) * Math.sin(v * 2.1) * 0.07 +
-      Math.sin(u * 6.3 + 1.2) * 0.035 +
-      Math.sin(v * 8.1 + 0.4) * 0.028 +
-      Math.sin((u + v) * 12.1 + 2.2) * 0.015 +
-      Math.sin((u - v) * 19.7 + 0.9) * 0.008;
-    // Feet and barrow wheels pack the middle of a floor down.
-    const trodden = -0.06 * Math.exp(-((x * x) / (w * w * 0.18) + (z * z) / (d * d * 0.18)));
-    // Two ruts, where the barrow runs to the ramp.
-    const rut =
-      -0.05 * Math.exp(-(((z - 0.85) / 0.22) ** 2)) - 0.05 * Math.exp(-(((z - 1.25) / 0.22) ** 2));
-    return floorY + swell + trodden + rut;
-  };
+  const height = (x: number, z: number): number => pitFloorHeight(w, d, floorY, x, z);
 
   const point = (column: number, row: number): readonly [number, number, number] => {
     const x = -w / 2 + (w * column) / columns;
@@ -453,6 +535,9 @@ const pitFloor = (
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
+  // UVs here are already in 0.8 m units, so one repeat is 0.8 m and the grain
+  // sits at a quarter of that: the scale of a trowel scrape, not of a texture.
+  material.normalDetailMapTiling = new Vec2(4, 4);
   // Dug earth is matte. A gloss here catches the sky and reads as a varnished
   // table, which is the loudest thing wrong with a floor lit from above.
   material.gloss = 0.02;
@@ -484,7 +569,7 @@ const pitFloor = (
 
 const excavation = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, depth, d] = spec.size;
-  const ledge = Math.min(1.5, Math.max(0.7, Math.min(w, d) * 0.11));
+  const ledge = ledgeFor(w, d);
   const half = depth / 2;
   const floorW = w - ledge * 4;
   const floorD = d - ledge * 4;
@@ -608,20 +693,20 @@ const pitInterior = (
   // centimetres across, scattered where the floor was last worked, because a
   // floor with no lumps in it is a floor that was swept, not dug.
   for (let index = 0; index < 64; index += 1) {
-    const across = ((index * 37) % 23) / 23 - 0.5;
-    const deep = ((index * 53) % 19) / 19 - 0.5;
-    const size = 0.05 + ((index * 17) % 11) / 11 * 0.1;
+    // Hashed, not a modular walk: at 64 pieces across a floor the player walks,
+    // coprime `%` steps read as a pattern the eye finds.
+    const across = hash(index, 71, 11) - 0.5;
+    const deep = hash(index, 72, 11) - 0.5;
+    const size = 0.05 + hash(index, 73, 11) * 0.1;
     // A clod is a lump, not a disc: nearly as tall as it is wide, so it has a
     // silhouette instead of lying flat on the floor.
-    ball(
+    lump(
+      ctx.app,
       group,
       `clod-${index}`,
       [size, size * 0.9, size * 0.85],
       [across * floorW * 0.94, floorY + size * 0.3, deep * floorD * 0.94],
       ctx.lib.sandCutBox,
-      // Sixty-four extra shadow casters cost more than the shadows they throw
-      // at this size; the ambient occlusion and the relief carry them.
-      false,
     );
     count += 1;
   }
@@ -634,44 +719,196 @@ const pitInterior = (
     { x: floorW * 0.3, z: -floorD * 0.34, w: 1.9, h: 0.44, d: 1.4 },
     { x: floorW * 0.12, z: floorD * 0.3, w: 1.4, h: 0.3, d: 1.1 },
   ];
-  for (const [index, heap] of heaps.entries()) {
-    ball(group, `spoil-heap-${index}`, [heap.w, heap.h, heap.d], [heap.x, floorY + heap.h * 0.22, heap.z], ctx.lib.sandCutBox);
-    count += 1;
+  //
+  // A heap is not a squashed sphere. It is what a spade threw: a concave slope
+  // at the angle of repose, a toe that spills out onto the floor where the last
+  // load ran, and a ridge where the load went over the top. A lens has none of
+  // those, and these are the largest objects on the floor, so it is the shape a
+  // player reads from the rim in every frame. Each heap is a polar grid: the
+  // slope is `H * (1 - t)^1.55`, the outermost ring flares to a toe at floor
+  // level, and a bump off centre is the ridge. All three heaps are one mesh.
+  {
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    const rings = 7;
+    const segments = 26;
+    for (const [index, heap] of heaps.entries()) {
+      const reach = Math.max(heap.w, heap.d) * 0.5;
+      const base = positions.length / 3;
+      for (let ring = 0; ring <= rings; ring += 1) {
+        const t = ring / rings;
+        for (let segment = 0; segment <= segments; segment += 1) {
+          const angle = (segment / segments) * Math.PI * 2;
+          const wobble = 0.86 + 0.28 * hash(index * 97 + segment, ring + 7, 71);
+          // The toe flares: the last ring is 22% wider than the slope above it.
+          const radius = reach * t * wobble * (1 + 0.22 * t ** 4);
+          const x = heap.x + Math.cos(angle) * radius;
+          const z = heap.z + Math.sin(angle) * radius;
+          // The floor under this point, so the toe meets the sand everywhere
+          // instead of on one sampled height.
+          const floorHere = pitFloorHeight(floorW, floorD, floorY, x, z);
+          const slope = heap.h * (1 - t) ** 1.55;
+          // The ridge: the last load went over the top, off centre.
+          const dx = x - (heap.x + heap.w * 0.16);
+          const dz = z - (heap.z + heap.d * 0.1);
+          const ridge = 0.22 * heap.h * Math.exp(-(dx * dx + dz * dz) / (0.09 * reach * reach)) * (1 - t) ** 0.4;
+          positions.push(x, floorHere + slope + ridge, z);
+          uvs.push(x * 0.4, z * 0.4);
+        }
+      }
+      for (let ring = 0; ring < rings; ring += 1) {
+        for (let segment = 0; segment < segments; segment += 1) {
+          const a = base + ring * (segments + 1) + segment;
+          const b = a + 1;
+          const c = a + segments + 1;
+          const d = c + 1;
+          // Wound anticlockwise seen from above. The other order made every
+          // face point down: the heap rendered inside out, so what a player saw
+          // was the far inner wall, lit from behind, as a flat black shape.
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+    }
+    // Smooth normals from the faces: a heap has no flat faces to shade.
+    const normals = new Array<number>(positions.length).fill(0);
+    for (let triangle = 0; triangle < indices.length; triangle += 3) {
+      const ia = indices[triangle]! * 3;
+      const ib = indices[triangle + 1]! * 3;
+      const ic = indices[triangle + 2]! * 3;
+      const ux = positions[ib]! - positions[ia]!;
+      const uy = positions[ib + 1]! - positions[ia + 1]!;
+      const uz = positions[ib + 2]! - positions[ia + 2]!;
+      const vx = positions[ic]! - positions[ia]!;
+      const vy = positions[ic + 1]! - positions[ia + 1]!;
+      const vz = positions[ic + 2]! - positions[ia + 2]!;
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
+      for (const vertex of [ia, ib, ic]) {
+        normals[vertex] = normals[vertex]! + nx;
+        normals[vertex + 1] = normals[vertex + 1]! + ny;
+        normals[vertex + 2] = normals[vertex + 2]! + nz;
+      }
+    }
+    for (let vertex = 0; vertex < normals.length; vertex += 3) {
+      const length = Math.hypot(normals[vertex]!, normals[vertex + 1]!, normals[vertex + 2]!) || 1;
+      normals[vertex] = normals[vertex]! / length;
+      normals[vertex + 1] = normals[vertex + 1]! / length;
+      normals[vertex + 2] = normals[vertex + 2]! / length;
+    }
+    meshEntity(ctx.app, group, "spoil-heaps", { positions, normals, uvs, indices }, ctx.lib.sandCutBox);
+    count += heaps.length;
   }
 
   // Spoil along the foot of the face, heaviest where the wall is tallest.
   for (let index = 0; index < 18; index += 1) {
-    const along = ((index * 61) % 17) / 17 - 0.5;
+    const along = hash(index, 74, 11) - 0.5;
     const side = index % 2 === 0 ? -1 : 1;
-    const size = 0.16 + ((index * 29) % 7) / 7 * 0.22;
-    ball(
+    const size = 0.16 + hash(index, 75, 11) * 0.22;
+    lump(
+      ctx.app,
       group,
       `foot-spoil-${index}`,
       [size, size * 0.55, size * 0.8],
       [along * floorW * 0.92, floorY + size * 0.18, side * floorD * 0.46],
       ctx.lib.sandCutBox,
-      false,
     );
     count += 1;
   }
 
-  // The floor dried and cracked into plates that lifted at the edges. They are
-  // lumps of set clay, not boards: a flattened irregular body with a real
-  // section, tilted, because a straight-edged rectangle on a dug floor reads as
-  // a sheet of plywood laid on it.
-  for (let index = 0; index < 7; index += 1) {
-    const x = (((index * 43) % 13) / 13 - 0.5) * floorW * 0.8;
-    const z = (((index * 71) % 11) / 11 - 0.5) * floorD * 0.8;
-    const plate = ball(
-      group,
-      `floor-plate-${index}`,
-      [0.9 + (index % 3) * 0.4, 0.16 + (index % 2) * 0.08, 0.7 + (index % 2) * 0.5],
-      [x, floorY + 0.06, z],
-      ctx.lib.sandCutBox,
-      false,
-    );
-    plate.setLocalEulerAngles((index % 3) * 2.5 - 2.5, (index * 37) % 180, (index % 2) * 2 - 1);
-    count += 1;
+  // The floor dried and cracked into plates that lifted at the edges.
+  //
+  // These are slabs of set mud with a broken outline and one side standing
+  // proud, built as an irregular polygon prism. They used to be squashed
+  // spheres, and a squashed sphere is a lens: a smooth elliptical silhouette
+  // with a rounded edge all the way round, which reads as a manufactured disc
+  // lying on the sand. The edge is the thing that says a plate lifted, so the
+  // edge is the thing that has to be built. Unequal side counts, unequal side
+  // lengths, unequal spacing, one side 5-8 degrees up, and every plate sampling
+  // the floor's relief at its own position so the low edge goes under the sand
+  // instead of hovering over it.
+  {
+    const positions: number[] = [];
+    const normals: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    for (let index = 0; index < 7; index += 1) {
+      const sides = 7 + Math.floor(hash(index, 41, 61) * 3);
+      const radius = 0.3 + hash(index, 42, 61) * 0.25; // 0.60-1.10 m across
+      const thickness = 0.1 + hash(index, 43, 61) * 0.06;
+      const lift = ((5 + hash(index, 44, 61) * 3) * Math.PI) / 180;
+      const yaw = hash(index, 45, 61) * Math.PI * 2;
+      const cx = (hash(index, 46, 61) - 0.5) * floorW * 0.8;
+      const cz = (hash(index, 47, 61) - 0.5) * floorD * 0.8;
+      const groundY = pitFloorHeight(floorW, floorD, floorY, cx, cz);
+      const top: [number, number, number][] = [];
+      for (let side = 0; side < sides; side += 1) {
+        const angle = (side / sides) * Math.PI * 2 + (hash(index * 31 + side, 48, 61) - 0.5) * 0.6 + yaw;
+        const reach = radius * (0.72 + hash(index * 17 + side, 49, 61) * 0.56);
+        const lx = Math.cos(angle) * reach;
+        const lz = Math.sin(angle) * reach;
+        // The +x side is the lifted one; the -x side goes under the sand.
+        top.push([cx + lx, thickness * 0.5 + Math.tan(lift) * lx, cz + lz]);
+      }
+      let lowest = Number.POSITIVE_INFINITY;
+      for (const point of top) lowest = Math.min(lowest, point[1] - thickness);
+      // Two centimetres under: the low edge has to be in the sand, not on it,
+      // or the plate reads as a disc resting on the floor again.
+      const shift = groundY - lowest - 0.02;
+      const push = (point: readonly [number, number, number]): number => {
+        const base = positions.length / 3;
+        positions.push(point[0], point[1] + shift, point[2]);
+        uvs.push(point[0] * 0.5, point[2] * 0.5);
+        return base;
+      };
+      const flat = (a: number[], b: number[], c: number[]): void => {
+        const ux = b[0]! - a[0]!;
+        const uy = b[1]! - a[1]!;
+        const uz = b[2]! - a[2]!;
+        const vx = c[0]! - a[0]!;
+        const vy = c[1]! - a[1]!;
+        const vz = c[2]! - a[2]!;
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const length = Math.hypot(nx, ny, nz) || 1;
+        nx /= length;
+        ny /= length;
+        nz /= length;
+        normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+      };
+      // The top face, as a fan from the plate's own centre.
+      const centre: [number, number, number] = [
+        top.reduce((sum, point) => sum + point[0], 0) / sides,
+        top.reduce((sum, point) => sum + point[1], 0) / sides + 0.004,
+        top.reduce((sum, point) => sum + point[2], 0) / sides,
+      ];
+      const centreBase = push(centre);
+      const topBases = top.map((point) => push(point));
+      for (let side = 0; side < sides; side += 1) {
+        const next = (side + 1) % sides;
+        // Anticlockwise from above, and `flat` takes the same order, so the top
+        // faces up. Reversed, the plate was a black polygon lying on the sand.
+        indices.push(centreBase, topBases[next]!, topBases[side]!);
+        flat([centre[0], centre[1] + shift, centre[2]], [top[next]![0], top[next]![1] + shift, top[next]![2]], [top[side]![0], top[side]![1] + shift, top[side]![2]]);
+      }
+      // The broken edge: a wall down to the underside, one quad per side.
+      const bottomBases = top.map((point) => push([point[0], point[1] - thickness, point[2]]));
+      for (let side = 0; side < sides; side += 1) {
+        const next = (side + 1) % sides;
+        // Outward, in the same order as the indices: the wall of a plate faces
+        // away from the plate, not into it.
+        indices.push(topBases[side]!, topBases[next]!, bottomBases[side]!);
+        indices.push(topBases[next]!, bottomBases[next]!, bottomBases[side]!);
+        const a = top[side]!;
+        const b = top[next]!;
+        flat([a[0], a[1] + shift, a[2]], [b[0], b[1] + shift, b[2]], [a[0], a[1] - thickness + shift, a[2]]);
+        flat([b[0], b[1] + shift, b[2]], [b[0], b[1] - thickness + shift, b[2]], [a[0], a[1] - thickness + shift, a[2]]);
+      }
+      count += 1;
+    }
+    meshEntity(ctx.app, group, "floor-plates", { positions, normals, uvs, indices }, ctx.lib.sandCutBox);
   }
 
   // The spade line: a dark cut a couple of centimetres wide just inside the rim.
@@ -686,25 +923,47 @@ const pitInterior = (
 
   // A rim cut with a spade is not a straight line: spoil sits on it in heaps.
   for (let index = 0; index < 9; index += 1) {
-    const along = ((index * 47) % 19) / 19 - 0.5;
+    const along = hash(index, 76, 11) - 0.5;
     const side = index % 2 === 0 ? -1 : 1;
-    const size = 0.3 + ((index * 13) % 5) / 5 * 0.35;
-    ball(group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox, false);
+    const size = 0.3 + hash(index, 77, 11) * 0.35;
+    lump(ctx.app, group, `rim-spoil-${index}`, [size, size * 0.42, size * 0.7], [along * (w - 1.2), rimY, side * (d / 2 - 0.15)], ctx.lib.sandBox);
     count += 1;
   }
 
   // The floor of a dug pit is gravel, chips and dust, not a poured slab.
+  //
+  // Placed by hash, not by a modular walk. `(index * 73) % 31` and
+  // `(index * 47) % 29` are coprime steps that look random in the source and lay
+  // out a lattice on the ground: 46 evenly spaced dots, which is what a frame of
+  // this floor showed. The size was `((index * 19) % 7) / 7`, seven values
+  // cycling, and the eye finds the repeat. Both are hashed now.
+  //
+  // Two thirds of the chips used to be pale limestone. A rounded lump reads
+  // 40-50 luminance above the flat, raked floor beside it even when it is sand
+  // coloured, because a sphere's top faces the sun square-on; at one in three
+  // pale the floor read as littered with bright points. One in six now, and each
+  // chip is bedded 45% into the floor instead of resting on it: a chip lying on
+  // the surface is a pebble someone put there, a chip bedded in it is ground.
+  // The pale chips take the matte stone, not the library's glossed limestone.
+  // Gloss 0.22 on a 5 cm rounded chip is a specular lobe one pixel wide, which
+  // is a bright dot with a soft halo — the one thing on this floor that the
+  // bedding and the one-in-six did not fix.
+  const chipStone = matteStone(ctx.lib.limestone);
   for (let index = 0; index < 46; index += 1) {
-    const across = ((index * 73) % 31) / 31 - 0.5;
-    const along = ((index * 47) % 29) / 29 - 0.5;
-    const size = 0.04 + ((index * 19) % 7) / 7 * 0.09;
-    ball(
+    const across = hash(index, 11, 23) - 0.5;
+    const along = hash(index, 12, 23) - 0.5;
+    const size = 0.035 + hash(index, 13, 23) * 0.095;
+    const x = across * floorW * 0.94;
+    const z = along * floorD * 0.94;
+    lump(
+      ctx.app,
       group,
       `floor-gravel-${index}`,
       [size, size * 0.5, size * 0.8],
-      [across * floorW * 0.94, floorY + size * 0.15, along * floorD * 0.94],
-      index % 3 === 0 ? ctx.lib.limestone : ctx.lib.sandCutBox,
-      false,
+      // A sphere scaled to `size * 0.5` high has a radius of `size * 0.25`, so
+      // this puts 45% of it under the floor and leaves the top 55% proud.
+      [x, pitFloorHeight(floorW, floorD, floorY, x, z) + size * 0.025, z],
+      index % 6 === 0 ? chipStone : ctx.lib.sandCutBox,
     );
     count += 1;
   }
@@ -714,8 +973,8 @@ const pitInterior = (
 
   // Pick marks down the north face, where the sun rakes across it.
   for (let index = 0; index < 14; index += 1) {
-    const along = ((index * 53) % 23) / 23 - 0.5;
-    const up = 0.15 + ((index * 31) % 9) / 9 * 0.6;
+    const along = hash(index, 78, 11) - 0.5;
+    const up = 0.15 + hash(index, 79, 11) * 0.6;
     const mark = box(group, `pick-${index}`, [0.035, 0.22 + (index % 3) * 0.1, 0.02], [along * (floorW + ledge), -depth * up, -floorD / 2 - 0.03], ctx.lib.sandCutBox, false);
     mark.setLocalEulerAngles(0, 0, -12 + (index % 4) * 8);
     count += 1;
@@ -747,19 +1006,36 @@ const trench = (ctx: StructureContext, group: Entity, spec: StructureSpec): numb
     count += 1;
   }
   for (let index = 0; index < 8; index += 1) {
-    const across = ((index * 37) % 11) / 11 - 0.5;
-    const along = ((index * 53) % 7) / 7 - 0.5;
-    ball(
+    const across = hash(index, 80, 11) - 0.5;
+    const along = hash(index, 81, 11) - 0.5;
+    lump(
+      ctx.app,
       group,
       `rubble-${index}`,
       [0.14 + (index % 3) * 0.05, 0.1, 0.13],
       [across * floorW * 0.8, -depth + 0.27, along * floorD * 0.7],
       ctx.lib.sandCutBox,
-      false,
     );
     count += 1;
   }
-  box(group, "walkway", [floorW * 0.7, 0.06, 0.42], [0, -depth + 0.3, floorD * 0.16], ctx.lib.timber);
+  // Boards, not a deck. One plank across 70% of the floor was 10.3 m of single
+  // board in a 14.7 m pit, which is not a board: boards have ends, joints and
+  // small differences in level.
+  const boardSpan = floorW * 0.7;
+  const boardCount = 7;
+  for (let index = 0; index < boardCount; index += 1) {
+    const length = (boardSpan / boardCount) * (0.86 + hash(index, 63, 71) * 0.2);
+    const x = -boardSpan / 2 + (boardSpan / boardCount) * (index + 0.5);
+    box(
+      group,
+      `walkway-${index}`,
+      [length, 0.06, 0.4 + hash(index, 64, 71) * 0.05],
+      [x, -depth + 0.3 + (hash(index, 65, 71) - 0.5) * 0.014, floorD * 0.16],
+      ctx.lib.timber,
+      index % 2 === 0,
+    );
+    count += 1;
+  }
   box(group, "walkway-plank", [floorW * 0.4, 0.05, 0.3], [floorW * 0.12, -depth + 0.29, -floorD * 0.2], ctx.lib.timber, false);
   count += 2;
   return count;
@@ -784,6 +1060,23 @@ const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): n
     rough.diffuse = new Color(0.62, 0.58, 0.52);
     rough.gloss = 0.12;
     rough.update();
+    // One material per board, tinted a little: the boards in a shored cut were
+    // cut at different times from different stock and have weathered
+    // differently, and a single tone across the row is what made them read as a
+    // fence. A material per board costs no draw call - each board is its own
+    // mesh instance already - and the shader is compiled once.
+    const toneCache = new Map<number, Material>();
+    const boardTone = (index: number): Material => {
+      const step = (index * 29) % 7;
+      const cached = toneCache.get(step);
+      if (cached !== undefined) return cached;
+      const tone = rough.clone();
+      const k = 0.86 + (step / 7) * 0.3;
+      tone.diffuse = new Color(0.62 * k, 0.58 * k, 0.52 * k * 0.98);
+      tone.update();
+      toneCache.set(step, tone);
+      return tone;
+    };
     for (let index = 0; index < boards; index += 1) {
       const width = w / boards;
       const x = -w / 2 + width * (index + 0.5);
@@ -791,14 +1084,22 @@ const revetment = (ctx: StructureContext, group: Entity, spec: StructureSpec): n
       const length = h * (0.72 + ((index * 37) % 11) / 11 * 0.28);
       const lean = (((index * 53) % 7) / 7 - 0.5) * 3.2;
       const gap = index % 5 === 0 ? 0.06 : 0;
-      const board = box(
+      // The texture has to start somewhere different on every board. Left at
+      // the engine's 0..1 the whole run shows the same grain, the same knot and
+      // the same dark streak at the same height, which is the one thing that
+      // makes a row of planks read as wallpaper. The offset is in tiles and the
+      // scale varies by a seventh either way, so no two boards line up and the
+      // eye cannot find the repeat.
+      const boardEntity = board(
+        ctx.app,
         group,
         `board-${index}`,
         [width - 0.02 - gap, length, d * 0.9],
         [x, length / 2, -0.02 - (index % 3) * 0.01],
-        rough,
+        boardTone(index),
+        { u: ((index * 37) % 11) / 11, v: ((index * 53) % 7) / 7, scale: 0.86 + ((index * 17) % 9) / 9 * 0.28 },
       );
-      board.setLocalEulerAngles(lean, 0, 0);
+      boardEntity.setLocalEulerAngles(lean, 0, 0);
       shored += 1;
     }
     // Walers: the horizontal members that hold the boards against the face,
@@ -996,6 +1297,33 @@ const clothRoof = (
       indices.push(a, c, b, b, c, corner);
     }
   }
+  // The hem, along both eaves.
+  //
+  // A sheet with no thickness ends in a line, and a line catches no light: the
+  // edge of the roof is a cut in the picture rather than the edge of a thing.
+  // A hem is the cloth turned back on itself, so it stands proud of the sheet
+  // and hangs a little below it, and what the eye reads is the face of that
+  // turn - a few centimetres of canvas with the sun grazing across it.
+  for (const side of [-1, 1]) {
+    const base = positions.length / 3;
+    const step = 2;
+    const stations = Math.floor(nz / step);
+    for (let i = 0; i <= stations; i += 1) {
+      const z = -d / 2 + (d * (i * step)) / nz;
+      const x = (side * w) / 2;
+      const y = heightAt(x, z);
+      positions.push(x, y, z);
+      normals.push(side, 0, 0);
+      uvs.push(i / stations, 1);
+      positions.push(x + side * 0.022, y - 0.038, z);
+      normals.push(side, 0, 0);
+      uvs.push(i / stations, 0);
+    }
+    for (let i = 0; i < stations; i += 1) {
+      const a = base + i * 2;
+      indices.push(a, a + 1, a + 3, a, a + 3, a + 2);
+    }
+  }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
   cloth.update();
@@ -1091,6 +1419,94 @@ const clothWall = (
       indices.push(a, c, b, b, c, corner);
     }
   }
+  // The hem at the foot: the cloth turned under and standing proud of the wall
+  // by two centimetres. This is the edge that meets the ground and it is the
+  // first line the eye finds on a tent, so it is the one that most needs a face
+  // rather than a cut.
+  {
+    const base = positions.length / 3;
+    const step = 2;
+    const stations = Math.floor(nx / step);
+    for (let i = 0; i <= stations; i += 1) {
+      const x = -w / 2 + (w * (i * step)) / nx;
+      const fold = 0.018 * Math.cos(x * 2.7);
+      positions.push(x, 0, z + outward * fold);
+      normals.push(0, 0, outward);
+      uvs.push(i / stations, 0);
+      positions.push(x, 0.055, z + outward * (fold + 0.02));
+      normals.push(0, 0, outward);
+      uvs.push(i / stations, 0.06);
+    }
+    for (let i = 0; i < stations; i += 1) {
+      const a = base + i * 2;
+      indices.push(a, a + 2, a + 3, a, a + 3, a + 1);
+    }
+  }
+  const cloth = ctx.lib.canvas.clone();
+  cloth.cull = CULLFACE_NONE;
+  cloth.update();
+  meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, cloth);
+  return 1;
+};
+
+/**
+ * The thickness of the canvas at the door.
+ *
+ * Two jambs and a head, each a strip of cloth turned inward from the opening
+ * edge, so the opening has sides for the light to fall on. Cheap by design: the
+ * door is the one place on a tent where the eye is looking for depth, and this
+ * is the smallest amount of geometry that gives it any.
+ */
+const clothReveal = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  d: number,
+  height: number,
+): number => {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const depth = 0.035;
+  const z = d / 2 - 0.025;
+  const steps = 3;
+  for (const side of [-1, 1]) {
+    const base = positions.length / 3;
+    for (let i = 0; i <= steps; i += 1) {
+      const y = (height * i) / steps;
+      const x = (side * w) / 2;
+      positions.push(x, y, z);
+      normals.push(-side, 0, 0);
+      uvs.push(0, i / steps);
+      positions.push(x - side * depth, y, z - depth);
+      normals.push(-side, 0, 0);
+      uvs.push(0.1, i / steps);
+    }
+    for (let i = 0; i < steps; i += 1) {
+      const a = base + i * 2;
+      indices.push(a, a + 1, a + 3, a, a + 3, a + 2);
+    }
+  }
+  // The head of the opening: the underside of the cloth where the door stops.
+  {
+    const base = positions.length / 3;
+    const nx = 8;
+    for (let i = 0; i <= nx; i += 1) {
+      const x = -w / 2 + (w * i) / nx;
+      positions.push(x, height, z);
+      normals.push(0, -1, 0);
+      uvs.push(i / nx, 0);
+      positions.push(x, height - depth, z - depth);
+      normals.push(0, -1, 0);
+      uvs.push(i / nx, 0.1);
+    }
+    for (let i = 0; i < nx; i += 1) {
+      const a = base + i * 2;
+      indices.push(a, a + 2, a + 3, a, a + 3, a + 1);
+    }
+  }
   const cloth = ctx.lib.canvas.clone();
   cloth.cull = CULLFACE_NONE;
   cloth.update();
@@ -1133,6 +1549,12 @@ const tent = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   count += clothRoof(ctx, group, "roof", w + 0.14, h, d + 0.5, wallHeight);
   // The far end is closed; the near end stays open as the door.
   count += clothGable(ctx, group, "gable", w, h, -d / 2 + 0.03, wallHeight);
+  // The door has a thickness. Left as an unbuilt gable it is a hole cut in two
+  // sheets, and a hole cut in a sheet has no jamb: the eye finds the edge of the
+  // canvas at exactly nothing. Three centimetres of cloth turned inward at each
+  // side gives the opening two faces and a shadowed edge, which is what makes it
+  // read as a way in rather than a missing wall.
+  count += clothReveal(ctx, group, "door-reveal", w, d, wallHeight);
   // The ridge rides on a pole at each end, which is what the sag hangs from.
   for (const sz of [-1, 1]) {
     beam(group, "ridge-pole", [0, h + 0.04, sz * (d / 2 - 0.1)], [0, 0.02, sz * (d / 2 - 0.1)], 0.035, ctx.lib.timber);
@@ -1276,6 +1698,66 @@ const lamp = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
   return count;
 };
 
+/**
+ * A slab with its front edges chamfered.
+ *
+ * A box's front face meets its sides at ninety degrees, and a ninety degree
+ * edge catches no light: under a low sun the whole front of a sign reads as one
+ * flat tone with a hard outline, which is the thing that says "primitive" about
+ * an otherwise ordinary object. Two centimetres of chamfer is enough for the
+ * sun to find one lit plane and one dark one along every edge, and it is eight
+ * triangles.
+ */
+const chamferedSlab = (
+  ctx: StructureContext,
+  parent: Entity,
+  name: string,
+  w: number,
+  h: number,
+  thickness: number,
+  chamfer: number,
+  position: Point,
+  material: Material,
+): number => {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const quad = (
+    a: readonly [number, number, number],
+    b: readonly [number, number, number],
+    c: readonly [number, number, number],
+    d: readonly [number, number, number],
+    n: readonly [number, number, number],
+  ): void => {
+    const base = positions.length / 3;
+    for (const p of [a, b, c, d]) {
+      positions.push(p[0], p[1], p[2]);
+      normals.push(n[0], n[1], n[2]);
+    }
+    uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+  const hw = w / 2;
+  const hh = h / 2;
+  const t = thickness / 2;
+  const c = chamfer;
+  // front (inset), chamfer ring, sides, back
+  quad([-hw + c, -hh + c, t], [hw - c, -hh + c, t], [hw - c, hh - c, t], [-hw + c, hh - c, t], [0, 0, 1]);
+  quad([-hw, -hh, t - c], [hw, -hh, t - c], [hw - c, -hh + c, t], [-hw + c, -hh + c, t], [0, -0.7071, 0.7071]);
+  quad([hw, -hh, t - c], [hw, hh, t - c], [hw - c, hh - c, t], [hw - c, -hh + c, t], [0.7071, 0, 0.7071]);
+  quad([hw, hh, t - c], [-hw, hh, t - c], [-hw + c, hh - c, t], [hw - c, hh - c, t], [0, 0.7071, 0.7071]);
+  quad([-hw, hh, t - c], [-hw, -hh, t - c], [-hw + c, -hh + c, t], [-hw + c, hh - c, t], [-0.7071, 0, 0.7071]);
+  quad([-hw, -hh, -t], [hw, -hh, -t], [hw, -hh, t - c], [-hw, -hh, t - c], [0, -1, 0]);
+  quad([hw, -hh, -t], [hw, hh, -t], [hw, hh, t - c], [hw, -hh, t - c], [1, 0, 0]);
+  quad([hw, hh, -t], [-hw, hh, -t], [-hw, hh, t - c], [hw, hh, t - c], [0, 1, 0]);
+  quad([-hw, hh, -t], [-hw, -hh, -t], [-hw, -hh, t - c], [-hw, hh, t - c], [-1, 0, 0]);
+  quad([-hw, -hh, -t], [-hw, hh, -t], [hw, hh, -t], [hw, -hh, -t], [0, 0, -1]);
+  const node = meshEntity(ctx.app, parent, name, { positions, normals, uvs, indices }, material);
+  node.setLocalPosition(position[0], position[1], position[2]);
+  return 1;
+};
+
 const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number => {
   const [w, h, d] = spec.size;
 
@@ -1308,8 +1790,11 @@ const sign = (ctx: StructureContext, group: Entity, spec: StructureSpec): number
     return nodes;
   }
 
-  box(group, "board", [w, h * 0.6, 0.05], [0, h * 0.62, 0], ctx.lib.canvas);
-  box(group, "stripe", [w, 0.09, 0.06], [0, h * 0.78, 0.01], ctx.lib.accent, false);
+  chamferedSlab(ctx, group, "board", w, h * 0.6, 0.05, 0.022, [0, h * 0.62, 0], ctx.lib.canvas);
+  // The stripe sits in the board rather than on it: standing a bar a centimetre
+  // proud of a five centimetre slab reads as a second object glued on, and at
+  // this size the shadow it casts is wider than the bar.
+  box(group, "stripe", [w - 0.02, 0.09, 0.02], [0, h * 0.78, 0.017], ctx.lib.accent, false);
   for (const sx of [-1, 1]) {
     box(group, "post", [0.07, h * 0.65, 0.07], [sx * (w / 2 - 0.12), h * 0.32, 0], ctx.lib.timber);
   }
@@ -1606,6 +2091,9 @@ const spoilCone = (
   const material = ctx.lib.sandCutBox.clone();
   material.diffuseMapTiling = new Vec2(1, 1);
   material.normalMapTiling = new Vec2(1, 1);
+  // UVs here are already in 0.8 m units, so one repeat is 0.8 m and the grain
+  // sits at a quarter of that: the scale of a trowel scrape, not of a texture.
+  material.normalDetailMapTiling = new Vec2(4, 4);
   // A metalness material with no environment atlas renders black, and a heap is
   // not metal: the excavated sand set's own metalness map is a photograph, not
   // a material property.
@@ -1655,6 +2143,17 @@ const spoil = (ctx: StructureContext, group: Entity, spec: StructureSpec): numbe
 };
 
 
+/**
+ * Stairs ship as a model, not as boxes: the masonry kit builds them, and
+ * `buildScene` skips the procedural builder for any structure that arrived with
+ * an instance. This exists so the record stays exhaustive, and it throws rather
+ * than drawing nothing so a level that authors stairs without a model is told
+ * about it instead of getting a hole where the way down should be.
+ */
+const stairs = (_ctx: StructureContext, _group: Entity, spec: StructureSpec): number => {
+  throw new Error(`structure ${spec.id} is kind "stairs" with no model; stairs ship as a model from the masonry kit`);
+};
+
 const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, group: Entity, spec: StructureSpec) => number>> = {
   excavation,
   trench,
@@ -1668,6 +2167,7 @@ const builders: Readonly<Record<StructureSpec["kind"], (ctx: StructureContext, g
   crate,
   table,
   lamp,
+  stairs,
   sign,
   spoil,
 };
@@ -1717,7 +2217,11 @@ export const buildStructures = (
   let nodes = 0;
   for (const spec of structures) {
     const group = new Entity(`structure:${spec.id}`);
-    group.setLocalPosition(spec.position[0], spec.position[1], spec.position[2]);
+    const baseY =
+      ctx.ground !== undefined && GROUND_KINDS.has(spec.kind)
+        ? spec.position[1] + ctx.ground(spec.position[0], spec.position[2])
+        : spec.position[1];
+    group.setLocalPosition(spec.position[0], baseY, spec.position[2]);
     group.setLocalEulerAngles(0, spec.yaw ?? 0, 0);
     parent.addChild(group);
 

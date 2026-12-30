@@ -53,6 +53,39 @@ export interface AudioEmitter {
   readonly maxDistance?: number;
 }
 
+/**
+ * How a placed piece met the ground, as the party that placed it sampled it.
+ *
+ * "cut-edge" is a piece sitting on the modelled lip of an excavation,
+ * "cut-floor" is one whose height comes from the structure rectangle's depth
+ * rather than from the relief field, "sampled" is one whose footing was
+ * measured from the terrain at its own position, and "fallback-0.44" is the
+ * 0.44 m default used where nothing could be sampled. "cut-floor" is separate
+ * from "sampled" because it answers a different maintenance question: deepen
+ * the pit from 2.80 to 3.20 and every cut-floor piece must move while no
+ * sampled piece may; change the relief amplitude and the reverse. Collapsing
+ * the two would make that audit impossible to write.
+ * It describes one placement, so it lives on the entity, not on the structure
+ * that describes the excavation or on the registry entry that describes the
+ * asset type. The masonry owner fills it when it places pieces; nothing
+ * generates it.
+ */
+export const FOUNDATION_KINDS = [
+  "cut-edge",
+  "cut-floor",
+  "sampled",
+  "fallback-0.44",
+  /**
+   * The piece rests on another placed piece, not on the ground: a second course
+   * of shoring, a lintel, a cap. It is authored, not derived, because no ground
+   * sample can tell you what is standing on what. Without it a stacked course
+   * has to claim a ground label it does not have, which is how a 1.46 m high
+   * block came to be recorded as resting on a pit floor 1.3 m below it.
+   */
+  "stacked",
+] as const;
+export type FoundationKind = (typeof FOUNDATION_KINDS)[number];
+
 export interface PlacedEntity {
   readonly id: EntityId;
   readonly asset: AssetId;
@@ -66,6 +99,8 @@ export interface PlacedEntity {
   readonly interactive: boolean;
   /** Required when interactive is true; resolves against the interaction registry. */
   readonly interactionId?: InteractionId;
+  /** How this placement met the ground. Set by the party that placed it. */
+  readonly foundation?: FoundationKind;
 }
 
 export const SURFACE_TYPES = ["sand", "stone", "wood", "water", "metal", "gravel", "mud", "rubble", "debris"] as const;
@@ -95,6 +130,10 @@ export const STRUCTURE_KINDS = [
   "lamp",
   "sign",
   "spoil",
+  // A way down through a cut wall. It is not an excavation: it takes no ground
+  // out of the plateau, so it is deliberately absent from the cut set that
+  // `supportContext` builds and from everything measured against it.
+  "stairs",
 ] as const;
 
 export type StructureKind = (typeof STRUCTURE_KINDS)[number];

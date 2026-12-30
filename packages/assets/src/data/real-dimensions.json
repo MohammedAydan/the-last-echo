@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "tolerance": 0.15,
+  "rows": [
+    {
+      "assetId": "prop.sandbag.filled_01",
+      "depicts": "filled sandbag in a revetment",
+      "measured": [
+        0.5,
+        0.15,
+        0.3
+      ],
+      "real": [
+        0.5,
+        0,
+        0.3
+      ],
+      "source": {
+        "name": "USACE St. Paul District, Sandbag Measurements: the common bag is 24 x 14 in, filled about two thirds",
+        "url": "https://www.mvp.usace.army.mil/Portals/57/docs/Public%20Affairs/Brochure/2022_Sandbag.pdf"
+      },
+      "note": "Only the footprint is documented: a 24 x 14 in (0.61 x 0.36 m) bag filled to two thirds settles at roughly 0.50 x 0.30 m. The settled thickness is not stated in the source, so the height axis is left at 0 and not checked."
+    },
+    {
+      "assetId": "prop.sandbag.filled_02",
+      "depicts": "filled sandbag in a revetment",
+      "measured": [
+        0.48,
+        0.14,
+        0.31
+      ],
+      "real": [
+        0.5,
+        0,
+        0.3
+      ],
+      "source": {
+        "name": "USACE St. Paul District, Sandbag Measurements: the common bag is 24 x 14 in, filled about two thirds",
+        "url": "https://www.mvp.usace.army.mil/Portals/57/docs/Public%20Affairs/Brochure/2022_Sandbag.pdf"
+      },
+      "note": "Only the footprint is documented: a 24 x 14 in (0.61 x 0.36 m) bag filled to two thirds settles at roughly 0.50 x 0.30 m. The settled thickness is not stated in the source, so the height axis is left at 0 and not checked."
+    },
+    {
+      "assetId": "prop.sandbag.filled_03",
+      "depicts": "filled sandbag in a revetment",
+      "measured": [
+        0.52,
+        0.16,
+        0.29
+      ],
+      "real": [
+        0.5,
+        0,
+        0.3
+      ],
+      "source": {
+        "name": "USACE St. Paul District, Sandbag Measurements: the common bag is 24 x 14 in, filled about two thirds",
+        "url": "https://www.mvp.usace.army.mil/Portals/57/docs/Public%20Affairs/Brochure/2022_Sandbag.pdf"
+      },
+      "note": "Only the footprint is documented: a 24 x 14 in (0.61 x 0.36 m) bag filled to two thirds settles at roughly 0.50 x 0.30 m. The settled thickness is not stated in the source, so the height axis is left at 0 and not checked."
+    },
+    {
+      "assetId": "prop.sandbag.filled_04",
+      "depicts": "filled sandbag in a revetment",
+      "measured": [
+        0.5,
+        0.13,
+        0.3
+      ],
+      "real": [
+        0.5,
+        0,
+        0.3
+      ],
+      "source": {
+        "name": "USACE St. Paul District, Sandbag Measurements: the common bag is 24 x 14 in, filled about two thirds",
+        "url": "https://www.mvp.usace.army.mil/Portals/57/docs/Public%20Affairs/Brochure/2022_Sandbag.pdf"
+      },
+      "note": "Only the footprint is documented: a 24 x 14 in (0.61 x 0.36 m) bag filled to two thirds settles at roughly 0.50 x 0.30 m. The settled thickness is not stated in the source, so the height axis is left at 0 and not checked."
+    },
+    {
+      "assetId": "prop.generator.small",
+      "depicts": "portable petrol generator, open frame",
+      "measured": [
+        0.51,
+        0.425,
+        0.415
+      ],
+      "real": [
+        0.51,
+        0.425,
+        0.415
+      ],
+      "source": {
+        "name": "Yamaha EF2600 owner's manual: overall 510 x 415 x 425 mm",
+        "url": "https://pdf.lowes.com/operatingguides/810856030089_oper.pdf"
+      },
+      "note": "L x H x W reordered to the table's x/y/z."
+    },
+    {
+      "assetId": "prop.crate.military_01",
+      "depicts": "wooden supply crate",
+      "measured": [
+        1.219,
+        0.762,
+        0.762
+      ],
+      "real": [
+        1.219,
+        0.762,
+        0.762
+      ],
+      "source": {
+        "name": "ULINE standard wood crate, 48 x 30 x 30 in outside dimensions",
+        "url": "https://www.uline.com/BL_427/Standard-Wood-Crates"
+      }
+    },
+    {
+      "assetId": "prop.table.field_01",
+      "depicts": "folding field table",
+      "measured": [
+        1.134,
+        0.8,
+        0.706
+      ],
+      "real": [
+        1.22,
+        0.74,
+        0.61
+      ],
+      "source": {
+        "name": "Lifetime 4-foot adjustable folding table: 48 x 24 in top, 29 in high",
+        "url": "https://www.lifetime.com/image/getfile?name=4-foot-adjustable-folding-table.pdf"
+      },
+      "note": "Depth is 16% over the reference: the widest axis of the flag tolerance."
+    },
+    {
+      "assetId": "prop.ladder.leaning_01",
+      "depicts": "leaning ladder",
+      "measured": [
+        0.475,
+        3.466,
+        0.577
+      ],
+      "real": [
+        0.475,
+        3.6,
+        0.577
+      ],
+      "source": {
+        "name": "Gorilla EL8-LVL aluminium extension ladder, 2.4-3.6 m",
+        "url": "https://laddershop.com.au/product/gorilla-el8%e2%80%91lvl-aluminium-extension-ladder-with-leveller-2-4m-3-6m/"
+      },
+      "note": "Only the length is documented; width and depth are the model's own."
+    },
+    {
+      "assetId": "prop.chest.wooden_01",
+      "depicts": "wooden chest",
+      "measured": [
+        0.951,
+        0.616,
+        0.522
+      ],
+      "real": [
+        0.81,
+        0.34,
+        0.46
+      ],
+      "source": {
+        "name": "C&N 32 x 18 x 13.5 in footlocker trunk",
+        "url": "https://everythingsummercamp.com/collections/camp-trunks"
+      },
+      "note": "Weak reference: a wooden sea chest is not a steel footlocker, and no source for one was found. Kept for the record, not used to justify a change."
+    },
+    {
+      "assetId": "prop.tent.bell",
+      "depicts": "bell tent",
+      "measured": [
+        4.662,
+        3.125,
+        4.664
+      ],
+      "real": [
+        3.0,
+        2.0,
+        3.0
+      ],
+      "source": {
+        "name": "Bell Tents Sussex 3 m bell tent: 3 m diameter, 2 m peak, 0.6 m wall",
+        "url": "https://www.belltentsussex.co.uk/products/3m-bell-tent"
+      },
+      "note": "The level declares 3.0 x 2.6 x 3.0 for this structure but boot.ts instantiates the model unscaled, so the tent renders at the model's own 4.66 m."
+    },
+    {
+      "assetId": "prop.recorder.case",
+      "depicts": "equipment case",
+      "measured": [
+        0.303,
+        0.151,
+        0.235
+      ],
+      "real": null,
+      "source": null
+    },
+    {
+      "assetId": "env.rocks.sand_cluster",
+      "depicts": "rock cluster",
+      "measured": [
+        4.625,
+        0.533,
+        3.882
+      ],
+      "real": null,
+      "source": null
+    },
+    {
+      "assetId": "env.wood.dead_trunk",
+      "depicts": "dead trunk",
+      "measured": [
+        3.05,
+        0.288,
+        0.277
+      ],
+      "real": null,
+      "source": null
+    },
+    {
+      "assetId": "env.boulder.desert",
+      "depicts": "boulder",
+      "measured": [
+        1.676,
+        1.373,
+        1.709
+      ],
+      "real": null,
+      "source": null
+    }
+  ]
+}

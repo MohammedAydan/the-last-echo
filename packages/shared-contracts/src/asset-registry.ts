@@ -6,7 +6,7 @@
  * reference assets that exist here, and a build may only ship assets whose
  * status is "ready".
  */
-import type { AssetId, AssetNamespace } from "./ids.js";
+import type { AssetId, AssetNamespace, AudioEventId } from "./ids.js";
 
 export const ASSET_REGISTRY_SCHEMA_VERSION = 1 as const;
 
@@ -21,6 +21,31 @@ export interface LodLevel {
   readonly runtimePath: string;
   /** Triangles in this tier, so the switch can reason about cost without loading it. */
   readonly triangles?: number;
+  /**
+   * Distance at which this tier's surface error is under one pixel with the
+   * game's camera (68 degrees vertical, 900 px), measured from the two GLBs by
+   * tools/assets/src/measure-lod-deviation.ts. Absent means no measurement
+   * exists, and the switch falls back to even bands rather than inventing one.
+   */
+  readonly switchDistanceM?: number;
+}
+
+/**
+ * The measured half of an audio asset, so the registry can answer what the
+ * runtime will actually download. `bytes` is here because the 8 MB ceiling
+ * cannot be asserted without a number, and `eventId` because the binding
+ * between a file and the event that plays it otherwise lives only in
+ * packages/shared-contracts/src/audio.ts and drifts silently.
+ */
+export interface AssetAudio {
+  readonly bytes: number;
+  readonly durationSec: number;
+  readonly channels: 1 | 2;
+  /** The shipped format is WebM/Opus only. */
+  readonly codec: "opus";
+  readonly loop: boolean;
+  /** The event that plays this file, or null when nothing does yet. */
+  readonly eventId: AudioEventId | null;
 }
 
 export interface AssetRegistryEntry {
@@ -45,6 +70,44 @@ export interface AssetRegistryEntry {
   readonly shadowCaster?: boolean;
   /** Per-channel albedo multiplier applied at load; absent leaves the texture alone. */
   readonly albedoGrade?: readonly [number, number, number];
+  /** Required for kind "audio": measured from the shipped file. */
+  readonly audio?: AssetAudio;
+  /**
+   * The asset's own size in metres, in its own frame, measured from the shipped
+   * GLB's POSITION accessors by `build:prop-bounds`.
+   *
+   * It is here rather than in a side file because the runtime already fetches
+   * this manifest, and because a prop's size is a property of the prop. Without
+   * it a prop has no collider and the player walks through it.
+   */
+  readonly bounds?: readonly [number, number, number];
+  /**
+   * Where the middle of `bounds` sits in the asset's frame.
+   *
+   * Not optional decoration: the pipeline rebakes an origin to the footprint
+   * with the base at y = 0, so a rock's box centre is 0.6 m above its origin and
+   * a box centred on the origin would float above the rock and bury its base.
+   */
+  readonly boundsCentre?: readonly [number, number, number];
+  /**
+   * The file the bounds were measured from, and its hash.
+   *
+   * `build:prop-bounds --check` recomputes and fails when the file no longer
+   * hashes to this, so a model that changed size cannot keep its old collider.
+   */
+  readonly boundsFrom?: { readonly path: string; readonly sha256: string };
+  /**
+   * Boxes that follow the shape, in the asset's frame, when one box does not.
+   *
+   * A ladder's bounding box is 0.96 x 1.33 x 0.50 m and the ladder fills 4 percent
+   * of it: the player is stopped by the space beside the ladder, which reads as an
+   * invisible wall. `build:prop-bounds` slices the model along its long axis and
+   * records a box per slice, so the collider follows the thing it is for.
+   */
+  readonly boundsParts?: readonly {
+    readonly size: readonly [number, number, number];
+    readonly centre: readonly [number, number, number];
+  }[];
 }
 
 export interface AssetRegistry {
