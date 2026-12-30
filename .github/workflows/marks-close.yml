@@ -66,6 +66,13 @@ jobs:
 
       # The HUD needs a level with interactables and dialogue in front of the
       # camera; the puzzle level is the one that has them.
+      # The dash shortlist: name the draw that owns the brightest white dash
+      # pixel in the paused frame, rather than sweeping for it by exclusion.
+      - name: Name the draw that owns the dash pixel
+        run: |
+          set -euo pipefail
+          pnpm ui:shots -- --screens paused --prefix dashprobe --pixels "1367,806" 2>&1 | tee reports/capture-dashprobe.txt
+
       - name: HUD on the puzzle level
         run: |
           set -euo pipefail
