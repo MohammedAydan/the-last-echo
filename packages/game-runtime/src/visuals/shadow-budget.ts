@@ -12,22 +12,69 @@
  * ground.
  */
 import type { Entity } from "playcanvas";
+import { MIN_SHADOW_PIXELS, PIXELS_PER_METRE } from "./row-merge.js";
 
 /**
- * What the size rule measured for one entity, and where the measurement came
- * from.
+ * How many pixels the shadow this node throws covers, at the camera's distance.
  *
- * `source` matters as much as the value: a part measured from the mesh's own
- * bounds, the instance's, or nothing at all are three different faults, and the
- * number alone cannot tell them apart. Published for the cost probe so a kept
- * caster can be explained by the frame rather than by an argument.
+ * A caster earns its draw when its shadow is big enough to see, and that is a
+ * property of the object **and the distance together**, not of the object:
+ *
+ *   shadowLength = height / tan(sunElevation)   // what stands up throws the shadow
+ *   shadowWidth  = the horizontal extent across the sun
+ *   pixels       = PIXELS_PER_METRE * max(length, width) / distance
+ *
+ * The minimum extent is not a proxy for this, and the difference is not
+ * academic. A sandbag is 0.15 m on its thin axis and throws 0.74 m of shadow; a
+ * 3.5 m ladder 0.10 m thick throws 8.6 m, and a 0.25 m min-extent rule excludes
+ * the ladder while keeping a flat slab. The same bag is 34 pixels at 10 m and
+ * 14 at 24 m, so a fixed number cannot express it either. Do not simplify this
+ * back to a smallest-axis test.
+ *
+ * Returns null when the geometry cannot be measured. The caller treats that as
+ * "does not cast": a rule that answers "big enough" when it does not know is
+ * worse than no rule, because it looks like it is working.
  */
-export interface CasterMeasure {
-  readonly extent: number;
-  readonly source: "instance" | "mesh" | "unmeasured";
-  /** The entity's parent name, so a part under a holder is visible as one. */
-  readonly parent: string;
-}
+export const shadowPixels = (
+  entity: Entity & RenderNode,
+  camera: { readonly x: number; readonly y: number; readonly z: number },
+  sunElevationDeg: number,
+  sunAzimuthDeg: number,
+  pixelsPerMetre = PIXELS_PER_METRE,
+): number | null => {
+  const instances = entity.render?.meshInstances ?? [];
+  if (instances.length === 0) return null;
+  const min = { x: Number.POSITIVE_INFINITY, y: Number.POSITIVE_INFINITY, z: Number.POSITIVE_INFINITY };
+  const max = { x: Number.NEGATIVE_INFINITY, y: Number.NEGATIVE_INFINITY, z: Number.NEGATIVE_INFINITY };
+  let measured = false;
+  for (const instance of instances) {
+    const box = (instance as { aabb?: { getMin(): { x: number; y: number; z: number }; getMax(): { x: number; y: number; z: number } } }).aabb;
+    if (box === undefined) continue;
+    const lo = box.getMin();
+    const hi = box.getMax();
+    if (![lo.x, lo.y, lo.z, hi.x, hi.y, hi.z].every((value) => Number.isFinite(value))) continue;
+    min.x = Math.min(min.x, lo.x); min.y = Math.min(min.y, lo.y); min.z = Math.min(min.z, lo.z);
+    max.x = Math.max(max.x, hi.x); max.y = Math.max(max.y, hi.y); max.z = Math.max(max.z, hi.z);
+    measured = true;
+  }
+  if (!measured) return null;
+  const height = max.y - min.y;
+  const elevation = (sunElevationDeg * Math.PI) / 180;
+  const shadowLength = height / Math.tan(elevation);
+  // The support function of the box across the sun's azimuth: exact for an
+  // axis-aligned box, and cheap enough to run per caster when the budget
+  // recomputes.
+  const azimuth = (sunAzimuthDeg * Math.PI) / 180;
+  const shadowWidth = Math.abs((max.x - min.x) * Math.sin(azimuth)) + Math.abs((max.z - min.z) * Math.cos(azimuth));
+  const centreX = (min.x + max.x) / 2;
+  const centreZ = (min.z + max.z) / 2;
+  const centreY = (min.y + max.y) / 2;
+  const distance = Math.hypot(centreX - camera.x, centreY - camera.y, centreZ - camera.z);
+  if (!(distance > 0)) return null;
+  return (pixelsPerMetre * Math.max(shadowLength, shadowWidth)) / distance;
+};
+
+
 
 export interface ShadowBudget {
   /** Recompute which objects cast. Call once per frame. */
@@ -50,46 +97,24 @@ export const createShadowBudget = (options: {
   readonly camera: Entity;
   /** Metres. Beyond this a caster contributes nothing to the map. */
   readonly distance?: number;
-  /** Metres. A hard floor: a part this small casts nothing at any distance. */
-  readonly minExtent?: number;
-  /**
-   * Metres of ground one shadow-map texel covers.
-   *
-   * The sun's map is orthographic, so this is a world size and does not change
-   * with distance: a 0.15 m part is 4.7 texels whether it is at 2 m or 30 m. It
-   * is the second half of the rule - the part has to be representable in the map
-   * at all - and it is why the distance test below is about screen pixels and
-   * not about texels.
-   */
-  readonly shadowTexelMetres?: number;
-  /** A part narrower than this many texels cannot be represented in the map. */
-  readonly minTexels?: number;
-  /** Screen pixels the part's own size covers at the distance it is drawn from. */
-  readonly minScreenPixels?: number;
-  /** The frame's height in pixels, and the camera's vertical field of view. */
-  readonly viewportHeight?: number;
-  readonly fovDegrees?: number;
+  /** Degrees above the horizon: what stands up throws the shadow. */
+  readonly sunElevationDeg?: number;
+  /** Degrees clockwise from +z, the sun's own azimuth. */
+  readonly sunAzimuthDeg?: number;
   /** Per-object override, keyed by the id the entity was placed under. */
   readonly overrides?: ReadonlyMap<string, boolean>;
+  /** Called once per node whose shadow could not be measured, so it is named rather than silent. */
+  readonly unresolved?: (name: string) => void;
 }): ShadowBudget => {
   const limit = options.distance ?? 45;
-  const minExtent = options.minExtent ?? 0.6;
+  const sunElevationDeg = options.sunElevationDeg ?? 22;
+  const sunAzimuthDeg = options.sunAzimuthDeg ?? 0;
   const limitSquared = limit * limit;
-  // Two texels is the smallest thing the map can hold as a shape rather than as
-  // a smudge of PCF taps.
-  const texelFloor = (options.minTexels ?? 2) * (options.shadowTexelMetres ?? 0.032);
-  const floor = Math.max(minExtent, texelFloor);
-  const minScreenPixels = options.minScreenPixels ?? 2;
-  const viewportHeight = options.viewportHeight ?? 900;
-  const pixelsPerMetreAtOneMetre = viewportHeight / (2 * Math.tan(((options.fovDegrees ?? 60) * Math.PI) / 360));
   let casting = 0;
   // What each entity wanted before the budget touched it. Without this the rule
   // is one-way: a caster removed while the camera was far away could never come
   // back when the camera returned, so the budget could only be computed once.
   const initial = new Map<Entity & RenderNode, boolean>();
-  // Every caster the size rule kept, with the number and its provenance, for the
-  // cost probe to publish. Cleared each pass so it describes this frame.
-  const measures = new Map<string, CasterMeasure>();
   // What this pass cleared, by name. A cleared caster that is casting when the
   // frame is read was re-enabled by something after the decision, and the two
   // lists together say which.
@@ -101,10 +126,8 @@ export const createShadowBudget = (options: {
 
   const publish = (): void => {
     const scope = globalThis as unknown as {
-      __ECHO_CASTER_MEASURES__?: Record<string, CasterMeasure>;
       __ECHO_CASTER_CLEARED__?: string[];
     };
-    scope.__ECHO_CASTER_MEASURES__ = Object.fromEntries(measures);
     scope.__ECHO_CASTER_CLEARED__ = [...cleared];
   };
 
@@ -115,7 +138,6 @@ export const createShadowBudget = (options: {
       for (const [entity, wasCasting] of initial) {
         if (entity.render !== undefined) entity.render.castShadows = wasCasting;
       }
-      measures.clear();
       cleared.length = 0;
       const camera = options.camera.getPosition();
       casting = 0;
@@ -144,58 +166,20 @@ export const createShadowBudget = (options: {
           return;
         }
         if (override !== true) {
-          // The extent comes from the instance's own bounds, not from
-          // `mesh.aabb`. A mesh that has never been drawn carries an empty
-          // bounding box - half extents of zero - so reading it reports every
-          // unrendered prop as zero-sized and the rule then does the opposite of
-          // its job: `extent > 0` is false, the caster is kept, and a crate latch
-          // goes on casting a shadow. The instance's AABB is computed on demand
-          // from the mesh and the node's transform, so it is a measurement
-          // whenever it is asked for.
-          let extent = Number.POSITIVE_INFINITY;
-          let source: CasterMeasure["source"] = "unmeasured";
-          for (const instance of entity.render.meshInstances ?? []) {
-            const typed = instance as {
-              aabb?: { halfExtents?: { x: number; y: number; z: number } };
-              mesh?: { aabb?: { halfExtents?: { x: number; y: number; z: number } } };
-            };
-            const measured = [
-              ["instance", typed.aabb?.halfExtents],
-              ["mesh", typed.mesh?.aabb?.halfExtents],
-            ] as const;
-            for (const [from, half] of measured) {
-              if (half === undefined) continue;
-              const smallest = Math.min(Math.abs(half.x), Math.abs(half.y), Math.abs(half.z)) * 2;
-              // A flat zero on every axis is an unmeasured bound, not a size: the
-              // rule must not read it as "small enough to stop casting".
-              if (!Number.isFinite(smallest) || smallest <= 0) continue;
-              if (smallest < extent) {
-                extent = smallest;
-                source = from;
-              }
-            }
+          // Shadow size, not object size: see shadowPixels above for why the
+          // smallest axis is the wrong question and the distance has to be in it.
+          const pixels = shadowPixels(entity, camera, sunElevationDeg, sunAzimuthDeg);
+          if (pixels === null) {
+            // Fail closed. An unmeasured caster does not draw; it is named so the
+            // probe can say which ones, rather than the rule passing everything
+            // it does not understand.
+            entity.render.castShadows = false;
+            options.unresolved?.(entity.name);
+            return;
           }
-          if (source !== "unmeasured") {
-            measures.set(entity.name ?? "unnamed", {
-              extent,
-              source,
-              parent: (entity as unknown as { parent?: { name?: string } }).parent?.name ?? "",
-            });
-          }
-          // Nothing measurable: keep the caster rather than guess it away.
-          if (source !== "unmeasured") {
-            const metres = Math.sqrt(distanceSquared);
-            // The part's own size, in screen pixels, at the distance it is drawn
-            // from. This is the half of the rule that distance can answer: a
-            // 0.15 m part is 4.7 shadow texels wherever it stands, but it is 12
-            // pixels at 8 m and 3 at 32 m, and a shadow a few pixels across is
-            // not a shadow anyone reads.
-            const pixels = (extent * pixelsPerMetreAtOneMetre) / Math.max(metres, 0.001);
-            if (extent < floor || pixels < minScreenPixels) {
-              entity.render.castShadows = false;
-              cleared.push(entity.name ?? "unnamed");
-              return;
-            }
+          if (pixels < MIN_SHADOW_PIXELS) {
+            entity.render.castShadows = false;
+            return;
           }
         }
         casting += 1;
