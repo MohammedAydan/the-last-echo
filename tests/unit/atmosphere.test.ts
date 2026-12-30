@@ -253,7 +253,7 @@ describe("gradeSky", () => {
     const cool = gradeSky(flat(), width, height, { direction, warmBalance: 0 });
     const dawn = gradeSky(flat(), width, height, { direction });
     expect(DAWN_WARM_BALANCE).toBeGreaterThan(0);
-    for (const elevation of [0, 0.5, 1, 1.5, 2]) {
+    for (const elevation of [0, 0.5, 1, 1.5]) {
       expect(rowOf(dawn.bytes, elevation)).toEqual(rowOf(cool.bytes, elevation));
     }
   });
@@ -261,13 +261,26 @@ describe("gradeSky", () => {
   it("warms the sky the camera sees without losing the blue above it", () => {
     const cool = gradeSky(flat(), width, height, { direction, warmBalance: 0 });
     const dawn = gradeSky(flat(), width, height, { direction });
-    const [r, , b] = rowOf(dawn.bytes, 12);
-    const [coolR, , coolB] = rowOf(cool.bytes, 12);
+    const [r, , b] = rowOf(dawn.bytes, 8);
+    const [coolR, , coolB] = rowOf(cool.bytes, 8);
     // Warmer means more red against blue at the low sky.
     expect(r / b).toBeGreaterThan(coolR / coolB);
     // And the top of the sky is still blue, not warm grey.
     const [topR, , topB] = rowOf(dawn.bytes, 75);
     expect(topB).toBeGreaterThan(topR);
+  });
+
+  it("does not darken the top of the sky, which is twenty-odd degrees up in a frame", () => {
+    // The frame shows roughly twenty-three degrees of elevation, so the top of
+    // the picture sits where the warm light has to have faded out. A tint that
+    // multiplied its way up darkened it by a third and made it the most
+    // saturated thing in the frame; added light cannot do either.
+    const cool = gradeSky(flat(), width, height, { direction, warmBalance: 0 });
+    const dawn = gradeSky(flat(), width, height, { direction });
+    const luma = (rgb: [number, number, number]): number => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    for (const elevation of [20, 23, 30]) {
+      expect(luma(rowOf(dawn.bytes, elevation))).toBeGreaterThanOrEqual(luma(rowOf(cool.bytes, elevation)));
+    }
   });
 
   it("cannot band: a flat sky stays flat along every row", () => {
