@@ -477,12 +477,16 @@ const main = (): void => {
   }
 
   // The tiers ship their own files, so their rows are verified the same way.
+  let tiersMeasured = 0;
+  let tiersStale = 0;
   for (const entry of registry.assets) {
     for (const tier of (entry.lods ?? []) as { level: number; runtimePath: string; triangles?: number }[]) {
       if (!tier.runtimePath.endsWith(".glb")) continue;
       const bytes = readFileSync(resolve(REPO_ROOT, tier.runtimePath));
       const actual = trianglesOf(bytes);
+      tiersMeasured += 1;
       if (tier.triangles === undefined || tier.triangles === actual) continue;
+      tiersStale += 1;
       if (check) {
         problems.push(`${entry.assetId} L${tier.level}: registry claims ${tier.triangles} triangles, the file ships ${actual}`);
         continue;
@@ -533,12 +537,15 @@ const main = (): void => {
   }
 
   if (check) {
-    console.log(`${measured} GLB assets measured, ${unchanged} already correct, 0 stale, ${categories.size} prop categories classified`);
+    // The tier count is reported so a run that measured nothing looks different
+    // from a run that measured everything and found it correct. A check that
+    // passes because it had nothing to check is not a check.
+    console.log(`${measured} GLB assets measured, ${unchanged} already correct, 0 stale, ${tiersMeasured} tiers measured, 0 stale, ${categories.size} prop categories classified`);
     return;
   }
 
   writeFileSync(registryPath, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
-  console.log(`${measured} GLB assets measured (${unchanged} already correct) written to ${REGISTRY}`);
+  console.log(`${measured} GLB assets measured (${unchanged} already correct), ${tiersMeasured} tiers measured (${tiersStale} refreshed) written to ${REGISTRY}`);
   console.log(`${categories.size} prop categories classified: ${[...categories].sort().join(", ")}`);
 };
 
