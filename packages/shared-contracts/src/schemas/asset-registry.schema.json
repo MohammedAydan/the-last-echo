@@ -192,6 +192,37 @@
             "minItems": 3,
             "maxItems": 3
           },
+          "boundsParts": {
+            "type": "array",
+            "description": "Boxes that follow the shape, in the asset's frame, when one box around the prop is mostly air. Optional: an asset whose shape is a box is described by `bounds` alone, and a single-part array would only repeat it.",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "size",
+                "centre"
+              ],
+              "properties": {
+                "size": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "centre": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            }
+          },
           "boundsFrom": {
             "type": "object",
             "required": [

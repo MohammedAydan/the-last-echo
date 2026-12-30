@@ -975,17 +975,25 @@ export const compositeCirrus = (source: Uint8Array, width: number, height: numbe
     n = n ^ (n >>> 16);
     return ((n >>> 0) % 100000) / 100000;
   };
-  const valueNoise = (u: number, v: number): number => {
+  // Periodic in azimuth, and it has to be: the sky is an equirectangular map
+  // that wraps, so a lattice that does not wrap puts a different value either
+  // side of the join. That is a dead-straight vertical edge in the empty sky at
+  // the azimuth opposite the sun, which is exactly where a player looking away
+  // from the sun spends the frame. `period` is the number of lattice cells
+  // around the full circle, so the coordinate spans exactly one period and the
+  // hash is taken modulo it.
+  const valueNoise = (u: number, v: number, period: number): number => {
     const i = Math.floor(u);
     const j = Math.floor(v);
     const fu = u - i;
     const fv = v - j;
     const su = fu * fu * (3 - 2 * fu);
     const sv = fv * fv * (3 - 2 * fv);
-    const a = hash(i, j);
-    const b = hash(i + 1, j);
-    const c = hash(i, j + 1);
-    const d = hash(i + 1, j + 1);
+    const wrap = (k: number): number => ((k % period) + period) % period;
+    const a = hash(wrap(i), j);
+    const b = hash(wrap(i + 1), j);
+    const c = hash(wrap(i), j + 1);
+    const d = hash(wrap(i + 1), j + 1);
     return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
   };
   /** fBm stretched along the horizon, so the wisps run sideways. */
@@ -994,7 +1002,10 @@ export const compositeCirrus = (source: Uint8Array, width: number, height: numbe
     let amplitudeHere = 0.5;
     let feature = finest * 2 ** (OCTAVES - 1);
     for (let octave = 0; octave < OCTAVES; octave += 1) {
-      sum += amplitudeHere * valueNoise(azimuthDeg / (feature * STRETCH), elevationDeg / feature);
+      // Cells around the full circle; at least two, so the wrap is never a
+      // single degenerate cell.
+      const period = Math.max(2, Math.round(360 / (feature * STRETCH)));
+      sum += amplitudeHere * valueNoise(((azimuthDeg + 180) / 360) * period, elevationDeg / feature, period);
       amplitudeHere *= 0.5;
       feature /= 2;
     }
