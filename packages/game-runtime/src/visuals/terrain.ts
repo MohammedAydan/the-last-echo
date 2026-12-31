@@ -165,7 +165,7 @@ export const terrainToneTexture = (
 };
 
 /** The ground material with the two-sample tiling a ring needs. */
-const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Texture, toneMetres = 1): StandardMaterial => {
+const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Texture, toneMetres = 1): { material: StandardMaterial; fade: { installed: boolean; twoSet: boolean; reason: string } } => {
   const material = source.clone();
   // The far ground is the same sand continuing, so its metres come from the one
   // function the plateau uses: the gloss tiling, the detail normal and the
@@ -197,7 +197,7 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Textu
   const fade = installFarGroundTiling(material);
   console.info(`ground material: farFade=${fade.installed ? "installed" : "SKIPPED"} twoSet=${fade.twoSet} (${fade.reason})`);
   material.update();
-  return material;
+  return { material, fade };
 };
 
 /**
@@ -234,8 +234,12 @@ export const buildTerrain = (
   // read on its own instead of arriving folded into the material's.
   const tone = terrainToneTexture(app, options.tone, options.toneMetres);
   mark("tone-texture");
-  const material = ringMaterial(options.material, options.tileMetres, tone, options.toneMetres);
+  const built = ringMaterial(options.material, options.tileMetres, tone, options.toneMetres);
+  const material = built.material;
   mark("material");
+  // The fade's own outcome, in the object the frame report is read from. A
+  // console line nobody opens is how the first version skipped itself in silence.
+  mark(`material-farFade-${built.fade.installed ? "installed" : "SKIPPED"}-twoSet-${built.fade.twoSet}`);
   for (const ring of rings) {
     ring.forEach((node) => {
       const renderable = node as Entity & {
