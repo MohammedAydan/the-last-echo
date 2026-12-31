@@ -21,7 +21,7 @@
 import { Color, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { fbm } from "@echo/terrain";
 import { materialById, TINTS, type MaterialDescriptor, type Rgb as DescriptorRgb } from "@echo/material";
-import { colourTexture, detailNormalTexture, glossTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
+import { colourTexture, createTexture, detailNormalTexture, glossTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
 import {
   cavityOf,
   canvasHeight,
@@ -313,6 +313,15 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number,
  */
 const TWO_SET_GROUND_ALBEDO = `
 uniform vec3 material_diffuse;
+// The macro tint, and the strength that decides whether it is used at all.
+//
+// Both default to nothing: an unbound sampler reads black, so the multiply is
+// mixed by a uniform that is 0 unless something has bound the texture and set it
+// to 1. If the binding ever fails the ground renders exactly as it does without
+// this chunk - flat - rather than black, which is the difference between a
+// missing feature and a broken frame.
+uniform sampler2D uMacroTint;
+uniform float uMacroStrength;
 #include "detailModesPS"
 void getAlbedo() {
     dAlbedo = material_diffuse.rgb;
@@ -351,8 +360,234 @@ void getAlbedo() {
     #ifdef STD_DIFFUSE_VERTEX
         dAlbedo *= saturate(vVertexColor.{STD_DIFFUSE_VERTEX_CHANNEL});
     #endif
+    // A macro tint at 3.2 m, from a texture generated in code rather than loaded,
+    // sampled at world metres so it does not care how the tile is scaled. This is
+    // the band the ground was missing: the scan's albedo has a 6 percent range, so
+    // nothing in it varies at the scale a person reads as ground, and the tile
+    // repeats every 1.2 m.
+    if (uMacroStrength > 0.0) {
+        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.375;
+        vec3 macroTint = texture2DBias(uMacroTint, macroUv, 0.0).rgb - 0.5;
+        dAlbedo *= mix(vec3(1.0), vec3(1.0) + macroTint, uMacroStrength);
+    }
 }
 `;
+
+/**
+ * The ground's macro tint, generated rather than loaded.
+ *
+ * Deterministic from a fixed seed and the same noise family the terrain uses, so
+ * the build carries no extra file and two runs produce the same ground. It is a
+ * pale/dark patch field at 3.2 m with a warm cast in the hollows, which is the
+ * colour variation a sand surface has and the scan does not.
+ */
+export const groundMacroPixel = (u: number, v: number): readonly [number, number, number] => {
+  const patch = fbm(u, v, 4, 3, 21.7);
+  const fine = fbm(u, v, 11, 2, 57.3);
+  // fbm returns a narrow band around its mean, so the tone is stretched to use
+  // the whole 0-1 range before it drives anything: without the gain the tint
+  // varies by 4 percent and does nothing at all.
+  const raw = patch * 0.72 + fine * 0.28;
+  const tone = Math.max(0, Math.min(1, (raw - 0.5) * 2.4 + 0.5));
+  // Plus or minus 18 percent around 1.0, warm where the ground is bare and pale
+  // where it has been swept: the same relationship the camp's trodden ground
+  // already has, at the scale a person reads while walking.
+  const level = (tone * 2 - 1) * 0.18;
+  const warm = (tone - 0.5) * 2;
+  // A signed offset, encoded as 0.5 + delta, because an 8-bit texture cannot
+  // hold a multiplier above 1.0 without clipping at white. The shader reads it
+  // back as `tex - 0.5` and adds it to 1.0, so the tint brightens and darkens
+  // symmetrically with 0.32 to 0.68 of headroom either side of the middle.
+  const encode = (delta: number): number => Math.max(0, Math.min(255, Math.round(255 * (0.5 + delta))));
+  return [encode(level + 0.35 * warm * 0.18), encode(level - 0.10 * warm * 0.18), encode(level - 0.60 * warm * 0.18)];
+};
+
+export const groundMacroTexture = (app: Application, size = 256): Texture => {
+  const pixels = new Uint8ClampedArray(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const [r, g, b] = groundMacroPixel(x / size, y / size);
+      const at = (y * size + x) * 4;
+      pixels[at] = r;
+      pixels[at + 1] = g;
+      pixels[at + 2] = b;
+      pixels[at + 3] = 255;
+    }
+  }
+  return createTexture(app, size, pixels);
+};
+
+/**
+ * The gloss chunk with the macro tint folded in.
+ *
+ * A copy of the engine's own chunk rather than a rewrite: everything here that is
+ * not the last block has to keep doing exactly what the standard material did, or
+ * the ground loses its roughness map or its invert and nobody knows why. The added
+ * block shifts glossiness by the same signed offset the albedo uses, so dry and
+ * packed patches have different sheen across the same 3.2 m field - which is the
+ * other half of why the ground read as one material everywhere.
+ */
+const MACRO_GROUND_GLOSS = `
+#ifdef STD_GLOSS_CONSTANT
+uniform float material_gloss;
+#endif
+
+uniform sampler2D uMacroTint;
+uniform float uMacroStrength;
+
+void getGlossiness() {
+    dGlossiness = 1.0;
+
+    #ifdef STD_GLOSS_CONSTANT
+    dGlossiness *= material_gloss;
+    #endif
+
+    #ifdef STD_GLOSS_TEXTURE
+    dGlossiness *= texture2DBias({STD_GLOSS_TEXTURE_NAME}, {STD_GLOSS_TEXTURE_UV}, {STD_TEXTURE_BIAS}).{STD_GLOSS_TEXTURE_CHANNEL};
+    #endif
+
+    #ifdef STD_GLOSS_VERTEX
+    dGlossiness *= saturate(vVertexColor.{STD_GLOSS_VERTEX_CHANNEL});
+    #endif
+
+    #ifdef STD_GLOSS_INVERT
+    dGlossiness = 1.0 - dGlossiness;
+    #endif
+
+    if (uMacroStrength > 0.0) {
+        vec2 macroUv = vec2(-{STD_GLOSS_TEXTURE_UV}.y, {STD_GLOSS_TEXTURE_UV}.x) * 0.375;
+        float tint = texture2DBias(uMacroTint, macroUv, 0.0).r - 0.5;
+        // Glossiness, so a positive offset is a smoother patch: about 0.12 of
+        // roughness across the full range of the tint.
+        dGlossiness = clamp(dGlossiness + tint * 0.35, 0.05, 0.98);
+    }
+
+    dGlossiness += 0.0000001;
+}
+`;
+
+/**
+ * The normal chunk with a macro octave folded in, on the same field as the tint.
+ *
+ * Copied from the engine's own chunk, detail-normal block and all, with one added
+ * block: a second normal sample at 3.2 m, rotated off the tile, blended by the
+ * detail-oriented method the engine already uses for its own detail normal. This
+ * is the band the ground has never had - 98 percent of the scan's relief is below
+ * 12 cm and nothing sits above the 1.2 m tile - and at a quarter strength it bends
+ * the sheen across a metre or three rather than painting relief onto it.
+ */
+const MACRO_GROUND_NORMAL = `
+#ifdef STD_NORMAL_TEXTURE
+    uniform float material_bumpiness;
+#endif
+
+#ifdef STD_NORMALDETAIL_TEXTURE
+    uniform float material_normalDetailMapBumpiness;
+#endif
+
+uniform sampler2D uMacroNormal;
+uniform float uMacroNormalStrength;
+
+vec3 macroBlendNormals(vec3 n1, vec3 n2) {
+    n1 += vec3(0.0, 0.0, 1.0);
+    n2 *= vec3(-1.0, -1.0, 1.0);
+    return normalize(n1 * dot(n1, n2) / n1.z - n2);
+}
+
+void getNormal() {
+#ifdef STD_NORMAL_TEXTURE
+    vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+    normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
+
+    #ifdef STD_NORMALDETAIL_TEXTURE
+        vec3 normalDetailMap = {STD_NORMALDETAIL_TEXTURE_DECODE}(texture2DBias({STD_NORMALDETAIL_TEXTURE_NAME}, {STD_NORMALDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+        normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness);
+        normalMap = macroBlendNormals(normalMap, normalDetailMap);
+    #endif
+
+    if (uMacroNormalStrength > 0.0) {
+        vec2 macroUv = vec2(-{STD_NORMAL_TEXTURE_UV}.y, {STD_NORMAL_TEXTURE_UV}.x) * 0.375;
+        vec3 macroNormal = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias(uMacroNormal, macroUv, 0.0));
+        macroNormal = mix(vec3(0.0, 0.0, 1.0), macroNormal, uMacroNormalStrength);
+        normalMap = macroBlendNormals(normalMap, macroNormal);
+    }
+
+    dNormalW = normalize(dTBN * normalMap);
+#else
+    dNormalW = dVertexNormalW;
+#endif
+}
+`;
+
+/**
+ * The macro normal, generated from the same field the tint comes from.
+ *
+ * One texture, no file: the height field is the tint's own, differentiated into a
+ * tangent-space normal, so the sheen and the colour vary together instead of
+ * arguing about where the ground is high.
+ */
+export const groundMacroNormalTexture = (app: Application, size = 256): Texture => {
+  const pixels = new Uint8ClampedArray(size * size * 4);
+  const height = (u: number, v: number): number => {
+    const patch = fbm(u, v, 4, 3, 21.7);
+    const fine = fbm(u, v, 11, 2, 57.3);
+    return Math.max(0, Math.min(1, (patch * 0.72 + fine * 0.28 - 0.5) * 2.4 + 0.5));
+  };
+  const step = 1 / size;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const u = x / size;
+      const v = y / size;
+      const dx = (height(u + step, v) - height(u - step, v)) / (2 * step);
+      const dy = (height(u, v + step) - height(u, v - step)) / (2 * step);
+      // The field is smooth, so the slope is scaled to a gentle tilt: the octave
+      // is a bend across metres, not a ripple.
+      const nx = -dx * 0.02;
+      const ny = -dy * 0.02;
+      const length = Math.hypot(nx, ny, 1);
+      const at = (y * size + x) * 4;
+      pixels[at] = Math.round(((nx / length) * 0.5 + 0.5) * 255);
+      pixels[at + 1] = Math.round(((ny / length) * 0.5 + 0.5) * 255);
+      pixels[at + 2] = Math.round(((1 / length) * 0.5 + 0.5) * 255);
+      pixels[at + 3] = 255;
+    }
+  }
+  return createTexture(app, size, pixels);
+};
+
+/**
+ * One switch for every chunk this file overrides on the ground.
+ *
+ * False installs nothing: the material keeps the engine's own chunks and the
+ * ground renders exactly as it did before any of this existed. A capture that
+ * rejects the idea is one line to answer, not a revert.
+ */
+export const GROUND_MACRO_ENABLED = true;
+
+/**
+ * Bind the macro tint to a two-set ground material.
+ *
+ * One texture, one uniform, no extra draw and no extra sample in the common case:
+ * the chunk skips the fetch entirely when the strength is zero.
+ */
+export const installGroundMacro = (app: Application, material: StandardMaterial): Texture | null => {
+  if (!GROUND_MACRO_ENABLED) return null;
+  const texture = groundMacroTexture(app);
+  // 3.2 m a repeat, expressed in the same world-metre uv the tile uses: the chunk
+  // multiplies the uv by 0.375, which is 1.2 / 3.2.
+  material.setParameter("uMacroTint", texture);
+  material.setParameter("uMacroStrength", 1);
+  // The gloss override rides the same binding and the same guard: with the
+  // strength at zero its block is skipped and the chunk is the engine's own.
+  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("gloss", MACRO_GROUND_GLOSS);
+  material.setParameter("uMacroNormal", groundMacroNormalTexture(app));
+  // A quarter strength: the preview at full amplitude read as water stains, and
+  // the octave's job is to bend the sheen across metres, not to paint relief.
+  material.setParameter("uMacroNormalStrength", 0.25);
+  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("normalMap", MACRO_GROUND_NORMAL);
+  material.update();
+  return texture;
+};
 
 /**
  * Let a ground material mix two sets of maps by a per-vertex weight.
@@ -929,7 +1164,12 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     // the one the owner judges at 1.7 m, so it is worth a second 256-pixel map.
     sand: detailNormalTexture(app, 256, sandGrain, 34),
   };
-  const detailForSurface = (surfaceName: string): Texture => {
+  // `?detail=off` drops every detail normal, for a capture that has to separate
+  // the detail map's sparkle from the surface's own relief. It is a measurement
+  // switch, not a quality setting: nothing ships with it on.
+  const detailOff = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("detail") === "off";
+  const detailForSurface = (surfaceName: string): Texture | null => {
+    if (detailOff) return null;
     if (surfaceName === "sand" || surfaceName === "sandCut") return detail.sand;
     return detailFor(surfaceName) === fibreDetail ? detail.fibre : detail.grain;
   };

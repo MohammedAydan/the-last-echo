@@ -4053,12 +4053,14 @@
         {
           "level": 1,
           "runtimePath": "assets/runtime/lod/wooden_broom_01_l1.glb",
-          "triangles": 1181
+          "triangles": 1181,
+          "switchDistanceM": 0
         },
         {
           "level": 2,
           "runtimePath": "assets/runtime/lod/wooden_broom_01_l2.glb",
-          "triangles": 475
+          "triangles": 475,
+          "switchDistanceM": 267.4
         }
       ],
       "licenseRecordId": "PH_WOODEN_BROOM",
@@ -7431,7 +7433,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/ground_sand_ripples.glb",
-        "sha256": "a43fcfff101528892b5e599b027cade43da23acff1f0faf22ebc5e7e2b5103d0"
+        "sha256": "7c8db9585142828617bad6830c36f8a04d0a6b4f6294ea806bf3789389cb4918"
       }
     },
     {

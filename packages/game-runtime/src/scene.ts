@@ -47,6 +47,7 @@ import {
   adoptMaps,
   blendGroundSets,
   groundWeightVerdict,
+  installGroundMacro,
   setGroundWeightMap,
   setSurfaceMetres,
   tintAdopted,
@@ -97,6 +98,16 @@ export interface SceneHandle {
    * the step sounds like.
    */
   readonly surface: (x: number, z: number) => SurfaceType;
+  /**
+   * How trodden the ground is at a point, 0 to 1.
+   *
+   * A world field rather than a property of a material: the clearing's dust is a
+   * blend weight baked into the plateau's material, and the gravel apron inside
+   * the cuts is a different material with no weight of its own. Anything that
+   * needs the weight for a position - a footstep picking a sound, a decal, a
+   * print - asks here, and gets the same answer on any surface.
+   */
+  readonly groundWeight: (x: number, z: number) => number;
   /** Instanced ground debris for the first 50 m, null when none was delivered. */
   readonly scatter: ScatterHandle | null;
   /** The clipmap ground, null when the slab path drew the plateau. */
@@ -428,6 +439,10 @@ export const buildScene = (
   // THREE_SET_GROUND_ALBEDO. Passing it is what turns the apron from a material
   // switch into a blend.
   blendGroundSets(plateauMaterial, dust.material, gravel.material);
+  // The band the ground was missing: colour that varies over 3 m instead of only
+  // where the 320 m macro tone happens to move. Generated in code, one sample, and
+  // inert unless it binds.
+  installGroundMacro(app, plateauMaterial);
   const groundSets = {
     ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
     rock,
@@ -1274,6 +1289,7 @@ export const buildScene = (
     terrain,
     ground: heightAt,
     surface: surfaceUnder,
+    groundWeight,
     scatter,
     clipmap: clipmapGround,
     rowSwitches,
