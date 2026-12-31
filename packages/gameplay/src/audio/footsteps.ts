@@ -95,9 +95,6 @@ export const REJECTED_TAKES: Readonly<Record<string, string>> = {
 /** Re-exported so gameplay code and its tests read one table, not a copy. */
 export { FOOTSTEP_SURFACES, RUN_TAKE_SPEED, footstepSurfaceRow };
 
-/** The level correction for a surface, in dB. Throws rather than defaulting. */
-export const levelForSurface = (surface: SurfaceType): number => footstepSurfaceRow(surface).levelDb;
-
 export const footstepEvent = (surface: SurfaceType): AudioEventId => `audio.step.${surface}` as AudioEventId;
 
 /** Noise the Listener can hear, 0..1. Running is loud; crouching is not. */

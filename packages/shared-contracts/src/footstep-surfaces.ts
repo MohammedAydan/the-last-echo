@@ -29,8 +29,6 @@ export interface FootstepSurfaceRow {
     readonly durationMs: number;
     readonly centroidHz: number;
     readonly attackMs: number;
-    /** RMS of the median walk take, in dBFS, measured from the file. */
-    readonly rmsDb: number;
   };
   /**
    * Cadence relative to the gait's stride. CHOSEN.
@@ -42,31 +40,15 @@ export interface FootstepSurfaceRow {
    * sand and gravel while the body said the same thing in both places.
    */
   readonly strideScale: number;
-  /**
-   * Level correction in dB, applied on top of the event's own gain. MEASURED.
-   *
-   * Each surface's walk takes were decoded and their RMS taken: the spread was
-   * 13.3 dB, wood at -20.8 dBFS effective against gravel at -34.1, which is the
-   * player hearing a change of loudness where they should hear a change of
-   * material. The offsets pull every surface to a common -31.5 dBFS, the
-   * quietest level all six can reach without a take's peak passing -0.5 dBFS:
-   * the takes are peak-normalised, so a surface can be pulled down freely and
-   * only gravel had room to be lifted (+2.4, its peak sat at -2.6).
-   *
-   * The correction is here rather than in the files because the files are
-   * recordings and the balance is a mix decision: a re-recorded take inherits
-   * the row and lands in the same place.
-   */
-  readonly levelDb: number;
 }
 
 export const FOOTSTEP_SURFACES: Readonly<Record<FootstepSurfaceName, FootstepSurfaceRow>> = {
-  sand: { eventId: "audio.step.sand", measured: { durationMs: 299, centroidHz: 2544, attackMs: 60, rmsDb: -20.4 }, strideScale: 1.08, levelDb: -5.1 },
-  gravel: { eventId: "audio.step.gravel", measured: { durationMs: 249, centroidHz: 4708, attackMs: 87, rmsDb: -28.1 }, strideScale: 0.95, levelDb: 2.4 },
-  stone: { eventId: "audio.step.stone", measured: { durationMs: 257, centroidHz: 4957, attackMs: 3.9, rmsDb: -20.6 }, strideScale: 0.97, levelDb: -6.9 },
-  wood: { eventId: "audio.step.wood", measured: { durationMs: 281, centroidHz: 2565, attackMs: 9.3, rmsDb: -16.8 }, strideScale: 1.02, levelDb: -10.7 },
-  metal: { eventId: "audio.step.metal", measured: { durationMs: 176, centroidHz: 2592, attackMs: 1.6, rmsDb: -22.4 }, strideScale: 0.93, levelDb: -4.1 },
-  rubble: { eventId: "audio.step.rubble", measured: { durationMs: 290, centroidHz: 2390, attackMs: 22.8, rmsDb: -19.0 }, strideScale: 1.05, levelDb: -2.5 },
+  sand: { eventId: "audio.step.sand", measured: { durationMs: 299, centroidHz: 2544, attackMs: 60 }, strideScale: 1.08 },
+  gravel: { eventId: "audio.step.gravel", measured: { durationMs: 249, centroidHz: 4708, attackMs: 87 }, strideScale: 0.95 },
+  stone: { eventId: "audio.step.stone", measured: { durationMs: 257, centroidHz: 4957, attackMs: 3.9 }, strideScale: 0.97 },
+  wood: { eventId: "audio.step.wood", measured: { durationMs: 281, centroidHz: 2565, attackMs: 9.3 }, strideScale: 1.02 },
+  metal: { eventId: "audio.step.metal", measured: { durationMs: 176, centroidHz: 2592, attackMs: 1.6 }, strideScale: 0.93 },
+  rubble: { eventId: "audio.step.rubble", measured: { durationMs: 290, centroidHz: 2390, attackMs: 22.8 }, strideScale: 1.05 },
 };
 
 /**

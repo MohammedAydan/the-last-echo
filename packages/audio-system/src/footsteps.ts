@@ -12,7 +12,7 @@ import {
   type SurfaceType,
   type Vec3,
 } from "@echo/shared-contracts";
-import { footstepSurfaceRow } from "@echo/shared-contracts";
+
 import { distanceGain } from "./attenuation.js";
 import { occlusionCutoffHz, occlusionGain } from "./occlusion.js";
 
@@ -100,6 +100,15 @@ export interface StepOptions {
    * partly on each surface. Weight 0 is all primary; 1 is all secondary.
    */
   readonly blend?: { readonly surface: SurfaceType; readonly weight: number };
+  /**
+   * The level correction for a take, in dB, as the registry measured it.
+   *
+   * The takes come from six libraries and their own levels span 9 dB inside one
+   * surface, so the correction is per take rather than per surface. It is read
+   * from the registry rather than typed: a replaced file carries a new number
+   * the next time the registry is refreshed.
+   */
+  readonly takeGainDb?: (assetId: string) => number;
 }
 
 export interface FootstepChoice {
@@ -180,7 +189,7 @@ const resolveTake = (
     assetId: choice.assetId,
     gainDb:
       definition.gainDb +
-      footstepSurfaceRow(surface).levelDb +
+      (options.takeGainDb?.(choice.assetId) ?? 0) +
       20 * Math.log10(Math.max(0.05, options.noise)) +
       20 * Math.log10(attenuation) +
       20 * Math.log10(Math.max(0.001, share)),

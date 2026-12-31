@@ -53,17 +53,42 @@ const pathOf = new Map(
 );
 
 describe("footstep levels across surfaces", () => {
-  it("brings every surface to the same level, within 3 dB", () => {
-    const levels: string[] = [];
-    for (const [surface, row] of Object.entries(FOOTSTEP_SURFACES) as [FootstepSurfaceName, (typeof FOOTSTEP_SURFACES)[FootstepSurfaceName]][]) {
+  it("brings every take to the same level, within 3 dB", () => {
+    const over: string[] = [];
+    for (const row of Object.values(FOOTSTEP_SURFACES)) {
       const definition = audioEventDefinition(row.eventId)!;
-      const walk = definition.variants.filter((variant) => !variant.includes("_run_") && !variant.includes("_stop_"));
-      const measured = walk.map((variant) => rmsDb(pathOf.get(variant)!));
-      const effective = median(measured) + definition.gainDb + row.levelDb;
-      levels.push(`${surface}: ${effective.toFixed(1)} dBFS`);
-      expect(Math.abs(effective - TARGET_DBFS), `${surface} at ${effective.toFixed(1)} dBFS`).toBeLessThan(TOLERANCE_DB);
+      for (const variant of definition.variants) {
+        if (variant.includes("_stop_")) continue;
+        const path = pathOf.get(variant);
+        if (path === undefined) continue;
+        const entry = registry.assets.find((asset) => asset.assetId === variant);
+        const takeGain = entry?.audio?.gainDb ?? 0;
+        const effective = rmsDb(path) + definition.gainDb + takeGain;
+        if (Math.abs(effective - TARGET_DBFS) > TOLERANCE_DB) {
+          over.push(`${variant}: ${effective.toFixed(1)} dBFS`);
+        }
+      }
     }
-    expect(levels.length).toBe(6);
+    expect(over, "takes outside the level window").toEqual([]);
+  });
+
+  it("keeps every take inside its own surface within 3 dB", () => {
+    // The finding that made this per take: sand's six walk takes spanned 9 dB,
+    // so a per-surface gain could only move the median and half of the surface
+    // stayed loud.
+    const spread: string[] = [];
+    for (const row of Object.values(FOOTSTEP_SURFACES)) {
+      const definition = audioEventDefinition(row.eventId)!;
+      const effective = definition.variants
+        .filter((variant) => !variant.includes("_stop_"))
+        .map((variant) => {
+          const entry = registry.assets.find((asset) => asset.assetId === variant);
+          return rmsDb(pathOf.get(variant)!) + definition.gainDb + (entry?.audio?.gainDb ?? 0);
+        });
+      const range = Math.max(...effective) - Math.min(...effective);
+      if (range > 3) spread.push(`${row.eventId}: ${range.toFixed(1)} dB`);
+    }
+    expect(spread, "surfaces whose takes are not level with each other").toEqual([]);
   });
 
   it("keeps every corrected take under the peak ceiling", () => {
@@ -82,7 +107,8 @@ describe("footstep levels across surfaces", () => {
         for (let index = 0; index < buffer.length / 2; index += 1) {
           peak = Math.max(peak, Math.abs(buffer.readInt16LE(index * 2) / 32768));
         }
-        const peakDb = 20 * Math.log10(peak || 1e-12) + definition.gainDb + row.levelDb;
+        const entry = registry.assets.find((asset) => asset.assetId === variant);
+        const peakDb = 20 * Math.log10(peak || 1e-12) + definition.gainDb + (entry?.audio?.gainDb ?? 0);
         expect(peakDb, `${variant} peaks at ${peakDb.toFixed(1)} dBFS`).toBeLessThan(0);
       }
     }

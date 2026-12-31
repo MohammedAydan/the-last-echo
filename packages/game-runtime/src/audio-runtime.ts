@@ -246,7 +246,9 @@ export interface AudioRuntimeOptions {
    * to. The registry is the record of the file; the catalog is the record of the
    * event, and reading the loop flag from the file keeps the two from drifting.
    */
-  readonly audioMeta?: (assetId: string) => { readonly loop?: boolean; readonly eventId?: string } | undefined;
+  readonly audioMeta?: (assetId: string) =>
+    | { readonly loop?: boolean; readonly eventId?: string; readonly gainDb?: number }
+    | undefined;
 }
 
 const HISTORY = 24;
@@ -961,6 +963,10 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       occlusion,
       strideIndex,
       ...(step.blend === undefined ? {} : { blend: step.blend }),
+      // The take's own level correction, measured into the registry by
+      // audio:refresh: the takes span 9 dB inside a single surface, so a
+      // per-surface gain could only ever move the median.
+      takeGainDb: (assetId) => options.audioMeta?.(assetId)?.gainDb ?? 0,
     });
     if (resolved === null) return;
     const target = ensureContext();

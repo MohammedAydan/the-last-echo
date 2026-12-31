@@ -197,7 +197,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.room_tone"
+        "eventId": "audio.ambience.room_tone",
+        "rmsDb": -24.1,
+        "peakDb": -11.66
       }
     },
     {
@@ -213,7 +215,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.tunnel"
+        "eventId": "audio.ambience.tunnel",
+        "rmsDb": -23.33,
+        "peakDb": -4.63
       }
     },
     {
@@ -229,7 +233,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.metal"
+        "eventId": "audio.step.metal",
+        "rmsDb": -14.33,
+        "peakDb": -0.46,
+        "gainDb": -17.17
       }
     },
     {
@@ -245,7 +252,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.metal"
+        "eventId": "audio.step.metal",
+        "rmsDb": -14.43,
+        "peakDb": -1.47,
+        "gainDb": -17.07
       }
     },
     {
@@ -261,7 +271,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.stone"
+        "eventId": "audio.step.stone",
+        "rmsDb": -22.44,
+        "peakDb": -3.58,
+        "gainDb": -9.06
       }
     },
     {
@@ -277,7 +290,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.stone"
+        "eventId": "audio.step.stone",
+        "rmsDb": -22.84,
+        "peakDb": -5.05,
+        "gainDb": -8.66
       }
     },
     {
@@ -293,7 +309,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.stone"
+        "eventId": "audio.step.stone",
+        "rmsDb": -22.88,
+        "peakDb": -3.35,
+        "gainDb": -8.62
       }
     },
     {
@@ -309,7 +328,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.water"
+        "eventId": "audio.step.water",
+        "rmsDb": -21.31,
+        "peakDb": -2.57,
+        "gainDb": -10.19
       }
     },
     {
@@ -325,7 +347,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.water"
+        "eventId": "audio.step.water",
+        "rmsDb": -20.45,
+        "peakDb": -1.36,
+        "gainDb": -11.05
       }
     },
     {
@@ -341,7 +366,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.wood"
+        "eventId": "audio.step.wood",
+        "rmsDb": -16.61,
+        "peakDb": -0.97,
+        "gainDb": -14.89
       }
     },
     {
@@ -357,7 +385,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.wood"
+        "eventId": "audio.step.wood",
+        "rmsDb": -16.99,
+        "peakDb": -0.38,
+        "gainDb": -14.51
       }
     },
     {
@@ -373,7 +404,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.puzzle.gate"
+        "eventId": "audio.puzzle.gate",
+        "rmsDb": -21.62,
+        "peakDb": -10.6
       }
     },
     {
@@ -389,7 +422,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.puzzle.pulse"
+        "eventId": "audio.puzzle.pulse",
+        "rmsDb": -13.89,
+        "peakDb": -0.01
       }
     },
     {
@@ -405,7 +440,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.puzzle.strike.clay"
+        "eventId": "audio.puzzle.strike.clay",
+        "rmsDb": -14.84,
+        "peakDb": 0
       }
     },
     {
@@ -421,7 +458,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.puzzle.strike.metal"
+        "eventId": "audio.puzzle.strike.metal",
+        "rmsDb": -22.82,
+        "peakDb": -4.36
       }
     },
     {
@@ -437,7 +476,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.puzzle.strike.stone"
+        "eventId": "audio.puzzle.strike.stone",
+        "rmsDb": -13.63,
+        "peakDb": -0.17
       }
     },
     {
@@ -453,7 +494,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.recorder.arm"
+        "eventId": "audio.recorder.arm",
+        "rmsDb": -4.71,
+        "peakDb": 0
       }
     },
     {
@@ -469,7 +512,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.recorder.click"
+        "eventId": "audio.recorder.click",
+        "rmsDb": -23.32,
+        "peakDb": -4.27
       }
     },
     {
@@ -485,7 +530,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.recorder.click"
+        "eventId": "audio.recorder.click",
+        "rmsDb": -22.71,
+        "peakDb": -4.97
       }
     },
     {
@@ -501,7 +548,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.recorder.filter"
+        "eventId": "audio.recorder.filter",
+        "rmsDb": -21.13,
+        "peakDb": -7.15
       }
     },
     {
@@ -517,7 +566,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.recorder.play"
+        "eventId": "audio.recorder.play",
+        "rmsDb": -18.77,
+        "peakDb": -3.64
       }
     },
     {
@@ -533,7 +584,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.ui.tick"
+        "eventId": "audio.ui.tick",
+        "rmsDb": -19.36,
+        "peakDb": -7.81
       }
     },
     {
@@ -550,7 +603,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.wind_open"
+        "eventId": "audio.ambience.wind_open",
+        "rmsDb": -27.24,
+        "peakDb": -10.64
       }
     },
     {
@@ -567,7 +622,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.tunnel"
+        "eventId": "audio.ambience.tunnel",
+        "rmsDb": -20.12,
+        "peakDb": -4.98
       }
     },
     {
@@ -2104,7 +2161,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.ambience.distant_horn"
+        "eventId": "audio.ambience.distant_horn",
+        "rmsDb": -20.04,
+        "peakDb": -6.02
       }
     },
     {
@@ -2120,7 +2179,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.street_night"
+        "eventId": "audio.ambience.street_night",
+        "rmsDb": -19.93,
+        "peakDb": -7.56
       }
     },
     {
@@ -2136,7 +2197,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.reverb.corridor"
+        "eventId": "audio.reverb.corridor",
+        "rmsDb": -29.62,
+        "peakDb": -7.4
       }
     },
     {
@@ -2152,7 +2215,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.reverb.open_air"
+        "eventId": "audio.reverb.open_air",
+        "rmsDb": -29.4,
+        "peakDb": -7.11
       }
     },
     {
@@ -2168,7 +2233,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.reverb.small_room"
+        "eventId": "audio.reverb.small_room",
+        "rmsDb": -30.11,
+        "peakDb": -8.04
       }
     },
     {
@@ -2184,7 +2251,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.reverb.tunnel"
+        "eventId": "audio.reverb.tunnel",
+        "rmsDb": -30.58,
+        "peakDb": -8.21
       }
     },
     {
@@ -2200,7 +2269,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.city_hum"
+        "eventId": "audio.ambience.city_hum",
+        "rmsDb": -27.33,
+        "peakDb": -9.55
       }
     },
     {
@@ -2216,7 +2287,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.birds_dawn"
+        "eventId": "audio.ambience.birds_dawn",
+        "rmsDb": -30.53,
+        "peakDb": -7.41
       }
     },
     {
@@ -2232,7 +2305,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.crows"
+        "eventId": "audio.ambience.crows",
+        "rmsDb": -30.46,
+        "peakDb": -12.18
       }
     },
     {
@@ -2248,7 +2323,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.wind_gust"
+        "eventId": "audio.ambience.wind_gust",
+        "rmsDb": -27.32,
+        "peakDb": -13.8
       }
     },
     {
@@ -2264,7 +2341,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -24.99,
+        "peakDb": -3.45,
+        "gainDb": -6.51
       }
     },
     {
@@ -2280,7 +2360,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -27.09,
+        "peakDb": -1.9,
+        "gainDb": -4.41
       }
     },
     {
@@ -2296,7 +2379,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -28.15,
+        "peakDb": -2.04,
+        "gainDb": -3.35
       }
     },
     {
@@ -2312,7 +2398,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.stone"
+        "eventId": "audio.step.stone",
+        "rmsDb": -20.18,
+        "peakDb": -0.85,
+        "gainDb": -11.32
       }
     },
     {
@@ -2328,7 +2417,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.stone"
+        "eventId": "audio.step.stone",
+        "rmsDb": -19.82,
+        "peakDb": -2.42,
+        "gainDb": -11.68
       }
     },
     {
@@ -2344,7 +2436,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.stone"
+        "eventId": "audio.step.stone",
+        "rmsDb": -20.23,
+        "peakDb": -1.96,
+        "gainDb": -11.27
       }
     },
     {
@@ -2360,7 +2455,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.cloth"
+        "eventId": "audio.foley.cloth",
+        "rmsDb": -25.93,
+        "peakDb": -2.92
       }
     },
     {
@@ -2376,7 +2473,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.cloth"
+        "eventId": "audio.foley.cloth",
+        "rmsDb": -21.66,
+        "peakDb": -3.19
       }
     },
     {
@@ -2392,7 +2491,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.cloth"
+        "eventId": "audio.foley.cloth",
+        "rmsDb": -20.06,
+        "peakDb": -1.74
       }
     },
     {
@@ -2408,7 +2509,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.gear"
+        "eventId": "audio.foley.gear",
+        "rmsDb": -19.86,
+        "peakDb": -2.37
       }
     },
     {
@@ -2424,7 +2527,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.gear"
+        "eventId": "audio.foley.gear",
+        "rmsDb": -20.49,
+        "peakDb": -2.52
       }
     },
     {
@@ -2440,7 +2545,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.sfx.crow_caw"
+        "eventId": "audio.sfx.crow_caw",
+        "rmsDb": -12.51,
+        "peakDb": -1.6
       }
     },
     {
@@ -2456,7 +2563,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.music.sting"
+        "eventId": "audio.music.sting",
+        "rmsDb": -10.38,
+        "peakDb": -0.61
       }
     },
     {
@@ -2472,7 +2581,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.wood"
+        "eventId": "audio.step.wood",
+        "rmsDb": -16.58,
+        "peakDb": -0.15,
+        "gainDb": -14.92
       }
     },
     {
@@ -2488,7 +2600,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.wood"
+        "eventId": "audio.step.wood",
+        "rmsDb": -12.9,
+        "peakDb": 0,
+        "gainDb": -18.6
       }
     },
     {
@@ -2504,7 +2619,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.wood"
+        "eventId": "audio.step.wood",
+        "rmsDb": -19.32,
+        "peakDb": 0,
+        "gainDb": -12.18
       }
     },
     {
@@ -2520,7 +2638,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.metal"
+        "eventId": "audio.step.metal",
+        "rmsDb": -22.44,
+        "peakDb": -2.09,
+        "gainDb": -9.06
       }
     },
     {
@@ -2536,7 +2657,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.metal"
+        "eventId": "audio.step.metal",
+        "rmsDb": -25.59,
+        "peakDb": -2.07,
+        "gainDb": -5.91
       }
     },
     {
@@ -2552,7 +2676,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.metal"
+        "eventId": "audio.step.metal",
+        "rmsDb": -24.31,
+        "peakDb": -2.38,
+        "gainDb": -7.19
       }
     },
     {
@@ -2568,7 +2695,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.door.wood_open"
+        "eventId": "audio.foley.door.wood_open",
+        "rmsDb": -24.52,
+        "peakDb": -1.61
       }
     },
     {
@@ -2584,7 +2713,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.door.wood_close"
+        "eventId": "audio.foley.door.wood_close",
+        "rmsDb": -24.85,
+        "peakDb": -1.39
       }
     },
     {
@@ -2600,7 +2731,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.hatch.open"
+        "eventId": "audio.foley.hatch.open",
+        "rmsDb": -20.86,
+        "peakDb": -4.68
       }
     },
     {
@@ -2616,7 +2749,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.hatch.close"
+        "eventId": "audio.foley.hatch.close",
+        "rmsDb": -27.06,
+        "peakDb": -5.67
       }
     },
     {
@@ -2632,7 +2767,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.hatch.latch"
+        "eventId": "audio.foley.hatch.latch",
+        "rmsDb": -28.96,
+        "peakDb": -4.09
       }
     },
     {
@@ -2648,7 +2785,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.dig.sand"
+        "eventId": "audio.foley.dig.sand",
+        "rmsDb": -32.3,
+        "peakDb": -8.68
       }
     },
     {
@@ -2664,7 +2803,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.dig.stone"
+        "eventId": "audio.foley.dig.stone",
+        "rmsDb": -28.17,
+        "peakDb": -4.92
       }
     },
     {
@@ -2680,7 +2821,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.dig.stone"
+        "eventId": "audio.foley.dig.stone",
+        "rmsDb": -25.39,
+        "peakDb": -6.06
       }
     },
     {
@@ -2696,7 +2839,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.pick.stone"
+        "eventId": "audio.foley.pick.stone",
+        "rmsDb": -30.68,
+        "peakDb": -2.79
       }
     },
     {
@@ -2712,7 +2857,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.pick.stone"
+        "eventId": "audio.foley.pick.stone",
+        "rmsDb": -31.07,
+        "peakDb": -4.04
       }
     },
     {
@@ -2728,7 +2875,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.canvas"
+        "eventId": "audio.foley.canvas",
+        "rmsDb": -24.74,
+        "peakDb": -2.74
       }
     },
     {
@@ -2744,7 +2893,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.canvas"
+        "eventId": "audio.foley.canvas",
+        "rmsDb": -24.1,
+        "peakDb": -2.11
       }
     },
     {
@@ -2760,7 +2911,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.canvas"
+        "eventId": "audio.foley.canvas",
+        "rmsDb": -19.15,
+        "peakDb": -2.09
       }
     },
     {
@@ -2776,7 +2929,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.water"
+        "eventId": "audio.step.water",
+        "rmsDb": -24,
+        "peakDb": -2.13,
+        "gainDb": -7.5
       }
     },
     {
@@ -2792,7 +2948,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.water"
+        "eventId": "audio.step.water",
+        "rmsDb": -26.11,
+        "peakDb": -2.52,
+        "gainDb": -5.39
       }
     },
     {
@@ -2808,7 +2967,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.water"
+        "eventId": "audio.step.water",
+        "rmsDb": -28.98,
+        "peakDb": -3.8,
+        "gainDb": -2.52
       }
     },
     {
@@ -2824,7 +2986,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.mud"
+        "eventId": "audio.step.mud",
+        "rmsDb": -27.01,
+        "peakDb": -3.79,
+        "gainDb": -4.49
       }
     },
     {
@@ -2840,7 +3005,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.mud"
+        "eventId": "audio.step.mud",
+        "rmsDb": -21.1,
+        "peakDb": -2.51,
+        "gainDb": -10.4
       }
     },
     {
@@ -2856,7 +3024,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.mud"
+        "eventId": "audio.step.mud",
+        "rmsDb": -24.95,
+        "peakDb": -2.87,
+        "gainDb": -6.55
       }
     },
     {
@@ -2872,7 +3043,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.gravel"
+        "eventId": "audio.step.gravel",
+        "rmsDb": -28.27,
+        "peakDb": -4.73,
+        "gainDb": -3.23
       }
     },
     {
@@ -2888,7 +3062,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.gravel"
+        "eventId": "audio.step.gravel",
+        "rmsDb": -30.07,
+        "peakDb": -3.41,
+        "gainDb": -1.43
       }
     },
     {
@@ -2904,7 +3081,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.gravel"
+        "eventId": "audio.step.gravel",
+        "rmsDb": -32.6,
+        "peakDb": -2.65,
+        "gainDb": 1.1
       }
     },
     {
@@ -2920,7 +3100,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.tent.flap_open"
+        "eventId": "audio.foley.tent.flap_open",
+        "rmsDb": -20.73,
+        "peakDb": -2.69
       }
     },
     {
@@ -2936,7 +3118,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.tent.flap_close"
+        "eventId": "audio.foley.tent.flap_close",
+        "rmsDb": -25.19,
+        "peakDb": -2.64
       }
     },
     {
@@ -2952,7 +3136,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.crate.open"
+        "eventId": "audio.foley.crate.open",
+        "rmsDb": -29.2,
+        "peakDb": -5.75
       }
     },
     {
@@ -2968,7 +3154,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.crate.close"
+        "eventId": "audio.foley.crate.close",
+        "rmsDb": -27.32,
+        "peakDb": -5.58
       }
     },
     {
@@ -2984,7 +3172,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.tools"
+        "eventId": "audio.foley.tools",
+        "rmsDb": -27.34,
+        "peakDb": -4.39
       }
     },
     {
@@ -3000,7 +3190,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.tools"
+        "eventId": "audio.foley.tools",
+        "rmsDb": -27.12,
+        "peakDb": -3.82
       }
     },
     {
@@ -3016,7 +3208,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.tools"
+        "eventId": "audio.foley.tools",
+        "rmsDb": -24.89,
+        "peakDb": -2.96
       }
     },
     {
@@ -3032,7 +3226,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.map"
+        "eventId": "audio.foley.map",
+        "rmsDb": -29.38,
+        "peakDb": -5.39
       }
     },
     {
@@ -3048,7 +3244,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.map"
+        "eventId": "audio.foley.map",
+        "rmsDb": -38,
+        "peakDb": -7.73
       }
     },
     {
@@ -3064,7 +3262,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.paper"
+        "eventId": "audio.foley.paper",
+        "rmsDb": -30.51,
+        "peakDb": -3.92
       }
     },
     {
@@ -3080,7 +3280,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.sand_slide"
+        "eventId": "audio.foley.sand_slide",
+        "rmsDb": -36.63,
+        "peakDb": -2.22
       }
     },
     {
@@ -3096,7 +3298,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.sand_slide"
+        "eventId": "audio.foley.sand_slide",
+        "rmsDb": -36.2,
+        "peakDb": -3.66
       }
     },
     {
@@ -3112,7 +3316,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.wind_open"
+        "eventId": "audio.ambience.wind_open",
+        "rmsDb": -26,
+        "peakDb": -12.23
       }
     },
     {
@@ -3128,7 +3334,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.crickets_night"
+        "eventId": "audio.ambience.crickets_night",
+        "rmsDb": -28.09,
+        "peakDb": -12.8
       }
     },
     {
@@ -3144,7 +3352,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.city_distant"
+        "eventId": "audio.ambience.city_distant",
+        "rmsDb": -30.02,
+        "peakDb": -10.96
       }
     },
     {
@@ -3160,7 +3370,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.birds_dawn"
+        "eventId": "audio.ambience.birds_dawn",
+        "rmsDb": -23.94,
+        "peakDb": -11.29
       }
     },
     {
@@ -3176,7 +3388,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.birds_dawn"
+        "eventId": "audio.ambience.birds_dawn",
+        "rmsDb": -24.28,
+        "peakDb": -7.83
       }
     },
     {
@@ -3192,7 +3406,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.music.desert_mystic"
+        "eventId": "audio.music.desert_mystic",
+        "rmsDb": -18.04,
+        "peakDb": -3.41
       }
     },
     {
@@ -3208,7 +3424,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.music.desert_mystic_dynastic"
+        "eventId": "audio.music.desert_mystic_dynastic",
+        "rmsDb": -18.02,
+        "peakDb": -4.27
       }
     },
     {
@@ -3224,7 +3442,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.music.desert_loop"
+        "eventId": "audio.music.desert_loop",
+        "rmsDb": -19.26,
+        "peakDb": -1.82
       }
     },
     {
@@ -3240,7 +3460,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.music.night_temple"
+        "eventId": "audio.music.night_temple",
+        "rmsDb": -17.96,
+        "peakDb": -4.93
       }
     },
     {
@@ -3256,7 +3478,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.music.caravan"
+        "eventId": "audio.music.caravan",
+        "rmsDb": -17.99,
+        "peakDb": -0.99
       }
     },
     {
@@ -3272,7 +3496,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.music.desert_sanctuary"
+        "eventId": "audio.music.desert_sanctuary",
+        "rmsDb": -18.13,
+        "peakDb": -1.13
       }
     },
     {
@@ -3288,7 +3514,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.music.night_in_the_desert"
+        "eventId": "audio.music.night_in_the_desert",
+        "rmsDb": -18.08,
+        "peakDb": -3.91
       }
     },
     {
@@ -3304,7 +3532,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.music.watch_the_sand"
+        "eventId": "audio.music.watch_the_sand",
+        "rmsDb": -18.48,
+        "peakDb": -0.89
       }
     },
     {
@@ -3320,7 +3550,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.music.tension_theme"
+        "eventId": "audio.music.tension_theme",
+        "rmsDb": -20.01,
+        "peakDb": -3.45
       }
     },
     {
@@ -3336,7 +3568,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.music.tension_distress"
+        "eventId": "audio.music.tension_distress",
+        "rmsDb": -20,
+        "peakDb": -12.14
       }
     },
     {
@@ -3352,7 +3586,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.camp_murmur"
+        "eventId": "audio.ambience.camp_murmur",
+        "rmsDb": -28.78,
+        "peakDb": -9.41
       }
     },
     {
@@ -3368,7 +3604,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.market"
+        "eventId": "audio.ambience.market",
+        "rmsDb": -29.22,
+        "peakDb": -7.45
       }
     },
     {
@@ -3384,7 +3622,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.stone_hall"
+        "eventId": "audio.ambience.stone_hall",
+        "rmsDb": -30.02,
+        "peakDb": -9.52
       }
     },
     {
@@ -3400,7 +3640,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.rubble"
+        "eventId": "audio.step.rubble",
+        "rmsDb": -18.74,
+        "peakDb": -1.48,
+        "gainDb": -12.76
       }
     },
     {
@@ -3416,7 +3659,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.rubble"
+        "eventId": "audio.step.rubble",
+        "rmsDb": -14.53,
+        "peakDb": -0.57,
+        "gainDb": -16.97
       }
     },
     {
@@ -3432,7 +3678,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.rubble"
+        "eventId": "audio.step.rubble",
+        "rmsDb": -18.51,
+        "peakDb": -0.38,
+        "gainDb": -12.99
       }
     },
     {
@@ -3448,7 +3697,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.rubble"
+        "eventId": "audio.step.rubble",
+        "rmsDb": -21.37,
+        "peakDb": -0.52,
+        "gainDb": -10.13
       }
     },
     {
@@ -3464,7 +3716,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.rubble"
+        "eventId": "audio.step.rubble",
+        "rmsDb": -19.39,
+        "peakDb": -0.47,
+        "gainDb": -12.11
       }
     },
     {
@@ -3480,7 +3735,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.rubble"
+        "eventId": "audio.step.rubble",
+        "rmsDb": -20.82,
+        "peakDb": -3,
+        "gainDb": -10.68
       }
     },
     {
@@ -3496,7 +3754,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.debris"
+        "eventId": "audio.step.debris",
+        "rmsDb": -28.3,
+        "peakDb": -5.36,
+        "gainDb": -3.2
       }
     },
     {
@@ -3512,7 +3773,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.debris"
+        "eventId": "audio.step.debris",
+        "rmsDb": -26.99,
+        "peakDb": -3.58,
+        "gainDb": -4.51
       }
     },
     {
@@ -3528,7 +3792,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.debris"
+        "eventId": "audio.step.debris",
+        "rmsDb": -26.01,
+        "peakDb": -3.79,
+        "gainDb": -5.49
       }
     },
     {
@@ -3544,7 +3811,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.debris"
+        "eventId": "audio.step.debris",
+        "rmsDb": -24.19,
+        "peakDb": -6.19,
+        "gainDb": -7.31
       }
     },
     {
@@ -3560,7 +3830,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.wood"
+        "eventId": "audio.step.wood",
+        "rmsDb": -27.04,
+        "peakDb": -0.46,
+        "gainDb": -4.46
       }
     },
     {
@@ -3576,7 +3849,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.wood"
+        "eventId": "audio.step.wood",
+        "rmsDb": -19.67,
+        "peakDb": -1.99,
+        "gainDb": -11.83
       }
     },
     {
@@ -3592,7 +3868,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.city_hum"
+        "eventId": "audio.ambience.city_hum",
+        "rmsDb": -30.64,
+        "peakDb": -16.78
       }
     },
     {
@@ -6452,7 +6730,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.surface.rubble_walk"
+        "eventId": "audio.surface.rubble_walk",
+        "rmsDb": -36.06,
+        "peakDb": -3.47
       }
     },
     {
@@ -6468,7 +6748,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.surface.debris_walk"
+        "eventId": "audio.surface.debris_walk",
+        "rmsDb": -27.65,
+        "peakDb": -1.63
       }
     },
     {
@@ -6484,7 +6766,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.surface.gravel_walk"
+        "eventId": "audio.surface.gravel_walk",
+        "rmsDb": -29.93,
+        "peakDb": -1.16
       }
     },
     {
@@ -6500,7 +6784,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.surface.wood_metal_walk"
+        "eventId": "audio.surface.wood_metal_walk",
+        "rmsDb": -36.12,
+        "peakDb": -1.01
       }
     },
     {
@@ -6609,7 +6895,9 @@
         "channels": 2,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.wind_open"
+        "eventId": "audio.ambience.wind_open",
+        "rmsDb": -29.3,
+        "peakDb": -14.42
       }
     },
     {
@@ -6625,7 +6913,9 @@
         "channels": 2,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.wind_strong"
+        "eventId": "audio.ambience.wind_strong",
+        "rmsDb": -26.96,
+        "peakDb": -7.26
       }
     },
     {
@@ -6641,7 +6931,9 @@
         "channels": 2,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.wind_whistle"
+        "eventId": "audio.ambience.wind_whistle",
+        "rmsDb": -29.78,
+        "peakDb": -13.72
       }
     },
     {
@@ -6657,7 +6949,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.sand_wind"
+        "eventId": "audio.ambience.sand_wind",
+        "rmsDb": -24.04,
+        "peakDb": -5.3
       }
     },
     {
@@ -6673,7 +6967,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -16.11,
+        "peakDb": -0.71,
+        "gainDb": -15.39
       }
     },
     {
@@ -6689,7 +6986,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -13.13,
+        "peakDb": -0.21,
+        "gainDb": -18.37
       }
     },
     {
@@ -6705,7 +7005,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -11.81,
+        "peakDb": -0.32,
+        "gainDb": -19.69
       }
     },
     {
@@ -6721,7 +7024,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -13.1,
+        "peakDb": -1.46,
+        "gainDb": -18.4
       }
     },
     {
@@ -6737,7 +7043,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -14.53,
+        "peakDb": -3.48,
+        "gainDb": -16.97
       }
     },
     {
@@ -6753,7 +7062,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -11.02,
+        "peakDb": -1.07,
+        "gainDb": -20.48
       }
     },
     {
@@ -6769,7 +7081,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.sand"
+        "eventId": "audio.step.sand",
+        "rmsDb": -14.54,
+        "peakDb": -1.83,
+        "gainDb": -16.96
       }
     },
     {
@@ -6785,7 +7100,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.dawn_desert"
+        "eventId": "audio.ambience.dawn_desert",
+        "rmsDb": -29.26,
+        "peakDb": -12.49
       }
     },
     {
@@ -6801,7 +7118,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.steppe_insects"
+        "eventId": "audio.ambience.steppe_insects",
+        "rmsDb": -30.38,
+        "peakDb": -14.42
       }
     },
     {
@@ -6817,7 +7136,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.tent_flap"
+        "eventId": "audio.ambience.tent_flap",
+        "rmsDb": -25.71,
+        "peakDb": -8.12
       }
     },
     {
@@ -6833,7 +7154,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.canvas"
+        "eventId": "audio.foley.canvas",
+        "rmsDb": -16.32,
+        "peakDb": -2.46
       }
     },
     {
@@ -6849,7 +7172,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.canvas"
+        "eventId": "audio.foley.canvas",
+        "rmsDb": -16.26,
+        "peakDb": -1.93
       }
     },
     {
@@ -6865,7 +7190,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.canvas"
+        "eventId": "audio.foley.canvas",
+        "rmsDb": -15.48,
+        "peakDb": -1.81
       }
     },
     {
@@ -6881,7 +7208,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.dig.sand"
+        "eventId": "audio.foley.dig.sand",
+        "rmsDb": -22.37,
+        "peakDb": -2.31
       }
     },
     {
@@ -6897,7 +7226,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.dig.sand"
+        "eventId": "audio.foley.dig.sand",
+        "rmsDb": -15.61,
+        "peakDb": -3.16
       }
     },
     {
@@ -6913,7 +7244,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.dig.sand"
+        "eventId": "audio.foley.dig.sand",
+        "rmsDb": -22.57,
+        "peakDb": -1.36
       }
     },
     {
@@ -6929,7 +7262,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.dig.sand"
+        "eventId": "audio.foley.dig.sand",
+        "rmsDb": -22.89,
+        "peakDb": -3.78
       }
     },
     {
@@ -6945,7 +7280,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.gravel"
+        "eventId": "audio.step.gravel",
+        "rmsDb": -21.18,
+        "peakDb": -4.38,
+        "gainDb": -10.32
       }
     },
     {
@@ -6961,7 +7299,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.gravel"
+        "eventId": "audio.step.gravel",
+        "rmsDb": -30.11,
+        "peakDb": -5.62,
+        "gainDb": -1.39
       }
     },
     {
@@ -6977,7 +7318,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.gravel"
+        "eventId": "audio.step.gravel",
+        "rmsDb": -21.45,
+        "peakDb": -3.62,
+        "gainDb": -10.05
       }
     },
     {
@@ -6993,7 +7337,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.bucket"
+        "eventId": "audio.foley.bucket",
+        "rmsDb": -22.95,
+        "peakDb": -2.6
       }
     },
     {
@@ -7009,7 +7355,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.bucket"
+        "eventId": "audio.foley.bucket",
+        "rmsDb": -18.09,
+        "peakDb": -3.55
       }
     },
     {
@@ -7025,7 +7373,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.chain"
+        "eventId": "audio.foley.chain",
+        "rmsDb": -22.28,
+        "peakDb": -2.7
       }
     },
     {
@@ -7041,7 +7391,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.chain"
+        "eventId": "audio.foley.chain",
+        "rmsDb": -21.08,
+        "peakDb": -2.26
       }
     },
     {
@@ -7057,7 +7409,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.hit"
+        "eventId": "audio.foley.metal.hit",
+        "rmsDb": -25.21,
+        "peakDb": 0
       }
     },
     {
@@ -7073,7 +7427,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.hit"
+        "eventId": "audio.foley.metal.hit",
+        "rmsDb": -25.02,
+        "peakDb": -1.3
       }
     },
     {
@@ -7089,7 +7445,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.hit"
+        "eventId": "audio.foley.metal.hit",
+        "rmsDb": -24.9,
+        "peakDb": -2.48
       }
     },
     {
@@ -7105,7 +7463,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.hit"
+        "eventId": "audio.foley.metal.hit",
+        "rmsDb": -22.1,
+        "peakDb": -1.27
       }
     },
     {
@@ -7121,7 +7481,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.pole"
+        "eventId": "audio.foley.metal.pole",
+        "rmsDb": -21.29,
+        "peakDb": -2.43
       }
     },
     {
@@ -7137,7 +7499,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.pole"
+        "eventId": "audio.foley.metal.pole",
+        "rmsDb": -19.12,
+        "peakDb": -3.15
       }
     },
     {
@@ -7153,7 +7517,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.pole"
+        "eventId": "audio.foley.metal.pole",
+        "rmsDb": -21.07,
+        "peakDb": -2.32
       }
     },
     {
@@ -7169,7 +7535,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.ring"
+        "eventId": "audio.foley.metal.ring",
+        "rmsDb": -27.82,
+        "peakDb": -3.13
       }
     },
     {
@@ -7185,7 +7553,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.ring"
+        "eventId": "audio.foley.metal.ring",
+        "rmsDb": -21.4,
+        "peakDb": -0.7
       }
     },
     {
@@ -7201,7 +7571,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.metal.ring"
+        "eventId": "audio.foley.metal.ring",
+        "rmsDb": -25.4,
+        "peakDb": -2.65
       }
     },
     {
@@ -7217,7 +7589,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.timber.creak"
+        "eventId": "audio.foley.timber.creak",
+        "rmsDb": -19.61,
+        "peakDb": -1.48
       }
     },
     {
@@ -7233,7 +7607,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.timber.creak"
+        "eventId": "audio.foley.timber.creak",
+        "rmsDb": -21.46,
+        "peakDb": -1.97
       }
     },
     {
@@ -7249,7 +7625,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.timber.creak"
+        "eventId": "audio.foley.timber.creak",
+        "rmsDb": -18.39,
+        "peakDb": -1.67
       }
     },
     {
@@ -7265,7 +7643,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.wood.creak"
+        "eventId": "audio.foley.wood.creak",
+        "rmsDb": -23.53,
+        "peakDb": -2.69
       }
     },
     {
@@ -7281,7 +7661,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.wood.creak"
+        "eventId": "audio.foley.wood.creak",
+        "rmsDb": -17.75,
+        "peakDb": -1.6
       }
     },
     {
@@ -7297,7 +7679,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.wood.creak"
+        "eventId": "audio.foley.wood.creak",
+        "rmsDb": -22.73,
+        "peakDb": -2.84
       }
     },
     {
@@ -7313,7 +7697,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.wood.knock"
+        "eventId": "audio.foley.wood.knock",
+        "rmsDb": -27.83,
+        "peakDb": -1.88
       }
     },
     {
@@ -7329,7 +7715,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.wood.knock"
+        "eventId": "audio.foley.wood.knock",
+        "rmsDb": -30.42,
+        "peakDb": -1.99
       }
     },
     {
@@ -7345,7 +7733,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.foley.wood.knock"
+        "eventId": "audio.foley.wood.knock",
+        "rmsDb": -21.34,
+        "peakDb": -1.39
       }
     },
     {
@@ -8239,7 +8629,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.sand_hiss"
+        "eventId": "audio.ambience.sand_hiss",
+        "rmsDb": -30,
+        "peakDb": -11.67
       }
     },
     {
@@ -8256,7 +8648,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.fire_camp"
+        "eventId": "audio.ambience.fire_camp",
+        "rmsDb": -30.01,
+        "peakDb": -16.28
       }
     },
     {
@@ -8273,7 +8667,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.fire_camp"
+        "eventId": "audio.ambience.fire_camp",
+        "rmsDb": -27.05,
+        "peakDb": -2.17
       }
     },
     {
@@ -8290,7 +8686,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.ambience.camp_voice"
+        "eventId": "audio.ambience.camp_voice",
+        "rmsDb": -17.16,
+        "peakDb": -3.3
       }
     },
     {
@@ -8307,7 +8705,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.gravel_stop"
+        "eventId": "audio.step.gravel_stop",
+        "rmsDb": -24.49,
+        "peakDb": -5.48,
+        "gainDb": -1.01
       }
     },
     {
@@ -8324,7 +8725,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.surface.sand_walk"
+        "eventId": "audio.surface.sand_walk",
+        "rmsDb": -30.69,
+        "peakDb": -7.29
       }
     },
     {
@@ -8341,7 +8744,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.fire_camp"
+        "eventId": "audio.ambience.fire_camp",
+        "rmsDb": -27.04,
+        "peakDb": -1.5
       }
     },
     {
@@ -8358,7 +8763,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.generator"
+        "eventId": "audio.ambience.generator",
+        "rmsDb": -30.01,
+        "peakDb": -19.77
       }
     },
     {
@@ -8375,7 +8782,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.ambience.fire_camp"
+        "eventId": "audio.ambience.fire_camp",
+        "rmsDb": -26.28,
+        "peakDb": -1.42
       }
     },
     {
@@ -8392,7 +8801,10 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.step.stone_stop"
+        "eventId": "audio.step.stone_stop",
+        "rmsDb": -15.25,
+        "peakDb": -1.77,
+        "gainDb": -12.25
       }
     },
     {
@@ -8409,7 +8821,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.surface.stone_walk"
+        "eventId": "audio.surface.stone_walk",
+        "rmsDb": -30.01,
+        "peakDb": -9.87
       }
     },
     {
@@ -8426,7 +8840,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": false,
-        "eventId": "audio.ambience.camp_voice"
+        "eventId": "audio.ambience.camp_voice",
+        "rmsDb": -15.61,
+        "peakDb": -2.65
       }
     },
     {
@@ -8443,7 +8859,9 @@
         "channels": 1,
         "codec": "opus",
         "loop": true,
-        "eventId": "audio.surface.metal_walk"
+        "eventId": "audio.surface.metal_walk",
+        "rmsDb": -30.04,
+        "peakDb": -6.9
       }
     },
     {

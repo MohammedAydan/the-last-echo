@@ -172,6 +172,20 @@
                   "null"
                 ],
                 "pattern": "^audio\\.[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+              },
+              "rmsDb": {
+                "type": "number",
+                "maximum": 0,
+                "description": "RMS of the shipped file, in dBFS, measured by audio:refresh."
+              },
+              "peakDb": {
+                "type": "number",
+                "maximum": 0,
+                "description": "Peak of the shipped file, in dBFS, measured by audio:refresh."
+              },
+              "gainDb": {
+                "type": "number",
+                "description": "The take's level correction in dB, derived from rmsDb against the footstep target and capped by peakDb."
               }
             }
           },
