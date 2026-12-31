@@ -51,14 +51,18 @@ const main = (): void => {
       continue;
     }
     const match = SKY_LINE.exec(line);
-    let parsed: { atlas?: AtlasFacts | null };
+    // The atlas sits inside the sky state, not beside it: the line is
+    // `{ skyState: { state, atlas }, skyApplied }`. The first version of this
+    // looked for a top-level `atlas`, found none in five logs that all carried
+    // one, and reported the probe as missing.
+    let parsed: { atlas?: AtlasFacts | null; skyState?: { atlas?: AtlasFacts | null } | null };
     try {
-      parsed = JSON.parse(match?.[1] ?? "{}") as { atlas?: AtlasFacts | null };
+      parsed = JSON.parse(match?.[1] ?? "{}") as typeof parsed;
     } catch {
       problems.push(`${file}: the "sky state:" line is not JSON`);
       continue;
     }
-    const atlas = parsed.atlas;
+    const atlas = parsed.skyState?.atlas ?? parsed.atlas;
     if (atlas === undefined || atlas === null) {
       problems.push(`${file}: the sky state carries no atlas block (__ECHO_ATLAS__ was never set)`);
       continue;
@@ -70,11 +74,18 @@ const main = (): void => {
       problems.push(`${file}: atlas formats are not both reported (lighting ${describe(lighting)}, atlas ${describe(written)})`);
       continue;
     }
+    // A difference here is not a failure, and the first version of this file was
+    // wrong to treat it as one: `generateAtlas` picks the atlas format from the
+    // device's render-target support, not from the source texture's format, so a
+    // float lighting source legitimately produces an RGBA8/RGBP atlas on a
+    // device without float render targets. What this file can guarantee is that
+    // the numbers are there to be read; whether the reader decodes them is a
+    // question for the shader, not for a log.
     if (lighting !== written) {
-      problems.push(
-        `${file}: the lighting source is ${describe(lighting)} and the atlas is ${describe(written)} ` +
-          `(types ${describe(atlas.lightingType)} / ${describe(atlas.atlasType)}). ` +
-          "One of them was not made by lightingPixelFormat, and a reader cannot decode both.",
+      console.log(
+        `::warning::${file}: the lighting source is ${describe(lighting)}/${describe(atlas.lightingType)} ` +
+          `and the atlas is ${describe(written)}/${describe(atlas.atlasType)} - expected when the device ` +
+          "has no float render target, but it is the pair to read when the environment arrives at the wrong scale",
       );
     }
     console.log(
@@ -105,7 +116,7 @@ const main = (): void => {
     process.exitCode = 1;
     return;
   }
-  console.log(`atlas format: ${String(checked)} capture log(s) agree with the lighting source`);
+  console.log(`atlas format: ${String(checked)} capture log(s) carried the atlas block`);
 };
 
 main();
