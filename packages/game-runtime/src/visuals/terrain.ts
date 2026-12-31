@@ -17,7 +17,7 @@
  * The height fields are the same relief quantised to int16 centimetres, so
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
-import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
+import { Entity, StandardMaterial, Vec2, type Application, type Mesh, type Texture } from "playcanvas";
 import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
 import { VALLEY, displaceFarGround, displaceHeightFields, type GlbGeometry, type ValleyProfile } from "./valley.js";
 import { colourTexture } from "./textures.js";
@@ -142,6 +142,10 @@ interface RenderablePart {
 export interface TerrainHandle {
   readonly root: Entity;
   heightAt(x: number, z: number): number;
+  /** The drawn rings, so a caller can bake into their vertices once the ground is known. */
+  readonly rings: readonly Entity[];
+  /** The one material every ring draws with. */
+  readonly material: StandardMaterial;
   dispose(): void;
 }
 
@@ -202,6 +206,53 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Textu
   }
   material.update();
   return material;
+};
+
+/**
+ * Bake a shadow term into the far ground's vertex colours.
+ *
+ * The rings arrive as containers with their own vertex buffers, so the colours go
+ * on the mesh itself; the material then has to be told to read them, which is the
+ * one line that decides whether any of this reaches the frame. The count of
+ * shadowed vertices is published so a frame can say whether the bake did
+ * anything rather than being argued about.
+ */
+export const bakeGroundShadow = (
+  rings: readonly Entity[],
+  material: StandardMaterial,
+  term: (x: number, y: number, z: number) => number,
+  level: number,
+): { vertices: number; shadowed: number } => {
+  let vertices = 0;
+  let shadowed = 0;
+  for (const ring of rings) {
+    ring.forEach((node) => {
+      const render = (node as Entity & { render?: { meshInstances: { mesh: Mesh; material: StandardMaterial }[] } }).render;
+      if (render === undefined) return;
+      for (const instance of render.meshInstances) {
+        const count = instance.mesh.vertexBuffer?.numVertices ?? 0;
+        if (count === 0) continue;
+        const positions = new Float32Array(count * 3);
+        instance.mesh.getPositions(positions);
+        const colours = new Float32Array(count * 4);
+        for (let index = 0; index < count; index += 1) {
+          const shade = term(positions[index * 3] as number, positions[index * 3 + 1] as number, positions[index * 3 + 2] as number);
+          if (shade < 1) shadowed += 1;
+          const value = 1 + (level - 1) * shade;
+          colours[index * 4] = value;
+          colours[index * 4 + 1] = value;
+          colours[index * 4 + 2] = value;
+          colours[index * 4 + 3] = 1;
+        }
+        instance.mesh.setColors(colours, 4, count);
+        instance.material = material;
+        vertices += count;
+      }
+    });
+  }
+  material.diffuseVertexColor = true;
+  material.update();
+  return { vertices, shadowed };
 };
 
 /**
@@ -287,6 +338,8 @@ export const buildTerrain = (
   return {
     root,
     heightAt: (x: number, z: number): number => groundHeight(fields, x, z),
+    rings,
+    material,
     dispose: () => {
       root.destroy();
       material.destroy();

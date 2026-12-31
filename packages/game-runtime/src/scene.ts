@@ -24,15 +24,16 @@ import { copyCasters } from "./visuals/shadow-budget.js";
 import { createMaterialLibrary, type MaterialLibrary, type SurfaceSources } from "./visuals/materials.js";
 import { CLOTH_UV_SCALE, clothUvScalesFor } from "@echo/shared-contracts";
 import { ROCK_SLAB_METRES, createRockMask } from "./visuals/rock-mask.js";
-import { DEFAULT_GROUND_GRID, FAR_GROUND_TILE_METRES, buildDunes, buildFarGround, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, FAR_GROUND_TILE_METRES, buildDunes, buildFarGround, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_ANGLES, SUN_AZIMUTH_DEG, SUN_INTENSITY, sunDirectionAt, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
 import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
 import { createEdgeRidge, createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
 import type { GroundKind } from "@echo/gameplay";
-import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
+import { bakeGroundShadow, buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildSkyline } from "./visuals/skyline.js";
+import { pyramidPlacements, shadowLevelFor, shadowTermAt } from "./visuals/pyramid-shadow.js";
 import { buildVillage } from "./visuals/village.js";
 import { buildPlain } from "./visuals/plain.js";
 import { buildSphinx } from "./visuals/sphinx.js";
@@ -703,6 +704,28 @@ export const buildScene = (
     if (Math.abs(x) <= bounds.x / 2 && Math.abs(z) <= bounds.z / 2) return plateauHeight(x, z);
     return terrain === null ? 0 : terrain.heightAt(x, z);
   };
+  // The pyramids' shadow, once the far ground can be asked where its feet are.
+  // The sun is the one the light was built from - `skyTextures?.sun` when the sky
+  // loaded, the constants when it did not - so the baked shadow and the light
+  // cannot be two different suns.
+  if (terrain !== null) {
+    const sunAngles = skyTextures?.sun ?? SUN_ANGLES;
+    const placements = pyramidPlacements(heightAt);
+    const level = shadowLevelFor(sunAngles.elevationDeg, SUN_INTENSITY);
+    const sun = sunDirectionAt(sunAngles.azimuthDeg, sunAngles.elevationDeg);
+    const baked = bakeGroundShadow(
+      terrain.rings,
+      terrain.material,
+      (x, y, z) => shadowTermAt(x, y, z, placements, sun),
+      level,
+    );
+    (globalThis as { __ECHO_GROUND_SHADOW__?: unknown }).__ECHO_GROUND_SHADOW__ = {
+      ...baked,
+      level,
+      elevationDeg: sunAngles.elevationDeg,
+      azimuthDeg: sunAngles.azimuthDeg,
+    };
+  }
   // The ground under a piece is not one number. A prop placed from the height at
   // its centre bridges a ripple on one side and cuts into it on the other: the
   // relief varies by up to 21 cm across a single dead trunk's footprint, and no
