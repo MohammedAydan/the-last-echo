@@ -22,7 +22,7 @@
     "smoke": "tsx tools/capture/src/smoke.ts",
     "bench": "tsx tools/capture/src/run.ts",
     "generate:probe": "tsx tools/assets/src/generate-probe-glb.ts",
-    "verify": "pnpm typecheck && pnpm test && pnpm validate:data && pnpm validate:licenses && pnpm build:prop-bounds --check && pnpm check:runtime-allowlist",
+    "verify": "pnpm typecheck && pnpm test && pnpm validate:data && pnpm validate:licenses && pnpm build:prop-bounds --check && pnpm build:generated-bounds --check && pnpm check:runtime-allowlist",
     "windows:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build/windows-verify.ps1",
     "tauri:build": "pnpm --filter @echo/desktop tauri:build",
     "tauri:dev": "pnpm --filter @echo/desktop tauri:dev",
@@ -69,7 +69,8 @@
     "build:prop-bounds": "tsx tools/assets/src/build-prop-bounds.ts",
     "check:runtime-allowlist": "tsx tools/build/check-runtime-allowlist.ts",
     "ui:shots": "tsx tools/capture/src/ui-shots.ts",
-    "ui:layout": "tsx tools/capture/src/layout-audit.ts"
+    "ui:layout": "tsx tools/capture/src/layout-audit.ts",
+    "build:generated-bounds": "tsx tools/assets/src/build-generated-bounds.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
