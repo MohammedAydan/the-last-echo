@@ -8,6 +8,13 @@
     "z": 60
   },
   "environmentProfile": "test_flat",
+  "environment": {
+    "skyAsset": "sky.sunrise.qwantani_sunrise_puresky",
+    "skyIntensity": 1,
+    "fallback": "procedural",
+    "skyboxAsset": "sky.dawn.desert_01_groundclamp",
+    "shadowMinExtent": 0.25
+  },
   "lightingProfile": "test_neutral",
   "assetPack": [
     "common_desert"

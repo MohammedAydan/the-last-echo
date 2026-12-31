@@ -11,8 +11,6 @@ import {
   IDLE_INPUT,
   FIXED_STEP_SECONDS,
   eyeHeightFor,
-  firstPersonArms,
-  gaitPose,
   planSteps,
   type PlayerInput,
   type PlayerSnapshot,
@@ -22,7 +20,7 @@ import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
 import { climbExit } from "@echo/support";
-import { createPlayerBody, type PlayerBody } from "./visuals/player-body.js";
+import { createPlayerRig, type PlayerRig } from "./visuals/player-rig.js";
 import { buildPlayerWorld } from "./player/collision-world.js";
 
 /**
@@ -39,15 +37,53 @@ const THIRD_PERSON = {
   shoulder: 0.32,
   /** The pivot is a little below the eye: the eye is inside the head. */
   pivotDrop: 0.12,
-  minDistance: 0.55,
+  /**
+   * The closest the third-person camera may sit.
+   *
+   * 0.55 m is inside the character: at that range the lens is in the chest and the
+   * frame is filled with the inside of a shirt. A third-person camera that cannot
+   * find room backs off to here and no further; below this it changes mode instead.
+   */
+  minDistance: 1.2,
+  /** How far the camera is lifted per try when the direct line is blocked. */
+  liftStep: 0.35,
+  /** How many lifts to try before giving up and going to the eyes. */
+  liftTries: 4,
 } as const;
 
 export interface PlayerRuntime {
   readonly controller: PlayerController;
-  readonly body: PlayerBody;
+  readonly body: PlayerRig;
   readonly mode: ViewMode;
   setMode(mode: ViewMode): void;
   toggleMode(): void;
+  /**
+   * How far behind the player the third-person camera sits, in metres.
+   *
+   * The distance is a property of the camera, not of a capture tool: a frame that
+   * has to be taken close is taken by moving the real camera, so what the picture
+   * shows is what a player would see if they zoomed in.
+   */
+  setCameraDistance(distance: number): void;
+  /**
+   * Where the camera actually is, against where it was asked to be.
+   *
+   * The difference is what collision took away, and it is the only way to say how
+   * close the third-person camera can get before the world pushes it back.
+   */
+  /** Ground height at a point, so a capture can put the player on the terrain. */
+  groundHeight(x: number, z: number): number;
+  cameraReport(): {
+    asked: number;
+    actual: number;
+    eye: number[];
+    camera: number[];
+    mode: ViewMode;
+    /** True when the camera's own position is inside collision geometry. */
+    insideGeometry: boolean;
+    /** Metres between the camera and the ground under it. */
+    groundClearance: number;
+  };
   /**
    * Capture-only: hold a movement input so a clip shows the figure walking.
    * `null` releases it back to the keyboard.
@@ -72,6 +108,16 @@ export interface PlayerRuntime {
   groundAt(x: number, z: number): number;
   clearViewFree(): void;
   snapshot(): PlayerSnapshot;
+  /** Whether the rigged body loaded, and why not when it did not. */
+  rigState(): { status: "pending" | "ok" | "failed"; reason: string | null };
+  /**
+   * Resolves when the rig has settled, so the boot can wait for the player
+   * before it calls itself ready. The assets take about eight seconds and they
+   * start late in the boot, which put the figure's arrival five seconds after
+   * `ready` - and a capture that trusted `ready` photographed a world with no
+   * player in it.
+   */
+  rigReady(): Promise<boolean>;
   prompt(): { ar: string; en: string; interactionId: InteractionId } | null;
   /**
    * Mounts the ladder behind this interaction: the player ends up on the rim of
@@ -153,7 +199,7 @@ export const createPlayerRuntime = (options: {
 
   // The body is the point: without it the game is a camera, and a camera is not
   // a person. It hangs off the scene root and follows the controller each frame.
-  const body = createPlayerBody(app, app.root);
+  const body = createPlayerRig(app, app.root, camera);
   // `?body=off` hides the figure and nothing else, so a capture can shoot the
   // same viewpoint twice and the difference between the two frames is exactly
   // the player. `?player=off` is not that: it removes the runtime, and with it
@@ -251,21 +297,13 @@ export const createPlayerRuntime = (options: {
    */
   const poseBody = (input: PlayerInput): void => {
     const snapshot = controller.snapshot();
-    body.root.setPosition(snapshot.position[0], snapshot.position[1], snapshot.position[2]);
-    body.root.setEulerAngles(0, (snapshot.yaw * 180) / Math.PI, 0);
-    const pose = gaitPose({
-      phase: snapshot.phase,
-      planted: snapshot.planted,
-      speed: snapshot.speed,
-      stance: snapshot.stance,
+    // Position, facing, speed and stance. The figure's own pose is the clip's
+    // job now: the state graph picks idle, walk, run or a crouch and blends
+    // between them, so nothing here bends a joint.
+    body.update(snapshot.position, snapshot.yaw, snapshot.speed, {
       jogging: input.jog && snapshot.stance === "stand",
-      idleSeconds: controller.idleSeconds(),
+      crouch: snapshot.stance === "crouch",
     });
-    // First person: the arms come up into a hold, because at the sides they are
-    // outside the frustum and the player sees no part of their own body at all.
-    // Third person: they hang and swing with the walk, which is where they read
-    // as a person rather than as a mannequin.
-    body.update(mode === "first" ? firstPersonArms(pose) : pose);
   };
 
   /**
@@ -288,30 +326,65 @@ export const createPlayerRuntime = (options: {
     const pivotY = eye[1] - THIRD_PERSON.pivotDrop;
     const pivotZ = eye[2] + rightZ * THIRD_PERSON.shoulder;
 
-    let reach: number = THIRD_PERSON.minDistance;
-    const steps = 10;
-    for (let index = 1; index <= steps; index += 1) {
-      const t = THIRD_PERSON.minDistance + (THIRD_PERSON.distance - THIRD_PERSON.minDistance) * (index / steps);
+    // Walk out from the pivot and keep the last distance that was clear. The first
+    // version broke out of this loop and used `minDistance` as the answer, so one
+    // blocked sample collapsed the camera onto the player's chest - which is what
+    // put it inside the character at four positions out of five.
+    const clearAt = (t: number, lift: number): boolean => {
       const x = pivotX - forwardX * t;
-      const y = pivotY - forwardY * t;
+      const y = pivotY - forwardY * t + lift;
       const z = pivotZ - forwardZ * t;
-      if (world.blocked(x, z, 0.24, y - 0.24, 0.48)) break;
-      if (y < ground(x, z) + 0.2) break;
-      reach = t;
+      if (world.blocked(x, z, 0.24, y - 0.24, 0.48)) return false;
+      if (y < ground(x, z) + 0.2) return false;
+      return true;
+    };
+
+    const steps = 10;
+    let reach = 0;
+    for (let index = steps; index >= 1; index -= 1) {
+      const t = THIRD_PERSON.minDistance + (THIRD_PERSON.distance - THIRD_PERSON.minDistance) * (index / steps);
+      if (clearAt(t, 0)) {
+        reach = t;
+        break;
+      }
+    }
+    // Blocked everywhere along the line: lift before shortening. A camera that
+    // rises over the obstruction keeps the player in frame, where a camera that
+    // dives to the minimum puts the lens inside their back.
+    let lift = 0;
+    if (reach === 0) {
+      for (let attempt = 1; attempt <= THIRD_PERSON.liftTries; attempt += 1) {
+        const height = THIRD_PERSON.liftStep * attempt;
+        if (clearAt(THIRD_PERSON.minDistance, height)) {
+          reach = THIRD_PERSON.minDistance;
+          lift = height;
+          break;
+        }
+      }
+    }
+    // Nothing clear even lifted: the honest answer is the player's own eyes, not a
+    // camera inside their body.
+    const forcedFirstPerson = reach === 0;
+    if (forcedFirstPerson) {
+      camera.setPosition(eye[0], eye[1], eye[2]);
+      camera.setEulerAngles((pitch * 180) / Math.PI, (yaw * 180) / Math.PI, 0);
+      body.setFirstPerson(true);
+      return;
     }
     // Pull in at once, ease back out: a camera that snaps back after a corner
     // is more noticeable than one that takes a moment to return.
     const rate = reach < cameraDistance ? 40 : 6;
     cameraDistance += Math.max(-rate * dt, Math.min(rate * dt, reach - cameraDistance));
+    cameraDistance = Math.max(THIRD_PERSON.minDistance, cameraDistance);
 
     camera.setPosition(
       pivotX - forwardX * cameraDistance,
-      pivotY - forwardY * cameraDistance,
+      pivotY - forwardY * cameraDistance + lift,
       pivotZ - forwardZ * cameraDistance,
     );
     camera.setEulerAngles((pitch * 180) / Math.PI, (yaw * 180) / Math.PI, 0);
-    // Close in and the figure fills the frame: hide it, exactly as first person does.
-    body.setFirstPerson(cameraDistance < 1.1);
+    // The minimum is 1.2 m, so the body is drawn whenever the camera is behind it.
+    body.setFirstPerson(false);
   };
 
   /**
@@ -406,6 +479,8 @@ export const createPlayerRuntime = (options: {
 
   const api: PlayerRuntime = {
     controller,
+    rigState: () => body.state(),
+    rigReady: () => body.loaded,
     climb,
     body,
     get mode() {
@@ -413,6 +488,27 @@ export const createPlayerRuntime = (options: {
     },
     setMode,
     toggleMode,
+    groundHeight: (x, z) => ground(x, z),
+    cameraReport: () => {
+      const eye = controller.cameraEye();
+      const cameraPosition = camera.getPosition();
+      const dx = cameraPosition.x - eye[0];
+      const dy = cameraPosition.y - eye[1];
+      const dz = cameraPosition.z - eye[2];
+      return {
+        asked: cameraDistance,
+        actual: Math.sqrt(dx * dx + dy * dy + dz * dz),
+        eye: [eye[0], eye[1], eye[2]],
+        camera: [cameraPosition.x, cameraPosition.y, cameraPosition.z],
+        mode,
+        insideGeometry: world.blocked(cameraPosition.x, cameraPosition.z, 0.05, cameraPosition.y - 0.05, 0.1),
+        groundClearance: cameraPosition.y - ground(cameraPosition.x, cameraPosition.z),
+      };
+    },
+    setCameraDistance: (distance) => {
+      cameraDistance = Math.max(THIRD_PERSON.minDistance, Math.min(THIRD_PERSON.distance * 2, distance));
+      if (mode === "third") placeThirdPerson(1);
+    },
     setInput: (input) => {
       heldInput = input === null ? null : { ...IDLE_INPUT, ...input };
     },
@@ -420,7 +516,10 @@ export const createPlayerRuntime = (options: {
       controller.teleport(position, yawDegrees, pitchDegrees);
       poseBody(IDLE_INPUT);
       if (mode === "third") {
-        cameraDistance = THIRD_PERSON.distance;
+        // Not reset to the default: `setView` positions the player, and the
+        // distance is the camera's own setting. Resetting it here silently undid
+        // every `setCameraDistance` that came before a `setView`, which is why two
+        // shots at 1.0 m and 0.55 m came back byte-identical.
         placeThirdPerson(1);
         return;
       }

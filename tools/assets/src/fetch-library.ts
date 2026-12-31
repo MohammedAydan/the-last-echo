@@ -28,7 +28,7 @@ interface Provider {
 }
 
 interface FetchSpec {
-  readonly type: "model" | "texture" | "hdri" | "ambientcg-material" | "ambientcg-hdri";
+  readonly type: "model" | "texture" | "hdri" | "ambientcg-material" | "ambientcg-hdri" | "manual";
   readonly resolution: string;
   readonly maps?: readonly string[];
   /** Optional sharper resolution for the height map only. */
@@ -253,6 +253,19 @@ const main = async (): Promise<void> => {
         files = await fetchPolyHavenTexture(item, dir);
         pageUrl = `https://polyhaven.com/a/${item.slug}`;
         creator = creators(await polyHavenInfo(item.slug));
+      } else if ((item.fetch.type as string) === "manual") {
+        // A pack that is only offered through a click - itch's free downloads
+        // sign a URL per session - cannot be fetched unattended. The sources are
+        // committed instead, and this checks they are there rather than
+        // pretending to download them.
+        const spec = item.fetch as unknown as { files: string[]; pageUrl: string };
+        const missing = spec.files.filter((file) => !existsSync(resolve(dir, file)));
+        if (missing.length > 0) {
+          throw new Error(`manual download missing: ${missing.join(", ")} - get the archive from ${spec.pageUrl}`);
+        }
+        files = spec.files.map((file) => ({ path: file, url: spec.pageUrl, bytes: 0, md5: "" }));
+        pageUrl = spec.pageUrl;
+        creator = "Quaternius";
       } else if (item.fetch.type === "hdri") {
         files = await fetchPolyHavenHdri(item, dir);
         pageUrl = `https://polyhaven.com/a/${item.slug}`;
