@@ -17,7 +17,7 @@
  *     rim.
  */
 import type { StructureSpec } from "@echo/shared-contracts";
-import { PIT_STAIR_NOTCH, createRelief, pitFloorHeight, type Bounds, type Cut } from "@echo/terrain";
+import { PIT_STAIR_NOTCH, createRelief, pitFloorHeight, type Bounds, type Cut, type ReliefNotch } from "@echo/terrain";
 
 export type { Bounds } from "@echo/terrain";
 export * from "./collision.js";
@@ -46,6 +46,15 @@ export interface CutFloor {
   readonly halfX: number;
   readonly halfZ: number;
   readonly height: (localX: number, localZ: number) => number;
+  /**
+   * The floor's own level, before any relief it carries.
+   *
+   * `height` is what a player stands on and it wobbles; this is the plane the
+   * builder laid. Anything that has to meet the floor - a stair flight, a prop, a
+   * cut - takes this number, so nothing has to re-derive it and drift by a
+   * quarter of a metre.
+   */
+  readonly level: number;
 }
 
 /** The cut rectangle a structure takes out of the plateau, yaw included. */
@@ -85,6 +94,7 @@ export const floorFor = (spec: StructureSpec): CutFloor | null => {
       halfX: floorW / 2,
       halfZ: floorD / 2,
       height: (x, z) => pitFloorHeight(floorW, floorD, floorY, x, z),
+      level: floorY,
     };
   }
   if (spec.kind === "trench") {
@@ -98,6 +108,7 @@ export const floorFor = (spec: StructureSpec): CutFloor | null => {
       halfX: (w - wall * 2) / 2,
       halfZ: (d - wall * 2) / 2,
       height: () => floorY,
+      level: floorY,
     };
   }
   return null;
@@ -193,6 +204,23 @@ export interface SupportContext {
  */
 export const restingY = (authoredY: number, support: number): number => authoredY + support;
 
+/**
+ * The stair notch, landed on a given floor.
+ *
+ * The flight's head is `drop` below the plateau and it has to reach the floor in
+ * whole risers, so the riser follows from the floor rather than being a constant
+ * beside it: with the pit's real floor the six risers are 0.2033, and the flight
+ * ends on the slab instead of 0.30 m under it. Six, not seven: seven treads make
+ * six risers, which is what the geometry says and what `PIT_STAIR_NOTCH` is cut
+ * to.
+ */
+export const notchOnto = (floor: number): ReliefNotch => {
+  const treads = Math.max(2, Math.round((PIT_STAIR_NOTCH.x1 - PIT_STAIR_NOTCH.x0) / PIT_STAIR_NOTCH.tread));
+  const risers = treads - 1;
+  const riser = (Math.abs(floor) - PIT_STAIR_NOTCH.drop) / risers;
+  return { ...PIT_STAIR_NOTCH, floor, riser };
+};
+
 export const supportContext = (
   structures: readonly StructureSpec[],
   bounds: Bounds,
@@ -203,9 +231,19 @@ export const supportContext = (
   // The pit's west flight is cut into the field itself, so the ground, the props
   // and the rock mask read one surface rather than the terrain and a floor mesh
   // that have to be kept in agreement.
-  const relief = structures.some((spec) => spec.id === "pit_main")
-    ? createRelief({ bounds, cuts, notch: PIT_STAIR_NOTCH })
-    : createRelief({ bounds, cuts });
+  // The stair notch lands on the pit's floor, and the pit's floor is the level
+  // the excavation's builder laid, not the depth of the hole it was dug in. The
+  // notch used to carry -2.8, which is `pit_main`'s own size.y: the bottom of the
+  // excavation, a quarter of a metre under the slab a player stands on. The last
+  // three risers of the flight were drawn below the floor and the ground the
+  // player walks on, and anything measuring from the notch was out by 0.30 m in
+  // the other direction.
+  const pit = structures.find((spec) => spec.id === "pit_main");
+  const pitFloor = pit === undefined ? null : floorFor(pit);
+  const notch = pitFloor === null ? PIT_STAIR_NOTCH : notchOnto(pitFloor.level);
+  const relief = pit === undefined
+    ? createRelief({ bounds, cuts })
+    : createRelief({ bounds, cuts, notch });
   return { bounds, cuts, floors: cutFloors(structures), relief, ledges: ledgeBands(structures, relief) };
 };
 
