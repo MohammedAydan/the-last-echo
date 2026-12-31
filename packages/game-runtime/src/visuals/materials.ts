@@ -126,6 +126,11 @@ export interface MaterialLibrary {
   readonly footprint: StandardMaterial;
   /** The dust a step kicks up: unlit, blended, warm and never quite opaque. */
   readonly dust: StandardMaterial;
+  /** Palm crowns and fields on the valley floor: massing, flat colour, no scan. */
+  readonly palmCrown: StandardMaterial;
+  readonly field: StandardMaterial;
+  /** The track down the escarpment: compacted earth, flat and matte. */
+  readonly track: StandardMaterial;
   dispose(): void;
 }
 
@@ -137,6 +142,25 @@ export interface MaterialLibrary {
  * A shared 256-pixel map is 256 KB; nine bespoke ones would be nine textures for
  * a difference nobody can see at a third of a metre.
  */
+/**
+ * A lit, flat, matte material for massing too far away to carry a scan.
+ *
+ * Everything else in this library is a photogrammetry set, and at four to seven
+ * hundred metres a set is a blur and a licence spent on nothing. These three are
+ * the colours a mass averages to, and they are the only materials here that were
+ * chosen rather than measured.
+ */
+const flatColour = (name: string, colour: readonly [number, number, number], roughness: number): StandardMaterial => {
+  const material = new StandardMaterial();
+  material.name = name;
+  material.diffuse = new Color(colour[0], colour[1], colour[2]);
+  material.gloss = 1 - roughness;
+  material.specular = new Color(0.02, 0.02, 0.02);
+  material.useMetalness = false;
+  material.update();
+  return material;
+};
+
 const detailFor = (surfaceName: string): Sample =>
   surfaceName === "canvas" || surfaceName === "tarp" || surfaceName === "rope" || surfaceName === "timber" ? fibreDetail : grainDetail;
 
@@ -1240,7 +1264,14 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   dust.useFog = true;
   dust.update();
 
-  const materials = [sand, farSand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust];
+  // The valley floor's massing. Dark olive rather than green, because that is
+  // what palms average to in a low warm sun, and matte so nothing catches a
+  // specular the eight-triangle geometry cannot justify.
+  const palmCrown = flatColour("palm-crown", [0.055, 0.072, 0.031], 0.92);
+  const field = flatColour("field", [0.098, 0.104, 0.052], 0.95);
+  const track = flatColour("track", [0.235, 0.196, 0.146], 0.88);
+
+  const materials = [sand, farSand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust, palmCrown, field, track];
   const textures = [...Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal, entry.gloss]), detail.grain, detail.fibre, detail.sand];
 
   return {
@@ -1269,6 +1300,9 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     contactShadow,
     footprint,
     dust,
+    palmCrown,
+    field,
+    track,
     dispose: () => {
       for (const material of materials) material.destroy();
       for (const texture of textures) texture.destroy();

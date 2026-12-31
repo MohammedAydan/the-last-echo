@@ -20,8 +20,9 @@
  * village. It is laid on the ground the valley cut produced, so it follows the
  * fall rather than floating over it.
  */
-import { Color, Entity, StandardMaterial, type Application } from "playcanvas";
+import { Entity, type Application } from "playcanvas";
 import { meshEntity } from "./mesh.js";
+import type { MaterialLibrary } from "./materials.js";
 
 export interface Grove {
   /** Degrees clockwise from north, at the grove's centre. */
@@ -215,37 +216,16 @@ export const trackGeometry = (points: readonly (readonly [number, number, number
   return { positions, normals, uvs, indices };
 };
 
-/**
- * The flat materials this needs, and only these two.
- *
- * The library's materials are scans, and a scan at 500 m is a licence spent on a
- * blur. These are the colours the mass averages to: crowns dark olive, fields a
- * lighter one, both matte so they do not catch a specular the geometry cannot
- * justify.
- */
-const flat = (name: string, colour: readonly [number, number, number], roughness: number): StandardMaterial => {
-  const material = new StandardMaterial();
-  material.name = name;
-  material.diffuse = new Color(colour[0], colour[1], colour[2]);
-  material.gloss = 1 - roughness;
-  material.specular = new Color(0.02, 0.02, 0.02);
-  material.useMetalness = false;
-  material.update();
-  return material;
-};
-
 export const buildPlain = (
   app: Application,
   parent: Entity,
+  lib: MaterialLibrary,
   ground: (x: number, z: number) => number,
-): { group: Entity; materials: readonly StandardMaterial[]; draws: number } => {
+): { group: Entity; draws: number } => {
   const group = new Entity("valley-floor");
   parent.addChild(group);
-  const crowns = flat("palm-crown", [0.055, 0.072, 0.031], 0.92);
-  const fields = flat("field", [0.098, 0.104, 0.052], 0.95);
-  const track = flat("track", [0.235, 0.196, 0.146], 0.88);
-  meshEntity(app, group, "palm-crowns", crownGeometry(palmCrowns(ground), 3.6), crowns);
-  meshEntity(app, group, "fields", fieldGeometry(ground), fields);
-  meshEntity(app, group, "track", trackGeometry(trackPoints(ground)), track);
-  return { group, materials: [crowns, fields, track], draws: 3 };
+  meshEntity(app, group, "palm-crowns", crownGeometry(palmCrowns(ground), 3.6), lib.palmCrown);
+  meshEntity(app, group, "fields", fieldGeometry(ground), lib.field);
+  meshEntity(app, group, "track", trackGeometry(trackPoints(ground)), lib.track);
+  return { group, draws: 3 };
 };
