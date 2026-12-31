@@ -5,14 +5,41 @@
 import { GameBootError, mountGame } from "./boot.js";
 import { startBasisTranscoder } from "./basis.js";
 
-const showError = (title: string, lines: readonly string[]): void => {
-  // The window title is the one channel a check outside the app can read. A
-  // frame with colours on it is compatible with a boot that died after the
-  // level was built, and the installed-build smoke used to call that a pass;
-  // now the window says it failed, in the title bar, where a person sees it too.
-  if (typeof document !== "undefined" && !document.title.includes("failed to start")) {
-    document.title = `${document.title} - failed to start`;
+/**
+ * The boot signal the installed-build smoke waits for.
+ *
+ * The title bar is the one channel a check outside this app can read: the
+ * webview's console does not reach stdout, and Tauri replaces
+ * WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS, so there is no remote debugging port
+ * either. `document.title` does not reach that channel - the window title comes
+ * from tauri.conf.json and is only changed from Rust - so the state is handed to
+ * the host, which puts it in the title bar. In a browser there is no host and the
+ * document title is the only channel there is.
+ */
+type BootState = "ready" | "failed";
+
+interface TauriHost {
+  invoke?: (command: string, args?: Record<string, unknown>) => Promise<unknown>;
+}
+
+const reportBoot = (state: BootState): void => {
+  const host = (globalThis as { __TAURI_INTERNALS__?: TauriHost }).__TAURI_INTERNALS__;
+  if (host?.invoke !== undefined) {
+    // A report, not a requirement: a host that refuses the title must not take
+    // the game down with it.
+    void host.invoke("boot_signal", { state }).catch(() => undefined);
+    return;
   }
+  if (typeof document !== "undefined" && !document.title.includes(`- ${state}`)) {
+    document.title = `${document.title} - ${state}`;
+  }
+};
+
+const showError = (title: string, lines: readonly string[]): void => {
+  // A frame with colours on it is compatible with a boot that died after the
+  // level was built, and the installed-build smoke used to call that a pass; now
+  // the window says it failed, in the title bar, where a person sees it too.
+  reportBoot("failed");
   const panel = document.getElementById("echo-error");
   if (panel === null) return;
   panel.hidden = false;
@@ -63,6 +90,10 @@ export const startRuntime = (): void => {
   startBasisTranscoder();
   mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
     .then((game) => {
+      // The level is built and the render loop is running: this is the moment the
+      // outside check has been waiting for, and it is a fact the app knows and a
+      // clock does not.
+      reportBoot("ready");
       if (!captureMode) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);
       if (game.status.warnings.length > 0) console.warn("level warnings", game.status.warnings);
     })

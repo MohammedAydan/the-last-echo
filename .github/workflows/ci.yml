@@ -243,16 +243,40 @@ jobs:
           Write-Host "webview args: $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"
           $proc = Start-Process -FilePath $env:TLE_EXE -PassThru `
             -RedirectStandardOutput reports\stdout.txt -RedirectStandardError reports\stderr.txt
-          # Boot is about six seconds on a dev machine; a cold WebView2 start on
-          # a shared runner is the slow case, and the crash surface prints inside
-          # that window, so wait long enough to see it rather than to race it.
-          Start-Sleep -Seconds 35
-          $proc.Refresh()
-          if ($proc.HasExited) {
-            Write-Host "stdout:"; Get-Content reports\stdout.txt -ErrorAction SilentlyContinue
-            Write-Host "stderr:"; Get-Content reports\stderr.txt -ErrorAction SilentlyContinue
-            throw "the app exited before the window could be photographed, exit code $($proc.ExitCode)"
+          # Wait for the app's own signal, not for a clock. The title bar is the
+          # only channel an outside process can read from this app: the webview's
+          # console does not reach stdout, and Tauri replaces
+          # WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS so there is no debugging port.
+          # The app puts 'ready' or 'failed' there when it knows, and a fixed
+          # sleep here used to photograph a window that had not drawn yet and call
+          # the black a defect - the same mistake as a timeout shorter than the
+          # work it waits on.
+          $deadline = (Get-Date).AddSeconds(300)
+          $signal = ""
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 2
+            $proc.Refresh()
+            if ($proc.HasExited) {
+              Write-Host "stdout:"; Get-Content reports\stdout.txt -ErrorAction SilentlyContinue
+              Write-Host "stderr:"; Get-Content reports\stderr.txt -ErrorAction SilentlyContinue
+              throw "the app exited before the window could be photographed, exit code $($proc.ExitCode)"
+            }
+            $signal = $proc.MainWindowTitle
+            if ($signal -match "ready|failed") { break }
           }
+          Write-Host "window signal: '$signal'"
+          # Neither word inside the cap is a failure of its own: the app is alive
+          # and has not said what it is doing, which is not the same as drawing.
+          if ($signal -notmatch "ready|failed") {
+            throw "the window never reported ready or failed within 300 s (title '$signal'): the app is alive and silent about its boot"
+          }
+          if ($signal -match "failed") {
+            throw "the app reported a failed boot in its title: '$signal'"
+          }
+          # The signal says the level is built; give the announced frame the two
+          # seconds it takes to reach the screen before photographing it.
+          Start-Sleep -Seconds 2
+          $proc.Refresh()
           Write-Host "process $($proc.Id) alive, responding=$($proc.Responding)"
           Write-Host "window handle $($proc.MainWindowHandle), title '$($proc.MainWindowTitle)'"
           # The window title is the app's own report: it appends "- failed to
@@ -366,5 +390,6 @@ jobs:
           $title = (Get-Content $path -Raw).Trim()
           Write-Host "window title: '$title'"
           if ($title -eq "") { throw "the window had no title: nothing reached the point of drawing" }
-          if ($title -match "failed to start") { throw "the app reported a failed boot in its title: '$title'" }
-          Write-Host "the app did not report a failure"
+          if ($title -match "failed") { throw "the app reported a failed boot in its title: '$title'" }
+          if ($title -notmatch "ready") { throw "the app never reported ready in its title: '$title'" }
+          Write-Host "the app reported a finished boot"

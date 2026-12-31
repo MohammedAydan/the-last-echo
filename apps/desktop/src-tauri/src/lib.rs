@@ -56,6 +56,26 @@ fn game_data_verify(state: State<'_, HostState>, pack_id: String) -> Result<bool
     state.core.game_data_verify(&pack_id).map_err(|error| error.to_string())
 }
 
+/// The boot signal, for the check that runs outside the window.
+///
+/// The title bar is the only channel an outside process can read from this app:
+/// the webview's console does not reach stdout, and Tauri replaces
+/// `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`, so there is no remote debugging port.
+/// `document.title` does not reach the window title - that comes from
+/// `tauri.conf.json` and is only changed here - so the app has to say `ready` or
+/// `failed` through this command or not at all. A check that waits for a clock
+/// instead photographs a window that has not drawn yet and calls the black a
+/// defect.
+#[tauri::command]
+fn boot_signal(window: tauri::WebviewWindow, state: String) -> Result<(), String> {
+    if state != "ready" && state != "failed" {
+        return Err(format!("boot_signal: '{state}' is neither ready nor failed"));
+    }
+    window
+        .set_title(&format!("THE LAST ECHO · {state}"))
+        .map_err(|error| error.to_string())
+}
+
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
@@ -72,7 +92,8 @@ pub fn run() {
             settings_read,
             settings_write,
             diagnostics_write,
-            game_data_verify
+            game_data_verify,
+            boot_signal
         ])
         .run(tauri::generate_context!())
         .expect("error while running THE LAST ECHO");
