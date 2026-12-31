@@ -554,6 +554,19 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
 
+  tools/rebuild-cost:
+    dependencies:
+      '@echo/support':
+        specifier: workspace:*
+        version: link:../../packages/support
+      '@echo/terrain':
+        specifier: workspace:*
+        version: link:../../packages/terrain
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+
   tools/validation:
     dependencies:
       '@echo/gameplay':
