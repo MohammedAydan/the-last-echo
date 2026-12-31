@@ -93,18 +93,17 @@ export const applyLook = (
   };
 };
 
-/** Head bob: vertical offset in metres for a given travelled distance. */
-export const headBobOffset = (
-  travelledMetres: number,
-  speed: number,
-  enabled: boolean,
-  stance: Stance,
-): number => {
-  if (!enabled || speed < 0.2) return 0;
-  const amplitude = stance === "crouch" ? 0.018 : 0.032;
-  const frequency = 2.1 + Math.min(speed, 5) * 0.35;
-  return Math.sin(travelledMetres * frequency) * amplitude;
-};
+/**
+ * How far the eye drops and rises with a footfall, in metres, by stance.
+ *
+ * Only the amplitude lives here. The phase does not: it comes from the stride
+ * accumulator in the controller, which is the same one that fires the step. The
+ * bob used to be `sin(travelled * frequency)` with a frequency that rose with
+ * speed, so the eye and the footfall were two clocks that drifted apart the
+ * moment the player changed pace - at a walk the bob took 2.36 m to come round
+ * while a foot planted every 0.78 m.
+ */
+export const HEAD_BOB_AMPLITUDE = { stand: 0.032, crouch: 0.018 } as const;
 
 export const eyeHeightFor = (stance: Stance): number =>
   stance === "crouch" ? EYE_HEIGHT_CROUCH : EYE_HEIGHT_STAND;
