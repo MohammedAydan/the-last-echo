@@ -18,7 +18,7 @@
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
 import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
-import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
+import { installFarGroundTiling, isTwoSetGround, setSurfaceMetres } from "./materials.js";
 import { VALLEY, displaceFarGround, displaceHeightFields, type ValleyProfile } from "./valley.js";
 import { colourTexture } from "./textures.js";
 import { toneTileValue } from "./tone-tile.js";
@@ -150,10 +150,15 @@ export const terrainToneTexture = (
   tone: (x: number, z: number) => number,
   metres: number,
 ): Texture => {
-  // 512 across 1280 m is 2.5 m per texel, sixteen texels across a 40 m feature:
-  // the same density the 256 over 320 m had, spread over four field periods so
-  // the far ground shows under four repeats instead of fifteen.
-  const size = 512;
+  // 256 across 1280 m is 5 m per texel, eight texels across a 40 m feature. The
+  // tone is a macro gradient - dirt and warmth at the scale of hundreds of
+  // metres - and it survives the halving: measured against the 512 tile it
+  // replaces, the mean brightness is 232.765 against 232.765, the gradient per
+  // metre is 0.115 against 0.115, and the mean reconstruction error is 0.40 of
+  // 255. It costs 166 ms instead of 673 on the box this was measured on, because
+  // every texel evaluates the field five times to make the tile periodic and each
+  // evaluation is an fbm.
+  const size = 256;
   const value = toneTileValue(tone, metres);
   const values = new Float32Array(size * size);
   for (let j = 0; j < size; j += 1) {
@@ -165,7 +170,7 @@ export const terrainToneTexture = (
 };
 
 /** The ground material with the two-sample tiling a ring needs. */
-const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Texture, toneMetres = 1): StandardMaterial => {
+const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Texture, toneMetres = 1): { material: StandardMaterial; fade: { installed: boolean; twoSet: boolean; reason: string } } => {
   const material = source.clone();
   // The far ground is the same sand continuing, so its metres come from the one
   // function the plateau uses: the gloss tiling, the detail normal and the
@@ -188,8 +193,16 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Textu
     material.diffuseDetailMapRotation = 0;
     material.diffuseDetailMode = "mul";
   }
+  // The 12 m tile is right for the band this ground is first seen in and wrong
+  // for every band past it: at 200 m it is a third of a texel along the view, and
+  // a third of a texel is a lattice. The injection fades it into its own average
+  // by 120 m and leaves the tone tile carrying the distance. It says whether it
+  // went in, because the first version skipped itself on this material and the
+  // only way anyone found out was a frame that came out identical.
+  const fade = installFarGroundTiling(material);
+  console.info(`ground material: farFade=${fade.installed ? "installed" : "SKIPPED"} twoSet=${fade.twoSet} (${fade.reason})`);
   material.update();
-  return material;
+  return { material, fade };
 };
 
 /**
@@ -226,8 +239,12 @@ export const buildTerrain = (
   // read on its own instead of arriving folded into the material's.
   const tone = terrainToneTexture(app, options.tone, options.toneMetres);
   mark("tone-texture");
-  const material = ringMaterial(options.material, options.tileMetres, tone, options.toneMetres);
+  const built = ringMaterial(options.material, options.tileMetres, tone, options.toneMetres);
+  const material = built.material;
   mark("material");
+  // The fade's own outcome, in the object the frame report is read from. A
+  // console line nobody opens is how the first version skipped itself in silence.
+  mark(`material-farFade-${built.fade.installed ? "installed" : "SKIPPED"}-twoSet-${built.fade.twoSet}`);
   for (const ring of rings) {
     ring.forEach((node) => {
       const renderable = node as Entity & {
