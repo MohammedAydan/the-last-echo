@@ -56,6 +56,16 @@ export interface SunAngles {
 /** The level's own sun, for a level that has not measured one. */
 export const SUN_ANGLES: SunAngles = { azimuthDeg: SUN_AZIMUTH_DEG, elevationDeg: SUN_ELEVATION_DEG };
 
+/**
+ * The sun's intensity when no measurement arm overrides it.
+ *
+ * Named because two things now depend on it: the light itself, and the level a
+ * baked shadow keeps (`pyramid-shadow.ts`), which is the sun's share of the
+ * ground's light. Two copies of 3.0 would let a shadow stop matching the sun it
+ * was derived from.
+ */
+export const SUN_INTENSITY = 3.0;
+
 /** Unit vector toward a sun at these angles. */
 export const sunDirectionAt = (azimuthDeg: number, elevationDeg: number): readonly [number, number, number] => {
   const azimuth = (azimuthDeg * Math.PI) / 180;
@@ -245,7 +255,7 @@ const sunIntensityArm = (): number | null => {
 export const buildLighting = (app: Application, parent: Entity, sunAngles: SunAngles = SUN_ANGLES): LightingHandle => {
   app.scene.ambientLight = new Color(0.18, 0.17, 0.16);
   const arm = sunIntensityArm();
-  const sunIntensity = arm ?? 3.0;
+  const sunIntensity = arm ?? SUN_INTENSITY;
   // `?shadows=0` is a measurement arm, not a setting. A frame whose ground is
   // dark has two possible owners: the light is not reaching the surface, or the
   // shadow term is taking it away. Turning the sun's shadow off separates them
@@ -258,8 +268,15 @@ export const buildLighting = (app: Application, parent: Entity, sunAngles: SunAn
   (globalThis as { __ECHO_SUN__?: unknown }).__ECHO_SUN__ = {
     intensity: sunIntensity,
     arm: arm !== null,
-    elevationDeg: SUN_ELEVATION_DEG,
-    azimuthDeg: SUN_AZIMUTH_DEG,
+    // The angles the light is actually set to, not the constants. With a sky the
+    // sun comes from the atlas, which `boot.ts` samples and hands in here, and
+    // publishing the fallback made every reading of this probe report 22 degrees
+    // whatever the frame was lit by - which is how a fallback gets mistaken for
+    // the light in use. The constants are published beside it so the difference
+    // is visible rather than inferred.
+    elevationDeg: sunAngles.elevationDeg,
+    azimuthDeg: sunAngles.azimuthDeg,
+    fallback: { elevationDeg: SUN_ELEVATION_DEG, azimuthDeg: SUN_AZIMUTH_DEG },
   };
 
   const sun = new Entity("sun-light");
