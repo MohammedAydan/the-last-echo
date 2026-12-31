@@ -202,6 +202,62 @@ const buildLevel = (
       }
     }
 
+    // The rim, dropped. `skirtDepth` was in this config from the start and was
+    // never built, so every level boundary was an open edge: the level inside
+    // and the level outside share a line in plan but not a grid, so their edge
+    // vertices sit at different places and the two surfaces are different
+    // polylines between them. What opens along that line is a sliver of
+    // nothing, all the way round every boundary, and it shows whatever is
+    // behind the ground - the clear colour on a dark surface, as a thin bright
+    // line.
+    //
+    // A wall hanging from the level's own rim closes it without touching the
+    // surface: it is below the ground, it is `skirtDepth` tall, and the level
+    // outside covers its top. It is built on the level's own grid so it follows
+    // the same polyline as the edge it hangs from, and it is drawn from both
+    // sides because which side faces the viewer depends on which way the sliver
+    // leans at that point.
+    const skirt = config.skirtDepth ?? 0;
+    if (skirt > 0) {
+      const rimX0 = cx - half;
+      const rimX1 = cx + half;
+      const rimZ0 = cz - half;
+      const rimZ1 = cz + half;
+      const edges: [number, number, number, number][] = [];
+      for (let i = 0; i < config.side - 1; i += 1) {
+        const a = rimX0 + i * cell;
+        const b = a + cell;
+        const c = rimZ0 + i * cell;
+        const d = c + cell;
+        edges.push([a, rimZ0, b, rimZ0], [a, rimZ1, b, rimZ1], [rimX0, c, rimX0, d], [rimX1, c, rimX1, d]);
+      }
+      for (const [ex0, ez0, ex1, ez1] of edges) {
+        // Only a seam between two clipmap levels is a seam this closes, and that
+        // only exists inside the plateau. A rim that reaches the plateau edge is
+        // the join with the far ground, which is drawn to meet it at zero height
+        // and must keep doing so - a wall there would stand below a join that
+        // does not crack, and the tests hold both ends of that contract.
+        const inside = (x: number, z: number): boolean =>
+          x > options.bounds.x0 + 1e-9 && x < options.bounds.x1 - 1e-9
+          && z > options.bounds.z0 + 1e-9 && z < options.bounds.z1 - 1e-9;
+        if (!inside(ex0, ez0) || !inside(ex1, ez1)) continue;
+        // A cut is a hole in the ground: a wall inside one stands in the pit.
+        const mx = (ex0 + ex1) / 2;
+        const mz = (ez0 + ez1) / 2;
+        if (cuts.some((cut) =>
+          (mx > cut.x0 && mx < cut.x1 && mz > cut.z0 && mz < cut.z1)
+          || (ex0 > cut.x0 && ex0 < cut.x1 && ez0 > cut.z0 && ez0 < cut.z1)
+          || (ex1 > cut.x0 && ex1 < cut.x1 && ez1 > cut.z0 && ez1 < cut.z1))) continue;
+        const h0 = height(ex0, ez0);
+        const h1 = height(ex1, ez1);
+        const base = positions.length / 3;
+        positions.push(ex0, h0, ez0, ex1, h1, ez1, ex0, h0 - skirt, ez0, ex1, h1 - skirt, ez1);
+        uvs.push(ex0, ez0, ex1, ez1, ex0, ez0, ex1, ez1);
+        indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+        indices.push(base + 2, base + 1, base, base + 2, base + 3, base + 1);
+      }
+    }
+
     return {
       level: index,
       cell,
