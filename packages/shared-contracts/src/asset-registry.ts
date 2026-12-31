@@ -46,6 +46,24 @@ export interface AssetAudio {
   readonly loop: boolean;
   /** The event that plays this file, or null when nothing does yet. */
   readonly eventId: AudioEventId | null;
+  /**
+   * Level of the file itself, measured by decoding it.
+   *
+   * `rmsDb` is what the take averages and `peakDb` what it peaks at, both in
+   * dBFS. They are measurements of the shipped file, written by
+   * `pnpm audio:refresh`, so a replaced take carries a new number rather than
+   * the old one.
+   */
+  readonly rmsDb?: number;
+  readonly peakDb?: number;
+  /**
+   * The level correction for a footstep take, in dB.
+   *
+   * Derived from `rmsDb` against the footstep target and capped by `peakDb`, so
+   * it is a measurement turned into a gain rather than a number somebody chose.
+   * Present only on takes an `audio.step.*` event plays.
+   */
+  readonly gainDb?: number;
 }
 
 export interface AssetRegistryEntry {

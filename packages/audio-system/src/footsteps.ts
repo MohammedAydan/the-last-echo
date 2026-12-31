@@ -12,6 +12,7 @@ import {
   type SurfaceType,
   type Vec3,
 } from "@echo/shared-contracts";
+
 import { distanceGain } from "./attenuation.js";
 import { occlusionCutoffHz, occlusionGain } from "./occlusion.js";
 
@@ -67,6 +68,20 @@ export interface StepPlayback {
   readonly gainDb: number;
   readonly pitchCents: number;
   readonly cutoffHz: number;
+  /**
+   * The second surface's take, when the foot landed across a boundary.
+   *
+   * The two gains are an equal-power pair, so the step keeps its loudness as it
+   * moves from one surface to the other instead of dipping in the middle the
+   * way a linear crossfade of two uncorrelated noises would.
+   */
+  readonly blend?: {
+    readonly eventId: AudioEventId;
+    readonly definition: AudioEventDefinition;
+    readonly assetId: AssetId;
+    readonly gainDb: number;
+    readonly pitchCents: number;
+  };
 }
 
 export interface StepOptions {
@@ -78,11 +93,75 @@ export interface StepOptions {
   /** 0..1 occlusion between the step and the listener. */
   readonly occlusion: number;
   readonly strideIndex: number;
+  /**
+   * The other surface under the foot, and how much of the step belongs to it.
+   *
+   * The ground weight is a field, so a foot that lands across a boundary is
+   * partly on each surface. Weight 0 is all primary; 1 is all secondary.
+   */
+  readonly blend?: { readonly surface: SurfaceType; readonly weight: number };
+  /**
+   * The level correction for a take, in dB, as the registry measured it.
+   *
+   * The takes come from six libraries and their own levels span 9 dB inside one
+   * surface, so the correction is per take rather than per surface. It is read
+   * from the registry rather than typed: a replaced file carries a new number
+   * the next time the registry is refreshed.
+   */
+  readonly takeGainDb?: (assetId: string) => number;
 }
 
-/** Resolves one step to a concrete asset and playback values. Null when silent. */
-export const stepPlayback = (options: StepOptions): StepPlayback | null => {
+export interface FootstepChoice {
+  readonly eventId: AudioEventId;
+  readonly assetId: AssetId;
+  readonly gait: "walk" | "run";
+  readonly poolSize: number;
+  readonly seed: number;
+}
+
+/**
+ * Which take a step gets, and why.
+ *
+ * The choice is a hash of where the foot landed and which step of the walk it
+ * is, not of the frame: the same step at the same place picks the same take, so
+ * a footfall does not flicker between recordings while the player stands still
+ * against a wall. It is partitioned by gait first, because a pool holds walk,
+ * run and stopping takes side by side and a walking player used to be served a
+ * running footfall.
+ *
+ * Exported so the table of surfaces can be tested against the selector rather
+ * than against a second copy of the rule.
+ */
+export const chooseFootstepTake = (options: {
+  readonly surface: SurfaceType;
+  readonly noise: number;
+  readonly position: Vec3;
+  readonly strideIndex: number;
+  readonly seedOffset?: number;
+}): FootstepChoice | null => {
   const eventId = footstepEventId(options.surface);
+  const definition = audioEventDefinition(eventId);
+  if (definition === undefined || definition.variants.length === 0) return null;
+  const gait = options.noise >= RUN_NOISE ? "run" : "walk";
+  const pool = variantsForGait(definition.variants, gait);
+  const seed = stepSeed(options.position, options.strideIndex) + (options.seedOffset ?? 0);
+  return {
+    eventId,
+    assetId: pool[variantIndex(seed, pool.length)] as AssetId,
+    gait,
+    poolSize: pool.length,
+    seed,
+  };
+};
+
+/** One surface's take for this step, scaled by its share of the crossfade. */
+const resolveTake = (
+  options: StepOptions,
+  surface: SurfaceType,
+  share: number,
+  seedOffset: number,
+): { eventId: AudioEventId; definition: AudioEventDefinition; assetId: AssetId; gainDb: number; pitchCents: number } | null => {
+  const eventId = footstepEventId(surface);
   const definition = audioEventDefinition(eventId);
   if (definition === undefined || definition.variants.length === 0) return null;
 
@@ -94,23 +173,58 @@ export const stepPlayback = (options: StepOptions): StepPlayback | null => {
   const attenuation = distanceGain(distance, { maxDistance: definition.maxDistance });
   if (attenuation <= 0) return null;
 
-  // The pool holds walk takes, run takes and a stopping scrape side by side, and
-  // the variant used to be picked from all of them by position hash: a walking
-  // player could be served a running footfall. Partition first, then pick.
-  const gait = options.noise >= RUN_NOISE ? "run" : "walk";
-  const pool = variantsForGait(definition.variants, gait);
-  const seed = stepSeed(options.position, options.strideIndex);
-  const assetId = pool[variantIndex(seed, pool.length)] as AssetId;
-  const jitter = ((seed % 200) / 100 - 1) * definition.pitchJitterCents;
+  const choice = chooseFootstepTake({
+    surface,
+    noise: options.noise,
+    position: options.position,
+    strideIndex: options.strideIndex,
+    seedOffset,
+  });
+  if (choice === null) return null;
+  const jitter = ((choice.seed % 200) / 100 - 1) * definition.pitchJitterCents;
 
   return {
     eventId,
     definition,
-    assetId,
-    gainDb: definition.gainDb + 20 * Math.log10(Math.max(0.05, options.noise)) + 20 * Math.log10(attenuation),
+    assetId: choice.assetId,
+    gainDb:
+      definition.gainDb +
+      (options.takeGainDb?.(choice.assetId) ?? 0) +
+      20 * Math.log10(Math.max(0.05, options.noise)) +
+      20 * Math.log10(attenuation) +
+      20 * Math.log10(Math.max(0.001, share)),
     pitchCents: jitter,
-    cutoffHz: Math.min(occlusionCutoffHz(options.occlusion), 20000),
   };
+};
+
+/** Resolves one step to a concrete asset and playback values. Null when silent. */
+export const stepPlayback = (options: StepOptions): StepPlayback | null => {
+  const cutoffHz = Math.min(occlusionCutoffHz(options.occlusion), 20000);
+  const blend = options.blend;
+  if (blend === undefined) {
+    const only = resolveTake(options, options.surface, 1, 0);
+    return only === null ? null : { ...only, cutoffHz };
+  }
+
+  const weight = Math.min(1, Math.max(0, blend.weight));
+  // A foot wholly on one side is that surface's step, not a crossfade at zero:
+  // a share of 0.001 is silence with extra steps.
+  if (weight <= 0) {
+    const only = resolveTake(options, options.surface, 1, 0);
+    return only === null ? null : { ...only, cutoffHz };
+  }
+  if (weight >= 1) {
+    const only = resolveTake(options, blend.surface, 1, 0x9e3779b1);
+    return only === null ? null : { ...only, cutoffHz };
+  }
+
+  // Equal power: the pair sums to a constant loudness as the weight moves.
+  const theta = (weight * Math.PI) / 2;
+  const primary = resolveTake(options, options.surface, Math.cos(theta), 0);
+  if (primary === null) return null;
+  const secondary = resolveTake(options, blend.surface, Math.sin(theta), 0x9e3779b1);
+  if (secondary === null) return { ...primary, cutoffHz };
+  return { ...primary, cutoffHz, blend: secondary };
 };
 
 export const stepGainWithOcclusion = (gainDb: number, occlusion: number): number => gainDb + 20 * Math.log10(occlusionGain(occlusion));

@@ -1126,9 +1126,23 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   if (interaction !== null) window.__ECHO_STORY__ = interaction.story;
 
   const resolver = createResolver(data.value.registry);
+  // What the registry measured about each file: the loop flag, the event it
+  // belongs to, and the level correction for a footstep take. Read from the
+  // registry rather than typed, so a replaced take carries a new number.
+  const audioMetaById = new Map(
+    data.value.registry.assets.map((entry) => [
+      entry.assetId as string,
+      {
+        ...(entry.audio?.loop === undefined ? {} : { loop: entry.audio.loop }),
+        ...(entry.audio?.eventId == null ? {} : { eventId: entry.audio.eventId }),
+        ...(entry.audio?.gainDb === undefined ? {} : { gainDb: entry.audio.gainDb }),
+      },
+    ]),
+  );
   const audio = createAudioRuntime({
     app,
     level: data.value.level,
+    audioMeta: (assetId: string) => audioMetaById.get(assetId),
     assetUrl: (assetId: string) => {
       const resolved = resolver.resolve(assetId as AssetId);
       return resolved.ok && resolved.value.source === "file" ? resolved.value.url : null;

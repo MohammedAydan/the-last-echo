@@ -5,7 +5,7 @@
  */
 import type { InteractionId } from "@echo/shared-contracts";
 import { CollisionWorld } from "./collision.js";
-import { footstepEvent, stepNoise, type SurfaceType } from "../audio/footsteps.js";
+import { footstepEvent, stepNoise, strideScaleFor, type SurfaceType } from "../audio/footsteps.js";
 import {
   accelerationAt,
   stepCamera,
@@ -55,6 +55,17 @@ export interface FootstepEvent {
    */
   readonly position: readonly [number, number, number];
   readonly eventId: string;
+  /**
+   * The other surface under the foot and how much of the step belongs to it.
+   *
+   * Absent when the ground is one material at that point, which is every point
+   * today. It exists because the ground weight is a field, not a rectangle: a
+   * foot landing across the sand-and-gravel boundary is partly on each, and the
+   * step should be heard as both rather than as whichever side the boundary
+   * test happened to fall on. The audio side crossfades the two takes; nothing
+   * else needs to know the foot has a blend.
+   */
+  readonly blend?: { readonly surface: SurfaceType; readonly weight: number };
 }
 
 /**
@@ -115,6 +126,15 @@ export class PlayerController {
   private eyeHeight = EYE_HEIGHT_STAND;
   private travelled = 0;
   private strideAccumulator = 0;
+  /**
+   * The stride length the current step is measured against, in metres.
+   *
+   * Kept as a field rather than recomputed at each reader, because the step and
+   * the walk cycle must divide the accumulator by the same number: two readers of
+   * one clock, not two clocks that agree today. It is the speed's stride scaled
+   * by the surface under the feet.
+   */
+  private stride = strideFor(0, false);
   /** Seconds left of a plant taken because the heading reversed. */
   private turnHesitation = 0;
   private onGround = true;
@@ -253,11 +273,14 @@ export class PlayerController {
 
     // Stride length follows the speed, so the cadence stays a cadence a person
     // has instead of the feet spinning faster under a body that is barely moving.
-    const stride = strideFor(speed, gait === "jog");
+    // It is then scaled by what the player is walking on: sand takes longer steps
+    // than gravel, and the sound already knows the difference - this is the body
+    // agreeing with it rather than contradicting it.
+    this.stride = strideFor(speed, gait === "jog") * strideScaleFor(this.world.surfaceAt(this.x, this.z, this.y));
     this.strideAccumulator += distance;
     this.sinceStep += dt;
-    if (speed > 0.25 && this.strideAccumulator >= stride) {
-      this.strideAccumulator -= stride;
+    if (speed > 0.25 && this.strideAccumulator >= this.stride) {
+      this.strideAccumulator -= this.stride;
       this.sinceStep = 0;
       const surface = this.world.surfaceAt(this.x, this.z, this.y);
       const foot = this.planted;
@@ -293,8 +316,7 @@ export class PlayerController {
    * is supposed to be making.
    */
   gaitPhase(): number {
-    const stride = strideFor(this.speed(), this.speed() > 3.5);
-    return Math.max(0, Math.min(1, this.strideAccumulator / stride));
+    return Math.max(0, Math.min(1, this.strideAccumulator / this.stride));
   }
 
   /**

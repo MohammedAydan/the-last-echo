@@ -33,6 +33,11 @@ const asset = (id: string): AssetId => id as AssetId;
 
 export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   // Footsteps, one entry per collider surface (packages/gameplay/src/audio/footsteps.ts).
+  // The step events carry no gain of their own. Each take's correction is
+  // measured into the registry by audio:refresh against the level the player
+  // hears, so an event gain here would be a second, hand-typed correction
+  // stacked on a measured one - and a -6 here forced the quiet takes to ask for
+  // +7 dB they did not have the headroom for.
   {
     id: event("audio.step.sand"),
     bus: "sfx",
@@ -41,7 +46,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
       asset("audio.footstep.sand_cc0_v2"),
       asset("audio.footstep.sand_cc0_v3"),
     ],
-    gainDb: -6,
+    gainDb: 0,
     pitchJitterCents: 70,
     spatial: true,
     maxDistance: 22,
@@ -58,7 +63,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
       asset("audio.footstep.stone_v2"),
       asset("audio.footstep.stone_v3"),
     ],
-    gainDb: -4,
+    gainDb: 0,
     pitchJitterCents: 60,
     spatial: true,
     maxDistance: 28,
@@ -74,7 +79,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
       asset("audio.footstep.wood_v1"),
       asset("audio.footstep.wood_v2"),
     ],
-    gainDb: -4,
+    gainDb: 0,
     pitchJitterCents: 60,
     spatial: true,
     maxDistance: 24,
@@ -93,7 +98,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
       asset("audio.footstep.metal_v1"),
       asset("audio.footstep.metal_v2"),
     ],
-    gainDb: -5,
+    gainDb: 0,
     pitchJitterCents: 45,
     spatial: true,
     maxDistance: 26,
@@ -109,7 +114,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
       asset("audio.footstep.water_v1"),
       asset("audio.footstep.water_v2"),
     ],
-    gainDb: -6,
+    gainDb: 0,
     pitchJitterCents: 80,
     spatial: true,
     maxDistance: 20,
@@ -119,8 +124,15 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.step.gravel"),
     bus: "sfx",
-    variants: [asset("audio.footstep.gravel_ccby_v1"), asset("audio.footstep.gravel_ccby_v2"), asset("audio.footstep.gravel_ccby_v3"), asset("audio.step.gravel_cc0_v1"), asset("audio.step.gravel_cc0_v2"), asset("audio.step.gravel_cc0_v3"), asset("audio.step.gravel_cc0_v4"), asset("audio.footstep.gravel_cc0_v1"), asset("audio.footstep.gravel_cc0_v2"), asset("audio.footstep.gravel_cc0_v3")],
-    gainDb: -6,
+    // Four of the ten takes that used to sit here - audio.step.gravel_cc0_v1
+    // to _v4 - were 370 ms long against a 262 ms surface, and cutting them to
+    // fit took their crunch with the tail: measured, they lost 8 to 24 per cent
+    // of their energy and dropped from 2600 Hz to 1286. A gravel step that is
+    // dull is the wrong sound for gravel, so the four are out of the event and
+    // the six that survive are the ones that fit and stay bright. The takes are
+    // still in the library and still licensed; nothing references them.
+    variants: [asset("audio.footstep.gravel_ccby_v1"), asset("audio.footstep.gravel_ccby_v2"), asset("audio.footstep.gravel_ccby_v3"), asset("audio.footstep.gravel_cc0_v1"), asset("audio.footstep.gravel_cc0_v2"), asset("audio.footstep.gravel_cc0_v3")],
+    gainDb: 0,
     pitchJitterCents: 80,
     spatial: true,
     maxDistance: 24,
@@ -130,7 +142,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     id: event("audio.step.mud"),
     bus: "sfx",
     variants: [asset("audio.footstep.mud_cc0_v1"), asset("audio.footstep.mud_cc0_v2"), asset("audio.footstep.mud_cc0_v3")],
-    gainDb: -7,
+    gainDb: 0,
     pitchJitterCents: 70,
     spatial: true,
     maxDistance: 20,
@@ -772,7 +784,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     id: event("audio.step.rubble"),
     bus: "sfx",
     variants: [asset("audio.step.rubble_cc0_v1"), asset("audio.step.rubble_cc0_v2"), asset("audio.step.rubble_cc0_v3"), asset("audio.step.rubble_cc0_v4"), asset("audio.step.rubble_cc0_v5"), asset("audio.step.rubble_cc0_v6")],
-    gainDb: -10,
+    gainDb: 0,
     pitchJitterCents: 80,
     spatial: true,
     maxDistance: 20,
@@ -782,7 +794,7 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
     id: event("audio.step.debris"),
     bus: "sfx",
     variants: [asset("audio.step.debris_cc0_v1"), asset("audio.step.debris_cc0_v2"), asset("audio.step.debris_cc0_v3"), asset("audio.step.debris_cc0_v4")],
-    gainDb: -11,
+    gainDb: 0,
     pitchJitterCents: 90,
     spatial: true,
     maxDistance: 20,
