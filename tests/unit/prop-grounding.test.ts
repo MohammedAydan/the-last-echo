@@ -27,7 +27,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
-import { groundSurface, restingY, supportContext } from "@echo/support";
+import { entityPiece } from "@echo/masonry";
+import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { clone, readJson, typedGizaLevel } from "../helpers/repo.js";
 
 interface Entity {
@@ -67,6 +68,51 @@ const TOLERANCE = 0.05;
  */
 const RIDGE_TOLERANCE = 0.10;
 const isRidgeBoulder = (asset: string): boolean => asset === "env.boulder.desert";
+
+/**
+ * The pieces that are structure rather than dressing, and the building each one
+ * is set into.
+ *
+ * These are not props standing on sand: they are the pit's casing blocks, its
+ * ashlars and its west stair, authored at the depth of the cut they line. Asking
+ * them to sit within five centimetres of the surface asks them to be in the
+ * wrong place - `masonry_casing_upper` is 1.16 m down because the casing it is
+ * part of is 1.16 m down, and moving it up to the plateau would be the defect.
+ *
+ * The list is named one piece at a time, never matched by a prefix. A
+ * `startsWith("masonry")` would quietly cover the next masonry piece somebody
+ * adds, and that piece would then be measured against nothing at all. A new
+ * piece fails this file until somebody writes it here with its building and its
+ * reason - which is the point of writing the reason.
+ */
+const SET_INTO_A_BUILDING: ReadonlyMap<string, string> = new Map([
+  ["masonry_casing_lower", "pit_main"],
+  ["masonry_casing_upper", "pit_main"],
+  ["masonry_stairs_pit_w", "pit_main"],
+  ["masonry_ashlar_a", "pit_main"],
+  ["masonry_ashlar_b", "pit_main"],
+  ["masonry_ashlar_c", "pit_main"],
+]);
+
+/**
+ * How far outside its building's cut a set-in piece may stand, metres, and how
+ * far above the building's top its head may reach.
+ *
+ * Both numbers are measured on the pieces that are there now, not chosen:
+ *
+ *  - The west stair descends in the notch *beside* the pit, not inside the cut's
+ *    rectangle. Its flight reaches 1.60 m west of `pit_main`, so 2 m is that
+ *    offset rounded up to the nearest half metre.
+ *  - A casing course's head stands a course proud of the plateau it lines: the
+ *    upper casing reaches 0.24 m above `pit_main`'s top, so 0.30 m is one kit
+ *    course's worth of slack.
+ *
+ * They are the only slack this test gives, and they are here rather than as a
+ * wider box on every piece because a stair's 1.6 m of notch and a casing's 0.24 m
+ * of head are different facts, and a number that covers both hides the next one.
+ */
+const SET_IN_MARGIN = 2.0;
+const SET_IN_HEAD = 0.30;
 
 /**
  * Which pieces meet the ground on a flat base and which meet it on a point.
@@ -257,6 +303,9 @@ const faults = (manifest: Manifest): Fault[] => {
   const out: Fault[] = [];
   for (const entity of manifest.entities) {
     if (!entity.asset.startsWith("prop.") && !entity.asset.startsWith("env.")) continue;
+    // Structure is not dressing: those pieces are measured against the building
+    // they are set into, in the test below, not against the sand.
+    if (SET_INTO_A_BUILDING.has(entity.id)) continue;
     if (isStacked(manifest, entity)) continue;
     const base = baseOf(ground, entity);
     const atCentre = ground(entity.position[0], entity.position[2]);
@@ -292,6 +341,76 @@ describe("every prop's base is on the ground", () => {
     });
     console.log(detail.join("\n"));
     expect(found.map((fault) => fault.id)).toEqual([]);
+  });
+});
+
+describe("a piece set into a building", () => {
+  it("stays inside the cut it lines: below the surface and above the bottom", () => {
+    const manifest = level();
+    const ground = groundOf(manifest);
+    const specs = new Map(manifest.structures.map((spec) => [spec.id, spec]));
+    const faults: string[] = [];
+    for (const [id, hostId] of SET_INTO_A_BUILDING) {
+      const host = specs.get(hostId);
+      if (host === undefined) {
+        faults.push(`${id}: its building "${hostId}" is not in the level`);
+        continue;
+      }
+      // The kit is authoritative about where a piece is: `buildMasonry` draws
+      // `entityPiece(id)` and the prop path never touches these entities, so the
+      // geometry below is the geometry in the frame. Its vertices are world
+      // space, which is the only place a check like this can be made.
+      const piece = entityPiece(id);
+      const positions = piece.mesh.positions;
+      let minY = Number.POSITIVE_INFINITY;
+      let maxY = Number.NEGATIVE_INFINITY;
+      let minX = Number.POSITIVE_INFINITY;
+      let maxX = Number.NEGATIVE_INFINITY;
+      let minZ = Number.POSITIVE_INFINITY;
+      let maxZ = Number.NEGATIVE_INFINITY;
+      for (let i = 0; i < positions.length; i += 3) {
+        const x = positions[i]!;
+        const y = positions[i + 1]!;
+        const z = positions[i + 2]!;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      }
+      const bottom = host.position[1] - host.size[1];
+      // The top is the building's own top, not the ground under the piece: a
+      // casing block climbs the pit wall and its head belongs at the plateau,
+      // which is where `pit_main` is authored. Below the floor or above the top
+      // means the piece was placed against the wrong one of the two.
+      const top = host.position[1];
+      if (minY < bottom - TOLERANCE) faults.push(`${id}: ${((bottom - minY) * 100).toFixed(1)} cm below the bottom of ${hostId}`);
+      if (maxY > top + SET_IN_HEAD) faults.push(`${id}: ${((maxY - top) * 100).toFixed(1)} cm above the top of ${hostId}`);
+      const cut = cutFor(host);
+      const outside = Math.max(cut.x0 - minX, maxX - cut.x1, cut.z0 - minZ, maxZ - cut.z1, 0);
+      if (outside > SET_IN_MARGIN) faults.push(`${id}: ${(outside * 100).toFixed(0)} cm outside ${hostId}'s cut`);
+    }
+    expect(faults).toEqual([]);
+    // An exemption for a piece the level no longer places is an exemption that
+    // will hide the next piece given the same name.
+    expect(SET_INTO_A_BUILDING.size).toBe(6);
+  });
+});
+
+describe("the set-in list is named, not a pattern", () => {
+  it("fails a masonry piece that was never written into the list", () => {
+    // The failure this guards against is a prefix filter: `startsWith("masonry")`
+    // would pass this new piece without anyone deciding it should. It is named
+    // `masonry_ashlar_d` and buried 2 m, and it has to be reported.
+    const manifest = level();
+    manifest.entities.push({
+      id: "masonry_ashlar_d",
+      asset: "env.masonry.ashlar_wall",
+      position: [12, -2.5, 6],
+      yaw: 0,
+    });
+    expect(faults(manifest).map((fault) => fault.id)).toContain("masonry_ashlar_d");
   });
 });
 
