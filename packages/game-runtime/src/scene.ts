@@ -273,6 +273,10 @@ export const buildScene = (
 ): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
+  // Where the build's time goes. Published to the global the moment each stage
+  // finishes, not at the end, so a build that throws still says how far it got
+  // and what the last stage cost. `scene-build` in the boot's own marks says the
+  // total; this says which part of it.
   let clipmapGround: ClipmapGround | null = null;
 
   const bounds = level.manifest.worldBounds;
@@ -644,6 +648,7 @@ export const buildScene = (
     ? null
     : buildTerrain(app, root, terrainAssets.rings, terrainAssets.fields, {
         bounds,
+        geometry: terrainAssets.geometry,
         // The far ground's own sand, not the plateau's and not the library's
         // near sand: at 40 m one pixel row covers 1.17 m of ground along depth,
         // so the 1.2 m tile the plateau uses is a single pixel wide out there and
@@ -705,10 +710,12 @@ export const buildScene = (
     }
     return low;
   };
+  mark("terrain");
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
   if (skyTextures === null) buildDunes(root, bounds, materials);
+  mark("dunes");
   // The Giza skyline: three pyramids on the far ground at their real
   // dimensions and their real bearings from the spawn, 804 to 911 m out. They
   // are the one thing that makes this site Giza rather than a desert, and they
@@ -1096,9 +1103,11 @@ export const buildScene = (
     );
   }
 
+  mark("entities");
   const scatter = scatterPieces.length === 0
     ? null
     : buildScatter(app, root, scatterPieces, { heightAt, bounds, camp: CAMP_CENTRE });
+  mark("scatter");
   // Eighty-six sandbags are three assets placed many times: welding each asset
   // into one mesh per chunk turns them into a handful of draws without touching
   // anything that carries an interaction or its own variants.
@@ -1407,6 +1416,7 @@ export const buildScene = (
     cameraComponent.framePasses = [framedPass ?? frame.createRenderPass()];
   }
 
+  mark("camera");
   return {
     setTierSwitchHandler: (handler: (() => void) | undefined) => {
       tierSwitchHandler = handler;

@@ -28,6 +28,7 @@ import { installAudioGate } from "./audio-gate.js";
 import type { AssetId } from "@echo/shared-contracts";
 import { decodeHeightField, type HeightField, type TerrainAssets } from "./visuals/terrain.js";
 import type { ScatterPiece } from "./visuals/scatter.js";
+import { readGlbGeometry, type GlbGeometry } from "./visuals/valley.js";
 
 export interface AppStatus {
   readonly state: "booting" | "ready" | "error";
@@ -275,6 +276,7 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
   const urls = [requireFile(resolved.value).url];
 
   const rings: Entity[] = [];
+  const geometry: (GlbGeometry | null)[] = [];
   for (const [index, url] of urls.entries()) {
     const asset = new Asset(`asset:terrain-lod${index}`, "container", { url });
     await new Promise<void>((resolve, reject) => {
@@ -286,6 +288,10 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
     const ring = instantiateContainer(asset, `terrain ring ${index} (${url})`);
     ring.name = `terrain-ring-${index}`;
     rings.push(ring);
+    // The valley is cut on the file's own vertex data: reading it back out of the
+    // uploaded mesh costs about a hundred and thirty microseconds a vertex.
+    const bytes = await fetch(url).then((response) => response.arrayBuffer());
+    geometry.push(readGlbGeometry(bytes));
   }
 
   const fields: (HeightField | null)[] = [];
@@ -304,7 +310,7 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
     });
     fields.push(decodeHeightField(asset.resource));
   }
-  return { rings, fields };
+  return { rings, fields, geometry };
 };
 
 /** The 8 scatter pieces, kept as containers so each instance is a fresh clone. */

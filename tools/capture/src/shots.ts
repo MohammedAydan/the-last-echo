@@ -206,20 +206,20 @@ const bodyQuery = hideBody ? "&body=off" : "";
 // `--weld` draws the sandbag row as its welded mesh at every distance, so a
 // capture can be compared against the individual bags from the same build.
 const rowQuery = flag("weld") ? "&row=weld" : "";
-/**
- * Any other renderer switch, passed through verbatim: `--query "shadows=0"`.
- *
- * The renderer has a growing set of switches that exist to be compared rather
- * than shipped (`?shadows`, `?sun`, `?ibl`, `?lights`), and each one given its
- * own flag here is another argument the workflow can spell wrong. One
- * passthrough, and a switch the renderer does not accept shows up as two
- * identical frames instead of as a capture that quietly kept the default.
- */
-const extraQuery = argument("query", "").replace(/^&+/, "");
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
 const groundQuery = `&ground=${ground}`;
+/**
+ * Any other query the run needs, passed straight through: `--query "aniso=1"`
+ * for a sampling experiment, `--query "aniso=1&mipmaps=0"` for two at once. The
+ * capture is the instrument, so it should not have to be rebuilt to change a
+ * switch the runtime already reads.
+ */
+const extraQuery = (() => {
+  const value = argument("query", "");
+  return value === "" ? "" : `&${value}`;
+})();
 const to = Number(argument("to", "99"));
 // A software rasteriser on a small box cannot always hold a 1600x900 frame in
 // memory long enough to screenshot it. The size is a capture setting, never a
@@ -249,7 +249,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1&start=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}${skyQuery}${extraQuery === "" ? "" : `&${extraQuery}`}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1&start=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}${skyQuery}${extraQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     //
@@ -658,6 +658,23 @@ const main = async (): Promise<void> => {
           })
         : null;
       console.error(`boot marks ${viewpoint.name}: ${JSON.stringify(stageCosts)}`);
+      // Where the material library's twenty-six seconds went, split between the
+      // code and the device, and what it made: surfaces, textures, texels.
+      const textureStats = await page.evaluate(
+        () => (window as unknown as Record<string, any>)["__ECHO_TEXTURE_STATS__"] ?? null,
+      );
+      console.error(`texture stats ${viewpoint.name}: ${JSON.stringify(textureStats)}`);
+      const textureSampling = await page.evaluate(
+        () => (window as unknown as Record<string, any>)["__ECHO_TEXTURE_SAMPLING__"] ?? null,
+      );
+      console.error(`texture sampling ${viewpoint.name}: ${JSON.stringify(textureSampling)}`);
+      const materialMarks = await page.evaluate(
+        () => ({
+          marks: (window as unknown as Record<string, any>)["__ECHO_MATERIAL_MARKS__"] ?? null,
+          counts: (window as unknown as Record<string, any>)["__ECHO_MATERIAL_COUNTS__"] ?? null,
+        }),
+      );
+      console.error(`material marks ${viewpoint.name}: ${JSON.stringify(materialMarks)}`);
       const terrainMarks = await page.evaluate(
         () => (window as unknown as Record<string, any>)["__ECHO_TERRAIN_MARKS__"] ?? null,
       );

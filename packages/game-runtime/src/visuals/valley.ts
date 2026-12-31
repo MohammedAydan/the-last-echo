@@ -157,6 +157,117 @@ interface DisplaceableMesh {
 }
 
 /**
+ * How far the far ground is lowered at each vertex, applied to a plain array.
+ *
+ * This runs on the positions the GLB carries, not on the buffer the engine has
+ * uploaded: reading an interleaved vertex buffer back through the engine's
+ * iterator costs about a hundred and thirty microseconds a vertex, which on
+ * eighty-two thousand of them was eleven seconds of the boot. The file is the
+ * source, it is already in memory, and reading it is milliseconds.
+ */
+export const displacePositions = (
+  positions: Float32Array,
+  normals: Float32Array,
+  bounds: { readonly x: number; readonly z: number },
+  profile: ValleyProfile = VALLEY,
+): { vertices: number; moved: number } => {
+  let moved = 0;
+  if (!profile.enabled || normals.length !== positions.length) return { vertices: positions.length / 3, moved };
+  for (let index = 0; index < positions.length; index += 3) {
+    const x = positions[index] as number;
+    const z = positions[index + 2] as number;
+    const drop = valleyDrop(x, z, bounds, profile);
+    if (drop === 0) continue;
+    positions[index + 1] = (positions[index + 1] as number) + drop;
+    moved += 1;
+    const ny = normals[index + 1] as number;
+    if (Math.abs(ny) < 1e-6) continue;
+    const [gx, gz] = valleyGradient(x, z, bounds, profile);
+    const slopeX = -((normals[index] as number) / ny) + gx;
+    const slopeZ = -((normals[index + 2] as number) / ny) + gz;
+    const length = Math.hypot(slopeX, 1, slopeZ);
+    normals[index] = -slopeX / length;
+    normals[index + 1] = 1 / length;
+    normals[index + 2] = -slopeZ / length;
+  }
+  return { vertices: positions.length / 3, moved };
+};
+
+export interface GlbGeometry {
+  readonly positions: Float32Array;
+  readonly normals: Float32Array;
+}
+
+const GLB_MAGIC = 0x46546c67;
+const GLB_JSON = 0x4e4f534a;
+const GLB_BIN = 0x004e4942;
+
+interface GlbAccessor {
+  readonly bufferView: number;
+  readonly byteOffset?: number;
+  readonly componentType: number;
+  readonly count: number;
+  readonly type: string;
+}
+
+interface GlbView {
+  readonly byteOffset?: number;
+  readonly byteLength: number;
+}
+
+interface GlbJson {
+  readonly meshes?: readonly { readonly primitives: readonly { readonly attributes: Record<string, number> }[] }[];
+  readonly accessors?: readonly GlbAccessor[];
+  readonly bufferViews?: readonly GlbView[];
+}
+
+const accessorFloats = (json: GlbJson, bin: ArrayBuffer, index: number, components: number): Float32Array | null => {
+  const accessor = json.accessors?.[index];
+  if (accessor === undefined || accessor.componentType !== 5126) return null;
+  const view = json.bufferViews?.[accessor.bufferView];
+  if (view === undefined) return null;
+  const offset = (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+  const bytes = accessor.count * components * 4;
+  if (offset + bytes > bin.byteLength) return null;
+  // Copied, not viewed: the array is handed to the engine, which keeps it.
+  return new Float32Array(bin.slice(offset, offset + bytes));
+};
+
+/**
+ * The far ground's own vertex data, read from the GLB it was baked into.
+ *
+ * One mesh, one primitive, POSITION and NORMAL; anything else and this returns
+ * null rather than guessing, so a changed bake fails at boot instead of leaving
+ * the valley applied to a surface nobody looked at.
+ */
+export const readGlbGeometry = (bytes: ArrayBuffer): GlbGeometry | null => {
+  const header = new DataView(bytes);
+  if (bytes.byteLength < 20 || header.getUint32(0, true) !== GLB_MAGIC) return null;
+  let cursor = 12;
+  let json: GlbJson | null = null;
+  let bin: ArrayBuffer | null = null;
+  while (cursor + 8 <= bytes.byteLength) {
+    const length = header.getUint32(cursor, true);
+    const type = header.getUint32(cursor + 4, true);
+    const start = cursor + 8;
+    if (start + length > bytes.byteLength) return null;
+    if (type === GLB_JSON) json = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, start, length))) as GlbJson;
+    else if (type === GLB_BIN) bin = bytes.slice(start, start + length);
+    cursor = start + length;
+  }
+  if (json === null || bin === null) return null;
+  const primitive = json.meshes?.[0]?.primitives?.[0];
+  if (primitive === undefined) return null;
+  const positionIndex = primitive.attributes["POSITION"];
+  const normalIndex = primitive.attributes["NORMAL"];
+  if (positionIndex === undefined || normalIndex === undefined) return null;
+  const positions = accessorFloats(json, bin, positionIndex, 3);
+  const normals = accessorFloats(json, bin, normalIndex, 3);
+  if (positions === null || normals === null) return null;
+  return { positions, normals };
+};
+
+/**
  * The same drop applied to the drawn far ground, with its normals recomputed.
  *
  * The existing normal already carries the bake's own slope, and the drop adds to
@@ -166,6 +277,7 @@ interface DisplaceableMesh {
  */
 export const displaceFarGround = (
   rings: readonly Entity[],
+  geometry: readonly (GlbGeometry | null)[],
   bounds: { readonly x: number; readonly z: number },
   profile: ValleyProfile = VALLEY,
 ): { rings: number; ringsDisplaced: number; meshes: number; vertices: number; moved: number } => {
@@ -175,47 +287,23 @@ export const displaceFarGround = (
   let vertices = 0;
   let moved = 0;
   if (!profile.enabled) return { rings: ringsSeen, ringsDisplaced, meshes, vertices, moved };
-  for (const ring of rings) {
+  for (const [ringIndex, ring] of rings.entries()) {
     ringsSeen += 1;
     let meshesBefore = meshes;
+    const source = geometry[ringIndex] ?? null;
+    if (source !== null) {
+      const cut = displacePositions(source.positions, source.normals, bounds, profile);
+      vertices += cut.vertices;
+      moved += cut.moved;
+    }
     ring.forEach((node) => {
       const renderable = node as Entity & { render?: { meshInstances: readonly { mesh: DisplaceableMesh }[] } };
+      if (source === null) return;
       for (const instance of renderable.render?.meshInstances ?? []) {
-        const mesh = instance.mesh;
-        // The target array is required, not a convenience. The glTF parser builds
-        // interleaved vertex buffers, and on an interleaved buffer the engine's
-        // reader writes through the array it was given: called with nothing it
-        // writes into `undefined` and throws `Cannot set properties of undefined
-        // (setting '0')`, which is how this took the boot down. Every other
-        // caller in the repository passes an array; this one did not.
-        const count = mesh.vertexBuffer?.numVertices ?? 0;
-        if (count === 0) continue;
-        const positions = new Float32Array(count * 3);
-        const normals = new Float32Array(count * 3);
-        if (mesh.getPositions(positions) === 0 || mesh.getNormals(normals) === 0) continue;
+        instance.mesh.setPositions(source.positions);
+        instance.mesh.setNormals(source.normals);
+        instance.mesh.update();
         meshes += 1;
-        for (let index = 0; index < positions.length; index += 3) {
-          const x = positions[index] as number;
-          const z = positions[index + 2] as number;
-          vertices += 1;
-          const drop = valleyDrop(x, z, bounds, profile);
-          if (drop === 0) continue;
-          positions[index + 1] = (positions[index + 1] as number) + drop;
-          moved += 1;
-          // The bake's gradient, recovered from its own normal.
-          const ny = normals[index + 1] as number;
-          if (Math.abs(ny) < 1e-6) continue;
-          const [gx, gz] = valleyGradient(x, z, bounds, profile);
-          const slopeX = -((normals[index] as number) / ny) + gx;
-          const slopeZ = -((normals[index + 2] as number) / ny) + gz;
-          const length = Math.hypot(slopeX, 1, slopeZ);
-          normals[index] = -slopeX / length;
-          normals[index + 1] = 1 / length;
-          normals[index + 2] = -slopeZ / length;
-        }
-        mesh.setPositions(positions);
-        mesh.setNormals(normals);
-        mesh.update();
       }
     });
     // A ring that drew nothing is an error and not a skip: the height fields

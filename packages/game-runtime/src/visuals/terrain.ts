@@ -19,7 +19,7 @@
  */
 import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
-import { VALLEY, displaceFarGround, displaceHeightFields, type ValleyProfile } from "./valley.js";
+import { VALLEY, displaceFarGround, displaceHeightFields, type GlbGeometry, type ValleyProfile } from "./valley.js";
 import { colourTexture } from "./textures.js";
 import { toneTileValue } from "./tone-tile.js";
 
@@ -102,6 +102,8 @@ export const groundHeight = (fields: readonly (HeightField | null)[], x: number,
 export interface TerrainAssets {
   readonly rings: readonly Entity[];
   readonly fields: readonly (HeightField | null)[];
+  /** Each ring's own vertex data, read from the GLB before the engine uploaded it. */
+  readonly geometry?: readonly (GlbGeometry | null)[];
 }
 
 export interface TerrainOptions {
@@ -125,6 +127,8 @@ export interface TerrainOptions {
   readonly bounds: { readonly x: number; readonly z: number };
   /** The valley cut. Off by `enabled: false` and the bake's own surface is back. */
   readonly valley?: ValleyProfile;
+  /** The rings' vertex data, from the GLB. Without it the valley is not cut. */
+  readonly geometry?: readonly (GlbGeometry | null)[] | undefined;
 }
 
 export interface TerrainHandle {
@@ -218,7 +222,7 @@ export const buildTerrain = (
   // mesh are one surface, and both have to carry the fall or `heightAt` puts a
   // prop on ground that is not there.
   const valley = options.valley ?? VALLEY;
-  const cut = displaceFarGround(rings, options.bounds, valley);
+  const cut = displaceFarGround(rings, options.geometry ?? [], options.bounds, valley);
   mark("valley-mesh");
   const samples = displaceHeightFields(fields, options.bounds, valley);
   mark("valley-fields");
