@@ -423,11 +423,11 @@ const COMPONENT_CSS = `
    is the ink, not the bone, and the hairline is the only bright edge. */
 .e-hud__corner {
   position: absolute;
-  inset-block-start: 1rem;
-  inset-inline-start: 1.1rem;
+  inset-block-start: 0.85rem;
+  inset-inline-start: 0.9rem;
   display: grid;
-  gap: 0.55rem;
-  padding: 0.7rem 0.85rem;
+  gap: 0.3rem;
+  padding: 0.45rem 0.6rem;
   background: color-mix(in srgb, var(--e-ink-900) 62%, transparent);
   border: 1px solid var(--e-hairline);
 }
@@ -435,10 +435,10 @@ const COMPONENT_CSS = `
 .e-readout[data-shown="false"] { display: none; }
 .e-readout__label {
   font-size: var(--e-text-micro);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--e-bone-dim);
-  min-inline-size: 4.2rem;
+  min-inline-size: 3.1rem;
 }
 .e-readout__value { font-size: var(--e-text-small); color: var(--e-bone); letter-spacing: 0.04em; }
 .e-root[lang="ar"] .e-readout__label { letter-spacing: 0; text-transform: none; font-size: var(--e-text-micro); }
@@ -484,7 +484,10 @@ const COMPONENT_CSS = `
    mirrored one puts east on the player's left. The strip keeps one coordinate
    system and the marks are placed in it, so a bearing means the same thing on
    screen whatever the language. */
-.e-compass__strip { position: relative; direction: ltr; width: min(34rem, 56vw); height: 24px; margin-block-start: 0.55rem; overflow: hidden; }
+/* Two rows, and the strip is tall enough for both: the cardinal letters on the
+   first, the landmark marks on the second. At 20px the marks were cut in half by
+   the strip's own overflow - the labels read as two fragments on the top edge. */
+.e-compass__strip { position: relative; direction: ltr; width: min(28rem, 46vw); height: 28px; margin-block-start: 0.45rem; overflow: hidden; }
 .e-compass__tick {
   position: absolute;
   inset-block-start: 7px;
@@ -499,6 +502,7 @@ const COMPONENT_CSS = `
   background: none;
   inset-block-start: 0;
   font-size: var(--e-text-micro);
+  line-height: 1.15;
   /* The strip is laid out left to right so a bearing means one thing; the
      letters are still Arabic, so each one keeps its own direction. */
   direction: rtl;
@@ -509,6 +513,7 @@ const COMPONENT_CSS = `
   inset-block-start: 13px;
   transform: translateX(-50%);
   font-size: var(--e-text-micro);
+  line-height: 1.15;
   color: var(--e-amber);
   white-space: nowrap;
 }

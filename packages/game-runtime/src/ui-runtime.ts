@@ -224,10 +224,13 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     hud.recorder.setLabel(t().hudRecorder);
     hud.recorder.setValue(recorderLabel(readings.recorder));
     // The two things the mechanic runs on, at a glance: clips held against
-    // capacity, and the echo the recorder is hearing.
+    // capacity, and the echo the recorder is hearing. Both are blank until they
+    // carry something: an empty "0/4" and an "—" for an echo the recorder is not
+    // hearing are two rows of plate that say nothing, and the resting HUD is not
+    // the place to spend a fifth of its height on nothing.
     hud.clips.setLabel(t().hudClips);
     hud.clips.setValue(
-      readings.clipsHeld === null || readings.clipsCapacity === null
+      readings.clipsHeld === null || readings.clipsCapacity === null || readings.clipsHeld === 0
         ? ""
         : `${String(readings.clipsHeld)}/${String(readings.clipsCapacity)}`,
     );
@@ -242,7 +245,7 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
       );
     }
     hud.echo.setLabel(t().hudEcho);
-    hud.echo.setValue(readings.echoMs === null ? "—" : `${String(Math.round(readings.echoMs))} ${t().millis}`);
+    hud.echo.setValue(readings.echoMs === null ? "" : `${String(Math.round(readings.echoMs))} ${t().millis}`);
     hud.bearing.setLabel(t().hudBearing);
     // Rounded, then wrapped: 359.6 is 000, never 360.
     const degrees = bearingDigits(readings.bearingDegrees ?? 0);
