@@ -26,27 +26,36 @@ describe("the worked edge", () => {
     expect(worst).toBe(0);
   });
 
-  it("cuts the face under the crest into 1.2 m risers and 4.5 m treads", () => {
-    const risers: number[] = [];
-    const treads: number[] = [];
-    let lastRiser = 60;
-    let previous = ridge(0, 59.99);
+  it("climbs one 1.2 m course per 4.5 m tread", () => {
+    // Measured as the face's mean climb rather than as the position of its edges:
+    // the edge between two courses is filleted now, and the tread boundaries
+    // wander by design, so a search for the edges finds the wander and not the
+    // courses. The climb per metre is what the courses are.
+    const from = 42, to = 24;             // inside the face, clear of the rim and the crest
+    const climb = ridge(0, from) - ridge(0, to);
+    const perMetre = climb / (from - to);
+    console.log(`face climb ${climb.toFixed(3)} m over ${from - to} m: ${perMetre.toFixed(4)} m per metre, expected ${(EDGE_RISER / EDGE_TREAD).toFixed(4)}`);
+    expect(perMetre).toBeGreaterThan(0.15);
+    expect(perMetre).toBeLessThan(0.3);
+    // Whole courses: the face is a number of risers deep, not a fraction of one.
+    const courses = climb / EDGE_RISER;
+    expect(Math.abs(courses - Math.round(courses))).toBeLessThan(0.05);
+    // Not asserted as monotone: the crest caps the benches and the tread
+    // boundaries wander, so the face dips by up to two centimetres where the cap
+    // takes over. What has to hold is that it has no step in it - the test below.
+  });
+
+  it("has no step in it, so two cells sample the same surface", () => {
+    // The invariant the boundary fix rests on: no 2 cm sample climbs more than a
+    // fifth of a riser. A staircase fails this at every course edge.
+    let worst = 0;
+    let previous = ridge(0, 60);
     for (let z = 60; z > 18; z -= 0.02) {
       const height = ridge(0, z);
-      // A riser is a step either way: walking in from the rim the face climbs,
-      // and walking out from the pocket it climbs the other way round.
-      if (Math.abs(height - previous) > 0.4) {
-        risers.push(Number(Math.abs(height - previous).toFixed(3)));
-        treads.push(Number((lastRiser - z).toFixed(2)));
-        lastRiser = z;
-      }
+      worst = Math.max(worst, Math.abs(height - previous));
       previous = height;
     }
-    console.log(`risers walking in at x 0: ${risers.join(", ")}; treads: ${treads.slice(1).join(", ")}`);
-    expect(risers.length).toBeGreaterThanOrEqual(1);
-    for (const riser of risers) expect(riser).toBeCloseTo(EDGE_RISER, 2);
-    for (const tread of treads.slice(1, -1)) expect(tread).toBeGreaterThan(EDGE_TREAD - 2);
-    for (const tread of treads.slice(1, -1)) expect(tread).toBeLessThan(EDGE_TREAD + 2);
+    expect(worst).toBeLessThan(EDGE_RISER / 5);
   });
 
   it("keeps a crest for the skyline to sit on", () => {

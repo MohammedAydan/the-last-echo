@@ -32,12 +32,38 @@ describe("wind ripples", () => {
     expect(bestLag * step).toBeLessThan(0.9);
   });
 
-  it("stays inside the sum of its two amplitudes", () => {
-    const bound = DEFAULT_RIPPLES.amplitude + DEFAULT_RIPPLES.crossAmplitude;
+  it("stays inside the sum of its three amplitudes", () => {
+    const bound = DEFAULT_RIPPLES.amplitude + DEFAULT_RIPPLES.crossAmplitude + DEFAULT_RIPPLES.thirdAmplitude;
     for (let x = -20; x <= 20; x += 0.05) {
       for (let z = -20; z <= 20; z += 0.5) {
         expect(Math.abs(ripples(x, z))).toBeLessThanOrEqual(bound + 1e-9);
       }
+    }
+  });
+
+  it("does not repeat inside fifty metres", () => {
+    // The first two trains were 0.72 m and 1.68 m: seven of one is three of the
+    // other, so the field came back on itself every 5.04 m and the beat was what
+    // the eye found - corduroy. The third train is the fix, and this is the check
+    // on it: the three wavelengths share no common period under fifty metres.
+    const cm = (m: number): number => Math.round(m * 100);
+    const lcm = (a: number, b: number): number => {
+      const g = (x: number, y: number): number => (y === 0 ? x : g(y, x % y));
+      return (a / g(a, b)) * b;
+    };
+    const joint = lcm(lcm(cm(DEFAULT_RIPPLES.wavelength), cm(DEFAULT_RIPPLES.crossWavelength)), cm(DEFAULT_RIPPLES.thirdWavelength));
+    expect(joint / 100).toBeGreaterThan(50);
+    // And the field itself agrees: no lag under 50 m reproduces it.
+    const step = 0.02;
+    const samples: number[] = [];
+    for (let i = 0; i < 4000; i += 1) samples.push(ripples(i * step, 0));
+    const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+    const variance = samples.reduce((a, b) => a + (b - mean) ** 2, 0) / samples.length;
+    for (let lag = 25; lag < 2500; lag += 1) {
+      let cov = 0;
+      for (let i = 0; i + lag < samples.length; i += 1) cov += ((samples[i] as number) - mean) * ((samples[i + lag] as number) - mean);
+      const correlation = cov / ((samples.length - lag) * variance);
+      expect(correlation).toBeLessThan(0.92);
     }
   });
 

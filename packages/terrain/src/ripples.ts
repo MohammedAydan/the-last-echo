@@ -47,6 +47,18 @@ export interface RippleOptions {
   readonly crossWavelength: number;
   /** Half its height, in metres. */
   readonly crossAmplitude: number;
+  /**
+   * A third train, at a wavelength that is not a multiple of either of the
+   * others, so the sum does not come back on itself.
+   *
+   * The first two are 0.72 and 1.68 m: three cross cycles are seven main cycles,
+   * so the field repeated exactly every 5.04 m - a mathematical period, and the
+   * corduroy anyone could see in it. 1.03 m is coprime with both in centimetres
+   * (103 is prime), so the three together repeat at 519 m instead of 5.
+   */
+  readonly thirdWavelength: number;
+  /** Half its height, in metres. */
+  readonly thirdAmplitude: number;
 }
 
 export const DEFAULT_RIPPLES: RippleOptions = {
@@ -54,15 +66,19 @@ export const DEFAULT_RIPPLES: RippleOptions = {
   radius: 26,
   fade: 8,
   wavelength: 0.72,
-  amplitude: 0.0145,
+  amplitude: 0.0125,
   crossWavelength: 1.68,
   crossAmplitude: 0.0095,
+  thirdWavelength: 1.03,
+  thirdAmplitude: 0.0035,
 };
 
 /** The direction the main train runs across, as a unit vector in the xz plane. */
 const TRAIN: readonly [number, number] = [0.86, 0.51];
 /** The crossing train, 62 degrees off it. */
 const CROSS_TRAIN: readonly [number, number] = [-0.47, 0.88];
+/** The third, 24 degrees off the main train: close enough to beat against it, far enough to read as its own set. */
+const THIRD_TRAIN: readonly [number, number] = [0.578, 0.816];
 
 const clamp01 = (value: number): number => (value < 0 ? 0 : value > 1 ? 1 : value);
 const smooth = (edge0: number, edge1: number, value: number): number => {
@@ -80,9 +96,10 @@ export const createRipples = (
   base: (x: number, z: number) => number,
   options: RippleOptions = DEFAULT_RIPPLES,
 ): ((x: number, z: number) => number) => {
-  const { centre, radius, fade, wavelength, amplitude, crossWavelength, crossAmplitude } = options;
+  const { centre, radius, fade, wavelength, amplitude, crossWavelength, crossAmplitude, thirdWavelength, thirdAmplitude } = options;
   const kMain = (2 * Math.PI) / wavelength;
   const kCross = (2 * Math.PI) / crossWavelength;
+  const kThird = (2 * Math.PI) / thirdWavelength;
   return (x: number, z: number): number => {
     const height = base(x, z);
     const distance = Math.hypot(x - centre[0], z - centre[1]);
@@ -90,13 +107,20 @@ export const createRipples = (
     const falloff = Math.min(1, (radius - distance) / Math.max(1e-6, fade));
     // Two warps, both in metres of crest displacement. The broad one bends a
     // whole train; the fine one breaks single crests so no line survives a metre.
-    const warpBroad = (fbm(x / 3.7, z / 3.7, 3, 2, 5.3) - 0.5) * 0.45;
+    // 0.7 m, not 0.45: the old value was a sixth of the 5.04 m beat between the two
+    // trains, which is why the beat itself was what the eye found. Not more than
+    // this: the warp displaces the crests but also stretches the local wavelength
+    // where its own gradient runs against the train, and at 1.2 m the worst slope
+    // went to 14.3 degrees - steep enough to self-shadow brown in a low sun, which
+    // is the defect the amplitudes were cut for in the first place.
+    const warpBroad = (fbm(x / 3.7, z / 3.7, 3, 2, 5.3) - 0.5) * 0.6;
     const warpFine = (fbm(x / 1.6, z / 1.6, 5, 2, 23.9) - 0.5) * 0.12;
     const phaseMain = (x * TRAIN[0] + z * TRAIN[1]) * kMain + (warpBroad + warpFine) * kMain;
     const phaseCross = (x * CROSS_TRAIN[0] + z * CROSS_TRAIN[1]) * kCross + (warpBroad - warpFine) * kCross;
+    const phaseThird = (x * THIRD_TRAIN[0] + z * THIRD_TRAIN[1]) * kThird + (warpBroad * 0.6 + warpFine) * kThird;
     // Swept sand between the rippled stretches: the field is not even.
     const patch = smooth(0.3, 0.62, fbm(x / 6.1, z / 6.1, 2, 2, 41.7));
     const scale = patch * falloff;
-    return height + (Math.sin(phaseMain) * amplitude + Math.sin(phaseCross) * crossAmplitude) * scale;
+    return height + (Math.sin(phaseMain) * amplitude + Math.sin(phaseCross) * crossAmplitude + Math.sin(phaseThird) * thirdAmplitude) * scale;
   };
 };

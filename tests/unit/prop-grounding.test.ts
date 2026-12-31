@@ -57,6 +57,27 @@ const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
 const TOLERANCE = 0.05;
 
 /**
+ * How close the level comes to this threshold, measured on it.
+ *
+ * Eighty-one props stand on the ground once structures and stacks are excluded,
+ * and the numbers below are the gated gap, not the raw relief the footprint
+ * spans. The two differ because `restUnder` drops any sample more than
+ * FOOTPRINT_STEP above the centre: `rocks_02` passes with a gap of 2.46 cm over
+ * ground that spans 18 cm across its own footprint, and `rocks_01` 10 cm. Read
+ * the raw relief as the gate and the gate looks broken; read these and it is
+ * 3.6 mm away from one piece.
+ *
+ *   ladder_02 4.64 cm, chair_01 4.62, litter_stool_01 3.89, chair_02 3.68,
+ *   ladder_01 3.31, crate_period_01 3.18
+ *
+ * Two are above 4.0 cm, four above 3.5 and six above 3.0, so a change to the
+ * relief or to the ripples under the camp re-runs this measurement before it
+ * lands. A piece that crosses is moved onto ground its own footprint can span.
+ * The threshold is not widened: widening it hides the fault, moving the piece
+ * fixes it.
+ */
+
+/**
  * The one written exception, and it is for one piece.
  *
  * `boulder_01` is the ridge boulder, and it has no calmer spot within three
