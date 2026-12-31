@@ -381,7 +381,8 @@ const main = async (): Promise<void> => {
   await body.transform(prune());
   // The outfit's four parts each carry their own copy of the same 512x512 base
   // colour: four uploads of one image, 1.35 MB of PNG for a texture the GPU only
-  // needs once.
+  // needs once. Same class of mistake as the arms above - the build shipped what
+  // the parts contained instead of what the body draws.
   await body.transform(dedup());
   // 512, not 1024: a 1.8 m figure at 6.4 MB of texture is a lot of texture for a
   // body, and the arms file carries a second copy of every image. Measured on
@@ -395,9 +396,12 @@ const main = async (): Promise<void> => {
   const armTriangles = armsOnly(arms);
   const armsCleared = tidyNodes(arms);
   // The arms are cut from a body that had hair, eyes and a skin material, and the
-  // cut removes the triangles those materials were for. Without this the file
-  // still ships all eleven textures - a second copy of everything the body has -
-  // and the runtime uploads them to draw two arms.
+  // cut removes the triangles those materials were for - but not the materials or
+  // their textures. That was this build script's mistake, not the pack's: the
+  // first version shipped adam_arms with all eleven of the body's images, a
+  // second full copy, and the runtime uploaded every one of them to draw two
+  // arms. Anyone changing the cut below has to keep this prune, or the copy comes
+  // back and nothing fails.
   await arms.transform(prune());
   // The accessor's own min/max still describes the body the arms were cut from,
   // because cutting only rewrites indices. A bounding box read from the file's
