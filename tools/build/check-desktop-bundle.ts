@@ -101,14 +101,29 @@ const main = async (): Promise<void> => {
 
   try {
     await page.goto(`http://127.0.0.1:${PORT}${PREFIX}`, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(
-      () => {
-        const status = window.__ECHO_APP__;
-        return status !== undefined && (status.state === "ready" || status.state === "error");
-      },
-      undefined,
-      { timeout: 120_000 },
-    );
+    // A page that threw on its first line and a page that is still loading look
+    // identical here: both leave `__ECHO_APP__` unset, and the only thing this
+    // check used to say was "TimeoutError". Two pull requests sat red for a day
+    // behind that word while the cause - a module that threw before it could
+    // publish a status - was already in `consoleErrors`. So the wait reports
+    // what it saw instead of only how long it waited.
+    try {
+      await page.waitForFunction(
+        () => {
+          const status = window.__ECHO_APP__;
+          return status !== undefined && (status.state === "ready" || status.state === "error");
+        },
+        undefined,
+        { timeout: 120_000 },
+      );
+    } catch (error) {
+      const status = (await page.evaluate(() => window.__ECHO_APP__)) as { state?: string; levelId?: string | null } | undefined;
+      console.error(`  the page never reached ready or error within 120s`);
+      console.error(`  __ECHO_APP__: ${status === undefined ? "never published" : `state ${String(status.state)} level ${String(status.levelId)}`}`);
+      console.error(`  failed requests: ${failedRequests.length === 0 ? "none" : failedRequests.slice(0, 8).join(", ")}`);
+      console.error(`  console errors: ${consoleErrors.length === 0 ? "none" : consoleErrors.slice(0, 8).join(" | ")}`);
+      throw error;
+    }
     const status = (await page.evaluate(() => window.__ECHO_APP__)) as {
       state: string;
       levelId: string | null;
