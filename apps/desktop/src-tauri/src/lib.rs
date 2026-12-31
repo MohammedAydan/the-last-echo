@@ -76,12 +76,48 @@ fn boot_signal(window: tauri::WebviewWindow, state: String) -> Result<(), String
         .map_err(|error| error.to_string())
 }
 
+/// Whether the app was launched for a capture that starts in the game.
+///
+/// A check that photographs the game cannot press a key: the Windows smoke sent
+/// Enter to a window whose focus stayed on another window, and the frame it took
+/// was the title screen twenty-three times in a row - 0.0% of 21888 sampled
+/// pixels differed. A key that never arrives is indistinguishable from a game
+/// that never starts, so the app says "start" itself, and only when it was
+/// launched with this flag. An ordinary launch never passes it, so a player
+/// cannot reach the game past the title.
+const CAPTURE_START_FLAG: &str = "--capture-start";
+
+fn capture_start_requested() -> bool {
+    std::env::args().any(|argument| argument == CAPTURE_START_FLAG)
+}
+
+/// Tells the page to start in the game, once the page exists to hear it.
+///
+/// The global is set from here because the host cannot run before the webview
+/// loads, and a global set before the document exists is thrown away with it.
+/// The runtime polls for it, so three attempts over ten seconds is enough and
+/// costs nothing on a machine that was going to take longer than that to boot.
+fn announce_capture_start(window: tauri::WebviewWindow) {
+    std::thread::spawn(move || {
+        for seconds in [2_u64, 5, 10] {
+            std::thread::sleep(std::time::Duration::from_secs(seconds));
+            let _ = window.eval("window.__ECHO_CAPTURE_START__ = true;");
+        }
+    });
+}
+
 pub fn run() {
+    let capture_start = capture_start_requested();
     tauri::Builder::default()
-        .setup(|app| {
+        .setup(move |app| {
             let data_dir = app.path().app_data_dir()?;
             let core = NativeCore::new(PathBuf::from(data_dir)).map_err(|error| error.to_string())?;
             app.manage(HostState { core });
+            if capture_start {
+                if let Some(window) = app.get_webview_window("main") {
+                    announce_capture_start(window);
+                }
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
