@@ -23,27 +23,39 @@ export const sampleField = (size: number, sample: Sample): Float32Array => {
 };
 
 /**
- * The two sampler settings that cost the device at upload, and the switches that
- * take them away.
+ * What building the textures actually costs, counted rather than estimated.
  *
- * Anisotropy 16 is here for the ground at a grazing angle, and mipmaps are here
- * because without them sand at distance is noise. Both are also work the driver
- * does the first time a texture is used, and on a software rasteriser the boot
- * spends seconds in them. These are measurement switches, not a look: a capture
- * runs with neither, one, or both off and the frames say what each costs.
+ * The library's own mark says the material build is most of the boot, and the
+ * question is whether that is pixel work, the Texture objects, or the upload.
+ * These are the numbers that separate them, published as each texture is made so
+ * a frame can be read afterwards.
  */
-export const textureSampling = (): { anisotropy: number; mipmaps: boolean; jsMips: boolean } => {
+export interface TextureStats {
+  count: number;
+  ctorMs: number;
+  sourceMs: number;
+  pixels: number;
+  largest: number;
+}
+
+/**
+ * The two sampling numbers a run may ask for. The defaults are the shipped ones:
+ * anisotropy 16, mipmaps on. `?mips=js` was measured and dropped - it drew a soft
+ * grid on the far dune and bought nothing on the clock.
+ */
+export const textureSampling = (): { anisotropy: number; mipmaps: boolean } => {
   const params = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
-  const anisotropy = Number(params?.get("aniso") ?? 16);
-  const mipmaps = params?.get("mipmaps") !== "0";
-  const jsMips = params?.get("mips") === "js";
-  const resolved = { anisotropy: Number.isFinite(anisotropy) ? anisotropy : 16, mipmaps, jsMips };
-  (globalThis as { __ECHO_TEXTURE_SAMPLING__?: unknown }).__ECHO_TEXTURE_SAMPLING__ = resolved;
-  return resolved;
+  const anisotropy = Number.parseFloat(params?.get("aniso") ?? "");
+  return {
+    anisotropy: Number.isFinite(anisotropy) && anisotropy >= 1 ? anisotropy : 16,
+    mipmaps: params?.get("mipmaps") !== "0",
+  };
 };
 
-/** The canvas a texture level is uploaded from. */
-const canvasOf = (size: number, pixels: Uint8ClampedArray): HTMLCanvasElement => {
+export const textureStats: TextureStats = { count: 0, ctorMs: 0, sourceMs: 0, pixels: 0, largest: 0 };
+
+export const createTexture = (app: Application, size: number, pixels: Uint8ClampedArray): Texture => {
+  const sampling = textureSampling();
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -52,37 +64,7 @@ const canvasOf = (size: number, pixels: Uint8ClampedArray): HTMLCanvasElement =>
   const image = context.createImageData(size, size);
   image.data.set(pixels);
   context.putImageData(image, 0, 0);
-  return canvas;
-};
-
-/**
- * One level down, by a box filter: four texels in, one out, per channel.
- *
- * This is the chain the driver would build anyway, built here instead. Measured
- * at nine milliseconds for the whole library, against a boot that spends seconds
- * in the driver's own generation.
- */
-export const boxMip = (source: Uint8ClampedArray, size: number): Uint8ClampedArray => {
-  const half = size >> 1;
-  const out = new Uint8ClampedArray(half * half * 4);
-  for (let y = 0; y < half; y += 1) {
-    for (let x = 0; x < half; x += 1) {
-      const top = (y * 2) * size + x * 2;
-      const bottom = (y * 2 + 1) * size + x * 2;
-      for (let channel = 0; channel < 4; channel += 1) {
-        out[(y * half + x) * 4 + channel] =
-          ((source[top * 4 + channel] as number) +
-            (source[(top + 1) * 4 + channel] as number) +
-            (source[bottom * 4 + channel] as number) +
-            (source[(bottom + 1) * 4 + channel] as number)) / 4;
-      }
-    }
-  }
-  return out;
-};
-
-export const createTexture = (app: Application, size: number, pixels: Uint8ClampedArray): Texture => {
-  const sampling = textureSampling();
+  const ctorStart = performance.now();
   const texture = new Texture(app.graphicsDevice, {
     width: size,
     height: size,
@@ -100,18 +82,15 @@ export const createTexture = (app: Application, size: number, pixels: Uint8Clamp
     addressU: ADDRESS_REPEAT,
     addressV: ADDRESS_REPEAT,
   });
-  texture.setSource(canvasOf(size, pixels), 0);
-  if (sampling.jsMips) {
-    let level = 0;
-    let levelSize = size;
-    let levelPixels = pixels;
-    while (levelSize > 1) {
-      level += 1;
-      levelPixels = boxMip(levelPixels, levelSize);
-      levelSize = levelSize >> 1;
-      texture.setSource(canvasOf(levelSize, levelPixels), level);
-    }
-  }
+  const ctorMs = performance.now() - ctorStart;
+  const sourceStart = performance.now();
+  texture.setSource(canvas);
+  textureStats.count += 1;
+  textureStats.ctorMs += ctorMs;
+  textureStats.sourceMs += performance.now() - sourceStart;
+  textureStats.pixels += size * size;
+  textureStats.largest = Math.max(textureStats.largest, size);
+  (globalThis as { __ECHO_TEXTURE_STATS__?: TextureStats }).__ECHO_TEXTURE_STATS__ = textureStats;
   return texture;
 };
 

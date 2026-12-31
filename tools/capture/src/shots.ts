@@ -660,6 +660,10 @@ const main = async (): Promise<void> => {
       console.error(`boot marks ${viewpoint.name}: ${JSON.stringify(stageCosts)}`);
       // Where the material library's twenty-six seconds went, split between the
       // code and the device, and what it made: surfaces, textures, texels.
+      const textureStats = await page.evaluate(
+        () => (window as unknown as Record<string, any>)["__ECHO_TEXTURE_STATS__"] ?? null,
+      );
+      console.error(`texture stats ${viewpoint.name}: ${JSON.stringify(textureStats)}`);
       const textureSampling = await page.evaluate(
         () => (window as unknown as Record<string, any>)["__ECHO_TEXTURE_SAMPLING__"] ?? null,
       );
