@@ -12,6 +12,17 @@ import { readFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { AUDIO_EVENTS } from "@echo/shared-contracts";
+import {
+  AMBIENCE_PROFILES,
+  DEFAULT_MIX_PROFILES,
+  FOOTSTEP_PEAK_CEILING_DBFS,
+  FOOTSTEP_TARGET_DBFS,
+  ZONE_WEIGHT_GAIN,
+  bedCeilingDbfs,
+  bedLevelDb,
+  gainToDb,
+  isWindBedEvent,
+} from "@echo/audio-system";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const REGISTRY = resolve(REPO_ROOT, "assets/manifests/asset-registry.json");
@@ -46,18 +57,6 @@ const eventOf = new Map<string, { eventId: string; loop: boolean }>();
 for (const event of AUDIO_EVENTS) {
   for (const variant of event.variants) eventOf.set(variant as string, { eventId: event.id, loop: event.loop });
 }
-
-/**
- * The level every footstep take is brought to, in dBFS.
- *
- * A footstep is a short transient and the takes come from six libraries: before
- * any correction the spread was 13.3 dB between surfaces and 9 dB inside one.
- * -31.5 is the quietest level all of them can reach without a take's peak
- * passing -0.5 dBFS, because the takes are peak-normalised and most have almost
- * no headroom left to be lifted into.
- */
-const FOOTSTEP_TARGET_DBFS = -31.5;
-const PEAK_CEILING_DBFS = -0.5;
 
 /**
  * RMS and peak of a take, measured by decoding it to raw PCM.
@@ -109,8 +108,96 @@ const measure = (path: string): { bytes: number; durationSec: number; channels: 
   };
 };
 
+/**
+ * The wind bed has to sit under the footsteps, and how far it has to come down is
+ * a property of the files: five recordings from different libraries, each with
+ * its own RMS, summed as uncorrelated sources. So the correction is measured here
+ * and written per asset, exactly like a footstep take's: replace a recording and
+ * the number follows it, nobody has to remember the old one.
+ *
+ * The worst case is the loudest wind any profile can play, measured where the
+ * player hears it - after the zone weight and the ambience bus, on the preset
+ * whose ambience sits highest against the effects bus.
+ */
+const windAssetIds = new Set<string>(
+  AUDIO_EVENTS.filter((event) => isWindBedEvent(event.id)).flatMap((event) => event.variants as readonly string[]),
+);
+
+const busGain = (bus: "ambience" | "sfx"): number =>
+  DEFAULT_MIX_PROFILES.headphones.gains.find((candidate) => candidate.bus === bus)?.gain ?? 1;
+
+const stepLevelDbfs = FOOTSTEP_TARGET_DBFS + gainToDb(busGain("sfx"));
+
+/** The measured level of a profile's bed, over the layers that actually play. */
+const profileLevelDb = (
+  profile: (typeof AMBIENCE_PROFILES)[keyof typeof AMBIENCE_PROFILES],
+  rmsByAsset: ReadonlyMap<string, number>,
+  windOnly: boolean,
+  windGainDb = 0,
+): number => {
+  const layers = [];
+  for (const layer of profile.layers) {
+    if (windOnly && !isWindBedEvent(layer.event)) continue;
+    const assetId = AUDIO_EVENTS.find((event) => event.id === layer.event)?.variants[0];
+    const rmsDb = assetId === undefined ? undefined : rmsByAsset.get(assetId as string);
+    // A layer whose event is not in the catalog plays nothing, so it is not in
+    // the sum either: counting a sound that never happens would make the bed
+    // quieter than it has to be.
+    if (rmsDb === undefined) continue;
+    layers.push({
+      eventId: layer.event,
+      rmsDb,
+      layerGainDb: layer.gainDb,
+      ...(isWindBedEvent(layer.event) ? { assetGainDb: windGainDb } : {}),
+    });
+  }
+  if (layers.length === 0) return Number.NEGATIVE_INFINITY;
+  return bedLevelDb(layers, {
+    trimDb: profile.trimDb,
+    weightGain: ZONE_WEIGHT_GAIN,
+    busGain: busGain("ambience"),
+  });
+};
+
+const windOffsetDb = (rmsByAsset: ReadonlyMap<string, number>): number => {
+  let loudest = Number.NEGATIVE_INFINITY;
+  for (const profile of Object.values(AMBIENCE_PROFILES)) {
+    const level = profileLevelDb(profile, rmsByAsset, true);
+    if (level > loudest) loudest = level;
+  }
+  if (!Number.isFinite(loudest)) return 0;
+  return Number((bedCeilingDbfs(stepLevelDbfs) - loudest).toFixed(2));
+};
+
+/**
+ * What every profile's whole bed measures against a footstep, in dB of margin.
+ *
+ * Only the wind is corrected by this tool, so this is the number that says where
+ * the rest of the ambience stands. It is printed rather than enforced: a profile
+ * whose room tone sits over the footsteps needs its own trim, which is a mix
+ * decision, not something a correction for the wind should quietly absorb.
+ */
+const bedMargins = (rmsByAsset: ReadonlyMap<string, number>, windGainDb: number): Record<string, number> => {
+  const margins: Record<string, number> = {};
+  for (const profile of Object.values(AMBIENCE_PROFILES)) {
+    const level = profileLevelDb(profile, rmsByAsset, false, windGainDb);
+    if (!Number.isFinite(level)) continue;
+    margins[profile.id] = Number((stepLevelDbfs - level).toFixed(2));
+  }
+  return margins;
+};
+
 const registry = JSON.parse(readFileSync(REGISTRY, "utf8")) as { assets: Entry[] };
-let updated = 0;
+interface Shipped {
+  readonly measured: { bytes: number; durationSec: number; channels: number; codec: string };
+  readonly level: { rmsDb: number; peakDb: number };
+  readonly eventId: string;
+}
+
+// Every file is measured before any of it is written: the wind correction is one
+// number for a group of files, so it cannot be computed while the group is still
+// being read.
+const shipped = new Map<string, Shipped>();
 let missing = 0;
 for (const entry of registry.assets) {
   if (entry.kind !== "audio") continue;
@@ -119,10 +206,21 @@ for (const entry of registry.assets) {
     missing += 1;
     continue;
   }
-  const measured = measure(path);
-  const binding = eventOf.get(entry.assetId);
-  const level = levels(path);
-  const eventId = binding?.eventId ?? entry.audio?.eventId ?? "";
+  shipped.set(entry.assetId, {
+    measured: measure(path),
+    level: levels(path),
+    eventId: eventOf.get(entry.assetId)?.eventId ?? entry.audio?.eventId ?? "",
+  });
+}
+const rmsByAsset = new Map([...shipped].map(([assetId, file]) => [assetId, file.level.rmsDb]));
+const windGainDb = windOffsetDb(rmsByAsset);
+const margins = bedMargins(rmsByAsset, windGainDb);
+
+let updated = 0;
+for (const entry of registry.assets) {
+  const file = shipped.get(entry.assetId);
+  if (file === undefined) continue;
+  const { eventId } = file;
   // A take can always be pulled down; it can only be lifted as far as its own
   // peak allows, so the correction is the smaller of what the level wants and
   // what the headroom permits.
@@ -130,15 +228,19 @@ for (const entry of registry.assets) {
   // is the file plus the event's own gain: a take is brought to the target
   // *after* the event gain, so the two corrections cannot double up.
   const eventGain = AUDIO_EVENTS.find((candidate) => candidate.id === eventId)?.gainDb ?? 0;
-  const wanted = FOOTSTEP_TARGET_DBFS - eventGain - level.rmsDb;
-  const headroom = PEAK_CEILING_DBFS - level.peakDb;
+  const wanted = FOOTSTEP_TARGET_DBFS - eventGain - file.level.rmsDb;
+  const headroom = FOOTSTEP_PEAK_CEILING_DBFS - file.level.peakDb;
   entry.audio = {
-    ...measured,
-    loop: binding?.loop ?? entry.audio?.loop ?? false,
+    ...file.measured,
+    loop: eventOf.get(entry.assetId)?.loop ?? entry.audio?.loop ?? false,
     eventId,
-    rmsDb: level.rmsDb,
-    peakDb: level.peakDb,
-    ...(eventId.startsWith("audio.step.") ? { gainDb: Number(Math.min(wanted, headroom).toFixed(2)) } : {}),
+    rmsDb: file.level.rmsDb,
+    peakDb: file.level.peakDb,
+    ...(eventId.startsWith("audio.step.")
+      ? { gainDb: Number(Math.min(wanted, headroom).toFixed(2)) }
+      : windAssetIds.has(entry.assetId)
+        ? { gainDb: windGainDb }
+        : {}),
   };
   // The flat fields were this branch's earlier shape; they go, so there is one record.
   delete entry.bytes;
@@ -153,4 +255,17 @@ writeFileSync(REGISTRY, `${JSON.stringify(registry, null, 2)}\n`);
 const total = registry.assets
   .filter((entry) => entry.kind === "audio" && entry.status === "ready")
   .reduce((sum, entry) => sum + (entry.audio?.bytes ?? 0), 0);
-console.log(JSON.stringify({ updated, missing, shippedBytes: total, shippedMegabytes: Number((total / 1024 / 1024).toFixed(2)) }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      updated,
+      missing,
+      windGainDb,
+      bedMargins: margins,
+      shippedBytes: total,
+      shippedMegabytes: Number((total / 1024 / 1024).toFixed(2)),
+    },
+    null,
+    2,
+  ),
+);

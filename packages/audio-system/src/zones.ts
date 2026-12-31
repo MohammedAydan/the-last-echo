@@ -8,6 +8,17 @@
 import type { AudioZone, AudioZoneId, Vec3 } from "@echo/shared-contracts";
 
 export const ZONE_FADE_METRES = 3;
+
+/**
+ * A zone's bed never opens to its full weight, even dead centre.
+ *
+ * The weight is how much of the space you are in, not how loud the space is:
+ * the level of a bed is the profile's business. Ten percent down is the room
+ * left for a zone to hand over to the next one without the two ever summing at
+ * full level. The wind budget reads this constant too, so a change here moves
+ * the measurement instead of quietly eating the margin over the footsteps.
+ */
+export const ZONE_WEIGHT_GAIN = 0.9;
 /** Below this weight a zone is treated as absent and its sources are stopped. */
 export const ZONE_SILENCE_WEIGHT = 0.02;
 

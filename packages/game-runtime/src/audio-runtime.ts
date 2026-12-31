@@ -35,8 +35,12 @@ import {
   offsetVoicesFor,
   WALK_BED_FADE_SECONDS,
   WALK_BED_HOLD_SECONDS,
+  ZONE_WEIGHT_GAIN,
   dbToGain,
+  isWindBedEvent,
   walkBedFor,
+  windSpeedGainDb,
+  windSpeedMps,
   type DynamicRangePreset,
   type MixProfile,
 } from "@echo/audio-system";
@@ -85,6 +89,11 @@ export interface AudioSnapshot {
   readonly lastEvents: readonly PlayedEvent[];
   readonly zones: readonly ZoneSnapshot[];
   readonly emitters: number;
+  /**
+   * The wind bed's own state: the speed it followed and the gain it landed on.
+   * A check reads this to tell a bed that is quiet from a bed that is absent.
+   */
+  readonly windBed: { readonly speedMps: number; readonly gainDb: number };
   readonly reverbSpace: string;
   readonly reverbsLoaded: readonly string[];
   readonly listener: Vec3;
@@ -394,7 +403,17 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
   };
 
   const zoneWeights = new Map<string, number>();
-  const zoneVoices = new Map<string, { gain: GainNode; sources: AudioBufferSourceNode[] }>();
+  const zoneVoices = new Map<string, { gain: GainNode; windGain: GainNode; sources: AudioBufferSourceNode[] }>();
+  /**
+   * The wind bed's own state.
+   *
+   * It lives outside the zones because the wind is a property of the air, not of
+   * a box: every wind layer of every active zone shares the one gain, so walking
+   * out of the camp does not restart the wind at a different level.
+   */
+  let windSpeed = 0;
+  let windListener: Vec3 | null = null;
+  let windBedGainDb = windSpeedGainDb(0);
   const emitterVoices: { source: AudioBufferSourceNode; gain: GainNode; panner: PannerNode | null }[] = [];
 
   const ensureContext = (): AudioContext | null => {
@@ -843,6 +862,11 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       if (voice === undefined && weight > 0.01) {
         const gain = context.createGain();
         gain.gain.value = 0;
+        // The wind layers get their own gain under the zone's: what the player's
+        // speed changes is the wind, not the camp behind them.
+        const windGain = context.createGain();
+        windGain.gain.value = dbToGain(windBedGainDb);
+        windGain.connect(gain);
         // A mono bed goes through the widener, so the space is wide without a
         // second channel in the file.
         const widener = createStereoWidener(context, { delayMs: 8 + (zoneVoices.size % 3) * 4 });
@@ -858,25 +882,33 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
             void loadBuffer(assetId);
             continue;
           }
+          // The bed loops the trimmed, folded buffer and not the decoded one.
+          // Codec padding at both ends wraps silence into audio, which a player
+          // hears as a click once per loop - the one thing a bed that plays for
+          // an hour cannot have.
+          const looped = loopBufferFor(assetId, buffer, context);
+          // The level correction measured into the registry for this file, so a
+          // replaced recording carries its new level with it.
+          const assetGainDb = options.audioMeta?.(assetId)?.gainDb ?? 0;
           const voices = offsetVoicesFor(layer.event);
           for (let voice = 0; voice < voices; voice += 1) {
             const source = context.createBufferSource();
-            source.buffer = buffer;
+            source.buffer = looped;
             source.loop = true;
             const layerGain = context.createGain();
-            layerGain.gain.value = dbToGain(layer.gainDb + (voice === 0 ? 0 : OFFSET_BED_GAIN_DB));
+            layerGain.gain.value = dbToGain(layer.gainDb + assetGainDb + (voice === 0 ? 0 : OFFSET_BED_GAIN_DB));
             source.connect(layerGain);
-            layerGain.connect(gain);
+            layerGain.connect(isWindBedEvent(layer.event) ? windGain : gain);
             // The second copy starts half a loop in, so the two never line up.
-            source.start(0, voice === 0 ? 0 : buffer.duration / 2);
+            source.start(0, voice === 0 ? 0 : looped.duration / 2);
             sources.push(source);
           }
         }
-        voice = { gain, sources };
+        voice = { gain, windGain, sources };
         zoneVoices.set(mix.id, voice);
       }
       if (voice !== undefined) {
-        const target = weight * 0.9 * dbToGain(profile.trimDb);
+        const target = weight * ZONE_WEIGHT_GAIN * dbToGain(profile.trimDb);
         voice.gain.gain.setTargetAtTime(target, context.currentTime, 0.25);
       }
     }
@@ -1043,9 +1075,33 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
   };
   app.on("echo:footstep.stop", onHalt);
 
+  /**
+   * The wind bed follows the listener's own speed.
+   *
+   * Measured between two frames rather than read from the player, because the
+   * listener is all this runtime is given: the speed of the ear is the one thing
+   * it can honestly claim to hear. A frame's distance is noisy, so the value is
+   * smoothed, and the gain is only pushed to the graph when it moved by more
+   * than a hundredth of a dB.
+   */
+  const updateWindBed = (deltaSeconds: number): void => {
+    if (context === null) return;
+    const position = options.listener().position;
+    windSpeed = windSpeedMps(windSpeed, windListener, position, deltaSeconds);
+    windListener = position;
+    const next = windSpeedGainDb(windSpeed);
+    if (Math.abs(next - windBedGainDb) < 0.01) return;
+    windBedGainDb = next;
+    const gain = dbToGain(next);
+    for (const voice of zoneVoices.values()) {
+      voice.windGain.gain.setTargetAtTime(gain, context.currentTime, 0.15);
+    }
+  };
+
   const tick = (dt: number): void => {
     if (graph === null) return;
     updateListener();
+    updateWindBed(dt);
     updateZones(dt);
     updateEmitters();
     // The bed belongs to movement: no steps for the hold window and it leaves.
@@ -1360,6 +1416,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
         };
       }),
       emitters: emitterVoices.length,
+      windBed: { speedMps: windSpeed, gainDb: windBedGainDb },
       reverbSpace: currentSpace,
       reverbsLoaded: [...reverbs.keys()],
       listener: options.listener().position,

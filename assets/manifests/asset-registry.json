@@ -605,7 +605,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_open",
         "rmsDb": -27.24,
-        "peakDb": -10.64
+        "peakDb": -10.64,
+        "gainDb": -6.06
       }
     },
     {
@@ -2325,7 +2326,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_gust",
         "rmsDb": -27.32,
-        "peakDb": -13.8
+        "peakDb": -13.8,
+        "gainDb": -6.06
       }
     },
     {
@@ -3318,7 +3320,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_open",
         "rmsDb": -26,
-        "peakDb": -12.23
+        "peakDb": -12.23,
+        "gainDb": -6.06
       }
     },
     {
@@ -6897,7 +6900,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_open",
         "rmsDb": -29.3,
-        "peakDb": -14.42
+        "peakDb": -14.42,
+        "gainDb": -6.06
       }
     },
     {
@@ -6915,7 +6919,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_strong",
         "rmsDb": -26.96,
-        "peakDb": -7.26
+        "peakDb": -7.26,
+        "gainDb": -6.06
       }
     },
     {
@@ -6933,7 +6938,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_whistle",
         "rmsDb": -29.78,
-        "peakDb": -13.72
+        "peakDb": -13.72,
+        "gainDb": -6.06
       }
     },
     {
@@ -6951,7 +6957,8 @@
         "loop": true,
         "eventId": "audio.ambience.sand_wind",
         "rmsDb": -24.04,
-        "peakDb": -5.3
+        "peakDb": -5.3,
+        "gainDb": -6.06
       }
     },
     {
