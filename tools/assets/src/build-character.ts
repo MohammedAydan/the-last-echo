@@ -33,7 +33,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NodeIO, type Document } from "@gltf-transform/core";
-import { cloneDocument, prune, resample } from "@gltf-transform/functions";
+import { cloneDocument, dedup, prune, resample } from "@gltf-transform/functions";
 import sharp from "sharp";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -377,6 +377,10 @@ const main = async (): Promise<void> => {
     outfitTriangles += await addOutfitPart(body, resolve(OUTFIT_DIR, `${part}.gltf`));
   }
   await body.transform(prune());
+  // The outfit's four parts each carry their own copy of the same 512x512 base
+  // colour: four uploads of one image, 1.35 MB of PNG for a texture the GPU only
+  // needs once.
+  await body.transform(dedup());
   // 512, not 1024: a 1.8 m figure at 6.4 MB of texture is a lot of texture for a
   // body, and the arms file carries a second copy of every image. Measured on
   // the frame, not assumed.
@@ -388,6 +392,11 @@ const main = async (): Promise<void> => {
   const arms = cloneDocument(body);
   const armTriangles = armsOnly(arms);
   const armsCleared = tidyNodes(arms);
+  // The arms are cut from a body that had hair, eyes and a skin material, and the
+  // cut removes the triangles those materials were for. Without this the file
+  // still ships all eleven textures - a second copy of everything the body has -
+  // and the runtime uploads them to draw two arms.
+  await arms.transform(prune());
   // The accessor's own min/max still describes the body the arms were cut from,
   // because cutting only rewrites indices. A bounding box read from the file's
   // metadata therefore says "a whole person" for a file that holds two arms, and
