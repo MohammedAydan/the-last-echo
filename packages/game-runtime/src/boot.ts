@@ -901,7 +901,20 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
 
   // Capture mode (?capture=1) keeps the drawing buffer so a screenshot tool can
   // read pixels after the frame. It is off for normal play.
-  const captureMode = new URLSearchParams(window.location.search).has("capture");
+  const query = new URLSearchParams(window.location.search);
+  const captureMode = query.has("capture");
+  // A sky override for captures, and only for captures. Two skies compared on
+  // one build, one camera and one level: the alternative is a second manifest,
+  // which also changes the build. It is refused outside capture mode, and it is
+  // refused for an id the registry does not name, because a sky that silently
+  // falls back to the procedural dome would look like a sky that came out black.
+  const skyOverride = captureMode ? query.get("sky") : null;
+  if (skyOverride !== null) {
+    const registered = (data.value.registry.assets ?? []).some((entry) => entry.assetId === skyOverride && entry.kind === "sky");
+    if (!registered) throw new GameBootError(`?sky=${skyOverride} is not a registered sky asset`, []);
+    const manifest = data.value.level.manifest as { environment?: { skyAsset?: string | null; skyboxAsset?: string | null } };
+    manifest.environment = { ...(manifest.environment ?? {}), skyAsset: skyOverride, skyboxAsset: skyOverride };
+  }
   const app = new Application(options.canvas, {
     graphicsDeviceOptions: { preserveDrawingBuffer: captureMode },
   });

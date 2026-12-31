@@ -48,6 +48,16 @@ interface FrameStats {
   readonly lowerMean: number;
   /** Percentage of the whole frame darker than 60, the band a shadow lands in. */
   readonly darkUnder60: number;
+  /**
+   * The frame in horizontal bands, by screen row: the sky above the horizon,
+   * the band the horizon sits in, the middle ground and the near ground.
+   *
+   * A whole-frame mean cannot answer "is the sky too bright" or "is the ground
+   * too dark", because both move the same number. These bands are the same rows
+   * in every frame taken at the same pose, so two skies can be compared band by
+   * band and the difference is the sky and not the camera.
+   */
+  readonly bands: readonly { readonly band: string; readonly rows: string; readonly mean: number; readonly rgb: readonly [number, number, number] }[];
 }
 
 const measureFrame = async (path: string): Promise<FrameStats> => {
@@ -64,6 +74,9 @@ const measureFrame = async (path: string): Promise<FrameStats> => {
   let lowerCount = 0;
   let under60 = 0;
   const halfRow = Math.floor(info.height / 2);
+  const bandEdges = [0, 0.35, 0.5, 0.65, 1] as const;
+  const bandNames = ["sky", "horizon", "mid-ground", "near-ground"] as const;
+  const bandSums = bandNames.map(() => ({ l: 0, r: 0, g: 0, b: 0, n: 0 }));
   for (let index = 0; index < data.length; index += info.channels) {
     const luminance =
       0.2126 * (data[index] ?? 0) + 0.7152 * (data[index + 1] ?? 0) + 0.0722 * (data[index + 2] ?? 0);
@@ -72,7 +85,20 @@ const measureFrame = async (path: string): Promise<FrameStats> => {
     if (luminance < 24) dark += 1;
     if (luminance < 60) under60 += 1;
     const pixel = index / info.channels;
-    if (Math.floor(pixel / info.width) >= halfRow) {
+    const row = Math.floor(pixel / info.width);
+    const fraction = row / info.height;
+    for (let band = 0; band < bandNames.length; band += 1) {
+      if (fraction >= (bandEdges[band] as number) && fraction < (bandEdges[band + 1] as number)) {
+        const target = bandSums[band] as { l: number; r: number; g: number; b: number; n: number };
+        target.l += luminance;
+        target.r += data[index] ?? 0;
+        target.g += data[index + 1] ?? 0;
+        target.b += data[index + 2] ?? 0;
+        target.n += 1;
+        break;
+      }
+    }
+    if (row >= halfRow) {
       lowerSum += luminance;
       lowerCount += 1;
     }
@@ -85,6 +111,16 @@ const measureFrame = async (path: string): Promise<FrameStats> => {
     dark: Math.round((dark / count) * 100),
     lowerMean: Math.round((lowerSum / Math.max(1, lowerCount)) * 10) / 10,
     darkUnder60: Math.round((under60 / count) * 1000) / 10,
+    bands: bandSums.map((sum, band) => ({
+      band: bandNames[band] as string,
+      rows: `${Math.round((bandEdges[band] as number) * 100)}-${Math.round((bandEdges[band + 1] as number) * 100)}%`,
+      mean: Math.round((sum.l / Math.max(1, sum.n)) * 10) / 10,
+      rgb: [
+        Math.round(sum.r / Math.max(1, sum.n)),
+        Math.round(sum.g / Math.max(1, sum.n)),
+        Math.round(sum.b / Math.max(1, sum.n)),
+      ] as [number, number, number],
+    })),
   };
 };
 
@@ -180,6 +216,16 @@ const to = Number(argument("to", "99"));
 // game setting: it changes how big the picture is, not how the level is built.
 const width = Number(argument("width", "1600"));
 const height = Number(argument("height", "900"));
+/**
+ * Which sky to light and draw, overriding the level's own.
+ *
+ * A comparison of two skies has to be the same build, the same camera and the
+ * same everything else, with one value between them. Rebuilding with a second
+ * level manifest would also change the build. The override is honoured only in
+ * capture mode, and only for a sky the registry already names.
+ */
+const sky = argument("sky", "");
+const skyQuery = sky === "" ? "" : `&sky=${encodeURIComponent(sky)}`;
 
 // The poses live in viewpoints.ts so the UI capture and this one shoot the same
 // camera: a HUD frame and a viewpoint frame taken at the same name must agree.
@@ -193,7 +239,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1&start=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}${skyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     //
@@ -257,6 +303,34 @@ const main = async (): Promise<void> => {
     });
     console.log(`pipeline: ${JSON.stringify(pipeline)}`);
 
+    // Where the camera actually is, with every frame. A measurement that
+    // describes a problem has to carry the eye it was taken from: the last frame
+    // with a black band in it was read as distances by someone who did not know
+    // the eye height of the pose, and the numbers that came back were impossible.
+    const cameraAt = await page.evaluate(() => {
+      const api = (window as unknown as { __ECHO_PLAYER__?: { snapshot?: () => unknown } }).__ECHO_PLAYER__;
+      const snapshot = api?.snapshot?.();
+      if (snapshot === undefined || snapshot === null) return null;
+      const s = snapshot as { position?: unknown; yaw?: unknown; stance?: unknown };
+      // position is an array in PlayerSnapshot, not an object: the first version
+      // of this line read `.x` off it and printed {}, which is what a wrong
+      // assumption about a shape looks like when it is never checked.
+      return { position: s.position ?? null, yaw: s.yaw ?? null, stance: s.stance ?? null };
+    });
+    console.log(`camera position: ${JSON.stringify(cameraAt)}`);
+
+    // The air, because the fog colour is the horizon's own mean times the sky's
+    // intensity: when the sun's azimuth moved, the horizon the colour is measured
+    // on moved with it, and the far ground dimmed by an order of magnitude while
+    // the near ground only followed the exposure. One line settles which of the
+    // two happened.
+    const air = await page.evaluate(() => {
+      const api = (window as unknown as { __ECHO_AIR__?: { fogColor?: unknown; density?: unknown; horizon?: unknown } }).__ECHO_AIR__;
+      if (api === undefined) return null;
+      return { fogColor: api.fogColor ?? null, density: api.density ?? null, horizon: api.horizon ?? null };
+    });
+    console.log(`air: ${JSON.stringify(air)}`);
+
     // Which material the ground is actually drawn with, from the renderer rather
     // than from a colour statistic. A pale surface can be a wrong albedo, a wrong
     // material on the wrong mesh, or a fallback; naming the material the frame
@@ -287,6 +361,44 @@ const main = async (): Promise<void> => {
       return { count: found.length, draws: found.slice(0, 64) };
     });
     console.log(`ground draws: ${JSON.stringify(groundDraws)}`);
+
+    // What the near ground is actually shaded with, read from the material the
+    // renderer holds rather than inferred from the pixels. The near sand reads 86
+    // against an albedo of 0.356 linear, which is a factor of two being taken
+    // somewhere no material number shows: the occlusion channel of the ORM map is
+    // the first candidate, and nothing outside the renderer can read it.
+    const groundMaterial = await page.evaluate(() => {
+      const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const stack: any[] = app?.root === undefined ? [] : [app.root];
+      const wanted = /ground|sand|clipmap|slab/i;
+      while (stack.length > 0) {
+        const node = stack.pop();
+        const instances = node?.render?.meshInstances;
+        if (Array.isArray(instances)) {
+          for (const instance of instances) {
+            const material = instance?.material;
+            const name = `${node?.name ?? ""} ${material?.name ?? ""}`;
+            if (!wanted.test(name)) continue;
+            const diffuse = material?.diffuse;
+            const occlusion = material?.occludeSpecular ?? material?.occlusion ?? null;
+            return {
+              entity: node?.name ?? null,
+              material: material?.name ?? null,
+              diffuse: diffuse === undefined ? null : [diffuse.r, diffuse.g, diffuse.b],
+              vertexColor: material?.vertexColor ?? null,
+              useMetalness: material?.useMetalness ?? null,
+              metalness: material?.metalness ?? null,
+              gloss: material?.gloss ?? null,
+              occludeSpecular: occlusion,
+              occlusionMap: material?.occlusionMap === undefined || material?.occlusionMap === null ? null : "set",
+            };
+          }
+        }
+        for (const child of node?.children ?? []) stack.push(child);
+      }
+      return null;
+    });
+    console.log(`ground material: ${JSON.stringify(groundMaterial)}`);
 
     // Which renderer produced this frame. Without it a software capture and a
     // hardware capture print the same table and cannot be told apart.
