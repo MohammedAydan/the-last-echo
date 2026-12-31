@@ -255,11 +255,19 @@ export const buildLighting = (app: Application, parent: Entity, sunAngles: SunAn
   const shadowsOff = typeof window === "undefined"
     ? false
     : new URLSearchParams(window.location.search).get("shadows") === "0";
+  // The angles the light is actually aimed with, not the constants that stand
+  // in for them. This used to publish `SUN_ELEVATION_DEG`, so a frame lit by the
+  // sky's 1.9 degree sun reported 22 - the number that was supposed to expose the
+  // disagreement was the one hiding it.
   (globalThis as { __ECHO_SUN__?: unknown }).__ECHO_SUN__ = {
     intensity: sunIntensity,
     arm: arm !== null,
-    elevationDeg: SUN_ELEVATION_DEG,
-    azimuthDeg: SUN_AZIMUTH_DEG,
+    elevationDeg: sunAngles.elevationDeg,
+    azimuthDeg: sunAngles.azimuthDeg,
+    // What the light falls back to when nothing measured a sun, so a frame can
+    // say "22 because nobody told me" rather than "22, measured".
+    defaultElevationDeg: SUN_ANGLES.elevationDeg,
+    aimedFromSky: sunAngles !== SUN_ANGLES,
   };
 
   const sun = new Entity("sun-light");
@@ -576,13 +584,31 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
 };
 
 /**
+ * World metres one repeat of the far ground's maps covers.
+ *
+ * Twelve, not the plateau's 1.2: at 40 m a pixel row covers 1.17 m of ground
+ * along depth and at 80 m about 4.7 m, so a 12 m tile with 6 m of content in it
+ * puts 4 to 8 pixels across a feature for the whole range the far ground is
+ * seen at. The near tile is one pixel wide at 40 m, which is aliasing rather
+ * than detail. The terrain's rings and this ring are the same ground at the
+ * same distances, so they take the same number and it is stated once.
+ */
+export const FAR_GROUND_TILE_METRES = 12;
+
+/**
  * The plateau the level does not describe.
  *
  * `worldBounds` is the play area, not the world: Giza is 800 by 120 metres, so
  * looking along the short axis the built ground ended sixty metres out and the
  * sky's own lower hemisphere showed through beyond it as a dark band across
- * every frame. This is one plane, one draw call, a little below the detailed
- * ground so it is only ever seen past the edge of it.
+ * every frame. This is one ring, four draws, a little below the detailed ground
+ * so it is only ever seen past the edge of it.
+ *
+ * USED: `scene.ts`, the arm where the terrain asset did not load. That is the
+ * only state it belongs in - the terrain's rings carry the relief, the valley
+ * and the village, and a flat plane laid over them would bury all three, which
+ * is what the first version of this did. With no rings, `heightAt` answers 0
+ * past `worldBounds` and nothing is drawn there, so the ring is the ground.
  */
 export const buildFarGround = (parent: Entity, bounds: { x: number; z: number }, material: StandardMaterial): Entity => {
   const reach = Math.max(4000, Math.max(bounds.x, bounds.z) * 5);
@@ -604,9 +630,11 @@ export const buildFarGround = (parent: Entity, bounds: { x: number; z: number },
   ];
   for (const [name, x, z, sizeX, sizeZ] of bands) {
     const slab = material.clone();
-    slab.diffuseMapTiling = new Vec2(sizeX / 4, sizeZ / 4);
-    slab.normalMapTiling = new Vec2(sizeX / 4, sizeZ / 4);
-    slab.update();
+    // The metres travel with the surface: setSurfaceMetres carries the gloss
+    // tiling and the second colour sample along with the colour and normal
+    // ones, so a band cannot end up with two maps at 12 m and two at the source
+    // material's 1.2 m.
+    setSurfaceMetres(slab, FAR_GROUND_TILE_METRES);
     const node = new Entity(`far-ground-${name}`);
     node.addComponent("render", { type: "box", material: slab });
     node.setLocalScale(sizeX, 0.4, sizeZ);

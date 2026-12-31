@@ -24,7 +24,7 @@ import { copyCasters } from "./visuals/shadow-budget.js";
 import { createMaterialLibrary, type MaterialLibrary, type SurfaceSources } from "./visuals/materials.js";
 import { CLOTH_UV_SCALE, clothUvScalesFor } from "@echo/shared-contracts";
 import { ROCK_SLAB_METRES, createRockMask } from "./visuals/rock-mask.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, FAR_GROUND_TILE_METRES, buildDunes, buildFarGround, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
 import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
@@ -185,17 +185,6 @@ const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
  */
 const NO_CAMP: readonly [number, number] = [1e6, 1e6];
 
-/**
- * World metres one repeat of the far ground's maps covers.
- *
- * Twelve, not the plateau's 1.2: at 40 m a pixel row covers 1.17 m of ground
- * along depth and at 80 m about 4.7 m, so a 12 m tile with 6 m of content in it
- * puts 4 to 8 pixels across a feature for the whole range the far ground is
- * seen at. The near tile is one pixel wide at 40 m, which is aliasing rather
- * than detail.
- */
-const FAR_TILE_METRES = 12;
-
 /** Dried rain pools on the plateau: cracked mud, a few metres across. */
 
 /** A PBR set adopted onto a copy of the procedural sand material. */
@@ -303,6 +292,18 @@ export const buildScene = (
   const farClip = Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200);
   // The light follows the sky the level names, not a constant beside it: the
   // sky's own sun and the shadows have to be the same sun.
+  // Where the light's aim came from, in one record. The three ways this goes
+  // wrong - no sky at all, a sky whose sun was never read, and a sky that
+  // measured its own sun - all end with a directional light and no way to tell
+  // them apart from a frame. This is that way.
+  const skySun = skyTextures === null ? "no-sky" : skyTextures.sun === null ? "sky-without-sun" : "sky-sun";
+  const measured = (globalThis as { __ECHO_SKY_SUN_MEASURED__?: { measured?: boolean } }).__ECHO_SKY_SUN_MEASURED__;
+  (globalThis as { __ECHO_SKY_SUN__?: unknown }).__ECHO_SKY_SUN__ = {
+    skyTextures: skyTextures === null ? "null" : "present",
+    sun: skyTextures?.sun === null || skyTextures?.sun === undefined ? "absent" : "present",
+    measured: measured?.measured === true,
+    source: skySun,
+  };
   const lighting = buildLighting(app, root, skyTextures?.sun ?? undefined);
   mark("lighting");
   // A real HDR sky replaces the procedural dome, and lights the scene as an
@@ -670,7 +671,7 @@ export const buildScene = (
         // reads the detail texture as the second set's albedo, so the two cannot
         // be the same material.
         material: materials.farSand,
-        tileMetres: FAR_TILE_METRES,
+        tileMetres: FAR_GROUND_TILE_METRES,
         // The same field the plateau carries, so the two sides of the join vary
         // by the same amount for the same reason - minus the camp, which the tile
         // would repeat.
@@ -681,6 +682,13 @@ export const buildScene = (
         // brings that under four repeats with the texel density unchanged.
         toneMetres: 1280,
       });
+  // The far ground exists only when that asset loaded. With no rings there is
+  // nothing past `worldBounds`, `heightAt` answers 0 out there, and the sky's
+  // lower hemisphere shows through under the horizon - the dark band this ring
+  // was written for. It is the fallback and not the shipping path: the terrain's
+  // rings carry the relief, the valley and the village, and this flat ring laid
+  // across them would bury all three.
+  if (terrain === null) buildFarGround(root, bounds, materials.farSand);
   // Everything that stands on the ground asks this, so the relief has to be in
   // it: a prop placed on the flat plane would float over the ridge or sink into
   // it by up to 35 cm.
