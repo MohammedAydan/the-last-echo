@@ -46,7 +46,7 @@ import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
 import { chooseLodTier, lodLadder } from "@echo/assets";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
-import { buildMergedRow, createRowSwitch, rowPivots, suppressRowCasters, type RowSwitch } from "./visuals/row-merge.js";
+import { buildMergedRow, type RowSwitch } from "./visuals/row-merge.js";
 import {
   adoptMaps,
   blendGroundSets,
@@ -138,12 +138,6 @@ const NAMESPACE_COLOURS: Readonly<Record<string, Color>> = {
 };
 
 const STAND_IN_SIZE = 0.6;
-
-/**
- * Half a sandbag, in metres: the row's switch measures to the bag's surface
- * rather than to its pivot, so a bag at the camera's feet is at zero.
- */
-const BAG_RADIUS = 0.25;
 
 /**
  * A deterministic 0-1 from a string, so a per-entity variation is stable across
@@ -1060,6 +1054,14 @@ export const buildScene = (
   const scatter = scatterPieces.length === 0
     ? null
     : buildScatter(app, root, scatterPieces, { heightAt, bounds, camp: CAMP_CENTRE });
+  // The scatter's shadows are 1.7 pixels at 40 m - below the same floor the bag
+  // row uses to decide when a bag stops paying for its own. A 4 cm pebble throws
+  // a 10 cm shadow and the nearest of them is 40 m away. They keep receiving
+  // shadows, which is what puts them on the ground; they stop casting.
+  scatter?.root.forEach((node) => {
+    const render = (node as Entity & { render?: { castShadows: boolean } }).render;
+    if (render !== undefined) render.castShadows = false;
+  });
   // Eighty-six sandbags are three assets placed many times: welding each asset
   // into one mesh per chunk turns them into a handful of draws without touching
   // anything that carries an interaction or its own variants.
@@ -1074,17 +1076,9 @@ export const buildScene = (
     mergeStaticGroup(app, group, { chunkSize: mergeChunk });
   }
 
-  // The row's second form: the same bags merged into one mesh per material with
-  // a single caster, hidden until the row is far enough away that the gaps
-  // between bags and the shadows in them are under a pixel. This is a batching
-  // change, not a level of detail: the geometry is identical.
-  //
-  // `?row=weld` is a measurement switch: the welded mesh becomes the row's only
-  // form at every distance, so one build can render the welded row and the
-  // eighty-six bags from the same tree and the two frames can be compared.
-  const weldedRowOnly = typeof window === "undefined"
-    ? false
-    : new URLSearchParams(window.location.search).get("row") === "weld";
+  // The row in its one form: the same bags merged into one mesh per material,
+  // drawn at every distance. This is a batching change, not a level of detail:
+  // the geometry is identical, and so is the shadow it casts.
   const rowSwitches: RowSwitch[] = [];
   const mergedRow = buildMergedRow(app, root, "merged-row:sandbag", rowBags);
   // The cost harness asks which form the row was drawn in, because a draw count
@@ -1106,29 +1100,17 @@ export const buildScene = (
     };
   };
   if (mergedRow !== null) {
-    if (weldedRowOnly) {
-      // The welded row takes over from the individual bags, and it casts what
-      // they cast: nothing. See `suppressRowCasters` for why that has to be said
-      // out loud rather than inherited.
-      suppressRowCasters(mergedRow);
-      for (const bag of rowBags) bag.enabled = false;
-      mergedRow.enabled = true;
-      publishRowMerge();
-    } else {
-      rowSwitches.push(
-        createRowSwitch({
-          setNearVisible: (visible) => {
-            for (const bag of rowBags) bag.enabled = visible;
-            publishRowMerge();
-          },
-          setMergedVisible: (visible) => {
-            mergedRow.enabled = visible;
-            publishRowMerge();
-          },
-        }, rowPivots(rowBags), undefined, BAG_RADIUS),
-      );
-    }
+    // One form at every distance, and it casts as one. The switch this replaces
+    // existed so the bags kept their own shadows close up; a merged mesh casts
+    // the union of its parts' triangles, so the merged row has those shadows
+    // too - the same geometry and the same triangles, one draw instead of
+    // eighty-six, in the forward pass and in the shadow pass at once. What is
+    // traded away is per-bag culling, which for one row along the pit lip was
+    // never worth eighty-five draws.
+    for (const bag of rowBags) bag.enabled = false;
+    mergedRow.enabled = true;
   }
+  publishRowMerge();
 
   // Rubble along the rim of every cut: one merged mesh per material, and every
   // stone placed on the ground the scene answers for, sunk into it.
