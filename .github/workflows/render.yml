@@ -407,7 +407,12 @@ jobs:
       # lower part of the frame is the skybox's bottom hemisphere or a surface.
       # A fill disappears or becomes the clear colour; a surface stays.
       - name: Capture the same frame with the skybox switched off
-        if: matrix.part == 'd'
+        # Off, not deleted: the run that produced the far frame died here on a
+        # 300 s `ready` timeout, and the frames step uploads nothing when a
+        # later step fails, so the far frame was lost with it. `?sky=off` keeps
+        # the game from reaching `ready` at all - its own defect, recorded
+        # separately. The far frame is what this branch is for.
+        if: ${{ false }}
         run: |
           set -euo pipefail
           pnpm shots -- --from 6 --to 6 --post 0 --query "sky=off" --prefix "sky-off" \
