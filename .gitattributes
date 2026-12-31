@@ -1,0 +1,32 @@
+# Binary assets must never be converted on checkout.
+#
+# Git decides text vs binary by looking for a NUL byte in a file's first 8000
+# bytes. An HDR whose payload happens not to contain one is therefore "text",
+# and a Windows checkout with core.autocrlf=true rewrites its line endings: every
+# 0x0A byte in the file gains a 0x0D. For dawn_desert_01_groundclamp.hdr that is
+# four bytes - it has exactly four line feeds, all of them in its header - and
+# the file arrives at the runtime as 2,097,206 bytes instead of 2,097,202.
+#
+# The engine's Radiance reader accepts a flat payload only when the bytes after
+# the header are exactly width * height * 4, so those four bytes make it return
+# nothing at all; the asset layer then hands back a default 4x4 zero texture and
+# the sky draws black, with no error anywhere. Every other .hdr in the set is
+# spared only because its payload happens to contain a NUL byte early enough to
+# be classified binary, which is why one file failed and twenty-one did not.
+#
+# "binary" is Git's macro for `-diff -merge -text`.
+*.hdr binary
+*.glb binary
+*.gltf binary
+*.ktx2 binary
+*.basis binary
+*.wasm binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.exr binary
+*.dds binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
+*.ico binary
