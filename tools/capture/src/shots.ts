@@ -362,6 +362,44 @@ const main = async (): Promise<void> => {
     });
     console.log(`ground draws: ${JSON.stringify(groundDraws)}`);
 
+    // What the near ground is actually shaded with, read from the material the
+    // renderer holds rather than inferred from the pixels. The near sand reads 86
+    // against an albedo of 0.356 linear, which is a factor of two being taken
+    // somewhere no material number shows: the occlusion channel of the ORM map is
+    // the first candidate, and nothing outside the renderer can read it.
+    const groundMaterial = await page.evaluate(() => {
+      const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+      const stack: any[] = app?.root === undefined ? [] : [app.root];
+      const wanted = /ground|sand|clipmap|slab/i;
+      while (stack.length > 0) {
+        const node = stack.pop();
+        const instances = node?.render?.meshInstances;
+        if (Array.isArray(instances)) {
+          for (const instance of instances) {
+            const material = instance?.material;
+            const name = `${node?.name ?? ""} ${material?.name ?? ""}`;
+            if (!wanted.test(name)) continue;
+            const diffuse = material?.diffuse;
+            const occlusion = material?.occludeSpecular ?? material?.occlusion ?? null;
+            return {
+              entity: node?.name ?? null,
+              material: material?.name ?? null,
+              diffuse: diffuse === undefined ? null : [diffuse.r, diffuse.g, diffuse.b],
+              vertexColor: material?.vertexColor ?? null,
+              useMetalness: material?.useMetalness ?? null,
+              metalness: material?.metalness ?? null,
+              gloss: material?.gloss ?? null,
+              occludeSpecular: occlusion,
+              occlusionMap: material?.occlusionMap === undefined || material?.occlusionMap === null ? null : "set",
+            };
+          }
+        }
+        for (const child of node?.children ?? []) stack.push(child);
+      }
+      return null;
+    });
+    console.log(`ground material: ${JSON.stringify(groundMaterial)}`);
+
     // Which renderer produced this frame. Without it a software capture and a
     // hardware capture print the same table and cannot be told apart.
     const device = await page.evaluate(() => {
