@@ -422,8 +422,8 @@ const FAR_FRACTION = 0.93;
  * 4 per cent at 200 m above without flattening the near field the way plain
  * exponential would at the same reach.
  */
-const HAZE_AT_ANCHOR = 0.5;
-const ANCHOR_DISTANCE = 824;
+export const HAZE_AT_ANCHOR = 0.5;
+export const ANCHOR_DISTANCE = 824;
 
 const HAZE_RECORD = [5, 10, 15, 40, 80, 150, 300, 600, 1200, 1800] as const;
 

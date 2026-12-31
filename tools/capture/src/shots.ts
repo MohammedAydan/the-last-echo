@@ -209,7 +209,11 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // so a defect that keeps its row is screen-fixed and one that keeps its world
   // length is not. The menu is not up here - capture mode does not draw it - and
   // that is better for this question than a frame with panels over the ground.
-  { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, 7] },
+  // The spawn faces 306 degrees, which is the manifest's own rotationY. This pose
+  // used to look due north, which stopped being the spawn when the skyline gave
+  // the level a compass: a frame named "spawn" that is not the spawn is worse
+  // than no frame.
+  { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-85.9, 1.8, 44.8] },
   // The spawn pose turned around: same ground point, same eye height, the same
   // zero pitch, facing the other way. It is in the standard set because it cost
   // nothing and it found a defect six hours of spawn frames could not - the
