@@ -7,6 +7,7 @@ import { createUiRuntime, type UiRuntime } from "./ui-runtime.js";
 import { startBasisTranscoder } from "./basis.js";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import { compassBearing } from "./compass.js";
+import { captureMode } from "./capture-mode.js";
 import { speakerLabelAr } from "@echo/ui";
 
 /**
@@ -75,6 +76,16 @@ const buildLabel = (): string => {
   return meta ?? "dev";
 };
 
+/**
+ * The host's own capture-start flag, read live.
+ *
+ * `--capture-start` is announced by the desktop shell, which cannot run before
+ * the page has loaded, so the value is read wherever it is needed rather than
+ * once at boot.
+ */
+const hostStartRequested = (): boolean =>
+  (window as unknown as { __ECHO_CAPTURE_START__?: boolean }).__ECHO_CAPTURE_START__ === true;
+
 const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): number =>
   window.setInterval(() => {
     const snapshot = game.recorder?.snapshot();
@@ -137,6 +148,12 @@ const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): numb
       ui.hud.subtitles.hide();
     }
     void speakerLabelAr;
+    // The host's start flag can only be set from outside the page, and the host
+    // is not able to run before the webview has loaded. The feed is already
+    // running every 250 ms, so the flag is read here on every tick rather than
+    // once at boot: a capture that sets it a second late still starts, instead
+    // of being a race it loses silently.
+    if (hostStartRequested() && ui.state().screen === "title") ui.setScreen("playing");
   }, 250);
 
 export const startRuntime = (): void => {
@@ -153,7 +170,11 @@ export const startRuntime = (): void => {
   const hudRequested = params.has("hud");
   // Capture mode is for screenshots: the interface is driven explicitly through
   // `?ui=<screen>` so a frame of a screen is the screen itself.
-  const captureMode = params.has("capture");
+  // `--capture-start` on the installed app sets this global from the host; the
+  // query string carries the same intent for the dev server. Only the pair of
+  // them, never a query string on its own, can skip the title.
+  const hostSaysStart = hostStartRequested();
+  const { capture: captureActive, start: startRequested } = captureMode(params, hostSaysStart);
   const requestedScreen = params.get("ui");
 
   let feed = 0;
@@ -221,7 +242,15 @@ export const startRuntime = (): void => {
       // clock does not.
       reportBoot("ready");
       if (hudRequested) startHud(handle.status.levelId ?? "unknown", handle.status.entityCount, () => handle.status.frameCount, softwareRenderer(canvas));
-      ui.setScreen(captureMode ? (requestedScreen === null ? "playing" : (requestedScreen as never)) : "title");
+      // A capture starts in the game unless it names a screen; an ordinary
+      // launch starts on the title, which is what the title smoke tests.
+      ui.setScreen(
+        startRequested
+          ? "playing"
+          : captureActive
+            ? (requestedScreen === null ? "playing" : (requestedScreen as never))
+            : "title",
+      );
       // The feed runs in capture mode too: a capture of the HUD must be the
       // HUD the player gets, prompt and all, not a HUD with its prompt missing.
       // The status line is a development instrument: it is on only when the
