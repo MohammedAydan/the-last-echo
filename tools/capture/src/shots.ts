@@ -389,10 +389,11 @@ const main = async (): Promise<void> => {
       // `ground-clipmap` and each level is `ground-level-<index>-<kind>`, which
       // is also how light-audit.ts finds the innermost one.
       const isGround = /^(ground-clipmap|ground-level-\d+-)/;
-      const levelOf = (name: string): number => {
-        const match = /^ground-level-(\d+)-/.exec(name);
-        return match === null ? Number.POSITIVE_INFINITY : Number(match[1]);
-      };
+      // No named function in here, and not for style: the bundler's keep-names
+      // pass rewrites a named arrow into `__name(fn, "fn")`, `__name` does not
+      // exist in the page, and every frame of the run dies with
+      // `ReferenceError: __name is not defined`. The first version of this block
+      // had a named `levelOf` and took all four capture parts down with it.
       const found: { level: number; entity: string; material: any }[] = [];
       let examined = 0;
       while (stack.length > 0) {
@@ -402,7 +403,9 @@ const main = async (): Promise<void> => {
         if (Array.isArray(instances)) {
           examined += 1;
           if (isGround.test(name)) {
-            for (const instance of instances) found.push({ level: levelOf(name), entity: name, material: instance?.material });
+            const match = /^ground-level-(\d+)-/.exec(name);
+            const level = match === null ? Number.POSITIVE_INFINITY : Number(match[1]);
+            for (const instance of instances) found.push({ level, entity: name, material: instance?.material });
           }
         }
         for (const child of node?.children ?? []) stack.push(child);
