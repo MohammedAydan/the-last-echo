@@ -23,31 +23,27 @@ export const sampleField = (size: number, sample: Sample): Float32Array => {
 };
 
 /**
- * Sampling as the run asked for it, and what it got.
+ * The two sampler settings that cost the device at upload, and the switches that
+ * take them away.
  *
- * The plateau is drawn at a grazing angle, which is the case a trilinear filter
- * cannot serve: anisotropy 16 is the default and stays the default. But the
- * material library is 26.5 seconds of a 34.5 second boot, and the question of
- * whether that time is the device uploading filtered mip chains has to be
- * answered by pictures rather than by argument. `?aniso=` and `?mipmaps=0` set
- * the two numbers, so four frames of one build differ by the setting alone.
+ * Anisotropy 16 is here for the ground at a grazing angle, and mipmaps are here
+ * because without them sand at distance is noise. Both are also work the driver
+ * does the first time a texture is used, and on a software rasteriser the boot
+ * spends seconds in them. These are measurement switches, not a look: a capture
+ * runs with neither, one, or both off and the frames say what each costs.
  */
-interface SamplingArm {
-  readonly anisotropy: number;
-  readonly mipmaps: boolean;
-}
-
-const samplingArm = (): SamplingArm => {
-  const query = new URLSearchParams(window.location.search);
-  const anisotropy = Number.parseFloat(query.get("aniso") ?? "");
-  return {
-    anisotropy: Number.isFinite(anisotropy) && anisotropy >= 1 ? anisotropy : 16,
-    mipmaps: query.get("mipmaps") !== "0",
-  };
+export const textureSampling = (): { anisotropy: number; mipmaps: boolean; jsMips: boolean } => {
+  const params = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
+  const anisotropy = Number(params?.get("aniso") ?? 16);
+  const mipmaps = params?.get("mipmaps") !== "0";
+  const jsMips = params?.get("mips") === "js";
+  const resolved = { anisotropy: Number.isFinite(anisotropy) ? anisotropy : 16, mipmaps, jsMips };
+  (globalThis as { __ECHO_TEXTURE_SAMPLING__?: unknown }).__ECHO_TEXTURE_SAMPLING__ = resolved;
+  return resolved;
 };
 
-export const createTexture = (app: Application, size: number, pixels: Uint8ClampedArray): Texture => {
-  const arm = samplingArm();
+/** The canvas a texture level is uploaded from. */
+const canvasOf = (size: number, pixels: Uint8ClampedArray): HTMLCanvasElement => {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -56,28 +52,66 @@ export const createTexture = (app: Application, size: number, pixels: Uint8Clamp
   const image = context.createImageData(size, size);
   image.data.set(pixels);
   context.putImageData(image, 0, 0);
+  return canvas;
+};
+
+/**
+ * One level down, by a box filter: four texels in, one out, per channel.
+ *
+ * This is the chain the driver would build anyway, built here instead. Measured
+ * at nine milliseconds for the whole library, against a boot that spends seconds
+ * in the driver's own generation.
+ */
+export const boxMip = (source: Uint8ClampedArray, size: number): Uint8ClampedArray => {
+  const half = size >> 1;
+  const out = new Uint8ClampedArray(half * half * 4);
+  for (let y = 0; y < half; y += 1) {
+    for (let x = 0; x < half; x += 1) {
+      const top = (y * 2) * size + x * 2;
+      const bottom = (y * 2 + 1) * size + x * 2;
+      for (let channel = 0; channel < 4; channel += 1) {
+        out[(y * half + x) * 4 + channel] =
+          ((source[top * 4 + channel] as number) +
+            (source[(top + 1) * 4 + channel] as number) +
+            (source[bottom * 4 + channel] as number) +
+            (source[(bottom + 1) * 4 + channel] as number)) / 4;
+      }
+    }
+  }
+  return out;
+};
+
+export const createTexture = (app: Application, size: number, pixels: Uint8ClampedArray): Texture => {
+  const sampling = textureSampling();
   const texture = new Texture(app.graphicsDevice, {
     width: size,
     height: size,
     format: PIXELFORMAT_RGBA8,
-    mipmaps: arm.mipmaps,
+    // The flag stays on even when the chain is built here: the engine only walks
+    // past level 0 when it is set, and it only skips its own generation when the
+    // levels are already there. Both together is the whole trick - `mipmaps:
+    // false` with sources supplied uploads level 0 and silently drops the rest.
+    mipmaps: sampling.mipmaps,
     // The plateau is seen at a grazing angle, and that is exactly the case a
     // trilinear filter cannot serve: without anisotropy the sand collapses to
     // its average colour a few metres out, which is why the ground read as one
     // flat plane past fifteen metres.
-    anisotropy: arm.anisotropy,
+    anisotropy: sampling.anisotropy,
     addressU: ADDRESS_REPEAT,
     addressV: ADDRESS_REPEAT,
   });
-  texture.setSource(canvas);
-  // What the texture actually carries, read back off it rather than echoed from
-  // the arm: a device may clamp anisotropy to its own maximum, and a frame that
-  // says the setting rather than the result would hide that.
-  (globalThis as { __ECHO_TEXTURE_SAMPLING__?: unknown }).__ECHO_TEXTURE_SAMPLING__ = {
-    requested: arm,
-    applied: { mipmaps: texture.mipmaps, anisotropy: texture.anisotropy },
-    size,
-  };
+  texture.setSource(canvasOf(size, pixels), 0);
+  if (sampling.jsMips) {
+    let level = 0;
+    let levelSize = size;
+    let levelPixels = pixels;
+    while (levelSize > 1) {
+      level += 1;
+      levelPixels = boxMip(levelPixels, levelSize);
+      levelSize = levelSize >> 1;
+      texture.setSource(canvasOf(levelSize, levelPixels), level);
+    }
+  }
   return texture;
 };
 

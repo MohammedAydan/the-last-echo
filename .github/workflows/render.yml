@@ -372,7 +372,7 @@ jobs:
           # 26.5 s of a 34.5 s boot and this is the experiment that says whether
           # the device is paying for filtered mip chains.
           pnpm shots -- --from 0 --to 0 --post 0 --prefix sampling-default 2>&1 | tee reports/capture-sampling-default.txt
-          for arm in "aniso=1:aniso1" "mipmaps=0:nomip" "aniso=1&mipmaps=0:both"; do
+          for arm in "aniso=1:aniso1" "mipmaps=0:nomip" "aniso=1&mipmaps=0:both" "mips=js:jsmips"; do
             query="${arm%%:*}"
             name="${arm##*:}"
             pnpm shots -- --from 0 --to 0 --post 0 --query "$query" --prefix "sampling-$name" \
