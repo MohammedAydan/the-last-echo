@@ -24,7 +24,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/generator_small.glb",
-        "sha256": "ee3ea61c6817fc63d86739b91584f4a297ebde56d993ba923c095fc60b9e6425"
+        "sha256": "36b2e1eb4ba66bc0826bb18fbcdc11dc55ba880d0196380ac3bc2fcf8f375a5a"
       }
     },
     {
@@ -48,7 +48,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/recorder_case.glb",
-        "sha256": "13dcb206bc159c1c489ecf6606baee3e0191a992b40f75680450944795a6045e"
+        "sha256": "0712a8a12b77a3b9acdf0681b8fb8c28e4ab8a3c735c1e11fc1a11258f1c8c56"
       }
     },
     {
@@ -110,7 +110,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/boulder_01.glb",
-        "sha256": "7fea06f80ccc055493b358a34fbe588197536a550c094bb12ead4677ebb81e2d"
+        "sha256": "66f401b01b118222fec87a5a508e6fa46d7b9ab09fd7976c9a64ea4931c49baa"
       }
     },
     {
@@ -142,7 +142,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_sand_rocks_small_01.glb",
-        "sha256": "6a632ac55a894c622dec0a232111618717e13ef0861c0b897e9a746d20404f75"
+        "sha256": "873d16b5d2f6342f4baeac4c8643094ff6e786bccb206f0e263c334725cfb2b4"
       }
     },
     {
@@ -181,7 +181,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dead_tree_trunk.glb",
-        "sha256": "1932447496bd6fbba3a1b111c3fe476e9521965a838aca9526903576aa97ff63"
+        "sha256": "5fa31adf6a21c0059c37c00a54d70edf85ea9e90fffe7a46b7196f357911b8fb"
       }
     },
     {
@@ -615,7 +615,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crate_wooden_large.glb",
-        "sha256": "5a6751f9ea731f80c95b7259559cd309dcaa521cd31c9badee6e47eee787d757"
+        "sha256": "f683db47551abbdf9af1b696cead884c54eb678106616b5e4f3d28fa6844b3af"
       }
     },
     {
@@ -654,7 +654,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crate_wooden_small.glb",
-        "sha256": "11ac36ded02cf8966cdc72a8f97b9fca1f7cae489fa8fe77616e1eac4a3c9bf8"
+        "sha256": "d7150cfb78d676ef9c1be89853886e36eab0be83298d3bea6391e4b3b77deb58"
       }
     },
     {
@@ -687,7 +687,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crate_military.glb",
-        "sha256": "0fd04b9028321195b2b184e90d3d5c59dde4c50e4eede859f80e410da3325b7b"
+        "sha256": "94705ef93cb905fc8b15df94f101cd144417ccd18e7fedcba57072f38e915349"
       }
     },
     {
@@ -724,7 +724,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/barrel_steel.glb",
-        "sha256": "56bd95bf9e0c1e137eb9487a26d50133ee14a116aaf3e05a9ef423cdb0e34c3f"
+        "sha256": "95dc36835da58b46117d24cd286efb4bfb6192e860793ce5314cefcc462a8fc5"
       }
     },
     {
@@ -757,7 +757,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/barrel_wooden.glb",
-        "sha256": "31bbb04f8ba83303b9647c552642fd7d4e6b7483bd30d8dd83072faac0ad47e7"
+        "sha256": "5b026f1cdd128c78560fbcfc99aa9780b0f332b6fe2e45b27db50a8b2cbd0ec2"
       }
     },
     {
@@ -790,7 +790,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/chest_wooden.glb",
-        "sha256": "d0e7d690db25045eaf60cac66d31b63f95fdf2e64d86c4c1bc47a14a2d7a7f00"
+        "sha256": "183f56f4edf7c9cc787d504aa2718173ebecd436d36c15455fd92136dda7edaf"
       }
     },
     {
@@ -823,7 +823,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/ladder_wooden_long.glb",
-        "sha256": "6fb92660f457fd6a5444b3b60d3fd4f9484305753d75327c40879fc7f4a62c11"
+        "sha256": "c3043bb06ebf731a4caca553455323075c0b75565223331c233f5f0872d3749d"
       },
       "boundsParts": [
         {
@@ -900,7 +900,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/plank_board.glb",
-        "sha256": "7fe543b5d5908c421b7aba23e4a6a491794fcd47afe95158dc7d29858eefdb65"
+        "sha256": "15045de0268f3abaa603a709ee64d2dbe08648f6945aacaec04c21e611b5bdec"
       }
     },
     {
@@ -925,7 +925,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/table_field.glb",
-        "sha256": "bd5aa3bc777cf7d04ef543190a563666087c3678dd3d348b811a6f82bf10e90f"
+        "sha256": "cf852f25dfd865d1dc9c34193ba7c9bda8102ddf15c7cf7803fd1d143f180629"
       }
     },
     {
@@ -950,7 +950,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tool_trowel.glb",
-        "sha256": "9074b64ae06c037a821e7d4a103c0a2c8102d6e30e02199ee90353431cf1ffb7"
+        "sha256": "4f396c5a1539c343489a7e7a8977817933fbb147bfe13ba192a2b42415e62ef0"
       }
     },
     {
@@ -989,7 +989,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tool_spade.glb",
-        "sha256": "9f277b38b3d69f554e6090deb8ad670fa3cc6d3256537c4a0fe4259d30c523c7"
+        "sha256": "85f3e134e7aa79952d3ce3b7f33ddd6b40bb7528f272cfc3484749b5423ec1da"
       },
       "boundsParts": [
         {
@@ -1066,7 +1066,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tool_pickaxe.glb",
-        "sha256": "ae9a3f9d0fdcbee1b0ec5c0d4851e4519079eaa00db6fb9dd3104e5d0165395a"
+        "sha256": "aa3cb01265c429872379a666c861912d835709800e91c496aef630c6300f1fdd"
       },
       "boundsParts": [
         {
@@ -1143,7 +1143,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tool_hammer.glb",
-        "sha256": "3374583c811100e47551805d5a57545b71c7b989ae9f680eea933e077dc1f675"
+        "sha256": "b53ae015029ea57a45e709a2dbe6bce0f29e78f5dceac4a5ed535a18ded4b8d1"
       }
     },
     {
@@ -1168,7 +1168,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tool_mallet.glb",
-        "sha256": "b5c3b58e227d504e3bbebfaea0aeda8ad5e2178849468b23dad3c85969cd661e"
+        "sha256": "39a911710c106faf59cf740a5bc81b52c9727ae20a386dcdba812c4e63524165"
       }
     },
     {
@@ -1207,7 +1207,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/bucket_wooden.glb",
-        "sha256": "9558f9efcfb67221a07955a56a6b29165479ea04f4e6c01e0c2f9463facc4080"
+        "sha256": "a83eda480d720a463e305311ffcf7e32285fff0b5a9f49b312ad37da3b62fcd3"
       },
       "boundsParts": [
         {
@@ -1272,7 +1272,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/can_watering.glb",
-        "sha256": "dd508356c7ee406794839d8999accafd04a4f53b61eb5ac28cee7adacb48aa3a"
+        "sha256": "f2c30caca2d06b2db0337855cf8e79f78053a405d0c82f9ce85e8ace45139b40"
       }
     },
     {
@@ -1309,7 +1309,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/lamp_oil.glb",
-        "sha256": "44446d1fc76d651f3cbda522387725f5537af8631ddb7fdd2d3cdbe2871e6efd"
+        "sha256": "cc48fbac3b074b72e5ca3b83a205a2c5e083033277c8649b34be1a1d1786711f"
       }
     },
     {
@@ -1341,7 +1341,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/lantern_metal.glb",
-        "sha256": "8e374ed4eeb334ddf7fe70f37cefaaeeb81541ff30b568ad99a1cd594b1267ad"
+        "sha256": "c841c90d29de92c3f5d85388e9792027b6b0022461e79d522b8b0c85dcb6197f"
       }
     },
     {
@@ -1373,7 +1373,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/lantern_wooden.glb",
-        "sha256": "1df92aa0aeef86f13a5d15bd330cc323cdec6eab2a2a7daa58d89f9b7de72aab"
+        "sha256": "ee37991df48749c738427b2c9e53049392763414afcf363acd973083ec515920"
       }
     },
     {
@@ -1405,7 +1405,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/pottery_vase.glb",
-        "sha256": "fd6fe5beeb9f9e2b2c2e89d7530b932f42426e28e1839b3dbca54f30c98f8bec"
+        "sha256": "191c3c7e09d0a2ebe216a3da1b40d5461dd013f61919a6eb64ce74d737f54158"
       }
     },
     {
@@ -1442,7 +1442,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/pottery_jug.glb",
-        "sha256": "15e50c46442db78e51c74441d8e0d6d1140494270c2595a480e134fdee363a1c"
+        "sha256": "299482e50b9570f5b3cbf4bd54abacfad95e139bfc80553890136ce7998d9874"
       }
     },
     {
@@ -1474,7 +1474,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/board_chalkboard.glb",
-        "sha256": "6e04e8a9a6cfc2492049a0014c7c0bcb22ff7d1cbbbe3c1f819c053c7a1a30a7"
+        "sha256": "a0092e73f193dde964327f1d7529255876882ee656e0f8cc6e70dc58f1335311"
       }
     },
     {
@@ -1511,7 +1511,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_sandstone.glb",
-        "sha256": "efda9caf7a94df275b365b0eca8f72a95f6b869557aff194b92dd38e1db4efae"
+        "sha256": "4db324b9793852cd179efe6bb7fb45375fd9c8d9dccd5da9b3a899c1a4ecd406"
       }
     },
     {
@@ -1548,7 +1548,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/stone_firepit.glb",
-        "sha256": "bb471e9807172ea860e2c8bc788d7872948af16f17a2b46850cd025e5859ad4d"
+        "sha256": "5c653444024d1511cf94808a2e075babdffae09e417473d2a3db5193b20a8532"
       }
     },
     {
@@ -1572,7 +1572,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/rope_coir.glb",
-        "sha256": "0d324c9f536a459115add6582ce8bf081f6c45a7c68040ffc0d95cc7fa5bd0a1"
+        "sha256": "59329a4adec6924ce092ef300761600b4e37b87cd3a3acc5dc35285f3e8ca250"
       }
     },
     {
@@ -1596,7 +1596,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/terracotta_clay.glb",
-        "sha256": "533e6b07967033fb22b30d8c34faf704f75cc4aa13f49faf3b73c9e5fdf24c74"
+        "sha256": "7186b19c2c3ca0a10890fe53400fda31506e71509444bb2a8e8f8b86cf2f2376"
       }
     },
     {
@@ -1656,7 +1656,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/sand_desert.glb",
-        "sha256": "44e7ff8b57880e5e0cb44bfed44c7cb88ce795a823fc7106d32d29ad428e969a"
+        "sha256": "4ada6a9e009e9060a6aabf2865cacc206c5fc3c7e9781b3b3cfae12e97b0be81"
       }
     },
     {
@@ -1680,7 +1680,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/sand_excavated.glb",
-        "sha256": "6b1b69e76f6dd65788c66fd0976bb95d93e452d3369ee9b70f2101c14d5a88d6"
+        "sha256": "fff4f9c808db4b247a7ff53eb7445c7bd1a19efdccf79536aca4b68518a3f260"
       }
     },
     {
@@ -1704,7 +1704,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/mudbrick_wall.glb",
-        "sha256": "ab6bb4e5504c80b1c565951b3e7c23fcb19db8abc4f30af8e0e3c69787b2b40f"
+        "sha256": "fcca5106332660c488ad31f8700c0a6150b845ccaff3a3b35ed63123a43101e9"
       }
     },
     {
@@ -1728,7 +1728,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/limestone_block.glb",
-        "sha256": "c4863481c4b7a890c62d87f2d934e1467a11d96063a8d1ab4cbd4b412ea1c210"
+        "sha256": "53ac10b0cbb1d8f4e374aef11020d4b1d33216f6ae73e1a65a88276a516aef20"
       }
     },
     {
@@ -1752,7 +1752,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/timber_weathered.glb",
-        "sha256": "0f12290934df63d16adc22d9e8aaa47e3740da02c90554c21816c6c27cc061ca"
+        "sha256": "64a0326c646c4dc9c09621bb4b5594361f10af54606ba86598c57edd2b2c5249"
       }
     },
     {
@@ -1776,7 +1776,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/fabric_canvas.glb",
-        "sha256": "be7dd30b4b57c790df514adbce97dc702fa273f8f3aedbd764deec269aede9d4"
+        "sha256": "cd6de0ce7bf6e964b3a0b2f472542c9cee4db715a6b34efb52aaf42916875b5c"
       }
     },
     {
@@ -1800,7 +1800,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/fabric_tarp.glb",
-        "sha256": "fbebee52b455adde6e47105234ae5366f05363df6b02ded0ca1a2fef833b7bb0"
+        "sha256": "7bb138b1319b4df27e0f3d5529e98323f4cecc56157b81f37137b59125d71301"
       }
     },
     {
@@ -1824,7 +1824,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/steel_rusty.glb",
-        "sha256": "e88dd6233fd98de1df65134e33e4b5c6487d17ac2d03dfa90fe4c42c0dab40da"
+        "sha256": "498276bfb67620ff965b5662bc155c5e4382c0dc3ab5b7e04294145f3f06143a"
       }
     },
     {
@@ -1856,7 +1856,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/ladder_wooden_long_01.glb",
-        "sha256": "f6fbb67bae34f237a103eb5597e560ae29ee5195858f06047bc85c9da05417ff"
+        "sha256": "bf2848e5176c87054ea65969198efcc8474789e7edd6ddb1664dfada9584b669"
       },
       "boundsParts": [
         {
@@ -1954,7 +1954,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/ladder_leaning_01.glb",
-        "sha256": "4fe692eb30a9061f8b41c2d2e98113f39cfd4a7c4b04148c37489a6a8615a9de"
+        "sha256": "72b207b1ff0cc138fff7702f3a1ce59a064c761598439b1bc2106e02e06d3638"
       },
       "boundsParts": [
         {
@@ -2088,7 +2088,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/scaffold_timber_01.glb",
-        "sha256": "fa526371e4b896a838c5a1a1a1d5b7aeaa2937c456c1da095c7a1e382629690e"
+        "sha256": "634265fb5776ac74a8b9537d7d85a9a69f78517e333a9c1000567e8bdfd21261"
       }
     },
     {
@@ -3693,7 +3693,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_boulder_01.glb",
-        "sha256": "5985453ad5cebe35c8e25100835dcba5816132ccf7f1ecc3dc2bb2d7e3c3caa8"
+        "sha256": "cbe48d071b06529c4253bf4964a61dade6a7239fef622ca55ab46e272bbe6cd1"
       }
     },
     {
@@ -3725,7 +3725,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/temple_dendur.glb",
-        "sha256": "9bb83850462aa7af3cc864a3d026919286748a09f7e7fb0494500f2f2cd6a7a2"
+        "sha256": "cf804e7a8611e1b6b40e0bb8f32b48c6b4ea2e0b2ac43d6226bfaa47e2dc1f78"
       }
     },
     {
@@ -3751,7 +3751,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_yuny_renenutet.glb",
-        "sha256": "31b95a0b740869b304386bd6bdd2978f5bcbabcf7f8a83b7595233609df3c588"
+        "sha256": "8eb0530dbe1b460f6a4d72b91726897f3df0e7d1aaf85080853a31a496b39786"
       }
     },
     {
@@ -3790,7 +3790,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crowbar_01.glb",
-        "sha256": "9694c62e3c36077060fac45c9c4524c0e9a9a06e559b9cbf34e2b17353454f90"
+        "sha256": "dfbe2bde3d22e956bf7982e3d79ff9d0829e1fcbae8338f1a3eaec302bb5aad1"
       }
     },
     {
@@ -3827,7 +3827,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/folding_01.glb",
-        "sha256": "247d24324dfd0dc51d625b808b580eaaa1bbee1de96871bc455e7f68d31d6e5e"
+        "sha256": "7b06250f0b602e5087e48c7007280f1f74178bfd0103249a6b4e1760cb302173"
       }
     },
     {
@@ -3864,7 +3864,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/metal_01.glb",
-        "sha256": "2f82ff5a047188a8c3af59397c04d7828d6f9d7f4af75eadfea0e4cb2398becd"
+        "sha256": "d8477aa19e221e7dbcc96c76689d97eb29bfa2de2905996ff0020deae57bbb60"
       }
     },
     {
@@ -3896,7 +3896,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/pier_01.glb",
-        "sha256": "b880c79371ca6f56b889cbf97f102dbd0124254d51804a91bb73381bdfda83ea"
+        "sha256": "aa2a96bcd6c775afda7ff0fd496bc47bebdff06d4cf442f1f5e600b95f8e5bc1"
       }
     },
     {
@@ -3928,7 +3928,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/iron_01.glb",
-        "sha256": "dba4c1cdf028be5e649e1b89564fb26095ea5872f59b4faf831f94cc29e3f451"
+        "sha256": "cd07057d5f2b9f66a1d7b7a88ee401b666f440837b967c52c588ebe749453d30"
       }
     },
     {
@@ -3961,7 +3961,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/brass_01.glb",
-        "sha256": "054b2910a4be8f77632c0c60764325de72574f16c96e573be5a6eb9c402222c3"
+        "sha256": "1d84cab56b16efe80559fbf7bef2e05efa7a7f1849987880abe1acf79ac24018"
       }
     },
     {
@@ -4000,7 +4000,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/wicker_02.glb",
-        "sha256": "f5ef56677cc8cf73f5a202527ad8f6973561034dff6adb4e874c611edc7d4082"
+        "sha256": "ca9bfc90f7626072e011cf2372bf2c1e57e9e39e84dd86de6b5940f086610608"
       }
     },
     {
@@ -4037,7 +4037,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/wicker_03.glb",
-        "sha256": "ff5a54b53f4c5b3f44fef81256b95ac3c2311bf41a5ff6fad1eb9404e18e71be"
+        "sha256": "c51462976b18de558a50d507a98f3b0cd6735faa725419ce16d3ee7e5eaa9d6d"
       }
     },
     {
@@ -4074,7 +4074,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/wooden_broom_01.glb",
-        "sha256": "502839e3708f43c17b7fcf8d50c1c873e366c69b36f9538d1b7df46b7f82874a"
+        "sha256": "32bf6db7f78ec9dc2ea14b6c18b6ef1bf2d794cd3087e89e34469e570384084a"
       }
     },
     {
@@ -4113,7 +4113,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/wooden_02.glb",
-        "sha256": "e78e38f4b598bddef1f63d2ed861ce85add9bfb50ac5315e7c432b1cac86ec35"
+        "sha256": "fb2d9dccef5f83843f9993d98756dd312aadbe722483bc5d2fc96118a5a5df46"
       },
       "boundsParts": [
         {
@@ -4176,7 +4176,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/wooden_04.glb",
-        "sha256": "89beda67fd1e8f669f527a2ebb41839e23e34b56c23cd24c48030bc8f39e98e6"
+        "sha256": "77744790a09553dcc498ef1dd638e5b6cdfda9a8b0e1b652d2f4085e097cb877"
       },
       "boundsParts": [
         {
@@ -4264,7 +4264,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sarcophagus_harkhebit.glb",
-        "sha256": "686479a0f8eaa230389dc26620ddffdaffcca7023ba2018c50e699273ef57f9d"
+        "sha256": "eb47840e64e2baf3762d4f18e2c8b2bfc78d77abce54df50f0305d525926f8b1"
       }
     },
     {
@@ -4301,7 +4301,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_horus_falcon.glb",
-        "sha256": "cec832f2728efc2f4a79b65afd6687e1bb69303bf6b186fb050835d3784236b1"
+        "sha256": "9063c178144c24d40ab4eff68b20c9ac01f4affeacc8381883918d9aeb51e9de"
       }
     },
     {
@@ -4327,7 +4327,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_barley.glb",
-        "sha256": "dda78c178a9bc9b140713550d3f24072160d593f635221ff76ba1d2b8ea65633"
+        "sha256": "8a353b0d075f7e1dc9a50ac98c4a75c25e72ab75831bc5cf4cd203c697256ee8"
       }
     },
     {
@@ -4364,7 +4364,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_khonsu.glb",
-        "sha256": "c1bc296873953fa6c334a39ae0c1caab57ea2c959823cbbdc49515b219ce8ae0"
+        "sha256": "a314c29b81558388c48b509d0b59d5b2c0492fd12606fbe6adc8374f26c0e887"
       }
     },
     {
@@ -4401,7 +4401,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_ra_horakhty.glb",
-        "sha256": "9f0ba1172c40c13106175f284a3e2429ee76e060d2a2e87c1d293862176ee58b"
+        "sha256": "1f20ed8adb0c412d792dac2dbddfbc97fd931317e542b4b41d1428b13e6223d6"
       }
     },
     {
@@ -4438,7 +4438,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_hapi_scribe.glb",
-        "sha256": "7b4bac81b4c599d8ebe06d420e9ccc2892c91526cc49f48e00d9b6bbc5cc8b60"
+        "sha256": "26d5a2e0f85257d62944731b30fbc1a5cbe3afe461b4bbd2f8d15655880ac4d9"
       }
     },
     {
@@ -4475,7 +4475,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_thutmose_iii.glb",
-        "sha256": "a1b1b64299a78ef66722ae7766a0d41e61410c59b31f72e2131b0a0811664041"
+        "sha256": "f114622952e21fa3b8e2964053717327920aa7649d5f3f73883b9c127c7e3ef6"
       }
     },
     {
@@ -4512,7 +4512,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_pen_menkh.glb",
-        "sha256": "2f147a76ad55485c159529874c7bcba292a808edcd95cefc48ba41ca93904e67"
+        "sha256": "8ac49431ffea3ce7909cdfaf3490ef8ea89b8899a770b115e8d0bdc51ebcbba2"
       }
     },
     {
@@ -4549,7 +4549,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_amun_ra.glb",
-        "sha256": "d8b52d4f1673fcb789af2d5fe443a3fe28579944adca576b412defcbe21ad43a"
+        "sha256": "de87dcd817082e4878a597a6287885d54c45e67e312cdedfa1a772dd9660d40e"
       }
     },
     {
@@ -4586,7 +4586,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_ramesses_ii.glb",
-        "sha256": "f53255e49af35b3abb53318e62261bf95fe4b850edbf1c6a2b2e26b9d773fa3d"
+        "sha256": "4e543776d68af4caa7dc9dcf7e4760b7ee6b50d9e1f178a4b392d029108e0231"
       }
     },
     {
@@ -4623,7 +4623,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/bush_quiver_01.glb",
-        "sha256": "3047da3dd67043208d2000b9057ccd952f4ae2ba176806d173ffe46dbf6a0584"
+        "sha256": "7d88ad930f0f34e4c2bface797989f51a7b5382342cd95f5a398de29f8888c86"
       }
     },
     {
@@ -4649,7 +4649,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_bark_debris_01.glb",
-        "sha256": "c02ddb3bf1c20bf01340905a3d9f58f5e6ed4883f309a35b3cddafb968416142"
+        "sha256": "785227f28b7b4c2075647a1d1e9678c3f50c05d4cacd6c97a85e075d1c604090"
       }
     },
     {
@@ -4686,7 +4686,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_cheiridopsis_succulent.glb",
-        "sha256": "afac8fc93e6d208786393c3f223c9c59f8ff30dbe7595b4e89b1190746c13b07"
+        "sha256": "da98642ae045ae68859f7c41f3a0ec361d0019f902319cff8654995db8563a5d"
       }
     },
     {
@@ -4723,7 +4723,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dead_quiver_branch_02.glb",
-        "sha256": "16f8c5821747eeff4a92cc94da202da76ef917bb24d407fa6fdfeaa942dc00b9"
+        "sha256": "ee67f9bc82ccd524304a34761336191180f62d3ea831803cd8d4d3f4841e5e70"
       }
     },
     {
@@ -4760,7 +4760,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dead_quiver_trunk.glb",
-        "sha256": "ab510063f55577cdcfb074a9fbc4cb5f2b36a8167048ecc003665bbc00125772"
+        "sha256": "387ecf017e679120acbc7f049c640f8e9e2503cfcf7b50f24a82abb14f9c5fe1"
       }
     },
     {
@@ -4792,7 +4792,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dead_tree_trunk_02.glb",
-        "sha256": "62149dbf051dd65087b2a8c0f4f30ad38365965b581096af33d876d4bb3d34b2"
+        "sha256": "fe97383a26f7f7d54d15c6b91de7edfa8b5a35fd0528c77458343955f6c956da"
       }
     },
     {
@@ -4818,7 +4818,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dry_branches_medium_01.glb",
-        "sha256": "501af69dba38f4e080abddc627a76468fafa51df0447378baa595a43594551f5"
+        "sha256": "c03d98d406e578e5077ff3d503ccd09955948e5db5bec7863552a078e8acafbd"
       }
     },
     {
@@ -4855,7 +4855,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_dry_quiver_leaf.glb",
-        "sha256": "bc9223b1015210533680dbc5c129c7b1c565bf9e164fb58f49761c6cfc6a7645"
+        "sha256": "bcd8c5be9e9bc0f522126b41c5c0a9cbce647ba1f1b889dbf7fd4fd79063724a"
       }
     },
     {
@@ -4892,7 +4892,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_grass_medium_02.glb",
-        "sha256": "d727d6c1f95a9819e288a25d9d26f98d94d6973899263e542335d6caf182356c"
+        "sha256": "40ba15b98d20c385bbd39bdaa6ef0f5e412466cb55762629b57aa714e85457ba"
       }
     },
     {
@@ -4929,7 +4929,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_othonna_cerarioides.glb",
-        "sha256": "2f922b70c221140aa3a08c66aab934e3f679b367dfc6ad27f88593fee5eaed42"
+        "sha256": "16c1efc0337b012d70310a2a207de8b177c12b63f579915407155a77e74ce4cf"
       }
     },
     {
@@ -4966,7 +4966,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_root_cluster_01.glb",
-        "sha256": "20a46c3cee140e2b8c7f9fa65f61e88a62c095c7b7b46092057dad658c867d51"
+        "sha256": "178c167e42fc8967ec96744b7d6355ed9891878f39d5d067f18ef83ad07026af"
       }
     },
     {
@@ -5003,7 +5003,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_root_cluster_02.glb",
-        "sha256": "51dd8e15b01184e0af34b5bbc8db57c8aa8c0a91017df537e54242cb0798bca3"
+        "sha256": "be0954dd5663691772946cef527cec96b59b90a0430b2c9006107b06f202d5a8"
       }
     },
     {
@@ -5040,7 +5040,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_searsia_lucida.glb",
-        "sha256": "5abd84b684cf717b5b19dc68b6e52d7fc482614e175a5975b5c85571c62d624e"
+        "sha256": "fb46a45604b425d6e45f00902ddc14f0600d9f3641945a1bdfd64739390ef378"
       }
     },
     {
@@ -5077,7 +5077,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_single_root.glb",
-        "sha256": "07894b27b720b07b182a2241e4b3709a23a78a5d888efaa00f1c004f5b37f8ef"
+        "sha256": "b47bb390c9dd0be2524b399fd577851280c3a7327f2e3b52dae6fa73f842c5a5"
       }
     },
     {
@@ -5114,7 +5114,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_tree_stump_01.glb",
-        "sha256": "db8ae33f389c8db5ad043c90bc6ea260ff2f3697e777d17b103a45638e552238"
+        "sha256": "7d70e73ed2ea3b88c4bca4ecfcb27a2334dd7435b94e00a0be9283543bcbbbd0"
       }
     },
     {
@@ -5151,7 +5151,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_tree_stump_02.glb",
-        "sha256": "df899172998297d77d7f83270760d367c918bc81ff05e3750049fec2c7ca67a1"
+        "sha256": "85d337dffdea329b2e86a92e35b0996d0ec398f8a05e02a0535a2721059a570f"
       }
     },
     {
@@ -5188,7 +5188,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/veg_wild_rooibos_bush.glb",
-        "sha256": "b0579a299c67ce1121dc28d300434c9f2cd534b6a53a39c019cd2bd251b2fc41"
+        "sha256": "982221c4ccc735a3df9da6e2ba0db7d2354966aac85eac993b5b7380b540bbb3"
       }
     },
     {
@@ -5225,7 +5225,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/thoth.glb",
-        "sha256": "8049e24a255a30346932ebf07b22b1cf6a3808a120da53dd588971fd2ac98ce1"
+        "sha256": "2ccdff06d0d50dfc0bb5fc857a3c959de4538153af1224be352c1d22e635c8dc"
       }
     },
     {
@@ -5262,7 +5262,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/osiris.glb",
-        "sha256": "33fa635b6af92281af6d345c9bb205cf0a43b9565a4ebe4b37ab5a6b4a61daed"
+        "sha256": "5c7e939c7e0b38cff9c8f85a90b437e28c3a580347d57ea1505c50c5c883afd2"
       }
     },
     {
@@ -5299,7 +5299,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/brooklyn_woman.glb",
-        "sha256": "13d4c5205030ee7d78ff5fc8cf79ec36d492064c92892fa55db3ad66944d9c33"
+        "sha256": "9763387d2293ec1c567eeed083e63e7c0037330d949ed138b925c0b77df56bd8"
       }
     },
     {
@@ -5336,7 +5336,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/anubis.glb",
-        "sha256": "19ef022bba2c844c2d64cb3f49651ae2b75526de3cbaaf934fa030151f95e06d"
+        "sha256": "d0b7947b2207ca5d7139a0ffd64a54bb7fa0ea8a8b67f50486b3edbfd6aff6fb"
       }
     },
     {
@@ -5373,7 +5373,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/anubis_head.glb",
-        "sha256": "af0c5d143a514101b3a16927693c7497449804da6a510c82b5bd583bd18fdd55"
+        "sha256": "fccd6108f766b6aa71d03ab50577145c5d73a49147691d1070688d32be6d2d69"
       }
     },
     {
@@ -5410,7 +5410,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/taweret.glb",
-        "sha256": "539a12f1c519fdfb078bec65541d52d3dab4df6c7445f087b585c0fe42e0d8dd"
+        "sha256": "b37c4a7f3d0a36ac9305b496cf7c2c6f358d8c80cac77b0e83c3c253fe9d7bc5"
       }
     },
     {
@@ -5447,7 +5447,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/isis_bust.glb",
-        "sha256": "480ae55c3cefce5282949baa60f061f103369a82a09c1090e0bae72d6038454c"
+        "sha256": "6fcc5011065704e46729c662fe784cc6946a8143ddfdc4b313a0730bd24a900d"
       }
     },
     {
@@ -5484,7 +5484,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sphinx_hatshepsut.glb",
-        "sha256": "9f33a92b597791d48607c7b821dab2621823c7ee0eacf5026b3f251ba986badb"
+        "sha256": "5c2f9ef3d7a0d92df085cc8f9bc026300eba9dca03813c7bc16c1d6eedf18b4f"
       }
     },
     {
@@ -5520,7 +5520,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_horus.glb",
-        "sha256": "c190e4a320d76f4b812e66f73b84d050e880296fc442c86ecb30f33522a0fdcd"
+        "sha256": "d9e8bcf48b360b1a6b9961ed947e6c87b42c0b2b058ad5e28fe007597e0b4a60"
       }
     },
     {
@@ -5556,7 +5556,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_queen.glb",
-        "sha256": "0835fd8ae426b4b78ca31a17e393d9893415fc2abfc199eeae8e850b27501afe"
+        "sha256": "a263934db14c7d8f64da3b80da14246666fff2c1145ea9677a2f24d2d5d37241"
       }
     },
     {
@@ -5580,7 +5580,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/rock_excavated_soil_wall.glb",
-        "sha256": "bd820dcfc3dbebf6bdde260b46085f70233ae943cad42a42e5f289e2d4ab3681"
+        "sha256": "a27b83af0d459b8d3ddf00817ec60966c8f83c39a3bbee949092d62f775136ec"
       }
     },
     {
@@ -5604,7 +5604,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/rock_cliff_side.glb",
-        "sha256": "6c3123c841888458d47b45a65ffa262745edc99cf6217d692880d6a15b9bba73"
+        "sha256": "652b1d34b01a75f9fdefcedcc8066537b8f090425b15b02eb1d27f9e40b30629"
       }
     },
     {
@@ -5628,7 +5628,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/rock_quarry_wall.glb",
-        "sha256": "e1388f2fff25386dda0d2b12e8e74382a1a2b6ebf3ce03f398a3b4968d1d9f01"
+        "sha256": "18aa17778f8cca149611492e6c340701b5651fabc7355e22c825c003304f6e60"
       }
     },
     {
@@ -5652,7 +5652,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/sand_trampled.glb",
-        "sha256": "7b64f34c17fd392cbc8eef44f4e37bc8dd96f75d00d398171f66ab8e5c8b07cf"
+        "sha256": "4539fd8a94af3e619f4ad1c5905f5071de2f9c34af235d9618d48ec9c0050bd5"
       }
     },
     {
@@ -5676,7 +5676,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/ground_dry_crust.glb",
-        "sha256": "ffb9fcafccb3bb38c0d4ab189255caced074d9c7c12c1bd067bf2ef748ccec7d"
+        "sha256": "8e66e8108cc5cb01c2fc6418423490ee4e7ee256ad79aca77d632171e27e4512"
       }
     },
     {
@@ -5702,7 +5702,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_false_door.glb",
-        "sha256": "a3cffa7eec8ec737873b0a708947a0294ac6738fd0d5149aeb97a8c90de555d1"
+        "sha256": "04fd93fd2df8bf521ec9a48a2b9b547e33ec38ac483a6fa9412731b580c6ccbc"
       }
     },
     {
@@ -5741,7 +5741,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_02.glb",
-        "sha256": "9fabcba9eb005f498c27fc771997bfa054ec8220a7a3b56d9114ddda8e24508b"
+        "sha256": "04e80bc19985f8b580ead5d0d13ea83cb3cf7771111fc67de60a4bbb5e401633"
       }
     },
     {
@@ -5778,7 +5778,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_03.glb",
-        "sha256": "ed7e66aa332a09565753307395a35317892a99f8abf93f2c8c83337e40b38807"
+        "sha256": "d783060d7059a7e0d0b5e82bf75c8c09ed417643872d6c8f8605e219dbae98e9"
       }
     },
     {
@@ -5817,7 +5817,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_04.glb",
-        "sha256": "a7d7e6c0d7c367c84bde148ecc22830438ec54238eb6d03627d013d6314e3d80"
+        "sha256": "f17bca7c01561553adeec844db991df622d18e338bfda7e244f999e9439ebf07"
       }
     },
     {
@@ -5854,7 +5854,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_05.glb",
-        "sha256": "60d200be619637636d125a68ed7c6f2508d0f1885c1e3452ab80c3faf36337a1"
+        "sha256": "b085dffa885cb09e291d0261d6ce3a73c234be0b283bc44984dd48e637572206"
       }
     },
     {
@@ -5891,7 +5891,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulder_06.glb",
-        "sha256": "086545089a3d81de8be2dd2b2cd464f72167c719982936e5773639eec7797d1b"
+        "sha256": "d391877617cf7d8c2feb69253ab7a0fac8e982f8b1304c9ad07bdde4939e9da7"
       }
     },
     {
@@ -5928,7 +5928,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_boulders_01.glb",
-        "sha256": "6dcab16945d3b71a32e52a2133ee91d26c99598721a67ac6137ef68602a7e62b"
+        "sha256": "c150ffa9d80562d7c1b2b5323373e5e778613c4eaab174ac4b1a482332b7771c"
       }
     },
     {
@@ -5965,7 +5965,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_rocks_01.glb",
-        "sha256": "e2ac182ffd9f4faca63de28b0f5fb169bc66a0c3e7bcb17fd15d4341b19ae6b9"
+        "sha256": "554a711a2d95d08e79f786e620621adf0af123a8f3c9d219467a3911b4dec6b8"
       }
     },
     {
@@ -6002,7 +6002,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_stones_01.glb",
-        "sha256": "486dce6e7f11b44e119725c9e44ab8786adfdbac2bf471780271ee5b4ace46f1"
+        "sha256": "7135050abf94ea9e93e4a6e465f4d42076e21b3ef5389053fc0f0d1957b15c7c"
       }
     },
     {
@@ -6039,7 +6039,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_01.glb",
-        "sha256": "4f2281d093cbbf139cdc64b380858b3b8d9b9b5fd8bf03aca6aa75f6af95c5fe"
+        "sha256": "9fe893648785bdadc2d5691b7853c86414b911e165136807df19928f32cabe02"
       }
     },
     {
@@ -6076,7 +6076,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_03.glb",
-        "sha256": "44b4f3a20ffcd53d9aefe8475bf70a1bc9b2e30d012c24d00ae32ad96004e83d"
+        "sha256": "50e65f3c265ed245a8d8afe2e7c9491a8d7c61cfe43cb9899d1e8e9fed714b58"
       }
     },
     {
@@ -6113,7 +6113,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_04.glb",
-        "sha256": "fe0232b33ae95f659caf3cb39d1bf97836359818ae6f5a96131eb9c3678133d3"
+        "sha256": "56e814b9a52d733506d16d19b1ff444491d05f5bac92170bdfe6a580453f316b"
       }
     },
     {
@@ -6150,7 +6150,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_05.glb",
-        "sha256": "e4346ca08ede23c0f2835ee76b706b4b719d705f933fa481669e5929c745abe9"
+        "sha256": "ded952381cf46c0628e5dfce80c36971478618279fc9744a355b2e3c18c97480"
       }
     },
     {
@@ -6187,7 +6187,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_moon_rock_06.glb",
-        "sha256": "c1b300a25cbb7ba68db315fcbf4591a3dc5cbfc28856b15c9cbf51e1f8f785f4"
+        "sha256": "943af4f83cfb6923b105f445fdbb13cdd8cef1d29a280e077ef07253dd71570b"
       }
     },
     {
@@ -6219,7 +6219,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/env/rock_namaqualand_cliff_02.glb",
-        "sha256": "63cca116f75a0d521ebe9b761d31a9cb2cb228bcde522ec475c131f046a467f4"
+        "sha256": "5080447dea9f317d6e559af47724f388d516ff8d4a772a7b14de069ba6c775a2"
       }
     },
     {
@@ -6379,7 +6379,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/relief_hiero_slab.glb",
-        "sha256": "f5ed9b1bf786a5ba6b57d2b289159b812e7768e01b4e98c96c21b73b35de75e2"
+        "sha256": "ffd63c5f9716c7881f7da48cb6961c25fde13d30b67d4dc656ad2466413f2099"
       }
     },
     {
@@ -6404,7 +6404,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/statue_tjairy_hathor.glb",
-        "sha256": "3e9b687f9df3a1aed683906f4db7b6834c07c39d577e61e7326bf679e7a7d750"
+        "sha256": "2614f2b03bae144f6177c16327498bbcb830a1bbd9b5f1c9bb1fb80a2adfe96e"
       }
     },
     {
@@ -6429,7 +6429,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sarcophagus_aset_iri_khites.glb",
-        "sha256": "0ec5be85d750827725dd82382f3adc6c1afb0b8eb20b53c33753faf20475287a"
+        "sha256": "e7e69ce12e98e0e9cb829f33c50195fc6360ae580deb123447f0bc2cd9bc8444"
       }
     },
     {
@@ -6452,7 +6452,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/relief_hiero_wall_a.glb",
-        "sha256": "d62d42d28d9084d58309778d97010b2fac53bb53a0418fa2bd5a77869e17eea4"
+        "sha256": "23bc852c3f0f4be3106713b9e73e9560b033de22df88d47a87ef581a199d6e5e"
       }
     },
     {
@@ -6475,7 +6475,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/relief_hiero_wall_b.glb",
-        "sha256": "a7d9e1cb7604cee66e82bc5a6b7e19369cc505121aec4774482a5334ebe13e03"
+        "sha256": "6c4e38de53eeb151a410b00f2224e2d0ee7a20c5000817aa8a499677b3e4dc38"
       }
     },
     {
@@ -6498,7 +6498,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/relief_hiero_wall_c.glb",
-        "sha256": "87caac80c9157615d94f205ee719056c298f1212a6155c7d8132178530d2c347"
+        "sha256": "c04b78cc942b8d7f3f19fe9b23debf59d99789579fe06a81732e20570d0d4590"
       }
     },
     {
@@ -6585,7 +6585,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/relief_hiero_panel_a.glb",
-        "sha256": "d62d42d28d9084d58309778d97010b2fac53bb53a0418fa2bd5a77869e17eea4"
+        "sha256": "23bc852c3f0f4be3106713b9e73e9560b033de22df88d47a87ef581a199d6e5e"
       }
     },
     {
@@ -6608,7 +6608,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/relief_hiero_panel_b.glb",
-        "sha256": "3d6c4b74b0d0653d769e9fce170cfac5b1a9553c312a6d082633ff1f1331d7a7"
+        "sha256": "7607b31722a904a61797359c042051b6b75db97bc819738a659f67bdea846fbb"
       }
     },
     {
@@ -6631,7 +6631,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/relief_hiero_panel_c.glb",
-        "sha256": "47ce8079c094511fc1899bb75b2ab7a9c6bca14d89c373269438f9b03bee5b70"
+        "sha256": "7b58a295a83cc9eb11c213142e5a65433d5d6c91aa412ae58257a51eed95b9ee"
       }
     },
     {
@@ -6655,7 +6655,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/rock_bedrock_face.glb",
-        "sha256": "3e144e7a04aa0698eb988a8b18d7955a6785f8be8d30b854e36bc07cae3455cb"
+        "sha256": "4777524528041bc5c63eb69fc9a6612efe4a5f23507a2183b69bcd9ea50a8361"
       }
     },
     {
@@ -7431,7 +7431,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/ground_sand_ripples.glb",
-        "sha256": "d062055f723f8e6e809d008bd1d6081448e9416ca1e20ecfa7d842c0a1f087ed"
+        "sha256": "a43fcfff101528892b5e599b027cade43da23acff1f0faf22ebc5e7e2b5103d0"
       }
     },
     {
@@ -7455,7 +7455,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/ground_gravel.glb",
-        "sha256": "de2ac395f8d90fee624d3aa686b05a5b51cb7da9cab8b8c5b611eac3d526a2a1"
+        "sha256": "9b6fb37fa14f3a31aff8bbcd26d51181d82c69269122e13f601b10072c3cd84c"
       }
     },
     {
@@ -7479,7 +7479,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/ground_mud_crust.glb",
-        "sha256": "0b5258f20749c32f3e79f689708658b9569f57844cff54db440cd0c2516e7df7"
+        "sha256": "ef4bf3a9124408716a6ecf96f6dd280df7473fc8dec313d0da6b8a2ca8f6aa2d"
       }
     },
     {
@@ -7503,7 +7503,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/ground_dusty_soil.glb",
-        "sha256": "a725f2971d2546d024fbe3a4c3872a326957da4d44f0800bbe5830b075440720"
+        "sha256": "95b105d9738fb7fbcb75ec7760a5392b415e0cce0fa986d531659c0c0e5a9df3"
       }
     },
     {
@@ -7770,7 +7770,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/crate_military_02.glb",
-        "sha256": "f7f39f3c61e9822096f5994557056fc7d7d470e86795542fb12b56ba82ba08aa"
+        "sha256": "d4484c33b5ad8a68eba365c659014595214af3018c3c0b606957ac55302989e0"
       }
     },
     {
@@ -7963,7 +7963,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/table_small.glb",
-        "sha256": "8b91775660c06b5b44a1091fb7d64ccf068e745e45a47d9c862bc670ec57246d"
+        "sha256": "daae5302f4fc967a8fa0b6f97f98d586db88502db78653f5823ef92dcf6f7acd"
       }
     },
     {
@@ -7999,7 +7999,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tent_bell.glb",
-        "sha256": "2b395c8ef55e1ba951068f35be464a5d49ef45f4050bb78146ecb855d3f5829a"
+        "sha256": "f706a78e52cbbae7079f20a2a366d34ef9a43953ac1cbf394ae5470916ce3723"
       }
     },
     {
@@ -8035,7 +8035,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/basket_woven.glb",
-        "sha256": "788e260f040af4016860dedbbd2ef138e28fae7120bb20c7b27c25375ceff4b6"
+        "sha256": "68ae026de0ce922bbae1637efd3ebebf1c4312279b3dc61a07836350b2cce8cd"
       }
     },
     {
@@ -8071,7 +8071,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/rope_coil_01.glb",
-        "sha256": "26b2497c89e20048536951025fe0830ec31d14f00408f633ea31f1b846ca46b6"
+        "sha256": "c5425b635d02bffd4590e9be6b2f582ba7882a19ce57b12530776e568243cd4d"
       }
     },
     {
@@ -8107,7 +8107,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/tent_safari.glb",
-        "sha256": "98e0eeaa55d84090326b69d802f9ec7d404861653a9f1077815f61052bd88602"
+        "sha256": "89b03a594e68726c20c1c1da260f7be6d3cbdfee7f1269eeaa3551a08c64e19e"
       }
     },
     {
@@ -8131,7 +8131,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/ground_dirt_01.glb",
-        "sha256": "c658919d2b09235035f45a69f14045597fa0a95e5c0017e3f92cb81b2d53dd78"
+        "sha256": "3a2f6840a648608bb4283b4cedf30a337107a31d1564a22e9811c837e46e5b43"
       }
     },
     {
@@ -8155,7 +8155,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/ground_dirt_02.glb",
-        "sha256": "93525cbb3afd3506b80a96fa4400cd0c59c5338cc46ae6f308d08183b0fce6dc"
+        "sha256": "bd2d9ef69009c6181db63c32dfa42c48797f6c9ed188dcbfcb49d8c2aba89a87"
       }
     },
     {
@@ -8179,7 +8179,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/materials/stone_sandstone.glb",
-        "sha256": "7939f0a98c042abb2dfceed2b752ad40a0d2bbe534bf32a3031741ebb4aff802"
+        "sha256": "b75282f8210dc6b20f0234e9d2cff03a31688578bf11edcfcb95015844363646"
       }
     },
     {
@@ -8212,7 +8212,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sandbag_01.glb",
-        "sha256": "c0e08eeba89f58c9595a70097fb473884a9b58f2cb9e8b256aea5b2f56aedbea"
+        "sha256": "2e2ddc8f402027c8500cf045e619e01597db745e7893112ff0de6112b7dda38f"
       }
     },
     {
@@ -8236,7 +8236,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sandbag_02.glb",
-        "sha256": "e8db7bf8caa6639e1753b94cbb532f58e17da663c2011bad841080dfb067cfff"
+        "sha256": "fba7c7f974bc6a19165026ce774c3cf67ee5a5b235ca421030a1d1ea249ed1cd"
       }
     },
     {
@@ -8260,7 +8260,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sandbag_03.glb",
-        "sha256": "41e6503c6aecd7c4261e74179ed12d97372bb2baaa8f6449596a702b868c12a5"
+        "sha256": "e76b0d8b7abeedd328455160c83ef95ea2851f572e5a2dfda3183f9e7de3ccb2"
       }
     },
     {
@@ -8284,7 +8284,7 @@
       ],
       "boundsFrom": {
         "path": "assets/runtime/props/sandbag_04.glb",
-        "sha256": "21e3404d2674956c91c4b40b7b8df36c0b57a4d18ccb4cf314e8358c69dd8557"
+        "sha256": "4a361733f3332e377e1683a2361953f0e32ec8929a0d11a64a7becf991ea2484"
       }
     },
     {
