@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createRelief } from "./relief.js";
 import { createGround, sampleFootprint, type CutSurface, type GroundSample } from "./ground.js";
 
 /** The measured height, or null when the ground has none at all. */
@@ -55,7 +56,13 @@ describe("ground sample", () => {
   it("returns the plateau relief outside every cut", () => {
     const sample = ground(60, 20);
     expect(sample.kind).toBe("plateau");
-    expect(Math.abs(heightOf(sample) ?? Number.NaN)).toBeLessThan(0.5);
+    // Against the field itself, not against a number this test remembers: the
+    // relief is 2.4 m deep at the edge of the pocket now that it carries
+    // landform, and a bound of half a metre was a bound on a field that no
+    // longer exists.
+    const relief = createRelief({ bounds });
+    expect(heightOf(sample) as number).toBeCloseTo(relief(60, 20), 9);
+    expect(Math.abs(heightOf(sample) as number)).toBeLessThan(3);
   });
 
   it("gives the same height as the relief sampler it wraps", () => {

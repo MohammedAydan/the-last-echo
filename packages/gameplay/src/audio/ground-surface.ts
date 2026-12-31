@@ -19,9 +19,9 @@
 import type { SurfaceType } from "./footsteps.js";
 
 /** Every part of the ground the renderer can name. */
-export type GroundKind = "ripples" | "dust" | "gravel";
+export type GroundKind = "ripples" | "dust" | "gravel" | "rock";
 
-export const GROUND_KINDS: readonly GroundKind[] = ["ripples", "dust", "gravel"];
+export const GROUND_KINDS: readonly GroundKind[] = ["ripples", "dust", "gravel", "rock"];
 
 export const SURFACE_FOR_GROUND: Readonly<Record<GroundKind, SurfaceType>> = {
   // The plateau's wind ripples are sand, and so is the camp's trampled dust:
@@ -30,6 +30,10 @@ export const SURFACE_FOR_GROUND: Readonly<Record<GroundKind, SurfaceType>> = {
   ripples: "sand",
   dust: "sand",
   gravel: "gravel",
+  // Bare limestone under a foot. The plateau is exposed rock with a thin sand
+  // cover, and the cover is gone on the rises and along the rim, so a footstep
+  // there is stone rather than sand.
+  rock: "stone",
 };
 
 // There is no `mud` here because no reachable ground kind produces it: the

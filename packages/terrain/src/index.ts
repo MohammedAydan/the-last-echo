@@ -8,12 +8,15 @@
 export { fbm, mod } from "./noise.js";
 export {
   createRelief,
+  PIT_STAIR_NOTCH,
   RELIEF_SPAN,
   RELIEF_WARP,
   type Bounds,
   type Cut,
+  type ReliefNotch,
   type ReliefWorld,
 } from "./relief.js";
+export { createEdgeRidge, EDGE_CREST_INSIDE_METRES, EDGE_INNER_METRES, EDGE_OUTER_METRES, EDGE_RISER, EDGE_TREAD, type EdgeRidgeOptions } from "./ridge.js";
 export { pitFloorHeight } from "./floor.js";
 export {
   buildClipmap,
