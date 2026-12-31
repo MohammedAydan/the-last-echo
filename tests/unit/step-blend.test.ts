@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { stepPlayback } from "@echo/audio-system";
-import { REACHABLE_SURFACES, SURFACES, UNWIRED_SURFACES } from "@echo/gameplay";
+import { FOOTSTEP_SURFACES, REACHABLE_SURFACES, SURFACES, UNWIRED_SURFACES } from "@echo/gameplay";
 
 const base = {
   noise: 0.6,
@@ -44,13 +44,22 @@ describe("the step blend", () => {
     expect(half?.blend?.assetId).not.toBe(half?.assetId);
   });
 
-  it("keeps the pair's power constant as the weight moves", () => {
-    const solo = stepPlayback({ ...base, surface: "sand" })!;
+  it("crossfades the pair with equal power, not linearly", () => {
+    // Each surface's own solo gain is the reference, so the share is exact
+    // whatever the two takes' recorded levels are: only the weighting is under
+    // test here. A linear crossfade gives shares of (1 - w) and w, which is what
+    // dips 3 dB in the middle of an uncorrelated pair.
+    const soloSand = stepPlayback({ ...base, surface: "sand" })!;
+    const soloGravel = stepPlayback({ ...base, surface: "gravel" })!;
     for (const weight of [0.25, 0.5, 0.75]) {
       const mixed = stepPlayback({ ...base, surface: "sand", blend: { surface: "gravel", weight } })!;
-      const primary = 10 ** ((mixed.gainDb - solo.gainDb) / 20);
-      const secondary = 10 ** ((mixed.blend!.gainDb - solo.gainDb) / 20);
-      expect(primary ** 2 + secondary ** 2, `weight ${weight}`).toBeCloseTo(1, 2);
+      const primary = 10 ** ((mixed.gainDb - soloSand.gainDb) / 20);
+      const secondary = 10 ** ((mixed.blend!.gainDb - soloGravel.gainDb) / 20);
+      const theta = (weight * Math.PI) / 2;
+      expect(primary, `primary share at ${weight}`).toBeCloseTo(Math.cos(theta), 3);
+      expect(secondary, `secondary share at ${weight}`).toBeCloseTo(Math.sin(theta), 3);
+      // Equal power: the shares sum to one in power, which a linear pair does not.
+      expect(primary ** 2 + secondary ** 2, `power at ${weight}`).toBeCloseTo(1, 3);
     }
   });
 

@@ -12,6 +12,7 @@ import {
   type SurfaceType,
   type Vec3,
 } from "@echo/shared-contracts";
+import { footstepSurfaceRow } from "@echo/shared-contracts";
 import { distanceGain } from "./attenuation.js";
 import { occlusionCutoffHz, occlusionGain } from "./occlusion.js";
 
@@ -177,7 +178,12 @@ const resolveTake = (
     eventId,
     definition,
     assetId: choice.assetId,
-    gainDb: definition.gainDb + 20 * Math.log10(Math.max(0.05, options.noise)) + 20 * Math.log10(attenuation) + 20 * Math.log10(Math.max(0.001, share)),
+    gainDb:
+      definition.gainDb +
+      footstepSurfaceRow(surface).levelDb +
+      20 * Math.log10(Math.max(0.05, options.noise)) +
+      20 * Math.log10(attenuation) +
+      20 * Math.log10(Math.max(0.001, share)),
     pitchCents: jitter,
   };
 };

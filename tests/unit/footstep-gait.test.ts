@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { stepPlayback, variantsForGait, RUN_NOISE } from "@echo/audio-system";
 import { audioEventDefinition, type SurfaceType } from "@echo/shared-contracts";
+import { REACHABLE_SURFACES } from "@echo/gameplay";
 
-const SURFACES: readonly SurfaceType[] = ["sand", "stone", "wood", "metal", "gravel", "mud", "rubble", "debris", "water"];
+// The surfaces the game can put under a foot. Water, mud and debris have takes
+// and no route, and the level correction throws for them rather than inventing
+// one: a surface that arrives at runtime without a row is a bug worth hearing.
+const SURFACES: readonly SurfaceType[] = REACHABLE_SURFACES;
 
 const play = (surface: SurfaceType, noise: number, strideIndex: number) =>
   stepPlayback({

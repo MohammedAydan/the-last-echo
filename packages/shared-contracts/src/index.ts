@@ -7,5 +7,6 @@ export * from "./cloth-scale.js";
 export * from "./dialogue.js";
 export * from "./story-flags.js";
 export * from "./audio.js";
+export * from "./footstep-surfaces.js";
 export * from "./save.js";
 export * from "./benchmark.js";
