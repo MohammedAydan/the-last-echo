@@ -136,7 +136,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file summary.md
+        run: gh pr comment "${{ github.event.pull_request.number }}" -R "${{ github.repository }}" --body-file summary.md
       - uses: actions/upload-artifact@v4
         with:
           name: ui-frames-summary
