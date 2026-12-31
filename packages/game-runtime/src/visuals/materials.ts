@@ -157,7 +157,7 @@ const flatColour = (name: string, colour: readonly [number, number, number], rou
   material.gloss = 1 - roughness;
   material.specular = new Color(0.02, 0.02, 0.02);
   material.useMetalness = false;
-  material.update();
+  timedUpdate(material);
   return material;
 };
 
@@ -238,7 +238,7 @@ const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor
     material.depthWrite = false;
     material.blendType = 2; // BLEND_NORMAL
   }
-  material.update();
+  timedUpdate(material);
   return material;
 };
 
@@ -308,7 +308,7 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number,
     material.diffuseDetailMapTiling = new Vec2(repeats / GROUND_BAND_RATIO, repeats / GROUND_BAND_RATIO);
     material.diffuseDetailMode = "overlay";
   }
-  material.update();
+  timedUpdate(material);
 };
 
 /**
@@ -666,7 +666,7 @@ export const setGroundWeightMap = (
   material.aoMapTiling = new Vec2(tiling, tiling);
   const offset = groundWeightOffset(centre, boxMetres);
   material.aoMapOffset = new Vec2(offset[0], offset[1]);
-  material.update();
+  timedUpdate(material);
 };
 
 /**
@@ -908,7 +908,7 @@ export const blendGroundSets = (material: StandardMaterial, second: StandardMate
   }
   twoSetMaterials.add(material);
   material.setParameter(TWO_SET_PARAMETER, 1);
-  material.update();
+  timedUpdate(material);
 };
 
 /**
@@ -927,7 +927,7 @@ export const blendGroundSets = (material: StandardMaterial, second: StandardMate
  */
 export const tintAdopted = (material: StandardMaterial, tint: Rgb): void => {
   material.diffuse = new Color(tint[0], tint[1], tint[2]);
-  material.update();
+  timedUpdate(material);
 };
 
 export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined, trim = 0.58): void => {
@@ -999,10 +999,35 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   for (const map of [target.diffuseMap, target.normalMap, target.glossMap]) {
     if (map !== null && map !== undefined) map.anisotropy = 8;
   }
-  target.update();
+  timedUpdate(target);
+};
+
+/**
+ * What `material.update()` costs, counted.
+ *
+ * Updating a material is where the engine decides a shader variant, and on a
+ * device that is the one part of the library build that is neither pixel work
+ * nor an upload. Counted here so a frame can say which of the three it was.
+ */
+const updateStats = { calls: 0, ms: 0 };
+const timedUpdate = (material: StandardMaterial): void => {
+  const started = performance.now();
+  material.update();
+  updateStats.calls += 1;
+  updateStats.ms += performance.now() - started;
+  (globalThis as { __ECHO_MATERIAL_UPDATE__?: typeof updateStats }).__ECHO_MATERIAL_UPDATE__ = updateStats;
 };
 
 export const createMaterialLibrary = (app: Application): MaterialLibrary => {
+  // Where the library's time goes, published as each part finishes. The boot's
+  // own mark says this call costs tens of seconds on a real frame; this says
+  // whether that is the pixel work, the texture objects, or the materials.
+  const started = performance.now();
+  const marks: Record<string, number> = {};
+  const mark = (name: string): void => {
+    marks[name] = Math.round(performance.now() - started);
+    (globalThis as { __ECHO_MATERIAL_MARKS__?: Record<string, number> }).__ECHO_MATERIAL_MARKS__ = marks;
+  };
   const sandDescriptor = materialById("sand");
   const surfaces = {
     farSand: surface(
@@ -1177,6 +1202,15 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
       materialById("accent").channels.roughness,
     ),
   };
+  mark("surfaces");
+  const surfaceCount = Object.keys(surfaces).length;
+  let textureCount = 0;
+  let texturePixels = 0;
+  for (const entry of Object.values(surfaces)) {
+    textureCount += 3;
+    texturePixels += entry.colour.width * entry.colour.height + entry.normal.width * entry.normal.height + entry.gloss.width * entry.gloss.height;
+  }
+  (globalThis as { __ECHO_MATERIAL_COUNTS__?: unknown }).__ECHO_MATERIAL_COUNTS__ = { surfaceCount, textureCount, texturePixels };
 
   // Two detail normals for the whole library, at 256 pixels: grain for particles,
   // fibre for strands. The sand's grain is the one that has to read at 1.7 m.
@@ -1229,10 +1263,10 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   // matte: a gloss on dug earth catches the sky and reads as a varnished table.
   const floorDirt = makeMaterial(null, materialById("floorDirt"), null);
   floorDirt.useMetalness = false;
-  floorDirt.update();
+  timedUpdate(floorDirt);
   const floorDirtSecond = makeMaterial(null, materialById("floorDirtSecond"), null);
   floorDirtSecond.useMetalness = false;
-  floorDirtSecond.update();
+  timedUpdate(floorDirtSecond);
   const contactShadow = makeMaterial(null, materialById("contactShadow"), null);
   // Marks on the ground are not surfaces: a print is a darkening of what is
   // under it, so it is unlit (a lit print would vanish at noon and glow at
@@ -1247,7 +1281,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   footprint.cull = 1; // CULLFACE_NONE
   footprint.diffuseVertexColor = true;
   footprint.useFog = true;
-  footprint.update();
+  timedUpdate(footprint);
   // Dust is lit air, not a surface: warm sand, faint, and it fades by the
   // vertex alpha the layer writes each frame.
   const dust = new StandardMaterial();
@@ -1262,7 +1296,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   dust.cull = 1; // CULLFACE_NONE
   dust.diffuseVertexColor = true;
   dust.useFog = true;
-  dust.update();
+  timedUpdate(dust);
 
   // The valley floor's massing. Dark olive rather than green, because that is
   // what palms average to in a low warm sun, and matte so nothing catches a
@@ -1272,6 +1306,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const track = flatColour("track", [0.235, 0.196, 0.146], 0.88);
 
   const materials = [sand, farSand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust, palmCrown, field, track];
+  mark("materials");
   const textures = [...Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal, entry.gloss]), detail.grain, detail.fibre, detail.sand];
 
   return {
