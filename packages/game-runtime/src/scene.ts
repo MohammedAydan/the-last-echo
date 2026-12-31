@@ -21,7 +21,7 @@ const TONEMAP_NONE_VALUE = 6;
 import type { ResolvedLevel } from "@echo/level-loader";
 import { detectSoftwareRenderer } from "./bench/collector.js";
 import { copyCasters } from "./visuals/shadow-budget.js";
-import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
+import { createMaterialLibrary, type MaterialLibrary, type SurfaceSources } from "./visuals/materials.js";
 import { CLOTH_UV_SCALE, clothUvScalesFor } from "@echo/shared-contracts";
 import { ROCK_SLAB_METRES, createRockMask } from "./visuals/rock-mask.js";
 import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
@@ -264,6 +264,14 @@ export const buildScene = (
   terrainAssets: TerrainAssets | null = null,
   scatterPieces: readonly ScatterPiece[] = [],
   /**
+   * The baked surface maps, when they loaded.
+   *
+   * Empty means generate: the material library still builds every surface from
+   * its fields, which is what the tests and the bake rely on and what a build
+   * with no baked files must do rather than draw untextured ground.
+   */
+  surfaceSources: SurfaceSources = {},
+  /**
    * Where the time went inside the build.
    *
    * Boot already records a mark per stage, and one of those stages is this whole
@@ -371,7 +379,7 @@ export const buildScene = (
   // The sun is not drawn here any more: it is baked into the sky texture, so
   // there is no geometry in front of the sky and no second thing composited
   // over it.
-  const materials = createMaterialLibrary(app);
+  const materials = createMaterialLibrary(app, surfaceSources);
   mark("materials");
   // A library PBR set replaces the procedural one on the surfaces it belongs
   // to, while the geometry, the tiling and the cut holes stay exactly as they

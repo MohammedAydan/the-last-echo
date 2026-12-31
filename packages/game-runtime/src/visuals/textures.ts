@@ -75,6 +75,34 @@ export const createTexture = (app: Application, size: number, pixels: Uint8Clamp
   return texture;
 };
 
+/**
+ * The same texture as `createTexture`, from an image that was already made.
+ *
+ * The settings are copied deliberately rather than shared through a defaults
+ * object: `mipmaps: true` and the 16x anisotropy are what stop the ground
+ * collapsing to its average colour at a grazing angle, and a baked PNG that
+ * loaded without them would look like a different surface from the one the
+ * generator draws - a difference that only appears past fifteen metres, where
+ * nobody would connect it to the loader.
+ *
+ * `size` is passed rather than read from the image: the manifest names it, and
+ * a texture whose dimensions disagree with the map it is paired with is a fault
+ * worth failing on rather than discovering as a stretch.
+ */
+export const createTextureFromSource = (app: Application, size: number, source: HTMLImageElement | ImageBitmap): Texture => {
+  const texture = new Texture(app.graphicsDevice, {
+    width: size,
+    height: size,
+    format: PIXELFORMAT_RGBA8,
+    mipmaps: true,
+    anisotropy: 16,
+    addressU: ADDRESS_REPEAT,
+    addressV: ADDRESS_REPEAT,
+  });
+  texture.setSource(source);
+  return texture;
+};
+
 const clampByte = (value: number): number => (value < 0 ? 0 : value > 255 ? 255 : Math.round(value));
 
 /**

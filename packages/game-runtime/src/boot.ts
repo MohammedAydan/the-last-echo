@@ -11,6 +11,8 @@ import { loadRuntimeData, createResolver } from "./level-source.js";
 import { generatedAssetIds } from "@echo/masonry";
 import { createDefaultInteractions } from "@echo/gameplay";
 import { buildScene, type SceneHandle } from "./scene.js";
+import { SURFACE_URLS } from "./visuals/surfaces.generated.js";
+import type { SurfaceSource, SurfaceSources } from "./visuals/materials.js";
 import { installBenchApi, type BenchApi } from "./bench/harness.js";
 import { mountDebugOverlay, type DebugOverlay } from "./bench/debug-overlay.js";
 import { createPlayerRuntime, type PlayerRuntime } from "./player-runtime.js";
@@ -587,6 +589,42 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
  * metal their reflections and the ground its bounce. A manifest without an
  * `environment` block keeps the procedural dome.
  */
+/** One baked map, decoded and ready for `Texture.setSource`. */
+const decodeSurfaceMap = (url: string): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`could not load the baked surface map ${url}`));
+    image.src = url;
+  });
+
+/**
+ * The baked surface maps, decoded before the scene is built.
+ *
+ * The twelve surfaces cost 35.4 s of a 46 s boot when they are generated, and
+ * they are pure functions of a hash, so the build bakes them and the runtime
+ * loads the files. The URLs come through `surfaces.generated.ts` rather than a
+ * fixed path, because a fixed path is only right if that directory is served as
+ * a static root, which is true in neither the dev server nor the desktop bundle.
+ *
+ * An empty result is not an error: it means generate. A build with no baked
+ * files, a checkout without them, and the tests all take that path, and drawing
+ * untextured ground would be a worse answer than spending the seconds.
+ */
+const loadSurfaceSources = async (): Promise<SurfaceSources> => {
+  const sources: Record<string, SurfaceSource> = {};
+  for (const [key, urls] of Object.entries(SURFACE_URLS)) {
+    const [colour, normal, gloss] = await Promise.all([
+      decodeSurfaceMap(urls.colour as string),
+      decodeSurfaceMap(urls.normal as string),
+      decodeSurfaceMap(urls.gloss as string),
+    ]);
+    sources[key] = { colour, normal, gloss };
+  }
+  return sources as SurfaceSources;
+};
+
 const loadSkyTextures = async (
   app: Application,
   level: ResolvedLevel,
@@ -975,6 +1013,14 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
   const terrainAssets = await loadTerrainAssets(app, data.value.registry);
   const scatterPieces = await loadScatterPieces(app, data.value.registry);
+  const surfaceSources = await loadSurfaceSources().catch((error: unknown) => {
+    // Recorded, not swallowed: a build that quietly regenerates every surface
+    // looks exactly like a build with no baked files, and the difference is the
+    // thirty-five seconds this exists to remove.
+    console.warn("baked surfaces did not load; generating them instead", error);
+    return {} as SurfaceSources;
+  });
+  mark("surface-maps");
   const scene = buildScene(
     app,
     data.value.level,
@@ -984,6 +1030,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     skyTextures,
     terrainAssets,
     scatterPieces,
+    surfaceSources,
     // The build reports its own stages. Without this, `scene-build` is one number
     // covering the ground, the structures, the props and the tier loads, and the
     // only way to find out which of them was expensive is to guess.

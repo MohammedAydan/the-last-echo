@@ -21,7 +21,7 @@
 import { Color, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { fbm } from "@echo/terrain";
 import { materialById, TINTS, type MaterialDescriptor, type Rgb as DescriptorRgb } from "@echo/material";
-import { colourPixels, createTexture, detailNormalTexture, glossPixels, normalPixels, sampleField, type Rgb, type Sample } from "./textures.js";
+import { colourPixels, createTexture, createTextureFromSource, detailNormalTexture, glossPixels, normalPixels, sampleField, type Rgb, type Sample } from "./textures.js";
 import {
   cavityOf,
   canvasHeight,
@@ -46,6 +46,23 @@ export interface Surface {
   readonly normal: Texture;
   readonly gloss: Texture;
 }
+
+/**
+ * One surface's three maps, already decoded.
+ *
+ * Present when the baked files loaded, absent when they did not - and absent is
+ * the whole fallback. The generator below stays the only thing that decides what
+ * a surface looks like, and `pnpm assets:surfaces --check` fails the build if a
+ * baked file stops matching it.
+ */
+export interface SurfaceSource {
+  readonly colour: HTMLImageElement | ImageBitmap;
+  readonly normal: HTMLImageElement | ImageBitmap;
+  readonly gloss: HTMLImageElement | ImageBitmap;
+}
+
+/** Every surface the build baked, keyed as `SURFACE_SPECS` keys them. */
+export type SurfaceSources = Partial<Record<SurfaceKey, SurfaceSource>>;
 
 export interface SurfaceSpec {
   readonly size: number;
@@ -166,7 +183,24 @@ export const surfacePixels = (spec: SurfaceSpec, roughness: { readonly min: numb
   return { name: stage.name, size: spec.size, glossSize, colour, normal, gloss: glossMap, stage };
 };
 
-const surface = (app: Application, spec: SurfaceSpec, roughness: { readonly min: number; readonly max: number }, pixels?: SurfacePixels): Surface => {
+const surface = (
+  app: Application,
+  spec: SurfaceSpec,
+  roughness: { readonly min: number; readonly max: number },
+  pixels?: SurfacePixels,
+  source?: SurfaceSource,
+): Surface => {
+  // Baked: three files and no pixel work at all. This branch is the 35.4 s of a
+  // 46 s boot. The gloss size is the same expression `surfacePixels` uses, not a
+  // number read back from the manifest: one rule, so a baked map cannot be a
+  // different size from the one the code would have made.
+  if (source !== undefined) {
+    return {
+      colour: createTextureFromSource(app, spec.size, source.colour),
+      normal: createTextureFromSource(app, spec.size, source.normal),
+      gloss: createTextureFromSource(app, Math.max(64, spec.size / 4), source.gloss),
+    };
+  }
   const maps = pixels ?? surfacePixels(spec, roughness);
   return {
     colour: createTexture(app, maps.size, maps.colour),
@@ -1436,7 +1470,7 @@ export const SURFACE_SPECS = {
 
 export type SurfaceKey = keyof typeof SURFACE_SPECS;
 
-export const createMaterialLibrary = (app: Application): MaterialLibrary => {
+export const createMaterialLibrary = (app: Application, sources?: SurfaceSources): MaterialLibrary => {
   // Per library, not cumulative: the report is read by a frame that boots once,
   // but a test or a bench calls this more than once and a running total would
   // read as a library that got slower every call.
@@ -1455,7 +1489,10 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
     (globalThis as { __ECHO_MATERIAL_MARKS__?: Record<string, number> }).__ECHO_MATERIAL_MARKS__ = marks;
   };
   const surfaces = Object.fromEntries(
-    Object.entries(SURFACE_SPECS).map(([key, entry]) => [key, surface(app, entry.spec, entry.roughness)]),
+    Object.entries(SURFACE_SPECS).map(([key, entry]) => [
+      key,
+      surface(app, entry.spec, entry.roughness, undefined, sources?.[key as SurfaceKey]),
+    ]),
   ) as Record<SurfaceKey, Surface>;
   mark("surfaces");
   const surfaceCount = Object.keys(surfaces).length;
