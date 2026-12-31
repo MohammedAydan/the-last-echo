@@ -209,7 +209,11 @@ const VIEWPOINTS: readonly Viewpoint[] = [
   // so a defect that keeps its row is screen-fixed and one that keeps its world
   // length is not. The menu is not up here - capture mode does not draw it - and
   // that is better for this question than a frame with panels over the ground.
-  { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-2.5, 1.8, 7] },
+  // The spawn faces 306 degrees, which is the manifest's own rotationY. This pose
+  // used to look due north, which stopped being the spawn when the skyline gave
+  // the level a compass: a frame named "spawn" that is not the spawn is worse
+  // than no frame.
+  { name: "00-spawn", at: [-2.5, -7], eyeAbove: 1.8, lookAt: [-85.9, 1.8, 44.8] },
   // The spawn pose turned around: same ground point, same eye height, the same
   // zero pitch, facing the other way. It is in the standard set because it cost
   // nothing and it found a defect six hours of spawn frames could not - the
@@ -308,7 +312,16 @@ const main = async (): Promise<void> => {
     await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
-    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
+    //
+    // It was 90 s and that stopped being enough when the city arrived: three
+    // pyramids, 46 houses and the valley are geometry the software rasteriser
+    // has to walk before the first frame, and the wait expired before the app
+    // said ready - on a build that boots in seconds on a real GPU. A deadline
+    // shorter than the work it waits on does not catch a defect, it invents one,
+    // and this is the third time that class has cost a run. Five minutes still
+    // fails on an app that is genuinely broken; it just gives it time to say so.
+    const READY_TIMEOUT_MS = 300_000;
+    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: READY_TIMEOUT_MS });
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);

@@ -32,6 +32,10 @@ import { createEdgeRidge, createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terr
 import type { Cut } from "@echo/terrain";
 import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
+import { buildSkyline } from "./visuals/skyline.js";
+import { buildVillage } from "./visuals/village.js";
+import { buildPlain } from "./visuals/plain.js";
+import { buildSphinx } from "./visuals/sphinx.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
@@ -581,6 +585,7 @@ export const buildScene = (
   const terrain = terrainAssets === null
     ? null
     : buildTerrain(app, root, terrainAssets.rings, terrainAssets.fields, {
+        bounds,
         // The far ground's own sand, not the plateau's and not the library's
         // near sand: at 40 m one pixel row covers 1.17 m of ground along depth,
         // so the 1.2 m tile the plateau uses is a single pixel wide out there and
@@ -646,6 +651,21 @@ export const buildScene = (
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
   if (skyTextures === null) buildDunes(root, bounds, materials);
+  // The Giza skyline: three pyramids on the far ground at their real
+  // dimensions and their real bearings from the spawn, 804 to 911 m out. They
+  // are the one thing that makes this site Giza rather than a desert, and they
+  // have to be in the first frame the player sees.
+  buildSkyline(app, root, materials, heightAt);
+  // The village on the plain below the escarpment, at 041 and 554 m: flat-roofed
+  // mudbrick, welded into chunks, standing on whatever the ground is under each
+  // house now that the valley falls.
+  buildVillage(app, root, materials, heightAt);
+  // The valley floor: palm groves and fields as massed colour and height, and the
+  // track from the dig down the escarpment to the village. Three draws.
+  buildPlain(app, root, materials, heightAt);
+  // The Sphinx, due north at 391 m, in the valley below the escarpment: massing,
+  // because at that distance it is a silhouette and the nemes is the silhouette.
+  buildSphinx(app, root, materials, heightAt);
   // Every piece that stands on the ground gets a soft dark patch under it. One
   // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
   // costs one draw call and no texture.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "levelId": "GIZA_FIELD_BASE",
-  "displayName": "غبار فوق الهضبة",
+  "displayName": "\u063a\u0628\u0627\u0631 \u0641\u0648\u0642 \u0627\u0644\u0647\u0636\u0628\u0629",
   "worldBounds": {
     "x": 800,
     "y": 700,
@@ -20,7 +20,7 @@
       1.8,
       -7
     ],
-    "rotationY": 180
+    "rotationY": 126
   },
   "entities": [
     {

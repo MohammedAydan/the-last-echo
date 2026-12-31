@@ -1,0 +1,230 @@
+/**
+ * The valley: the plain the plateau stands above, cut into the far ground.
+ *
+ * The site is a plateau and the player never leaves it, so the ground past the
+ * rim was whatever the terrain bake happened to carry: flat and slightly rising
+ * for four hundred metres, then a shallow dip to about ten metres below. That is
+ * not Giza. The plateau is sixty metres of Mokattam limestone standing above a
+ * plain at sixteen to twenty, so from the rim the land falls about forty metres
+ * to the valley floor where the Sphinx sits and the village stands - and that
+ * fall is the reason the view from the rim is a view at all.
+ *
+ * The bake is a GLB built from USGS relief with two height fields beside it, and
+ * the pipeline that made it is not in this repository. So the fall is applied
+ * here, at load, to both halves of the same surface at once: the height fields
+ * that answer `heightAt` and the vertices of the mesh that is drawn. If those
+ * two ever disagree, a prop is placed on ground that is not there, and the
+ * mismatch is invisible until someone walks to it.
+ *
+ * The shape is the research's: forty metres down, at about five degrees, which
+ * is a run of four hundred and sixty metres. The drop is directional - the
+ * valley is north through east, where the Sphinx and the village are - and the
+ * south-west is left exactly as it was, because that is where the three
+ * pyramids stand on the plateau's own continuation.
+ */
+import type { Entity } from "playcanvas";
+
+export interface ValleyProfile {
+  /** Off is off: one flag returns the far ground to the bake's own surface. */
+  readonly enabled: boolean;
+  /** Metres the plain sits below the plateau. */
+  readonly depth: number;
+  /** Metres of run from the rim to the full depth: forty metres at five degrees. */
+  readonly run: number;
+  /** Degrees clockwise from north where the fall is full, first edge. */
+  readonly fromBearing: number;
+  /** Degrees clockwise from north where the fall is full, second edge. */
+  readonly toBearing: number;
+  /** Degrees over which the fall fades to nothing at each edge of the sector. */
+  readonly feather: number;
+}
+
+/**
+ * 340 to 090, not 330 to 090.
+ *
+ * The village is at 041 and the Sphinx at 000, both on the valley floor. Khufu
+ * stands at 338, on the plateau, and a sector that started at 330 would have put
+ * its base four degrees inside the fall. The pyramid side has to be untouched,
+ * so the western edge sits at 340 and fades in over ten degrees.
+ */
+export const VALLEY: ValleyProfile = {
+  enabled: true,
+  depth: 40,
+  run: 460,
+  fromBearing: 340,
+  toBearing: 90,
+  feather: 10,
+};
+
+const smoothstep = (edge0: number, edge1: number, value: number): number => {
+  const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Degrees clockwise from north for a world x and z. */
+export const bearingOf = (x: number, z: number): number => ((Math.atan2(x, z) * 180) / Math.PI + 360) % 360;
+
+/** How much of the fall applies at this bearing: one inside, zero outside. */
+export const sectorWeight = (bearing: number, profile: ValleyProfile = VALLEY): number => {
+  const width = ((profile.toBearing - profile.fromBearing) + 360) % 360;
+  const offset = ((bearing - profile.fromBearing) + 360) % 360;
+  if (offset > width) return 0;
+  const edge = Math.min(profile.feather, width / 2);
+  if (edge <= 0) return 1;
+  return Math.min(smoothstep(0, edge, offset), smoothstep(0, edge, width - offset));
+};
+
+/** Metres from the edge of the play area, and zero inside it. */
+export const distanceOutside = (
+  x: number,
+  z: number,
+  bounds: { readonly x: number; readonly z: number },
+): number => {
+  const dx = Math.max(0, Math.abs(x) - bounds.x / 2);
+  const dz = Math.max(0, Math.abs(z) - bounds.z / 2);
+  return Math.hypot(dx, dz);
+};
+
+/**
+ * How far the far ground is lowered at this point, in metres. Never positive,
+ * and exactly zero inside the play area: the plateau, its pit, its notch and its
+ * benches are the scene's datum and nothing here moves them.
+ */
+export const valleyDrop = (
+  x: number,
+  z: number,
+  bounds: { readonly x: number; readonly z: number },
+  profile: ValleyProfile = VALLEY,
+): number => {
+  if (!profile.enabled) return 0;
+  const outside = distanceOutside(x, z, bounds);
+  if (outside <= 0) return 0;
+  const weight = sectorWeight(bearingOf(x, z), profile);
+  if (weight <= 0) return 0;
+  return -profile.depth * smoothstep(0, profile.run, outside) * weight;
+};
+
+/**
+ * The drop applied to the height fields, in place.
+ *
+ * The fields are decoded fresh at boot and are the only copy the scene reads, so
+ * writing them here is what makes `heightAt` and the drawn mesh one surface.
+ */
+export const displaceHeightFields = (
+  fields: readonly ({ readonly nx: number; readonly nz: number; readonly step: number; readonly x0: number; readonly z0: number; readonly heights: Float32Array } | null)[],
+  bounds: { readonly x: number; readonly z: number },
+  profile: ValleyProfile = VALLEY,
+): number => {
+  if (!profile.enabled) return 0;
+  let touched = 0;
+  for (const field of fields) {
+    if (field === null) continue;
+    for (let iz = 0; iz < field.nz; iz += 1) {
+      const z = field.z0 + iz * field.step;
+      for (let ix = 0; ix < field.nx; ix += 1) {
+        const x = field.x0 + ix * field.step;
+        const drop = valleyDrop(x, z, bounds, profile);
+        if (drop === 0) continue;
+        field.heights[iz * field.nx + ix] = (field.heights[iz * field.nx + ix] as number) + drop;
+        touched += 1;
+      }
+    }
+  }
+  return touched;
+};
+
+/** The drop's own gradient, for the normals: a heightfield's normal is (-dh/dx, 1, -dh/dz). */
+export const valleyGradient = (
+  x: number,
+  z: number,
+  bounds: { readonly x: number; readonly z: number },
+  profile: ValleyProfile = VALLEY,
+  step = 1,
+): readonly [number, number] => {
+  const dx = (valleyDrop(x + step, z, bounds, profile) - valleyDrop(x - step, z, bounds, profile)) / (2 * step);
+  const dz = (valleyDrop(x, z + step, bounds, profile) - valleyDrop(x, z - step, bounds, profile)) / (2 * step);
+  return [dx, dz];
+};
+
+interface DisplaceableMesh {
+  readonly vertexBuffer?: { readonly numVertices: number };
+  /** Writes into the array it is given and returns the count; there is no zero-argument form. */
+  getPositions(positions: Float32Array): number;
+  setPositions(positions: Float32Array): boolean;
+  getNormals(normals: Float32Array): number;
+  setNormals(normals: Float32Array): boolean;
+  update(): void;
+}
+
+/**
+ * The same drop applied to the drawn far ground, with its normals recomputed.
+ *
+ * The existing normal already carries the bake's own slope, and the drop adds to
+ * it: for a heightfield the gradient is what the normal encodes, so the two
+ * gradients add and the result is normalised. Recomputing from scratch instead
+ * would throw the dunes and the washes away.
+ */
+export const displaceFarGround = (
+  rings: readonly Entity[],
+  bounds: { readonly x: number; readonly z: number },
+  profile: ValleyProfile = VALLEY,
+): { rings: number; ringsDisplaced: number; meshes: number; vertices: number; moved: number } => {
+  let ringsSeen = 0;
+  let ringsDisplaced = 0;
+  let meshes = 0;
+  let vertices = 0;
+  let moved = 0;
+  if (!profile.enabled) return { rings: ringsSeen, ringsDisplaced, meshes, vertices, moved };
+  for (const ring of rings) {
+    ringsSeen += 1;
+    let meshesBefore = meshes;
+    ring.forEach((node) => {
+      const renderable = node as Entity & { render?: { meshInstances: readonly { mesh: DisplaceableMesh }[] } };
+      for (const instance of renderable.render?.meshInstances ?? []) {
+        const mesh = instance.mesh;
+        // The target array is required, not a convenience. The glTF parser builds
+        // interleaved vertex buffers, and on an interleaved buffer the engine's
+        // reader writes through the array it was given: called with nothing it
+        // writes into `undefined` and throws `Cannot set properties of undefined
+        // (setting '0')`, which is how this took the boot down. Every other
+        // caller in the repository passes an array; this one did not.
+        const count = mesh.vertexBuffer?.numVertices ?? 0;
+        if (count === 0) continue;
+        const positions = new Float32Array(count * 3);
+        const normals = new Float32Array(count * 3);
+        if (mesh.getPositions(positions) === 0 || mesh.getNormals(normals) === 0) continue;
+        meshes += 1;
+        for (let index = 0; index < positions.length; index += 3) {
+          const x = positions[index] as number;
+          const z = positions[index + 2] as number;
+          vertices += 1;
+          const drop = valleyDrop(x, z, bounds, profile);
+          if (drop === 0) continue;
+          positions[index + 1] = (positions[index + 1] as number) + drop;
+          moved += 1;
+          // The bake's gradient, recovered from its own normal.
+          const ny = normals[index + 1] as number;
+          if (Math.abs(ny) < 1e-6) continue;
+          const [gx, gz] = valleyGradient(x, z, bounds, profile);
+          const slopeX = -((normals[index] as number) / ny) + gx;
+          const slopeZ = -((normals[index + 2] as number) / ny) + gz;
+          const length = Math.hypot(slopeX, 1, slopeZ);
+          normals[index] = -slopeX / length;
+          normals[index + 1] = 1 / length;
+          normals[index + 2] = -slopeZ / length;
+        }
+        mesh.setPositions(positions);
+        mesh.setNormals(normals);
+        mesh.update();
+      }
+    });
+    // A ring that drew nothing is an error and not a skip: the height fields
+    // would carry the valley and the drawn surface would not, which is a value
+    // that is right in one place and read in another.
+    if (meshes === meshesBefore) {
+      throw new Error(`valley: ring "${ring.name}" drew no mesh with a vertex buffer, so the far ground would stay at its baked height while the height fields were cut`);
+    }
+    ringsDisplaced += 1;
+  }
+  return { rings: ringsSeen, ringsDisplaced, meshes, vertices, moved };
+};

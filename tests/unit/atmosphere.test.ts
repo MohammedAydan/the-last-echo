@@ -17,7 +17,8 @@ vi.mock("playcanvas", () => ({
   FOG_EXP2: "exp2",
   FOG_NONE: "none",
 }));
-import { configureAir, DAWN_WARM_BALANCE, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun } from "../../packages/game-runtime/src/visuals/atmosphere.js";
+import { ANCHOR_DISTANCE, HAZE_AT_ANCHOR, configureAir, DAWN_WARM_BALANCE, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun } from "../../packages/game-runtime/src/visuals/atmosphere.js";
+import { PYRAMIDS } from "../../packages/game-runtime/src/visuals/skyline.js";
 import type { Application } from "playcanvas";
 
 /** Builds a Radiance file: header, resolution line, then the given pixel bytes. */
@@ -135,23 +136,29 @@ describe("configureAir", () => {
   const application = (): Application =>
     ({ scene: { fog: { type: "none", color: null, density: 0 } } }) as unknown as Application;
 
-  it("anchors the air at half the way to the fog colour at 200 m", () => {
+  it("anchors the air where the site's own distances are still a shape", () => {
     const air = configureAir(application(), {
       horizon: null,
       skyboxIntensity: 1,
       farClip: 4200,
       fallback: [0.552, 0.445, 0.314],
     });
-    // The reach is pinned where the far ground actually is, not at the far clip
-    // and not at the near cue: everything past 20 m lives inside 45 rows of the
-    // frame, so the air has to have arrived by a few hundred metres.
-    expect(air.density).toBeCloseTo(Math.sqrt(-Math.log(0.5)) / 200, 9);
+    // The anchor is read from the module, not written here: the density and the
+    // distance it is pinned at are one fact, and a test that repeats the number
+    // keeps passing after the air has moved - which is exactly what happened
+    // when the reach went from 200 m to 824 m.
+    expect(air.density).toBeCloseTo(Math.sqrt(-Math.log(1 - HAZE_AT_ANCHOR)) / ANCHOR_DISTANCE, 9);
     const hazeAt = (metres: number): number => 1 - Math.exp(-((air.density * metres) ** 2));
-    expect(hazeAt(200)).toBeCloseTo(0.5, 6);
-    expect(hazeAt(900)).toBeGreaterThan(0.99);
-    // And the near field is left alone: a cue, not a wash.
-    expect(hazeAt(50)).toBeLessThan(0.05);
-    expect(hazeAt(20)).toBeLessThan(0.01);
+    expect(hazeAt(ANCHOR_DISTANCE)).toBeCloseTo(HAZE_AT_ANCHOR, 6);
+    // The reason the anchor is where it is: the three pyramids stand 804 to 911 m
+    // out and have to read as stone rather than as the fog colour.
+    for (const pyramid of PYRAMIDS) {
+      expect(hazeAt(pyramid.distance)).toBeLessThan(0.6);
+    }
+    // The far ground still meets the sky at the clip, and the near field is left
+    // alone: a cue, not a wash.
+    expect(hazeAt(4200)).toBeGreaterThan(0.95);
+    expect(hazeAt(75)).toBeLessThan(0.02);
   });
 
   it("scales the fog colour by the same intensity the skybox is drawn at", () => {
