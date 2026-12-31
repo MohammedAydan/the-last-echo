@@ -22,7 +22,32 @@ export const sampleField = (size: number, sample: Sample): Float32Array => {
   return values;
 };
 
+/**
+ * Sampling as the run asked for it, and what it got.
+ *
+ * The plateau is drawn at a grazing angle, which is the case a trilinear filter
+ * cannot serve: anisotropy 16 is the default and stays the default. But the
+ * material library is 26.5 seconds of a 34.5 second boot, and the question of
+ * whether that time is the device uploading filtered mip chains has to be
+ * answered by pictures rather than by argument. `?aniso=` and `?mipmaps=0` set
+ * the two numbers, so four frames of one build differ by the setting alone.
+ */
+interface SamplingArm {
+  readonly anisotropy: number;
+  readonly mipmaps: boolean;
+}
+
+const samplingArm = (): SamplingArm => {
+  const query = new URLSearchParams(window.location.search);
+  const anisotropy = Number.parseFloat(query.get("aniso") ?? "");
+  return {
+    anisotropy: Number.isFinite(anisotropy) && anisotropy >= 1 ? anisotropy : 16,
+    mipmaps: query.get("mipmaps") !== "0",
+  };
+};
+
 export const createTexture = (app: Application, size: number, pixels: Uint8ClampedArray): Texture => {
+  const arm = samplingArm();
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -35,16 +60,24 @@ export const createTexture = (app: Application, size: number, pixels: Uint8Clamp
     width: size,
     height: size,
     format: PIXELFORMAT_RGBA8,
-    mipmaps: true,
+    mipmaps: arm.mipmaps,
     // The plateau is seen at a grazing angle, and that is exactly the case a
     // trilinear filter cannot serve: without anisotropy the sand collapses to
     // its average colour a few metres out, which is why the ground read as one
     // flat plane past fifteen metres.
-    anisotropy: 16,
+    anisotropy: arm.anisotropy,
     addressU: ADDRESS_REPEAT,
     addressV: ADDRESS_REPEAT,
   });
   texture.setSource(canvas);
+  // What the texture actually carries, read back off it rather than echoed from
+  // the arm: a device may clamp anisotropy to its own maximum, and a frame that
+  // says the setting rather than the result would hide that.
+  (globalThis as { __ECHO_TEXTURE_SAMPLING__?: unknown }).__ECHO_TEXTURE_SAMPLING__ = {
+    requested: arm,
+    applied: { mipmaps: texture.mipmaps, anisotropy: texture.anisotropy },
+    size,
+  };
   return texture;
 };
 

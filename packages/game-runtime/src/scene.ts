@@ -277,12 +277,6 @@ export const buildScene = (
   // finishes, not at the end, so a build that throws still says how far it got
   // and what the last stage cost. `scene-build` in the boot's own marks says the
   // total; this says which part of it.
-  const buildStart = performance.now();
-  const stageMarks: Record<string, number> = {};
-  const stage = (name: string): void => {
-    stageMarks[name] = Math.round(performance.now() - buildStart);
-    (globalThis as { __ECHO_SCENE_MARKS__?: Record<string, number> }).__ECHO_SCENE_MARKS__ = stageMarks;
-  };
   let clipmapGround: ClipmapGround | null = null;
 
   const bounds = level.manifest.worldBounds;
@@ -716,12 +710,12 @@ export const buildScene = (
     }
     return low;
   };
-  stage("terrain");
+  mark("terrain");
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
   // read as white lens shapes lying along it, so they stay out of the scene.
   if (skyTextures === null) buildDunes(root, bounds, materials);
-  stage("dunes");
+  mark("dunes");
   // The Giza skyline: three pyramids on the far ground at their real
   // dimensions and their real bearings from the spawn, 804 to 911 m out. They
   // are the one thing that makes this site Giza rather than a desert, and they
@@ -1109,11 +1103,11 @@ export const buildScene = (
     );
   }
 
-  stage("entities");
+  mark("entities");
   const scatter = scatterPieces.length === 0
     ? null
     : buildScatter(app, root, scatterPieces, { heightAt, bounds, camp: CAMP_CENTRE });
-  stage("scatter");
+  mark("scatter");
   // Eighty-six sandbags are three assets placed many times: welding each asset
   // into one mesh per chunk turns them into a handful of draws without touching
   // anything that carries an interaction or its own variants.
@@ -1422,7 +1416,7 @@ export const buildScene = (
     cameraComponent.framePasses = [framedPass ?? frame.createRenderPass()];
   }
 
-  stage("camera");
+  mark("camera");
   return {
     setTierSwitchHandler: (handler: (() => void) | undefined) => {
       tierSwitchHandler = handler;
