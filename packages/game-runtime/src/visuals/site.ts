@@ -218,6 +218,15 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   app.scene.ambientLight = new Color(0.18, 0.17, 0.16);
   const arm = sunIntensityArm();
   const sunIntensity = arm ?? 3.0;
+  // `?shadows=0` is a measurement arm, not a setting. A frame whose ground is
+  // dark has two possible owners: the light is not reaching the surface, or the
+  // shadow term is taking it away. Turning the sun's shadow off separates them
+  // from one pose in one build, and the answer is a number - the ground's mean
+  // luma in the two frames - rather than an argument about which subsystem is
+  // at fault.
+  const shadowsOff = typeof window === "undefined"
+    ? false
+    : new URLSearchParams(window.location.search).get("shadows") === "0";
   (globalThis as { __ECHO_SUN__?: unknown }).__ECHO_SUN__ = {
     intensity: sunIntensity,
     arm: arm !== null,
@@ -249,13 +258,19 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     // fifth of the global horizontal irradiance, which puts flat sand at 4 to 5:
     // 3.00 is a step toward that, not past it.
     intensity: sunIntensity,
-    castShadows: true,
+    castShadows: !shadowsOff,
     shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
     shadowType: SHADOW_PCF3,
-    // shadowBias is in normalised depth, so it scales with the shadow camera's
-    // depth range: 0.06 over a 150 m range is nine metres of bias and erases
-    // every shadow. Keep it small and lean on the normal offset instead.
+    // Neither unit here is a distance along the ground, and the earlier note in
+    // this spot was wrong about both. For a directional light the engine applies
+    // `shadowBias` as a polygon offset while it draws the shadow map -
+    // `shadowDepthState.depthBias = shadowBias * -1e3`, so 200 depth-buffer
+    // units - and the shader's comparison path says "depth bias is already
+    // applied on render" and never reads it. It moves no sample point.
+    // `normalOffsetBias` is the one that moves: the shader offsets the sample by
+    // `normal * shadowParams.y`, so 0.05 is five centimetres along the surface
+    // normal, which at a 3.75 cm texel is 1.33 texels.
     shadowBias: 0.2,
     normalOffsetBias: 0.05,
   });
