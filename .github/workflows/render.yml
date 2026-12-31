@@ -28,12 +28,14 @@ jobs:
   frames:
     name: Capture the level's viewpoints
     runs-on: ubuntu-latest
-    # Thirty-five, not twenty. The pass now carries the two-width arrival pair
-    # and the player frame on top of the set it already had, and the standard
-    # set alone measured seventeen minutes on a software rasteriser under
-    # contention. A capture that dies on the job timeout produces no frames at
-    # all, which is a worse outcome than a slower one.
-    timeout-minutes: 35
+    # Fifty, not thirty-five. The same reasoning as before, with the number the
+    # runs actually report: on a software rasteriser under contention this job
+    # now measures 35 to 45 minutes for a set that has not grown. The old ceiling
+    # was shorter than the work, so it cancelled passes that were going to
+    # succeed. Raising it hides the slowness rather than fixing it - the slowness
+    # is a CI problem, not a game problem, and it is worth watching: a pass that
+    # finishes near forty-five minutes should be recorded, not shrugged at.
+    timeout-minutes: 50
     env:
       # Google Chrome is preinstalled on the runner image. The capture tool
       # reads this so it never has to guess which browser is on the box.
