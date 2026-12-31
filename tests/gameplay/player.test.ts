@@ -11,7 +11,6 @@ import {
   applyLook,
   approach,
   desiredVelocity,
-  headBobOffset,
   sanitizePlayerSettings,
   speedFor,
   type PlayerInput,
@@ -64,9 +63,12 @@ describe("movement model", () => {
   });
 
   it("only bobs while moving with the setting on", () => {
-    expect(headBobOffset(3, 0, true, "stand")).toBe(0);
-    expect(headBobOffset(3, 2.6, false, "stand")).toBe(0);
-    expect(Math.abs(headBobOffset(0.4, 2.6, true, "stand"))).toBeGreaterThan(0);
+    const controller = new PlayerController({ world: course(), spawn: [0, 0, 0], yaw: 0 });
+    expect(controller.headBob()).toBe(0); // standing still
+    run(controller, 30, input({ forward: 1 }));
+    expect(Math.abs(controller.headBob())).toBeGreaterThan(0);
+    controller.applySettings({ headBob: false });
+    expect(controller.headBob()).toBe(0);
   });
 
   it("clamps player settings into the supported ranges", () => {

@@ -20,7 +20,7 @@ import {
   applyLook,
   desiredVelocity,
   eyeHeightFor,
-  headBobOffset,
+  HEAD_BOB_AMPLITUDE,
   type Gait,
   type Stance,
 } from "./movement.js";
@@ -109,8 +109,15 @@ export class PlayerController {
   private pitch = 0;
   private stance: Stance = "stand";
   private eyeHeight = EYE_HEIGHT_STAND;
-  private travelled = 0;
   private strideAccumulator = 0;
+  /**
+   * The stride length the step is measured against, in metres.
+   *
+   * Kept as a field rather than recomputed at each reader, because the step,
+   * the gait animation and the head bob must divide the accumulator by the same
+   * number: three readers of one clock, not three clocks that agree today.
+   */
+  private stride: number = STRIDE_WALK;
   private onGround = true;
   /** The foot that planted last; it is the one the walk cycle starts from. */
   private planted: Foot = "left";
@@ -213,7 +220,6 @@ export class PlayerController {
 
     const speed = Math.hypot(this.velocityX, this.velocityZ);
     const distance = speed * dt;
-    this.travelled += distance;
 
     // Coming to rest. `speed > 0.25` is the same threshold the step itself uses,
     // so the stop is the other end of the same condition rather than a second
@@ -229,11 +235,11 @@ export class PlayerController {
     }
     this.wasMoving = speed > 0.25;
 
-    const stride = gait === "jog" ? STRIDE_JOG : STRIDE_WALK;
+    this.stride = gait === "jog" ? STRIDE_JOG : STRIDE_WALK;
     this.strideAccumulator += distance;
     this.sinceStep += dt;
-    if (speed > 0.25 && this.strideAccumulator >= stride) {
-      this.strideAccumulator -= stride;
+    if (speed > 0.25 && this.strideAccumulator >= this.stride) {
+      this.strideAccumulator -= this.stride;
       this.sinceStep = 0;
       const surface = this.world.surfaceAt(this.x, this.z, this.y);
       const foot = this.planted;
@@ -269,8 +275,22 @@ export class PlayerController {
    * is supposed to be making.
    */
   gaitPhase(): number {
-    const stride = this.speed() > 3.5 ? STRIDE_JOG : STRIDE_WALK;
-    return Math.max(0, Math.min(1, this.strideAccumulator / stride));
+    return Math.max(0, Math.min(1, this.strideAccumulator / this.stride));
+  }
+
+  /**
+   * The eye's rise and fall, in metres, read from the step's own phase.
+   *
+   * One source: the accumulator that fires the footstep also places the eye, so
+   * the bob bottoms out where the foot plants and the sound that plant makes
+   * arrives on the same instant. Speed no longer enters the phase - it changes
+   * how often a step comes round, not where in the cycle the eye is.
+   */
+  headBob(): number {
+    if (!this.settings.headBob) return 0;
+    if (this.speed() < 0.2) return 0;
+    const amplitude = this.stance === "crouch" ? HEAD_BOB_AMPLITUDE.crouch : HEAD_BOB_AMPLITUDE.stand;
+    return -amplitude * Math.cos(2 * Math.PI * this.gaitPhase());
   }
 
   /** Takes the footfall that ended the last walk, if there is one. */
@@ -308,9 +328,7 @@ export class PlayerController {
 
   /** Eye position including head bob; the renderer uses this, tests use snapshot(). */
   cameraEye(): readonly [number, number, number] {
-    const speed = Math.hypot(this.velocityX, this.velocityZ);
-    const bob = headBobOffset(this.travelled, speed, this.settings.headBob, this.stance);
-    return [this.x, this.y + this.eyeHeight + bob, this.z];
+    return [this.x, this.y + this.eyeHeight + this.headBob(), this.z];
   }
 
   /**
