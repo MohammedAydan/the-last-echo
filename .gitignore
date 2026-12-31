@@ -17,3 +17,8 @@ reports/*.png
 
 # wasm-pack output
 crates/*/pkg/
+
+# Copied from @babylonjs/core by tools/build/copy-basis-transcoder.mjs. Derived
+# build input, not source: the bytes belong to the dependency.
+/packages/game-runtime/public/basis/
+/apps/desktop/public/basis/
