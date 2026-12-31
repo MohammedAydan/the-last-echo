@@ -470,6 +470,28 @@ export const groundMacroFieldPixel = (u: number, v: number): readonly [number, n
   ];
 };
 
+/**
+ * The macro tint as the three encoded channel offsets it is made of.
+ *
+ * The packed texture stores the level and the warm component separately and the
+ * shader rebuilds these three from them; this is the same three numbers for a
+ * caller that wants to ask what the tint does without a texture or a shader.
+ * The test that holds the tint's shape - a signed offset around 0.5, warm where
+ * the ground is bare, pale where it is swept - reads this, so the behaviour is
+ * covered whether or not a device is available to build the texture.
+ */
+export const groundMacroPixel = (u: number, v: number): readonly [number, number, number] => {
+  const tone = macroHeight(u, v);
+  const level = (tone * 2 - 1) * 0.18;
+  const warm = (tone - 0.5) * 2;
+  const encode = (value: number): number => Math.max(0, Math.min(255, Math.round(255 * value)));
+  return [
+    encode(0.5 + level + 0.35 * warm * 0.18),
+    encode(0.5 + level - 0.10 * warm * 0.18),
+    encode(0.5 + level - 0.60 * warm * 0.18),
+  ];
+};
+
 export const groundMacroTexture = (app: Application, size = 256): Texture => {
   const pixels = new Uint8ClampedArray(size * size * 4);
   for (let y = 0; y < size; y += 1) {
