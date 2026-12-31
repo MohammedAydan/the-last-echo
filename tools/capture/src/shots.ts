@@ -622,6 +622,30 @@ const main = async (): Promise<void> => {
       // coordinates, because a viewpoint can look sane and still be inside a wall.
       const frameStats = await measureFrame(path);
       console.error(`frame stats ${viewpoint.name}: ${JSON.stringify(frameStats)}`);
+      // The clipmap's own accounting, read at the shutter and again after ten
+      // seconds of standing still. A rebuild that runs while nothing moves is a
+      // per-frame cost that no draw-call count shows: `upload()` clears the mesh
+      // and reallocates it, and the vertex loop behind it walks sixteen thousand
+      // vertices through the macro-tone fbm. Two reads of one counter, ten
+      // seconds apart, at one camera, is the whole measurement - and a rebuild
+      // count that climbs while the camera is parked is the answer, not a hint.
+      const clipmapCounters = async (): Promise<unknown> =>
+        page.evaluate(() => {
+          const clipmap = (window as unknown as Record<string, any>)["__ECHO_CLIPMAP__"];
+          if (clipmap === undefined || clipmap === null) return null;
+          const times = clipmap.rebuildTimes ?? [];
+          return {
+            stats: clipmap.stats ?? null,
+            rebuildCount: clipmap.rebuildCount ?? null,
+            rebuildTimesLast: Array.isArray(times) ? times.slice(-8) : null,
+          };
+        });
+      const clipmapAtShutter = await clipmapCounters();
+      await page.waitForTimeout(10_000);
+      const clipmapAfterStanding = await clipmapCounters();
+      console.error(
+        `clipmap ${viewpoint.name}: ${JSON.stringify({ atShutter: clipmapAtShutter, after10s: clipmapAfterStanding })}`,
+      );
       shots.push(path);
       console.error(`shot ${viewpoint.name} at ${Date.now() - started}ms`);
     }
