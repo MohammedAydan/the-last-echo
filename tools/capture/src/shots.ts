@@ -303,6 +303,17 @@ const main = async (): Promise<void> => {
     });
     console.log(`pipeline: ${JSON.stringify(pipeline)}`);
 
+    // Where the camera actually is, with every frame. A measurement that
+    // describes a problem has to carry the eye it was taken from: the last frame
+    // with a black band in it was read as distances by someone who did not know
+    // the eye height of the pose, and the numbers that came back were impossible.
+    const cameraAt = await page.evaluate(() => {
+      const api = (window as unknown as { __ECHO_PLAYER__?: { snapshot?: () => { position?: { x: number; y: number; z: number } } } }).__ECHO_PLAYER__;
+      const position = api?.snapshot?.().position;
+      return position === undefined ? null : { x: position.x, y: position.y, z: position.z };
+    });
+    console.log(`camera position: ${JSON.stringify(cameraAt)}`);
+
     // Which material the ground is actually drawn with, from the renderer rather
     // than from a colour statistic. A pale surface can be a wrong albedo, a wrong
     // material on the wrong mesh, or a fallback; naming the material the frame
