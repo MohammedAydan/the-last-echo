@@ -367,6 +367,11 @@ jobs:
             echo "::error::expected five state frames, found $count"
             exit 1
           fi
+          # One number scales the drawn sky and the environment sample
+          # together. If the frame does not move at 4x, the atlas is not what
+          # is lighting the scene, and the search goes somewhere else.
+          pnpm shots -- --from 6 --to 6 --post 0 --query "skyint=1.6" --prefix "skyint-1.6" \
+            2>&1 | tee "reports/capture-skyint-1.6.txt"
           md5sum reports/state-*.png | tee reports/states.md5
           distinct=$(awk '{print $1}' reports/states.md5 | sort -u | wc -l)
           if [ "$distinct" -eq 1 ]; then
@@ -374,6 +379,15 @@ jobs:
             exit 1
           fi
           echo "::notice::the five states differ: $distinct distinct frames of 5"
+
+      # The atlas is read in the format it was written in. The capture prints
+      # both formats; this compares them. It runs even when the guard above
+      # fails, because the formats are the diagnosis and the guard is not.
+      - name: The atlas is read in the format it was written
+        if: always() && matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          pnpm check:atlas-format reports/capture-state-*.txt
 
       - name: Upload the frames
         uses: actions/upload-artifact@v4

@@ -308,11 +308,21 @@ export const buildScene = (
     // at the top of the range, so the glow keeps its falloff and the sun keeps
     // its own brightness instead of becoming a flat white disc.
     const SKY_EXPOSURE = 0.2;
-    app.scene.skyboxIntensity = intensity * skyTextures.exposure * SKY_EXPOSURE;
+    // `?skyint=` sets the one number that scales the drawn sky and the
+    // environment sample together. It is an arm because the claim "raising
+    // skyboxIntensity does not move the scene" has to be measured, not argued:
+    // if the frame does not move at 4x, the atlas is not what is lighting it.
+    const skyIntRaw = budgetFlags.get("skyint");
+    const skyIntArm = skyIntRaw === null ? null : Number.parseFloat(skyIntRaw);
+    const skyIntensity = skyIntArm !== null && Number.isFinite(skyIntArm) && skyIntArm >= 0
+      ? skyIntArm
+      : intensity * skyTextures.exposure * SKY_EXPOSURE;
+    app.scene.skyboxIntensity = skyIntensity;
     (globalThis as { __ECHO_SKY__?: unknown }).__ECHO_SKY__ = {
       exposure: skyTextures.exposure,
       intensity,
       skyboxIntensity: app.scene.skyboxIntensity,
+      arm: skyIntArm,
     };
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
