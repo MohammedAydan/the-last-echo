@@ -136,6 +136,98 @@ export const parseRadiance = (bytes: Uint8Array): RadianceImage => {
   return { width, height, data };
 };
 
+/**
+ * The same file, as the RGBE bytes the pre-exposure works on, rather than as
+ * linear floats.
+ *
+ * This exists because the engine's own reader is stricter than the format: it
+ * accepts a flat (non-RLE) payload only when the byte count after the header is
+ * *exactly* `width * height * 4`, and it returns nothing at all otherwise - no
+ * error, no warning. The asset layer then hands back a default 4x4 zero
+ * texture, so one extra byte turns a sky into a black screen. The RLE path has
+ * no such rule, which is why a set of skies can have one file that works and
+ * one that does not.
+ *
+ * This reader takes the pixels it needs and ignores anything after them. It is
+ * used when the engine's texture is not a usable sky, so the failure mode
+ * becomes "the sky is drawn from our own decode" instead of "the sky is black".
+ * It returns null rather than throwing, because its caller is already handling
+ * a failure.
+ */
+export const parseRadianceRgbe = (bytes: Uint8Array): { width: number; height: number; rgbe: Uint8Array } | null => {
+  let cursor = 0;
+  // A carriage return is stripped from the end of a line, and a line that is
+  // only a carriage return counts as the blank line that ends the header. A
+  // host that serves these files with converted line endings is not the format
+  // being wrong, and the drawn sky should not disappear because of it: this
+  // file has four line feeds, all of them in its header, so a CRLF conversion
+  // changes the header and leaves every pixel exactly where it was.
+  const readLine = (): string => {
+    let line = "";
+    while (cursor < bytes.length) {
+      const code = bytes[cursor] as number;
+      cursor += 1;
+      if (code === 0x0a) break;
+      line += String.fromCharCode(code);
+    }
+    return line.endsWith("\r") ? line.slice(0, -1) : line;
+  };
+  const magic = readLine();
+  if (magic !== "#?RADIANCE" && magic !== "#?RGBE") return null;
+  for (;;) {
+    const line = readLine();
+    if (line.length === 0) break;
+    if (cursor >= bytes.length) return null;
+  }
+  const resolution = readLine().trim().split(/\s+/);
+  if (resolution.length !== 4) return null;
+  const [firstAxis, firstCount, secondAxis, secondCount] = resolution as [string, string, string, string];
+  const height = Number(firstCount);
+  const width = Number(secondCount);
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return null;
+  if (firstAxis !== "-Y" || secondAxis !== "+X") return null;
+  const rgbe = new Uint8Array(width * height * 4);
+  const scanline = new Uint8Array(width * 4);
+  for (let y = 0; y < height; y += 1) {
+    const rowStart = y * width * 4;
+    const newRle = width >= 8 && width <= 0x7fff
+      && bytes[cursor] === 2 && bytes[cursor + 1] === 2
+      && (((bytes[cursor + 2] as number) << 8) | (bytes[cursor + 3] as number)) === width;
+    if (newRle) {
+      cursor += 4;
+      for (let channel = 0; channel < 4; channel += 1) {
+        let x = 0;
+        while (x < width) {
+          const count = bytes[cursor] as number;
+          cursor += 1;
+          if (count === undefined) return null;
+          if (count > 128) {
+            const run = count - 128;
+            const value = bytes[cursor] as number;
+            cursor += 1;
+            for (let i = 0; i < run; i += 1) scanline[(x + i) * 4 + channel] = value;
+            x += run;
+          } else {
+            for (let i = 0; i < count; i += 1) {
+              const value = bytes[cursor + i];
+              if (value === undefined) return null;
+              scanline[(x + i) * 4 + channel] = value;
+            }
+            cursor += count;
+            x += count;
+          }
+        }
+      }
+      rgbe.set(scanline, rowStart);
+    } else {
+      if (cursor + width * 4 > bytes.length) return null;
+      rgbe.set(bytes.subarray(cursor, cursor + width * 4), rowStart);
+      cursor += width * 4;
+    }
+  }
+  return { width, height, rgbe };
+};
+
 const azimuthOf = (x: number, width: number): number => ((x + 0.5) / width) * 360 - 180;
 
 const angleBetween = (a: number, b: number): number => {

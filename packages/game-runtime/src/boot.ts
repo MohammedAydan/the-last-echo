@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
+import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import { requireFile, type ResolvedLevel } from "@echo/level-loader";
@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, parseRadianceRgbe, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -404,6 +404,13 @@ const SUN_CLAMP_RADIANCE = 12;
  * the response the app actually gets. Until that line exists, do not say the
  * file is a byte over. The guard below does not depend on which it is.
  *
+ * And now measured: the file the app receives is 2,097,206 bytes where the file
+ * on disk is 2,097,202. Its header carries four line feeds, and a host that
+ * serves the file as text converts them to CRLF - four extra bytes, a flat
+ * payload no longer exactly width*height*4, and a parser that returns nothing.
+ * That is why this file failed and its RLE sibling did not: the RLE path never
+ * compares a length.
+ *
  * A sky is therefore checked for being a sky rather than for being present:
  * real dimensions, a full level 0, and something in it that is not zero.
  * `tests/integration/sky-assets.test.ts` applies the same test to every
@@ -416,6 +423,48 @@ const isUsableSky = (texture: Texture | null | undefined): texture is Texture =>
   const level = (texture as unknown as { _levels?: (Uint8Array | undefined)[] })._levels?.[0];
   if (!(level instanceof Uint8Array) || level.length === 0) return false;
   return level.some((value) => value !== 0);
+};
+
+/**
+ * The sky file, read by this runtime instead of by the engine. **Fallback only.**
+ *
+ * This is a second reader for a format the engine already reads, so it must
+ * never run on the normal path: if both read the same file the level is being
+ * decoded two different ways and a difference between them becomes a bug with
+ * no owner. Its single caller is the branch where the engine's texture is
+ * already known to be unusable. The engine's HDR
+ * reader accepts a flat payload only when its length is exactly
+ * `width * height * 4` and otherwise returns nothing at all, so a file that is
+ * one byte longer than expected - or served with anything appended - becomes a
+ * 4x4 zero texture with no error. This reader takes the pixels it needs and
+ * ignores the rest, and returns null instead of throwing because its caller is
+ * already handling a failure.
+ */
+const decodeSkyFileAsFallback = async (url: string, device: unknown): Promise<Texture | null> => {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    const parsed = parseRadianceRgbe(new Uint8Array(await response.arrayBuffer()));
+    if (parsed === null) return null;
+    const texture = new Texture(device as never, {
+      name: "sky-from-file",
+      width: parsed.width,
+      height: parsed.height,
+      levels: [parsed.rgbe],
+      format: PIXELFORMAT_RGBA8,
+      type: TEXTURETYPE_RGBE,
+      srgb: false,
+      mipmaps: false,
+      addressU: ADDRESS_REPEAT,
+      addressV: ADDRESS_CLAMP_TO_EDGE,
+      minFilter: FILTER_NEAREST,
+      magFilter: FILTER_NEAREST,
+    });
+    texture.upload();
+    return texture;
+  } catch {
+    return null;
+  }
 };
 
 const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number; bytes: Uint8Array; width: number; height: number } => {
@@ -578,14 +627,41 @@ const loadSkyTextures = async (
       if (isUsableSky(loaded)) {
         skyboxSource = smoothSky(loaded);
       } else {
+        const recovered = await decodeSkyFileAsFallback(String(skyboxUrl), app.graphicsDevice);
+        if (recovered !== null) {
+          // The file is fine; the engine's reader declined it. Drawing our own
+          // decode is the whole picture at the right exposure, so it wins over
+          // the lighting file.
+          console.warn(
+            `skybox ${skyboxAsset}: the engine's HDR parser declined ${String(skyboxUrl)} (texture ${loadedWidth}x${loadedHeight}); drew it with this runtime's own reader (${recovered.width}x${recovered.height})`,
+          );
+          skyboxSource = smoothSky(recovered);
+        } else {
         // The drawn sky is unusable, so the file that lights the scene is drawn
         // instead. It is the wrong picture - it has its own landscape under the
         // horizon - but it is a sky, at the right exposure, and the alternative
         // is a black one. Loud, because this is a broken asset and not a
         // preference.
-        console.warn(
-          `skybox ${skyboxAsset}: the loaded texture is ${loadedWidth}x${loadedHeight} and cannot be drawn; using ${environment.skyAsset} for the skybox instead`,
-        );
+        //
+        // What the URL answers is part of the message. An unusable texture has
+        // three very different causes - a file that is not there, a file served
+        // as something else (a single-page host answers a missing path with
+        // index.html and a 200), and a file that is present but not Radiance -
+        // and from the texture alone they look identical. The first frame that
+        // showed this cost a Windows run to tell them apart.
+        let answered = "not checked";
+        try {
+          const response = await fetch(String(skyboxUrl));
+          const body = new Uint8Array(await response.arrayBuffer());
+          answered = `${String(response.status)} ${response.headers.get("content-type") ?? "no content-type"}, ` +
+            `${String(body.byteLength)} bytes, first bytes ${Array.from(body.slice(0, 8)).join(",")}`;
+        } catch (error) {
+          answered = `unreachable (${String(error)})`;
+        }
+          console.warn(
+            `skybox ${skyboxAsset}: ${String(skyboxUrl)} is not a usable sky - the texture is ${loadedWidth}x${loadedHeight} and the URL answered ${answered}. Drawing ${environment.skyAsset} for the skybox instead.`,
+          );
+        }
       }
     }
   }
