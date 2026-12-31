@@ -28,7 +28,7 @@ import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, 
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
 import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
-import { createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
+import { createEdgeRidge, createRipples, DEFAULT_RIPPLES, fbm } from "@echo/terrain";
 import type { Cut } from "@echo/terrain";
 import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
@@ -521,19 +521,14 @@ export const buildScene = (
   // placed on it. Two answers to "where is the ground" is how a prop ends up
   // 2.5 cm under the mesh it is standing on.
   const surfaceHeight = groundSurface(support, rippleOnly);
-  // A dune lip just inside the rim, so the plateau edge reads as a ridge rather
-  // than as a rule. It is exactly zero at the boundary, so the far ground still
-  // meets the plateau at y = 0 on the line it is supposed to meet it on, and it
-  // fades out by 34 m in. Nothing in the level stands nearer than |x| 29 or
-  // |z| 19, so no placement and no support query can be moved by it.
-  const edgeRidge = (x: number, z: number): number => {
-    const inside = Math.min(bounds.x / 2 - Math.abs(x), bounds.z / 2 - Math.abs(z));
-    if (inside <= 0 || inside > 34) return 0;
-    const rise = smoothstep(0, 5, inside);
-    const fall = 1 - smoothstep(18, 34, inside);
-    const along = fbm(x / 60, z / 60, 3, 2, 71.9);
-    return (1.2 + 2.4 * along) * rise * fall;
-  };
+  // The plateau edge: a crest with a quarry face benched under it. The crest is
+  // the line the level already had and is not moved, because it is the whole
+  // skyline from the player's eye; the face beneath it is cut in 1.2 m risers and
+  // 4.5 m treads, so the one landform a player sees against the sky reads as
+  // worked limestone instead of as a smooth dune. It is zero at the boundary, so
+  // the far ground still meets the plateau at y = 0, and zero inside 34 m, so
+  // nothing in the pocket is moved by it.
+  const edgeRidge = createEdgeRidge(bounds);
   const plateauHeight = (x: number, z: number): number => surfaceHeight(x, z) + edgeRidge(x, z);
 
   const groundCells = level.manifest.environment?.groundCells;

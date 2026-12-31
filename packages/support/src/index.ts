@@ -17,7 +17,7 @@
  *     rim.
  */
 import type { StructureSpec } from "@echo/shared-contracts";
-import { PIT_STAIR_NOTCH, PLATEAU_BENCHES, createRelief, pitFloorHeight, type Bounds, type Cut } from "@echo/terrain";
+import { PIT_STAIR_NOTCH, createRelief, pitFloorHeight, type Bounds, type Cut } from "@echo/terrain";
 
 export type { Bounds } from "@echo/terrain";
 export * from "./collision.js";
@@ -204,7 +204,7 @@ export const supportContext = (
   // and the rock mask read one surface rather than the terrain and a floor mesh
   // that have to be kept in agreement.
   const relief = structures.some((spec) => spec.id === "pit_main")
-    ? createRelief({ bounds, cuts, notch: PIT_STAIR_NOTCH, benches: PLATEAU_BENCHES })
+    ? createRelief({ bounds, cuts, notch: PIT_STAIR_NOTCH })
     : createRelief({ bounds, cuts });
   return { bounds, cuts, floors: cutFloors(structures), relief, ledges: ledgeBands(structures, relief) };
 };

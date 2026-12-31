@@ -6,7 +6,6 @@
  * only the way a caller gets at it changed, and that is deliberate — see
  * `createRelief` below.
  */
-import { createBenches, type BenchRun } from "./benches.js";
 import { fbm } from "./noise.js";
 
 /** The playable area in metres, as the level manifest describes it. */
@@ -22,6 +21,39 @@ export interface Cut {
   readonly z0: number;
   readonly z1: number;
 }
+
+/**
+ * The landform octaves: the wavelengths the ground's shape lives at.
+ *
+ * The field this was added to had one scale and it was the wrong one. Measured
+ * band by band on the old field, the relief's amplitude was flat from a metre to
+ * three hundred: 0.056 m RMS at 1 m, 0.104 at 5 to 10 m, 0.084 at 20 to 40 m,
+ * 0.063 at 170 to 340 m. Every scale contributed about a tenth of a metre, so no
+ * scale dominated, the total depth over 800 m was 84 cm, and from a player's eye
+ * the ground was a sheet crumpled by the same amount everywhere. Real ground is
+ * the other way round: a form fifty metres across is metres deep, a form five
+ * metres across is tens of centimetres. Amplitude has to grow with wavelength.
+ *
+ * These three terms are that. Their wavelengths are 30, 85 and 256 m and their
+ * amplitudes 0.30, 0.65 and 0.95 m, so the ratio between the five metre ripple
+ * and the ninety metre form is about one to four. They add shape, not texture:
+ * their own slopes are 3.6, 2.7 and 1.3 degrees, all gentler than the ripple's,
+ * so the near ground keeps the grain it had and gains a landform under it.
+ */
+export const RELIEF_LANDFORMS = [
+  { frequency: 17, amplitude: 0.3 },
+  { frequency: 6, amplitude: 0.65 },
+  { frequency: 2, amplitude: 0.95 },
+] as const;
+
+/** The pocket the camp and the pit stand in: the level's 58 by 38 m of flat. */
+export const POCKET_HALF_X = 29;
+export const POCKET_HALF_Z = 19;
+
+const smoothstep01 = (edge0: number, edge1: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
 
 /** Metres over which the relief field repeats, so it tiles without a seam. */
 export const RELIEF_SPAN = 512;
@@ -81,31 +113,6 @@ export interface ReliefNotch {
  * that is masonry's to change; until it does, the notch is the terrain and the
  * kit's stairs stand 1.06 m proud of it at the head.
  */
-/**
- * The worked edge around the level's pocket.
- *
- * The benches belong outside the 58 by 38 m the player walks in and on the rim,
- * not through it: a 1.2 m riser is 3.4 times `STEP_HEIGHT`, so a bench inside the
- * pocket walls off whatever is behind it, and the camp and the pit's thirteen
- * interactive props are behind it.
- *
- * They step **down** and outwards, which is the direction a quarried edge steps
- * and the only one that keeps the horizon: a bench that rose would put a 2.4 m
- * face nineteen metres from the camp and hide the plateau behind it, and the
- * horizon is measured work belonging to another lane.
- *
- * Riser 1.2 m and tread 4.5 m are inside the worked range (0.8 to 2.5 m risers,
- * 3 to 6 m treads). Three of them reach -3.6 m thirteen and a half metres out;
- * the edge fade then brings the last six metres back to zero so the rim still
- * meets the far ground where it did.
- */
-export const PLATEAU_BENCHES: readonly BenchRun[] = [
-  { x0: -400, x1: 400, z0: 19, z1: 60, down: "+z", top: 0, riser: 1.2, tread: 4.5, count: 3 },
-  { x0: -400, x1: 400, z0: -60, z1: -19, down: "-z", top: 0, riser: 1.2, tread: 4.5, count: 3 },
-  { x0: 29, x1: 400, z0: -19, z1: 19, down: "+x", top: 0, riser: 1.2, tread: 4.5, count: 3 },
-  { x0: -400, x1: -29, z0: -19, z1: 19, down: "-x", top: 0, riser: 1.2, tread: 4.5, count: 3 },
-];
-
 export const PIT_STAIR_NOTCH: ReliefNotch = {
   x0: 1.4,
   // Seven treads of 0.2667: the head at -1.28 and six risers below it, the last
@@ -127,8 +134,6 @@ export interface ReliefWorld {
   readonly cuts?: readonly Cut[];
   /** The stair trench, where one is cut. Its floor is a flight, not a slope. */
   readonly notch?: ReliefNotch;
-  /** Quarry benches: level treads separated by risers, cut into the plateau. */
-  readonly benches?: readonly BenchRun[];
 }
 
 /**
@@ -147,37 +152,34 @@ export const createRelief = (world: ReliefWorld): ((x: number, z: number) => num
   const cuts = world.cuts ?? [];
   const bounds = world.bounds;
   const notch = world.notch;
-  const benches = world.benches === undefined ? null : createBenches(world.benches);
 
-  return (x: number, z: number): number => {
+  /** The plateau itself: the field, faded to nothing at the boundary and the cuts. */
+  const plateau = (x: number, z: number): number => {
     const u = x / RELIEF_SPAN;
     const v = z / RELIEF_SPAN;
     const warpU = (fbm(u * 5, v * 5, 3, 2, 12.9) - 0.5) * RELIEF_WARP;
     const warpV = (fbm(u * 5 + 0.37, v * 5 + 0.11, 3, 2, 44.1) - 0.5) * RELIEF_WARP;
     const field = fbm(u + warpU, v + warpV, 96, 4, 71.3) - 0.5;
     const tilt = Math.sin(x * 0.021 + z * 0.013);
-    let value = 0.85 * field + 0.06 * tilt;
-    // The notch is the flight, and it replaces the plateau inside its footprint
-    // rather than blending with it: the drop at its west edge is a face, not a
-    // ramp, because the level's entry is a fall.
-    if (
-      notch !== undefined &&
-      x >= notch.x0 &&
-      x < notch.x1 &&
-      z > notch.z0 &&
-      z < notch.z1
-    ) {
-      const step = Math.floor((x - notch.x0) / notch.tread);
-      return Math.max(notch.floor, -notch.drop - notch.riser * step);
+    let landform = 0;
+    for (let index = 0; index < RELIEF_LANDFORMS.length; index += 1) {
+      const term = RELIEF_LANDFORMS[index]!;
+      landform += term.amplitude * (fbm(u + warpU, v + warpV, term.frequency, 2, 21.3 + index * 13.7) - 0.5) * 2;
     }
+    // The landform is the ground around the pocket, not the floor of it. All 27
+    // of the level's structures stand inside 58 by 38 m, authored at fixed
+    // heights on the assumption that the ground under them is where it was: a
+    // metre of landform under a spoil heap's ramp is a step the player cannot
+    // climb, and it put two props 0.9 m in the air when it was tried. The
+    // landform fades in over the ten metres outside the pocket.
+    const pocket = Math.max(Math.abs(x) / POCKET_HALF_X, Math.abs(z) / POCKET_HALF_Z);
+    landform *= smoothstep01(1, 1.35, pocket);
+    let value = 0.85 * field + 0.06 * tilt + landform;
     const edge = Math.min(bounds.x / 2 - Math.abs(x), bounds.z / 2 - Math.abs(z));
-    const fade = edge < 6 ? Math.max(0, edge) / 6 : 1;
-    // Benches are cut, not drifted: they replace the plateau inside their own
-    // rectangles rather than being added to it, so a riser is a face and a tread
-    // is level. The edge fade still applies to them, so the plateau's rim meets
-    // the far ground at zero and the join does not have to absorb a step.
-    const benched = benches === null ? null : benches(x, z);
-    if (benched !== null) return benched * fade;
+    // Twelve metres, not six: the landform octaves are metres deep, and ramping
+    // metres of relief to zero over six metres put a 21 degree berm round the
+    // plateau's whole edge. The boundary still meets the far ground at zero.
+    const fade = edge < 12 ? Math.max(0, edge) / 12 : 1;
     if (fade < 1) value *= fade;
     for (const cut of cuts) {
       const dx = Math.max(cut.x0 - x, 0, x - cut.x1);
@@ -185,6 +187,23 @@ export const createRelief = (world: ReliefWorld): ((x: number, z: number) => num
       const distance = Math.hypot(dx, dz);
       if (distance < 3) value *= distance / 3;
     }
+    // The stair notch's lip: the plateau is level with the notch's head where the
+    // two meet, so the entry drop is the 1.28 m the level specifies rather than
+    // that plus whatever landform happened to be sitting on the lip.
+    if (notch !== undefined && z > notch.z0 && z < notch.z1 && x < notch.x0 && notch.x0 - x < 3) {
+      value *= (notch.x0 - x) / 3;
+    }
     return value;
+  };
+
+  return (x: number, z: number): number => {
+    // The notch is the flight, and it replaces the plateau inside its footprint
+    // rather than blending with it: the drop at its west edge is a face, not a
+    // ramp, because the level's entry is a fall.
+    if (notch !== undefined && x >= notch.x0 && x < notch.x1 && z > notch.z0 && z < notch.z1) {
+      const step = Math.floor((x - notch.x0) / notch.tread);
+      return Math.max(notch.floor, -notch.drop - notch.riser * step);
+    }
+    return plateau(x, z);
   };
 };
