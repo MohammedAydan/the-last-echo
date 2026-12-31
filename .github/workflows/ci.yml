@@ -236,6 +236,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path reports | Out-Null
+          # The runner has no GPU, and the game is WebGL. Without this the
+          # webview cannot create a context and the app fails for a reason the
+          # user's machine does not have - a different bug wearing the same
+          # black window. SwiftShader gives the runner a software renderer so
+          # the frame is about the app, not about the runner's hardware.
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--use-angle=swiftshader --enable-unsafe-swiftshader"
+          Write-Host "webview args: $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"
           $proc = Start-Process -FilePath $env:TLE_EXE -PassThru `
             -RedirectStandardOutput reports\stdout.txt -RedirectStandardError reports\stderr.txt
           # Boot is about six seconds on a dev machine; a cold WebView2 start on
