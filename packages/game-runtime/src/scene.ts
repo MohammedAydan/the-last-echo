@@ -98,6 +98,16 @@ export interface SceneHandle {
    * the step sounds like.
    */
   readonly surface: (x: number, z: number) => SurfaceType;
+  /**
+   * How trodden the ground is at a point, 0 to 1.
+   *
+   * A world field rather than a property of a material: the clearing's dust is a
+   * blend weight baked into the plateau's material, and the gravel apron inside
+   * the cuts is a different material with no weight of its own. Anything that
+   * needs the weight for a position - a footstep picking a sound, a decal, a
+   * print - asks here, and gets the same answer on any surface.
+   */
+  readonly groundWeight: (x: number, z: number) => number;
   /** Instanced ground debris for the first 50 m, null when none was delivered. */
   readonly scatter: ScatterHandle | null;
   /** The clipmap ground, null when the slab path drew the plateau. */
@@ -1279,6 +1289,7 @@ export const buildScene = (
     terrain,
     ground: heightAt,
     surface: surfaceUnder,
+    groundWeight,
     scatter,
     clipmap: clipmapGround,
     rowSwitches,
