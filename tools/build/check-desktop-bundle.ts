@@ -17,6 +17,7 @@ import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, resolve } from "node:path";
 import { launch } from "../capture/src/browser.js";
+import { SCENE_EXPOSURE } from "../../packages/game-runtime/src/visuals/scene-exposure.js";
 import { checkBasisTranscoder } from "./check-basis-transcoder.js";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
@@ -157,6 +158,7 @@ const main = async (): Promise<void> => {
       state: string;
       levelId: string | null;
       entityCount: number;
+      exposure: number | null;
       issues: readonly { path: string; code: string; message: string }[];
     };
     if (status.state !== "ready") {
@@ -165,6 +167,14 @@ const main = async (): Promise<void> => {
     }
     if (status.levelId === null || status.entityCount === 0) {
       fail(`the bundle booted without a level: levelId ${String(status.levelId)}, entities ${status.entityCount}`);
+    }
+    // This check runs on a software rasteriser, which is exactly where the
+    // exposure used to be lost: it was applied only when the post stack was
+    // built, so a captured frame was rendered at the engine default instead of
+    // the scene's exposure - 43% brighter than the game - and nothing said so.
+    // The frame this check photographs has to be the picture the player sees.
+    if (status.exposure === null || Math.abs(status.exposure - SCENE_EXPOSURE) > 1e-6) {
+      fail(`the bundle rendered at exposure ${String(status.exposure)}; the scene's exposure is ${String(SCENE_EXPOSURE)}`);
     }
     if (failedRequests.length > 0) fail(`requests failed during boot: ${failedRequests.slice(0, 5).join(", ")}`);
     if (consoleErrors.length > 0) fail(`console errors during boot: ${consoleErrors.slice(0, 5).join(" | ")}`);

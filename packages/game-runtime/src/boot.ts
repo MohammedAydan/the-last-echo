@@ -37,6 +37,15 @@ export interface AppStatus {
   readonly issues: readonly ContractIssue[];
   readonly warnings: readonly ContractIssue[];
   readonly glRenderer: string | null;
+  /**
+   * The exposure the scene was rendered at, published so a capture can prove it.
+   *
+   * It is here because of a real failure: the exposure was applied only when the
+   * post stack was built, so every capture on a software rasteriser - which is
+   * every capture the CI takes - rendered at the engine default instead, 43%
+   * brighter than the game, and nothing in the frame or the report said so.
+   */
+  readonly exposure: number | null;
 }
 
 /** The live object behind window.__ECHO_APP__; one reference, mutated in place. */
@@ -48,6 +57,7 @@ interface MutableAppStatus {
   issues: readonly ContractIssue[];
   warnings: readonly ContractIssue[];
   glRenderer: string | null;
+  exposure: number | null;
 }
 
 export class GameBootError extends Error {
@@ -861,6 +871,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     issues: [],
     warnings: [],
     glRenderer: null,
+    exposure: null,
   };
   publishStatus(status);
 
@@ -1137,6 +1148,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   status.levelId = data.value.level.manifest.levelId;
   status.entityCount = data.value.level.entities.length;
   status.warnings = [...data.value.warnings, ...resumeIssues];
+  status.exposure = app.scene.exposure;
 
   return {
     app,
