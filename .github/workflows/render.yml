@@ -27,6 +27,10 @@ on:
       # workflow untouched - no render ran, so the pull request was green with
       # nobody having seen the sand.
       - "packages/terrain/**"
+      # Boot is where the sky, the lighting and the material library are built.
+      # The half-float lighting source went through this workflow unseen for the
+      # same reason the ripples did.
+      - "packages/game-runtime/src/boot.ts"
       - "levels/giza/**"
       - "tools/capture/**"
 
