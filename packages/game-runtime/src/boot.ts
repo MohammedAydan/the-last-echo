@@ -388,13 +388,21 @@ const SUN_CLAMP_RADIANCE = 12;
  * Whether a texture is a sky, or the empty placeholder the asset layer hands
  * back when a parser declined the file.
  *
- * `HdrParser` returns nothing for a flat Radiance file whose payload is not
- * exactly `width * height * 4` bytes - one byte too many is enough - and the
- * asset layer then resolves "successfully" with a default 4x4 texture full of
- * zeros. Nothing throws, nothing is logged, and the sky draws black. The RLE
- * path has no such requirement, so a set of skies can have one file that works
- * and one that does not, which is exactly how this was found: a packaged build
- * whose lighting HDR loaded and whose drawn sky did not.
+ * `HdrParser`'s flat path returns nothing for a Radiance file whose payload is
+ * not exactly `width * height * 4` bytes, and the asset layer then resolves
+ * "successfully" with a default 4x4 texture full of zeros. Nothing throws,
+ * nothing is logged, and the sky draws black. The RLE path has no such
+ * requirement, so a set of skies can have one file that works and one that does
+ * not, which is exactly how this was found: a packaged build whose lighting HDR
+ * loaded and whose drawn sky did not.
+ *
+ * What is measured: a copy of the file padded by one byte makes the parse
+ * return nothing, and the asset resolves to the 4x4. What is NOT measured: that
+ * the file the app receives has the wrong length. On disk the drawn sky is 50
+ * header bytes plus exactly 1024x512x4, so it is not over-length there, and the
+ * reason the packaged build's copy fails is still open - `sky-probe-3` records
+ * the response the app actually gets. Until that line exists, do not say the
+ * file is a byte over. The guard below does not depend on which it is.
  *
  * A sky is therefore checked for being a sky rather than for being present:
  * real dimensions, a full level 0, and something in it that is not zero.
