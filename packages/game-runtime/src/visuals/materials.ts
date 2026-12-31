@@ -1003,6 +1003,15 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
 };
 
 export const createMaterialLibrary = (app: Application): MaterialLibrary => {
+  // Where the library's time goes, published as each part finishes. The boot's
+  // own mark says this call costs tens of seconds on a real frame; this says
+  // whether that is the pixel work, the texture objects, or the materials.
+  const started = performance.now();
+  const marks: Record<string, number> = {};
+  const mark = (name: string): void => {
+    marks[name] = Math.round(performance.now() - started);
+    (globalThis as { __ECHO_MATERIAL_MARKS__?: Record<string, number> }).__ECHO_MATERIAL_MARKS__ = marks;
+  };
   const sandDescriptor = materialById("sand");
   const surfaces = {
     farSand: surface(
@@ -1177,6 +1186,15 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
       materialById("accent").channels.roughness,
     ),
   };
+  mark("surfaces");
+  const surfaceCount = Object.keys(surfaces).length;
+  let textureCount = 0;
+  let texturePixels = 0;
+  for (const entry of Object.values(surfaces)) {
+    textureCount += 3;
+    texturePixels += entry.colour.width * entry.colour.height + entry.normal.width * entry.normal.height + entry.gloss.width * entry.gloss.height;
+  }
+  (globalThis as { __ECHO_MATERIAL_COUNTS__?: unknown }).__ECHO_MATERIAL_COUNTS__ = { surfaceCount, textureCount, texturePixels };
 
   // Two detail normals for the whole library, at 256 pixels: grain for particles,
   // fibre for strands. The sand's grain is the one that has to read at 1.7 m.
@@ -1272,6 +1290,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const track = flatColour("track", [0.235, 0.196, 0.146], 0.88);
 
   const materials = [sand, farSand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust, palmCrown, field, track];
+  mark("materials");
   const textures = [...Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal, entry.gloss]), detail.grain, detail.fibre, detail.sand];
 
   return {

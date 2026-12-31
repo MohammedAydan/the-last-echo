@@ -658,6 +658,15 @@ const main = async (): Promise<void> => {
           })
         : null;
       console.error(`boot marks ${viewpoint.name}: ${JSON.stringify(stageCosts)}`);
+      // Where the material library's twenty-six seconds went, split between the
+      // code and the device, and what it made: surfaces, textures, texels.
+      const materialMarks = await page.evaluate(
+        () => ({
+          marks: (window as unknown as Record<string, any>)["__ECHO_MATERIAL_MARKS__"] ?? null,
+          counts: (window as unknown as Record<string, any>)["__ECHO_MATERIAL_COUNTS__"] ?? null,
+        }),
+      );
+      console.error(`material marks ${viewpoint.name}: ${JSON.stringify(materialMarks)}`);
       const terrainMarks = await page.evaluate(
         () => (window as unknown as Record<string, any>)["__ECHO_TERRAIN_MARKS__"] ?? null,
       );
