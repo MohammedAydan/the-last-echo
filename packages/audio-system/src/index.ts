@@ -14,6 +14,7 @@ export * from "./reverb.js";
 export * from "./music-cues.js";
 export * from "./walk-beds.js";
 export * from "./bed-level.js";
+export * from "./ducking.js";
 export * from "./wind-bed.js";
 export * from "./audio-payload.js";
 export * from "./stereo-widener.js";

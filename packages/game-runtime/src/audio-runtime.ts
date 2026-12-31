@@ -35,12 +35,19 @@ import {
   offsetVoicesFor,
   WALK_BED_FADE_SECONDS,
   WALK_BED_HOLD_SECONDS,
+  DUCK_ATTACK_SECONDS,
+  DUCK_HOLD_SECONDS,
+  DUCK_RELEASE_SECONDS,
+  NO_DUCK,
   ZONE_WEIGHT_GAIN,
   dbToGain,
+  duckDepthDb,
+  duckSourceFor,
   isWindBedEvent,
   walkBedFor,
   windSpeedGainDb,
   windSpeedMps,
+  type DuckSource,
   type DynamicRangePreset,
   type MixProfile,
 } from "@echo/audio-system";
@@ -94,6 +101,8 @@ export interface AudioSnapshot {
    * A check reads this to tell a bed that is quiet from a bed that is absent.
    */
   readonly windBed: { readonly speedMps: number; readonly gainDb: number };
+  /** Which sources hold the floor, and what each bus is sitting at because of it. */
+  readonly duck: { readonly active: readonly string[]; readonly depthDb: Readonly<Record<AudioBus, number>> };
   readonly reverbSpace: string;
   readonly reverbsLoaded: readonly string[];
   readonly listener: Vec3;
@@ -425,6 +434,18 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
   let windSpeed = 0;
   let windListener: Vec3 | null = null;
   let windBedGainDb = windSpeedGainDb(0);
+  /**
+   * Ducking: which source holds the floor, until when, and what the buses are
+   * sitting at because of it.
+   *
+   * The policy is a table in @echo/audio-system; this only remembers how long a
+   * source holds and pushes the result onto the bus gains.
+   */
+  const duckUntil = new Map<DuckSource, number>();
+  let duckDepths: Readonly<Record<AudioBus, number>> = NO_DUCK;
+  let presetGains: ReadonlyMap<AudioBus, number> = new Map(
+    DEFAULT_MIX_PROFILES[options.preset ?? "headphones"].gains.map((entry) => [entry.bus, entry.gain]),
+  );
   const emitterVoices: { source: AudioBufferSourceNode; gain: GainNode; panner: PannerNode | null }[] = [];
 
   const ensureContext = (): AudioContext | null => {
@@ -578,6 +599,11 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     lastVariant.set(eventId, index);
     const variant = definition.variants[index];
     if (variant === undefined) return null;
+    // What is about to be heard decides what steps back for it. The source holds
+    // the floor for its own hold time, so a line of speech ducks for longer than
+    // a lifted crate.
+    const duckSource = duckSourceFor(eventId, definition.bus);
+    if (duckSource !== null) duck(duckSource);
 
     // Buffers are decoded once; the first play of a new event is silent if the
     // fetch has not finished yet, which is why levels preload their catalog.
@@ -1115,10 +1141,47 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     }
   };
 
+  /** Pushes the preset gain and the current duck onto every bus. */
+  const applyBusGains = (attackSeconds: number, releaseSeconds: number): void => {
+    if (graph === null || context === null) return;
+    for (const bus of AUDIO_BUSES) {
+      const node = graph.buses.get(bus);
+      if (node === undefined) continue;
+      const preset = presetGains.get(bus) ?? 0.8;
+      const depth = duckDepths[bus] ?? 0;
+      const wanted = preset * dbToGain(depth);
+      // A duck arrives on the attack and leaves on the release: a mix that steps
+      // back and forward at the same speed reads as pumping.
+      const timeConstant = depth < 0 ? attackSeconds : releaseSeconds;
+      node.gain.setTargetAtTime(wanted, context.currentTime, timeConstant / 3);
+    }
+  };
+
+  const duck = (source: DuckSource): void => {
+    duckUntil.set(source, performance.now() + DUCK_HOLD_SECONDS[source] * 1000);
+  };
+
+  const updateDucking = (): void => {
+    const now = performance.now();
+    for (const [source, until] of [...duckUntil]) if (until <= now) duckUntil.delete(source);
+    const next = duckDepthDb(duckUntil.keys());
+    if (
+      next.voice === duckDepths.voice &&
+      next.ambience === duckDepths.ambience &&
+      next.sfx === duckDepths.sfx &&
+      next.music === duckDepths.music
+    ) {
+      return;
+    }
+    duckDepths = next;
+    applyBusGains(DUCK_ATTACK_SECONDS, DUCK_RELEASE_SECONDS);
+  };
+
   const tick = (dt: number): void => {
     if (graph === null) return;
     updateListener();
     updateWindBed(dt);
+    updateDucking();
     updateZones(dt);
     updateEmitters();
     // The bed belongs to movement: no steps for the hold window and it leaves.
@@ -1434,6 +1497,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       }),
       emitters: emitterVoices.length,
       windBed: { speedMps: windSpeed, gainDb: windBedGainDb },
+      duck: { active: [...duckUntil.keys()], depthDb: duckDepths },
       reverbSpace: currentSpace,
       reverbsLoaded: [...reverbs.keys()],
       listener: options.listener().position,
@@ -1450,11 +1514,10 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       preset = next;
       if (graph === null || context === null) return;
       const profile = DEFAULT_MIX_PROFILES[next];
-      for (const bus of AUDIO_BUSES) {
-        const gain = graph.buses.get(bus);
-        const entry = profile.gains.find((candidate) => candidate.bus === bus);
-        if (gain !== undefined && entry !== undefined) gain.gain.setTargetAtTime(entry.gain, context.currentTime, 0.1);
-      }
+      presetGains = new Map(profile.gains.map((entry) => [entry.bus, entry.gain]));
+      // The preset sets the bus, the duck takes its share of it: applying the
+      // preset alone here would undo a duck in progress.
+      applyBusGains(0.3, 0.3);
       graph.limiter.threshold.setTargetAtTime(profile.limiterCeilingDb, context.currentTime, 0.1);
     },
     dispose: () => {
