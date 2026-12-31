@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { Asset, BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application, type Material, type MeshInstance } from "playcanvas";
+import { Asset, BLEND_NORMAL, CameraFrame, Color, Entity, FOG_NONE, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application, type Material, type MeshInstance } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -269,6 +269,15 @@ export const buildScene = (
   // sky filling the gap: the horizon showed the skybox, not the terrain, and
   // whatever the sky had below its own horizon read as landscape. It is named
   // here because the air is solved against it rather than picked by eye.
+  // Frame-budget switches, off by default and read once. A cost measurement
+  // needs the same build with one thing removed, not a different build: three
+  // captures from one binary differ by a query string and nothing else, so the
+  // difference between them is the thing that was switched off.
+  const budgetFlags = new URLSearchParams(window.location.search);
+  const skyOff = budgetFlags.get("sky") === "off";
+  const fogOff = budgetFlags.get("fog") === "off";
+  const bloomOff = budgetFlags.get("bloom") === "off";
+  (globalThis as { __ECHO_FLAGS__?: unknown }).__ECHO_FLAGS__ = { sky: skyOff ? "off" : "on", fog: fogOff ? "off" : "on", bloom: bloomOff ? "off" : "on" };
   const farClip = Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200);
   const lighting = buildLighting(app, root);
   // A real HDR sky replaces the procedural dome, and lights the scene as an
@@ -276,7 +285,7 @@ export const buildScene = (
   // ground its soft bounce, which no amount of directional light fakes.
   const sky = skyTextures === null ? buildSky(app, root, bounds) : null;
   if (skyTextures !== null) {
-    app.scene.skybox = skyTextures.skybox;
+    app.scene.skybox = skyOff ? null : skyTextures.skybox;
     app.scene.envAtlas = skyTextures.atlas;
     const intensity = level.manifest.environment?.skyIntensity ?? 1;
     // The skybox was pre-exposed in linear space before the bake, so the
@@ -320,6 +329,9 @@ export const buildScene = (
     farClip,
     fallback: [HORIZON_COLOUR.r, HORIZON_COLOUR.g, HORIZON_COLOUR.b],
   });
+  // ?fog=off removes the air without changing what the air would have been, so
+  // the toggle cannot be blamed for a different colour or a different reach.
+  if (fogOff) app.scene.fog.type = FOG_NONE;
   // The sun is not drawn here any more: it is baked into the sky texture, so
   // there is no geometry in front of the sky and no second thing composited
   // over it.
@@ -1265,7 +1277,7 @@ export const buildScene = (
     // accumulated occlusion and turn the pit grey. 0.3 is the same look, larger.
     frame.ssao.intensity = 0.3;
     frame.ssao.samples = 16;
-    frame.bloom.enabled = true;
+    frame.bloom.enabled = !bloomOff;
     frame.bloom.intensity = 0.05;
     frame.bloom.blurLevel = 8;
     frame.taa.enabled = true;
