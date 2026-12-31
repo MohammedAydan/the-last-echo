@@ -1,17 +1,17 @@
 /**
- * The wind bed is always there, and never on top of a footstep.
+ * Every bed sits under the footsteps, and the wind is the one that moves.
  *
- * Two claims are checked here, both against the shipped files:
+ * Three claims are checked here, all against the shipped files:
  *
- *  1. every profile's wind bed measures at least six dB under a footstep at the
- *     master bus - the level the player hears both at, after the zone weight and
- *     the bus gain - and the correction written into the registry is what gets it
- *     there, so the same measurement without the correction fails;
- *  2. the one parameter the bed follows is the player's own speed, referenced to
+ *  1. every profile's whole bed measures six dB under a footstep, give or take
+ *     two, at the speed a player spends the level at - and the corrections in the
+ *     registry are what get it there, so the same measurement without them fails;
+ *  2. the wind bed on its own never comes within six dB of a footstep either;
+ *  3. the one parameter the wind follows is the player's own speed, referenced to
  *     the speed the movement code actually has.
  *
  * The files are decoded here rather than trusted from the registry, because the
- * registry's level numbers are what the correction was computed from.
+ * registry's level numbers are what the corrections were computed from.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, unlinkSync } from "node:fs";
@@ -19,16 +19,16 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AMBIENCE_PROFILES,
+  BED_STEP_MARGIN_DB,
   DEFAULT_MIX_PROFILES,
   FOOTSTEP_TARGET_DBFS,
   WIND_BED_EVENTS,
   WIND_REST_DB,
   WIND_SPEED_FULL_MPS,
   ZONE_WEIGHT_GAIN,
+  bedLevelDb,
   gainToDb,
   isWindBedEvent,
-  bedCeilingDbfs,
-  bedLevelDb,
   windSpeedGainDb,
   windSpeedMps,
   type BedLayerLevel,
@@ -63,6 +63,8 @@ const registry = loadRegistry();
 const audioById = new Map(
   registry.assets.filter((asset) => asset.kind === "audio").map((asset) => [asset.assetId as string, asset]),
 );
+const profileLevels = registry.ambienceProfiles ?? {};
+
 const pathOf = (assetId: string): string => {
   const asset = audioById.get(assetId);
   if (asset?.runtimePath === undefined) throw new Error(`no runtime file for ${assetId}`);
@@ -74,49 +76,105 @@ const busGain = (bus: "ambience" | "sfx"): number =>
 
 /** A footstep, heard at the master bus. */
 const stepLevelDbfs = FOOTSTEP_TARGET_DBFS + gainToDb(busGain("sfx"));
-const ceiling = bedCeilingDbfs(stepLevelDbfs);
+const targetDbfs = stepLevelDbfs - BED_STEP_MARGIN_DB;
 
-/** The wind layers of a profile, with the file measured and the registry correction read. */
-const layersOf = (profileId: keyof typeof AMBIENCE_PROFILES, useCorrection: boolean): BedLayerLevel[] =>
+type ProfileId = keyof typeof AMBIENCE_PROFILES;
+
+interface Corrections {
+  /** Use the per-file wind correction the registry measured. */
+  readonly wind: boolean;
+  /** Use the per-profile trim the registry measured. */
+  readonly trim: boolean;
+}
+
+/**
+ * A profile's layers, measured from the files, with the corrections that apply.
+ *
+ * The wind carries a correction per file; everything else carries the profile's
+ * own trim. Both are read from the registry and both can be switched off, so the
+ * defect each one fixes can be measured as well as the fix.
+ */
+const layersOf = (profileId: ProfileId, corrections: Corrections): BedLayerLevel[] =>
   AMBIENCE_PROFILES[profileId].layers
-    .filter((layer) => isWindBedEvent(layer.event))
     .map((layer) => {
       const assetId = audioEventDefinition(layer.event)?.variants[0] as string | undefined;
-      if (assetId === undefined) throw new Error(`${profileId}: ${layer.event} has no variant`);
-      const measured = rmsDb(pathOf(assetId));
-      const assetGainDb = useCorrection ? audioById.get(assetId)?.audio?.gainDb : undefined;
-      return { eventId: layer.event, rmsDb: measured, layerGainDb: layer.gainDb, ...(assetGainDb === undefined ? {} : { assetGainDb }) };
-    });
+      if (assetId === undefined) return null;
+      const wind = isWindBedEvent(layer.event);
+      const assetGainDb = wind
+        ? corrections.wind
+          ? audioById.get(assetId)?.audio?.gainDb
+          : undefined
+        : corrections.trim
+          ? profileLevels[profileId]?.trimDb
+          : undefined;
+      return {
+        eventId: layer.event,
+        rmsDb: rmsDb(pathOf(assetId)),
+        layerGainDb: layer.gainDb,
+        ...(assetGainDb === undefined ? {} : { assetGainDb }),
+      };
+    })
+    .filter((layer): layer is BedLayerLevel => layer !== null);
 
-const levelOf = (profileId: keyof typeof AMBIENCE_PROFILES, useCorrection: boolean): number =>
-  bedLevelDb(layersOf(profileId, useCorrection), {
+const levelOf = (profileId: ProfileId, corrections: Corrections): number =>
+  bedLevelDb(layersOf(profileId, corrections), {
     trimDb: AMBIENCE_PROFILES[profileId].trimDb,
     weightGain: ZONE_WEIGHT_GAIN,
     busGain: busGain("ambience"),
   });
 
-const windProfiles = (Object.keys(AMBIENCE_PROFILES) as (keyof typeof AMBIENCE_PROFILES)[]).filter((id) =>
-  AMBIENCE_PROFILES[id].layers.some((layer) => isWindBedEvent(layer.event)),
-);
+const profileIds = Object.keys(AMBIENCE_PROFILES) as ProfileId[];
 
-describe("the wind bed sits under the footsteps", () => {
-  it("is at least six dB below a footstep in every profile that has wind", () => {
-    expect(windProfiles.length).toBeGreaterThan(0);
-    for (const id of windProfiles) {
-      const level = levelOf(id, true);
-      const margin = stepLevelDbfs - level;
-      expect(Number.isFinite(level), `${id}: no measurable bed`).toBe(true);
-      expect(margin, `${id}: bed ${level.toFixed(2)} dBFS against a step at ${stepLevelDbfs.toFixed(2)}`).toBeGreaterThanOrEqual(6);
+describe("every bed sits under the footsteps", () => {
+  it("measures six dB under, give or take two, in every profile", () => {
+    expect(profileIds.length).toBeGreaterThan(0);
+    for (const id of profileIds) {
+      const margin = stepLevelDbfs - levelOf(id, { wind: true, trim: true });
+      expect(margin, `${id} measures ${margin.toFixed(2)} dB under a footstep`).toBeGreaterThanOrEqual(BED_STEP_MARGIN_DB - 2);
+      expect(margin, `${id} measures ${margin.toFixed(2)} dB under a footstep`).toBeLessThanOrEqual(BED_STEP_MARGIN_DB + 2);
     }
   });
 
-  it("would be too loud without the measured correction, so the correction is doing the work", () => {
+  it("would be over the line without the measured corrections, so they are doing the work", () => {
     // The defect this guards against: a correction written into the registry that
-    // nobody applies, or applied at a level that never mattered. Every wind bed
-    // is measured both ways; at least the loudest one has to be over the line
-    // uncorrected, or this test would pass on a mix that never had a problem.
-    const uncorrected = windProfiles.map((id) => levelOf(id, false));
-    expect(Math.max(...uncorrected)).toBeGreaterThan(ceiling);
+    // nobody applies. Every profile is measured both ways, and at least one has to
+    // be over the line uncorrected, or this test would pass on a mix that never
+    // had a problem.
+    const uncorrected = profileIds.map((id) => stepLevelDbfs - levelOf(id, { wind: false, trim: false }));
+    expect(Math.min(...uncorrected)).toBeLessThan(BED_STEP_MARGIN_DB - 2);
+  });
+
+  it("is the profile trim, not the wind, that brings the tunnel under the line", () => {
+    // The tunnel has no wind at all, so its correction can only be the profile's.
+    const margin = stepLevelDbfs - levelOf("tunnel_deep", { wind: true, trim: true });
+    const without = stepLevelDbfs - levelOf("tunnel_deep", { wind: true, trim: false });
+    expect(without).toBeLessThan(0);
+    expect(margin).toBeGreaterThanOrEqual(BED_STEP_MARGIN_DB - 2);
+  });
+});
+
+describe("the wind bed", () => {
+  it("never comes within six dB of a footstep on its own", () => {
+    const windProfiles = profileIds.filter((id) => AMBIENCE_PROFILES[id].layers.some((layer) => isWindBedEvent(layer.event)));
+    expect(windProfiles.length).toBeGreaterThan(0);
+    for (const id of windProfiles) {
+      const windOnly = AMBIENCE_PROFILES[id].layers.filter((layer) => isWindBedEvent(layer.event));
+      const level = bedLevelDb(
+        windOnly.map((layer) => {
+          const assetId = audioEventDefinition(layer.event)?.variants[0] as string | undefined;
+          if (assetId === undefined) throw new Error(`${id}: ${layer.event} has no variant`);
+          return {
+            eventId: layer.event,
+            rmsDb: rmsDb(pathOf(assetId)),
+            layerGainDb: layer.gainDb,
+            ...(audioById.get(assetId)?.audio?.gainDb === undefined ? {} : { assetGainDb: audioById.get(assetId)?.audio?.gainDb as number }),
+          };
+        }),
+        { trimDb: AMBIENCE_PROFILES[id].trimDb, weightGain: ZONE_WEIGHT_GAIN, busGain: busGain("ambience") },
+      );
+      const margin = stepLevelDbfs - level;
+      expect(margin, `${id}: wind measures ${margin.toFixed(2)} dB under a footstep`).toBeGreaterThanOrEqual(BED_STEP_MARGIN_DB);
+    }
   });
 
   it("keeps every wind layer on the ambience bus, looping and not positional", () => {
@@ -148,30 +206,43 @@ describe("the wind bed sits under the footsteps", () => {
       expect(used.has(eventId), `${eventId} is in WIND_BED_EVENTS but no profile plays it`).toBe(true);
     }
   });
+
+  it("plays only events that exist", () => {
+    // A layer for an event the catalog does not have is a layer that has never
+    // played: it is skipped by the runtime and counted by nobody. The open-desert
+    // profile carried one for `audio.ambience.camp` for exactly that long.
+    for (const profile of Object.values(AMBIENCE_PROFILES)) {
+      for (const layer of profile.layers) {
+        expect(audioEventDefinition(layer.event), `${profile.id}: ${layer.event} is not in the catalog`).toBeDefined();
+      }
+    }
+  });
 });
 
 describe("the wind bed follows the player's speed", () => {
   it("is referenced to the speed the movement code actually has", () => {
-    // A curve referenced to a number of its own would top out at a speed nobody
-    // moves at; this holds it to the jog.
-    expect(WIND_SPEED_FULL_MPS).toBe(SPEEDS["stand:jog"]);
-    expect(WIND_SPEED_FULL_MPS).toBeGreaterThan(SPEEDS["stand:walk"]);
+    // The ceiling is the walk, because the ceiling is where the level budget is
+    // spent: a jog must not push the bed back over the line.
+    expect(WIND_SPEED_FULL_MPS).toBe(SPEEDS["stand:walk"]);
+    expect(WIND_SPEED_FULL_MPS).toBeLessThan(SPEEDS["stand:jog"]);
+    expect(targetDbfs).toBeCloseTo(stepLevelDbfs - BED_STEP_MARGIN_DB, 6);
   });
 
-  it("drops when the player stops and opens when they jog", () => {
+  it("drops when the player stops and opens when they walk", () => {
     expect(windSpeedGainDb(0)).toBeCloseTo(WIND_REST_DB, 6);
     expect(windSpeedGainDb(WIND_SPEED_FULL_MPS)).toBeCloseTo(0, 6);
-    expect(windSpeedGainDb(SPEEDS["stand:walk"])).toBeLessThan(0);
-    expect(windSpeedGainDb(SPEEDS["stand:walk"])).toBeGreaterThan(WIND_REST_DB);
-    // Faster than the game can move is not louder than the ceiling, and a bad
-    // frame is not a reason for a negative gain.
+    expect(windSpeedGainDb(SPEEDS["crouch:walk"])).toBeLessThan(0);
+    expect(windSpeedGainDb(SPEEDS["crouch:walk"])).toBeGreaterThan(WIND_REST_DB);
+    // Faster than the ceiling is not louder than it: the bed may not climb back
+    // over the line the budget put it under.
+    expect(windSpeedGainDb(SPEEDS["stand:jog"])).toBeCloseTo(0, 6);
     expect(windSpeedGainDb(WIND_SPEED_FULL_MPS * 10)).toBeCloseTo(0, 6);
     expect(windSpeedGainDb(-3)).toBeCloseTo(WIND_REST_DB, 6);
     expect(windSpeedGainDb(Number.NaN)).toBeCloseTo(WIND_REST_DB, 6);
   });
 
   it("rises with every step of speed, with no flat spot in the middle", () => {
-    const speeds = [0, 0.5, 1.15, 1.6, 2.6, 3.4, 4.4];
+    const speeds = [0, 0.5, 1.15, 1.6, 2.0, 2.3, 2.6];
     const gains = speeds.map((speed) => windSpeedGainDb(speed));
     for (let index = 1; index < gains.length; index += 1) {
       expect(gains[index] as number).toBeGreaterThan(gains[index - 1] as number);
@@ -183,7 +254,7 @@ describe("the wind bed follows the player's speed", () => {
     expect(windSpeedMps(0, null, [0, 0, 0], 0.016)).toBe(0);
     expect(windSpeedMps(2, [0, 0, 0], [0, 0, 0], 0)).toBe(2);
     let speed = 0;
-    const step = 0.44; // 4.4 m/s at ten frames a second
+    const step = 0.26; // 2.6 m/s at ten frames a second
     let position: [number, number, number] = [0, 0, 0];
     for (let frame = 0; frame < 40; frame += 1) {
       const next: [number, number, number] = [position[0] + step, 0, 0];

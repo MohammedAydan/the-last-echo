@@ -312,6 +312,33 @@
           }
         ]
       }
+    },
+    "ambienceProfiles": {
+      "type": "object",
+      "description": "Each ambience profile's bed level, measured from the shipped files against the footstep level.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "levelDb",
+          "marginDb",
+          "trimDb"
+        ],
+        "properties": {
+          "levelDb": {
+            "type": "number",
+            "description": "The profile's whole bed at the master bus, dBFS."
+          },
+          "marginDb": {
+            "type": "number",
+            "description": "How far under a footstep that is, dB. Negative means the bed is over the step."
+          },
+          "trimDb": {
+            "type": "number",
+            "description": "The measured correction applied to the profile's non-wind layers."
+          }
+        }
+      }
     }
   }
 }

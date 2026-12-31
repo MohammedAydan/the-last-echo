@@ -33,15 +33,18 @@ export const WIND_BED_EVENTS: ReadonlySet<string> = new Set([
 export const isWindBedEvent = (eventId: string): boolean => WIND_BED_EVENTS.has(eventId);
 
 /**
- * The speed at which the wind is as loud as it gets: the jog.
+ * The speed at which the wind is as loud as it gets: the walk.
  *
- * A standing walk is 2.6 m/s and a jog 4.4 (gameplay/player/movement.ts). The
- * curve is referenced to the jog rather than to a number of its own, so the bed
- * reaches its ceiling exactly when the player moves as fast as the game lets
- * them; a test holds the two together so a change to the movement speed cannot
+ * A standing walk is 2.6 m/s, a jog 4.4 (gameplay/player/movement.ts). The
+ * ceiling is the walk and not the jog, because the ceiling is where the level
+ * budget is spent: a bed may not come within six dB of a footstep, the budget is
+ * measured at the speed a player spends the level at, and a jog may not push the
+ * bed back over that line. Above the walk the wind simply does not get louder.
+ *
+ * A test holds this to the movement code, so a change to the walk speed cannot
  * leave the wind reaching its top at a speed nobody walks at.
  */
-export const WIND_SPEED_FULL_MPS = 4.4;
+export const WIND_SPEED_FULL_MPS = 2.6;
 
 /** How far the bed drops when the player stands still, in dB. */
 export const WIND_REST_DB = -6;

@@ -14,14 +14,15 @@ import { resolve } from "node:path";
 import { AUDIO_EVENTS } from "@echo/shared-contracts";
 import {
   AMBIENCE_PROFILES,
+  BED_STEP_MARGIN_DB,
   DEFAULT_MIX_PROFILES,
   FOOTSTEP_PEAK_CEILING_DBFS,
   FOOTSTEP_TARGET_DBFS,
+  OFFSET_BED_GAIN_DB,
   ZONE_WEIGHT_GAIN,
-  bedCeilingDbfs,
-  bedLevelDb,
   gainToDb,
   isWindBedEvent,
+  offsetVoicesFor,
 } from "@echo/audio-system";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
@@ -109,15 +110,22 @@ const measure = (path: string): { bytes: number; durationSec: number; channels: 
 };
 
 /**
- * The wind bed has to sit under the footsteps, and how far it has to come down is
- * a property of the files: five recordings from different libraries, each with
- * its own RMS, summed as uncorrelated sources. So the correction is measured here
- * and written per asset, exactly like a footstep take's: replace a recording and
- * the number follows it, nobody has to remember the old one.
+ * Every bed has to sit under the footsteps, and how far it has to come down is a
+ * property of the files: the layers come from a dozen libraries, each with its
+ * own RMS, summed as uncorrelated sources. So the corrections are measured here
+ * and written into the registry - a level per file for the wind, and a trim per
+ * profile for the layers that are not wind - and a replaced recording carries its
+ * new number with it, nobody has to remember the old one.
  *
- * The worst case is the loudest wind any profile can play, measured where the
- * player hears it - after the zone weight and the ambience bus, on the preset
- * whose ambience sits highest against the effects bus.
+ * The wind is corrected per file because a wind layer is shared between profiles
+ * and its own level is a property of the recording. The rest of a bed is
+ * corrected per profile, because that is the unit the mix is authored in: the
+ * room tone that is too loud in the tunnel is the tunnel's problem, not the
+ * room-tone file's.
+ *
+ * The line is the footstep: a bed at the level of a footstep is a bed that eats
+ * it. The budget is measured at a walking speed, which is the speed a player
+ * spends the level at, and the wind's ceiling is the walk for the same reason.
  */
 const windAssetIds = new Set<string>(
   AUDIO_EVENTS.filter((event) => isWindBedEvent(event.id)).flatMap((event) => event.variants as readonly string[]),
@@ -127,64 +135,89 @@ const busGain = (bus: "ambience" | "sfx"): number =>
   DEFAULT_MIX_PROFILES.headphones.gains.find((candidate) => candidate.bus === bus)?.gain ?? 1;
 
 const stepLevelDbfs = FOOTSTEP_TARGET_DBFS + gainToDb(busGain("sfx"));
+/** Where a bed has to measure: the footstep less the margin. */
+const bedTargetDbfs = stepLevelDbfs - BED_STEP_MARGIN_DB;
+/** The zone weight and the bus are fixed gains between a layer and the master. */
+const fixedGainDb = gainToDb(ZONE_WEIGHT_GAIN) + gainToDb(busGain("ambience"));
+const linear = (db: number): number => Math.pow(10, db / 10);
+const decibels = (power: number): number => 10 * Math.log10(Math.max(power, 1e-24));
 
-/** The measured level of a profile's bed, over the layers that actually play. */
-const profileLevelDb = (
+interface ProfilePower {
+  readonly id: string;
+  /** Power of the wind layers, before the wind correction, offset voices included. */
+  readonly wind: number;
+  /** Power of everything else, at the profile's own layer gains. */
+  readonly rest: number;
+  readonly trimDb: number;
+}
+
+/**
+ * A profile's layers as two powers: the wind and the rest.
+ *
+ * A layer whose event is not in the catalog plays nothing, so it is not in the
+ * sum either: counting a sound that never happens would make the bed quieter
+ * than it has to be.
+ */
+const profilePower = (
   profile: (typeof AMBIENCE_PROFILES)[keyof typeof AMBIENCE_PROFILES],
   rmsByAsset: ReadonlyMap<string, number>,
-  windOnly: boolean,
-  windGainDb = 0,
-): number => {
-  const layers = [];
+): ProfilePower => {
+  let wind = 0;
+  let rest = 0;
   for (const layer of profile.layers) {
-    if (windOnly && !isWindBedEvent(layer.event)) continue;
     const assetId = AUDIO_EVENTS.find((event) => event.id === layer.event)?.variants[0];
     const rmsDb = assetId === undefined ? undefined : rmsByAsset.get(assetId as string);
-    // A layer whose event is not in the catalog plays nothing, so it is not in
-    // the sum either: counting a sound that never happens would make the bed
-    // quieter than it has to be.
     if (rmsDb === undefined) continue;
-    layers.push({
-      eventId: layer.event,
-      rmsDb,
-      layerGainDb: layer.gainDb,
-      ...(isWindBedEvent(layer.event) ? { assetGainDb: windGainDb } : {}),
-    });
+    const voices = offsetVoicesFor(layer.event);
+    for (let voice = 0; voice < voices; voice += 1) {
+      const power = linear(rmsDb + layer.gainDb + (voice === 0 ? 0 : OFFSET_BED_GAIN_DB));
+      if (isWindBedEvent(layer.event)) wind += power;
+      else rest += power;
+    }
   }
-  if (layers.length === 0) return Number.NEGATIVE_INFINITY;
-  return bedLevelDb(layers, {
-    trimDb: profile.trimDb,
-    weightGain: ZONE_WEIGHT_GAIN,
-    busGain: busGain("ambience"),
-  });
-};
-
-const windOffsetDb = (rmsByAsset: ReadonlyMap<string, number>): number => {
-  let loudest = Number.NEGATIVE_INFINITY;
-  for (const profile of Object.values(AMBIENCE_PROFILES)) {
-    const level = profileLevelDb(profile, rmsByAsset, true);
-    if (level > loudest) loudest = level;
-  }
-  if (!Number.isFinite(loudest)) return 0;
-  return Number((bedCeilingDbfs(stepLevelDbfs) - loudest).toFixed(2));
+  return { id: profile.id, wind, rest, trimDb: profile.trimDb };
 };
 
 /**
- * What every profile's whole bed measures against a footstep, in dB of margin.
+ * The wind correction, and the profile trims that go with it.
  *
- * Only the wind is corrected by this tool, so this is the number that says where
- * the rest of the ambience stands. It is printed rather than enforced: a profile
- * whose room tone sits over the footsteps needs its own trim, which is a mix
- * decision, not something a correction for the wind should quietly absorb.
+ * The wind's ceiling is set by the profile the wind dominates: that is the one
+ * where a loud wind is the reason the bed is over the line, so it is the one that
+ * gets to spend the budget. Every other profile is then brought to the line by
+ * its own trim, which touches only the layers that are not wind.
  */
-const bedMargins = (rmsByAsset: ReadonlyMap<string, number>, windGainDb: number): Record<string, number> => {
-  const margins: Record<string, number> = {};
-  for (const profile of Object.values(AMBIENCE_PROFILES)) {
-    const level = profileLevelDb(profile, rmsByAsset, false, windGainDb);
-    if (!Number.isFinite(level)) continue;
-    margins[profile.id] = Number((stepLevelDbfs - level).toFixed(2));
+const bedCorrections = (rmsByAsset: ReadonlyMap<string, number>) => {
+  const profiles = Object.values(AMBIENCE_PROFILES).map((profile) => profilePower(profile, rmsByAsset));
+  const loudestWind = profiles.filter((profile) => profile.wind > 0).sort((a, b) => b.wind - a.wind)[0];
+  let windGainDb = 0;
+  if (loudestWind !== undefined) {
+    // The target in "layer space": what the layers may sum to before the zone
+    // weight and the bus take their share.
+    const budget = linear(bedTargetDbfs - loudestWind.trimDb - fixedGainDb);
+    const wanted = budget - loudestWind.rest;
+    windGainDb = Number(decibels(Math.max(wanted, 1e-9) / loudestWind.wind).toFixed(2));
   }
-  return margins;
+  const windGain = linear(windGainDb);
+
+  const trims: Record<string, { levelDb: number; marginDb: number; trimDb: number }> = {};
+  for (const profile of profiles) {
+    const wind = profile.wind * windGain;
+    const budget = linear(bedTargetDbfs - profile.trimDb - fixedGainDb);
+    // The trim only touches the non-wind layers, so it has to make up the
+    // difference between what they are and what is left of the budget.
+    const wanted = budget - wind;
+    const trimDb =
+      profile.rest <= 0
+        ? 0
+        : Number(Math.max(-24, Math.min(6, decibels(Math.max(wanted, 1e-9) / profile.rest))).toFixed(2));
+    const level = decibels(wind + profile.rest * linear(trimDb)) + profile.trimDb + fixedGainDb;
+    trims[profile.id] = {
+      levelDb: Number(level.toFixed(2)),
+      marginDb: Number((stepLevelDbfs - level).toFixed(2)),
+      trimDb,
+    };
+  }
+  return { windGainDb, trims };
 };
 
 const registry = JSON.parse(readFileSync(REGISTRY, "utf8")) as { assets: Entry[] };
@@ -213,8 +246,7 @@ for (const entry of registry.assets) {
   });
 }
 const rmsByAsset = new Map([...shipped].map(([assetId, file]) => [assetId, file.level.rmsDb]));
-const windGainDb = windOffsetDb(rmsByAsset);
-const margins = bedMargins(rmsByAsset, windGainDb);
+const { windGainDb, trims } = bedCorrections(rmsByAsset);
 
 let updated = 0;
 for (const entry of registry.assets) {
@@ -251,7 +283,7 @@ for (const entry of registry.assets) {
   delete entry.eventId;
   updated += 1;
 }
-writeFileSync(REGISTRY, `${JSON.stringify(registry, null, 2)}\n`);
+writeFileSync(REGISTRY, `${JSON.stringify({ ...registry, ambienceProfiles: trims }, null, 2)}\n`);
 const total = registry.assets
   .filter((entry) => entry.kind === "audio" && entry.status === "ready")
   .reduce((sum, entry) => sum + (entry.audio?.bytes ?? 0), 0);
@@ -261,7 +293,7 @@ console.log(
       updated,
       missing,
       windGainDb,
-      bedMargins: margins,
+      ambienceProfiles: trims,
       shippedBytes: total,
       shippedMegabytes: Number((total / 1024 / 1024).toFixed(2)),
     },

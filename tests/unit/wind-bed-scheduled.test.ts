@@ -170,7 +170,10 @@ describe("the wind bed is in the graph", () => {
     (globalThis as unknown as { fetch: unknown }).fetch = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(64) });
   });
 
-  const boot = async (audioMeta?: (assetId: string) => { gainDb?: number } | undefined) => {
+  const boot = async (
+    audioMeta?: (assetId: string) => { gainDb?: number } | undefined,
+    profileTrimDb?: (profileId: string) => number | undefined,
+  ) => {
     const app = makeApp();
     const audio = createAudioRuntime({
       app: app as unknown as Application,
@@ -178,6 +181,7 @@ describe("the wind bed is in the graph", () => {
       assetUrl: () => "asset://bed",
       listener: () => ({ position, forward: [0, 0, -1] }),
       ...(audioMeta === undefined ? {} : { audioMeta }),
+      ...(profileTrimDb === undefined ? {} : { profileTrimDb }),
     });
     await settle();
     return { app, audio };
@@ -203,12 +207,19 @@ describe("the wind bed is in the graph", () => {
     // be the registry's correction reaching the graph. Without this, the number
     // the wind budget is computed from would be a number nobody applies.
     const windAssets = [...WIND_BED_EVENTS].map((eventId) => audioEventDefinition(eventId)?.variants[0] as string);
-    const { app, audio } = await boot((assetId) => (windAssets.includes(assetId) ? { gainDb: -60 } : undefined));
+    // The profile's own trim is a second, separate correction: -40 dB here, so a
+    // node seeded with it can only be the profile trim reaching the graph.
+    const { app, audio } = await boot(
+      (assetId) => (windAssets.includes(assetId) ? { gainDb: -60 } : undefined),
+      () => -40,
+    );
     app.fire("update", 0.1);
     await settle();
 
     const corrected = gains.filter((record) => Math.abs(record.initialValue - dbToGain(-60)) < 1e-6);
     expect(corrected.length, "the registry's correction never reached a layer gain").toBeGreaterThan(0);
+    const trimmed = gains.filter((record) => Math.abs(record.initialValue - dbToGain(-40)) < 1e-6);
+    expect(trimmed.length, "the profile trim never reached a layer gain").toBeGreaterThan(0);
     audio.dispose();
   });
 

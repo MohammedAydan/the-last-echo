@@ -128,7 +128,23 @@ export interface AssetRegistryEntry {
   }[];
 }
 
+/**
+ * What a profile's bed measured, and the correction it needed.
+ *
+ * The level is a measurement of the shipped files, summed as uncorrelated
+ * sources through the zone weight and the ambience bus; the margin is that
+ * against a footstep. The trim is the correction the mix needed, and it is
+ * applied to the profile's layers that are not wind - the wind carries its own
+ * measured correction per file.
+ */
+export interface AmbienceProfileLevel {
+  readonly levelDb: number;
+  readonly marginDb: number;
+  readonly trimDb: number;
+}
+
 export interface AssetRegistry {
   readonly schemaVersion: typeof ASSET_REGISTRY_SCHEMA_VERSION;
   readonly assets: readonly AssetRegistryEntry[];
+  readonly ambienceProfiles?: Readonly<Record<string, AmbienceProfileLevel>>;
 }

@@ -258,6 +258,14 @@ export interface AudioRuntimeOptions {
   readonly audioMeta?: (assetId: string) =>
     | { readonly loop?: boolean; readonly eventId?: string; readonly gainDb?: number }
     | undefined;
+  /**
+   * The correction a profile's bed needed, measured into the registry.
+   *
+   * It is applied to the profile's layers that are not wind: the wind carries its
+   * own measured correction per file, and this is what puts the rest of the bed
+   * under the footsteps.
+   */
+  readonly profileTrimDb?: (profileId: string) => number | undefined;
 }
 
 const HISTORY = 24;
@@ -403,7 +411,10 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
   };
 
   const zoneWeights = new Map<string, number>();
-  const zoneVoices = new Map<string, { gain: GainNode; windGain: GainNode; sources: AudioBufferSourceNode[] }>();
+  const zoneVoices = new Map<
+    string,
+    { gain: GainNode; windGain: GainNode; restGain: GainNode; sources: AudioBufferSourceNode[] }
+  >();
   /**
    * The wind bed's own state.
    *
@@ -867,6 +878,12 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
         const windGain = context.createGain();
         windGain.gain.value = dbToGain(windBedGainDb);
         windGain.connect(gain);
+        // Everything that is not wind goes through the profile's measured trim:
+        // the bed as a whole is what has to sit under a footstep, and the wind
+        // already carries its own correction.
+        const restGain = context.createGain();
+        restGain.gain.value = dbToGain(options.profileTrimDb?.(profile.id) ?? 0);
+        restGain.connect(gain);
         // A mono bed goes through the widener, so the space is wide without a
         // second channel in the file.
         const widener = createStereoWidener(context, { delayMs: 8 + (zoneVoices.size % 3) * 4 });
@@ -898,13 +915,13 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
             const layerGain = context.createGain();
             layerGain.gain.value = dbToGain(layer.gainDb + assetGainDb + (voice === 0 ? 0 : OFFSET_BED_GAIN_DB));
             source.connect(layerGain);
-            layerGain.connect(isWindBedEvent(layer.event) ? windGain : gain);
+            layerGain.connect(isWindBedEvent(layer.event) ? windGain : restGain);
             // The second copy starts half a loop in, so the two never line up.
             source.start(0, voice === 0 ? 0 : looped.duration / 2);
             sources.push(source);
           }
         }
-        voice = { gain, windGain, sources };
+        voice = { gain, windGain, restGain, sources };
         zoneVoices.set(mix.id, voice);
       }
       if (voice !== undefined) {
