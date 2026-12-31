@@ -136,6 +136,8 @@ jobs:
         run: pnpm verify
 
       - name: Build installer
+        env:
+          VITE_BOOT_BEACON: "1"
         run: pnpm --filter @echo/desktop tauri:build
 
       # The beacon is not compiled into a shipping build - it is a diagnostic
