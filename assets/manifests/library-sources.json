@@ -2715,6 +2715,21 @@
       "triangleBudget": 3400,
       "textureCap": 512,
       "notes": "Small wooden side table, 92 x 53 x 44 cm. Work table beside a trench, not the survey desk."
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_skybox",
+      "kind": "sky",
+      "provider": "polyhaven",
+      "slug": "qwantani_late_afternoon_puresky",
+      "licenseRecordId": "PH_QWANTANI_LATE_AFTERNOON_SKYBOX",
+      "runtimePath": "assets/runtime/env/sky/qwantani_late_afternoon_skybox.hdr",
+      "sourceDir": "assets/source/derived_qwantani_late_afternoon_skybox",
+      "fetch": {
+        "type": "hdri",
+        "resolution": "1k"
+      },
+      "modifications": "derived for drawing only: sun disc capped at the sky's own 99.9th percentile (1074), everything below the horizon replaced by the row above it, then a 1.5x gain, so the exposure trim in preExposedSky lands at max exponent 140 like the sunrise file it replaces",
+      "notes": "Drawn copy of qwantani_late_afternoon_puresky. The light still comes from the untouched file, so the drawn sky and the sun are one sun."
     }
   ]
 }

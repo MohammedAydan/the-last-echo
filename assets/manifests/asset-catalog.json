@@ -3042,7 +3042,7 @@
       "textureCapPixels": null,
       "colliderPath": null,
       "bytes": 1185608,
-      "notes": "Derived from sky.afternoon.qwantani_late_afternoon_puresky for drawing only, never for lighting. Two edits to the linear radiance: the sun disc is capped at the sky's own 99.9th percentile (1074) because the runtime bakes its own disc with limb darkening and an aureole, and everything below the horizon takes the row above it so no landscape can show under the terrain. Then a 1.5x gain. The reason is the exposure trim: preExposedSky shifts a file down by (max exponent - 139), so a file whose disc peaks 32 times brighter than sunrise's is divided by 64 instead of 2 and its sky is drawn black at the zenith. Capped and scaled, this file sits at max exponent 140 - the same shift as the sunrise file it replaces - and draws its sky at 86 against 79."
+      "notes": "Drawn copy of qwantani_late_afternoon_puresky. The light still comes from the untouched file, so the drawn sky and the sun are one sun."
     }
   ]
 }

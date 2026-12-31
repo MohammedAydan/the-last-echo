@@ -930,7 +930,10 @@ const main = async (): Promise<void> => {
         const destination = resolve(REPO_ROOT, item.runtimePath);
         mkdirSync(dirname(destination), { recursive: true });
         copyFileSync(resolve(REPO_ROOT, item.sourceDir, hdri.path), destination);
-        modifications = "none: equirectangular Radiance HDR used as downloaded";
+        // A derived skybox is not the downloaded file: it carries an exposure
+        // trim and a ground clamp, and the licence sheet has to say so.
+        modifications = (item as { modifications?: string }).modifications
+          ?? "none: equirectangular Radiance HDR used as downloaded";
         sourcePath = `${item.sourceDir}/${hdri.path}`;
       }
 
