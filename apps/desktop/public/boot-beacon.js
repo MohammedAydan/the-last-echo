@@ -17,9 +17,12 @@
   function paint() {
     if (!el) {
       el = document.createElement("pre");
+      // A strip along the top, never the whole window: a full-screen panel
+      // hides the thing it was sent to observe, and the photograph then proves
+      // the boot and destroys the evidence of the frame.
       el.style.cssText =
-        "position:fixed;inset:0;margin:0;padding:28px;background:#000;color:#fff;" +
-        "font:700 28px/1.6 ui-monospace,monospace;white-space:pre-wrap;z-index:2147483647";
+        "position:fixed;top:0;left:0;right:0;margin:0;padding:10px 16px;background:#000;color:#fff;" +
+        "font:700 22px/1.4 ui-monospace,monospace;white-space:pre-wrap;z-index:2147483647";
       (document.body || document.documentElement).appendChild(el);
     }
     el.textContent = lines.join("\n");
@@ -27,6 +30,13 @@
   function say(line) {
     lines.push(line);
     paint();
+    // Once the app has drawn a frame, get out of the way so the photograph is
+    // of the game and not of the diagnostic.
+    if (line === "first frame") {
+      setTimeout(function () {
+        if (el) el.style.display = "none";
+      }, 4000);
+    }
   }
   window.__BOOT_BEACON__ = say;
   window.addEventListener("error", function (e) {
