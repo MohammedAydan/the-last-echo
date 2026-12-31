@@ -301,18 +301,82 @@ jobs:
             [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
             [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
           }
+          public class MouseInput {
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, int extra);
+            public static void Click(int x, int y) {
+              SetCursorPos(x, y);
+              mouse_event(0x0002, 0, 0, 0, 0);
+              System.Threading.Thread.Sleep(60);
+              mouse_event(0x0004, 0, 0, 0, 0);
+            }
+          }
           "@
           $rect = New-Object WinRect+RECT
           [WinRect]::GetWindowRect($proc.MainWindowHandle, [ref]$rect) | Out-Null
           Write-Host "window rect $($rect.Left),$($rect.Top) to $($rect.Right),$($rect.Bottom)"
           "TLE_RECT=$($rect.Left),$($rect.Top),$($rect.Right),$($rect.Bottom)" | Out-File -FilePath $env:GITHUB_ENV -Append
           $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $title = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $g = [System.Drawing.Graphics]::FromImage($title)
           $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-          $bmp.Save("$PWD\reports\window.png", [System.Drawing.Imaging.ImageFormat]::Png)
-          Write-Host "photographed $($bmp.Width)x$($bmp.Height) of the screen"
-          $g.Dispose(); $bmp.Dispose()
+          $g.Dispose()
+          $title.Save("$PWD\reports\window.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          Write-Host "photographed the title screen: $($title.Width)x$($title.Height)"
+
+          # The app now opens on a title screen, so a photograph taken at boot is
+          # a picture of a menu and not of the game. Start it the way a person
+          # does: the title's first row is "start", the menu has a roving focus
+          # and Enter activates the focused row. Then wait for the picture to
+          # change instead of waiting for a clock - a fixed sleep here would
+          # photograph whatever happened to be on screen and call it gameplay,
+          # which is the same mistake as a timeout shorter than the work it waits
+          # on, one layer up.
+          # A window can be active and still not own the keyboard: the first
+          # attempt sent Enter and the screen did not change by a single pixel in
+          # ninety seconds, which is what a keystroke into nothing looks like. A
+          # click inside the window gives the webview focus the way a person's
+          # click does.
+          $shell = New-Object -ComObject WScript.Shell
+          $activated = $shell.AppActivate($proc.Id)
+          Write-Host "AppActivate returned $activated"
+          $clickX = [int](($rect.Left + $rect.Right) / 2)
+          $clickY = [int](($rect.Top + $rect.Bottom) / 2)
+          Write-Host "clicking $clickX,$clickY inside the window to give it the keyboard"
+          [MouseInput]::Click($clickX, $clickY)
+          Start-Sleep -Milliseconds 800
+          [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+          Write-Host "sent Enter to the title screen"
+
+          $playing = $null
+          $deadline = (Get-Date).AddSeconds(90)
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 2
+            $shot = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            $g2 = [System.Drawing.Graphics]::FromImage($shot)
+            $g2.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $g2.Dispose()
+            $differing = 0; $sampled = 0
+            for ($y = 0; $y -lt $shot.Height; $y += 6) {
+              for ($x = 0; $x -lt $shot.Width; $x += 6) {
+                $a = $title.GetPixel($x, $y); $b2 = $shot.GetPixel($x, $y)
+                $delta = [math]::Abs($a.R - $b2.R) + [math]::Abs($a.G - $b2.G) + [math]::Abs($a.B - $b2.B)
+                if ($delta -gt 36) { $differing += 1 }
+                $sampled += 1
+              }
+            }
+            $share = $differing / $sampled
+            Write-Host ("the screen differs from the title in {0:P1} of {1} sampled pixels" -f $share, $sampled)
+            if ($share -gt 0.05) { $playing = $shot; break }
+            $shot.Dispose()
+          }
+          if ($null -eq $playing) {
+            $title.Dispose()
+            throw "Enter did not start the game: the screen still matches the title screen after 90 s. Every smoke frame from here is a menu, so this is a failure even though the app is alive - the guard exists so a title screen is never published as gameplay."
+          }
+          $playing.Save("$PWD\reports\window-playing.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          Write-Host "photographed the game after starting it"
+          $playing.Dispose(); $title.Dispose()
           $proc.CloseMainWindow() | Out-Null
           Start-Sleep -Seconds 2
           if (-not $proc.HasExited) { $proc.Kill() }
@@ -367,6 +431,7 @@ jobs:
           name: windows-smoke
           path: |
             reports/window.png
+            reports/window-playing.png
             reports/stdout.txt
             reports/stderr.txt
             reports/title.txt
