@@ -380,7 +380,27 @@ jobs:
           fi
           echo "::notice::the five states differ: $distinct distinct frames of 5"
 
+      # One job, one build, one camera, two frames: `?skyint=4` is the only
+      # difference. If the far ground opens about four times, its light is the
+      # sky's intensity; if it does not move, `ambientLight` is a constant that
+      # is not derived from the sky at all, and the dark ground has no sky light
+      # in it rather than a shadow or a fog problem.
+      - name: Capture the spawn frame at two sky intensities
+        if: matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --post 0 --prefix skyint-ref \
+            2>&1 | tee reports/capture-skyint-ref.txt
+          pnpm shots -- --from 0 --to 0 --post 0 --query "skyint=4" --prefix skyint-4 \
+            2>&1 | tee reports/capture-skyint-4.txt
+          md5sum reports/skyint-ref-00-spawn.png reports/skyint-4-00-spawn.png \
+            | tee reports/skyint.md5
+
       - name: Upload the frames
+        # Always: a frame that was written is a frame worth having, even when a
+        # later capture step in the same job dies. Without this, the far frame
+        # from the sky-off probe was written and never uploaded.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: giza-frames-${{ matrix.part }}
