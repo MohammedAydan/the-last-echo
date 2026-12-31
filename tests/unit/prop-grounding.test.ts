@@ -56,16 +56,17 @@ const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
 const TOLERANCE = 0.05;
 
 /**
- * The same, for a piece the ground made rather than a workshop.
+ * The one written exception, and it is for one piece.
  *
- * A boulder is not flat-bottomed and does not rest on a plane: it sits in the
- * ground, and the relief across a 1.7 m rock is not something to move the rock
- * for. `boulder_01` is the one piece on the level that has no calmer spot within
- * three metres in any of eleven yaws - the ridge is where it is - so a natural
- * piece is allowed a centimetre more hover than a made one and no more.
+ * `boulder_01` is the ridge boulder, and it has no calmer spot within three
+ * metres in any of eleven yaws: the ridge is where it is, and the ridge is the
+ * piece. It is allowed ten centimetres of hover and nothing else is. A rule with
+ * two exceptions is worth less than a rule with one, and a rule that grows a
+ * third is worth nothing - so a natural piece that is not this one has to pass
+ * the same five centimetres as a crate.
  */
-const NATURAL_TOLERANCE = 0.10;
-const isNatural = (asset: string): boolean => asset.startsWith("env.rock.") || asset.startsWith("env.boulder.");
+const RIDGE_TOLERANCE = 0.10;
+const isRidgeBoulder = (asset: string): boolean => asset === "env.boulder.desert";
 /** A footprint sample more than this below the centre is a cut edge, not ground. */
 const FOOTPRINT_STEP = 0.35;
 
@@ -213,7 +214,7 @@ const faults = (manifest: Manifest): Fault[] => {
     const gap = baseOf(ground, entity) - ground(entity.position[0], entity.position[2]);
     // Zero sunken, always: a buried edge is the failure nobody sees. A small
     // hover is allowed, and a natural piece is allowed a little more of it.
-    if (gap < 0 || gap > (isNatural(entity.asset) ? NATURAL_TOLERANCE : TOLERANCE)) out.push({ id: entity.id, gap });
+    if (gap < 0 || gap > (isRidgeBoulder(entity.asset) ? RIDGE_TOLERANCE : TOLERANCE)) out.push({ id: entity.id, gap });
   }
   return out;
 };
