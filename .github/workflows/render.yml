@@ -380,6 +380,28 @@ jobs:
           fi
           echo "::notice::the five states differ: $distinct distinct frames of 5"
 
+      # The far ground measures as luma 19.63 with a standard deviation of
+      # exactly zero from row 120 to row 800, which is a fill, not a surface:
+      # buildFarGround is defined and called from nowhere. `?far=paint` draws the
+      # far ground unlit magenta with no diffuse map and an emissive, so this set
+      # cannot be confused with any other state: magenta means geometry is there,
+      # 19.63 means nothing is.
+      - name: Capture the far ground painted, so its absence is visible
+        if: matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          for far in paint noshadow; do
+            pnpm shots -- --from 6 --to 6 --post 0 --query "far=$far" --prefix "far-$far" \
+              2>&1 | tee "reports/capture-far-$far.txt"
+          done
+          ls -1 reports/far-*.png reports/state-shadows=1-06-camp-wide.png
+          md5sum reports/far-*.png reports/state-shadows=1-06-camp-wide.png | tee reports/far.md5
+          distinct=$(awk '{print $1}' reports/far.md5 | sort -u | wc -l)
+          if [ "$distinct" -eq 1 ]; then
+            echo "::error::every far frame is byte-identical to the default; the flags are not reaching the material"
+            exit 1
+          fi
+
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:
