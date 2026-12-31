@@ -33,6 +33,7 @@ import {
   type HudScreen,
   type LoadingScreen,
 } from "@echo/ui";
+import { bearingDigits } from "./compass.js";
 
 export interface UiSettings extends UiSettingsValues {}
 
@@ -243,7 +244,8 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     hud.echo.setLabel(t().hudEcho);
     hud.echo.setValue(readings.echoMs === null ? "—" : `${String(Math.round(readings.echoMs))} ${t().millis}`);
     hud.bearing.setLabel(t().hudBearing);
-    const degrees = Math.round((((readings.bearingDegrees ?? 0) % 360) + 360) % 360);
+    // Rounded, then wrapped: 359.6 is 000, never 360.
+    const degrees = bearingDigits(readings.bearingDegrees ?? 0);
     hud.bearing.setValue(
       readings.bearingDegrees === null ? "—" : `${String(degrees).padStart(3, "0")}° ${cardinal(degrees)}`,
     );
