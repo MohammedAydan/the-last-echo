@@ -50,6 +50,15 @@ export interface LightAudit {
 const toTuple = (v: { x: number; y: number; z: number }): [number, number, number] => [v.x, v.y, v.z];
 
 /**
+ * A `Color` as a tuple.
+ *
+ * `Color` carries `r`, `g`, `b`; it has no `x`, `y`, `z`, and the earlier
+ * version of this file treated it as if it did. Written out rather than widened
+ * so the compiler keeps saying so.
+ */
+const colourTuple = (c: { r: number; g: number; b: number }): [number, number, number] => [c.r, c.g, c.b];
+
+/**
  * The nearest vertex of a level's mesh to a ground position, with its normal.
  *
  * The mesh is the only place the drawn normal exists. Reading it here rather
@@ -91,9 +100,15 @@ export const readLightAudit = (app: Application, root: Entity, camera: Entity): 
   if (world !== undefined && sun !== null) {
     // Column-major: the Y column is the node's up axis, and a directional light
     // in this engine points along -Y of its own node.
-    const y = [world.data[4] as number, world.data[5] as number, world.data[6] as number];
-    const length = Math.hypot(y[0], y[1], y[2]) || 1;
-    direction = [-y[0] / length, -y[1] / length, -y[2] / length];
+    // Indexed reads are `number | undefined` under this project's settings, so
+    // each one is defaulted rather than asserted: a matrix that is short is a
+    // reason to report no direction, not to divide by an undefined.
+    const data = world.data;
+    const yx = data[4] ?? 0;
+    const yy = data[5] ?? 0;
+    const yz = data[6] ?? 0;
+    const length = Math.hypot(yx, yy, yz);
+    if (length > 0) direction = [-yx / length, -yy / length, -yz / length];
   }
   const position = camera.getPosition();
   let groundNormal: [number, number, number] | null = null;
@@ -103,14 +118,14 @@ export const readLightAudit = (app: Application, root: Entity, camera: Entity): 
   if (clipmap !== null) {
     // The innermost level is the one under the camera's feet; its cells are the
     // finest, so its vertices are the nearest thing to the surface being judged.
-    clipmap.forEach((node) => {
+    clipmap.forEach((node: Entity) => {
       if (groundNormal !== null) return;
       const name = node.name;
       if (!name.startsWith("ground-level-0-")) return;
       const render = (node as Entity & { render?: { meshInstances?: { mesh?: unknown }[] } }).render;
       const mesh = render?.meshInstances?.[0]?.mesh;
       if (mesh === undefined) return;
-      const found = nearestVertex(mesh as Parameters<typeof nearestVertex>[0], position.x, position.z);
+      const found = nearestVertex(mesh as unknown as Parameters<typeof nearestVertex>[0], position.x, position.z);
       if (found === null) return;
       groundNormal = found.normal;
       groundVertex = found.position;
@@ -127,7 +142,7 @@ export const readLightAudit = (app: Application, root: Entity, camera: Entity): 
     sunElevationDeg: direction === null ? null : (Math.asin(direction[1]) * 180) / Math.PI,
     sunBearingDeg: direction === null ? null : (Math.atan2(direction[0], direction[2]) * 180) / Math.PI,
     envAtlas: app.scene.envAtlas !== null,
-    ambientLight: toTuple(ambient),
+    ambientLight: colourTuple(ambient),
     groundNormal,
     groundVertex,
     cameraAt: toTuple(position),
