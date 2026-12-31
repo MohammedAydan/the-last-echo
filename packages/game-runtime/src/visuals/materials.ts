@@ -949,7 +949,7 @@ void getAlbedo() {
                 float gravelWeight = 0.0;
             #endif
             // The dust is the camp's clearing: outside it the weight is 1 and
-            // `mix(second, base, 1)` is the base, so the fetch was reading a texel
+            // mix(second, base, 1) is the base, so the fetch was reading a texel
             // the mix then discarded. The weight has to be read before the sample
             // now, which is why the two are in this order.
             if (setWeight < 0.998) {
