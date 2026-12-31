@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadLevel } from "@echo/level-loader";
+import { generatedAssetIds } from "@echo/masonry";
 import { knownStoryTriggerIds } from "@echo/narrative";
 import { createDefaultInteractions } from "@echo/gameplay";
 import { clone, loadGizaLevel, loadRegistry } from "../helpers/repo.js";
@@ -12,6 +13,7 @@ import { clone, loadGizaLevel, loadRegistry } from "../helpers/repo.js";
  */
 const context = (registry = loadRegistry()) => ({
   registry,
+  generatedAssets: generatedAssetIds() as never,
   knownStoryTriggers: knownStoryTriggerIds,
   knownInteractions: createDefaultInteractions().ids(),
 });

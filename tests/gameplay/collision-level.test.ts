@@ -21,6 +21,7 @@ import { describe, expect, it } from "vitest";
 import { IDLE_INPUT, PLAYER_RADIUS, PlayerController, type PlayerInput } from "@echo/gameplay";
 import { supportAt, supportContext, type PlacedProp } from "@echo/support";
 import { buildPlayerWorld } from "../../packages/game-runtime/src/player/collision-world.js";
+import { entityPiece } from "@echo/masonry";
 import { readJson, typedGizaLevel } from "../helpers/repo.js";
 
 interface RegistryEntry {
@@ -130,6 +131,16 @@ describe("what the collider set is made of", () => {
     expect(built.counts.ramps).toBe(1);
     expect(built.counts.props).toBeGreaterThanOrEqual(20);
     expect(built.counts.unmeasuredProps).toBe(0);
+  });
+
+  it("collides the masonry the kit draws, from the kit's own boxes", () => {
+    // The six placed pieces are stone in the player's way, not scenery: a wall
+    // you can see and walk through is worse than a flat wall. The boxes are the
+    // kit's, the same ones the renderer draws, so the two cannot disagree.
+    console.log(`kit ${built.counts.kit} box(es) from ${level.entities.filter((entity) => entityPiece(entity.id) !== undefined).length} placed piece(s)`);
+    expect(built.counts.kit).toBeGreaterThan(0);
+    const stair = world.blocked(2.2, 4.6, PLAYER_RADIUS, ground(2.2, 4.6) + 0.1, 1.7);
+    expect(stair).toBe(true);
   });
 
   it("drops the stale authored boxes and names what replaced each", () => {

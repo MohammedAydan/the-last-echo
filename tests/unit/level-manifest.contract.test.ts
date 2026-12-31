@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { loadLevel, validateAgainstSchema } from "@echo/level-loader";
+import { generatedAssetIds } from "@echo/masonry";
 import { knownStoryTriggerIds } from "@echo/narrative";
 import { createDefaultInteractions } from "@echo/gameplay";
 import { clone, loadGizaLevel, loadRegistry, typedGizaLevel } from "../helpers/repo.js";
 
 const context = () => ({
   registry: loadRegistry(),
+  generatedAssets: generatedAssetIds() as never,
   knownStoryTriggers: knownStoryTriggerIds,
   knownInteractions: createDefaultInteractions().ids(),
 });
@@ -23,150 +25,13 @@ describe("level manifest contract", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.level.manifest.levelId).toBe("GIZA_FIELD_BASE");
-      expect(result.value.level.entities.map((entity) => entity.id)).toEqual([
-        "generator_01",
-        "recorder_case_01",
-        "boulder_01",
-        "rocks_01",
-        "rocks_02",
-        "rocks_03",
-        "trunk_01",
-        "trunk_02",
-        "trunk_03",
-        "crate_01",
-        "crate_02",
-        "crate_03",
-        "chest_trench_01",
-        "ladder_pit",
-        "ladder_trench",
-        "sandbag_0",
-        "sandbag_1",
-        "sandbag_2",
-        "sandbag_3",
-        "sandbag_4",
-        "sandbag_5",
-        "sandbag_6",
-        "sandbag_7",
-        "sandbag_8",
-        "sandbag_9",
-        "sandbag_10",
-        "sandbag_11",
-        "sandbag_12",
-        "sandbag_13",
-        "sandbag_14",
-        "sandbag_15",
-        "sandbag_16",
-        "sandbag_17",
-        "sandbag_18",
-        "sandbag_19",
-        "sandbag_20",
-        "sandbag_21",
-        "sandbag_22",
-        "sandbag_23",
-        "sandbag_24",
-        "sandbag_25",
-        "sandbag_26",
-        "sandbag_27",
-        "sandbag_28",
-        "sandbag_29",
-        "sandbag_30",
-        "sandbag_31",
-        "sandbag_32",
-        "sandbag_33",
-        "sandbag_34",
-        "sandbag_35",
-        "sandbag_36",
-        "sandbag_37",
-        "sandbag_38",
-        "sandbag_39",
-        "sandbag_40",
-        "sandbag_41",
-        "sandbag_42",
-        "sandbag_43",
-        "sandbag_44",
-        "sandbag_45",
-        "sandbag_46",
-        "sandbag_47",
-        "sandbag_48",
-        "sandbag_49",
-        "sandbag_50",
-        "sandbag_51",
-        "sandbag_52",
-        "sandbag_53",
-        "sandbag_54",
-        "sandbag_55",
-        "sandbag_56",
-        "sandbag_57",
-        "sandbag_58",
-        "sandbag_59",
-        "sandbag_60",
-        "sandbag_61",
-        "sandbag_62",
-        "sandbag_63",
-        "sandbag_64",
-        "sandbag_65",
-        "sandbag_66",
-        "sandbag_67",
-        "sandbag_68",
-        "sandbag_69",
-        "sandbag_70",
-        "sandbag_71",
-        "sandbag_72",
-        "sandbag_73",
-        "sandbag_74",
-        "sandbag_75",
-        "sandbag_76",
-        "sandbag_77",
-        "sandbag_78",
-        "sandbag_79",
-        "sandbag_80",
-        "sandbag_81",
-        "sandbag_82",
-        "sandbag_slump_0",
-        "sandbag_slump_1",
-        "sandbag_slump_2",
-        "crate_plain_01",
-        "crate_plain_02",
-        "barrel_01",
-        "crowbar_01",
-        "trowel_01",
-        "hammer_01",
-        "compass_01",
-        "ladder_01",
-        "ladder_02",
-        "bucket_floor_01",
-        "bucket_floor_02",
-        "trowel_floor_01",
-        "broom_floor_01",
-        "can_floor_01",
-        "basket_floor_01",
-        "rod_floor_01",
-        "spade_floor_01",
-        "pickaxe_floor_01",
-        "basket_01",
-        "basket_02",
-        "litter_mallet_01",
-        "litter_mallet_02",
-        "litter_jug_metal_01",
-        "litter_crockery_01",
-        "litter_vessel_01",
-        "litter_stool_01",
-        "litter_rope_01",
-        "litter_rope_02",
-        "lantern_table_01",
-        "lantern_tent_a",
-        "lantern_trench",
-        "crate_period_01",
-        "bucket_01",
-        "bucket_02",
-        "chair_01",
-        "chair_02",
-        "broom_01",
-        "stones_spoil_01",
-        "stones_spoil_02",
-        "stones_camp_01",
-        "rope_coil_01",
-      ]);
+      // Derived from the manifest, not typed out here: the contract is that every
+      // entity in the level resolves, in the manifest's order, with none added and
+      // none dropped. A literal list of 148 ids proves that once and then fails
+      // every time a prop is placed, which is a test that punishes the level for
+      // growing.
+      const manifest = loadGizaLevel() as { entities: { id: string }[] };
+      expect(result.value.level.entities.map((entity) => entity.id)).toEqual(manifest.entities.map((entity) => entity.id));
     }
   });
 
@@ -265,7 +130,9 @@ describe("level manifest contract", () => {
 // loader the game uses, with the generated set injected the way the runtime
 // injects it. A unit test of the set would pass while the first entity failed.
 describe("generated assets in a real level", () => {
-  const GENERATED = ["env.masonry.casing_block"] as const;
+  // The level places three generated asset ids; the set has to be the kit's own,
+  // not one id chosen to make the case pass.
+  const GENERATED = generatedAssetIds();
 
   const withEntityAsset = (asset: string, generated: readonly string[]) => {
     const manifest = clone(loadGizaLevel()) as { entities: { asset: string }[] };

@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { CollisionWorld, IDLE_INPUT, PLAYER_RADIUS, PlayerController, type PlayerInput } from "@echo/gameplay";
 import { propBoxColliders, supportAt, supportContext, type PlacedProp } from "@echo/support";
 import { propCategoryOf, propSurfaceFor } from "@echo/shared-contracts";
+import { generatedAssetIds } from "@echo/masonry";
 import { readJson, typedGizaLevel } from "../helpers/repo.js";
 
 interface RegistryEntry {
@@ -29,7 +30,12 @@ const structures = level.structures ?? [];
 const support = supportContext(structures, level.worldBounds);
 const ground = (x: number, z: number): number => supportAt(x, z, support);
 
-const props: PlacedProp[] = level.entities.map((entity) => {
+// A generated piece is not a prop: the kit builds it from parameters and measured
+// its own boxes, so there is no registry row to read bounds from. It is collided
+// from the kit's boxes in the collision world, and counting it here as an
+// unmeasured prop would report correct geometry as a hole.
+const generated = new Set(generatedAssetIds());
+const props: PlacedProp[] = level.entities.filter((entity) => !generated.has(entity.asset)).map((entity) => {
   // The manifest's entity names its asset by id; the resolved level a runtime
   // sees carries the registry entry, which is where the bounds come from.
   const assetId = entity.asset;
