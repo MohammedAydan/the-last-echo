@@ -351,12 +351,23 @@ jobs:
             pnpm shots -- --from 6 --to 6 --post 0 --query "$state" --prefix "state-$state" \
               2>&1 | tee "reports/capture-state-$state.txt"
           done
-          md5sum reports/giza-state-*.png | tee reports/states.md5
-          if [ "$(awk '{print $1}' reports/states.md5 | sort -u | wc -l)" -eq 1 ]; then
+          # The prefix replaces the default one, so these files are
+          # `state-<switch>-06-camp-wide.png`, not `giza-state-...`: a glob that
+          # assumes a name the capture does not write fails on a set of five
+          # frames that were all produced, which is a guard that can only fail.
+          # Count them first, then compare them.
+          count=$(ls reports/state-*.png 2>/dev/null | wc -l)
+          if [ "$count" -ne 5 ]; then
+            echo "::error::expected five state frames, found $count"
+            exit 1
+          fi
+          md5sum reports/state-*.png | tee reports/states.md5
+          distinct=$(awk '{print $1}' reports/states.md5 | sort -u | wc -l)
+          if [ "$distinct" -eq 1 ]; then
             echo "::error::all five state frames are byte-identical; the switches are not reaching the renderer"
             exit 1
           fi
-          echo "::notice::the five states differ: $(awk '{print $1}' reports/states.md5 | sort -u | wc -l) distinct frames"
+          echo "::notice::the five states differ: $distinct distinct frames of 5"
 
       - name: Upload the frames
         uses: actions/upload-artifact@v4
