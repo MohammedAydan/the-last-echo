@@ -20,7 +20,7 @@ import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
 import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, parseRadianceRgbe, prepareLightingSky, sampleHorizon, sampleSun, scaleRadiance, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
-import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
+import { SUN_AZIMUTH_DEG, SUN_ELEVATION_DEG, SUN_SHADOW_DISTANCE, sunDirectionAt, type SunAngles } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
@@ -359,6 +359,12 @@ export interface SkyTextures {
    */
   readonly exposure: number;
   /**
+   * The sun the file that lights the scene carries, in degrees. The scene aims
+   * its directional light at this, so the sky's sun and the shadows are the
+   * same sun; null when the file was not read and the level's own angles stand.
+   */
+  readonly sun: SunAngles | null;
+  /**
    * The horizon band of the file that is actually drawn, in linear radiance.
    * The air takes its colour from this, so a fogged silhouette converges on
    * the sky above it instead of on a colour someone remembered.
@@ -696,6 +702,20 @@ const loadSkyTextures = async (
   // their own peaks, so they arrive on two different scales; putting the drawn
   // sky on the lighting file's scale here means the single `skyboxIntensity`
   // restores both, instead of restoring one and doubling the other.
+  // The sun is measured from the file that lights the scene, because that is
+  // the sun the shadows agree with and the drawn file may not have one at all. It is read first, before anything is
+  // composed from it, because the whole sky is aimed with the answer.
+  let sunRadiance: LinearRgb | null = null;
+  let sunAzimuthDeg = SUN_AZIMUTH_DEG;
+  let sunElevationDeg = SUN_ELEVATION_DEG;
+  try {
+    const sun = sampleSun(parseRadiance(new Uint8Array(await (await fetch(requireFile(resolved.value).url)).arrayBuffer())));
+    sunRadiance = sun.radiance;
+    sunAzimuthDeg = sun.azimuthDeg;
+    sunElevationDeg = sun.elevationDeg;
+  } catch {
+    sunRadiance = null;
+  }
   const skyboxScale = pre.exposure === 0 ? 1 : skyboxPre.exposure / pre.exposure;
   const skyboxBytes = skyboxPre === pre ? skyboxPre.bytes : scaleRadiance(skyboxPre.bytes, skyboxScale);
   (globalThis as { __ECHO_SKY_SCALE__?: unknown }).__ECHO_SKY_SCALE__ = {
@@ -714,7 +734,7 @@ const loadSkyTextures = async (
   // horizon: both edits to the linear texture, both before the cubemap exists.
   const graded = folded === null
     ? null
-    : gradeSky(folded.bytes, skyboxPre.width, skyboxPre.height, { direction: sunDirection() });
+    : gradeSky(folded.bytes, skyboxPre.width, skyboxPre.height, { direction: sunDirectionAt(sunAzimuthDeg, sunElevationDeg) });
   // Cirrus over the drawn sky: multiplicative, masked away from the horizon,
   // and carrying no colour of its own, so it is lit by whatever hour the sky is.
   const cloudy = graded === null
@@ -731,7 +751,7 @@ const loadSkyTextures = async (
   const sunlit = cloudy === null
     ? null
     : bakeSunIntoEquirect(cloudy.bytes, skyboxPre.width, skyboxPre.height, {
-        direction: sunDirection(),
+        direction: sunDirectionAt(sunAzimuthDeg, sunElevationDeg),
         horizonLuminance: 0.88,
       });
   const skyboxTexture = sunlit === null ? skyboxPre.texture : new Texture(app.graphicsDevice, {
@@ -759,17 +779,6 @@ const loadSkyTextures = async (
   (globalThis as { __ECHO_SKY_FOLD__?: unknown }).__ECHO_SKY_FOLD__ = folded === null
     ? null
     : { peakBefore: folded.peakBefore, peakAfter: folded.peakAfter, aboveOne: folded.aboveOne };
-  // The sun is measured from the file that lights the scene, because that is
-  // the sun the shadows agree with and the drawn file may not have one at all.
-  let sunRadiance: LinearRgb | null = null;
-  let sunAzimuthDeg = SUN_AZIMUTH_DEG;
-  try {
-    const sun = sampleSun(parseRadiance(new Uint8Array(await (await fetch(requireFile(resolved.value).url)).arrayBuffer())));
-    sunRadiance = sun.radiance;
-    sunAzimuthDeg = sun.azimuthDeg;
-  } catch {
-    sunRadiance = null;
-  }
   // The ambient is prepared apart from the sky: its sun is turned to the
   // light's azimuth and its disc is clamped, so the scene is lit by one sun in
   // one place rather than by three in three.
@@ -788,7 +797,9 @@ const loadSkyTextures = async (
   const ATLAS_FILL_GAIN = 0.504;
   const prepared = pre.bytes.length === pre.width * pre.height * 4
     ? prepareLightingSky(pre.bytes, pre.width, pre.height, {
-        azimuthShiftDeg: SUN_AZIMUTH_DEG - sunAzimuthDeg,
+        // No shift: the light is aimed at the file's own sun instead, so the
+        // atlas and the sky both already sit where the shadows come from.
+        azimuthShiftDeg: 0,
         clampRadiance: SUN_CLAMP_RADIANCE,
         fillGain: ATLAS_FILL_GAIN,
       })
@@ -863,7 +874,7 @@ const loadSkyTextures = async (
       }
     }
     horizon = sampleHorizon({ width: skyboxPre.width, height: skyboxPre.height, data }, {
-      sunAzimuthDeg: SUN_AZIMUTH_DEG,
+      sunAzimuthDeg,
     });
   } else if (skyboxUrl !== null) {
     // No composed bytes means nothing was drawn; fall back to the file, and say
@@ -879,7 +890,7 @@ const loadSkyTextures = async (
       horizon = null;
     }
   }
-  return { skybox, atlas, exposure: pre.exposure, horizon, sunRadiance };
+  return { skybox, atlas, exposure: pre.exposure, horizon, sunRadiance, sun: { azimuthDeg: sunAzimuthDeg, elevationDeg: sunElevationDeg } };
 };
 
 export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
