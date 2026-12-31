@@ -2565,13 +2565,11 @@
         "type": "ambientcg-material",
         "resolution": "1K"
       },
-      "textureCap": 512,
+      "textureCap": 1024,
       "notes": "Small mixed gravel over sand for the pit rim apron and the traffic lines. Authored at a 1.00 m world tile. Graded to the site palette.",
       "colourGrade": {
         "saturation": 0.95,
-        "brightness": 0.71,
-        "roughnessMean": 0.86,
-        "roughnessSpread": 0.1
+        "brightness": 0.71
       }
     },
     {
