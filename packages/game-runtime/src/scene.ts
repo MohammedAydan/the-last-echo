@@ -748,6 +748,10 @@ export const buildScene = (
   // reads the entity's transform: a level entity naming a kit id is a switch that
   // says "this piece is placed", and the kit already decided where it sits.
   const masonryNodeCount = buildMasonry({ app, lib: materials }, root, level.entities);
+  // The count, on the page, because "the kit is wired" and "the kit drew
+  // nothing" are the same picture when the level places no kit: a number that
+  // reaches the capture log is the difference between the two.
+  (globalThis as { __ECHO_MASONRY__?: unknown }).__ECHO_MASONRY__ = { nodes: masonryNodeCount };
   mark("masonry");
   // The code-built pieces get their patches here, before the merge pass welds
   // them: after welding there is no per-piece box left to measure. Their

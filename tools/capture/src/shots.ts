@@ -662,6 +662,10 @@ const main = async (): Promise<void> => {
         () => (window as unknown as Record<string, any>)["__ECHO_TERRAIN_MARKS__"] ?? null,
       );
       console.error(`terrain marks ${viewpoint.name}: ${JSON.stringify(terrainMarks)}`);
+      const masonry = await page.evaluate(
+        () => (window as unknown as Record<string, any>)["__ECHO_MASONRY__"] ?? null,
+      );
+      console.error(`masonry ${viewpoint.name}: ${JSON.stringify(masonry)}`);
       const clipmapAtShutter = await clipmapCounters();
       await page.waitForTimeout(10_000);
       const clipmapAfterStanding = await clipmapCounters();
