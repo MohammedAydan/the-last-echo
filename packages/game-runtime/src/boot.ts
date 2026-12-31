@@ -28,6 +28,7 @@ import { installAudioGate } from "./audio-gate.js";
 import type { AssetId } from "@echo/shared-contracts";
 import { decodeHeightField, type HeightField, type TerrainAssets } from "./visuals/terrain.js";
 import type { ScatterPiece } from "./visuals/scatter.js";
+import { readGlbGeometry, type GlbGeometry } from "./visuals/valley.js";
 
 export interface AppStatus {
   readonly state: "booting" | "ready" | "error";
@@ -254,8 +255,6 @@ const loadMaterialAssets = async (app: Application, registry: AssetRegistry): Pr
 /** Far ground: the three rings and the height fields that go with them. */
 const TERRAIN_ASSET = "env.terrain.plateau";
 const TERRAIN_FIELDS = ["env.terrain.collider_fine", "env.terrain.collider_coarse"] as const;
-
-import { readGlbGeometry, type GlbGeometry } from "./visuals/valley.js";
 
 const instantiateContainer = (asset: Asset, label: string): Entity => {
   const container = asset.resource as { instantiateRenderEntity?: () => Entity };
