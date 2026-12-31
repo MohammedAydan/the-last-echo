@@ -422,13 +422,20 @@ jobs:
       # The step stays non-blocking: a cost regression is a number to read, not
       # a gate on a queue that already serialises. But it fails loudly rather
       # than quietly, so a missing measurement is visible on the run.
-
+      # One hundred and twenty frames, walking. Thirty standing frames cannot
+      # answer the question this step exists for: a clipmap level rebuilds only
+      # when the viewer crosses its cell and a tier switches only when a switch
+      # distance is crossed, so a player who is not moving produces a flat
+      # distribution and an empty attribution - which reads as "no stutter". The
+      # frame count is capped by what a software rasteriser affords: at the
+      # measured seconds per frame, 120 is about five minutes. Since the probe
+      # has its own job, that is the whole of what this job spends.
       - name: Measure the frame cost
         continue-on-error: true
         run: |
           set -euo pipefail
           rm -f reports/cost.jsonl
-          pnpm cost -- --frames 30 --out reports/cost.jsonl 2>&1 | tee reports/cost.txt
+          pnpm cost -- --frames 120 --walk --out reports/cost.jsonl 2>&1 | tee reports/cost.txt
           if [ ! -s reports/cost.jsonl ]; then
             echo "::error::the cost harness produced no reports/cost.jsonl; this run has no frame-cost measurement"
             exit 1
