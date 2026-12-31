@@ -385,6 +385,17 @@ jobs:
       # sky's intensity; if it does not move, `ambientLight` is a constant that
       # is not derived from the sky at all, and the dark ground has no sky light
       # in it rather than a shadow or a fog problem.
+      # Name the draws under the two pixels, at the pose the line shows. The
+      # far ring's edge is 0.65 px below the horizon, so a band this thick is
+      # something else drawing; the draw id is the answer, not a guess.
+      - name: Name the draws under the band
+        if: matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 3 --to 3 --pixels "800,895;800,860" \
+            2>&1 | tee reports/capture-pixels.txt
+          grep -A4 -i 'pixel\|draw' reports/capture-pixels.txt | head -40 || true
+
       - name: Capture the spawn frame at two sky intensities
         if: matrix.part == 'd'
         run: |
