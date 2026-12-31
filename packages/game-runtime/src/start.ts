@@ -102,8 +102,9 @@ const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): numb
     const camera = game.app.root.findByName("player-camera");
     // From the camera's forward vector, not from a yaw number: the sign of a
     // yaw depends on which axis a convention calls zero, and a bearing that is
-    // 180 degrees out is worse than no bearing at all. atan2(x, -z) is zero when
-    // the camera looks down -Z, which is north, and 90 when it looks down +X.
+    // 180 degrees out is worse than no bearing at all. The world's convention is
+    // +Z north and +X east, so the bearing is atan2(x, z) - the same one the
+    // skyline builds the pyramids on.
     const forward = camera?.forward;
     // No camera means no heading. It does not mean north: a missing value that
     // renders as a confident 000 would be believed.
@@ -120,7 +121,9 @@ const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): numb
         if (kind === null) continue;
         const dx = entity.position[0] - eye.x;
         const dz = entity.position[2] - eye.z;
-        marks.push({ id: kind, bearing: ((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360 });
+        // The world's convention, the same one the compass and the skyline use:
+        // +Z is north, +X is east, bearing = atan2(x, z).
+        marks.push({ id: kind, bearing: ((Math.atan2(dx, dz) * 180) / Math.PI + 360) % 360 });
       }
     }
     // Reach, not sight: the reticle is a promise that pressing the key does
