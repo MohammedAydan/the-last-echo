@@ -705,11 +705,18 @@ export const buildScene = (
   // them: after welding there is no per-piece box left to measure. Their
   // footprint comes from the geometry the builder drew, one level down from the
   // props' AABB, because a structure has no manifest footprint to read.
+  // Every patch is placed twice: once here, so the first frame has something,
+  // and once after the first frame, because a patch is sized from the piece's
+  // AABB and PlayCanvas fills an AABB on the first draw. At build time every
+  // prop therefore takes `footprintOf`'s fallback - 0.22 m, whatever the piece
+  // is - and a crate and a ladder get the same patch.
+  const patchSources: (() => number)[] = [];
   let structurePatchCount = 0;
   for (const spec of structures) {
     const group = root.findByName(`structure:${spec.id}`) as Entity | null;
     if (group === null) continue;
     structurePatchCount += contactPatches.addFromGroup(group, heightAt);
+    patchSources.push(() => contactPatches.addFromGroup(group, heightAt));
   }
 
   // The excavations are authored as hundreds of small boxes and balls: one
@@ -802,11 +809,18 @@ export const buildScene = (
         // The dark where the piece meets the sand. Sized from the piece's own
         // geometry, so a basket and a tent get patches of their own size, and
         // placed at the ground under it, which inside the dig is the pit floor.
-        contactPatches.add(
-          [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
-          contactPatchFor(footprint.halfWidth, footprint.halfDepth),
-          entity.yaw ?? 0,
-        );
+        const patchCentre: [number, number, number] = [
+          entity.position[0],
+          heightAt(entity.position[0], entity.position[2]),
+          entity.position[2],
+        ];
+        const patchYaw = entity.yaw ?? 0;
+        contactPatches.add(patchCentre, contactPatchFor(footprint.halfWidth, footprint.halfDepth), patchYaw);
+        patchSources.push(() => {
+          const measured = footprintOf(loaded, scale);
+          contactPatches.add(patchCentre, contactPatchFor(measured.halfWidth, measured.halfDepth), patchYaw);
+          return 1;
+        });
       }
       // The entity carries the level's id, so per-entity rules (the shadow
       // caster override, for one) can find it by name instead of guessing at
@@ -1142,7 +1156,29 @@ export const buildScene = (
   });
 
   const propPatchCount = contactPatches.size;
-  contactPatches.flush(app, root, patchMaterial);
+  let patchNode = contactPatches.flush(app, root, patchMaterial);
+  // The rebuild. One frame is enough for every AABB to be filled, and it costs
+  // one mesh rebuild once - the same trade the shadow budget makes, for the same
+  // reason.
+  app.once("frameend", () => {
+    contactPatches.reset();
+    for (const source of patchSources) source();
+    patchNode?.destroy();
+    patchNode = contactPatches.flush(app, root, patchMaterial);
+    // Published so the frame can say what each patch was sized from, rather
+    // than the claim that it was measured.
+    const probe: Record<string, number> = {};
+    for (const id of ["crate_01", "basket_floor_01", "crowbar_01", "ladder_trench"]) {
+      const node = root.findByName(id) as Entity | null;
+      if (node === null) continue;
+      probe[id] = Math.round(footprintOf(node, 1).halfWidth * 1000) / 1000;
+    }
+    (globalThis as { __ECHO_CONTACT__?: unknown }).__ECHO_CONTACT__ = {
+      footprint: probe,
+      patches: contactPatches.size,
+      sources: patchSources.length,
+    };
+  });
 
   const camera = new Entity("player-camera");
   // The clipmap follows the player: each level is snapped to its own cell grid
