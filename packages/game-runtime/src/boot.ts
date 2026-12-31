@@ -952,7 +952,20 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
   const terrainAssets = await loadTerrainAssets(app, data.value.registry);
   const scatterPieces = await loadScatterPieces(app, data.value.registry);
-  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures, terrainAssets, scatterPieces);
+  const scene = buildScene(
+    app,
+    data.value.level,
+    instances,
+    structureInstances,
+    materialOverrides,
+    skyTextures,
+    terrainAssets,
+    scatterPieces,
+    // The build reports its own stages. Without this, `scene-build` is one number
+    // covering the ground, the structures, the props and the tier loads, and the
+    // only way to find out which of them was expensive is to guess.
+    mark,
+  );
   mark("scene-build");
 
   app.on("update", () => {

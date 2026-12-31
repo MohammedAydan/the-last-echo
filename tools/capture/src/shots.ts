@@ -640,6 +640,21 @@ const main = async (): Promise<void> => {
             rebuildTimesLast: Array.isArray(times) ? times.slice(-8) : null,
           };
         });
+      // Boot's marks, with the scene build's own stages inside them: the
+      // build takes a `mark` callback now, so `scene-build` is not one number
+      // covering the ground, the structures and the props at once. Printed as
+      // the gap between consecutive marks, because a timestamp answers "when"
+      // and the question is "how much".
+      const bootMarks = await page.evaluate(
+        () => (window as unknown as Record<string, any>)["__ECHO_BOOT__"] ?? null,
+      );
+      const stageCosts = Array.isArray(bootMarks)
+        ? (bootMarks as { stage: string; atMs: number }[]).map((entry, index, all) => {
+            const previous = index === 0 ? 0 : (all[index - 1]?.atMs ?? entry.atMs);
+            return { stage: entry.stage, atMs: entry.atMs, costMs: entry.atMs - previous };
+          })
+        : null;
+      console.error(`boot marks ${viewpoint.name}: ${JSON.stringify(stageCosts)}`);
       const clipmapAtShutter = await clipmapCounters();
       await page.waitForTimeout(10_000);
       const clipmapAfterStanding = await clipmapCounters();
