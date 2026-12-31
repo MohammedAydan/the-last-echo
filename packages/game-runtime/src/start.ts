@@ -2,9 +2,12 @@
  * DOM wiring shared by the browser dev entry and the Tauri shell. Both call
  * this, so the two builds run identical code against the same markup ids.
  */
-import { GameBootError, mountGame } from "./boot.js";
+import { GameBootError, mountGame, type GameHandle } from "./boot.js";
+import { createUiRuntime, type UiRuntime } from "./ui-runtime.js";
 import { startBasisTranscoder } from "./basis.js";
 import { detectSoftwareRenderer } from "./bench/collector.js";
+import { compassBearing } from "./compass.js";
+import { speakerLabelAr } from "@echo/ui";
 
 /**
  * The boot signal the installed-build smoke waits for.
@@ -36,26 +39,6 @@ const reportBoot = (state: BootState): void => {
   }
 };
 
-const showError = (title: string, lines: readonly string[]): void => {
-  // A frame with colours on it is compatible with a boot that died after the
-  // level was built, and the installed-build smoke used to call that a pass; now
-  // the window says it failed, in the title bar, where a person sees it too.
-  reportBoot("failed");
-  const panel = document.getElementById("echo-error");
-  if (panel === null) return;
-  panel.hidden = false;
-  panel.innerHTML = "";
-  const heading = document.createElement("h1");
-  heading.textContent = title;
-  panel.append(heading);
-  const list = document.createElement("ul");
-  for (const line of lines) {
-    const item = document.createElement("li");
-    item.textContent = line;
-    list.append(item);
-  }
-  panel.append(list);
-};
 
 const startHud = (levelId: string, entityCount: number, frameCounter: () => number, software: string | null): void => {
   const hud = document.getElementById("echo-hud");
@@ -86,6 +69,76 @@ const softwareRenderer = (canvas: HTMLCanvasElement): string | null => {
   return detectSoftwareRenderer(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
 };
 
+/** The commit the build was made from, when the build stamped one. */
+const buildLabel = (): string => {
+  const meta = document.querySelector('meta[name="echo-build"]')?.getAttribute("content");
+  return meta ?? "dev";
+};
+
+const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): number =>
+  window.setInterval(() => {
+    const snapshot = game.recorder?.snapshot();
+    const status = game.status;
+    if (debugLine) {
+      ui.hud.setStatus(`${status.levelId ?? "—"} · ${status.frameCount} f · ${snapshot?.recorder.state ?? "idle"}`);
+    }
+    // The readings the player gets. The bearing is the camera's own heading
+    // mapped to a compass: yaw 0 looks down -Z, which is north, so the bearing
+    // is the negative of the yaw in degrees.
+    // The camera's own heading, not the controller's: a capture poses the
+    // camera directly, so a bearing read from the movement code would report
+    // north in every frame the player never walked to.
+    const camera = game.app.root.findByName("player-camera");
+    // From the camera's forward vector, not from a yaw number: the sign of a
+    // yaw depends on which axis a convention calls zero, and a bearing that is
+    // 180 degrees out is worse than no bearing at all. atan2(x, -z) is zero when
+    // the camera looks down -Z, which is north, and 90 when it looks down +X.
+    const forward = camera?.forward;
+    // No camera means no heading. It does not mean north: a missing value that
+    // renders as a confident 000 would be believed.
+    const bearing = forward === undefined ? null : compassBearing(forward);
+    // Landmarks for the bearing strip: the recorder case is the camp and the pit
+    // ladder is the dig. Both are level entities, so the mark points at something
+    // that exists rather than at a coordinate someone typed. The labels belong to
+    // the UI's string table, so only the kind travels.
+    const marks: { id: "camp" | "dig"; bearing: number }[] = [];
+    const eye = camera?.getPosition();
+    if (game !== null && eye !== undefined) {
+      for (const entity of game.level.entities) {
+        const kind = entity.id === "recorder_case_01" ? "camp" : entity.id === "ladder_pit" ? "dig" : null;
+        if (kind === null) continue;
+        const dx = entity.position[0] - eye.x;
+        const dz = entity.position[2] - eye.z;
+        marks.push({ id: kind, bearing: ((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360 });
+      }
+    }
+    // Reach, not sight: the reticle is a promise that pressing the key does
+    // something, so it lights up on the same distance the interaction uses.
+    const nearest = game === null || eye === undefined
+      ? Number.POSITIVE_INFINITY
+      : game.level.entities.reduce((best, entity) => {
+          if (!entity.interactive) return best;
+          return Math.min(best, Math.hypot(entity.position[0] - eye.x, entity.position[2] - eye.z));
+        }, Number.POSITIVE_INFINITY);
+    const prompt = game.interaction?.prompt();
+    ui.setHud({
+      recorder: snapshot?.recorder.state ?? null,
+      bearingDegrees: bearing,
+      clipsHeld: snapshot?.clipsHeld ?? null,
+      clipsCapacity: snapshot?.clipsCapacity ?? null,
+      echoMs: snapshot?.echoMs ?? null,
+      nearby: nearest <= 3,
+      targeting: prompt !== null && prompt !== undefined,
+      marks,
+    });
+    if (prompt === null || prompt === undefined) ui.hud.prompt.hide();
+    else {
+      ui.hud.prompt.show("E", prompt.ar);
+      ui.hud.subtitles.hide();
+    }
+    void speakerLabelAr;
+  }, 250);
+
 export const startRuntime = (): void => {
   const canvas = document.getElementById("echo-canvas");
   if (!(canvas instanceof HTMLCanvasElement)) {
@@ -98,22 +151,94 @@ export const startRuntime = (): void => {
   // `?capture` turned it off for screenshots - which put a frame counter and an
   // entity count on a player's screen in the shipped build. `?hud` turns it on.
   const hudRequested = params.has("hud");
+  // Capture mode is for screenshots: the interface is driven explicitly through
+  // `?ui=<screen>` so a frame of a screen is the screen itself.
+  const captureMode = params.has("capture");
+  const requestedScreen = params.get("ui");
+
+  let feed = 0;
+  let game: GameHandle | null = null;
+  const ui = createUiRuntime({
+    build: buildLabel(),
+    onStart: () => {
+      ui.setScreen("playing");
+      void canvas.requestPointerLock?.();
+    },
+    onResume: () => {
+      void canvas.requestPointerLock?.();
+    },
+    onPauseChange: (paused) => {
+      document.body.dataset["echoPaused"] = paused ? "true" : "false";
+    },
+    onSettingsChange: (settings) => {
+      // The settings are the game's, not the stylesheet's: every control that
+      // exists is applied to the system it names, here and at boot.
+      applySettingsToGame(settings);
+    },
+    onSelectClip: (index) => {
+      game?.recorder?.selectClip(index);
+    },
+  });
   // Before the first asset loads, not after: a KTX2 that arrives before the
   // transcoder has a worker is queued forever, because the engine hands the job
   // to a client that does not exist yet and never re-checks. It is also silent -
   // see basis.ts - so a level that uses KTX2 would sit at "loading" with nothing
   // in the console.
   startBasisTranscoder();
+
+  /**
+   * Applies the player's settings to the systems they describe.
+   *
+   * Called on every change and once when the game is ready, because the runtime
+   * does not exist yet while the title screen is up and a player can change the
+   * volume before pressing Begin.
+   */
+  // A function declaration, not a const arrow: the UI runtime calls
+  // onSettingsChange while it is being constructed, which is before a const
+  // assigned below it would exist.
+  function applySettingsToGame(settings: {
+    readonly master: number;
+    readonly music: number;
+    readonly sensitivity: number;
+    readonly invertY: boolean;
+    readonly subtitleSize: number;
+  }): void {
+    document.documentElement.style.setProperty("--e-subtitle-scale", String(settings.subtitleSize));
+    if (game === null) return;
+    game.audio.setMix({ master: settings.master, music: settings.music });
+    game.player?.controller.applySettings({
+      mouseSensitivity: settings.sensitivity,
+      invertY: settings.invertY,
+    });
+  }
+
+
   mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
-    .then((game) => {
+    .then((handle) => {
+      game = handle;
       // The level is built and the render loop is running: this is the moment the
       // outside check has been waiting for, and it is a fact the app knows and a
       // clock does not.
       reportBoot("ready");
-      if (hudRequested) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount, softwareRenderer(canvas));
-      if (game.status.warnings.length > 0) console.warn("level warnings", game.status.warnings);
+      if (hudRequested) startHud(handle.status.levelId ?? "unknown", handle.status.entityCount, () => handle.status.frameCount, softwareRenderer(canvas));
+      ui.setScreen(captureMode ? (requestedScreen === null ? "playing" : (requestedScreen as never)) : "title");
+      // The feed runs in capture mode too: a capture of the HUD must be the
+      // HUD the player gets, prompt and all, not a HUD with its prompt missing.
+      // The status line is a development instrument: it is on only when the
+      // page asks for it, and off in every frame anyone is shown.
+      feed = startHudFeed(ui, handle, params.has("debug"));
+      applySettingsToGame(ui.settings());
+      // Whether there is anything to continue, asked of the save runtime rather
+      // than assumed: this was hard-coded false and the control never appeared.
+      void handle.save
+        .list()
+        .then((slots) => ui.setHasSave(slots.length > 0))
+        .catch(() => ui.setHasSave(false));
+      reportBoot("ready");
+      if (handle.status.warnings.length > 0) console.warn("level warnings", handle.status.warnings);
     })
     .catch((error: unknown) => {
+      reportBoot("failed");
       if (error instanceof GameBootError) {
         // A boot error does not always carry contract issues: a failed asset
         // fetch is a hard error with none, and an empty list under "did not
@@ -122,10 +247,15 @@ export const startRuntime = (): void => {
         const details = error.issues.length > 0
           ? error.issues.map((problem) => `${problem.path}: ${problem.message}`)
           : [error.message];
-        showError(error.issues.length > 0 ? "The level did not pass validation" : "The runtime could not load the level", details);
+        ui.showError(error.issues.length > 0 ? "validation" : "runtime", details);
         return;
       }
-      showError("The runtime failed to start", [String(error)]);
+      ui.showError("runtime", [String(error)]);
       console.error(error);
     });
+
+  window.addEventListener("beforeunload", () => {
+    if (feed !== 0) window.clearInterval(feed);
+    ui.dispose();
+  });
 };

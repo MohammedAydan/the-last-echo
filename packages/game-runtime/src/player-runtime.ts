@@ -326,6 +326,10 @@ export const createPlayerRuntime = (options: {
   let accumulator = 0;
 
   app.on("update", (dt: number) => {
+    // A paused game is a stopped game: the interface sets this flag while a
+    // menu owns the input, and a player who can still walk behind a pause menu
+    // is the loudest kind of unfinished.
+    if (document.body.dataset["echoPaused"] === "true") return;
     const input = readInput();
     const plan = planSteps(accumulator, dt);
     accumulator = plan.remaining;
