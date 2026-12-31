@@ -22,7 +22,7 @@
 //
 // `--check` reports what each folder would cost and changes nothing.
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
@@ -37,6 +37,25 @@ const CLOTH_SLOTS = new Set(["normalTexture", "occlusionTexture"]);
 const args = process.argv.slice(2);
 const check = args.includes("--check");
 const only = args.find((argument) => argument.startsWith("--only="))?.slice("--only=".length);
+
+// The encoder is a separate download, and gltf-transform answers a missing one
+// with "converted 0 textures" - the same line a pattern that matched nothing
+// prints. Check before touching a file, so a missing encoder reads as itself.
+const encoderPath = (() => {
+  const dirs = [process.env.KTX_BIN, ...(process.env.PATH ?? "").split(":")].filter(Boolean);
+  for (const dir of dirs) {
+    const candidate = join(dir, "toktx");
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
+})();
+if (encoderPath === null) {
+  console.error(
+    "compress-textures: no toktx on PATH. KTX-Software provides it; set KTX_BIN to its bin directory " +
+      "or put that directory on PATH. Without it every pass reports 0 textures converted and no file changes.",
+  );
+  process.exit(1);
+}
 
 const walk = (directory) => {
   const found = [];
@@ -147,19 +166,55 @@ for (const file of files) {
     const run = (command, input, output, pattern, extra) => {
       // Through npx: the package's .bin shim is not executable on this mount,
       // and the CLI's entry module exits silently when it is run by path.
-      execFileSync("npx", ["gltf-transform", command, input, output, "--pattern", pattern, "--jobs", "4", ...extra], {
-        stdio: "pipe",
-        env: { ...process.env, PATH: `${process.env.KTX_BIN ?? ""}:${process.env.PATH ?? ""}` },
-      });
+      try {
+        execFileSync("npx", ["gltf-transform", command, input, output, "--pattern", pattern, "--jobs", "4", ...extra], {
+          stdio: "pipe",
+          env: { ...process.env, PATH: `${process.env.KTX_BIN ?? ""}:${process.env.PATH ?? ""}` },
+        });
+      } catch (error) {
+        // execFileSync's message is the command line only. The encoder's own
+        // words are on stderr, and they are the whole diagnosis.
+        const detail = [String(error.stderr ?? ""), String(error.stdout ?? "")]
+          .join("\n")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .slice(-3)
+          .join(" | ");
+        throw new Error(`${command} pass failed (pattern ${pattern}): ${detail || error.message}`);
+      }
     };
+    // The CLI matches a texture by its URI or its name, and the name has to be
+    // in the written file, not only in this process. Read it back and say what
+    // is in there: a pattern that matches nothing converts nothing and leaves a
+    // PNG in place of a KTX2.
+    const written = await io.read(named);
+    const names = written.getRoot().listTextures().map((texture) => texture.getName() ?? "");
+    const namedUastc = names.filter((name) => name.startsWith("uastc-")).length;
+    const namedEtc1s = names.filter((name) => name.startsWith("etc1s-")).length;
+    if (namedUastc !== uastc || namedEtc1s !== etc1s) {
+      throw new Error(
+        `names did not reach the written GLB: expected ${uastc} uastc-* and ${etc1s} etc1s-*, ` +
+          `found ${namedUastc} and ${namedEtc1s} in [${names.join(", ")}]`,
+      );
+    }
     if (uastc > 0) run("uastc", named, uastcOut, "uastc-*", ["--level", "2", "--rdo", "--rdo-lambda", "4"]);
     else execFileSync("cp", [named, uastcOut]);
     if (etc1s > 0) run("etc1s", uastcOut, final, "etc1s-*", ["--quality", "192", "--compression", "2", "--rdo"]);
     else execFileSync("cp", [uastcOut, final]);
+    // Count what actually came out. "converted 0 textures" and a clean run look
+    // the same in the CLI's summary, so the file decides.
+    const encoded = (await io.read(final)).getRoot().listTextures().filter((texture) => texture.getMimeType() === "image/ktx2").length;
+    if (encoded !== uastc + etc1s) {
+      throw new Error(`expected ${uastc + etc1s} KTX2 textures in the output, found ${encoded}`);
+    }
     writeFileSync(file, readFileSync(final));
     record(folder, bytes.length, statSync(file).size, textures.length, uastc, etc1s);
     converted += 1;
-    console.log(`ok   ${relative(REPO_ROOT, file)}  ${(bytes.length / 1024).toFixed(0)} -> ${(statSync(file).size / 1024).toFixed(0)} KB  (${uastc} uastc, ${etc1s} etc1s)`);
+    console.log(
+      `ok   ${relative(REPO_ROOT, file)}  ${(bytes.length / 1024).toFixed(0)} -> ${(statSync(file).size / 1024).toFixed(0)} KB  ` +
+        `(${uastc} uastc, ${etc1s} etc1s) [${names.join(", ")}]`,
+    );
   } catch (error) {
     failed += 1;
     console.error(`FAIL ${relative(REPO_ROOT, file)}: ${String(error).slice(0, 200)}`);
