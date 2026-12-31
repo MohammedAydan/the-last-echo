@@ -255,11 +255,19 @@ export const buildLighting = (app: Application, parent: Entity, sunAngles: SunAn
   const shadowsOff = typeof window === "undefined"
     ? false
     : new URLSearchParams(window.location.search).get("shadows") === "0";
+  // The angles the light is actually aimed with, not the constants that stand
+  // in for them. This used to publish `SUN_ELEVATION_DEG`, so a frame lit by the
+  // sky's 1.9 degree sun reported 22 - the number that was supposed to expose the
+  // disagreement was the one hiding it.
   (globalThis as { __ECHO_SUN__?: unknown }).__ECHO_SUN__ = {
     intensity: sunIntensity,
     arm: arm !== null,
-    elevationDeg: SUN_ELEVATION_DEG,
-    azimuthDeg: SUN_AZIMUTH_DEG,
+    elevationDeg: sunAngles.elevationDeg,
+    azimuthDeg: sunAngles.azimuthDeg,
+    // What the light falls back to when nothing measured a sun, so a frame can
+    // say "22 because nobody told me" rather than "22, measured".
+    defaultElevationDeg: SUN_ANGLES.elevationDeg,
+    aimedFromSky: sunAngles !== SUN_ANGLES,
   };
 
   const sun = new Entity("sun-light");

@@ -775,14 +775,24 @@ const loadSkyTextures = async (
   let sunRadiance: LinearRgb | null = null;
   let sunAzimuthDeg = SUN_AZIMUTH_DEG;
   let sunElevationDeg = SUN_ELEVATION_DEG;
+  // Whether the file's sun was read at all. Without this the angles below keep
+  // their defaults on a parse failure and are returned as a measured sun, so a
+  // scene aimed at the fallback is indistinguishable from one aimed at the sky.
+  let sunMeasured = false;
   try {
     const sun = sampleSun(parseRadiance(new Uint8Array(await (await fetch(requireFile(resolved.value).url)).arrayBuffer())));
     sunRadiance = sun.radiance;
     sunAzimuthDeg = sun.azimuthDeg;
     sunElevationDeg = sun.elevationDeg;
+    sunMeasured = true;
   } catch {
     sunRadiance = null;
   }
+  (globalThis as { __ECHO_SKY_SUN_MEASURED__?: unknown }).__ECHO_SKY_SUN_MEASURED__ = {
+    measured: sunMeasured,
+    elevationDeg: sunElevationDeg,
+    azimuthDeg: sunAzimuthDeg,
+  };
   const skyboxScale = pre.exposure === 0 ? 1 : skyboxPre.exposure / pre.exposure;
   const skyboxBytes = skyboxPre === pre ? skyboxPre.bytes : scaleRadiance(skyboxPre.bytes, skyboxScale);
   (globalThis as { __ECHO_SKY_SCALE__?: unknown }).__ECHO_SKY_SCALE__ = {

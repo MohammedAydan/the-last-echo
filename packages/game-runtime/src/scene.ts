@@ -292,6 +292,18 @@ export const buildScene = (
   const farClip = Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200);
   // The light follows the sky the level names, not a constant beside it: the
   // sky's own sun and the shadows have to be the same sun.
+  // Where the light's aim came from, in one record. The three ways this goes
+  // wrong - no sky at all, a sky whose sun was never read, and a sky that
+  // measured its own sun - all end with a directional light and no way to tell
+  // them apart from a frame. This is that way.
+  const skySun = skyTextures === null ? "no-sky" : skyTextures.sun === null ? "sky-without-sun" : "sky-sun";
+  const measured = (globalThis as { __ECHO_SKY_SUN_MEASURED__?: { measured?: boolean } }).__ECHO_SKY_SUN_MEASURED__;
+  (globalThis as { __ECHO_SKY_SUN__?: unknown }).__ECHO_SKY_SUN__ = {
+    skyTextures: skyTextures === null ? "null" : "present",
+    sun: skyTextures?.sun === null || skyTextures?.sun === undefined ? "absent" : "present",
+    measured: measured?.measured === true,
+    source: skySun,
+  };
   const lighting = buildLighting(app, root, skyTextures?.sun ?? undefined);
   mark("lighting");
   // A real HDR sky replaces the procedural dome, and lights the scene as an
