@@ -484,7 +484,10 @@ const COMPONENT_CSS = `
    mirrored one puts east on the player's left. The strip keeps one coordinate
    system and the marks are placed in it, so a bearing means the same thing on
    screen whatever the language. */
-.e-compass__strip { position: relative; direction: ltr; width: min(28rem, 46vw); height: 20px; margin-block-start: 0.45rem; overflow: hidden; }
+/* Two rows, and the strip is tall enough for both: the cardinal letters on the
+   first, the landmark marks on the second. At 20px the marks were cut in half by
+   the strip's own overflow - the labels read as two fragments on the top edge. */
+.e-compass__strip { position: relative; direction: ltr; width: min(28rem, 46vw); height: 28px; margin-block-start: 0.45rem; overflow: hidden; }
 .e-compass__tick {
   position: absolute;
   inset-block-start: 7px;
@@ -499,6 +502,7 @@ const COMPONENT_CSS = `
   background: none;
   inset-block-start: 0;
   font-size: var(--e-text-micro);
+  line-height: 1.15;
   /* The strip is laid out left to right so a bearing means one thing; the
      letters are still Arabic, so each one keeps its own direction. */
   direction: rtl;
@@ -509,6 +513,7 @@ const COMPONENT_CSS = `
   inset-block-start: 13px;
   transform: translateX(-50%);
   font-size: var(--e-text-micro);
+  line-height: 1.15;
   color: var(--e-amber);
   white-space: nowrap;
 }
