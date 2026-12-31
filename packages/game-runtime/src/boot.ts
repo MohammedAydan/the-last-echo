@@ -596,6 +596,34 @@ const loadSkyTextures = async (
               return -3;
             }
           })();
+      // Probe 3: the drawn sky is 4x4 with 64 zero bytes in the packaged build,
+      // and every part of the path below this line has been measured working in
+      // isolation. So record what the asset layer handed back, and what the
+      // bytes on the wire actually are - the file on disk and the response the
+      // app receives are two different claims.
+      {
+        const boxProbe = ((globalThis as { __ECHO_SKY_BOX__?: Record<string, unknown> }).__ECHO_SKY_BOX__ ??= {});
+        boxProbe["url"] = skyboxUrl;
+        boxProbe["resourceCtor"] = loaded?.constructor?.name ?? "none";
+        boxProbe["width"] = loaded?.width ?? -1;
+        boxProbe["height"] = loaded?.height ?? -1;
+        boxProbe["levels"] = (loaded as unknown as { _levels?: unknown[] })?._levels?.length ?? -1;
+        boxProbe["level0Bytes"] = ((loaded as unknown as { _levels?: Uint8Array[] })?._levels?.[0]?.byteLength) ?? -1;
+        boxProbe["dataType"] = (skyboxTexture as unknown as { data?: { type?: unknown } }).data?.type ?? "none";
+        boxProbe["fileUrl"] = (skyboxTexture as unknown as { file?: { url?: string } }).file?.url ?? "none";
+        try {
+          const response = await fetch(String(skyboxUrl));
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          boxProbe["fetchStatus"] = response.status;
+          boxProbe["fetchBytes"] = bytes.length;
+          boxProbe["fetchHead"] = Array.from(bytes.slice(0, 16)).join(",");
+          boxProbe["fetchTail"] = Array.from(bytes.slice(Math.max(0, bytes.length - 8))).join(",");
+          boxProbe["contentLength"] = response.headers.get("content-length") ?? "none";
+          boxProbe["contentType"] = response.headers.get("content-type") ?? "none";
+        } catch (error) {
+          boxProbe["fetchError"] = String(error);
+        }
+      }
       if (loaded !== undefined) skyboxSource = smoothSky(loaded);
     }
   }

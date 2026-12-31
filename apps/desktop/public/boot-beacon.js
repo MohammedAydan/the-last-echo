@@ -48,6 +48,7 @@
         var fold = window.__ECHO_SKY_FOLD__ || {};
         var load = window.__ECHO_SKY_LOAD__ || null;
         lines.length = bootCount;
+        say("BOXREC " + JSON.stringify(window.__ECHO_SKY_BOX__ ?? "unreported"));
         if (load === null) {
           say("SKYLOAD unreported");
         } else {
