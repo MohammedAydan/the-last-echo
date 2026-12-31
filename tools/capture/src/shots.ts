@@ -312,7 +312,16 @@ const main = async (): Promise<void> => {
     await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
-    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: 90_000 });
+    //
+    // It was 90 s and that stopped being enough when the city arrived: three
+    // pyramids, 46 houses and the valley are geometry the software rasteriser
+    // has to walk before the first frame, and the wait expired before the app
+    // said ready - on a build that boots in seconds on a real GPU. A deadline
+    // shorter than the work it waits on does not catch a defect, it invents one,
+    // and this is the third time that class has cost a run. Five minutes still
+    // fails on an app that is genuinely broken; it just gives it time to say so.
+    const READY_TIMEOUT_MS = 300_000;
+    await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: READY_TIMEOUT_MS });
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);
