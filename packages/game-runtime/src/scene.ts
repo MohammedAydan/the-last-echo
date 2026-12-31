@@ -851,20 +851,24 @@ export const buildScene = (
       // the piece, not the height at the point the piece happens to be centred
       // on: see restUnder above.
       const footprint = footprintOf(loaded, scale);
-      loaded.setPosition(
-        entity.position[0],
-        restingY(
-          entity.position[1],
-          restUnder(entity.position[0], entity.position[2], footprint.halfWidth, footprint.halfDepth, entity.yaw ?? 0),
-        ),
-        entity.position[2],
+      const resting = restingY(
+        entity.position[1],
+        restUnder(entity.position[0], entity.position[2], footprint.halfWidth, footprint.halfDepth, entity.yaw ?? 0),
       );
+      loaded.setPosition(entity.position[0], resting, entity.position[2]);
       {
         // The dark where the piece meets the sand. Sized from the piece's own
-        // geometry, so a basket and a tent get patches of their own size, and
-        // placed at the ground under it, which inside the dig is the pit floor.
+        // geometry, so a basket and a tent get patches of their own size.
+        //
+        // The height is the piece's own base, not the ground under its centre.
+        // A piece rests on the highest corner under its footprint (see restUnder),
+        // so on any slope its base is above the ground at the centre and a patch
+        // placed at the centre lies buried with the contact line left lit. Measured
+        // on GIZA_FIELD_BASE: 59 of 142 props had the patch more than 2 cm below
+        // their base, 12 more than 5 cm, the worst 9.7 cm - which is a lit band
+        // under the piece wider than the piece's own footprint.
         contactPatches.add(
-          [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
+          [entity.position[0], resting, entity.position[2]],
           contactPatchFor(footprint.halfWidth, footprint.halfDepth),
           entity.yaw ?? 0,
         );

@@ -61,15 +61,27 @@ export const contactPatchFor = (halfWidth: number, halfDepth: number, liftMetres
 
 const SEGMENTS = 20;
 /**
- * Fully dark out to 0.7 of the radius, then the fade's two stops, then nothing
+ * Fully dark out to 0.8 of the radius, then the fade's two stops, then nothing
  * at the rim.
  *
- * The 0.7 is not a taste: the footprint's own corners sit at 0.69 of the
- * radius, so this is the stop that keeps the whole of the piece's contact dark
- * and puts the softening in the 30% of sand beyond it.
+ * The 0.8 is not a taste: the footprint's own corners sit at 0.69 of the
+ * radius, so everything inside them has to be fully dark or the corners of a
+ * crate sit on lit sand. It was 0.7, which is inside the corners, and a frame
+ * measured against the sand around 67 props showed the dark reaching the piece
+ * and stopping short of its edge.
  */
-const RINGS = [0, 0.7, 0.88, 1] as const;
+const RINGS = [0, 0.8, 0.93, 1] as const;
 const ALPHAS = [1, 1, 0.45, 0] as const;
+
+/**
+ * How far above the surface a patch is drawn, metres.
+ *
+ * The patch is coplanar with the ground by construction - both are placed at
+ * the height the piece rests at - and two coplanar surfaces fight for the depth
+ * buffer. Four millimetres is under a pixel at any distance the contact is read
+ * from and over the depth precision at the far clip.
+ */
+export const PATCH_LIFT = 0.004;
 
 /**
  * Collects the patches for a whole scene and builds them as a single mesh.
@@ -110,7 +122,11 @@ export class ContactPatches {
         const angle = (segment / SEGMENTS) * Math.PI * 2;
         const u = Math.cos(angle) * patch.halfWidth * reach;
         const v = Math.sin(angle) * patch.halfDepth * reach;
-        this.positions.push(centre[0] + right[0] * u + forward[0] * v, centre[1], centre[2] + right[1] * u + forward[1] * v);
+        this.positions.push(
+          centre[0] + right[0] * u + forward[0] * v,
+          centre[1] + PATCH_LIFT,
+          centre[2] + right[1] * u + forward[1] * v,
+        );
         this.normals.push(0, 1, 0);
         this.uvs.push(0.5 + (u / (patch.halfWidth * 2)) * 0.5, 0.5 + (v / (patch.halfDepth * 2)) * 0.5);
         // The multiplier, not a shade to blend: see contactPatchMaterial. 1 is no
@@ -140,6 +156,16 @@ export class ContactPatches {
 
   get size(): number {
     return this.count;
+  }
+
+  /**
+   * The merged geometry, for the tests that hold the patch's numbers still.
+   *
+   * Copies, not the live arrays: a reader that wrote into these would be
+   * editing the mesh the scene is about to draw.
+   */
+  get vertices(): { readonly positions: readonly number[]; readonly colors: readonly number[] } {
+    return { positions: [...this.positions], colors: [...this.colors] };
   }
 
   /**
@@ -240,8 +266,15 @@ export class ContactPatches {
  * 0.32 of the value gone reads as a contact shadow; at 0.6 it reads as a hole in the
  * ground. It is the depth of a multiplication, which is the whole change: a shadow is
  * the light not arriving, so it has to scale with however much light there is.
+ *
+ * It was 0.32, which is one third off and only in the middle of a patch that
+ * fades to nothing at 1.45 of the footprint: against bright sand the lit band
+ * under a piece was 28% down at its darkest pixel and the rest of the patch was
+ * above that, so the eye read a lit gap under a piece that had a patch. 0.45
+ * takes the contact line to 55% of the sand's light, which is where the frames
+ * stop showing a gap.
  */
-const CONTACT_DEPTH = 0.32;
+const CONTACT_DEPTH = 0.45;
 
 /**
  * A contact shadow that multiplies the ground rather than blending a grey over it.
