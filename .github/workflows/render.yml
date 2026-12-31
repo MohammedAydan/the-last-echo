@@ -320,7 +320,7 @@ jobs:
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:
-          name: giza-frames
+          name: giza-frames-${{ matrix.part }}
           path: reports/*.png
           retention-days: 14
 
@@ -332,7 +332,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: giza-frames-log
+          name: giza-frames-log-${{ matrix.part }}
           path: reports/*.txt
           retention-days: 7
           if-no-files-found: ignore
