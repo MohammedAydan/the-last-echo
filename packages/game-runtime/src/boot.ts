@@ -20,7 +20,7 @@ import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
 import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, parseRadianceRgbe, prepareLightingSky, sampleHorizon, sampleSun, scaleRadiance, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
-import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
+import { SUN_AZIMUTH_DEG, SUN_ELEVATION_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
 import { createMusicRuntime, type MusicRuntime } from "./music-runtime.js";
@@ -696,8 +696,50 @@ const loadSkyTextures = async (
   // their own peaks, so they arrive on two different scales; putting the drawn
   // sky on the lighting file's scale here means the single `skyboxIntensity`
   // restores both, instead of restoring one and doubling the other.
+  // The sun is measured from the file that lights the scene, because that is
+  // the sun the shadows agree with and the drawn file may not have one at all. It is read here, before the drawn
+  // sky is composed, because the drawn sky is turned to this azimuth.
+  let sunRadiance: LinearRgb | null = null;
+  let sunAzimuthDeg = SUN_AZIMUTH_DEG;
+  try {
+    const sun = sampleSun(parseRadiance(new Uint8Array(await (await fetch(requireFile(resolved.value).url)).arrayBuffer())));
+    sunRadiance = sun.radiance;
+    sunAzimuthDeg = sun.azimuthDeg;
+  } catch {
+    sunRadiance = null;
+  }
   const skyboxScale = pre.exposure === 0 ? 1 : skyboxPre.exposure / pre.exposure;
-  const skyboxBytes = skyboxPre === pre ? skyboxPre.bytes : scaleRadiance(skyboxPre.bytes, skyboxScale);
+  // The drawn sky is turned to the light's azimuth and its own sun is clamped,
+  // by the same pass the atlas gets, with the fill gain left at 1 so nothing
+  // about its brightness moves.
+  //
+  // The turn: the atlas has always been shifted by `SUN_AZIMUTH_DEG -
+  // sunAzimuthDeg`, but the sky that is *drawn* never was, so a file whose sun
+  // sits at 35.9 degrees was drawn at 35.9 while the disc baked into it and the
+  // directional light casting the shadows both sat at 14. Two suns, twenty-two
+  // degrees apart, in every frame.
+  //
+  // The clamp: the atlas already holds its source disc at `SUN_CLAMP_RADIANCE`
+  // because the directional light carries the sun's energy and a second sun in
+  // the atlas puts a specular highlight where the shadow disagrees. The drawn
+  // sky had the same two-sun problem in a different form - the file's disc at
+  // its own elevation, the baked disc at the light's - and the same clamp is
+  // what removes it. What is left of the file's disc reads as the aureole it
+  // should have been.
+  const skyboxTurned = prepareLightingSky(
+    skyboxPre === pre ? skyboxPre.bytes : scaleRadiance(skyboxPre.bytes, skyboxScale),
+    skyboxPre.width,
+    skyboxPre.height,
+    { azimuthShiftDeg: SUN_AZIMUTH_DEG - sunAzimuthDeg, clampRadiance: SUN_CLAMP_RADIANCE, fillGain: 1 },
+  );
+  const skyboxBytes = skyboxTurned.bytes;
+  (globalThis as { __ECHO_SKY_TURN__?: unknown }).__ECHO_SKY_TURN__ = {
+    shiftedDegrees: skyboxTurned.shiftedDegrees,
+    clampedTexels: skyboxTurned.clampedTexels,
+    fileAzimuthDeg: sunAzimuthDeg,
+    sceneAzimuthDeg: SUN_AZIMUTH_DEG,
+    sceneElevationDeg: SUN_ELEVATION_DEG,
+  };
   (globalThis as { __ECHO_SKY_SCALE__?: unknown }).__ECHO_SKY_SCALE__ = {
     skyboxExposure: skyboxPre.exposure,
     lightingExposure: pre.exposure,
@@ -759,17 +801,6 @@ const loadSkyTextures = async (
   (globalThis as { __ECHO_SKY_FOLD__?: unknown }).__ECHO_SKY_FOLD__ = folded === null
     ? null
     : { peakBefore: folded.peakBefore, peakAfter: folded.peakAfter, aboveOne: folded.aboveOne };
-  // The sun is measured from the file that lights the scene, because that is
-  // the sun the shadows agree with and the drawn file may not have one at all.
-  let sunRadiance: LinearRgb | null = null;
-  let sunAzimuthDeg = SUN_AZIMUTH_DEG;
-  try {
-    const sun = sampleSun(parseRadiance(new Uint8Array(await (await fetch(requireFile(resolved.value).url)).arrayBuffer())));
-    sunRadiance = sun.radiance;
-    sunAzimuthDeg = sun.azimuthDeg;
-  } catch {
-    sunRadiance = null;
-  }
   // The ambient is prepared apart from the sky: its sun is turned to the
   // light's azimuth and its disc is clamped, so the scene is lit by one sun in
   // one place rather than by three in three.
