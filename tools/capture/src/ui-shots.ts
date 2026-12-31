@@ -248,6 +248,27 @@ const main = async (): Promise<void> => {
       await page.waitForTimeout(600);
     }
 
+    // The recorder panel is an instrument the player opens, not a permanent
+    // third of the screen. On main it was a div appended to the body at boot
+    // with no hidden attribute and no toggle, so the first second of the game
+    // was a puzzle panel over the world. A capture that cannot tell the
+    // difference between the game and its instrument is not evidence, so the
+    // boot state is checked before any screen is set.
+    const bootPanel = (await page.evaluate(() => {
+      const panel = document.querySelector("#echo-recorder") as HTMLElement | null;
+      if (panel === null) return null;
+      const rect = panel.getBoundingClientRect();
+      return {
+        open: !panel.hidden && getComputedStyle(panel).display !== "none",
+        share: (rect.width * rect.height) / (window.innerWidth * window.innerHeight),
+      };
+    })) as { open: boolean; share: number } | null;
+    if (bootPanel !== null && bootPanel.open) {
+      throw new Error(
+        `the recorder panel is open at boot, covering ${(bootPanel.share * 100).toFixed(1)}% of the frame`,
+      );
+    }
+
     for (const screen of screens) {
       await page.evaluate(([name, nextLocale]) => {
         const handle = (window as unknown as Record<string, any>)["__ECHO_UI__"];

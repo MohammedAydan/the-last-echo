@@ -19,6 +19,12 @@ export interface EchoPuzzle {
   readonly id: string;
   readonly titleAr: string;
   readonly stationId: string;
+  /**
+   * The entities that make this puzzle present in a level, when the station is a
+   * set rather than one object. The vessel puzzle's station is a table the level
+   * does not model as an entity: its three vessels are the objects.
+   */
+  readonly stationEntities?: readonly string[];
   /** The answer the world accepts. */
   readonly answer: string;
   readonly alternatives: readonly PuzzleAlternative[];
@@ -62,6 +68,7 @@ export const ECHO_PUZZLES: readonly EchoPuzzle[] = [
     id: "three_vessels",
     titleAr: "الأوعية الثلاثة",
     stationId: "vessel_table",
+    stationEntities: ["vessel_metal", "vessel_clay", "vessel_stone"],
     answer: "metal,clay,stone",
     hintAr: "اضرب كل وعاء وسجّله، ثم رتّبها من أنقى نغمة إلى أكثرها تشوّهًا حسب عينة سلمى.",
     solvedFlag: "puzzle_three_vessels",

@@ -14,6 +14,7 @@ import {
   Recorder,
   setRecorderInteractionHost,
   type CaptureSample,
+  type EchoPuzzle,
   type RecorderClip,
   type RecorderNoise,
   type RecorderSnapshot,
@@ -66,6 +67,22 @@ export interface RecorderRuntimeOptions {
 /** How long a sound stays "recent" for the microphone path, in ms. */
 const MIC_WINDOW_MS = 450;
 
+/**
+ * The puzzles whose station exists in this level.
+ *
+ * The panel used to list all three test puzzles everywhere, because the list was
+ * a constant. On Giza - which has no calibration wall, no vessel table and no
+ * gate - it presented "معايرة الجدران" with its clue and its answer over a world
+ * that contains none of it, and the answer it offered was for a wall 5 km away
+ * in a different level. A puzzle belongs to the level that has its station.
+ */
+export const puzzlesForLevel = (
+  entities: readonly { readonly id: string }[],
+): readonly EchoPuzzle[] =>
+  ECHO_PUZZLES.filter((puzzle) =>
+    (puzzle.stationEntities ?? [puzzle.stationId]).some((id) => entities.some((entity) => entity.id === id)),
+  );
+
 export const createRecorderRuntime = (options: RecorderRuntimeOptions): RecorderRuntime => {
   const doc = options.document ?? document;
   const { audio, player, level } = options;
@@ -74,7 +91,8 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
   const noises: RecorderNoise[] = [];
   const storyEvents: StoryEvent[] = [];
   let lastFeedback = "";
-  let activePuzzle = ECHO_PUZZLES[0]?.id ?? "";
+  const puzzlesHere = puzzlesForLevel(level.entities);
+  let activePuzzle = puzzlesHere[0]?.id ?? "";
   const strikeOrder: string[] = [];
 
   const storySink = (events: readonly StoryEvent[]): void => {
@@ -187,7 +205,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
 
   const render = (): void => {
     const snapshot = recorder.snapshot();
-    const puzzle = ECHO_PUZZLES.find((candidate) => candidate.id === activePuzzle) ?? ECHO_PUZZLES[0];
+    const puzzle = puzzlesHere.find((candidate) => candidate.id === activePuzzle) ?? puzzlesHere[0];
     view.render({
       state: stateLabel(snapshot.state),
       filter: snapshot.filter === "low" ? "منخفض" : snapshot.filter === "high" ? "مرتفع" : "متوسط",
@@ -201,7 +219,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
       capacity: snapshot.capacity,
       echo: snapshot.echoDelayMs === null ? "—" : `${snapshot.echoDelayMs} مللي`,
       feedback: lastFeedback,
-      puzzles: ECHO_PUZZLES.map((candidate) => ({
+      puzzles: puzzlesHere.map((candidate) => ({
         id: candidate.id,
         title: candidate.titleAr,
         solved: puzzleSession.isSolved(candidate.id),
@@ -209,7 +227,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
       activePuzzle: activePuzzle,
       clue:
         puzzle === undefined
-          ? ""
+          ? "مفيش لغز في الموقع ده — الجهاز بيسجّل بس."
           : puzzle.alternatives
               .map((alternative) => `${alternative.channel === "text" ? "نص" : "مشهد"}: ${alternative.clue}`)
               .join(" · "),
@@ -230,7 +248,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
     const result = puzzleSession.attempt(puzzleId, value);
     lastFeedback = result.feedbackAr;
     if (result.solved) {
-      const puzzle = ECHO_PUZZLES.find((candidate) => candidate.id === puzzleId);
+      const puzzle = puzzlesHere.find((candidate) => candidate.id === puzzleId);
       if (puzzle !== undefined) {
         audio.playEvent("audio.ui.tick");
         storySink([{ type: "echo.responded" }]);
@@ -261,7 +279,7 @@ export const createRecorderRuntime = (options: RecorderRuntimeOptions): Recorder
     // decoy is the sound the player recorded and the threat hears a voice.
     const clip = recorder.selected();
     if (clip !== null) {
-      for (const puzzle of ECHO_PUZZLES) {
+      for (const puzzle of puzzlesHere) {
         const entity = level.entities.find((candidate) => candidate.id === puzzle.stationId);
         if (entity === undefined) continue;
         const distance = Math.hypot(
