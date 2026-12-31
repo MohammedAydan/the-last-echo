@@ -378,6 +378,41 @@ jobs:
             echo "::error::all five state frames are byte-identical; the switches are not reaching the renderer"
             exit 1
           fi
+
+      # The far ground receives 3.8 per cent of the light the plateau receives
+      # at the same distance. Albedo, mesh normals, the air, the shadow cascade
+      # and the layer and light mask have all been measured out, which leaves
+      # the shading normal and the shadow map. These two frames remove each of
+      # them in turn, from the same build and the same camera as the default
+      # frame above: one query string between the pair, never two builds.
+      #
+      # They are probes, not paths. Both flags are read at material build time,
+      # the default is unchanged, and the branch is deleted once the frames
+      # have answered. The guard below refuses a set where the flags drew the
+      # default twice, because a flag the harness ignores looks exactly like a
+      # scene where the map does not matter.
+      - name: Capture the far ground with the normal map and the shadow removed
+        if: matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          for far in flatnorm noshadow; do
+            pnpm shots -- --from 6 --to 6 --post 0 --query "far=$far" --prefix "far-$far" \
+              2>&1 | tee "reports/capture-far-$far.txt"
+          done
+          # Print what is on disk before reading any of it: a guard that globs a
+          # name the capture does not write fails on a complete set.
+          ls -1 reports/far-*.png
+          count=$(ls reports/far-*.png 2>/dev/null | wc -l)
+          if [ "$count" -ne 2 ]; then
+            echo "::error::expected two far frames, found $count"
+            exit 1
+          fi
+          md5sum reports/far-*.png reports/state-shadows=1-06-camp-wide.png | tee reports/far.md5
+          distinct=$(awk '{print $1}' reports/far.md5 | sort -u | wc -l)
+          if [ "$distinct" -eq 1 ]; then
+            echo "::error::the far frames are byte-identical to the default frame; the flag is not reaching the material"
+            exit 1
+          fi
           echo "::notice::the five states differ: $distinct distinct frames of 5"
 
       - name: Upload the frames
