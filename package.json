@@ -40,6 +40,7 @@
     "props:sheet": "tsx tools/capture/src/prop-sheet.ts",
     "build:site-kit": "tsx tools/assets/src/build-site-kit.ts",
     "check:desktop-bundle": "tsx tools/build/check-desktop-bundle.ts",
+    "check:basis": "tsx tools/build/check-basis-transcoder.ts",
     "build:recorder": "tsx tools/assets/src/build-recorder.ts",
     "cost": "tsx tools/capture/src/cost.ts",
     "audio:vet": "tsx tools/audio/src/vet-audio.ts",

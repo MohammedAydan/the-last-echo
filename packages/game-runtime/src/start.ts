@@ -3,6 +3,7 @@
  * this, so the two builds run identical code against the same markup ids.
  */
 import { GameBootError, mountGame } from "./boot.js";
+import { startBasisTranscoder } from "./basis.js";
 
 const showError = (title: string, lines: readonly string[]): void => {
   const panel = document.getElementById("echo-error");
@@ -47,6 +48,12 @@ export const startRuntime = (): void => {
   const requestedLevel = params.get("level");
   // Capture mode is for screenshots: the HUD would be baked into the frame.
   const captureMode = params.has("capture");
+  // Before the first asset loads, not after: a KTX2 that arrives before the
+  // transcoder has a worker is queued forever, because the engine hands the job
+  // to a client that does not exist yet and never re-checks. It is also silent -
+  // see basis.ts - so a level that uses KTX2 would sit at "loading" with nothing
+  // in the console.
+  startBasisTranscoder();
   mountGame({ canvas, ...(requestedLevel === null ? {} : { levelFile: requestedLevel }) })
     .then((game) => {
       if (!captureMode) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);

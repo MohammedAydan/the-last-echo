@@ -17,6 +17,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, resolve } from "node:path";
 import { launch } from "../capture/src/browser.js";
+import { checkBasisTranscoder } from "./check-basis-transcoder.js";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
 const argument = (name: string, fallback: string): string => {
@@ -45,6 +46,12 @@ const MIME: Readonly<Record<string, string>> = {
   ".hdr": "image/vnd.radiance",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  // The Basis transcoder is fetched at runtime, so these are part of the
+  // bundle's contract too: a wasm module served as octet-stream still runs
+  // (the glue falls back to instantiating a buffer), but a wrong type is the
+  // kind of thing that only shows up on someone else's machine.
+  ".wasm": "application/wasm",
+  ".ktx2": "image/ktx2",
   ".ogg": "audio/ogg",
   ".mp3": "audio/mpeg",
   ".wav": "audio/wav",
@@ -140,10 +147,33 @@ const main = async (): Promise<void> => {
     if (failedRequests.length > 0) fail(`requests failed during boot: ${failedRequests.slice(0, 5).join(", ")}`);
     if (consoleErrors.length > 0) fail(`console errors during boot: ${consoleErrors.slice(0, 5).join(" | ")}`);
 
+    // The runtime has to have asked for the transcoder, and the transcoder has
+    // to decode. Those are two different claims and the first one alone is the
+    // false check this replaces: `basisInitialize` returns void and reports
+    // nothing, so a build can "call it" and still decode nothing at all.
+    const basis = (await page.evaluate(() => (globalThis as { __ECHO_BASIS__?: unknown }).__ECHO_BASIS__ ?? null)) as
+      | { started: boolean; glueUrl: string; wasmUrl: string }
+      | null;
+    if (basis === null || !basis.started) {
+      fail("the runtime never started the Basis transcoder, so any KTX2 texture in the level cannot decode");
+    }
+    const transcoder = await checkBasisTranscoder();
+
     console.log(
-      JSON.stringify({ bundle: DIST.slice(REPO_ROOT.length + 1), state: status.state, levelId: status.levelId, entities: status.entityCount }, null, 2),
+      JSON.stringify(
+        {
+          bundle: DIST.slice(REPO_ROOT.length + 1),
+          state: status.state,
+          levelId: status.levelId,
+          entities: status.entityCount,
+          basis,
+          transcoder,
+        },
+        null,
+        2,
+      ),
     );
-    console.log("desktop bundle check: the packaged app boots with its level and assets");
+    console.log("desktop bundle check: the packaged app boots with its level and assets, and the KTX2 transcoder decodes");
   } finally {
     await browser.close();
     server.close();
