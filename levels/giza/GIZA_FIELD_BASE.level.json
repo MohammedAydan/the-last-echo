@@ -1744,6 +1744,72 @@
       "yaw": 35,
       "scale": 1,
       "interactive": false
+    },
+    {
+      "id": "masonry_casing_lower",
+      "asset": "env.masonry.casing_block",
+      "position": [
+        12,
+        -2.636,
+        3.765
+      ],
+      "yaw": 0,
+      "interactive": false
+    },
+    {
+      "id": "masonry_casing_upper",
+      "asset": "env.masonry.casing_block",
+      "position": [
+        12,
+        -1.176,
+        3.043
+      ],
+      "yaw": 0,
+      "interactive": false
+    },
+    {
+      "id": "masonry_stairs_pit_w",
+      "asset": "env.masonry.stairs_stone",
+      "position": [
+        3.2,
+        -2.57,
+        4.6
+      ],
+      "yaw": 0,
+      "interactive": false
+    },
+    {
+      "id": "masonry_ashlar_a",
+      "asset": "env.masonry.ashlar_wall",
+      "position": [
+        2.8,
+        -0.053,
+        -1.5
+      ],
+      "yaw": 0,
+      "interactive": false
+    },
+    {
+      "id": "masonry_ashlar_b",
+      "asset": "env.masonry.ashlar_wall",
+      "position": [
+        13.5,
+        -0.085,
+        -1.5
+      ],
+      "yaw": 0,
+      "interactive": false
+    },
+    {
+      "id": "masonry_ashlar_c",
+      "asset": "env.masonry.ashlar_wall",
+      "position": [
+        19.5,
+        -0.101,
+        -1.5
+      ],
+      "yaw": 0,
+      "interactive": false
     }
   ],
   "structures": [

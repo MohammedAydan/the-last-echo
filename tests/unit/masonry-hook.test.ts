@@ -11,6 +11,7 @@
  * The engine call itself (`meshEntity`) is not exercised here: it needs a
  * graphics device, and a test that stubs one would be testing the stub.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BATCH, entityPiece } from "@echo/masonry";
 import type { ResolvedEntity } from "@echo/level-loader";
@@ -104,5 +105,21 @@ describe("the stone material", () => {
     expect(library.cloned).toBe(1);
     expect(material.diffuseVertexColor).toBe(true);
     expect(material.diffuseVertexColorChannel).toBe("rgb");
+  });
+});
+
+describe("the field level's placements meet the kit", () => {
+  const level = JSON.parse(readFileSync("levels/giza/GIZA_FIELD_BASE.level.json", "utf8")) as {
+    entities: { id: string; asset: string }[];
+  };
+  const placedKit = level.entities.filter((entity) => entity.asset.startsWith("env.masonry."));
+
+  it("names only ids the kit has geometry for, so nothing placed draws nothing", () => {
+    expect(placedKit.length).toBeGreaterThan(0);
+    expect(placedKit.filter((entity) => entityPiece(entity.id) === undefined)).toEqual([]);
+  });
+
+  it("draws one node per placed piece", () => {
+    expect(kitPieces(placedKit.map((entity) => placed(entity.id)))).toHaveLength(placedKit.length);
   });
 });
