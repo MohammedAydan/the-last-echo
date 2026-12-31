@@ -45,7 +45,6 @@ export const AMBIENCE_PROFILES: Readonly<Record<AmbienceProfileId, AmbienceProfi
     layers: [
       layer("audio.ambience.wind_open", 0, 0.05, 3),
       layer("audio.ambience.wind_gust", -20, 0.04, 4),
-      layer("audio.ambience.camp", -12, 0.03, 2),
       layer("audio.ambience.birds_dawn", -24, 0.02, 3),
       layer("audio.ambience.dawn_desert", -22, 0.01, 2),
       layer("audio.ambience.fire_camp", -12, 0.03, 2),
@@ -70,7 +69,6 @@ export const AMBIENCE_PROFILES: Readonly<Record<AmbienceProfileId, AmbienceProfi
       layer("audio.ambience.wind_whistle", -22, 0.03, 3),
       layer("audio.ambience.sand_wind", -20, 0.02, 2),
       layer("audio.ambience.steppe_insects", -24, 0.01, 2),
-      layer("audio.ambience.camp", -12, 0.03, 2),
       layer("audio.ambience.birds_dawn", -24, 0.02, 3),
       layer("audio.ambience.dawn_desert", -22, 0.01, 2),
       layer("audio.ambience.city_hum", -22, 0.01, 2),

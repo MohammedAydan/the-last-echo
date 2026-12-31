@@ -39,6 +39,7 @@ const main = async (): Promise<void> => {
           decodedAssets: snapshot.decodedAssets,
           failedAssets: snapshot.failedAssets,
           zones: snapshot.zones,
+          windBed: snapshot.windBed,
           reverbSpace: snapshot.reverbSpace,
           reverbsLoaded: snapshot.reverbsLoaded,
           consoleErrors,

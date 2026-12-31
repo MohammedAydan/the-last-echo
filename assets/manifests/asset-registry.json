@@ -605,7 +605,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_open",
         "rmsDb": -27.24,
-        "peakDb": -10.64
+        "peakDb": -10.64,
+        "gainDb": -6.99
       }
     },
     {
@@ -2325,7 +2326,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_gust",
         "rmsDb": -27.32,
-        "peakDb": -13.8
+        "peakDb": -13.8,
+        "gainDb": -6.99
       }
     },
     {
@@ -3318,7 +3320,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_open",
         "rmsDb": -26,
-        "peakDb": -12.23
+        "peakDb": -12.23,
+        "gainDb": -6.99
       }
     },
     {
@@ -6897,7 +6900,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_open",
         "rmsDb": -29.3,
-        "peakDb": -14.42
+        "peakDb": -14.42,
+        "gainDb": -6.99
       }
     },
     {
@@ -6915,7 +6919,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_strong",
         "rmsDb": -26.96,
-        "peakDb": -7.26
+        "peakDb": -7.26,
+        "gainDb": -6.99
       }
     },
     {
@@ -6933,7 +6938,8 @@
         "loop": true,
         "eventId": "audio.ambience.wind_whistle",
         "rmsDb": -29.78,
-        "peakDb": -13.72
+        "peakDb": -13.72,
+        "gainDb": -6.99
       }
     },
     {
@@ -6951,7 +6957,8 @@
         "loop": true,
         "eventId": "audio.ambience.sand_wind",
         "rmsDb": -24.04,
-        "peakDb": -5.3
+        "peakDb": -5.3,
+        "gainDb": -6.99
       }
     },
     {
@@ -8889,5 +8896,52 @@
       "sourcePath": "assets/source/derived_qwantani_late_afternoon_skybox/qwantani_late_afternoon_skybox.hdr",
       "notes": "Drawn copy of qwantani_late_afternoon_puresky. The light still comes from the untouched file, so the drawn sky and the sun are one sun."
     }
-  ]
+  ],
+  "ambienceProfiles": {
+    "desert_field": {
+      "levelDb": -38.42,
+      "marginDb": 6,
+      "trimDb": 0
+    },
+    "desert_open": {
+      "levelDb": -38.41,
+      "marginDb": 6,
+      "trimDb": -0.18
+    },
+    "camp_generator": {
+      "levelDb": -38.42,
+      "marginDb": 6,
+      "trimDb": -4.1
+    },
+    "tent_interior": {
+      "levelDb": -38.41,
+      "marginDb": 6,
+      "trimDb": -7.51
+    },
+    "dig_trench": {
+      "levelDb": -38.41,
+      "marginDb": 6,
+      "trimDb": -8.82
+    },
+    "tunnel_deep": {
+      "levelDb": -38.42,
+      "marginDb": 6,
+      "trimDb": -13.86
+    },
+    "stone_interior": {
+      "levelDb": -38.41,
+      "marginDb": 6,
+      "trimDb": -7.63
+    },
+    "street_night": {
+      "levelDb": -38.42,
+      "marginDb": 6,
+      "trimDb": -3.58
+    },
+    "test_room": {
+      "levelDb": -38.41,
+      "marginDb": 6,
+      "trimDb": 0.54
+    }
+  }
 }

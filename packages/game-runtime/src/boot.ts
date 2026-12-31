@@ -1242,10 +1242,16 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
       },
     ]),
   );
+  // What each profile's bed measured, and the trim the mix needed to keep it
+  // under the footsteps. Measured by audio:refresh, never typed.
+  const profileTrimById = new Map(
+    Object.entries(data.value.registry.ambienceProfiles ?? {}).map(([profileId, level]) => [profileId, level.trimDb]),
+  );
   const audio = createAudioRuntime({
     app,
     level: data.value.level,
     audioMeta: (assetId: string) => audioMetaById.get(assetId),
+    profileTrimDb: (profileId: string) => profileTrimById.get(profileId),
     assetUrl: (assetId: string) => {
       const resolved = resolver.resolve(assetId as AssetId);
       return resolved.ok && resolved.value.source === "file" ? resolved.value.url : null;

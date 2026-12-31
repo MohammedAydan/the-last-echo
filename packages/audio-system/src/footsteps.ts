@@ -29,6 +29,23 @@ export const footstepEventId = (surface: SurfaceType): AudioEventId => `audio.st
 export const RUN_NOISE = 0.75;
 
 /**
+ * The level every footstep take is brought to, in dBFS.
+ *
+ * A footstep is a short transient and the takes come from six libraries: before
+ * any correction the spread was 13.3 dB between surfaces and 9 dB inside one.
+ * -31.5 is the quietest level all of them can reach without a take's peak
+ * passing the ceiling below, because the takes are peak-normalised and most have
+ * almost no headroom left to be lifted into.
+ *
+ * It is the reference the rest of the mix is budgeted against: the wind bed is
+ * held six dB under it, so this number and the bed's level cannot drift apart.
+ */
+export const FOOTSTEP_TARGET_DBFS = -31.5;
+
+/** A take's peak may not pass this, which is what limits how far one can be lifted. */
+export const FOOTSTEP_PEAK_CEILING_DBFS = -0.5;
+
+/**
  * The takes that belong to a gait.
  *
  * A recorded footfall says which gait it is: `_walk_`, `_run_`, `_stop_`. A pool
