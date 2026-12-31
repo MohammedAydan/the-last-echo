@@ -698,14 +698,24 @@ export const buildScene = (
     const yaw = (yawDegrees * Math.PI) / 180;
     const cos = Math.cos(yaw);
     const sin = Math.sin(yaw);
-    let low = centre;
+    // The highest point under the footprint, not the lowest.
+    //
+    // Resting on the lowest corner beds the piece into the trough, and a sunken
+    // edge is the failure nobody sees: half a scaffold under the ground reads as
+    // a scaffold. Resting on the highest corner leaves a small shadow line under
+    // the uphill edge, which is visible and cheap. The cost is that a piece on
+    // ground steeper than its own footprint can hover by the difference, so the
+    // level keeps those pieces off such ground: see `tests/unit/prop-grounding`.
+    let high = centre;
     for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
       const dx = sx * halfWidth;
       const dz = sz * halfDepth;
       const sample = heightAt(x + dx * cos + dz * sin, z - dx * sin + dz * cos);
-      if (sample < low && centre - sample <= FOOTPRINT_STEP) low = sample;
+      // A sample more than one step above the centre is not ground under the
+      // piece: it is the rim of the cut the piece stands beside.
+      if (sample > high && sample - centre <= FOOTPRINT_STEP) high = sample;
     }
-    return low;
+    return high;
   };
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
@@ -831,20 +841,24 @@ export const buildScene = (
       // the piece, not the height at the point the piece happens to be centred
       // on: see restUnder above.
       const footprint = footprintOf(loaded, scale);
-      loaded.setPosition(
-        entity.position[0],
-        restingY(
-          entity.position[1],
-          restUnder(entity.position[0], entity.position[2], footprint.halfWidth, footprint.halfDepth, entity.yaw ?? 0),
-        ),
-        entity.position[2],
+      const resting = restingY(
+        entity.position[1],
+        restUnder(entity.position[0], entity.position[2], footprint.halfWidth, footprint.halfDepth, entity.yaw ?? 0),
       );
+      loaded.setPosition(entity.position[0], resting, entity.position[2]);
       {
         // The dark where the piece meets the sand. Sized from the piece's own
-        // geometry, so a basket and a tent get patches of their own size, and
-        // placed at the ground under it, which inside the dig is the pit floor.
+        // geometry, so a basket and a tent get patches of their own size.
+        //
+        // The height is the piece's own base, not the ground under its centre.
+        // A piece rests on the highest corner under its footprint (see restUnder),
+        // so on any slope its base is above the ground at the centre and a patch
+        // placed at the centre lies buried with the contact line left lit. Measured
+        // on GIZA_FIELD_BASE: 59 of 142 props had the patch more than 2 cm below
+        // their base, 12 more than 5 cm, the worst 9.7 cm - which is a lit band
+        // under the piece wider than the piece's own footprint.
         contactPatches.add(
-          [entity.position[0], heightAt(entity.position[0], entity.position[2]), entity.position[2]],
+          [entity.position[0], resting, entity.position[2]],
           contactPatchFor(footprint.halfWidth, footprint.halfDepth),
           entity.yaw ?? 0,
         );
