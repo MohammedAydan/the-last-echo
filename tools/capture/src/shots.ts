@@ -206,6 +206,16 @@ const bodyQuery = hideBody ? "&body=off" : "";
 // `--weld` draws the sandbag row as its welded mesh at every distance, so a
 // capture can be compared against the individual bags from the same build.
 const rowQuery = flag("weld") ? "&row=weld" : "";
+/**
+ * Any other renderer switch, passed through verbatim: `--query "shadows=0"`.
+ *
+ * The renderer has a growing set of switches that exist to be compared rather
+ * than shipped (`?shadows`, `?sun`, `?ibl`, `?lights`), and each one given its
+ * own flag here is another argument the workflow can spell wrong. One
+ * passthrough, and a switch the renderer does not accept shows up as two
+ * identical frames instead of as a capture that quietly kept the default.
+ */
+const extraQuery = argument("query", "").replace(/^&+/, "");
 // Which ground path draws the plateau: the slab grid this level has always had,
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
@@ -239,7 +249,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1&start=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}${skyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1&start=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}${skyQuery}${extraQuery === "" ? "" : `&${extraQuery}`}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     //
@@ -370,33 +380,57 @@ const main = async (): Promise<void> => {
     const groundMaterial = await page.evaluate(() => {
       const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       const stack: any[] = app?.root === undefined ? [] : [app.root];
-      const wanted = /ground|sand|clipmap|slab/i;
+      // The ground is an entity, not a name that contains "sand". The first
+      // version of this matched /ground|sand|clipmap|slab/ against the entity
+      // and material names together and returned whichever the traversal
+      // popped first - `merged-row:sandbag:7`, a sandbag, because "sandbag"
+      // contains "sand". It printed a confident line about a material that was
+      // not the ground. The clipmap names its own entities: the root is
+      // `ground-clipmap` and each level is `ground-level-<index>-<kind>`, which
+      // is also how light-audit.ts finds the innermost one.
+      const isGround = /^(ground-clipmap|ground-level-\d+-)/;
+      // No named function in here, and not for style: the bundler's keep-names
+      // pass rewrites a named arrow into `__name(fn, "fn")`, `__name` does not
+      // exist in the page, and every frame of the run dies with
+      // `ReferenceError: __name is not defined`. The first version of this block
+      // had a named `levelOf` and took all four capture parts down with it.
+      const found: { level: number; entity: string; material: any }[] = [];
+      let examined = 0;
       while (stack.length > 0) {
         const node = stack.pop();
+        const name: string = node?.name ?? "";
         const instances = node?.render?.meshInstances;
         if (Array.isArray(instances)) {
-          for (const instance of instances) {
-            const material = instance?.material;
-            const name = `${node?.name ?? ""} ${material?.name ?? ""}`;
-            if (!wanted.test(name)) continue;
-            const diffuse = material?.diffuse;
-            const occlusion = material?.occludeSpecular ?? material?.occlusion ?? null;
-            return {
-              entity: node?.name ?? null,
-              material: material?.name ?? null,
-              diffuse: diffuse === undefined ? null : [diffuse.r, diffuse.g, diffuse.b],
-              vertexColor: material?.vertexColor ?? null,
-              useMetalness: material?.useMetalness ?? null,
-              metalness: material?.metalness ?? null,
-              gloss: material?.gloss ?? null,
-              occludeSpecular: occlusion,
-              occlusionMap: material?.occlusionMap === undefined || material?.occlusionMap === null ? null : "set",
-            };
+          examined += 1;
+          if (isGround.test(name)) {
+            const match = /^ground-level-(\d+)-/.exec(name);
+            const level = match === null ? Number.POSITIVE_INFINITY : Number(match[1]);
+            for (const instance of instances) found.push({ level, entity: name, material: instance?.material });
           }
         }
         for (const child of node?.children ?? []) stack.push(child);
       }
-      return null;
+      // Sorted by level, not by the order the stack happened to pop: level 0 is
+      // the innermost ring, the cells under the camera's feet.
+      found.sort((a, b) => a.level - b.level || a.entity.localeCompare(b.entity));
+      const chosen = found[0];
+      if (chosen === undefined) return { examined, candidates: [] as string[], entity: null };
+      const material = chosen.material;
+      const diffuse = material?.diffuse;
+      const occlusion = material?.occludeSpecular ?? material?.occlusion ?? null;
+      return {
+        examined,
+        candidates: found.map((entry) => `${entry.entity} / ${entry.material?.name ?? ""}`),
+        entity: chosen.entity,
+        material: material?.name ?? null,
+        diffuse: diffuse === undefined ? null : [diffuse.r, diffuse.g, diffuse.b],
+        vertexColor: material?.vertexColor ?? null,
+        useMetalness: material?.useMetalness ?? null,
+        metalness: material?.metalness ?? null,
+        gloss: material?.gloss ?? null,
+        occludeSpecular: occlusion,
+        occlusionMap: material?.occlusionMap === undefined || material?.occlusionMap === null ? null : "set",
+      };
     });
     console.log(`ground material: ${JSON.stringify(groundMaterial)}`);
 
@@ -479,7 +513,7 @@ const main = async (): Promise<void> => {
     });
     console.error(`light probe: ${JSON.stringify(lightProbe)}`);
     console.error(`shadow diagnostics: ${JSON.stringify(diagnostics)}`);
-    const skyState = await page.evaluate(() => ({ resolve: (window as unknown as Record<string, any>)["__ECHO_SKY_RESOLVE__"], asset: (window as unknown as Record<string, any>)["__ECHO_SKY_ASSET__"], state: (window as unknown as Record<string, any>)["__ECHO_SKY__"] }));
+    const skyState = await page.evaluate(() => ({ resolve: (window as unknown as Record<string, any>)["__ECHO_SKY_RESOLVE__"], asset: (window as unknown as Record<string, any>)["__ECHO_SKY_ASSET__"], state: (window as unknown as Record<string, any>)["__ECHO_SKY__"], atlas: (window as unknown as Record<string, any>)["__ECHO_ATLAS__"] ?? null }));
     const skyApplied = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       return { skybox: engine?.scene?.skybox?.name ?? null, envAtlas: engine?.scene?.envAtlas?.name ?? null };
@@ -591,6 +625,49 @@ const main = async (): Promise<void> => {
       // coordinates, because a viewpoint can look sane and still be inside a wall.
       const frameStats = await measureFrame(path);
       console.error(`frame stats ${viewpoint.name}: ${JSON.stringify(frameStats)}`);
+      // The clipmap's own accounting, read at the shutter and again after ten
+      // seconds of standing still. A rebuild that runs while nothing moves is a
+      // per-frame cost that no draw-call count shows: `upload()` clears the mesh
+      // and reallocates it, and the vertex loop behind it walks sixteen thousand
+      // vertices through the macro-tone fbm. Two reads of one counter, ten
+      // seconds apart, at one camera, is the whole measurement - and a rebuild
+      // count that climbs while the camera is parked is the answer, not a hint.
+      const clipmapCounters = async (): Promise<unknown> =>
+        page.evaluate(() => {
+          const clipmap = (window as unknown as Record<string, any>)["__ECHO_CLIPMAP__"];
+          if (clipmap === undefined || clipmap === null) return null;
+          const times = clipmap.rebuildTimes ?? [];
+          return {
+            stats: clipmap.stats ?? null,
+            rebuildCount: clipmap.rebuildCount ?? null,
+            rebuildTimesLast: Array.isArray(times) ? times.slice(-8) : null,
+          };
+        });
+      // Boot's marks, with the scene build's own stages inside them: the
+      // build takes a `mark` callback now, so `scene-build` is not one number
+      // covering the ground, the structures and the props at once. Printed as
+      // the gap between consecutive marks, because a timestamp answers "when"
+      // and the question is "how much".
+      const bootMarks = await page.evaluate(
+        () => (window as unknown as Record<string, any>)["__ECHO_BOOT__"] ?? null,
+      );
+      const stageCosts = Array.isArray(bootMarks)
+        ? (bootMarks as { stage: string; atMs: number }[]).map((entry, index, all) => {
+            const previous = index === 0 ? 0 : (all[index - 1]?.atMs ?? entry.atMs);
+            return { stage: entry.stage, atMs: entry.atMs, costMs: entry.atMs - previous };
+          })
+        : null;
+      console.error(`boot marks ${viewpoint.name}: ${JSON.stringify(stageCosts)}`);
+      const terrainMarks = await page.evaluate(
+        () => (window as unknown as Record<string, any>)["__ECHO_TERRAIN_MARKS__"] ?? null,
+      );
+      console.error(`terrain marks ${viewpoint.name}: ${JSON.stringify(terrainMarks)}`);
+      const clipmapAtShutter = await clipmapCounters();
+      await page.waitForTimeout(10_000);
+      const clipmapAfterStanding = await clipmapCounters();
+      console.error(
+        `clipmap ${viewpoint.name}: ${JSON.stringify({ atShutter: clipmapAtShutter, after10s: clipmapAfterStanding })}`,
+      );
       shots.push(path);
       console.error(`shot ${viewpoint.name} at ${Date.now() - started}ms`);
     }

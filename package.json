@@ -13,6 +13,7 @@
     "build": "pnpm --filter @echo/game-runtime build",
     "preview": "pnpm --filter @echo/game-runtime preview",
     "typecheck": "tsc -b tsconfig.build.json",
+    "check:atlas-format": "tsx tools/capture/src/check-atlas-format.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:data": "tsx tools/validation/src/validate-data.ts",

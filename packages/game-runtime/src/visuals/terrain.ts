@@ -205,18 +205,29 @@ export const buildTerrain = (
 ): TerrainHandle => {
   const root = new Entity("far-ground");
   parent.addChild(root);
+  // Where the far ground's time goes, published the moment each part finishes.
+  // The scene's own marks say the ground stage costs seconds; this says which of
+  // the four parts of it does.
+  const started = performance.now();
+  const marks: Record<string, number> = {};
+  const mark = (name: string): void => {
+    marks[name] = Math.round(performance.now() - started);
+    (globalThis as { __ECHO_TERRAIN_MARKS__?: Record<string, number> }).__ECHO_TERRAIN_MARKS__ = marks;
+  };
   // The valley, before anything is measured or drawn: the height fields and the
   // mesh are one surface, and both have to carry the fall or `heightAt` puts a
   // prop on ground that is not there.
   const valley = options.valley ?? VALLEY;
   const cut = displaceFarGround(rings, options.bounds, valley);
+  mark("valley-mesh");
   const samples = displaceHeightFields(fields, options.bounds, valley);
-  const material = ringMaterial(
-    options.material,
-    options.tileMetres,
-    terrainToneTexture(app, options.tone, options.toneMetres),
-    options.toneMetres,
-  );
+  mark("valley-fields");
+  // Hoisted out of the `ringMaterial` call so the tone texture's cost can be
+  // read on its own instead of arriving folded into the material's.
+  const tone = terrainToneTexture(app, options.tone, options.toneMetres);
+  mark("tone-texture");
+  const material = ringMaterial(options.material, options.tileMetres, tone, options.toneMetres);
+  mark("material");
   for (const ring of rings) {
     ring.forEach((node) => {
       const renderable = node as Entity & {

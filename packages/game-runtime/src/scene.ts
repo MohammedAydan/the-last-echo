@@ -260,6 +260,16 @@ export const buildScene = (
   skyTextures: SkyTextures | null = null,
   terrainAssets: TerrainAssets | null = null,
   scatterPieces: readonly ScatterPiece[] = [],
+  /**
+   * Where the time went inside the build.
+   *
+   * Boot already records a mark per stage, and one of those stages is this whole
+   * function - which made an eighty-four second scene build a single number with
+   * nothing behind it: the ground, the structures, the props and the tier loads
+   * were indistinguishable in the report. A mark per block costs nothing and
+   * turns that number into a table.
+   */
+  mark: (stage: string) => void = () => {},
 ): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
@@ -281,6 +291,7 @@ export const buildScene = (
   (globalThis as { __ECHO_FLAGS__?: unknown }).__ECHO_FLAGS__ = { sky: skyOff ? "off" : "on", fog: fogOff ? "off" : "on", bloom: bloomOff ? "off" : "on" };
   const farClip = Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200);
   const lighting = buildLighting(app, root);
+  mark("lighting");
   // A real HDR sky replaces the procedural dome, and lights the scene as an
   // environment: that is what gives metal and cloth their reflections and the
   // ground its soft bounce, which no amount of directional light fakes.
@@ -308,11 +319,21 @@ export const buildScene = (
     // at the top of the range, so the glow keeps its falloff and the sun keeps
     // its own brightness instead of becoming a flat white disc.
     const SKY_EXPOSURE = 0.2;
-    app.scene.skyboxIntensity = intensity * skyTextures.exposure * SKY_EXPOSURE;
+    // `?skyint=` sets the one number that scales the drawn sky and the
+    // environment sample together. It is an arm because the claim "raising
+    // skyboxIntensity does not move the scene" has to be measured, not argued:
+    // if the frame does not move at 4x, the atlas is not what is lighting it.
+    const skyIntRaw = budgetFlags.get("skyint");
+    const skyIntArm = skyIntRaw === null ? null : Number.parseFloat(skyIntRaw);
+    const skyIntensity = skyIntArm !== null && Number.isFinite(skyIntArm) && skyIntArm >= 0
+      ? skyIntArm
+      : intensity * skyTextures.exposure * SKY_EXPOSURE;
+    app.scene.skyboxIntensity = skyIntensity;
     (globalThis as { __ECHO_SKY__?: unknown }).__ECHO_SKY__ = {
       exposure: skyTextures.exposure,
       intensity,
       skyboxIntensity: app.scene.skyboxIntensity,
+      arm: skyIntArm,
     };
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
@@ -346,6 +367,7 @@ export const buildScene = (
   // there is no geometry in front of the sky and no second thing composited
   // over it.
   const materials = createMaterialLibrary(app);
+  mark("materials");
   // A library PBR set replaces the procedural one on the surfaces it belongs
   // to, while the geometry, the tiling and the cut holes stay exactly as they
   // are: the ground is slabs with real holes in it, not a mesh.
@@ -601,6 +623,7 @@ export const buildScene = (
       origin: groundCells?.origin ?? DEFAULT_GROUND_GRID.origin,
     }, [], 2, CAMP_CENTRE);
   }
+  mark("ground");
 
   // Published for the cost probe. A clipmap level is rebuilt synchronously inside
   // the update handler, so a slow frame has to be able to say whether one was
@@ -691,16 +714,20 @@ export const buildScene = (
   // are the one thing that makes this site Giza rather than a desert, and they
   // have to be in the first frame the player sees.
   buildSkyline(app, root, materials, heightAt);
+  mark("skyline");
   // The village on the plain below the escarpment, at 041 and 554 m: flat-roofed
   // mudbrick, welded into chunks, standing on whatever the ground is under each
   // house now that the valley falls.
   buildVillage(app, root, materials, heightAt);
+  mark("village");
   // The valley floor: palm groves and fields as massed colour and height, and the
   // track from the dig down the escarpment to the village. Three draws.
   buildPlain(app, root, materials, heightAt);
+  mark("plain");
   // The Sphinx, due north at 391 m, in the valley below the escarpment: massing,
   // because at that distance it is a silhouette and the nemes is the silhouette.
   buildSphinx(app, root, materials, heightAt);
+  mark("sphinx");
   // Every piece that stands on the ground gets a soft dark patch under it. One
   // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
   // costs one draw call and no texture.
@@ -711,6 +738,7 @@ export const buildScene = (
   // the surface it stands on for the kinds that stand on the ground, and the
   // builder adds it here rather than reading the number as a world height.
   const structureNodeCount = buildStructures({ app, lib: materials, ground: heightAt }, root, structures, structureInstances);
+  mark("structures");
   // The code-built pieces get their patches here, before the merge pass welds
   // them: after welding there is no per-piece box left to measure. Their
   // footprint comes from the geometry the builder drew, one level down from the
@@ -790,6 +818,7 @@ export const buildScene = (
   }
   const lodSubjects: LodSubject[] = [];
 
+  mark("props-start");
   for (const entity of level.entities) {
     const loaded = instances.get(entity.id);
     if (loaded !== undefined) {
@@ -1096,7 +1125,9 @@ export const buildScene = (
     ? false
     : new URLSearchParams(window.location.search).get("row") === "weld";
   const rowSwitches: RowSwitch[] = [];
+  mark("props");
   const mergedRow = buildMergedRow(app, root, "merged-row:sandbag", rowBags);
+  mark("merged-row");
   // The cost harness asks which form the row was drawn in, because a draw count
   // without it cannot say whether the switch was engaged. Published from the
   // switch itself: what the frame was drawn from, not what was intended.
@@ -1153,6 +1184,7 @@ export const buildScene = (
 
   const propPatchCount = contactPatches.size;
   contactPatches.flush(app, root, patchMaterial);
+  mark("contact-patches");
 
   const camera = new Entity("player-camera");
   // The clipmap follows the player: each level is snapped to its own cell grid

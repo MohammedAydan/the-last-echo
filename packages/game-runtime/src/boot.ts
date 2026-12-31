@@ -813,6 +813,26 @@ const loadSkyTextures = async (
     ? null
     : { shiftedDegrees: prepared.shiftedDegrees, clampedTexels: prepared.clampedTexels, sunAzimuthDeg, fillGain: ATLAS_FILL_GAIN };
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
+  // What the atlas actually is, not what it was meant to be.
+  //
+  // The environment contributes about two per cent of what the sky file should
+  // deliver, and the suspicion is a format: `generateAtlas` builds an RGBA8
+  // texture in `TEXTURETYPE_RGBP` when the device has no float render target,
+  // and a value read as a plain byte instead of through that encoding is off by
+  // two orders of magnitude. Published here so the frame can say the format and
+  // the type instead of the code being read for what it probably does.
+  (globalThis as { __ECHO_ATLAS__?: unknown }).__ECHO_ATLAS__ = {
+    atlasFormat: atlas.format,
+    atlasType: atlas.type,
+    atlasWidth: atlas.width,
+    atlasHeight: atlas.height,
+    lightingFormat: lighting.format,
+    lightingType: lighting.type,
+    preparedFormat: lightingTexture?.format ?? null,
+    preparedType: lightingTexture?.type ?? null,
+    preparedWidth: lightingTexture?.width ?? null,
+    fillGain: ATLAS_FILL_GAIN,
+  };
   // What the air is. The fog colour has to equal the sky it sits under, and
   // the only honest source for that is the file that is drawn: its horizon
   // band, read in linear radiance, sampled here because this is where the URL
@@ -932,7 +952,20 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
   const terrainAssets = await loadTerrainAssets(app, data.value.registry);
   const scatterPieces = await loadScatterPieces(app, data.value.registry);
-  const scene = buildScene(app, data.value.level, instances, structureInstances, materialOverrides, skyTextures, terrainAssets, scatterPieces);
+  const scene = buildScene(
+    app,
+    data.value.level,
+    instances,
+    structureInstances,
+    materialOverrides,
+    skyTextures,
+    terrainAssets,
+    scatterPieces,
+    // The build reports its own stages. Without this, `scene-build` is one number
+    // covering the ground, the structures, the props and the tier loads, and the
+    // only way to find out which of them was expensive is to guess.
+    mark,
+  );
   mark("scene-build");
 
   app.on("update", () => {

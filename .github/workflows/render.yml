@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [a, b, c]
+        part: [a, b, c, d]
     # Each part is about sixteen minutes. Thirty-five leaves room for a slow
     # runner without hiding a part that has grown.
     timeout-minutes: 35
@@ -238,6 +238,7 @@ jobs:
           # A pair that is one frame twice passes every check except the one
           # nobody runs: are these two different things. A query flag the harness
           # ignores produces exactly that.
+          ls -1 reports/*.png
           if cmp -s reports/giza-row-individual-00-spawn.png reports/giza-row-weld-00-spawn.png; then
             echo "::error::the two row captures are byte-identical; the comparison is one frame twice and proves nothing"
             exit 1
@@ -331,6 +332,54 @@ jobs:
       # filename that could never exist while all six frames were produced, which
       # is a guard that can only fail. It counts the files instead, and requires
       # each to be non-empty, so it cannot go stale against a renamed viewpoint.
+      # ---- part d: the same frame under five lighting states ----
+      # One viewpoint, one build, one camera, five query strings. The question
+      # is where the light on the shaded face is not arriving, and the only way
+      # to answer it from a picture is to switch each source off in turn and
+      # watch which one the face was living on. Same dimensions every frame, so
+      # a band compared across them is a band and not a row number.
+      #
+      # The five are not five pictures of a place; they are one measurement
+      # repeated with one term removed. The guard below refuses a set where all
+      # five are byte-identical, because a switch the renderer does not accept
+      # draws the default five times and looks exactly like a scene where the
+      # light does not matter.
+      - name: Capture the five lighting states
+        if: matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          for state in shadows=1 shadows=0 sun=0 ibl=0 lights=off; do
+            pnpm shots -- --from 6 --to 6 --post 0 --query "$state" --prefix "state-$state" \
+              2>&1 | tee "reports/capture-state-$state.txt"
+          done
+          # The prefix replaces the default one, so these files are
+          # `state-<switch>-06-camp-wide.png`, not `giza-state-...`: a glob that
+          # assumes a name the capture does not write fails on a set of five
+          # frames that were all produced, which is a guard that can only fail.
+          # Count them first, then compare them.
+          # Print what is actually on disk before reading any of it. A guard
+          # that compares files by a name it assumed fails on a set that is
+          # complete, and the log then says "no such file" about a run that
+          # produced every frame.
+          ls -1 reports/*.png | tee reports/states-files.txt
+          count=$(ls reports/state-*.png 2>/dev/null | wc -l)
+          if [ "$count" -ne 5 ]; then
+            echo "::error::expected five state frames, found $count"
+            exit 1
+          fi
+          # One number scales the drawn sky and the environment sample
+          # together. If the frame does not move at 4x, the atlas is not what
+          # is lighting the scene, and the search goes somewhere else.
+          pnpm shots -- --from 6 --to 6 --post 0 --query "skyint=1.6" --prefix "skyint-1.6" \
+            2>&1 | tee "reports/capture-skyint-1.6.txt"
+          md5sum reports/state-*.png | tee reports/states.md5
+          distinct=$(awk '{print $1}' reports/states.md5 | sort -u | wc -l)
+          if [ "$distinct" -eq 1 ]; then
+            echo "::error::all five state frames are byte-identical; the switches are not reaching the renderer"
+            exit 1
+          fi
+          echo "::notice::the five states differ: $distinct distinct frames of 5"
+
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:
@@ -350,6 +399,16 @@ jobs:
           path: reports/*.txt
           retention-days: 7
           if-no-files-found: ignore
+
+      # After the upload, not before it: a check that fails here must not take
+      # the frames with it. The first run of this check did exactly that - it
+      # found a real problem (the probe never reached the log) and the five
+      # frames it was checking were thrown away with the job.
+      - name: The atlas is read in the format it was written
+        if: always() && matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          pnpm check:atlas-format reports/capture-state-*.txt
 
 
   cost:
