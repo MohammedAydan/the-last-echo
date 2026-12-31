@@ -185,10 +185,6 @@ const MATERIAL_SLOTS = {
   mud: "mat.ground.mud_crust_01",
   dust: "mat.ground.dusty_soil_01",
   cut: "mat.sand.excavated_01",
-  // The plateau's bare rock: limestone blocks, not the bedded sandstone the cut
-  // faces use. The plateau is exposed limestone and its quarries were cut into
-  // it, so the surface a player walks on where the sand has gone is this.
-  rock: "mat.limestone.block_01",
   // The pit floor is a different surface from the plateau: it is dirt that has
   // been dug, walked on and swept, and it takes its own scan. The second entry
   // is the same scan turned ninety degrees, laid over the first at forty per
