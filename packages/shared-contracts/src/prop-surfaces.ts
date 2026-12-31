@@ -50,6 +50,7 @@ export const PROP_CATEGORY_SURFACES: Readonly<Record<string, SurfaceType>> = {
   "env.boulder": "stone",
   "env.rock": "stone",
   "env.wood": "wood",
+  "env.masonry": "stone",
 };
 
 /** The category an asset id belongs to: its namespace and its group. */
