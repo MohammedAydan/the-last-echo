@@ -255,7 +255,21 @@ const load = (app: Application, name: string, url: string): Promise<Asset> =>
     const started = performance.now();
     const asset = new Asset(name, "container", { url });
     const timer = setTimeout(() => {
-      reject(new Error(`character asset ${url} did not load within ${LOAD_TIMEOUT_MS} ms`));
+      // A timeout says nothing about why. The same ten seconds covers a 404 that
+      // hangs instead of failing, a file served as something else, and a slow
+      // disk, and from inside the engine they look identical. Ask the URL what it
+      // answers before reporting, so the next failure names its cause.
+      void (async (): Promise<void> => {
+        let answered = "not checked";
+        try {
+          const response = await fetch(url);
+          const body = new Uint8Array(await response.arrayBuffer());
+          answered = `${String(response.status)} ${response.headers.get("content-type") ?? "no content-type"}, ${String(body.byteLength)} bytes, first bytes ${Array.from(body.slice(0, 4)).join(",")}`;
+        } catch (error) {
+          answered = `unreachable (${String(error)})`;
+        }
+        reject(new Error(`character asset ${url} did not load within ${LOAD_TIMEOUT_MS} ms; the URL answers ${answered}`));
+      })();
     }, LOAD_TIMEOUT_MS);
     asset.on("load", () => {
       clearTimeout(timer);
