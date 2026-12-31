@@ -1,0 +1,75 @@
+name: Asset build
+
+# One material, rebuilt and compressed on a runner that has the KTX2 encoder.
+#
+# The library build and the compression step both need tools that are not in
+# every sandbox: `npx gltf-transform uastc` converts zero textures where the
+# encoder is missing, which silently leaves a JPEG/PNG GLB in place of a KTX2
+# one. That is worse than not building, so the build happens where the encoder
+# is, and the result comes back as an artifact to be checked and committed by
+# hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Asset id to rebuild, e.g. mat.ground.gravel_01"
+        required: true
+        type: string
+      material:
+        description: "Runtime material stem for the compression step, e.g. ground_gravel"
+        required: true
+        type: string
+
+jobs:
+  build:
+    name: Rebuild ${{ inputs.only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch the source
+        run: pnpm fetch:library -- --only=${{ inputs.only }}
+
+      - name: Build the runtime asset
+        run: pnpm build:library -- --only=${{ inputs.only }}
+
+      - name: Compress the textures to KTX2
+        run: node tools/assets/scripts/compress-textures.mjs --only=${{ inputs.material }}
+
+      - name: Say what came out
+        run: |
+          set -euo pipefail
+          f="assets/runtime/materials/${{ inputs.material }}.glb"
+          ls -l "$f"
+          node -e '
+            const fs = require("fs");
+            const b = fs.readFileSync(process.argv[1]);
+            const len = b.readUInt32LE(12);
+            const json = JSON.parse(b.subarray(20, 20 + len).toString("utf8"));
+            const images = (json.images ?? []).map((i) => i.mimeType + ":" + (i.name ?? ""));
+            const basis = (json.extensionsUsed ?? []).includes("KHR_texture_basisu");
+            console.log(JSON.stringify({ size: b.length, images, basisu: basis }, null, 1));
+            if (!basis) { console.error("no KHR_texture_basisu: the compression step did not run"); process.exit(1); }
+          ' "$f"
+
+      - name: Upload the built asset
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asset-${{ inputs.material }}
+          path: assets/runtime/materials/${{ inputs.material }}.glb
+          if-no-files-found: warn
