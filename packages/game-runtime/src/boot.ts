@@ -1131,9 +1131,17 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     entityCount: data.value.level.entities.length,
   });
 
+  // The player is part of the world, so a boot that has not got one is not ready.
+  // Waiting here costs about eight seconds of a boot that already takes a minute,
+  // and it turns "ready" into a word a capture can trust.
+  if (player !== null) await player.rigReady();
   mark("ready");
   (globalThis as { __ECHO_BOOT__?: unknown }).__ECHO_BOOT__ = bootMarks;
-  status.state = "ready";
+  // A failure earlier in the boot is terminal. A later stage finishing does not
+  // make the boot a success, and overwriting the state is exactly how a body that
+  // never loaded reported `ready`: the rig's own failure set `error`, and this
+  // line quietly replaced it two hundred milliseconds later.
+  if (status.state !== "error") status.state = "ready";
   status.levelId = data.value.level.manifest.levelId;
   status.entityCount = data.value.level.entities.length;
   status.warnings = [...data.value.warnings, ...resumeIssues];
