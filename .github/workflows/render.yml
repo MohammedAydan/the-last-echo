@@ -238,6 +238,7 @@ jobs:
           # A pair that is one frame twice passes every check except the one
           # nobody runs: are these two different things. A query flag the harness
           # ignores produces exactly that.
+          ls -1 reports/*.png
           if cmp -s reports/giza-row-individual-00-spawn.png reports/giza-row-weld-00-spawn.png; then
             echo "::error::the two row captures are byte-identical; the comparison is one frame twice and proves nothing"
             exit 1
@@ -356,6 +357,11 @@ jobs:
           # assumes a name the capture does not write fails on a set of five
           # frames that were all produced, which is a guard that can only fail.
           # Count them first, then compare them.
+          # Print what is actually on disk before reading any of it. A guard
+          # that compares files by a name it assumed fails on a set that is
+          # complete, and the log then says "no such file" about a run that
+          # produced every frame.
+          ls -1 reports/*.png | tee reports/states-files.txt
           count=$(ls reports/state-*.png 2>/dev/null | wc -l)
           if [ "$count" -ne 5 ]; then
             echo "::error::expected five state frames, found $count"

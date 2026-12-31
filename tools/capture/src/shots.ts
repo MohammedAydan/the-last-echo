@@ -380,33 +380,54 @@ const main = async (): Promise<void> => {
     const groundMaterial = await page.evaluate(() => {
       const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       const stack: any[] = app?.root === undefined ? [] : [app.root];
-      const wanted = /ground|sand|clipmap|slab/i;
+      // The ground is an entity, not a name that contains "sand". The first
+      // version of this matched /ground|sand|clipmap|slab/ against the entity
+      // and material names together and returned whichever the traversal
+      // popped first - `merged-row:sandbag:7`, a sandbag, because "sandbag"
+      // contains "sand". It printed a confident line about a material that was
+      // not the ground. The clipmap names its own entities: the root is
+      // `ground-clipmap` and each level is `ground-level-<index>-<kind>`, which
+      // is also how light-audit.ts finds the innermost one.
+      const isGround = /^(ground-clipmap|ground-level-\d+-)/;
+      const levelOf = (name: string): number => {
+        const match = /^ground-level-(\d+)-/.exec(name);
+        return match === null ? Number.POSITIVE_INFINITY : Number(match[1]);
+      };
+      const found: { level: number; entity: string; material: any }[] = [];
+      let examined = 0;
       while (stack.length > 0) {
         const node = stack.pop();
+        const name: string = node?.name ?? "";
         const instances = node?.render?.meshInstances;
         if (Array.isArray(instances)) {
-          for (const instance of instances) {
-            const material = instance?.material;
-            const name = `${node?.name ?? ""} ${material?.name ?? ""}`;
-            if (!wanted.test(name)) continue;
-            const diffuse = material?.diffuse;
-            const occlusion = material?.occludeSpecular ?? material?.occlusion ?? null;
-            return {
-              entity: node?.name ?? null,
-              material: material?.name ?? null,
-              diffuse: diffuse === undefined ? null : [diffuse.r, diffuse.g, diffuse.b],
-              vertexColor: material?.vertexColor ?? null,
-              useMetalness: material?.useMetalness ?? null,
-              metalness: material?.metalness ?? null,
-              gloss: material?.gloss ?? null,
-              occludeSpecular: occlusion,
-              occlusionMap: material?.occlusionMap === undefined || material?.occlusionMap === null ? null : "set",
-            };
+          examined += 1;
+          if (isGround.test(name)) {
+            for (const instance of instances) found.push({ level: levelOf(name), entity: name, material: instance?.material });
           }
         }
         for (const child of node?.children ?? []) stack.push(child);
       }
-      return null;
+      // Sorted by level, not by the order the stack happened to pop: level 0 is
+      // the innermost ring, the cells under the camera's feet.
+      found.sort((a, b) => a.level - b.level || a.entity.localeCompare(b.entity));
+      const chosen = found[0];
+      if (chosen === undefined) return { examined, candidates: [] as string[], entity: null };
+      const material = chosen.material;
+      const diffuse = material?.diffuse;
+      const occlusion = material?.occludeSpecular ?? material?.occlusion ?? null;
+      return {
+        examined,
+        candidates: found.map((entry) => `${entry.entity} / ${entry.material?.name ?? ""}`),
+        entity: chosen.entity,
+        material: material?.name ?? null,
+        diffuse: diffuse === undefined ? null : [diffuse.r, diffuse.g, diffuse.b],
+        vertexColor: material?.vertexColor ?? null,
+        useMetalness: material?.useMetalness ?? null,
+        metalness: material?.metalness ?? null,
+        gloss: material?.gloss ?? null,
+        occludeSpecular: occlusion,
+        occlusionMap: material?.occlusionMap === undefined || material?.occlusionMap === null ? null : "set",
+      };
     });
     console.log(`ground material: ${JSON.stringify(groundMaterial)}`);
 
