@@ -68,6 +68,17 @@ export interface ClipmapGround {
   readonly stats: ClipmapStats;
   /** Levels rebuilt since construction, so a test can see the update cost. */
   readonly rebuildCount: number;
+  /**
+   * How long each rebuild took, in milliseconds, oldest first.
+   *
+   * The count says the work happens; this says what it costs. A rebuild runs
+   * synchronously inside the update handler - normals over the index buffer, a
+   * tone sample per vertex, a triangle bucketing pass and four buffer uploads -
+   * and a player who says the game stutters is describing these, not the average
+   * frame. Kept on the object rather than published as a global so nothing pays
+   * for it unless something reads it.
+   */
+  readonly rebuildTimes: readonly number[];
   /** Re-centres the levels on a new viewer position. Buffers move, not rebuild. */
   recentre(centre: readonly [number, number]): void;
 }
@@ -120,6 +131,9 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
   let placements: readonly LevelPlacement[] = [];
   let stats = clipmapStats([]);
   let rebuilds = 0;
+  const rebuildTimes: number[] = [];
+  /** Enough for a long walk; a shift per rebuild after that, not per frame. */
+  const REBUILD_TIMES_KEPT = 512;
 
   /**
    * The material for one ground set: the set's own maps, tiled at the set's own
@@ -150,6 +164,7 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
   };
 
   const upload = (index: number, centre: readonly [number, number]): void => {
+    const startedAt = performance.now();
     const level = buildClipmapLevel(
       { centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height },
       index,
@@ -234,25 +249,46 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     }
     entries.set(index, kept);
     rebuilds += 1;
+    rebuildTimes.push(Math.round((performance.now() - startedAt) * 10) / 10);
+    if (rebuildTimes.length > REBUILD_TIMES_KEPT) rebuildTimes.shift();
   };
 
   const pending = new Set<number>();
+  /**
+   * How far the viewer may move in one update before it counts as a jump.
+   *
+   * The distinction used to be made by counting dirty levels - more than one meant
+   * the viewer did not walk, it moved - and that is wrong whenever the viewer moves
+   * further than the finest cell in one update. At 0.22 m per update the innermost
+   * level (0.15 m cells) and the next (0.30 m) go stale in the same update more
+   * often than not, so ordinary walking was classified as a teleport and every
+   * pending level was rebuilt: 73 buffer writes in five frames of a 1.08 m walk.
+   * A jump is a distance, so it is measured as one. Walking at any frame rate the
+   * player actually sees stays under a metre per update; a spawn, a fast travel or
+   * a capture camera being placed covers tens.
+   */
+  const JUMP_METRES = 4;
+  let lastCentre: readonly [number, number] | null = null;
   const recentre = (centre: readonly [number, number]): void => {
     const placed = placeLevels(config, centre, placements);
     placements = placed.placements;
+    const moved = lastCentre === null
+      ? Number.POSITIVE_INFINITY
+      : Math.hypot(centre[0] - lastCentre[0], centre[1] - lastCentre[1]);
+    lastCentre = centre;
     // Nothing is translated here on purpose. The geometry is built at the snap,
     // so the snap is where it is drawn; moving the mesh by the sub-cell
     // remainder would drag the ground along with the viewer, and at the outer
     // levels that remainder is up to half a 19.2 m cell.
     for (const index of placed.dirty) pending.add(index);
-    // More than one level dirty means the viewer did not walk, it moved: a
-    // spawn, a fast travel, a capture camera being placed. Then every dirty
-    // level is rebuilt in this update, because one-per-update is a steady-state
-    // budget and a discontinuity is not steady state. With the budget applied
-    // to a 42 m jump, 11.0% of the plateau had no level drawn on it four
-    // updates later — a band of nothing between the rebuilt near ground and the
-    // far ground still sitting where the viewer used to be.
-    if (placed.dirty.length > 1) {
+    // A jump rebuilds every pending level in this update, because one-per-update
+    // is a steady-state budget and a discontinuity is not steady state. With the
+    // budget applied to a 42 m jump, 11.0% of the plateau had no level drawn on it
+    // four updates later - a band of nothing between the rebuilt near ground and
+    // the far ground still sitting where the viewer used to be. The test is the
+    // distance travelled, not the number of levels that went stale: several going
+    // stale together is what walking looks like at speed.
+    if (placed.dirty.length > 1 && moved > JUMP_METRES) {
       for (const index of [...pending].sort((a, b) => a - b)) {
         pending.delete(index);
         upload(index, centre);
@@ -286,6 +322,9 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     },
     get rebuildCount() {
       return rebuilds;
+    },
+    get rebuildTimes() {
+      return rebuildTimes;
     },
     recentre,
   };

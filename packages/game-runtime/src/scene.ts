@@ -592,6 +592,19 @@ export const buildScene = (
     }, [], 2, CAMP_CENTRE);
   }
 
+  // Published for the cost probe. A clipmap level is rebuilt synchronously inside
+  // the update handler, so a slow frame has to be able to say whether one was
+  // built in it - the counter is read live rather than copied, so the probe sees
+  // it move. Null on the slab path, where no level is ever rebuilt.
+  if (clipmapGround !== null) {
+    // Assigned only when there is one: with `exactOptionalPropertyTypes` an
+    // optional property may be absent but may not be set to undefined, and the
+    // slab path has no clipmap to publish.
+    (globalThis as {
+      __ECHO_CLIPMAP__?: { readonly rebuildCount: number; readonly rebuildTimes: readonly number[] };
+    }).__ECHO_CLIPMAP__ = clipmapGround;
+  }
+
   // The far ground starts exactly where the plateau ends, so it goes in before
   // anything is placed on the ground and everything can ask it for a height.
   const terrain = terrainAssets === null
@@ -755,6 +768,15 @@ export const buildScene = (
     readonly base: Entity;
     readonly tiers: { readonly level: number; readonly node: Entity; readonly triangles?: number; readonly switchDistanceM?: number }[];
     current: number;
+    /**
+     * The ladder for the tiers that have arrived so far, and how many tiers it
+     * was built from. It is a pure function of the tier list, so it is rebuilt
+     * when a tier arrives and not every frame: recomputing it per subject per
+     * frame allocated a fresh ladder and distances for every tiered entity sixty
+     * times a second, which is garbage for a value that changes twice a session.
+     */
+    ladder?: ReturnType<typeof lodLadder>;
+    ladderCount?: number;
   }
   const lodSubjects: LodSubject[] = [];
 
@@ -1203,15 +1225,30 @@ export const buildScene = (
   // merged mesh per asset per chunk and has no per-entity mesh to swap, so the
   // weld rule and this switch cannot fight over the same entity.
   let tierSwitchHandler: (() => void) | undefined;
+  // How many entities the switch is watching. Without it an empty tier map is
+  // ambiguous: it reads the same whether nothing ships tiers, the tier list failed
+  // to resolve, or the switch never ran - and "the LOD does nothing" and "the LOD
+  // was never wired" want opposite fixes.
+  (globalThis as unknown as { __ECHO_LOD_SUBJECTS__?: number }).__ECHO_LOD_SUBJECTS__ = lodSubjects.length;
   const tierScope = globalThis as unknown as { __ECHO_TIER_OF__?: Record<string, number> };
   const tierOf: Record<string, number> = {};
   tierScope.__ECHO_TIER_OF__ = tierOf;
+  // How long each switch took, for the same reason the clipmap keeps its rebuild
+  // times: a switch copies the shadow budget across, enables a node and can
+  // compile a material the frame has never drawn, and the frame it lands in is
+  // the one the player feels.
+  const switchTimes: number[] = [];
+  (globalThis as unknown as { __ECHO_SWITCH_TIMES__?: number[] }).__ECHO_SWITCH_TIMES__ = switchTimes;
   app.on("update", () => {
     const eye = camera.getPosition();
     for (const subject of lodSubjects) {
       const position = subject.holder.getPosition();
       const distance = Math.hypot(position.x - eye.x, position.y - eye.y, position.z - eye.z);
-      const ladder = lodLadder(subject.tiers);
+      if (subject.ladder === undefined || subject.ladderCount !== subject.tiers.length) {
+        subject.ladder = lodLadder(subject.tiers);
+        subject.ladderCount = subject.tiers.length;
+      }
+      const ladder = subject.ladder;
       const selection = ladder.tiers.length === 0
         ? { level: 0, culled: false }
         : chooseLodTier(ladder.tiers, distance, {
@@ -1219,6 +1256,7 @@ export const buildScene = (
             ...(ladder.switchDistancesM === undefined ? {} : { switchDistancesM: ladder.switchDistancesM }),
           });
       if (selection.level !== subject.current) {
+        const switchStartedAt = performance.now();
         subject.current = selection.level;
         subject.base.enabled = selection.level === 0;
         for (const tier of subject.tiers) {
@@ -1226,6 +1264,8 @@ export const buildScene = (
           if (tier.node.enabled) copyCasters(subject.base, tier.node);
         }
         tierSwitchHandler?.();
+        switchTimes.push(Math.round((performance.now() - switchStartedAt) * 10) / 10);
+        if (switchTimes.length > 512) switchTimes.shift();
       }
       tierOf[subject.entityId] = subject.current;
     }
