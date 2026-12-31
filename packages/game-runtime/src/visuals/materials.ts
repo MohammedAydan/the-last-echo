@@ -21,6 +21,7 @@
 import { Color, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { fbm } from "@echo/terrain";
 import { materialById, TINTS, type MaterialDescriptor, type Rgb as DescriptorRgb } from "@echo/material";
+import { FAR_TILE_FADE_END_M, FAR_TILE_FADE_START_M } from "./far-tile.js";
 import { colourTexture, createTexture, detailNormalTexture, glossTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
 import {
   cavityOf,
@@ -629,6 +630,131 @@ void getNormal() {
 #endif
 }
 `;
+
+/**
+ * The far ground's tile, faded out with distance instead of aliasing.
+ *
+ * The far ground carries a 12 m albedo tile and a 12 m normal tile, and it is
+ * seen at 200 to 400 m. Measured on the camp-wide camera (1.7 m eye, 68 degree
+ * vertical fov, 810 rows), one pixel row covers 34.5 m of ground at 200 m, 77.6
+ * at 300 and 137.9 at 400, while one pixel column covers 0.24 to 0.49. That is
+ * anisotropic minification of 142 to 283 to one, and the sampler takes its level
+ * from the longer axis: the 12 m tile collapses to 0.35 of a texel at 200 m and
+ * 0.09 at 400, and what is left is a regular lattice across the dunes.
+ *
+ * A mip bias is the same fix as a distance fade, and it is the one the sampler
+ * already has. The bias grows with distance so the tile converges on its own
+ * average: 0 at 60 m, one mip per 12 m beyond it, capped at 12 - which on a
+ * 1024 texel tile is past the last mip, so beyond about 200 m the albedo is its
+ * mean and the tone tile in the detail slot is what carries the distance. That
+ * is what the comment in the scene has said this ground wants since the tile was
+ * chosen; this makes the shader do it.
+ *
+ * The detail slot keeps working: it is the tone, it tiles at 1280 m, and at
+ * 200 m it is 37 samples per pixel along the view, which is the one layer out
+ * here that is not undersampled.
+ */
+const FAR_GROUND_ALBEDO = `
+#include "detailModesPS"
+void getAlbedo() {
+    dAlbedo = material_diffuse.rgb;
+    #ifdef STD_DIFFUSE_TEXTURE
+        vec3 albedoTexture = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        // The tile's own average, from the last mip. texture2DLod with a level
+        // past the end of the chain is the mean, so the fade target is the tile
+        // itself rather than a colour anyone has to keep in step with it.
+        vec3 albedoMean = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DLod({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, 12.0)).{STD_DIFFUSE_TEXTURE_CHANNEL};
+        float farFade = smoothstep(${FAR_TILE_FADE_START_M.toFixed(1)}, ${FAR_TILE_FADE_END_M.toFixed(1)}, length(view_position - vPositionW));
+        albedoTexture = mix(albedoTexture, albedoMean, farFade);
+        #ifdef STD_DIFFUSEDETAIL_TEXTURE
+            // The tone, at its own tiling: 1280 m, still 37 samples per pixel at
+            // 200 m. This is the layer that carries the distance, and the fade
+            // above is what leaves it alone to do that.
+            vec3 albedoDetail = {STD_DIFFUSEDETAIL_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSEDETAIL_TEXTURE_NAME}, {STD_DIFFUSEDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSEDETAIL_TEXTURE_CHANNEL};
+            albedoTexture = detailMode_mul(albedoTexture, albedoDetail);
+        #endif
+        dAlbedo *= albedoTexture;
+    #endif
+}
+`;
+
+/**
+ * The normal tile, faded on the same ramp and for the same reason.
+ *
+ * Fading only the albedo would leave the lattice in the lighting: the far
+ * ground's normal map tiles at the same 12 m, so at 200 m it is the same
+ * fraction of a texel and the sun reads it as the same regular grid, through the
+ * shading term instead of the colour term. The fade target is flat, which is
+ * what a tangent space normal map averages to.
+ */
+const FAR_GROUND_NORMAL = `
+#ifdef STD_NORMAL_TEXTURE
+    uniform float material_bumpiness;
+#endif
+void getNormal() {
+#ifdef STD_NORMAL_TEXTURE
+    vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+    normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
+    float farFade = smoothstep(${FAR_TILE_FADE_START_M.toFixed(1)}, ${FAR_TILE_FADE_END_M.toFixed(1)}, length(view_position - vPositionW));
+    normalMap = mix(normalMap, vec3(0.0, 0.0, 1.0), farFade);
+    dNormalW = normalize(dTBN * normalMap);
+#else
+    dNormalW = dVertexNormalW;
+#endif
+}
+`;
+
+/**
+ * Install the distance fade on a far-ground material.
+ *
+ * The band comes from `far-tile.ts`, where the numbers it is derived from live.
+ *
+ * Not on a two-set material: the two-set chunk mixes two albedo samples by a
+ * weight, and these chunks know nothing about the weight. A two-set ring would
+ * lose its second set rather than alias, which is a different and worse bug.
+ */
+export const installFarGroundTiling = (material: StandardMaterial): void => {
+  if (isTwoSetGround(material)) return;
+  const chunks = material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } };
+  chunks.shaderChunks.glsl.set("diffuse", FAR_GROUND_ALBEDO);
+  chunks.shaderChunks.glsl.set("normalMap", FAR_GROUND_NORMAL);
+};
+
+/**
+ * The macro normal, generated from the same field the tint comes from.
+ *
+ * One texture, no file: the height field is the tint's own, differentiated into a
+ * tangent-space normal, so the sheen and the colour vary together instead of
+ * arguing about where the ground is high.
+ */
+export const groundMacroNormalTexture = (app: Application, size = 256): Texture => {
+  const pixels = new Uint8ClampedArray(size * size * 4);
+  const height = (u: number, v: number): number => {
+    const patch = fbm(u, v, 4, 3, 21.7);
+    const fine = fbm(u, v, 11, 2, 57.3);
+    return Math.max(0, Math.min(1, (patch * 0.72 + fine * 0.28 - 0.5) * 2.4 + 0.5));
+  };
+  const step = 1 / size;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const u = x / size;
+      const v = y / size;
+      const dx = (height(u + step, v) - height(u - step, v)) / (2 * step);
+      const dy = (height(u, v + step) - height(u, v - step)) / (2 * step);
+      // The field is smooth, so the slope is scaled to a gentle tilt: the octave
+      // is a bend across metres, not a ripple.
+      const nx = -dx * 0.02;
+      const ny = -dy * 0.02;
+      const length = Math.hypot(nx, ny, 1);
+      const at = (y * size + x) * 4;
+      pixels[at] = Math.round(((nx / length) * 0.5 + 0.5) * 255);
+      pixels[at + 1] = Math.round(((ny / length) * 0.5 + 0.5) * 255);
+      pixels[at + 2] = Math.round(((1 / length) * 0.5 + 0.5) * 255);
+      pixels[at + 3] = 255;
+    }
+  }
+  return createTexture(app, size, pixels);
+};
 
 /**
  * One switch for every chunk this file overrides on the ground.

@@ -18,7 +18,7 @@
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
 import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
-import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
+import { installFarGroundTiling, isTwoSetGround, setSurfaceMetres } from "./materials.js";
 import { VALLEY, displaceFarGround, displaceHeightFields, type ValleyProfile } from "./valley.js";
 import { colourTexture } from "./textures.js";
 import { toneTileValue } from "./tone-tile.js";
@@ -188,6 +188,11 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Textu
     material.diffuseDetailMapRotation = 0;
     material.diffuseDetailMode = "mul";
   }
+  // The 12 m tile is right for the band this ground is first seen in and wrong
+  // for every band past it: at 200 m it is a third of a texel along the view, and
+  // a third of a texel is a lattice. The chunk fades it into its own average by
+  // 200 m and leaves the tone tile carrying the distance.
+  installFarGroundTiling(material);
   material.update();
   return material;
 };
