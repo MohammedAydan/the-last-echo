@@ -520,12 +520,19 @@ vec3 macroBlendNormals(vec3 n1, vec3 n2) {
 
 void getNormal() {
 #ifdef STD_NORMAL_TEXTURE
+    // The relief is faded out with distance, and it has to be: anisotropy
+    // reduces the aliasing of a normal map seen at a grazing angle, it does not
+    // remove it. Past a hundred metres the normal map's own frequency is below
+    // the pixel, and what survives is a lattice of dark dashes on the shaded
+    // side of every dune. A surface that far away has no relief a player can
+    // read, so there is nothing lost by not drawing it.
+    float grainFade = 1.0 - smoothstep(40.0, 160.0, length(cameraPosition - vPositionW));
     vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
-    normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
+    normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness * grainFade);
 
     #ifdef STD_NORMALDETAIL_TEXTURE
         vec3 normalDetailMap = {STD_NORMALDETAIL_TEXTURE_DECODE}(texture2DBias({STD_NORMALDETAIL_TEXTURE_NAME}, {STD_NORMALDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
-        normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness);
+        normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness * grainFade);
         normalMap = macroBlendNormals(normalMap, normalDetailMap);
     #endif
 
@@ -996,8 +1003,14 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   // hundreds of metres: without anisotropy the normal map aliases into a field
   // of dark tufts that reads as scrub. Anisotropy is the fix, not a coarser
   // normal map, because the grain has to survive at 2 m as well.
+  // 16, not 8. The far ground tiles at 12 m and is seen at a grazing angle from
+  // 300 m outward, where the footprint needs far more than 8: at 8 the sampler
+  // saturates and falls back to a mip that is right on one axis and coarse on
+  // the other, which draws a regular lattice of blocks over every dune instead
+  // of sand. `textures.ts` already asks for 16 on the sand set, so 8 here was
+  // one number in one place and another number in another.
   for (const map of [target.diffuseMap, target.normalMap, target.glossMap]) {
-    if (map !== null && map !== undefined) map.anisotropy = 8;
+    if (map !== null && map !== undefined) map.anisotropy = 16;
   }
   target.update();
 };
