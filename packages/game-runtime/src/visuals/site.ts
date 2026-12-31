@@ -205,7 +205,13 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     // shadowBias is in normalised depth, so it scales with the shadow camera's
     // depth range: 0.06 over a 150 m range is nine metres of bias and erases
     // every shadow. Keep it small and lean on the normal offset instead.
-    shadowBias: 0.2,
+    //
+    // It was 0.2 for a while, which is 3.3x the value this comment calls too
+    // large: the comment was written first and the number raised later without
+    // it. A bias this size does not make shadows, it removes them, and it is
+    // why a probe that toggled castShadow across the scene measured zero changed
+    // pixels - there was no shadow left to toggle.
+    shadowBias: 0.06,
     normalOffsetBias: 0.05,
   });
   // PlayCanvas aims a directional light along its node's -Y, not its -Z: the
