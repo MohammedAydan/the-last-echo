@@ -35,12 +35,16 @@ jobs:
       matrix:
         frame:
           # Third person, walking: the figure from behind, on the ground it stands on.
+          # `shadows=0` because the shadow pass is the most expensive thing under a
+          # software rasteriser, and a frame of the figure does not need the figure's
+          # shadow. If this is still slow the next levers are `aniso=1` and
+          # `skyint=0.5`: the frame has to show, not to be pretty.
           - name: third-person
-            args: --only 3 --width 1280 --height 720
+            args: --only 3 --width 1280 --height 720 --params shadows=0
           # First person: what the player sees. The arms are off by design until a
           # pose is authored for the view, so this frame is the view, not the hands.
           - name: first-person
-            args: --only 2 --width 1280 --height 720
+            args: --only 2 --width 1280 --height 720 --params shadows=0
     env:
       ECHO_CHROME_PATH: /usr/bin/google-chrome
     steps:
@@ -72,7 +76,7 @@ jobs:
           if ! grep -q "settle" "reports/rig-${{ matrix.frame.name }}.txt"; then
             echo "::error::the shot tool did not report a settle"; cat "reports/rig-${{ matrix.frame.name }}.txt"; exit 1
           fi
-          grep "settle" "reports/rig-${{ matrix.frame.name }}.txt"
+          grep -E "settle|boot |wrote " "reports/rig-${{ matrix.frame.name }}.txt"
           echo "frame: $shot ($(wc -c < "$shot") bytes)"
       - uses: actions/upload-artifact@v4
         with:

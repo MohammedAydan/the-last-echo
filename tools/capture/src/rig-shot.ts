@@ -21,6 +21,9 @@ const argument = (name: string, fallback: string): string => {
 const width = Number(argument("width", "640"));
 const height = Number(argument("height", "360"));
 const level = argument("level", "test/TEST_COURSE.level.json");
+// Extra query flags, e.g. `--params shadows=0`. A frame exists to show the figure,
+// not to be pretty, so the cheap switches belong to whoever is shooting.
+const params = argument("params", "");
 
 mkdirSync(REPORTS_DIR, { recursive: true });
 const t0 = Date.now();
@@ -28,8 +31,14 @@ const server = await startPreviewServer(DEFAULT_URL);
 void server;
 const { browser, page } = await launch({ width, height });
 try {
-  await page.goto(`${DEFAULT_URL}?capture=1&level=${level}`, { waitUntil: "domcontentloaded" });
+  const url = `${DEFAULT_URL}?capture=1&level=${level}${params === "" ? "" : `&${params}`}`;
+  const bootStart = Date.now();
+  await page.goto(url, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => (window as any).__ECHO_APP__?.state === "ready", undefined, { timeout: 115_000 });
+  // Printed because a frame job that takes thirty seconds is a frame job people
+  // stop running, and the boot and the screenshot are the two numbers that say
+  // which half is expensive.
+  console.log(`boot ${((Date.now() - bootStart) / 1000).toFixed(1)}s for ${url}`);
   await page.waitForFunction(() => (window as any).__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
   await page.waitForTimeout(250);
   // The recorder panel is HUD, not the figure.
@@ -68,9 +77,9 @@ try {
     await page.evaluate(setup);
     console.log(`settle ${name}: ${await settle(match)}`);
     const path = `${REPORTS_DIR}/rig-${name}.png`;
-    console.log(`elapsed ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    const shotStart = Date.now();
     await page.screenshot({ path });
-    console.log("wrote", path);
+    console.log(`wrote ${path} in ${((Date.now() - shotStart) / 1000).toFixed(1)}s (elapsed ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   };
 
   // Third person, walking: the figure from behind on the ground it stands on.
