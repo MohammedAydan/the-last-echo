@@ -555,6 +555,17 @@ const loadSkyTextures = async (
   let skyboxSource = equirect;
   let skyboxUrl: string | null = null;
   const skyboxAsset = environment.skyboxAsset;
+  // What the drawn sky's own file became, separate from the file that lights
+  // the scene. The two are different assets and only one of them is broken: a
+  // texture that arrives as PlayCanvas's default 4x4 is a texture nothing
+  // filled, and it draws black however correct the lighting file is.
+  const skyboxReport: Record<string, unknown> = {
+    skyboxAsset: skyboxAsset ?? null,
+    skyboxDrawnFrom: "the lighting file",
+    skyboxWidth: equirect.width,
+    skyboxHeight: equirect.height,
+    skyboxLevels: -1,
+  };
   if (skyboxAsset !== null && skyboxAsset !== undefined && skyboxAsset !== environment.skyAsset) {
     const skyResolved = resolver.resolve(skyboxAsset as AssetId, { requireReady: true });
     if (skyResolved.ok) {
@@ -567,8 +578,32 @@ const loadSkyTextures = async (
         app.assets.load(skyboxTexture);
       });
       const loaded = skyboxTexture.resource as Texture | undefined;
+      const levels = (loaded as unknown as { levels?: unknown[]; _levels?: unknown[] } | undefined);
+      skyboxReport["skyboxDrawnFrom"] = "its own file";
+      skyboxReport["skyboxUrl"] = skyboxUrl;
+      skyboxReport["skyboxResource"] = loaded === undefined ? "missing" : "present";
+      skyboxReport["skyboxWidth"] = loaded?.width ?? -1;
+      skyboxReport["skyboxHeight"] = loaded?.height ?? -1;
+      skyboxReport["skyboxLevels"] = levels?.levels?.length ?? levels?._levels?.length ?? -1;
+      skyboxReport["skyboxPixels"] = loaded === undefined
+        ? -1
+        : (() => {
+            try {
+              const level = loaded.lock() as unknown;
+              loaded.unlock();
+              return level instanceof Uint8Array ? level.length : -2;
+            } catch {
+              return -3;
+            }
+          })();
       if (loaded !== undefined) skyboxSource = smoothSky(loaded);
     }
+  }
+  // The skybox's own numbers go into the same record, so one line carries the
+  // file that lights the scene and the file that is drawn.
+  {
+    const record = (globalThis as { __ECHO_SKY_LOAD__?: Record<string, unknown> }).__ECHO_SKY_LOAD__ ?? {};
+    (globalThis as { __ECHO_SKY_LOAD__?: unknown }).__ECHO_SKY_LOAD__ = { ...record, ...skyboxReport };
   }
   // Both products come from the pre-exposed texture. The engine scales the
   // environment sample by `skyboxIntensity` too (`processEnvironment` is shared

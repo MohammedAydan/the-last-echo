@@ -33,31 +33,46 @@
     // Once the app has drawn a frame, get out of the way so the photograph is
     // of the game and not of the diagnostic.
     if (line === "first frame") {
-      // The sky and the atlas are built from different bytes - the skybox from
-      // the folded, clamped result and the atlas from the source before the
-      // fold - so a black sky over a lit ground means the fold produced
-      // nothing, not that the sky failed to load. These are the numbers that
-      // separate those two, and they are already in the build.
-      setTimeout(function () {
+      // Read the sky repeatedly rather than once. The app's update loop is
+      // running while the level's assets are still loading, so the first
+      // "first frame" arrives BEFORE buildScene has run - and a single read
+      // 1.5 s later reported the scene as "undefined" on a frame where the
+      // level was already drawn. The read repeats until the scene has
+      // reported, and the strip is rewritten in place, so the photograph is
+      // always of the latest state and never of a duplicate.
+      var bootCount = lines.length;
+      var tries = 0;
+      var read = function () {
+        tries += 1;
         var sky = window.__ECHO_SKY__ || {};
         var fold = window.__ECHO_SKY_FOLD__ || {};
-        var skybox = sky.skyboxIntensity === undefined ? "missing" : String(sky.skyboxIntensity);
-        say("SKY global=" + (window.__ECHO_SKY__ ? "present" : "null") + " intensity=" + skybox);
-        say("PRE " + String(fold.preWidth) + "x" + String(fold.preHeight) + " bytes=" + String(fold.preBytes) +
-          " max=" + String(fold.preMax) + " nz=" + String(fold.preNonZero) + " exp=" + String(fold.exposure) +
-          " folded=" + String(fold.folded) + " peak=" + String(fold.peakBefore) + "/" + String(fold.peakAfter));
-        var load = window.__ECHO_SKY_LOAD__;
-        if (load === undefined) {
+        var load = window.__ECHO_SKY_LOAD__ || null;
+        lines.length = bootCount;
+        if (load === null) {
           say("SKYLOAD unreported");
         } else {
           say("LOAD exit=" + String(load.exit) + " asset=" + String(load.skyAsset) + " res=" + String(load.resource) +
             " " + String(load.width) + "x" + String(load.height));
-          say("DRAW branch=" + String(load.branch) + " skybox=" + String(load.skybox) + " int=" + String(load.skyboxIntensity) +
-            " atlas=" + String(load.envAtlas));
+          say("BOX drawn=" + String(load.skyboxDrawnFrom) + " res=" + String(load.skyboxResource) +
+            " " + String(load.skyboxWidth) + "x" + String(load.skyboxHeight) +
+            " lv=" + String(load.skyboxLevels) + " px=" + String(load.skyboxPixels));
+          say("PRE " + String(fold.preWidth) + "x" + String(fold.preHeight) + " bytes=" + String(fold.preBytes) +
+            " max=" + String(fold.preMax) + " nz=" + String(fold.preNonZero) + " exp=" + String(fold.exposure) +
+            " folded=" + String(fold.folded) + " peak=" + String(fold.peakBefore) + "/" + String(fold.peakAfter));
+          say("SKY global=" + (window.__ECHO_SKY__ ? "present" : "null") +
+            " intensity=" + (sky.skyboxIntensity === undefined ? "missing" : String(sky.skyboxIntensity)));
+          say("DRAW branch=" + String(load.branch) + " skybox=" + String(load.skybox) +
+            " int=" + String(load.skyboxIntensity) + " atlas=" + String(load.envAtlas));
           say("CAMERA layers=" + String(load.cameraLayers) + " skyboxLayer=" + String(load.skyboxLayer) +
             " enabled=" + String(load.skyboxLayerEnabled));
         }
-      }, 1500);
+        // Stop once the scene has answered, or after 60 seconds, whichever
+        // comes first: the read is a diagnostic and must not outlive the
+        // frame it is explaining.
+        if (load !== null && load.branch !== undefined) return;
+        if (tries < 100) setTimeout(read, 600);
+      };
+      setTimeout(read, 300);
     }
   }
   window.__BOOT_BEACON__ = say;
