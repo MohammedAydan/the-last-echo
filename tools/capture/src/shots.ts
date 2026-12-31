@@ -308,9 +308,14 @@ const main = async (): Promise<void> => {
     // with a black band in it was read as distances by someone who did not know
     // the eye height of the pose, and the numbers that came back were impossible.
     const cameraAt = await page.evaluate(() => {
-      const api = (window as unknown as { __ECHO_PLAYER__?: { snapshot?: () => { position?: { x: number; y: number; z: number } } } }).__ECHO_PLAYER__;
-      const position = api?.snapshot?.().position;
-      return position === undefined ? null : { x: position.x, y: position.y, z: position.z };
+      const api = (window as unknown as { __ECHO_PLAYER__?: { snapshot?: () => unknown } }).__ECHO_PLAYER__;
+      const snapshot = api?.snapshot?.();
+      if (snapshot === undefined || snapshot === null) return null;
+      const s = snapshot as { position?: unknown; yaw?: unknown; stance?: unknown };
+      // position is an array in PlayerSnapshot, not an object: the first version
+      // of this line read `.x` off it and printed {}, which is what a wrong
+      // assumption about a shape looks like when it is never checked.
+      return { position: s.position ?? null, yaw: s.yaw ?? null, stance: s.stance ?? null };
     });
     console.log(`camera position: ${JSON.stringify(cameraAt)}`);
 
