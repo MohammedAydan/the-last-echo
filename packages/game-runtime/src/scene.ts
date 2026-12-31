@@ -24,7 +24,7 @@ import { copyCasters } from "./visuals/shadow-budget.js";
 import { createMaterialLibrary, type MaterialLibrary } from "./visuals/materials.js";
 import { CLOTH_UV_SCALE, clothUvScalesFor } from "@echo/shared-contracts";
 import { ROCK_SLAB_METRES, createRockMask } from "./visuals/rock-mask.js";
-import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, type GroundSurface } from "./visuals/site.js";
+import { DEFAULT_GROUND_GRID, buildDunes, buildGround, buildLighting, buildSky, horizonColour, HORIZON_COLOUR, SUN_AZIMUTH_DEG, SUN_ELEVATION_DEG, type GroundSurface } from "./visuals/site.js";
 import { groundMacro, groundMacroTone } from "./visuals/ground-tone.js";
 import { configureAir, configureVolumetricAir } from "./visuals/atmosphere.js";
 import { buildClipmapGround, type ClipmapGround } from "./visuals/clipmap-ground.js";
@@ -280,6 +280,22 @@ export const buildScene = (
   (globalThis as { __ECHO_FLAGS__?: unknown }).__ECHO_FLAGS__ = { sky: skyOff ? "off" : "on", fog: fogOff ? "off" : "on", bloom: bloomOff ? "off" : "on" };
   const farClip = Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200);
   const lighting = buildLighting(app, root);
+  // The sun's intensity can be moved after the scene is built, so a capture can
+  // shoot the same pose twice in one run: the pose is solved once, and the only
+  // thing that differs between the two frames is the number this sets. Two
+  // builds would be two poses and a boot apiece on a software rasteriser, which
+  // is the difference the pair is supposed to measure.
+  (globalThis as { __ECHO_SET_SUN__?: (intensity: number) => void }).__ECHO_SET_SUN__ = (intensity: number) => {
+    const light = (lighting.sun as Entity & { light?: { intensity: number } }).light;
+    if (light === undefined) return;
+    light.intensity = intensity;
+    (globalThis as { __ECHO_SUN__?: unknown }).__ECHO_SUN__ = {
+      intensity,
+      arm: true,
+      elevationDeg: SUN_ELEVATION_DEG,
+      azimuthDeg: SUN_AZIMUTH_DEG,
+    };
+  };
   // A real HDR sky replaces the procedural dome, and lights the scene as an
   // environment: that is what gives metal and cloth their reflections and the
   // ground its soft bounce, which no amount of directional light fakes.

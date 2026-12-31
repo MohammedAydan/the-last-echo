@@ -173,6 +173,16 @@ const rowQuery = flag("weld") ? "&row=weld" : "";
 // or the clipmap. Both live in the same build so the frames are comparable.
 const ground = argument("ground", "clipmap");
 const groundQuery = `&ground=${ground}`;
+// `--sun-pair 2.5` writes a second frame of every pose at that sun intensity,
+// in the same run: the pose is solved once, so the two files differ by the sun
+// and by nothing else. The intensity the build draws at is read from the module
+// that owns it, not written here twice.
+const sunPairRaw = argument("sun-pair", "");
+const sunPair = sunPairRaw === "" ? null : Number.parseFloat(sunPairRaw);
+if (sunPair !== null && (!Number.isFinite(sunPair) || sunPair <= 0)) {
+  throw new Error(`--sun-pair: '${sunPairRaw}' is not an intensity`);
+}
+
 const to = Number(argument("to", "99"));
 // A software rasteriser on a small box cannot always hold a 1600x900 frame in
 // memory long enough to screenshot it. The size is a capture setting, never a
@@ -323,6 +333,15 @@ const main = async (): Promise<void> => {
     const READY_TIMEOUT_MS = 300_000;
     await page.waitForFunction(() => window.__ECHO_APP__?.state === "ready", undefined, { timeout: READY_TIMEOUT_MS });
     await page.waitForFunction(() => window.__ECHO_PLAYER__ !== undefined, undefined, { timeout: 30_000 });
+    // What the build draws at, read from the build rather than written here
+    // twice: the arm restores this between viewpoints, and a number copied into
+    // a capture tool is a number that stops matching the scene.
+    const baseSunIntensity = await page.evaluate(
+      () => ((window as unknown as { __ECHO_SUN__?: { intensity?: number } }).__ECHO_SUN__?.intensity ?? null),
+    );
+    if (sunPair !== null && baseSunIntensity === null) {
+      throw new Error("--sun-pair: the build did not publish __ECHO_SUN__, so there is nothing to restore between frames");
+    }
     // Let textures finish decoding and the shadow map settle.
     await page.waitForTimeout(1500);
     // The recorder panel belongs to the player's UI, not to a place: hide it so
@@ -520,6 +539,26 @@ const main = async (): Promise<void> => {
       await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
       await page.screenshot({ path });
+      // A second frame of the same pose at a different sun intensity. The pose is
+      // not re-solved and the page is not reloaded: the eye, the ground under it
+      // and the camera all stay exactly where the first frame left them, so the
+      // only thing that differs between the two files is the sun. Two builds
+      // would be two poses and two boots, and the pair would measure that too.
+      if (sunPair !== null) {
+        const applied = await page.evaluate((value: number) => {
+          const set = (window as unknown as { __ECHO_SET_SUN__?: (intensity: number) => void }).__ECHO_SET_SUN__;
+          if (set === undefined) return null;
+          set(value);
+          return (window as unknown as { __ECHO_SUN__?: unknown }).__ECHO_SUN__ ?? null;
+        }, sunPair);
+        console.error(`sun arm ${sunPair}: ${JSON.stringify(applied)}`);
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}--sun${sunPair}.png`) });
+        await page.evaluate(() => {
+          const set = (window as unknown as { __ECHO_SET_SUN__?: (intensity: number) => void }).__ECHO_SET_SUN__;
+          if (set !== undefined) set(baseSunIntensity as number);
+        });
+      }
       if (pixels.length > 0) {
         const shortlist = await page.evaluate((points: { x: number; y: number }[]) => {
           const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
