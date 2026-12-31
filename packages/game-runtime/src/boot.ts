@@ -472,16 +472,37 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
  * metal their reflections and the ground its bounce. A manifest without an
  * `environment` block keeps the procedural dome.
  */
+/**
+ * Why the sky did or did not load, in one record.
+ *
+ * `loadSkyTextures` has three exits that return null and none of them says
+ * anything: a level with no sky asset, an asset the resolver refuses, and a
+ * load that produced no texture. All three look identical from a frame - a
+ * black sky and no environment atlas - so the record below names the exit and
+ * carries the resource the loader actually got. An HDR that parsed into an
+ * ArrayBuffer rather than a Texture is a different fault from a 404, and only
+ * this tells them apart.
+ */
+const recordSkyLoad = (detail: Record<string, unknown>): void => {
+  (globalThis as { __ECHO_SKY_LOAD__?: unknown }).__ECHO_SKY_LOAD__ = detail;
+};
+
 const loadSkyTextures = async (
   app: Application,
   level: ResolvedLevel,
   registry: AssetRegistry,
 ): Promise<SkyTextures | null> => {
   const environment = level.manifest.environment;
-  if (environment === undefined || environment.skyAsset === null) return null;
+  if (environment === undefined || environment.skyAsset === null) {
+    recordSkyLoad({ exit: "no-environment", skyAsset: null });
+    return null;
+  }
   const resolver = createResolver(registry);
   const resolved = resolver.resolve(environment.skyAsset as AssetId, { requireReady: true });
-  if (!resolved.ok) return null;
+  if (!resolved.ok) {
+    recordSkyLoad({ exit: "resolve-failed", skyAsset: environment.skyAsset, resolvedOk: false, reason: resolved.error.message });
+    return null;
+  }
   const asset = new Asset(`asset:${environment.skyAsset}`, "texture", { url: requireFile(resolved.value).url });
   await new Promise<void>((resolve, reject) => {
     asset.once("load", () => resolve());
@@ -490,7 +511,19 @@ const loadSkyTextures = async (
     app.assets.load(asset);
   });
   const equirect = asset.resource as Texture | undefined;
-  if (equirect === undefined) return null;
+  if (equirect === undefined) {
+    recordSkyLoad({ exit: "no-resource", skyAsset: environment.skyAsset, resolvedOk: true, resource: asset.resource?.constructor?.name ?? null });
+    return null;
+  }
+  recordSkyLoad({
+    exit: "loaded",
+    skyAsset: environment.skyAsset,
+    resolvedOk: true,
+    resource: asset.resource?.constructor?.name ?? null,
+    width: equirect.width,
+    height: equirect.height,
+    url: requireFile(resolved.value).url,
+  });
   // The HDR parser leaves an equirect texture on nearest filtering with no mip
   // chain, and nearest is what draws the thin vertical lines in the sky: the
   // cubemap conversion samples a gradient at single texels, so every texel

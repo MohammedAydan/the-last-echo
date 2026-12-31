@@ -45,6 +45,16 @@
         say("SKY skyboxIntensity=" + skybox + " skybox=" + (window.__ECHO_SKY__ ? "present" : "null"));
         say("FOLD peakBefore=" + String(fold.peakBefore) + " peakAfter=" + String(fold.peakAfter));
         say("ENVATLAS " + (sky.envAtlas === undefined ? "unreported" : sky.envAtlas));
+        var load = window.__ECHO_SKY_LOAD__;
+        if (load === undefined) {
+          say("SKYLOAD unreported");
+        } else {
+          var parts = [];
+          for (var key in load) {
+            if (Object.prototype.hasOwnProperty.call(load, key)) parts.push(key + "=" + String(load[key]));
+          }
+          say("SKYLOAD " + parts.join(" "));
+        }
       }, 1500);
     }
   }
