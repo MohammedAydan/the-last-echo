@@ -72,6 +72,42 @@ describe("clipmap", () => {
     for (const height of edgeHeights) expect(Math.abs(height)).toBeLessThan(1e-6);
   });
 
+  it("hangs a wall from every level rim, so a seam cannot show what is behind it", () => {
+    // `skirtDepth` was in the config from the start and was never built, which
+    // left every level boundary an open edge: the level inside and the level
+    // outside share a line in plan but not a grid, so their edge vertices sit at
+    // different places and a sliver of nothing opens between the two surfaces.
+    const bare = buildClipmap({ ...options, config: { ...DEFAULT_CLIPMAP, skirtDepth: 0 } });
+    const skirted = buildClipmap(options);
+    const layout = levelLayout(DEFAULT_CLIPMAP);
+    let added = 0;
+    for (const [index, level] of skirted.entries()) {
+      const before = bare[index];
+      expect(before).toBeDefined();
+      const extra = (level.positions.length - (before?.positions.length ?? 0)) / 3;
+      added += extra;
+      if (extra === 0) continue;
+      const { span } = layout[index] as { span: number };
+      const half = span / 2;
+      for (let i = (before?.positions.length ?? 0); i < level.positions.length; i += 3) {
+        const x = level.positions[i] as number;
+        const z = level.positions[i + 2] as number;
+        // The wall hangs from the level's own rim, nowhere else.
+        // Float32 storage, so the tolerance has to scale with the span.
+        const tol = Math.max(1e-6, half * 1e-5);
+        const onRim = Math.abs(Math.abs(x) - half) < tol || Math.abs(Math.abs(z) - half) < tol;
+        expect(onRim).toBe(true);
+      }
+    }
+    expect(added).toBeGreaterThan(0);
+    // Four vertices a segment: two at the surface, two a skirt depth below it.
+    expect(added % 4).toBe(0);
+    const deepest = skirted
+      .flatMap((level) => Array.from(level.positions))
+      .filter((_, i) => i % 3 === 1);
+    expect(Math.min(...deepest)).toBeLessThanOrEqual(-(DEFAULT_CLIPMAP.skirtDepth ?? 0) * 0.5);
+  });
+
   it("moves with the viewer without rebuilding the world", () => {
     const a = buildClipmap({ ...options, centre: [0, 0] });
     const b = buildClipmap({ ...options, centre: [12.3, -4.1] });
