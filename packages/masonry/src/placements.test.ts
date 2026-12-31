@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FOUNDATION_KINDS } from "@echo/shared-contracts";
-import { CUT_PIECES, PIT_FLOOR, PLACEMENTS, STAIR_DROP, STAIR_RISER, TRENCH_FLOOR } from "./placements.js";
+import { CUT_PIECES, PIT_FLOOR, PLACEMENTS, STAIR_DROP, STAIR_END_X, STAIR_RIM, STAIR_RISER, STAIR_START_X, STAIR_TREAD, TRENCH_FLOOR } from "./placements.js";
 import { keepsInset, labelFor, MIN_INSET, MissingFloorError } from "./foundation.js";
 import { createGround, sampleFootprint, type CutSurface } from "@echo/terrain";
 
@@ -65,10 +65,16 @@ describe("the placements", () => {
     expect(z1).toBeLessThan(5.45);
   });
 
-  it("divides the measured drop into twelve risers a player can climb", () => {
-    expect(STAIR_RISER).toBeCloseTo(STAIR_DROP / 12, 9);
+  it("divides what the notch leaves into six risers a player can climb", () => {
+    // The flight used to make the whole drop from the rim, twelve risers of 0.216.
+    // The plateau is cut now and the notch does the first 1.28 m of the descent, so
+    // the stairs take over at the notch head and make the remaining 1.52 m.
+    expect(STAIR_RISER).toBeCloseTo(STAIR_DROP / 6, 9);
     expect(STAIR_RISER).toBeGreaterThan(0.2);
     expect(STAIR_RISER).toBeLessThan(0.35); // STEP_HEIGHT
+    // Six risers and seven treads: the seventh is the pit floor a player steps
+    // onto, which is why the run is the notch's 1.867 m and not six treads.
+    expect(STAIR_TREAD * 7).toBeCloseTo(STAIR_END_X - STAIR_START_X, 3);
   });
 });
 
@@ -130,14 +136,16 @@ describe("every placement against the ground the kit was measured on", () => {
   // because the model registers floors and not ledges. It still stands on the pit
   // floor, so it still has a height to be labelled from, and it must keep the
   // label it has rather than being refused with the true void.
-  it("keeps the pit stair, which straddles the ledge, labelled cut-floor", () => {
-    const ground = groundWith(FLOOR_SURFACES);
+  it("keeps the pit stair's authored foundation, which the notch now decides", () => {
     const stair = PLACEMENTS.find((piece) => piece.id === "masonry_stairs_pit_w");
     expect(stair).toBeDefined();
-    const [x0, z0, x1, z1] = stair!.footprint;
-    const sampled = sampleFootprint(ground, x0, z0, x1, z1);
-    expect(sampled.hasMissingFloor).toBe(true);
-    expect(sampled.lowest).not.toBeNull();
-    expect(labelFor(sampled, [PIT_FLOOR, TRENCH_FLOOR])).toBe("cut-floor");
+    // The flight sits in the notch cut into the plateau, and this ground model
+    // does not carry the notch: its samples see plateau and ledge where the stairs
+    // are, so the label is authored rather than derived from them. That is the
+    // honest state until the notch is in the terrain model — at which point the
+    // corridor reports the notch's own floor and the sample agrees with the label.
+    expect(stair!.foundation).toBe("cut-floor");
+    expect(stair!.surface.lowest).toBeCloseTo(PIT_FLOOR - 0.3, 3);
+    expect(stair!.surface.highest).toBeCloseTo(STAIR_RIM, 3);
   });
 });

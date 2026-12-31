@@ -11,6 +11,7 @@
  * slab at -2.155.
  */
 import type { FoundationKind } from "@echo/shared-contracts";
+import { PIT_STAIR_NOTCH } from "@echo/terrain";
 
 export interface MasonryPlacement {
   readonly id: string;
@@ -30,12 +31,37 @@ export interface MasonryPlacement {
 export const PIT_FLOOR = -2.5;
 export const TRENCH_FLOOR = -2.155;
 
-/** Rim height at the stair head, measured: the stairs land on it, not on 0. */
-export const STAIR_RIM = 0.019;
+/**
+ * The head of the stair: where the notch in the plateau hands over.
+ *
+ * Every one of these numbers belongs to the terrain lane's `PIT_STAIR_NOTCH`,
+ * which is the surface the player actually walks on, so they are read from it
+ * rather than copied. The flight used to run the whole drop from the rim, twelve
+ * risers from 0.019 to the floor; the plateau is cut now, so the notch does the
+ * first 1.28 m of the descent and the stairs do the rest. A copy of these numbers
+ * here would be a second author, and the two would drift the first time the notch
+ * moved.
+ *
+ * The riser count is derived too: the drop divided by the notch's own riser is
+ * six, and if the notch's riser ever changes the flight re-divides instead of
+ * quietly stopping short of the floor.
+ */
+export const STAIR_RIM = -PIT_STAIR_NOTCH.drop;
 
-/** Drop the stairs have to make, and the riser that divides it into twelve. */
-export const STAIR_DROP = 2.589;
-export const STAIR_RISER = STAIR_DROP / 12;
+/** Drop the stairs have to make, and the riser that divides it. */
+export const STAIR_DROP = STAIR_RIM - PIT_STAIR_NOTCH.floor;
+export const STAIR_STEPS = Math.round(STAIR_DROP / PIT_STAIR_NOTCH.riser);
+export const STAIR_RISER = STAIR_DROP / STAIR_STEPS;
+
+/**
+ * Tread, from the notch's own numbers: seven of them span x 1.40 to 3.267, and
+ * the last is the pit floor a player steps onto rather than a step.
+ */
+export const STAIR_TREAD = PIT_STAIR_NOTCH.tread;
+
+/** Where the notch hands over to the flight, and where the flight ends. */
+export const STAIR_START_X = PIT_STAIR_NOTCH.x0;
+export const STAIR_END_X = PIT_STAIR_NOTCH.x1;
 
 export const PLACEMENTS: readonly MasonryPlacement[] = [
   {
@@ -71,12 +97,12 @@ export const PLACEMENTS: readonly MasonryPlacement[] = [
   {
     id: "masonry_stairs_pit_w",
     asset: "env.masonry.stairs_stone",
-    position: [3.2, -2.57, 4.6],
+    position: [2.3335, PIT_STAIR_NOTCH.floor, 4.6],
     yaw: 0,
-    footprint: [1.4, 3.9, 5, 5.3],
+    footprint: [PIT_STAIR_NOTCH.x0, 3.9, PIT_STAIR_NOTCH.x1, 5.3],
     foundation: "cut-floor",
-    surface: { lowest: -2.566, highest: 0.045 },
-    note: "Through the west wall's ACCESS_GAP (z 3.75-5.45). Twelve risers of 0.216 for a measured 2.589 m drop, not 0.22 for an assumed 2.64.",
+    surface: { lowest: -2.8, highest: -1.28 },
+    note: "The second half of the descent. The notch cut into the plateau brings a player down to -1.28 at x 1.40; from there six risers of 0.2533 on 0.2667 treads reach the pit floor at -2.80 by x 3.267, and past that the floor is the walking surface. It used to be twelve risers from the rim, which stood 1.06 m proud of the notch head and ran 1.26 m above the floor inside the pit, reading as a stair climbing out of the trench. Through the west wall's ACCESS_GAP (z 3.75-5.45).",
   },
   {
     id: "masonry_mudbrick_trench",

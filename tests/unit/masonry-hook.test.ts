@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BATCH, entityPiece } from "@echo/masonry";
 import type { ResolvedEntity } from "@echo/level-loader";
+import { PIT_STAIR_NOTCH } from "@echo/terrain";
 import { buildMasonry, kitPieces, pieceMeshData, stoneMaterial } from "../../packages/game-runtime/src/visuals/masonry.js";
 
 const placed = (id: string): ResolvedEntity => ({
@@ -121,5 +122,52 @@ describe("the field level's placements meet the kit", () => {
 
   it("draws one node per placed piece", () => {
     expect(kitPieces(placedKit.map((entity) => placed(entity.id)))).toHaveLength(placedKit.length);
+  });
+});
+
+describe("the stair meets the pit floor and the notch", () => {
+  const level = JSON.parse(readFileSync("levels/giza/GIZA_FIELD_BASE.level.json", "utf8")) as {
+    structures: { id: string; position: number[]; size: number[] }[];
+  };
+  const pit = level.structures.find((structure) => structure.id === "pit_main");
+  if (pit === undefined) throw new Error("the level lost its pit");
+  /** The floor the level actually draws: the structure's y minus its depth. */
+  const pitFloor = (pit.position[1] ?? 0) - (pit.size[1] ?? 0);
+  const notchRim = -PIT_STAIR_NOTCH.drop;
+
+  const stair = BATCH.find((piece) => piece.id === "masonry_stairs_pit_w");
+  if (stair === undefined) throw new Error("the kit lost the pit stair");
+  const positions = Array.from(stair.mesh.positions);
+  const ys = positions.filter((_, index) => index % 3 === 1);
+  const xs = positions.filter((_, index) => index % 3 === 0);
+
+  it("stands on the pit floor, not above it", () => {
+    // Within a centimetre of the floor the level draws. The old flight's foot was
+    // 0.230 m up in the air, which is what a player sees as a stair that goes
+    // nowhere.
+    expect(Math.abs(Math.min(...ys) - pitFloor)).toBeLessThanOrEqual(0.01);
+  });
+
+  it("stops at the notch's head, not above it", () => {
+    expect(Math.abs(Math.max(...ys) - notchRim)).toBeLessThanOrEqual(0.01);
+  });
+
+  it("begins at the notch's first riser and ends one tread short of its edge", () => {
+    // The last tread is not a step: it is the pit floor a player walks onto, so
+    // the masonry stops one tread before the notch does and the floor takes over.
+    expect(Math.abs(Math.min(...xs) - PIT_STAIR_NOTCH.x0)).toBeLessThanOrEqual(0.01);
+    expect(Math.abs(Math.max(...xs) - (PIT_STAIR_NOTCH.x1 - PIT_STAIR_NOTCH.tread))).toBeLessThanOrEqual(0.01);
+  });
+
+  it("climbs in equal risers", () => {
+    const tops = [...new Set(stair.colliders.map((box) => Number(box.max[1].toFixed(4))))].sort((a, b) => a - b);
+    const rises = tops.slice(1).map((top, index) => top - (tops[index] ?? top));
+    for (const rise of rises) expect(Math.abs(rise - PIT_STAIR_NOTCH.riser)).toBeLessThanOrEqual(0.005);
+  });
+
+  it("collides where it draws: the boxes reach the mesh's own extents", () => {
+    const boxY = stair.colliders.flatMap((box) => [box.min[1], box.max[1]]);
+    expect(Math.abs(Math.min(...boxY) - Math.min(...ys))).toBeLessThanOrEqual(0.01);
+    expect(Math.abs(Math.max(...boxY) - Math.max(...ys))).toBeLessThanOrEqual(0.01);
   });
 });

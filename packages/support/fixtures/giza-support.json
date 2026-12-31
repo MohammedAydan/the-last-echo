@@ -1502,8 +1502,8 @@
       "id": "masonry_stairs_pit_w",
       "asset": "env.masonry.stairs_stone",
       "position": [
-        3.2,
-        -2.57,
+        2.3335,
+        -2.8,
         4.6
       ],
       "yaw": 0

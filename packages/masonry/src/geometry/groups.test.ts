@@ -75,8 +75,10 @@ describe("the batch", () => {
 
 describe("the colliders", () => {
   it("are one per step and one per block, and nothing else", () => {
-    // 5 + 5 blocks of casing, 1 + 2 + 1 ashlar blocks, 12 steps.
-    expect(batchColliders()).toHaveLength(26);
+    // 5 + 5 blocks of casing, 1 + 2 + 1 ashlar blocks, 6 steps. The flight lost
+    // six colliders when the notch took over the first half of the descent: the
+    // stair a player walks is six steps, and the boxes follow the steps.
+    expect(batchColliders()).toHaveLength(20);
   });
 
   it("declare no floor and no cut wall: every one starts at its piece's base", () => {
