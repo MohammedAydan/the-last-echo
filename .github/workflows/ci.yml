@@ -146,10 +146,11 @@ jobs:
         run: pnpm --filter @echo/desktop tauri:build
 
       # The beacon is not compiled into a shipping build - it is a diagnostic
-      # that a player must never see. When one is needed, set VITE_BOOT_BEACON=1
-      # on the build step and this check confirms it reached the page; the
-      # beacon file is public/boot-beacon.js, an external same-origin script,
-      # because script-src 'self' will not run an inline one.
+      # that a player must never see. A diagnostic run sets VITE_BOOT_BEACON=1
+      # on its own build step; this job ships without it, and the guard below
+      # fails the build if the flag ever comes back. The beacon file is
+      # public/boot-beacon.js, an external same-origin script, because
+      # script-src 'self' will not run an inline one.
 
       # A shipping build must not carry the diagnostic. This is a guard, not a
       # note to remember: if the beacon flag is ever left set on the build step,
