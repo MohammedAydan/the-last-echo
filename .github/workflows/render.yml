@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [a, b, c]
+        part: [a, b, c, d]
     # Each part is about sixteen minutes. Thirty-five leaves room for a slow
     # runner without hiding a part that has grown.
     timeout-minutes: 35
@@ -331,6 +331,33 @@ jobs:
       # filename that could never exist while all six frames were produced, which
       # is a guard that can only fail. It counts the files instead, and requires
       # each to be non-empty, so it cannot go stale against a renamed viewpoint.
+      # ---- part d: the same frame under five lighting states ----
+      # One viewpoint, one build, one camera, five query strings. The question
+      # is where the light on the shaded face is not arriving, and the only way
+      # to answer it from a picture is to switch each source off in turn and
+      # watch which one the face was living on. Same dimensions every frame, so
+      # a band compared across them is a band and not a row number.
+      #
+      # The five are not five pictures of a place; they are one measurement
+      # repeated with one term removed. The guard below refuses a set where all
+      # five are byte-identical, because a switch the renderer does not accept
+      # draws the default five times and looks exactly like a scene where the
+      # light does not matter.
+      - name: Capture the five lighting states
+        if: matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          for state in shadows=1 shadows=0 sun=0 ibl=0 lights=off; do
+            pnpm shots -- --from 6 --to 6 --post 0 --query "$state" --prefix "state-$state" \
+              2>&1 | tee "reports/capture-state-$state.txt"
+          done
+          md5sum reports/giza-state-*.png | tee reports/states.md5
+          if [ "$(awk '{print $1}' reports/states.md5 | sort -u | wc -l)" -eq 1 ]; then
+            echo "::error::all five state frames are byte-identical; the switches are not reaching the renderer"
+            exit 1
+          fi
+          echo "::notice::the five states differ: $(awk '{print $1}' reports/states.md5 | sort -u | wc -l) distinct frames"
+
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:
