@@ -263,6 +263,15 @@ export const buildScene = (
 ): SceneHandle => {
   const root = new Entity("level-root");
   app.root.addChild(root);
+  // Where the scene's seconds go. `buildScene` is 84 of the boot's 96 seconds on
+  // the software rasteriser, and one number for the whole function says only that
+  // it is slow. These marks say which part.
+  const phaseMarks: { phase: string; atMs: number }[] = [];
+  const phase = (name: string): void => {
+    phaseMarks.push({ phase: name, atMs: Math.round(performance.now()) });
+    (globalThis as { __ECHO_SCENE_PHASES__?: unknown }).__ECHO_SCENE_PHASES__ = phaseMarks;
+  };
+  phase("enter");
   let clipmapGround: ClipmapGround | null = null;
 
   const bounds = level.manifest.worldBounds;
@@ -281,6 +290,7 @@ export const buildScene = (
   (globalThis as { __ECHO_FLAGS__?: unknown }).__ECHO_FLAGS__ = { sky: skyOff ? "off" : "on", fog: fogOff ? "off" : "on", bloom: bloomOff ? "off" : "on" };
   const farClip = Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200);
   const lighting = buildLighting(app, root);
+  phase("lighting");
   // A real HDR sky replaces the procedural dome, and lights the scene as an
   // environment: that is what gives metal and cloth their reflections and the
   // ground its soft bounce, which no amount of directional light fakes.
@@ -710,7 +720,9 @@ export const buildScene = (
   // The ground function goes in: a structure's manifest y is an offset above
   // the surface it stands on for the kinds that stand on the ground, and the
   // builder adds it here rather than reading the number as a world height.
+  phase("ground");
   const structureNodeCount = buildStructures({ app, lib: materials, ground: heightAt }, root, structures, structureInstances);
+  phase("structures");
   // The code-built pieces get their patches here, before the merge pass welds
   // them: after welding there is no per-piece box left to measure. Their
   // footprint comes from the geometry the builder drew, one level down from the
@@ -1070,6 +1082,7 @@ export const buildScene = (
   const scatter = scatterPieces.length === 0
     ? null
     : buildScatter(app, root, scatterPieces, { heightAt, bounds, camp: CAMP_CENTRE });
+  phase("scatter");
   // Eighty-six sandbags are three assets placed many times: welding each asset
   // into one mesh per chunk turns them into a handful of draws without touching
   // anything that carries an interaction or its own variants.
