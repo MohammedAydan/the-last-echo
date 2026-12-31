@@ -146,6 +146,20 @@ jobs:
       # beacon file is public/boot-beacon.js, an external same-origin script,
       # because script-src 'self' will not run an inline one.
 
+      # A shipping build must not carry the diagnostic. This is a guard, not a
+      # note to remember: if the beacon flag is ever left set on the build step,
+      # main's own build fails here instead of handing a player a screen with
+      # diagnostic lines on it.
+      - name: No diagnostic in a shipping build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          $page = "apps/desktop/dist/index.html"
+          if (-not (Test-Path $page)) { throw "no built page at $page" }
+          $hits = (Select-String -Path $page -Pattern "boot-beacon.js" -AllMatches).Matches.Count
+          Write-Host "beacon references in the shipping page: $hits"
+          if ($hits -gt 0) { throw "a shipping build carries the diagnostic beacon; VITE_BOOT_BEACON must not be set for a build that ships" }
+
       # Assert on the artifact, not on the config: the config being right is
       # exactly what the missing data/ directory proved nothing about.
       - name: Assert the installer carries the game
