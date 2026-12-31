@@ -142,6 +142,19 @@ jobs:
           VITE_BOOT_BEACON: "1"
         run: pnpm --filter @echo/desktop tauri:build
 
+      # Three independent signals, because one beacon that does not arrive says
+      # nothing about why. This line answers "did the beacon get into the
+      # build at all", which is the difference between a broken build step and
+      # a webview that renders no HTML.
+      - name: The beacon is in the built page
+        shell: pwsh
+        run: |
+          $page = "apps/desktop/dist/index.html"
+          if (-not (Test-Path $page)) { throw "no built page at $page" }
+          $hits = (Select-String -Path $page -Pattern "__BOOT_BEACON__" -AllMatches).Matches.Count
+          Write-Host "beacon occurrences in the built page: $hits"
+          if ($hits -lt 1) { throw "the beacon is not in the built page; the diagnostic build is not diagnostic" }
+
       # Assert on the artifact, not on the config: the config being right is
       # exactly what the missing data/ directory proved nothing about.
       - name: Assert the installer carries the game
@@ -265,10 +278,14 @@ jobs:
           $parts = $env:TLE_RECT.Split(",") | ForEach-Object { [int]$_ }
           $bmp = [System.Drawing.Bitmap]::FromFile((Resolve-Path reports\window.png))
           # Inset past the frame and the title bar so only the app's own pixels count.
+          # The window is larger than the runner's screen, so its rect runs past
+          # the bottom edge and the crop used to include the taskbar - which is
+          # colourful, and that is how a black window passed a 95% test.
           $left = [math]::Max(0, $parts[0] + 10)
           $top = [math]::Max(0, $parts[1] + 40)
           $right = [math]::Min($bmp.Width - 1, $parts[2] - 10)
-          $bottom = [math]::Min($bmp.Height - 1, $parts[3] - 10)
+          $bottom = [math]::Min($bmp.Height - 61, $parts[3] - 10)
+          Write-Host "crop clamped to $left,$top to $right,$bottom on a $($bmp.Width)x$($bmp.Height) screen"
           if ($right -le $left -or $bottom -le $top) { throw "the window rect $env:TLE_RECT leaves no client area on a $($bmp.Width)x$($bmp.Height) screen" }
           $counts = @{}
           $sampled = 0
