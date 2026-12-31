@@ -131,6 +131,14 @@ export interface TerrainOptions {
   readonly geometry?: readonly (GlbGeometry | null)[] | undefined;
 }
 
+/** What a far-ground node carries whichever component kind the loader gave it. */
+interface RenderablePart {
+  material?: StandardMaterial;
+  castShadows: boolean;
+  receiveShadows: boolean;
+  meshInstances: { material: StandardMaterial }[];
+}
+
 export interface TerrainHandle {
   readonly root: Entity;
   heightAt(x: number, z: number): number;
@@ -224,7 +232,14 @@ export const buildTerrain = (
   const valley = options.valley ?? VALLEY;
   const cut = displaceFarGround(rings, options.geometry ?? [], options.bounds, valley);
   mark("valley-mesh");
-  const samples = displaceHeightFields(fields, options.bounds, valley);
+  // The height fields move only when the drawn mesh moved with them. A ring that
+  // could not be cut keeps the height the file baked; cutting the fields anyway
+  // would put every prop in the valley on ground that is not drawn, which is the
+  // two-answers defect this path exists to prevent. Degrading together is the
+  // answer, and it is logged rather than thrown: the far ground at its baked
+  // height is a surface, not a stopped game.
+  const meshCut = cut.rings > 0 && cut.ringsDisplaced === cut.rings;
+  const samples = meshCut ? displaceHeightFields(fields, options.bounds, valley) : 0;
   mark("valley-fields");
   const tone = terrainToneTexture(app, options.tone, options.toneMetres);
   mark("tone-texture");
@@ -232,19 +247,27 @@ export const buildTerrain = (
   mark("material");
   for (const ring of rings) {
     ring.forEach((node) => {
+      // Both component kinds, because a glTF instantiation is not guaranteed to
+      // hand back the one this loop was written against: an instantiated
+      // container can arrive with model components, and a walk that only reads
+      // `render` reports nothing for the whole far ground and then sets no
+      // material on it either. The pixel walk in the capture tool learned the
+      // same lesson the same way.
       const renderable = node as Entity & {
-        render?: { material: StandardMaterial; castShadows: boolean; receiveShadows: boolean; meshInstances: { material: StandardMaterial }[] };
+        render?: RenderablePart;
+        model?: RenderablePart;
       };
-      if (renderable.render === undefined) return;
+      const part = renderable.render ?? renderable.model;
+      if (part === undefined) return;
       // The GLB carries no material, so an instantiated ring arrives with the
       // engine's default white one. Setting the component's material is not
       // enough: the mesh instances are what the renderer draws.
-      renderable.render.material = material;
-      for (const meshInstance of renderable.render.meshInstances) meshInstance.material = material;
+      if (part.material !== undefined) part.material = material;
+      for (const meshInstance of part.meshInstances) meshInstance.material = material;
       // The far ground receives the sun's shadow but never casts one: it is
       // below every caster and a 4 km shadow caster would only cost fill.
-      renderable.render.castShadows = false;
-      renderable.render.receiveShadows = true;
+      part.castShadows = false;
+      part.receiveShadows = true;
     });
     root.addChild(ring);
   }
@@ -258,6 +281,8 @@ export const buildTerrain = (
     meshVertices: cut.vertices,
     meshVerticesMoved: cut.moved,
     heightSamplesMoved: samples,
+    meshCut,
+    ringsWithoutMesh: cut.ringsWithoutMesh,
   };
   return {
     root,

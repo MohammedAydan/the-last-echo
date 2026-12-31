@@ -106,6 +106,23 @@ export interface GameHandle {
   dispose(): void;
 }
 
+/**
+ * Tell the status the outside checks read that the boot failed.
+ *
+ * A throw during boot used to show the error panel and leave `__ECHO_APP__.state`
+ * at "booting" for ever, so a harness waiting for ready-or-error waited out its
+ * whole timeout and reported a hang. The cause was in the console and the symptom
+ * was a clock, which is the worst pair to debug: every later step blamed the wait.
+ * The one catch that sees every boot failure calls this, so a failed boot is a
+ * named failure wherever it happened.
+ */
+export const reportBootFailure = (error: unknown): void => {
+  const status = (globalThis as { __ECHO_APP__?: MutableAppStatus }).__ECHO_APP__;
+  if (status === undefined) return;
+  status.state = "error";
+  if (error instanceof GameBootError && error.issues.length > 0) status.issues = error.issues;
+};
+
 const publishStatus = (status: MutableAppStatus): void => {
   window.__ECHO_APP__ = status;
 };
@@ -989,7 +1006,11 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // which also changes the build. It is refused outside capture mode, and it is
   // refused for an id the registry does not name, because a sky that silently
   // falls back to the procedural dome would look like a sky that came out black.
-  const skyOverride = captureMode ? query.get("sky") : null;
+  // `?sky=off` is the budget flag that removes the sky, and the capture override
+  // reads the same key: treating "off" as an asset id made a request to switch
+  // the sky off throw "not a registered sky asset" and stop the boot. The flag
+  // and the override are two different things on one key, so the flag wins.
+  const skyOverride = captureMode && query.get("sky") !== "off" ? query.get("sky") : null;
   if (skyOverride !== null) {
     const registered = (data.value.registry.assets ?? []).some((entry) => entry.assetId === skyOverride && entry.kind === "sky");
     if (!registered) throw new GameBootError(`?sky=${skyOverride} is not a registered sky asset`, []);

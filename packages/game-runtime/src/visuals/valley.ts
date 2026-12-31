@@ -280,13 +280,14 @@ export const displaceFarGround = (
   geometry: readonly (GlbGeometry | null)[],
   bounds: { readonly x: number; readonly z: number },
   profile: ValleyProfile = VALLEY,
-): { rings: number; ringsDisplaced: number; meshes: number; vertices: number; moved: number } => {
+): { rings: number; ringsDisplaced: number; meshes: number; vertices: number; moved: number; ringsWithoutMesh: string[] } => {
   let ringsSeen = 0;
   let ringsDisplaced = 0;
   let meshes = 0;
   let vertices = 0;
   let moved = 0;
-  if (!profile.enabled) return { rings: ringsSeen, ringsDisplaced, meshes, vertices, moved };
+  const ringsWithoutMesh: string[] = [];
+  if (!profile.enabled) return { rings: ringsSeen, ringsDisplaced, meshes, vertices, moved, ringsWithoutMesh };
   for (const [ringIndex, ring] of rings.entries()) {
     ringsSeen += 1;
     let meshesBefore = meshes;
@@ -306,13 +307,18 @@ export const displaceFarGround = (
         meshes += 1;
       }
     });
-    // A ring that drew nothing is an error and not a skip: the height fields
-    // would carry the valley and the drawn surface would not, which is a value
-    // that is right in one place and read in another.
+    // A ring whose nodes carry no mesh instance here is reported, not thrown
+    // for. The ring is already the surface the file baked and the valley is an
+    // addition to it; a boot that stops for an addition leaves the player with
+    // no game at all. What must not happen is the mesh and the height fields
+    // disagreeing - a prop placed on the cut field would stand on ground that is
+    // not drawn - so the caller skips the fields when this list is not empty and
+    // both stay at the bake, together.
     if (meshes === meshesBefore) {
-      throw new Error(`valley: ring "${ring.name}" drew no mesh with a vertex buffer, so the far ground would stay at its baked height while the height fields were cut`);
+      ringsWithoutMesh.push(ring.name);
+      continue;
     }
     ringsDisplaced += 1;
   }
-  return { rings: ringsSeen, ringsDisplaced, meshes, vertices, moved };
+  return { rings: ringsSeen, ringsDisplaced, meshes, vertices, moved, ringsWithoutMesh };
 };
