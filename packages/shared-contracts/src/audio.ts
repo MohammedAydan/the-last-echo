@@ -119,7 +119,14 @@ export const AUDIO_EVENTS: readonly AudioEventDefinition[] = [
   {
     id: event("audio.step.gravel"),
     bus: "sfx",
-    variants: [asset("audio.footstep.gravel_ccby_v1"), asset("audio.footstep.gravel_ccby_v2"), asset("audio.footstep.gravel_ccby_v3"), asset("audio.step.gravel_cc0_v1"), asset("audio.step.gravel_cc0_v2"), asset("audio.step.gravel_cc0_v3"), asset("audio.step.gravel_cc0_v4"), asset("audio.footstep.gravel_cc0_v1"), asset("audio.footstep.gravel_cc0_v2"), asset("audio.footstep.gravel_cc0_v3")],
+    // Four of the ten takes that used to sit here - audio.step.gravel_cc0_v1
+    // to _v4 - were 370 ms long against a 262 ms surface, and cutting them to
+    // fit took their crunch with the tail: measured, they lost 8 to 24 per cent
+    // of their energy and dropped from 2600 Hz to 1286. A gravel step that is
+    // dull is the wrong sound for gravel, so the four are out of the event and
+    // the six that survive are the ones that fit and stay bright. The takes are
+    // still in the library and still licensed; nothing references them.
+    variants: [asset("audio.footstep.gravel_ccby_v1"), asset("audio.footstep.gravel_ccby_v2"), asset("audio.footstep.gravel_ccby_v3"), asset("audio.footstep.gravel_cc0_v1"), asset("audio.footstep.gravel_cc0_v2"), asset("audio.footstep.gravel_cc0_v3")],
     gainDb: -6,
     pitchJitterCents: 80,
     spatial: true,

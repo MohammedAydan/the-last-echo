@@ -55,6 +55,17 @@ export interface FootstepEvent {
    */
   readonly position: readonly [number, number, number];
   readonly eventId: string;
+  /**
+   * The other surface under the foot and how much of the step belongs to it.
+   *
+   * Absent when the ground is one material at that point, which is every point
+   * today. It exists because the ground weight is a field, not a rectangle: a
+   * foot landing across the sand-and-gravel boundary is partly on each, and the
+   * step should be heard as both rather than as whichever side the boundary
+   * test happened to fall on. The audio side crossfades the two takes; nothing
+   * else needs to know the foot has a blend.
+   */
+  readonly blend?: { readonly surface: SurfaceType; readonly weight: number };
 }
 
 /**

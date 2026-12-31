@@ -960,6 +960,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       listener,
       occlusion,
       strideIndex,
+      ...(step.blend === undefined ? {} : { blend: step.blend }),
     });
     if (resolved === null) return;
     const target = ensureContext();
@@ -985,6 +986,30 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       occlusion: scheduled.occlusion,
       atMs: performance.now() - startedAt,
     });
+    // The other surface under the same foot: the same instant, the same
+    // position, its own take and its own equal-power share.
+    if (resolved.blend !== undefined) {
+      const blendBuffer = buffers.get(resolved.blend.assetId);
+      if (blendBuffer === undefined) void loadBuffer(resolved.blend.assetId);
+      else {
+        const blended = scheduleBuffer(
+          graph,
+          blendBuffer,
+          resolved.blend.definition,
+          { position: step.position, gainDb: resolved.blend.gainDb - resolved.blend.definition.gainDb, pitchCents: resolved.blend.pitchCents, occlusion },
+          target.currentTime + 0.005,
+        );
+        record({
+          eventId: resolved.blend.eventId,
+          assetId: resolved.blend.assetId,
+          gain: blended.gain,
+          cutoffHz: blended.cutoffHz,
+          distance: blended.distance,
+          occlusion: blended.occlusion,
+          atMs: performance.now() - startedAt,
+        });
+      }
+    }
   };
 
   app.on("echo:footstep", onFootstep);

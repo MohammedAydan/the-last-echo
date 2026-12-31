@@ -62,6 +62,20 @@ export const strideScaleFor = (surface: SurfaceType): number => {
   return scale;
 };
 
+/**
+ * Why a surface with takes has no route to it.
+ *
+ * Every surface is either in SURFACE_STRIDE_SCALE (the game can put a foot on
+ * it) or here with the reason it cannot. A surface with recordings and no route
+ * is not an oversight to be discovered later: it is either wired or named, and
+ * a test fails if one is neither.
+ */
+export const UNWIRED_SURFACES: Readonly<Partial<Record<SurfaceType, string>>> = {
+  water: "no ground kind produces it and no collider carries it: the level has no water to stand in",
+  mud: "the renderer defines a mud set, but surfaceAt never returns it and no region sends it",
+  debris: "the audio vocabulary has it; the ground kinds and the colliders do not",
+};
+
 export const footstepEvent = (surface: SurfaceType): AudioEventId => `audio.step.${surface}` as AudioEventId;
 
 /** Noise the Listener can hear, 0..1. Running is loud; crouching is not. */
