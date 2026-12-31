@@ -200,6 +200,25 @@ export class ContactPatches {
   }
 
   /** Builds the one mesh. A scene with no patches gets no mesh and no draw. */
+  /**
+   * Throws away every patch placed so far.
+   *
+   * For the one caller that has to place them twice: a patch is sized from the
+   * piece's AABB, and PlayCanvas fills an AABB on the first draw, so a patch
+   * placed at build time is sized from a box that does not exist yet. The
+   * rebuild after the first frame needs the first attempt gone, or the fallback
+   * patches stay under the real ones.
+   */
+  reset(): void {
+    this.positions.length = 0;
+    this.normals.length = 0;
+    this.uvs.length = 0;
+    this.indices.length = 0;
+    this.colors.length = 0;
+    this.placed.clear();
+    this.count = 0;
+  }
+
   flush(app: Application, root: Entity, material: StandardMaterial, name = "contact-patches"): Entity | null {
     if (this.count === 0) return null;
     const node = meshEntity(
