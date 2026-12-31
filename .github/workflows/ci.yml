@@ -32,6 +32,14 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # `tsc -b` stops at the first project that fails and skips everything
+      # after it, and build mode is incremental, so a second run on an unchanged
+      # tree prints nothing and exits 0. A green typecheck therefore says
+      # nothing about the packages it never reached. This asks what is still
+      # stale afterwards, which is exactly what was skipped.
+      - name: The typecheck reached every package
+        run: pnpm check:typecheck-reach
+
       - name: Unit and contract tests
         run: pnpm test
 
