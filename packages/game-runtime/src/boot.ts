@@ -812,15 +812,19 @@ const loadSkyTextures = async (
   (globalThis as { __ECHO_SKY_PREP__?: unknown }).__ECHO_SKY_PREP__ = prepared === null
     ? null
     : { shiftedDegrees: prepared.shiftedDegrees, clampedTexels: prepared.clampedTexels, sunAzimuthDeg, fillGain: ATLAS_FILL_GAIN };
-  const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
+  // The prefilter is the whole cost of loading a sky. PlayCanvas samples the
+  // atlas 1024 times per reflection texel and 2048 per ambient texel, and that
+  // is 49.1 million texture samples against 1.6 million for the skybox and 0.1
+  // for the lighting source - 97% of the work, for a map whose sample count
+  // sets how noisy a glossy reflection is, not what the map means. 128 and 256
+  // are an eighth of the samples, and the number that decides whether that was
+  // too far is a reflection in a frame, not this comment.
+  const atlas = EnvLighting.generateAtlas(lighting, {
+    size: 512,
+    numReflectionSamples: 128,
+    numAmbientSamples: 256,
+  });
   // What the atlas actually is, not what it was meant to be.
-  //
-  // The environment contributes about two per cent of what the sky file should
-  // deliver, and the suspicion is a format: `generateAtlas` builds an RGBA8
-  // texture in `TEXTURETYPE_RGBP` when the device has no float render target,
-  // and a value read as a plain byte instead of through that encoding is off by
-  // two orders of magnitude. Published here so the frame can say the format and
-  // the type instead of the code being read for what it probably does.
   (globalThis as { __ECHO_ATLAS__?: unknown }).__ECHO_ATLAS__ = {
     atlasFormat: atlas.format,
     atlasType: atlas.type,
