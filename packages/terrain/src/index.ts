@@ -18,6 +18,7 @@ export {
 } from "./relief.js";
 export { createEdgeRidge, EDGE_CREST_INSIDE_METRES, EDGE_INNER_METRES, EDGE_OUTER_METRES, EDGE_RISER, EDGE_TREAD, type EdgeRidgeOptions } from "./ridge.js";
 export { pitFloorHeight } from "./floor.js";
+export { createHeightCache, HEIGHT_QUANTUM, type HeightCache } from "./heights.js";
 export {
   buildClipmap,
   buildClipmapLevel,

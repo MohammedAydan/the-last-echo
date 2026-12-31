@@ -16,6 +16,7 @@
  * snap actually moves. Rebuilding everything on every cell crossing would
  * rebuild the whole surface thirty-three times a second at walking pace.
  */
+import { createHeightCache } from "@echo/terrain";
 import { Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, StandardMaterial, type Application } from "playcanvas";
 import {
   buildClipmapLevel,
@@ -106,7 +107,12 @@ const computeNormals = (positions: Float32Array, indices: Uint32Array): Float32A
     }
   }
   for (let i = 0; i < normals.length; i += 3) {
-    const length = Math.hypot(normals[i] as number, normals[i + 1] as number, normals[i + 2] as number) || 1;
+    // Math.sqrt, not Math.hypot: hypot is the same answer and roughly ten times
+    // the cost in V8, and this runs once per vertex of every rebuild.
+    const nx = normals[i] as number;
+    const ny = normals[i + 1] as number;
+    const nz = normals[i + 2] as number;
+    const length = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
     normals[i] = (normals[i] as number) / length;
     normals[i + 1] = (normals[i + 1] as number) / length;
     normals[i + 2] = (normals[i + 2] as number) / length;
@@ -123,6 +129,10 @@ interface SubMesh {
 
 export const buildClipmapGround = (app: Application, parent: Entity, options: ClipmapGroundOptions): ClipmapGround => {
   const config = options.config ?? DEFAULT_CLIPMAP;
+  // Every rebuild asks the relief for its heights again. The relief has not
+  // changed, so the memo is what turns a rebuild from a full re-evaluation into
+  // the one new column the viewer walked onto.
+  const height = createHeightCache(options.height).at;
   const root = new Entity("ground-clipmap");
   parent.addChild(root);
 
@@ -166,7 +176,7 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
   const upload = (index: number, centre: readonly [number, number]): void => {
     const startedAt = performance.now();
     const level = buildClipmapLevel(
-      { centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height },
+      { centre, bounds: options.bounds, cuts: options.cuts, config, height },
       index,
     );
     if (level === null) return;
@@ -308,7 +318,7 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
   for (const [index] of levelLayout(config).entries()) {
     upload(index, options.centre);
     placements = placeLevels(config, options.centre, placements).placements;
-    built.push(buildClipmapLevel({ centre: options.centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height }, index));
+    built.push(buildClipmapLevel({ centre: options.centre, bounds: options.bounds, cuts: options.cuts, config, height }, index));
   }
   const measured = clipmapStats(built.filter((level) => level !== null));
   // One draw per level per ground set, not one per level: the split is what
