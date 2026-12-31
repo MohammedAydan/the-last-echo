@@ -139,6 +139,12 @@ export interface FrameCost {
    * reached what draws.
    */
   readonly casterReenabled: string[];
+  /**
+   * Casters with no size at all: no instance bound and no registry size. They
+   * are kept - a guess is worse than a draw - and named here so a fallback that
+   * did not reach them cannot hide behind a plausible frame.
+   */
+  readonly casterUnmeasured: string[];
   /** Enabled triangles per scene group. */
   readonly trianglesByGroup: Record<string, number>;
   /**
@@ -577,6 +583,7 @@ export const attachCostProbe = (app: {
         const casting = shadowCasterGroups(app.root);
         return cleared.filter((name) => (casting[name.replace(/-\d+$/, "")] ?? 0) > 0);
       })(),
+      casterUnmeasured: (scope as unknown as { __ECHO_CASTER_UNMEASURED__?: string[] }).__ECHO_CASTER_UNMEASURED__ ?? [],
       trianglesByGroup: trianglesByGroup(app.root),
       tiers,
       clipmapRebuilds: (scope as unknown as { __ECHO_CLIPMAP__?: { readonly rebuildCount: number } }).__ECHO_CLIPMAP__?.rebuildCount ?? null,
