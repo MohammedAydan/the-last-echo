@@ -22,3 +22,16 @@ export const compassBearing = (forward: { readonly x: number; readonly z: number
   const degrees = (Math.atan2(forward.x, forward.z) * 180) / Math.PI;
   return (degrees + 360) % 360;
 };
+
+/**
+ * A bearing as the three digits a readout shows: 000 to 359.
+ *
+ * The rounding has to happen before the wrap. Rounding after it turns 359.6 into
+ * 360, and a HUD that reads "360° شمال" is a number the player knows cannot
+ * exist - the value was right and the way it was shown was wrong. Negative
+ * values wrap the same way, so a bearing of -0.1 reads 000 rather than -000.
+ */
+export const bearingDigits = (bearingDegrees: number): number => {
+  const rounded = Math.round(Number.isFinite(bearingDegrees) ? bearingDegrees : 0);
+  return ((rounded % 360) + 360) % 360;
+};
