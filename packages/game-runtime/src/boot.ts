@@ -604,6 +604,19 @@ const loadSkyTextures = async (
       {
         const boxProbe = ((globalThis as { __ECHO_SKY_BOX__?: Record<string, unknown> }).__ECHO_SKY_BOX__ ??= {});
         boxProbe["url"] = skyboxUrl;
+        // The URL is built once and used twice. If `requireFile` handed back
+        // something without a `.url`, the string is "undefined", the fetch
+        // lands on /undefined, and a static host answers with index.html - a
+        // response that looks exactly like a missing file and is not one.
+        boxProbe["urlType"] = typeof skyboxUrl;
+        boxProbe["resolvedOk"] = skyResolved.ok;
+        boxProbe["requireFileType"] = (() => {
+          try {
+            return typeof requireFile(skyResolved.value);
+          } catch (error) {
+            return `threw:${String(error).slice(0, 24)}`;
+          }
+        })();
         boxProbe["resourceCtor"] = loaded?.constructor?.name ?? "none";
         boxProbe["width"] = loaded?.width ?? -1;
         boxProbe["height"] = loaded?.height ?? -1;

@@ -48,7 +48,22 @@
         var fold = window.__ECHO_SKY_FOLD__ || {};
         var load = window.__ECHO_SKY_LOAD__ || null;
         lines.length = bootCount;
-        say("BOXREC " + JSON.stringify(window.__ECHO_SKY_BOX__ ?? "unreported"));
+        // Five short lines instead of one wide one: the frame is cropped at
+        // both edges, and a record that runs off the screen cannot be read.
+        var box = window.__ECHO_SKY_BOX__;
+        if (box === undefined) {
+          say("BOXREC unreported");
+        } else {
+          var clip = function (value, n) {
+            var text = String(value);
+            return text.length > n ? text.slice(0, n) + "..." : text;
+          };
+          say("B1 url " + clip(box.url, 30));
+          say("B2 st " + String(box.fetchStatus) + " " + String(box.fetchBytes));
+          say("B3 head " + clip((box.fetchHead || "").split(",").slice(0, 6).join(","), 30));
+          say("B4 type " + String(box.urlType) + " ok " + String(box.resolvedOk));
+          say("B5 file " + clip(box.requireFileType, 20) + " ct " + clip(box.contentType, 12));
+        }
         if (load === null) {
           say("SKYLOAD unreported");
         } else {
