@@ -900,9 +900,12 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     status.frameCount += 1;
   });
 
-  // Per-frame cost, recorded from the first frame. Measurement only: it reads
-  // engine counters and the browser's resource timing, and draws nothing.
-  const cost: CostProbe = attachCostProbe(app);
+  // Per-frame cost, recorded only when a capture asked for it. Measurement only:
+  // it reads engine counters and the browser's resource timing and draws nothing,
+  // but it reads them every frame, so leaving it on in play is a cost the player
+  // pays for a number nobody reads. `?cost=1` is a person profiling by hand.
+  const costWanted = captureMode || new URLSearchParams(window.location.search).has("cost");
+  const cost: CostProbe = attachCostProbe(app, { enabled: costWanted });
 
   // Shadow casters by distance: the probe had 589 of 1,144 draw calls in the
   // shadow pass, every mesh in the level casting into a map with no resolution

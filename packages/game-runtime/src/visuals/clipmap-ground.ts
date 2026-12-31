@@ -68,6 +68,17 @@ export interface ClipmapGround {
   readonly stats: ClipmapStats;
   /** Levels rebuilt since construction, so a test can see the update cost. */
   readonly rebuildCount: number;
+  /**
+   * How long each rebuild took, in milliseconds, oldest first.
+   *
+   * The count says the work happens; this says what it costs. A rebuild runs
+   * synchronously inside the update handler - normals over the index buffer, a
+   * tone sample per vertex, a triangle bucketing pass and four buffer uploads -
+   * and a player who says the game stutters is describing these, not the average
+   * frame. Kept on the object rather than published as a global so nothing pays
+   * for it unless something reads it.
+   */
+  readonly rebuildTimes: readonly number[];
   /** Re-centres the levels on a new viewer position. Buffers move, not rebuild. */
   recentre(centre: readonly [number, number]): void;
 }
@@ -120,6 +131,9 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
   let placements: readonly LevelPlacement[] = [];
   let stats = clipmapStats([]);
   let rebuilds = 0;
+  const rebuildTimes: number[] = [];
+  /** Enough for a long walk; a shift per rebuild after that, not per frame. */
+  const REBUILD_TIMES_KEPT = 512;
 
   /**
    * The material for one ground set: the set's own maps, tiled at the set's own
@@ -150,6 +164,7 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
   };
 
   const upload = (index: number, centre: readonly [number, number]): void => {
+    const startedAt = performance.now();
     const level = buildClipmapLevel(
       { centre, bounds: options.bounds, cuts: options.cuts, config, height: options.height },
       index,
@@ -234,6 +249,8 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     }
     entries.set(index, kept);
     rebuilds += 1;
+    rebuildTimes.push(Math.round((performance.now() - startedAt) * 10) / 10);
+    if (rebuildTimes.length > REBUILD_TIMES_KEPT) rebuildTimes.shift();
   };
 
   const pending = new Set<number>();
@@ -286,6 +303,9 @@ export const buildClipmapGround = (app: Application, parent: Entity, options: Cl
     },
     get rebuildCount() {
       return rebuilds;
+    },
+    get rebuildTimes() {
+      return rebuildTimes;
     },
     recentre,
   };
