@@ -380,6 +380,52 @@ jobs:
           fi
           echo "::notice::the five states differ: $distinct distinct frames of 5"
 
+      # The far ground measures as luma 19.63 with a standard deviation of
+      # exactly zero from row 120 to row 800, which is a fill, not a surface:
+      # buildFarGround is defined and called from nowhere. `?far=paint` draws the
+      # far ground unlit magenta with no diffuse map and an emissive, so this set
+      # cannot be confused with any other state: magenta means geometry is there,
+      # 19.63 means nothing is.
+      - name: Capture the far ground painted, so its absence is visible
+        if: matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          for far in paint noshadow; do
+            pnpm shots -- --from 6 --to 6 --post 0 --query "far=$far" --prefix "far-$far" \
+              2>&1 | tee "reports/capture-far-$far.txt"
+          done
+          ls -1 reports/far-*.png reports/state-shadows=1-06-camp-wide.png
+          md5sum reports/far-*.png reports/state-shadows=1-06-camp-wide.png | tee reports/far.md5
+          distinct=$(awk '{print $1}' reports/far.md5 | sort -u | wc -l)
+          if [ "$distinct" -eq 1 ]; then
+            echo "::error::every far frame is byte-identical to the default; the flags are not reaching the material"
+            exit 1
+          fi
+
+      # One variable, one frame: `?sky=off` is already in scene.ts, so the same
+      # camera and the same build with one flag between them says whether the
+      # lower part of the frame is the skybox's bottom hemisphere or a surface.
+      # A fill disappears or becomes the clear colour; a surface stays.
+      - name: Capture the same frame with the skybox switched off
+        # Off, not deleted: the run that produced the far frame died here on a
+        # 300 s `ready` timeout, and the frames step uploads nothing when a
+        # later step fails, so the far frame was lost with it. `?sky=off` keeps
+        # the game from reaching `ready` at all - its own defect, recorded
+        # separately. The far frame is what this branch is for.
+        if: ${{ false }}
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 6 --to 6 --post 0 --query "sky=off" --prefix "sky-off" \
+            2>&1 | tee reports/capture-sky-off.txt
+          ls -1 reports/sky-off-*.png reports/state-shadows=1-06-camp-wide.png
+          md5sum reports/sky-off-06-camp-wide.png reports/state-shadows=1-06-camp-wide.png \
+            | tee reports/sky-off.md5
+          distinct=$(awk '{print $1}' reports/sky-off.md5 | sort -u | wc -l)
+          if [ "$distinct" -eq 1 ]; then
+            echo "::error::the frame with the skybox off is byte-identical; the flag is not reaching the scene"
+            exit 1
+          fi
+
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:

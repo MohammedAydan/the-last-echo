@@ -17,7 +17,7 @@
  * The height fields are the same relief quantised to int16 centimetres, so
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
-import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
+import { Color, Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
 import { VALLEY, displaceFarGround, displaceHeightFields, type ValleyProfile } from "./valley.js";
 import { colourTexture } from "./textures.js";
@@ -188,6 +188,30 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Textu
     material.diffuseDetailMapRotation = 0;
     material.diffuseDetailMode = "mul";
   }
+  // A probe, not a path. The far ground receives 3.8 per cent of the light the
+  // plateau receives at the same distance (luma 19.5 against 117 in one frame),
+  // and every other candidate has been measured out: the albedo means differ by
+  // 3.8 per cent, the mesh's normals average 0.9625 up, the air is 15 per cent at
+  // 400 m, the sun's shadow returns lit past its 32 m cascade, and no material in
+  // the library sets a light mask or a layer. What is left is the shading normal
+  // the normal map produces, so this removes it: one frame with the flag and the
+  // far ground's brightness says whether the map is the mechanism.
+  const farFlag = new URLSearchParams(window.location.search).get("far");
+  if (farFlag === "flatnorm") {
+    material.normalMap = null;
+  }
+  // `?far=paint` is the frame that answers whether anything is drawn out there at
+  // all. A south-facing frame came back with 90 per cent of the screen at a
+  // uniform 19.63 of 255 and a standard deviation of zero: that is a fill, not a
+  // lit surface, so either no geometry covers that ground or the geometry draws
+  // nothing. Magenta and unlit cannot be mistaken for either.
+  if (farFlag === "paint") {
+    material.useLighting = false;
+    material.diffuse = new Color(1, 0, 1);
+    material.diffuseMap = null;
+    material.emissive = new Color(1, 0, 1);
+    material.emissiveIntensity = 1;
+  }
   material.update();
   return material;
 };
@@ -242,7 +266,19 @@ export const buildTerrain = (
       // The far ground receives the sun's shadow but never casts one: it is
       // below every caster and a 4 km shadow caster would only cost fill.
       renderable.render.castShadows = false;
-      renderable.render.receiveShadows = true;
+      // `?far=noshadow` is a probe, not a path. The sun's shadow map covers
+      // SUN_SHADOW_DISTANCE and the far ground starts where the plateau ends, so
+      // every fragment of it is outside the map. The shader is supposed to hand
+      // back 1.0 out there (`if (dViewDepth > light_shadowCascadeDistances.w)
+      // return 1.0;`), and the far ground measures as if it hands back 0, so this
+      // turns the term off and lets one frame say which of the two is true.
+      const shadowed = new URLSearchParams(window.location.search).get("far") !== "noshadow";
+      renderable.render.receiveShadows = shadowed;
+      if (!shadowed) {
+        for (const meshInstance of renderable.render.meshInstances) {
+          (meshInstance as unknown as { receiveShadow: boolean }).receiveShadow = false;
+        }
+      }
     });
     root.addChild(ring);
   }
