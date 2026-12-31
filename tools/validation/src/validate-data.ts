@@ -9,6 +9,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AssetRegistry, ContractIssue } from "@echo/shared-contracts";
 import { loadLevel, validateAgainstSchema } from "@echo/level-loader";
+import { generatedAssetIds } from "@echo/masonry";
 import { validateDialogueDocument } from "@echo/narrative";
 import { knownStoryTriggerIds } from "@echo/narrative";
 import { createDefaultInteractions } from "@echo/gameplay";
@@ -50,6 +51,7 @@ const main = (): void => {
     const raw = JSON.parse(readFileSync(file, "utf8")) as unknown;
     const result = loadLevel(raw, {
       registry,
+      generatedAssets: generatedAssetIds(),
       knownStoryTriggers: knownStoryTriggerIds,
       knownInteractions: interactions.ids(),
     });
