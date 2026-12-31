@@ -27,12 +27,21 @@ export const SCAN_LUMINANCE = {
 /**
  * Where dry sand sits, in linear albedo, after its own trim.
  *
- * This is the anchor: the exposure of the whole level was tuned against the sand
- * at this value, so it stays. Everything else is derived from it, which is what
+ * This is the anchor: every other surface is derived from it, which is what
  * makes the family consistent instead of each surface being individually
  * plausible and collectively wrong.
+ *
+ * It is the ground scan's own measured luminance, so the ground's trim is 1.0 and
+ * the sand reaches the frame at the albedo the map actually has. It used to be
+ * 0.206, and that number came from nowhere in the material: the map measures
+ * 0.355 (SCAN_LUMINANCE.ground), dry sand is 0.35-0.45 linear in the world, and
+ * 0.206 is closer to wet clay. The anchor was a decision about how the level's
+ * exposure should feel, written down as if it were a measurement of the sand, so
+ * the sand rendered 0.58x of what its own texture said and read burnt brown in
+ * every frame. An anchor has to be a material number; if the exposure wants the
+ * desert darker, that is the exposure's dial, not the sand's albedo.
  */
-export const SAND_ALBEDO = 0.206;
+export const SAND_ALBEDO = SCAN_LUMINANCE.ground;
 
 /**
  * The trim that puts a scan at `relative` times the sand's albedo.
