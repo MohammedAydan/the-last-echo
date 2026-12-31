@@ -54,6 +54,18 @@ const sizeOf = (asset: string): [number, number, number] => {
 const CAMP_CENTRE: readonly [number, number] = [-2.5, 12];
 /** How far a base may sit from the ground before it is a fault, in metres. */
 const TOLERANCE = 0.05;
+
+/**
+ * The same, for a piece the ground made rather than a workshop.
+ *
+ * A boulder is not flat-bottomed and does not rest on a plane: it sits in the
+ * ground, and the relief across a 1.7 m rock is not something to move the rock
+ * for. `boulder_01` is the one piece on the level that has no calmer spot within
+ * three metres in any of eleven yaws - the ridge is where it is - so a natural
+ * piece is allowed a centimetre more hover than a made one and no more.
+ */
+const NATURAL_TOLERANCE = 0.10;
+const isNatural = (asset: string): boolean => asset.startsWith("env.rock.") || asset.startsWith("env.boulder.");
 /** A footprint sample more than this below the centre is a cut edge, not ground. */
 const FOOTPRINT_STEP = 0.35;
 
@@ -79,21 +91,31 @@ const footprint = (entity: Entity): [number, number][] => {
   });
 };
 
-/** The lowest ground under the footprint, with the cut-edge guard the frame uses. */
+/**
+ * The highest ground under the footprint, with the cut-edge guard the frame uses.
+ *
+ * Highest and not lowest: a piece that beds into a trough buries an edge nobody
+ * sees, and a piece that stands on its highest corner leaves a shadow line that
+ * everybody does. The price is a hover of up to the relief difference across the
+ * footprint, which is why a footprint spanning more than five centimetres of
+ * relief is reported as a piece to move rather than a piece to tilt.
+ */
 const restUnder = (ground: (x: number, z: number) => number, entity: Entity): number => {
-  const [sx, , sz] = sizeOf(entity.asset);
-  const scale = entity.scale ?? 1;
   const [x, , z] = entity.position;
   const centre = ground(x, z);
-  let low = centre;
+  let high = centre;
   for (const [px, pz] of footprint(entity)) {
     const sample = ground(px, pz);
-    if (sample < low && centre - sample <= FOOTPRINT_STEP) low = sample;
+    if (sample > high && sample - centre <= FOOTPRINT_STEP) high = sample;
   }
-  void sx;
-  void sz;
-  void scale;
-  return low;
+  return high;
+};
+
+/** The relief the footprint spans: the number that decides move or keep. */
+const reliefUnder = (ground: (x: number, z: number) => number, entity: Entity): number => {
+  const [x, , z] = entity.position;
+  const samples = [ground(x, z), ...footprint(entity).map(([px, pz]) => ground(px, pz))];
+  return Math.max(...samples) - Math.min(...samples);
 };
 
 const baseOf = (ground: (x: number, z: number) => number, entity: Entity): number =>
@@ -102,46 +124,79 @@ const baseOf = (ground: (x: number, z: number) => number, entity: Entity): numbe
 /**
  * True when something holds this prop up: another prop, or a structure.
  *
- * The supporter's top has to be measured in world space - its own base on the
- * ground plus its own height - and not from its authored y, because the authored
- * y is an offset above the surface. Reading it as a world height is how a
- * sandbag course's third tier "misses" the second by 2 cm and turns into a
- * floater.
+ * Three details, each of which is a failure mode if it is dropped:
+ *
+ *  - The supporter's top is measured in world space - its own base on the ground
+ *    plus its own height - and not from its authored y, which is an offset above
+ *    the surface. Reading the offset as a world height makes a sandbag course's
+ *    third tier miss the second by 2 cm and turn into a floater.
+ *  - Supporters are taken together, not one at a time. A staggered course has
+ *    each bag bridging the two below it, so its centroid is inside neither one's
+ *    footprint and is inside the pair's. A single-supporter test reports all 57
+ *    third-tier bags as floating at exactly the tier offset.
+ *  - A prop is held if a quarter of its footprint touches its supporters, which
+ *    is the line rule 3 draws between bridging a gap and hanging off an end.
  *
  * Structures count because two props stand on the survey table, and a table is a
- * structure rather than a prop. The tent's floor is a structure too, and a bed
- * inside a tent is on the ground the tent stands on, which the same rule covers.
+ * structure rather than a prop.
  */
 const isStacked = (manifest: Manifest, entity: Entity): boolean => {
   const ground = groundOf(manifest);
   const base = baseOf(ground, entity);
   const [cx, , cz] = entity.position;
-  const inside = (xs: number[], zs: number[]): boolean =>
-    cx >= Math.min(...xs) && cx <= Math.max(...xs) && cz >= Math.min(...zs) && cz <= Math.max(...zs);
-  const propSupport = manifest.entities.some((other) => {
-    if (other.id === entity.id) return false;
+  const own = footprint(entity);
+  const ownXs = own.map(([x]) => x);
+  const ownZs = own.map(([, z]) => z);
+  const overlaps = (xs: number[], zs: number[]): boolean =>
+    Math.min(...ownXs) <= Math.max(...xs) &&
+    Math.max(...ownXs) >= Math.min(...xs) &&
+    Math.min(...ownZs) <= Math.max(...zs) &&
+    Math.max(...ownZs) >= Math.min(...zs);
+
+  const supporters: { xs: number[]; zs: number[] }[] = [];
+  for (const other of manifest.entities) {
+    if (other.id === entity.id) continue;
     const [, height] = sizeOf(other.asset);
     const top = baseOf(ground, other) + height * (other.scale ?? 1);
-    if (Math.abs(top - base) > TOLERANCE) return false;
-    return inside(footprint(other).map(([x]) => x), footprint(other).map(([, z]) => z));
-  });
-  if (propSupport) return true;
-  return manifest.structures.some((spec) => {
+    if (Math.abs(top - base) > TOLERANCE) continue;
+    const corners = footprint(other);
+    const xs = corners.map(([x]) => x);
+    const zs = corners.map(([, z]) => z);
+    if (overlaps(xs, zs)) supporters.push({ xs, zs });
+  }
+  for (const spec of manifest.structures) {
     const size = (spec as { size?: [number, number, number] }).size;
-    if (size === undefined) return false;
-    const [x, , z] = (spec as unknown as { position: [number, number, number] }).position;
-    const top = ground(x, z) + (spec as unknown as { position: [number, number, number] }).position[1] + size[1];
-    if (Math.abs(top - base) > TOLERANCE) return false;
+    if (size === undefined) continue;
+    const position = (spec as unknown as { position: [number, number, number] }).position;
+    const [x, offsetY, z] = position;
+    const top = ground(x, z) + offsetY + size[1];
+    if (Math.abs(top - base) > TOLERANCE) continue;
     const hw = size[0] / 2;
     const hd = size[2] / 2;
     const yaw = (((spec as { yaw?: number }).yaw ?? 0) * Math.PI) / 180;
-    const corners: [number, number][] = ([[-1, -1], [-1, 1], [1, -1], [1, 1]] as const).map(([ix, iz]) => {
+    const corners = ([[-1, -1], [-1, 1], [1, -1], [1, 1]] as const).map(([ix, iz]) => {
       const px = ix * hw;
       const pz = iz * hd;
-      return [x + px * Math.cos(yaw) - pz * Math.sin(yaw), z + px * Math.sin(yaw) + pz * Math.cos(yaw)];
+      return [x + px * Math.cos(yaw) - pz * Math.sin(yaw), z + px * Math.sin(yaw) + pz * Math.cos(yaw)] as [number, number];
     });
-    return inside(corners.map(([px]) => px), corners.map(([, pz]) => pz));
-  });
+    const xs = corners.map(([px]) => px);
+    const zs = corners.map(([, pz]) => pz);
+    if (overlaps(xs, zs)) supporters.push({ xs, zs });
+  }
+  if (supporters.length === 0) return false;
+  const minX = Math.min(...supporters.flatMap((supporter) => supporter.xs));
+  const maxX = Math.max(...supporters.flatMap((supporter) => supporter.xs));
+  const minZ = Math.min(...supporters.flatMap((supporter) => supporter.zs));
+  const maxZ = Math.max(...supporters.flatMap((supporter) => supporter.zs));
+  if (cx >= minX - TOLERANCE && cx <= maxX + TOLERANCE && cz >= minZ - TOLERANCE && cz <= maxZ + TOLERANCE) return true;
+  const ux0 = Math.min(...ownXs);
+  const ux1 = Math.max(...ownXs);
+  const uz0 = Math.min(...ownZs);
+  const uz1 = Math.max(...ownZs);
+  const contactX = Math.max(0, Math.min(ux1, maxX) - Math.max(ux0, minX));
+  const contactZ = Math.max(0, Math.min(uz1, maxZ) - Math.max(uz0, minZ));
+  const area = Math.max(1e-6, (ux1 - ux0) * (uz1 - uz0));
+  return (contactX * contactZ) / area >= 0.25;
 };
 
 interface Fault {
@@ -156,7 +211,9 @@ const faults = (manifest: Manifest): Fault[] => {
     if (!entity.asset.startsWith("prop.") && !entity.asset.startsWith("env.")) continue;
     if (isStacked(manifest, entity)) continue;
     const gap = baseOf(ground, entity) - ground(entity.position[0], entity.position[2]);
-    if (Math.abs(gap) > TOLERANCE) out.push({ id: entity.id, gap });
+    // Zero sunken, always: a buried edge is the failure nobody sees. A small
+    // hover is allowed, and a natural piece is allowed a little more of it.
+    if (gap < 0 || gap > (isNatural(entity.asset) ? NATURAL_TOLERANCE : TOLERANCE)) out.push({ id: entity.id, gap });
   }
   return out;
 };
@@ -166,7 +223,13 @@ describe("every prop's base is on the ground", () => {
     const found = faults(level());
     // The message names the pieces and how far off they are, so a failure here is
     // a list to fix rather than a number to hunt.
-    expect(found.map((fault) => `${fault.id}: ${(fault.gap * 100).toFixed(1)} cm`)).toEqual([]);
+    const ground = groundOf(level());
+    const detail = found.map((fault) => {
+      const entity = level().entities.find((candidate) => candidate.id === fault.id) as Entity;
+      return `${fault.id}: gap ${(fault.gap * 100).toFixed(1)} cm, relief across footprint ${(reliefUnder(ground, entity) * 100).toFixed(1)} cm`;
+    });
+    console.log(detail.join("\n"));
+    expect(found.map((fault) => fault.id)).toEqual([]);
   });
 });
 

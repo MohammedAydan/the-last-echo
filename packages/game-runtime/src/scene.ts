@@ -618,14 +618,24 @@ export const buildScene = (
     const yaw = (yawDegrees * Math.PI) / 180;
     const cos = Math.cos(yaw);
     const sin = Math.sin(yaw);
-    let low = centre;
+    // The highest point under the footprint, not the lowest.
+    //
+    // Resting on the lowest corner beds the piece into the trough, and a sunken
+    // edge is the failure nobody sees: half a scaffold under the ground reads as
+    // a scaffold. Resting on the highest corner leaves a small shadow line under
+    // the uphill edge, which is visible and cheap. The cost is that a piece on
+    // ground steeper than its own footprint can hover by the difference, so the
+    // level keeps those pieces off such ground: see `tests/unit/prop-grounding`.
+    let high = centre;
     for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
       const dx = sx * halfWidth;
       const dz = sz * halfDepth;
       const sample = heightAt(x + dx * cos + dz * sin, z - dx * sin + dz * cos);
-      if (sample < low && centre - sample <= FOOTPRINT_STEP) low = sample;
+      // A sample more than one step above the centre is not ground under the
+      // piece: it is the rim of the cut the piece stands beside.
+      if (sample > high && sample - centre <= FOOTPRINT_STEP) high = sample;
     }
-    return low;
+    return high;
   };
   // The haze dunes exist to hide the join between a procedural gradient and the
   // ground. With a real sky the horizon is the sky's own, and the unlit dunes
