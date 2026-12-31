@@ -1090,6 +1090,19 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   for (const entity of data.value.level.entities) {
     if (entity.asset.source === "file" && entity.asset.shadowCaster !== undefined) overrides.set(entity.id, entity.asset.shadowCaster);
   }
+  // The size the budget falls back to when a caster has no instance bound yet.
+  // The registry measured each asset's bounds from the shipped GLB's POSITION
+  // accessors, so this is a measurement of the file, not a guess; the placement's
+  // own scale is applied because the bound is in the asset's frame.
+  const extents = new Map<string, number>();
+  for (const entity of data.value.level.entities) {
+    if (entity.asset.source !== "file") continue;
+    const entry = data.value.registry.assets.find((candidate) => candidate.assetId === entity.asset.assetId);
+    const bounds = entry?.bounds;
+    if (bounds === undefined) continue;
+    const smallest = Math.min(bounds[0], bounds[1], bounds[2]) * entity.scale;
+    if (smallest > 0) extents.set(entity.id, smallest);
+  }
   const shadows = createShadowBudget({
     root: scene.root,
     camera: scene.camera,
@@ -1116,6 +1129,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     viewportHeight: app.graphicsDevice.height,
     fovDegrees: 60,
     overrides,
+    extents,
   });
   // The tier switch hands a tier the base's caster decision node by node; this
   // is the budget re-deciding afterwards, so the rule is not undone by the

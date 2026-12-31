@@ -24,7 +24,7 @@ import type { Entity } from "playcanvas";
  */
 export interface CasterMeasure {
   readonly extent: number;
-  readonly source: "instance" | "mesh" | "unmeasured";
+  readonly source: "instance" | "mesh" | "registry" | "unmeasured";
   /** The entity's parent name, so a part under a holder is visible as one. */
   readonly parent: string;
 }
@@ -71,6 +71,15 @@ export const createShadowBudget = (options: {
   readonly fovDegrees?: number;
   /** Per-object override, keyed by the id the entity was placed under. */
   readonly overrides?: ReadonlyMap<string, boolean>;
+  /**
+   * The asset's own size in metres, keyed by the id the entity was placed under.
+   *
+   * The registry measures it from the shipped GLB's POSITION accessors, so it is
+   * a measurement of the file rather than a guess. It is the fallback for a
+   * caster with no instance bound to give - a prop that has not been drawn yet
+   * has none - because failing open there keeps a caster nothing can see.
+   */
+  readonly extents?: ReadonlyMap<string, number>;
 }): ShadowBudget => {
   const limit = options.distance ?? 45;
   const minExtent = options.minExtent ?? 0.6;
@@ -94,6 +103,34 @@ export const createShadowBudget = (options: {
   // frame is read was re-enabled by something after the decision, and the two
   // lists together say which.
   const cleared: string[] = [];
+  // Casters that had neither an instance bound nor a registry size. They stay,
+  // because a guess is worse than a draw, and they are named so a fallback that
+  // did not reach them is visible instead of silent.
+  const unmeasured: string[] = [];
+  let lastUnmeasured = "";
+
+  // A caster is usually a mesh under the entity that placed it: the entity
+  // carries the level's id and the mesh carries the model's own name, so a
+  // lookup by the node's own name alone would miss every prop whose model names
+  // its meshes. Walk up to the placement instead - and through the `lod:`
+  // holder a tiered prop is moved under - so the registry size is found where it
+  // was keyed.
+  const extentFor = (entity: Entity): number | undefined => {
+    const extents = options.extents;
+    if (extents === undefined) return undefined;
+    let node: Entity | null = entity;
+    for (let depth = 0; node !== null && depth < 4; depth += 1) {
+      const name: string = node.name ?? "";
+      const direct = extents.get(name);
+      if (direct !== undefined) return direct;
+      if (name.startsWith("lod:")) {
+        const viaHolder = extents.get(name.slice(4));
+        if (viaHolder !== undefined) return viaHolder;
+      }
+      node = (node as unknown as { parent?: Entity | null }).parent ?? null;
+    }
+    return undefined;
+  };
 
   const remember = (entity: Entity & RenderNode): void => {
     if (!initial.has(entity)) initial.set(entity, entity.render?.castShadows === true);
@@ -103,9 +140,20 @@ export const createShadowBudget = (options: {
     const scope = globalThis as unknown as {
       __ECHO_CASTER_MEASURES__?: Record<string, CasterMeasure>;
       __ECHO_CASTER_CLEARED__?: string[];
+      __ECHO_CASTER_UNMEASURED__?: string[];
     };
     scope.__ECHO_CASTER_MEASURES__ = Object.fromEntries(measures);
     scope.__ECHO_CASTER_CLEARED__ = [...cleared];
+    scope.__ECHO_CASTER_UNMEASURED__ = [...unmeasured];
+    const key = [...unmeasured].sort().join("|");
+    if (key !== lastUnmeasured) {
+      lastUnmeasured = key;
+      if (unmeasured.length > 0) {
+        console.warn(
+          `shadow budget: ${unmeasured.length} caster(s) have no instance bound and no registry size, so they cast unmeasured: ${key}`,
+        );
+      }
+    }
   };
 
   return {
@@ -117,6 +165,7 @@ export const createShadowBudget = (options: {
       }
       measures.clear();
       cleared.length = 0;
+      unmeasured.length = 0;
       const camera = options.camera.getPosition();
       casting = 0;
       options.root.forEach((node) => {
@@ -175,6 +224,17 @@ export const createShadowBudget = (options: {
               }
             }
           }
+          // The registry's own bounds are a measurement of the file, and this
+          // entity was placed from that asset, so they are the size it has when
+          // nothing else can say. The instance AABB is the better number when it
+          // exists; this is what stops the rule failing open when it does not.
+          if (source === "unmeasured") {
+            const registered = extentFor(entity);
+            if (registered !== undefined && registered > 0) {
+              extent = registered;
+              source = "registry";
+            }
+          }
           if (source !== "unmeasured") {
             measures.set(entity.name ?? "unnamed", {
               extent,
@@ -182,8 +242,11 @@ export const createShadowBudget = (options: {
               parent: (entity as unknown as { parent?: { name?: string } }).parent?.name ?? "",
             });
           }
-          // Nothing measurable: keep the caster rather than guess it away.
-          if (source !== "unmeasured") {
+          // Nothing measurable at all: keep the caster rather than guess it
+          // away, and name it so a fallback that did not reach it shows.
+          if (source === "unmeasured") {
+            unmeasured.push(entity.name ?? "unnamed");
+          } else {
             const metres = Math.sqrt(distanceSquared);
             // The part's own size, in screen pixels, at the distance it is drawn
             // from. This is the half of the rule that distance can answer: a
