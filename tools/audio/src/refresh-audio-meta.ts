@@ -8,7 +8,7 @@
  *
  * Run: pnpm audio:refresh
  */
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { AUDIO_EVENTS } from "@echo/shared-contracts";
@@ -68,21 +68,28 @@ const PEAK_CEILING_DBFS = -0.5;
  */
 const levels = (path: string): { rmsDb: number; peakDb: number } => {
   const raw = resolve(REPO_ROOT, "assets/runtime/audio/.levels.raw");
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "s16le", raw]);
-  const buffer = readFileSync(raw);
-  let sum = 0;
-  let peak = 0;
-  const count = buffer.length / 2;
-  for (let index = 0; index < count; index += 1) {
-    const sample = buffer.readInt16LE(index * 2) / 32768;
-    sum += sample * sample;
-    const magnitude = Math.abs(sample);
-    if (magnitude > peak) peak = magnitude;
+  try {
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "s16le", raw]);
+    const buffer = readFileSync(raw);
+    let sum = 0;
+    let peak = 0;
+    const count = buffer.length / 2;
+    for (let index = 0; index < count; index += 1) {
+      const sample = buffer.readInt16LE(index * 2) / 32768;
+      sum += sample * sample;
+      const magnitude = Math.abs(sample);
+      if (magnitude > peak) peak = magnitude;
+    }
+    return {
+      rmsDb: Number((20 * Math.log10(Math.sqrt(sum / Math.max(count, 1)) || 1e-12)).toFixed(2)),
+      peakDb: Number((20 * Math.log10(peak || 1e-12)).toFixed(2)),
+    };
+  } finally {
+    // The decode lands next to the files that ship, and a scratch file left
+    // there is a file the runtime allowlist counts: one run of this tool was
+    // enough to make check:runtime-allowlist report 848 on disk against 847.
+    if (existsSync(raw)) unlinkSync(raw);
   }
-  return {
-    rmsDb: Number((20 * Math.log10(Math.sqrt(sum / Math.max(count, 1)) || 1e-12)).toFixed(2)),
-    peakDb: Number((20 * Math.log10(peak || 1e-12)).toFixed(2)),
-  };
 };
 
 const measure = (path: string): { bytes: number; durationSec: number; channels: number; codec: string } => {
