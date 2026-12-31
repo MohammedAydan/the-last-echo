@@ -309,10 +309,31 @@ export const buildScene = (
     // its own brightness instead of becoming a flat white disc.
     const SKY_EXPOSURE = 0.2;
     app.scene.skyboxIntensity = intensity * skyTextures.exposure * SKY_EXPOSURE;
+    // What a frame needs to tell a black sky from a dark ground, recorded
+    // together because they are one question. A frame with the sky at zero and
+    // the ground lit says the skybox is black while the atlas still works - and
+    // those two are built from different bytes in `loadSkyTextures`: the skybox
+    // from the folded, highlight-clamped composition, the atlas from the
+    // unfolded prepared source. So the fields below separate the three ways
+    // this can go wrong: no skybox at all, a skybox drawn at zero intensity
+    // (`exposure`), and a skybox whose folded bytes came out black
+    // (`__ECHO_SKY_FOLD__.peakAfter` in boot.ts).
+    //
+    // `ambient` is deliberately not here: `StandardMaterial` picks its ambient
+    // source in `updateLightingOptions` (AMBIENTSH, then ENVALATLAS, then
+    // CONSTANT), and `scene.ambientLight` is only read under CONSTANT. On a
+    // level whose materials reflect the atlas it never reaches the shader, so
+    // recording it would be recording a number nothing uses. See
+    // `docs/ATLAS_PROBE.md`.
+    const skyboxPresent = app.scene.skybox !== null && app.scene.skybox !== undefined;
+    const atlasPresent = app.scene.envAtlas !== null && app.scene.envAtlas !== undefined;
     (globalThis as { __ECHO_SKY__?: unknown }).__ECHO_SKY__ = {
       exposure: skyTextures.exposure,
       intensity,
       skyboxIntensity: app.scene.skyboxIntensity,
+      skyExposure: SKY_EXPOSURE,
+      skybox: skyboxPresent ? "present" : "null",
+      envAtlas: atlasPresent ? "present" : "null",
     };
     // An environment atlas lights every surface on its own, so the flat ambient
     // term the procedural sky needed would now be a second sky: it washes the
