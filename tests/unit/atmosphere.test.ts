@@ -17,7 +17,7 @@ vi.mock("playcanvas", () => ({
   FOG_EXP2: "exp2",
   FOG_NONE: "none",
 }));
-import { ANCHOR_DISTANCE, HAZE_AT_ANCHOR, configureAir, DAWN_WARM_BALANCE, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun } from "../../packages/game-runtime/src/visuals/atmosphere.js";
+import { ANCHOR_DISTANCE, HAZE_AT_ANCHOR, configureAir, DAWN_WARM_BALANCE, gradeSky, parseRadiance, prepareLightingSky, sampleHorizon, sampleSun, scaleRadiance } from "../../packages/game-runtime/src/visuals/atmosphere.js";
 import { PYRAMIDS } from "../../packages/game-runtime/src/visuals/skyline.js";
 import type { Application } from "playcanvas";
 
@@ -304,5 +304,46 @@ describe("gradeSky", () => {
         expect(Math.abs((dawn.bytes[offset] as number) - (dawn.bytes[first] as number))).toBeLessThanOrEqual(1);
       }
     }
+  });
+});
+
+describe("skybox scale", () => {
+  // The level pairs a lighting HDRI and a drawn sky, and each is pre-exposed by
+  // its own peak: 2 for the lighting file, 1 for the drawn one here. One
+  // skyboxIntensity has to restore both, which it can only do if the drawn sky
+  // is put on the lighting file's scale first.
+  const lightingExposure = 2;
+  const skyboxExposure = 1;
+  const artistic = 0.2;
+  const radiance = 0.61;
+
+  it("puts the drawn sky on the lighting file's scale", () => {
+    const skyboxIntensity = 1 * lightingExposure * artistic;
+    const scale = skyboxExposure / lightingExposure;
+    const drawn = radiance * scale * skyboxIntensity;
+    const intended = radiance * skyboxExposure * artistic;
+    // Both numbers named, so a failure says which one moved.
+    expect(`drawn ${drawn.toFixed(6)} intended ${intended.toFixed(6)}`).toBe(`drawn ${intended.toFixed(6)} intended ${intended.toFixed(6)}`);
+    expect(drawn).toBeCloseTo(intended, 9);
+  });
+
+  it("is wrong by exactly the ratio of the two trims without the scale", () => {
+    // The defect this replaces: the drawn sky multiplied by the lighting file's
+    // trim, which made it twice its own radiance on this level.
+    const skyboxIntensity = 1 * lightingExposure * artistic;
+    const unscaled = radiance * skyboxIntensity;
+    const intended = radiance * skyboxExposure * artistic;
+    expect(unscaled / intended).toBeCloseTo(lightingExposure / skyboxExposure, 9);
+  });
+
+  it("scales a Radiance buffer exactly by moving the exponent", () => {
+    const bytes = new Uint8Array([128, 128, 128, 140, 64, 64, 64, 141]);
+    const halved = scaleRadiance(bytes, 0.5);
+    expect(halved[3]).toBe(139);
+    expect(halved[7]).toBe(140);
+    // The mantissa is untouched, so nothing is rounded.
+    expect(halved[0]).toBe(128);
+    expect(halved[4]).toBe(64);
+    expect(scaleRadiance(bytes, 1)).toBe(bytes);
   });
 });

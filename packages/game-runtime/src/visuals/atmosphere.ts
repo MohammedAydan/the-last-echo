@@ -791,6 +791,40 @@ const hashUnit = (index: number): number => {
   return (n >>> 0) / 4294967296;
 };
 
+/**
+ * A Radiance buffer scaled by a power of two, exactly, by moving the exponent.
+ *
+ * The skybox and the file that lights the scene are two different files and are
+ * pre-exposed by two different factors, because each is trimmed by its own peak.
+ * One `skyboxIntensity` then has to restore both, which it can only do if both
+ * are on the same scale first. Moving the exponent is exact where multiplying
+ * the mantissa would round, and both trims are powers of two by construction.
+ */
+export const scaleRadiance = (source: Uint8Array, scale: number): Uint8Array => {
+  if (scale === 1) return source;
+  const bytes = new Uint8Array(source.length);
+  bytes.set(source);
+  const stops = Math.log2(scale);
+  const whole = Math.round(stops);
+  if (Math.abs(stops - whole) > 1e-6) {
+    // Not a power of two: fall back to the mantissa, which costs precision but
+    // is still better than silently applying the wrong factor.
+    for (let offset = 0; offset < bytes.length; offset += 4) {
+      if (bytes[offset + 3] === 0) continue;
+      for (let channel = 0; channel < 3; channel += 1) {
+        bytes[offset + channel] = Math.max(0, Math.min(255, Math.round((bytes[offset + channel] as number) * scale)));
+      }
+    }
+    return bytes;
+  }
+  for (let offset = 3; offset < bytes.length; offset += 4) {
+    if (bytes[offset] === 0) continue;
+    const exponent = (bytes[offset] as number) + whole;
+    bytes[offset] = exponent > 0 ? Math.min(255, exponent) : 0;
+  }
+  return bytes;
+};
+
 export const compressSkyHighlights = (source: Uint8Array, width: number, height: number): SkyCompression => {
   const count = width * height;
   const decode = (offset: number): [number, number, number] => {

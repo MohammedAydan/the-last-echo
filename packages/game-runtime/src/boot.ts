@@ -19,7 +19,7 @@ import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
-import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, parseRadianceRgbe, prepareLightingSky, sampleHorizon, sampleSun, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
+import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, parseRadianceRgbe, prepareLightingSky, sampleHorizon, sampleSun, scaleRadiance, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG, SUN_SHADOW_DISTANCE, sunDirection } from "./visuals/site.js";
 import { createAudioRuntime, type AudioRuntime } from "./audio-runtime.js";
 import { createRecorderRuntime, type RecorderRuntime } from "./recorder-runtime.js";
@@ -682,8 +682,19 @@ const loadSkyTextures = async (
   // 8.3, which is why its glow arrives with no falloff at all. Folded in before
   // the bake, monotonically, so the shape survives and the level is left to
   // skyboxIntensity.
-  const folded = skyboxPre.bytes.length === skyboxPre.width * skyboxPre.height * 4
-    ? compressSkyHighlights(skyboxPre.bytes, skyboxPre.width, skyboxPre.height)
+  // One intensity, two files. The skybox and the lighting file are trimmed by
+  // their own peaks, so they arrive on two different scales; putting the drawn
+  // sky on the lighting file's scale here means the single `skyboxIntensity`
+  // restores both, instead of restoring one and doubling the other.
+  const skyboxScale = pre.exposure === 0 ? 1 : skyboxPre.exposure / pre.exposure;
+  const skyboxBytes = skyboxPre === pre ? skyboxPre.bytes : scaleRadiance(skyboxPre.bytes, skyboxScale);
+  (globalThis as { __ECHO_SKY_SCALE__?: unknown }).__ECHO_SKY_SCALE__ = {
+    skyboxExposure: skyboxPre.exposure,
+    lightingExposure: pre.exposure,
+    scale: skyboxScale,
+  };
+  const folded = skyboxBytes.length === skyboxPre.width * skyboxPre.height * 4
+    ? compressSkyHighlights(skyboxBytes, skyboxPre.width, skyboxPre.height)
     : null;
   // The sun goes into the sky rather than in front of it: a disc with limb
   // darkening and a continuous aureole, baked before the cubemap exists, so the
