@@ -76,6 +76,78 @@ export const UNWIRED_SURFACES: Readonly<Partial<Record<SurfaceType, string>>> = 
   debris: "the audio vocabulary has it; the ground kinds and the colliders do not",
 };
 
+/**
+ * Recordings kept as raw source that no event plays, and why.
+ *
+ * The source is not the take. A derived file can fail - cut too hard, the wrong
+ * length for the surface it belongs to - without the recording being wrong, and
+ * deleting the source because one cut of it failed throws away the only thing a
+ * different cut could use. These four are 370 ms gravel steps that lost their
+ * crunch when cut to a 262 ms surface: measured, 8 to 24 per cent of their
+ * energy and 2600 Hz down to 1286. They stay in assets/source/audio/, out of
+ * the registry and out of the bundle, until someone cuts them again or records
+ * a shorter take.
+ *
+ * The key is the source file's name without its extension.
+ */
+export const REJECTED_TAKES: Readonly<Record<string, string>> = {
+  step_gravel_v1: "370 ms gravel step; trimmed to 262 ms it lost its crunch (1518 Hz to 840, 88 per cent of its energy)",
+  step_gravel_v2: "370 ms gravel step; trimmed to 262 ms it lost its crunch (2600 Hz to 1286, 76 per cent of its energy)",
+  step_gravel_v3: "370 ms gravel step; trimmed to 262 ms it dulled (2046 Hz to 1057, 92 per cent of its energy)",
+  step_gravel_v4: "370 ms gravel step; trimmed to 262 ms it lost its crunch (2392 Hz to 1922, 80 per cent of its energy)",
+};
+
+/**
+ * The surfaces a foot can land on, what each one sounds like, and how fast the
+ * player has to be going for the run takes to take over.
+ *
+ * Two kinds of number sit here and they are labelled because they are not the
+ * same kind of thing:
+ *
+ * - `measured` is what the shipped takes actually are. Duration is the median
+ *   walk take as the registry records it, which `audio:refresh` measures from
+ *   the file, and a test holds the row to it; centroid and attack were measured
+ *   once by decoding every take and running an FFT (2026-12-31, the run that
+ *   also found the gravel takes too long for their surface). They describe the
+ *   recordings, not a preference.
+ * - `strideScale` and `switchSpeed` are CHOSEN. The scale is the cadence a
+ *   surface takes; the switch speed is where the run takes start, and it comes
+ *   from RUN_NOISE in the audio system rather than being a second threshold.
+ *
+ * The point of the table is that a surface's character is written down where
+ * the code can be read against it. A surface whose takes do not match its row -
+ * a stone step that measures like sand - is a take to look at, not a table to
+ * edit.
+ */
+export interface FootstepSurfaceRow {
+  /** The catalog event the surface plays. */
+  readonly eventId: string;
+  /** Median of the shipped walk takes, in milliseconds. */
+  readonly measured: { readonly durationMs: number; readonly centroidHz: number; readonly attackMs: number };
+  /** Cadence relative to the gait's stride. CHOSEN, see SURFACE_STRIDE_SCALE. */
+  readonly strideScale: number;
+}
+
+export const FOOTSTEP_SURFACES: Readonly<Record<string, FootstepSurfaceRow>> = {
+  sand: { eventId: "audio.step.sand", measured: { durationMs: 299, centroidHz: 2544, attackMs: 60 }, strideScale: 1.08 },
+  gravel: { eventId: "audio.step.gravel", measured: { durationMs: 249, centroidHz: 4708, attackMs: 87 }, strideScale: 0.95 },
+  stone: { eventId: "audio.step.stone", measured: { durationMs: 257, centroidHz: 4957, attackMs: 3.9 }, strideScale: 0.97 },
+  wood: { eventId: "audio.step.wood", measured: { durationMs: 281, centroidHz: 2565, attackMs: 9.3 }, strideScale: 1.02 },
+  metal: { eventId: "audio.step.metal", measured: { durationMs: 176, centroidHz: 2592, attackMs: 1.6 }, strideScale: 0.93 },
+  rubble: { eventId: "audio.step.rubble", measured: { durationMs: 290, centroidHz: 2390, attackMs: 22.8 }, strideScale: 1.05 },
+};
+
+/**
+ * The speed at which the run takes take over, in metres per second.
+ *
+ * Derived, not typed: the audio system switches gait at RUN_NOISE against a
+ * noise of speed / 4.4, so 0.75 of that is 3.3 m/s. A walk is 2.6 and a jog is
+ * 4.4, so the switch sits between them with room on both sides - the failure it
+ * prevents is a walking player being served a running footfall, which is what
+ * happened when the pool was picked from without partitioning it first.
+ */
+export const RUN_TAKE_SPEED = 0.75 * 4.4;
+
 export const footstepEvent = (surface: SurfaceType): AudioEventId => `audio.step.${surface}` as AudioEventId;
 
 /** Noise the Listener can hear, 0..1. Running is loud; crouching is not. */

@@ -101,6 +101,49 @@ export interface StepOptions {
   readonly blend?: { readonly surface: SurfaceType; readonly weight: number };
 }
 
+export interface FootstepChoice {
+  readonly eventId: AudioEventId;
+  readonly assetId: AssetId;
+  readonly gait: "walk" | "run";
+  readonly poolSize: number;
+  readonly seed: number;
+}
+
+/**
+ * Which take a step gets, and why.
+ *
+ * The choice is a hash of where the foot landed and which step of the walk it
+ * is, not of the frame: the same step at the same place picks the same take, so
+ * a footfall does not flicker between recordings while the player stands still
+ * against a wall. It is partitioned by gait first, because a pool holds walk,
+ * run and stopping takes side by side and a walking player used to be served a
+ * running footfall.
+ *
+ * Exported so the table of surfaces can be tested against the selector rather
+ * than against a second copy of the rule.
+ */
+export const chooseFootstepTake = (options: {
+  readonly surface: SurfaceType;
+  readonly noise: number;
+  readonly position: Vec3;
+  readonly strideIndex: number;
+  readonly seedOffset?: number;
+}): FootstepChoice | null => {
+  const eventId = footstepEventId(options.surface);
+  const definition = audioEventDefinition(eventId);
+  if (definition === undefined || definition.variants.length === 0) return null;
+  const gait = options.noise >= RUN_NOISE ? "run" : "walk";
+  const pool = variantsForGait(definition.variants, gait);
+  const seed = stepSeed(options.position, options.strideIndex) + (options.seedOffset ?? 0);
+  return {
+    eventId,
+    assetId: pool[variantIndex(seed, pool.length)] as AssetId,
+    gait,
+    poolSize: pool.length,
+    seed,
+  };
+};
+
 /** One surface's take for this step, scaled by its share of the crossfade. */
 const resolveTake = (
   options: StepOptions,
@@ -120,19 +163,20 @@ const resolveTake = (
   const attenuation = distanceGain(distance, { maxDistance: definition.maxDistance });
   if (attenuation <= 0) return null;
 
-  // The pool holds walk takes, run takes and a stopping scrape side by side, and
-  // the variant used to be picked from all of them by position hash: a walking
-  // player could be served a running footfall. Partition first, then pick.
-  const gait = options.noise >= RUN_NOISE ? "run" : "walk";
-  const pool = variantsForGait(definition.variants, gait);
-  const seed = stepSeed(options.position, options.strideIndex) + seedOffset;
-  const assetId = pool[variantIndex(seed, pool.length)] as AssetId;
-  const jitter = ((seed % 200) / 100 - 1) * definition.pitchJitterCents;
+  const choice = chooseFootstepTake({
+    surface,
+    noise: options.noise,
+    position: options.position,
+    strideIndex: options.strideIndex,
+    seedOffset,
+  });
+  if (choice === null) return null;
+  const jitter = ((choice.seed % 200) / 100 - 1) * definition.pitchJitterCents;
 
   return {
     eventId,
     definition,
-    assetId,
+    assetId: choice.assetId,
     gainDb: definition.gainDb + 20 * Math.log10(Math.max(0.05, options.noise)) + 20 * Math.log10(attenuation) + 20 * Math.log10(Math.max(0.001, share)),
     pitchCents: jitter,
   };
