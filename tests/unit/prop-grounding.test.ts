@@ -95,14 +95,20 @@ const meetsOnAPoint = (asset: string): boolean => POINT_CONTACT.test(asset);
  *
  * They are the reason the contact test is not the flat-base test wearing a
  * different name: `env.rock.namaqualand_boulder_02` reaches down at a point
- * 0.75 m from its own centre, so the ground under *that point* is the ground the
+ * 0.84 m from its own centre, so the ground under *that point* is the ground the
  * rock touches, and the ground under the footprint's centre is not.
+ *
+ * World space, not the raw POSITION accessor: every one of these GLBs carries a
+ * node transform, so the raw vertices sit at y = -0.059 for a boulder whose mesh
+ * actually rests at y = 0.000. Read the raw stream and every asset in the library
+ * looks half-buried - the first pass at this measured a crowbar 29.6 cm under the
+ * ground and both ladders 1.10 m under it, and all three were exactly on it.
  */
 const LOWEST_VERTEX: Readonly<Record<string, readonly [number, number, number]>> = {
-  "env.rock.namaqualand_boulder_02": [-0.751, -0.059, -0.445],
-  "env.rock.namaqualand_boulder_04": [0.866, -0.029, 0.510],
-  "env.wood.dead_trunk": [-0.059, -0.028, -0.013],
-  "env.boulder.desert": [0.450, -0.041, 0.183],
+  "env.rock.namaqualand_boulder_02": [-0.837, 0, -0.453],
+  "env.rock.namaqualand_boulder_04": [0.944, 0, 0.297],
+  "env.wood.dead_trunk": [-0.045, 0, 0.019],
+  "env.boulder.desert": [0.460, 0, 0.179],
 };
 
 /** How far a contact point may be buried, and how far it may stand off. */
@@ -309,7 +315,9 @@ describe("a piece that meets the ground on a point", () => {
       report.push(`${entity.id}: ${(gap * 100).toFixed(1)} cm`);
       // Buried is allowed up to a hand's width for a natural piece - a boulder
       // sits in the ground - and standing off it is not.
-      expect(gap).toBeLessThanOrEqual(CONTACT_HOVER);
+      // The one written exception applies here too: the ridge boulder has no
+      // calmer spot, and a rule with one exception should not grow a second.
+      expect(gap).toBeLessThanOrEqual(isRidgeBoulder(entity.asset) ? RIDGE_TOLERANCE : CONTACT_HOVER);
       expect(gap).toBeGreaterThanOrEqual(-CONTACT_BURIED);
     }
     console.log(report.join("\n"));
