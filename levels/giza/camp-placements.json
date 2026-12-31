@@ -47,9 +47,9 @@
       "library": "crate_period",
       "asset": "prop.crate.wooden_01",
       "position": [
-        -3.1,
+        -2.91,
         0,
-        13.7
+        13.24
       ],
       "yaw": 21,
       "scale": 1,
@@ -60,9 +60,9 @@
       "library": "crate_wooden_01",
       "asset": "prop.crate.wooden_01",
       "position": [
-        -4.0,
+        -4.38,
         0,
-        14.1
+        13.18
       ],
       "yaw": 48,
       "scale": 1,
@@ -73,9 +73,9 @@
       "library": "crate_wooden_02",
       "asset": "prop.crate.wooden_02",
       "position": [
-        -3.6,
-        0.42,
-        13.85
+        -3.98,
+        0.35,
+        12.93
       ],
       "yaw": 9,
       "scale": 1,
@@ -86,9 +86,9 @@
       "library": "barrel_wooden",
       "asset": "prop.barrel.wooden_01",
       "position": [
-        -4.9,
+        -4.62,
         0,
-        14.5
+        15.41
       ],
       "yaw": 0,
       "scale": 1,
@@ -125,7 +125,7 @@
       "library": "basket",
       "asset": "prop.basket.woven_01",
       "position": [
-        -1.0,
+        -1,
         0,
         12.9
       ],
@@ -296,7 +296,7 @@
       "position": [
         13.6,
         0,
-        9.0
+        9
       ],
       "yaw": 68,
       "scale": 1,
@@ -516,8 +516,8 @@
       "asset": "prop.artifact.osiris_01",
       "position": [
         -10.9,
-        1.0,
-        14.0
+        1,
+        14
       ],
       "yaw": 12,
       "scale": 1,
@@ -529,7 +529,7 @@
       "asset": "prop.artifact.harpocrates_01",
       "position": [
         -10.6,
-        1.0,
+        1,
         14.2
       ],
       "yaw": -8,
@@ -542,7 +542,7 @@
       "asset": "prop.artifact.horus_01",
       "position": [
         -10.25,
-        1.0,
+        1,
         14.35
       ],
       "yaw": 30,
@@ -555,7 +555,7 @@
       "asset": "prop.artifact.thoth_01",
       "position": [
         -9.9,
-        1.0,
+        1,
         14.1
       ],
       "yaw": -18,
@@ -632,9 +632,9 @@
       "library": "Vessel_01",
       "asset": "prop.vessel.vase_01",
       "position": [
-        -1.24,
+        -1.06,
         0,
-        13.18
+        13.36
       ],
       "yaw": 73,
       "scale": 1,
@@ -671,9 +671,9 @@
       "library": "Rope_01",
       "asset": "prop.rope.coil_01",
       "position": [
-        -11.62,
+        -11.33,
         0,
-        8.92
+        9.61
       ],
       "yaw": 37,
       "scale": 1,

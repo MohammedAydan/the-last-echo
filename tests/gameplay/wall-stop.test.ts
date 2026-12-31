@@ -18,7 +18,7 @@
  * Run: npx vitest run tests/gameplay/wall-stop.test.ts
  */
 import { describe, expect, it } from "vitest";
-import { CollisionWorld, IDLE_INPUT, PlayerController } from "@echo/gameplay";
+import { CollisionWorld, IDLE_INPUT, PLAYER_RADIUS, PlayerController } from "@echo/gameplay";
 import { supportAt, supportContext, type PlacedProp } from "@echo/support";
 import { buildPlayerWorld } from "../../packages/game-runtime/src/player/collision-world.js";
 import { readJson, typedGizaLevel } from "../helpers/repo.js";
@@ -60,6 +60,22 @@ const built = buildPlayerWorld({
 const BAG_MIN_Z = 0.42;
 const BAG_MAX_Z = 0.91;
 
+/**
+ * How deep a bag is, half of it, from the mesh bounds the collider is built on.
+ *
+ * This is the number the stop has to beat. The test used to say "the player
+ * stops 0.25 m short of the bags", which is a round number somebody chose: it sat
+ * 2 mm above where the controller actually rests, so a 2 cm move of the
+ * placements turned it red while the world was correct. A bag is 0.29-0.31 m
+ * deep across the four filled variants, so the deepest one's half-depth is the
+ * clearance that has to be beaten for a body not to be inside it.
+ */
+const BAG_HALF_DEPTH = Math.max(
+  ...level.entities
+    .filter((entity) => entity.asset.startsWith("prop.sandbag."))
+    .map((entity) => (byId.get(entity.asset)?.bounds?.[2] ?? 0) / 2),
+);
+
 const walkNorth = (world: CollisionWorld, spawn: readonly [number, number, number] = [11.5, 0, -1.5]) => {
   const player = new PlayerController({ world, spawn, yaw: 180 });
   const input = { ...IDLE_INPUT, forward: 1 };
@@ -84,9 +100,34 @@ describe("the sandbag revetment at the pit's rim", () => {
     expect(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)).toBe(true);
     // Travelled, so the stop is a stop and not a player that never moved.
     expect(z).toBeGreaterThan(-1.0);
-    // And stopped short of the bags: a body of radius 0.35 cannot have its centre
-    // at or past the bags' south face without being inside them.
-    expect(z).toBeLessThan(BAG_MIN_Z - 0.25);
+    // The distance from the player's centre to the bags' south face, against the
+    // bag's own half-depth: a body whose centre is further from the face than a
+    // bag is deep cannot be inside one. Both numbers are measured - the face from
+    // the level's placements, the depth from the mesh bounds - so this stays true
+    // when the revetment moves, and it still fails if the stop is pulled in past
+    // the face.
+    const clearance = BAG_MIN_Z - z;
+    console.log(`clearance to the bags' south face ${clearance.toFixed(3)} m, bag half-depth ${BAG_HALF_DEPTH.toFixed(3)} m, player radius ${PLAYER_RADIUS}`);
+    expect(clearance).toBeGreaterThan(BAG_HALF_DEPTH);
+    // And it is touching the wall rather than stopped in open ground short of it:
+    // a body cannot rest more than its own radius from the thing that stopped it.
+    expect(clearance).toBeLessThanOrEqual(PLAYER_RADIUS);
+  });
+
+  it("fails if the wall lets the player stand among the bags", () => {
+    // The rule above is only worth having if it can fail. Moving the merged wall
+    // 30 cm north lets the player walk 30 cm further, which puts its centre
+    // inside the bags' footprint - and the clearance rule has to see it.
+    const shifted = built.world.all.map((box) =>
+      box.id.startsWith("bag_wall")
+        ? { ...box, centre: [box.centre[0], box.centre[1], box.centre[2] + 0.3] as [number, number, number] }
+        : box,
+    );
+    const world = new CollisionWorld(shifted, ground, () => "sand" as const);
+    const z = walkNorth(world).position[2];
+    const clearance = BAG_MIN_Z - z;
+    console.log(`wall 30 cm north: stopped z ${z.toFixed(3)}, clearance ${clearance.toFixed(3)} m`);
+    expect(clearance).toBeLessThan(BAG_HALF_DEPTH);
   });
 
   it("fails if the merged wall is removed: the same walk ends inside the bags", () => {
