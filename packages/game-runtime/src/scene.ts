@@ -8,7 +8,7 @@
  * a level can be walked before its content exists without pretending it is
  * there.
  */
-import { Asset, BLEND_NORMAL, CameraFrame, Color, Entity, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application, type Material, type MeshInstance } from "playcanvas";
+import { Asset, BLEND_NORMAL, CameraFrame, Color, Entity, LAYERID_SKYBOX, SSAOTYPE_LIGHTING, StandardMaterial, TONEMAP_ACES, Vec2, type Application, type Material, type MeshInstance } from "playcanvas";
 
 /**
  * `TONEMAP_NONE` from PlayCanvas 2.25.0, where it is declared in the engine's
@@ -1248,6 +1248,27 @@ export const buildScene = (
     const framedPass = (frame as unknown as { renderPassCamera?: ReturnType<typeof frame.createRenderPass> })
       .renderPassCamera;
     cameraComponent.framePasses = [framedPass ?? frame.createRenderPass()];
+  }
+
+  // What the scene got, in the same record the load wrote. "The load says
+  // loaded and the scene has no skybox" cannot both be true, and the record
+  // alone cannot say which is wrong: a skybox that is present but drawn at
+  // intensity 0, or sitting on a layer this camera does not render, is a
+  // different fault from a branch that never ran. So the scene reports itself,
+  // into the load's own record, and the two answers arrive in one line.
+  {
+    const record = (globalThis as { __ECHO_SKY_LOAD__?: Record<string, unknown> }).__ECHO_SKY_LOAD__ ?? {};
+    const skyboxLayer = app.scene.layers.getLayerById(LAYERID_SKYBOX);
+    (globalThis as { __ECHO_SKY_LOAD__?: unknown }).__ECHO_SKY_LOAD__ = {
+      ...record,
+      branch: skyTextures === null ? "procedural" : "sky-textures",
+      skybox: app.scene.skybox === null ? "null" : "present",
+      skyboxIntensity: app.scene.skyboxIntensity,
+      envAtlas: app.scene.envAtlas === null ? "null" : "present",
+      skyboxLayer: skyboxLayer?.id ?? "none",
+      skyboxLayerEnabled: skyboxLayer?.enabled ?? "none",
+      cameraLayers: camera.camera?.layers?.join(",") ?? "none",
+    };
   }
 
   return {

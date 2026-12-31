@@ -42,18 +42,20 @@
         var sky = window.__ECHO_SKY__ || {};
         var fold = window.__ECHO_SKY_FOLD__ || {};
         var skybox = sky.skyboxIntensity === undefined ? "missing" : String(sky.skyboxIntensity);
-        say("SKY skyboxIntensity=" + skybox + " skybox=" + (window.__ECHO_SKY__ ? "present" : "null"));
-        say("FOLD peakBefore=" + String(fold.peakBefore) + " peakAfter=" + String(fold.peakAfter));
-        say("ENVATLAS " + (sky.envAtlas === undefined ? "unreported" : sky.envAtlas));
+        say("SKY global=" + (window.__ECHO_SKY__ ? "present" : "null") + " intensity=" + skybox);
+        say("PRE " + String(fold.preWidth) + "x" + String(fold.preHeight) + " bytes=" + String(fold.preBytes) +
+          " max=" + String(fold.preMax) + " nz=" + String(fold.preNonZero) + " exp=" + String(fold.exposure) +
+          " folded=" + String(fold.folded) + " peak=" + String(fold.peakBefore) + "/" + String(fold.peakAfter));
         var load = window.__ECHO_SKY_LOAD__;
         if (load === undefined) {
           say("SKYLOAD unreported");
         } else {
-          var parts = [];
-          for (var key in load) {
-            if (Object.prototype.hasOwnProperty.call(load, key)) parts.push(key + "=" + String(load[key]));
-          }
-          say("SKYLOAD " + parts.join(" "));
+          say("LOAD exit=" + String(load.exit) + " asset=" + String(load.skyAsset) + " res=" + String(load.resource) +
+            " " + String(load.width) + "x" + String(load.height));
+          say("DRAW branch=" + String(load.branch) + " skybox=" + String(load.skybox) + " int=" + String(load.skyboxIntensity) +
+            " atlas=" + String(load.envAtlas));
+          say("CAMERA layers=" + String(load.cameraLayers) + " skyboxLayer=" + String(load.skyboxLayer) +
+            " enabled=" + String(load.skyboxLayerEnabled));
         }
       }, 1500);
     }

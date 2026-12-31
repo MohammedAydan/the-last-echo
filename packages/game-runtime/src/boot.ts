@@ -636,9 +636,31 @@ const loadSkyTextures = async (
   // of the frame, so its texel pitch is a screen-space artefact. 512 halves
   // that to 2.8 pixels for 6 MB of VRAM.
   const skybox = EnvLighting.generateSkyboxCubemap(skyboxTexture ?? skyboxPre.texture, 512);
-  (globalThis as { __ECHO_SKY_FOLD__?: unknown }).__ECHO_SKY_FOLD__ = folded === null
-    ? null
-    : { peakBefore: folded.peakBefore, peakAfter: folded.peakAfter, aboveOne: folded.aboveOne };
+  // What the pre-exposure actually handed on, because "the fold saw nothing"
+  // and "the fold was never reached" are the same two zeros on a photograph
+  // otherwise. `preMax` is the largest byte in the copied level: a sky whose
+  // bytes are all zero draws black whatever the intensity is, and a level that
+  // could not be locked at all arrives as zero bytes, which is a third thing
+  // again.
+  let preMax = 0;
+  let preNonZero = 0;
+  for (let index = 0; index < skyboxPre.bytes.length; index += 1) {
+    const value = skyboxPre.bytes[index] as number;
+    if (value !== 0) preNonZero += 1;
+    if (value > preMax) preMax = value;
+  }
+  (globalThis as { __ECHO_SKY_FOLD__?: unknown }).__ECHO_SKY_FOLD__ = {
+    folded: folded === null ? "null" : "yes",
+    peakBefore: folded === null ? -1 : folded.peakBefore,
+    peakAfter: folded === null ? -1 : folded.peakAfter,
+    aboveOne: folded === null ? -1 : folded.aboveOne,
+    preWidth: skyboxPre.width,
+    preHeight: skyboxPre.height,
+    preBytes: skyboxPre.bytes.length,
+    preMax,
+    preNonZero,
+    exposure: pre.exposure,
+  };
   // The sun is measured from the file that lights the scene, because that is
   // the sun the shadows agree with and the drawn file may not have one at all.
   let sunRadiance: LinearRgb | null = null;
