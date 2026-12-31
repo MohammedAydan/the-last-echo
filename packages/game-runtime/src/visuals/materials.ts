@@ -911,7 +911,6 @@ void getAlbedo() {
     #ifdef STD_DIFFUSE_TEXTURE
         vec3 albedoTexture = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
         #ifdef STD_DIFFUSEDETAIL_TEXTURE
-            vec3 albedoSecond = {STD_DIFFUSEDETAIL_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSEDETAIL_TEXTURE_NAME}, {STD_DIFFUSEDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSEDETAIL_TEXTURE_CHANNEL};
             #ifdef STD_AO_TEXTURE
                 // NOT OCCLUSION. The aoMap slot carries the blend weights: alpha
                 // is the clearing's dust, green is the apron's gravel stored as
@@ -927,7 +926,14 @@ void getAlbedo() {
                 float setWeight = 1.0;
                 float gravelWeight = 0.0;
             #endif
-            albedoTexture = mix(albedoSecond, albedoTexture, setWeight);
+            // The dust is the camp's clearing: outside it the weight is 1 and
+            // `mix(second, base, 1)` is the base, so the fetch was reading a texel
+            // the mix then discarded. The weight has to be read before the sample
+            // now, which is why the two are in this order.
+            if (setWeight < 0.998) {
+                vec3 albedoSecond = {STD_DIFFUSEDETAIL_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSEDETAIL_TEXTURE_NAME}, {STD_DIFFUSEDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSEDETAIL_TEXTURE_CHANNEL};
+                albedoTexture = mix(albedoSecond, albedoTexture, setWeight);
+            }
             // The apron covers the ground inside the cuts and a few metres round
             // them; on the rest of the plateau its weight is zero and the fetch is
             // a texel nobody looks at. The branch is uniform across almost every
