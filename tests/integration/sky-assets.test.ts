@@ -21,6 +21,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
+import { parseRadianceRgbe } from "../../packages/game-runtime/src/visuals/atmosphere.js";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
 /**
@@ -109,5 +110,60 @@ describe("sky assets", () => {
       if (!level0.some((value) => value !== 0)) failures.push(`${sky.assetId}: level 0 is all zero, the sky would draw black`);
     }
     expect(failures).toEqual([]);
+  });
+});
+
+describe("the runtime's own Radiance reader", () => {
+  it("agrees with the engine on every registered sky", () => {
+    const app = makeApp();
+    const parser = hdrParser(app);
+    for (const sky of skies) {
+      const bytes = readFileSync(join(REPO_ROOT, sky.runtimePath as string));
+      const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+      const engine = parser.parse(buffer);
+      const own = parseRadianceRgbe(new Uint8Array(buffer));
+      expect(own, `${sky.assetId}: our reader declined a file the engine accepted`).not.toBeNull();
+      expect(own?.width).toBe(engine?.width);
+      expect(own?.height).toBe(engine?.height);
+      expect(own?.rgbe.byteLength).toBe((engine?.width ?? 0) * (engine?.height ?? 0) * 4);
+      expect(own?.rgbe.some((value) => value !== 0)).toBe(true);
+    }
+  });
+
+  it("reads a flat file the engine declines because of one extra byte", () => {
+    // This is the failure this reader exists for: the engine requires the flat
+    // payload to be exactly width * height * 4 and returns nothing otherwise,
+    // and the asset layer turns that into a default 4x4 zero texture.
+    const clean = readFileSync(join(REPO_ROOT, "assets/runtime/env/sky/dawn_desert_01_groundclamp.hdr"));
+    const padded = new Uint8Array(clean.byteLength + 1);
+    padded.set(clean, 0);
+    const engine = hdrParser(makeApp()).parse(padded.buffer as ArrayBuffer);
+    expect(engine).toBeNull();
+    const own = parseRadianceRgbe(padded);
+    expect(own?.width).toBe(1024);
+    expect(own?.height).toBe(512);
+    expect(own?.rgbe.byteLength).toBe(1024 * 512 * 4);
+  });
+
+  it("declines an HTML body, which is what a host's fallback page looks like", () => {
+    const html = new TextEncoder().encode("<!doctype html><html><body>not a sky</body></html>");
+    expect(parseRadianceRgbe(html)).toBeNull();
+  });
+
+  it("reads a file whose line endings were converted, which is the size the packaged app actually received", () => {
+    // The installed Windows build receives 2,097,206 bytes for a 2,097,202-byte
+    // file. This file contains exactly four line feeds, all of them in its
+    // header, so converting them to CRLF adds exactly four bytes - and the
+    // engine then declines the file, because the payload is no longer exactly
+    // width * height * 4.
+    const clean = readFileSync(join(REPO_ROOT, "assets/runtime/env/sky/dawn_desert_01_groundclamp.hdr"));
+    const crlf = Buffer.from(clean.toString("latin1").replace(/\n/g, "\r\n"), "latin1");
+    expect(crlf.byteLength).toBe(2_097_206);
+    expect(clean.toString("latin1").split("\n").length - 1).toBe(4);
+    const own = parseRadianceRgbe(new Uint8Array(crlf));
+    expect(own?.width).toBe(1024);
+    expect(own?.height).toBe(512);
+    expect(own?.rgbe.byteLength).toBe(1024 * 512 * 4);
+    expect(own?.rgbe.some((value) => value !== 0)).toBe(true);
   });
 });
