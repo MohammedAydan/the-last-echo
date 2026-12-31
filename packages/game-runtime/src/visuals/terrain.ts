@@ -240,6 +240,8 @@ export const buildTerrain = (
     depth: valley.depth,
     run: valley.run,
     sector: [valley.fromBearing, valley.toBearing],
+    rings: cut.rings,
+    ringsDisplaced: cut.ringsDisplaced,
     meshVertices: cut.vertices,
     meshVerticesMoved: cut.moved,
     heightSamplesMoved: samples,

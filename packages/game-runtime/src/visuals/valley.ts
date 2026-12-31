@@ -147,9 +147,11 @@ export const valleyGradient = (
 };
 
 interface DisplaceableMesh {
-  getPositions(): Float32Array | null;
+  readonly vertexBuffer?: { readonly numVertices: number };
+  /** Writes into the array it is given and returns the count; there is no zero-argument form. */
+  getPositions(positions: Float32Array): number;
   setPositions(positions: Float32Array): boolean;
-  getNormals(): Float32Array | null;
+  getNormals(normals: Float32Array): number;
   setNormals(normals: Float32Array): boolean;
   update(): void;
 }
@@ -166,49 +168,63 @@ export const displaceFarGround = (
   rings: readonly Entity[],
   bounds: { readonly x: number; readonly z: number },
   profile: ValleyProfile = VALLEY,
-): { meshes: number; vertices: number; moved: number } => {
+): { rings: number; ringsDisplaced: number; meshes: number; vertices: number; moved: number } => {
+  let ringsSeen = 0;
+  let ringsDisplaced = 0;
   let meshes = 0;
   let vertices = 0;
   let moved = 0;
-  if (!profile.enabled) return { meshes, vertices, moved };
+  if (!profile.enabled) return { rings: ringsSeen, ringsDisplaced, meshes, vertices, moved };
   for (const ring of rings) {
+    ringsSeen += 1;
+    let meshesBefore = meshes;
     ring.forEach((node) => {
       const renderable = node as Entity & { render?: { meshInstances: readonly { mesh: DisplaceableMesh }[] } };
       for (const instance of renderable.render?.meshInstances ?? []) {
         const mesh = instance.mesh;
-        const positions = mesh.getPositions();
-        const normals = mesh.getNormals();
-        if (positions === null || normals === null) continue;
+        // The target array is required, not a convenience. The glTF parser builds
+        // interleaved vertex buffers, and on an interleaved buffer the engine's
+        // reader writes through the array it was given: called with nothing it
+        // writes into `undefined` and throws `Cannot set properties of undefined
+        // (setting '0')`, which is how this took the boot down. Every other
+        // caller in the repository passes an array; this one did not.
+        const count = mesh.vertexBuffer?.numVertices ?? 0;
+        if (count === 0) continue;
+        const positions = new Float32Array(count * 3);
+        const normals = new Float32Array(count * 3);
+        if (mesh.getPositions(positions) === 0 || mesh.getNormals(normals) === 0) continue;
         meshes += 1;
-        let changed = false;
         for (let index = 0; index < positions.length; index += 3) {
           const x = positions[index] as number;
-          const y = positions[index + 1] as number;
           const z = positions[index + 2] as number;
           vertices += 1;
           const drop = valleyDrop(x, z, bounds, profile);
           if (drop === 0) continue;
-          positions[index + 1] = y + drop;
+          positions[index + 1] = (positions[index + 1] as number) + drop;
           moved += 1;
-          changed = true;
           // The bake's gradient, recovered from its own normal.
           const ny = normals[index + 1] as number;
-          if (Math.abs(ny) > 1e-6) {
-            const [gx, gz] = valleyGradient(x, z, bounds, profile);
-            const slopeX = -((normals[index] as number) / ny) + gx;
-            const slopeZ = -((normals[index + 2] as number) / ny) + gz;
-            const length = Math.hypot(slopeX, 1, slopeZ);
-            normals[index] = -slopeX / length;
-            normals[index + 1] = 1 / length;
-            normals[index + 2] = -slopeZ / length;
-          }
+          if (Math.abs(ny) < 1e-6) continue;
+          const [gx, gz] = valleyGradient(x, z, bounds, profile);
+          const slopeX = -((normals[index] as number) / ny) + gx;
+          const slopeZ = -((normals[index + 2] as number) / ny) + gz;
+          const length = Math.hypot(slopeX, 1, slopeZ);
+          normals[index] = -slopeX / length;
+          normals[index + 1] = 1 / length;
+          normals[index + 2] = -slopeZ / length;
         }
-        if (!changed) continue;
         mesh.setPositions(positions);
         mesh.setNormals(normals);
         mesh.update();
       }
     });
+    // A ring that drew nothing is an error and not a skip: the height fields
+    // would carry the valley and the drawn surface would not, which is a value
+    // that is right in one place and read in another.
+    if (meshes === meshesBefore) {
+      throw new Error(`valley: ring "${ring.name}" drew no mesh with a vertex buffer, so the far ground would stay at its baked height while the height fields were cut`);
+    }
+    ringsDisplaced += 1;
   }
-  return { meshes, vertices, moved };
+  return { rings: ringsSeen, ringsDisplaced, meshes, vertices, moved };
 };
