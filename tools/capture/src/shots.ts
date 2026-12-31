@@ -239,7 +239,7 @@ const main = async (): Promise<void> => {
   const { browser, page, consoleErrors } = await launch({ width, height });
 
   try {
-    await page.goto(`${DEFAULT_URL}?capture=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}${skyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${DEFAULT_URL}?capture=1&start=1${postQuery}${groundQuery}${bodyQuery}${rowQuery}${skyQuery}&level=${level}`, { waitUntil: "domcontentloaded" });
     // A software renderer loading a level of this size needs longer than a
     // minute to reach ready; the wait is a capture setting, not a game one.
     //
