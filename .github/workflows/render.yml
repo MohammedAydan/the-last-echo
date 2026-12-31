@@ -13,6 +13,10 @@ on:
         description: "Set to weld to capture the sandbag row in both forms from one build"
         type: string
         default: ""
+      allow_stale:
+        description: "Set to yes to render a commit that is behind main. Only for a bisect, where the whole point is an old commit."
+        type: string
+        default: ""
   pull_request:
     paths:
       - "packages/game-runtime/src/visuals/**"
@@ -63,6 +67,15 @@ jobs:
       - name: Refuse a base that is behind main
         run: |
           set -eu
+          # A bisect is the one case where an old commit is the subject rather
+          # than a mistake: the question is what a frame looked like before a
+          # change, so the render has to be allowed to draw a tree that is behind
+          # main. It has to be asked for by name, and the frames still carry their
+          # commit - an ordinary dispatch is refused exactly as before.
+          if [ "${{ inputs.allow_stale }}" = "yes" ]; then
+            echo "::warning::rendering a base that may be behind main: this is a bisect, not a frame about main"
+            exit 0
+          fi
           git fetch origin main:refs/remotes/origin/main
           if git merge-base --is-ancestor origin/main HEAD; then
             exit 0
