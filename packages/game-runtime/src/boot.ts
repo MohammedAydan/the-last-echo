@@ -384,6 +384,32 @@ export interface SkyTextures {
  */
 const SUN_CLAMP_RADIANCE = 12;
 
+/**
+ * Whether a texture is a sky, or the empty placeholder the asset layer hands
+ * back when a parser declined the file.
+ *
+ * `HdrParser` returns nothing for a flat Radiance file whose payload is not
+ * exactly `width * height * 4` bytes - one byte too many is enough - and the
+ * asset layer then resolves "successfully" with a default 4x4 texture full of
+ * zeros. Nothing throws, nothing is logged, and the sky draws black. The RLE
+ * path has no such requirement, so a set of skies can have one file that works
+ * and one that does not, which is exactly how this was found: a packaged build
+ * whose lighting HDR loaded and whose drawn sky did not.
+ *
+ * A sky is therefore checked for being a sky rather than for being present:
+ * real dimensions, a full level 0, and something in it that is not zero.
+ * `tests/integration/sky-assets.test.ts` applies the same test to every
+ * registered sky in CI, where the failure is a line of output instead of a
+ * photograph of a black window.
+ */
+const isUsableSky = (texture: Texture | null | undefined): texture is Texture => {
+  if (texture === null || texture === undefined) return false;
+  if (texture.width < 64 || texture.height < 32) return false;
+  const level = (texture as unknown as { _levels?: (Uint8Array | undefined)[] })._levels?.[0];
+  if (!(level instanceof Uint8Array) || level.length === 0) return false;
+  return level.some((value) => value !== 0);
+};
+
 const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number; bytes: Uint8Array; width: number; height: number } => {
   const level = source.lock() as unknown;
   if (!(level instanceof Uint8Array) || level.length < 4) {
@@ -490,7 +516,12 @@ const loadSkyTextures = async (
     app.assets.load(asset);
   });
   const equirect = asset.resource as Texture | undefined;
-  if (equirect === undefined) return null;
+  if (!isUsableSky(equirect)) {
+    // A level that names a sky it cannot use keeps the procedural dome. That is
+    // a sky with a known shape, not a black hole where one should be.
+    console.warn(`sky ${environment.skyAsset}: the loaded texture is not usable as a sky; drawing the procedural dome`);
+    return null;
+  }
   // The HDR parser leaves an equirect texture on nearest filtering with no mip
   // chain, and nearest is what draws the thin vertical lines in the sky: the
   // cubemap conversion samples a gradient at single texels, so every texel
@@ -534,7 +565,20 @@ const loadSkyTextures = async (
         app.assets.load(skyboxTexture);
       });
       const loaded = skyboxTexture.resource as Texture | undefined;
-      if (loaded !== undefined) skyboxSource = smoothSky(loaded);
+      const loadedWidth = loaded?.width ?? 0;
+      const loadedHeight = loaded?.height ?? 0;
+      if (isUsableSky(loaded)) {
+        skyboxSource = smoothSky(loaded);
+      } else {
+        // The drawn sky is unusable, so the file that lights the scene is drawn
+        // instead. It is the wrong picture - it has its own landscape under the
+        // horizon - but it is a sky, at the right exposure, and the alternative
+        // is a black one. Loud, because this is a broken asset and not a
+        // preference.
+        console.warn(
+          `skybox ${skyboxAsset}: the loaded texture is ${loadedWidth}x${loadedHeight} and cannot be drawn; using ${environment.skyAsset} for the skybox instead`,
+        );
+      }
     }
   }
   // Both products come from the pre-exposed texture. The engine scales the
