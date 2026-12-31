@@ -4,9 +4,17 @@
  * The pyramids stand 804 to 911 m out and cast nothing: `castShadows = false` on
  * them because the level's shadow map reaches 32 m (`SUN_SHADOW_DISTANCE`), so a
  * caster flag would draw into a map with no pixels there. A 136 m pyramid under a
- * 22 degree sun throws a shadow 337 m long - `height / tan(elevation)` - and its
+ * 19 degree sun throws a shadow 393 m long - `height / tan(elevation)` - and its
  * absence is the largest thing that makes the skyline read as a sticker rather
  * than as objects standing on the ground.
+ *
+ * The angles are not constants here. `buildScene` takes them from the sky the
+ * level names (`skyTextures.sun`, sampled from the file's own disc) and falls
+ * back to `SUN_ANGLES` only when no sky loaded, so the baked shadow and the
+ * light are one sun. Measured on the level's previous sky, qwantani_sunrise: its
+ * disc sits 1.93 degrees up, which made Khafre's shadow 4,048 m and the bake
+ * worth 1.6x - not a shadow, a horizon. On the late-afternoon sky the level now
+ * names, the disc is at 19.16 degrees and the bake is worth 6.5x.
  *
  * Two ways to get it back, and the cheap one is here:
  *
@@ -16,10 +24,11 @@
  * - A second directional light for the far geometry: one more shadow map and four
  *   more draws a frame.
  * - This: the shadow is static, the sun is static, and the far ground already has
- *   82,657 vertices at about 25 m spacing, so 9 by 13 of them fall inside Khafre's
- *   shadow. Baking the term into a vertex colour costs one attribute, no draw, no
- *   texture and no fetch, and it is computed once at build from the same sun angle
- *   the light is given - so it cannot drift from the light it is standing in for.
+ *   82,657 vertices at about 25 m spacing, so a few hundred of them fall inside a
+ *   shadow 393 m long and 215 m wide. Baking the term into a vertex colour costs
+ *   one attribute, no draw, no texture and no fetch, and it is computed once at
+ *   build from the same sun angle the light is given - so it cannot drift from
+ *   the light it is standing in for.
  *
  * What it cannot do is separate the sun from the sky: a vertex colour multiplies
  * the whole diffuse, so the shadow is a single number rather than the sun's share
@@ -43,21 +52,67 @@ export const pyramidPlacements = (ground: (x: number, z: number) => number): Pyr
     return { spec, x, y: ground(x, z), z };
   });
 
-/** Whether a point in a pyramid's own frame is inside it, at that height. */
-const insidePyramid = (dx: number, dy: number, dz: number, spec: PyramidSpec): boolean => {
-  if (dy < 0 || dy > spec.height) return false;
-  const half = (spec.base / 2) * (1 - (1 - spec.peak) * (dy / spec.height));
-  return Math.abs(dx) <= half && Math.abs(dz) <= half;
+/**
+ * Whether the ray from a point, along the sun, enters a pyramid at all.
+ *
+ * Solved rather than marched. The solid is a square frustum - four side planes
+ * and a top - so the ray is inside it over one interval of `t`, and the six
+ * half-space constraints are six linear inequalities in `t` that intersect into
+ * that interval. Marching was the first version and it does not survive the
+ * measured sun: the light is at 1.93 degrees (the sky file's own disc, sampled by
+ * `sampleSun`), so Khafre's shadow is 4,048 m long - `height / tan(elevation)` -
+ * and 4 m steps over it would be 1,012 tests per vertex for 82,657 vertices.
+ *
+ * The side planes lean: at height `y` the half-width is `half + k * y`, with `k`
+ * negative because the top is smaller than the base. Substituting `y = dy + t*sy`
+ * turns each of the four side constraints into a linear one in `t`.
+ */
+type Span = readonly [number, number];
+
+/** Narrow a `t` span by `a * t <= b`; null when the half-space is missed. */
+const clipTo = (span: Span, a: number, b: number): Span | null => {
+  if (Math.abs(a) < 1e-9) return b >= 0 ? span : null;
+  const limit = b / a;
+  return a > 0 ? [span[0], Math.min(span[1], limit)] : [Math.max(span[0], limit), span[1]];
+};
+
+export const rayHitsPyramid = (
+  dx: number,
+  dy: number,
+  dz: number,
+  spec: PyramidSpec,
+  sx: number,
+  sy: number,
+  sz: number,
+): boolean => {
+  if (sy <= 0) return false;
+  const half = spec.base / 2;
+  const k = (half * spec.peak - half) / spec.height;
+  let span: Span | null = [0, Infinity];
+  // 0 <= dy + t*sy <= height
+  span = clipTo(span, -sy, dy);
+  if (span === null) return false;
+  span = clipTo(span, sy, spec.height - dy);
+  if (span === null) return false;
+  // |dx + t*sx| <= half + k*(dy + t*sy), and the same in z.
+  span = clipTo(span, sx - k * sy, half - dx + k * dy);
+  if (span === null) return false;
+  span = clipTo(span, -sx - k * sy, half + dx + k * dy);
+  if (span === null) return false;
+  span = clipTo(span, sz - k * sy, half - dz + k * dy);
+  if (span === null) return false;
+  span = clipTo(span, -sz - k * sy, half + dz + k * dy);
+  if (span === null) return false;
+  return span[1] >= span[0];
 };
 
 /**
  * How much of the sun a point on the far ground loses to the pyramids: 1 lit, 0 in
  * full shadow.
  *
- * Marched along the sun rather than solved: the shadowed solid is a truncated
- * square pyramid and the ray is a line, so a march of 4 m steps finds every
- * crossing of a 230 m wide face with a metre to spare, and a point only has to be
- * tested against the pyramids whose footprint it is anywhere near.
+ * The sun is the direction *toward* the light, so the ray is the way the light
+ * came. A point under a pyramid's own footprint is inside the solid at t = 0 and
+ * is shadowed, which is correct: that ground is the base.
  */
 export const shadowTermAt = (
   x: number,
@@ -65,25 +120,11 @@ export const shadowTermAt = (
   z: number,
   placements: readonly PyramidPlacement[],
   sun: readonly [number, number, number],
-  stepMetres = 4,
 ): number => {
   const [sx, sy, sz] = sun;
   if (sy <= 0) return 1;
   for (const { spec, x: px, y: py, z: pz } of placements) {
-    const dx = x - px;
-    const dz = z - pz;
-    // The shadow reaches height / tan(elevation) along the sun's own bearing, and
-    // the base is the widest the solid gets: anything outside both is lit.
-    const reach = spec.height / sy + spec.base;
-    if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
-    const limit = spec.height / sy;
-    for (let t = stepMetres; t <= limit + spec.base; t += stepMetres) {
-      const cx = dx + sx * t;
-      const cy = y - py + sy * t;
-      const cz = dz + sz * t;
-      if (cy > spec.height) break;
-      if (insidePyramid(cx, cy, cz, spec)) return 0;
-    }
+    if (rayHitsPyramid(x - px, y - py, z - pz, spec, sx, sy, sz)) return 0;
   }
   return 1;
 };
