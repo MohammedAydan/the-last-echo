@@ -380,15 +380,6 @@ jobs:
           fi
           echo "::notice::the five states differ: $distinct distinct frames of 5"
 
-      # The atlas is read in the format it was written in. The capture prints
-      # both formats; this compares them. It runs even when the guard above
-      # fails, because the formats are the diagnosis and the guard is not.
-      - name: The atlas is read in the format it was written
-        if: always() && matrix.part == 'd'
-        run: |
-          set -euo pipefail
-          pnpm check:atlas-format reports/capture-state-*.txt
-
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:
@@ -408,6 +399,16 @@ jobs:
           path: reports/*.txt
           retention-days: 7
           if-no-files-found: ignore
+
+      # After the upload, not before it: a check that fails here must not take
+      # the frames with it. The first run of this check did exactly that - it
+      # found a real problem (the probe never reached the log) and the five
+      # frames it was checking were thrown away with the job.
+      - name: The atlas is read in the format it was written
+        if: always() && matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          pnpm check:atlas-format reports/capture-state-*.txt
 
 
   cost:

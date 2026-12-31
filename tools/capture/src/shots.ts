@@ -513,7 +513,7 @@ const main = async (): Promise<void> => {
     });
     console.error(`light probe: ${JSON.stringify(lightProbe)}`);
     console.error(`shadow diagnostics: ${JSON.stringify(diagnostics)}`);
-    const skyState = await page.evaluate(() => ({ resolve: (window as unknown as Record<string, any>)["__ECHO_SKY_RESOLVE__"], asset: (window as unknown as Record<string, any>)["__ECHO_SKY_ASSET__"], state: (window as unknown as Record<string, any>)["__ECHO_SKY__"] }));
+    const skyState = await page.evaluate(() => ({ resolve: (window as unknown as Record<string, any>)["__ECHO_SKY_RESOLVE__"], asset: (window as unknown as Record<string, any>)["__ECHO_SKY_ASSET__"], state: (window as unknown as Record<string, any>)["__ECHO_SKY__"], atlas: (window as unknown as Record<string, any>)["__ECHO_ATLAS__"] ?? null }));
     const skyApplied = await page.evaluate(() => {
       const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
       return { skybox: engine?.scene?.skybox?.name ?? null, envAtlas: engine?.scene?.envAtlas?.name ?? null };
@@ -658,6 +658,10 @@ const main = async (): Promise<void> => {
           })
         : null;
       console.error(`boot marks ${viewpoint.name}: ${JSON.stringify(stageCosts)}`);
+      const terrainMarks = await page.evaluate(
+        () => (window as unknown as Record<string, any>)["__ECHO_TERRAIN_MARKS__"] ?? null,
+      );
+      console.error(`terrain marks ${viewpoint.name}: ${JSON.stringify(terrainMarks)}`);
       const clipmapAtShutter = await clipmapCounters();
       await page.waitForTimeout(10_000);
       const clipmapAfterStanding = await clipmapCounters();
