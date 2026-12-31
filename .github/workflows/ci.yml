@@ -255,6 +255,11 @@ jobs:
           }
           Write-Host "process $($proc.Id) alive, responding=$($proc.Responding)"
           Write-Host "window handle $($proc.MainWindowHandle), title '$($proc.MainWindowTitle)'"
+          # The window title is the app's own report: it appends "- failed to
+          # start" when the boot died. Written here and asserted in a separate
+          # job, so a wrong title never costs us the photograph.
+          New-Item -ItemType Directory -Force -Path reports | Out-Null
+          $proc.MainWindowTitle | Out-File -FilePath reports\title.txt -Encoding utf8
           if ($proc.MainWindowHandle -eq 0) {
             throw "the process is alive but created no window: nothing reached the point of drawing"
           }
@@ -333,5 +338,33 @@ jobs:
             reports/window.png
             reports/stdout.txt
             reports/stderr.txt
+            reports/title.txt
           if-no-files-found: warn
           retention-days: 14
+
+  # Its own job, and deliberately NOT a required check: it fails while the drawn
+  # sky is a 4x4 texture nothing filled, and a required check that fails on a
+  # known defect blocks every merge in the queue. It runs, it fails, and it says
+  # why - and it becomes required the day the sky is fixed.
+  package-windows-title:
+    name: The installed build does not report a failure
+    needs: package-windows-smoke
+    if: always() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-smoke
+          path: smoke
+
+      - name: Read the app's own report
+        shell: pwsh
+        run: |
+          $path = "smoke/title.txt"
+          if (-not (Test-Path $path)) { throw "the window title was never recorded" }
+          $title = (Get-Content $path -Raw).Trim()
+          Write-Host "window title: '$title'"
+          if ($title -eq "") { throw "the window had no title: nothing reached the point of drawing" }
+          if ($title -match "failed to start") { throw "the app reported a failed boot in its title: '$title'" }
+          Write-Host "the app did not report a failure"

@@ -6,6 +6,13 @@ import { GameBootError, mountGame } from "./boot.js";
 import { startBasisTranscoder } from "./basis.js";
 
 const showError = (title: string, lines: readonly string[]): void => {
+  // The window title is the one channel a check outside the app can read. A
+  // frame with colours on it is compatible with a boot that died after the
+  // level was built, and the installed-build smoke used to call that a pass;
+  // now the window says it failed, in the title bar, where a person sees it too.
+  if (typeof document !== "undefined" && !document.title.includes("failed to start")) {
+    document.title = `${document.title} - failed to start`;
+  }
   const panel = document.getElementById("echo-error");
   if (panel === null) return;
   panel.hidden = false;
