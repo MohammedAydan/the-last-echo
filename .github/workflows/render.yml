@@ -367,6 +367,17 @@ jobs:
             echo "::error::expected five state frames, found $count"
             exit 1
           fi
+          # The four sampling arms, one build, one camera, one pose: the
+          # default, anisotropy 1, no mipmaps, both. The material library is
+          # 26.5 s of a 34.5 s boot and this is the experiment that says whether
+          # the device is paying for filtered mip chains.
+          pnpm shots -- --from 0 --to 0 --post 0 --prefix sampling-default 2>&1 | tee reports/capture-sampling-default.txt
+          for arm in "aniso=1:aniso1" "mipmaps=0:nomip" "aniso=1&mipmaps=0:both"; do
+            query="${arm%%:*}"
+            name="${arm##*:}"
+            pnpm shots -- --from 0 --to 0 --post 0 --query "$query" --prefix "sampling-$name" \
+              2>&1 | tee "reports/capture-sampling-$name.txt"
+          done
           # One number scales the drawn sky and the environment sample
           # together. If the frame does not move at 4x, the atlas is not what
           # is lighting the scene, and the search goes somewhere else.
