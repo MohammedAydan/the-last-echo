@@ -190,9 +190,12 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Textu
   }
   // The 12 m tile is right for the band this ground is first seen in and wrong
   // for every band past it: at 200 m it is a third of a texel along the view, and
-  // a third of a texel is a lattice. The chunk fades it into its own average by
-  // 200 m and leaves the tone tile carrying the distance.
-  installFarGroundTiling(material);
+  // a third of a texel is a lattice. The injection fades it into its own average
+  // by 120 m and leaves the tone tile carrying the distance. It says whether it
+  // went in, because the first version skipped itself on this material and the
+  // only way anyone found out was a frame that came out identical.
+  const fade = installFarGroundTiling(material);
+  console.info(`ground material: farFade=${fade.installed ? "installed" : "SKIPPED"} twoSet=${fade.twoSet} (${fade.reason})`);
   material.update();
   return material;
 };

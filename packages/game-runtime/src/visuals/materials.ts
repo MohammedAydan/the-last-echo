@@ -654,26 +654,45 @@ void getNormal() {
  * 200 m it is 37 samples per pixel along the view, which is the one layer out
  * here that is not undersampled.
  */
+/**
+ * The fade line, and the two chunks it can be injected into.
+ *
+ * Not a replacement for every case: `shaderChunks.glsl.get` returns nothing for a
+ * material that has not overridden the chunk, so the stock path has to be written
+ * out. The two-set and three-set paths are the repository's own chunks and the
+ * fade goes into them by string, so their behaviour - the second set's weight,
+ * the apron's blend - is kept exactly as it was and only the fade is added.
+ *
+ * The first version of this replaced the stock chunk and returned early on a
+ * two-set material, which meant that on the ring it did nothing and said nothing,
+ * and a frame with the fade on and off came out identical.
+ */
+const FAR_FADE_LINE = "dAlbedo *= albedoTexture;";
+
+const FAR_FADE_INJECTION = `
+    {
+        float farDistance = length(view_position - vPositionW);
+        float farFade = smoothstep(${FAR_TILE_FADE_START_M.toFixed(1)}, ${FAR_TILE_FADE_END_M.toFixed(1)}, farDistance);
+        if (farFade > 0.0) {
+            vec3 albedoMean = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DLod({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, 12.0)).{STD_DIFFUSE_TEXTURE_CHANNEL};
+            albedoTexture = mix(albedoTexture, albedoMean, farFade);
+        }
+    }
+`;
+
+/** The stock albedo chunk for a far ground that carries a tone in the detail slot. */
 const FAR_GROUND_ALBEDO = `
 #include "detailModesPS"
 void getAlbedo() {
     dAlbedo = material_diffuse.rgb;
     #ifdef STD_DIFFUSE_TEXTURE
         vec3 albedoTexture = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
-        // The tile's own average, from the last mip. texture2DLod with a level
-        // past the end of the chain is the mean, so the fade target is the tile
-        // itself rather than a colour anyone has to keep in step with it.
-        vec3 albedoMean = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DLod({STD_DIFFUSE_TEXTURE_NAME}, {STD_DIFFUSE_TEXTURE_UV}, 12.0)).{STD_DIFFUSE_TEXTURE_CHANNEL};
-        float farFade = smoothstep(${FAR_TILE_FADE_START_M.toFixed(1)}, ${FAR_TILE_FADE_END_M.toFixed(1)}, length(view_position - vPositionW));
-        albedoTexture = mix(albedoTexture, albedoMean, farFade);
         #ifdef STD_DIFFUSEDETAIL_TEXTURE
-            // The tone, at its own tiling: 1280 m, still 37 samples per pixel at
-            // 200 m. This is the layer that carries the distance, and the fade
-            // above is what leaves it alone to do that.
             vec3 albedoDetail = {STD_DIFFUSEDETAIL_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSEDETAIL_TEXTURE_NAME}, {STD_DIFFUSEDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS})).{STD_DIFFUSEDETAIL_TEXTURE_CHANNEL};
             albedoTexture = detailMode_mul(albedoTexture, albedoDetail);
         #endif
-        dAlbedo *= albedoTexture;
+        ${FAR_FADE_INJECTION}
+        ${FAR_FADE_LINE}
     #endif
 }
 `;
@@ -707,18 +726,48 @@ void getNormal() {
 /**
  * Install the distance fade on a far-ground material.
  *
- * The band comes from `far-tile.ts`, where the numbers it is derived from live.
- *
- * Not on a two-set material: the two-set chunk mixes two albedo samples by a
- * weight, and these chunks know nothing about the weight. A two-set ring would
- * lose its second set rather than alias, which is a different and worse bug.
+ * Returns whether it went in, and the caller logs it. A function that skips its
+ * own work in silence is how the first version of this shipped looking like a
+ * fix: the ring material is built from a clone, the two-set guard was true on it,
+ * and nothing anywhere said so.
  */
-export const installFarGroundTiling = (material: StandardMaterial): void => {
-  if (isTwoSetGround(material)) return;
-  const chunks = material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } };
-  chunks.shaderChunks.glsl.set("diffuse", FAR_GROUND_ALBEDO);
-  chunks.shaderChunks.glsl.set("normalMap", FAR_GROUND_NORMAL);
+export const installFarGroundTiling = (material: StandardMaterial): { installed: boolean; twoSet: boolean; reason: string } => {
+  const chunks = material as unknown as { shaderChunks: { glsl: { get: (key: string) => string | undefined; set: (key: string, value: string) => void } } };
+  const twoSet = isTwoSetGround(material);
+  const threeSet = material.getParameter("gravelAlbedo") !== undefined;
+  // Whatever chunk the material already carries wins: the two-set and three-set
+  // paths put their own there, and replacing it would drop the blend rather than
+  // fade it. Only a material with no override gets one written for it.
+  const current = chunks.shaderChunks.glsl.get("diffuse");
+  let base: string;
+  let reason: string;
+  if (current !== undefined) {
+    base = current;
+    reason = twoSet ? "injected into the two-set chunk" : "injected into the material's own chunk";
+  } else if (threeSet) {
+    base = THREE_SET_GROUND_ALBEDO;
+    reason = "injected into the three-set chunk";
+  } else if (twoSet) {
+    base = TWO_SET_GROUND_ALBEDO;
+    reason = "injected into the two-set chunk";
+  } else {
+    base = FAR_GROUND_ALBEDO;
+    reason = "stock chunk with the fade and the normal fade";
+  }
+  if (!base.includes("farFade")) {
+    if (!base.includes(FAR_FADE_LINE)) return { installed: false, twoSet, reason: "no albedo multiply to hook in this chunk" };
+    base = base.replace(FAR_FADE_LINE, FAR_FADE_INJECTION + FAR_FADE_LINE);
+  }
+  chunks.shaderChunks.glsl.set("diffuse", base);
+  // The normal fade only where nothing else owns the normal chunk: the three-set
+  // path sets its own and a two-set material has no second normal to fade.
+  if (!twoSet && !threeSet) chunks.shaderChunks.glsl.set("normalMap", FAR_GROUND_NORMAL);
+  material.update();
+  return { installed: true, twoSet, reason };
 };
+
+
+
 
 /**
  * The macro normal, generated from the same field the tint comes from.
