@@ -13,8 +13,8 @@ import {
   IDLE_INPUT,
   PlayerController,
   STRIDE_WALK,
+  REACHABLE_SURFACES,
   SURFACE_STRIDE_SCALE,
-  SURFACES,
   strideScaleFor,
   type PlayerInput,
   type SurfaceType,
@@ -39,11 +39,21 @@ const cadence = (surface: SurfaceType, seconds: number): { plants: number; surfa
 };
 
 describe("surface cadence", () => {
-  it("has a scale for every surface, and none outside the movement range", () => {
-    for (const surface of SURFACES) {
+  it("has a scale for every reachable surface, and none outside the movement range", () => {
+    for (const surface of REACHABLE_SURFACES) {
       const scale = strideScaleFor(surface);
       expect(scale, surface).toBeGreaterThanOrEqual(0.93);
       expect(scale, surface).toBeLessThanOrEqual(1.08);
+    }
+  });
+
+  it("has no scale for a surface the game cannot put under a foot", () => {
+    // Water, mud and debris have takes and no route: no ground kind produces
+    // one and no collider carries one. A table entry for them would be a state
+    // nobody can reach, and handling an unreachable state is how a default gets
+    // written.
+    for (const surface of ["water", "mud", "debris"] as const) {
+      expect(() => strideScaleFor(surface), surface).toThrow(/no stride scale/);
     }
   });
 
@@ -76,7 +86,7 @@ describe("surface cadence", () => {
   it("keeps the base stride as the reference for every surface", () => {
     // A surface must not turn into a speed change: the fastest scale is metal's
     // and it is still a walk stride, not a run.
-    const widest = Math.max(...SURFACES.map((surface) => SURFACE_STRIDE_SCALE[surface] * STRIDE_WALK));
+    const widest = Math.max(...REACHABLE_SURFACES.map((surface) => strideScaleFor(surface) * STRIDE_WALK));
     expect(widest).toBeLessThan(0.9);
   });
 });

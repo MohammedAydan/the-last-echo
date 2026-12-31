@@ -34,17 +34,26 @@ export const STRIDE_JOG = 1.05;
  * surface that changed how fast the player crosses the site would be a movement
  * change wearing a footstep's clothes.
  */
-export const SURFACE_STRIDE_SCALE: Readonly<Record<SurfaceType, number>> = {
+export const SURFACE_STRIDE_SCALE: Readonly<Partial<Record<SurfaceType, number>>> = {
   sand: 1.08,
   gravel: 0.95,
   stone: 0.97,
   wood: 1.02,
   metal: 0.93,
-  water: 1.06,
-  mud: 1.08,
   rubble: 1.05,
-  debris: 1.03,
 };
+
+/**
+ * The surfaces the game can actually put under a foot.
+ *
+ * Nine surfaces exist in the audio vocabulary and six have a route: sand and
+ * gravel from the ground, stone, wood, metal and rubble from the colliders a
+ * player can stand on. Water, mud and debris have takes and no way to reach
+ * them - no ground kind produces one and no collider carries one - so they are
+ * not in the table. A surface nobody can stand on is a state with no route to
+ * it, and a state with no route to it is where a default gets written.
+ */
+export const REACHABLE_SURFACES: readonly SurfaceType[] = ["sand", "gravel", "stone", "wood", "metal", "rubble"];
 
 /** The stride multiplier for a surface; throws rather than defaulting. */
 export const strideScaleFor = (surface: SurfaceType): number => {
