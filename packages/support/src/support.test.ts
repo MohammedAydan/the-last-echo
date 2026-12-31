@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LevelManifest } from "@echo/shared-contracts";
-import { buildClipmapLevel, createRipples, DEFAULT_RIPPLES } from "@echo/terrain";
+import { buildClipmapLevel, createRipples, DEFAULT_CLIPMAP, DEFAULT_RIPPLES } from "@echo/terrain";
 import { groundSurface, ledgeBandFor, ledgeBands, restingY, supportAt, supportContext } from "./index.js";
 import { fixture } from "./fixture.js";
 
@@ -250,6 +250,14 @@ describe("the surface the level draws", () => {
     context.cuts.some((cut) => x > cut.x0 && x < cut.x1 && z > cut.z0 && z < cut.z1);
 
   it("agrees with the mesh within a millimetre, and the old path did not", () => {
+    // The mesh carries a skirt: a wall `skirtDepth` tall hanging from every
+    // level's rim, below the ground, to close the sliver between two levels
+    // that meet on different grids. Its top edge is the surface and its foot is
+    // 0.4 m under it, so asking every vertex to equal the surface asks the
+    // skirt's foot to be somewhere it must not be. The question is whether the
+    // top of the mesh is the surface, so that is what is measured: the highest
+    // vertex at each plan position, which no wall below the ground can lift.
+    const tops = new Map<string, { x: number; z: number; top: number; low: number }>();
     let worstNow = 0;
     let worstBefore = 0;
     let samples = 0;
@@ -264,15 +272,90 @@ describe("the surface the level draws", () => {
       const y = p[v + 1] as number;
       if (inCut(x, z)) continue;
       if (x < bounds.x0 || x > bounds.x1 || z < bounds.z0 || z > bounds.z1) continue;
-      samples += 1;
-      worstNow = Math.max(worstNow, Math.abs(drawn(x, z) - y));
-      worstBefore = Math.max(worstBefore, Math.abs(supportAt(x, z, context) - y));
+      const key = `${x.toFixed(4)},${z.toFixed(4)}`;
+      const found = tops.get(key);
+      if (found === undefined) tops.set(key, { x, z, top: y, low: y });
+      else {
+        found.top = Math.max(found.top, y);
+        found.low = Math.min(found.low, y);
+      }
     }
-    console.log(`drawn surface vs mesh: ${samples} vertices, worst ${worstNow.toFixed(5)} m; the old prop path was off by ${worstBefore.toFixed(4)} m`);
+    for (const { x, z, top, low } of tops.values()) {
+      samples += 1;
+      worstNow = Math.max(worstNow, Math.abs(drawn(x, z) - top));
+      worstBefore = Math.max(worstBefore, Math.abs(supportAt(x, z, context) - top));
+      // Nothing stands above the surface, and what hangs below hangs by exactly
+      // the skirt's depth and no more.
+      expect(top).toBeLessThanOrEqual(drawn(x, z) + 1e-4);
+      expect(drawn(x, z) - low).toBeLessThanOrEqual((DEFAULT_CLIPMAP.skirtDepth ?? 0) + 1e-3);
+    }
+    console.log(`drawn surface vs mesh top: ${samples} plan positions, worst ${worstNow.toFixed(6)} m; the old prop path was off by ${worstBefore.toFixed(4)} m`);
     expect(samples).toBeGreaterThan(100);
     expect(worstNow).toBeLessThan(0.001);
     // The defect this replaced: the old prop path missed the ripple entirely.
     expect(worstBefore).toBeGreaterThan(0.02);
+  });
+
+  it("hangs the skirt below the surface the player walks on, not across it", () => {
+    // The skirt is a seam filler, not a step. It sits on every level's rim - the
+    // first one is 4.8 m from the viewer, well inside the ground the player can
+    // walk on - so "move it outside the playable bound" is not available: the
+    // seams it closes are between levels, and every one of them is inside the
+    // plateau. What has to be true instead is that it hangs *under* the surface
+    // and never replaces it, so the ground the player's feet are on is the same
+    // ground the mesh shows.
+    //
+    // A skirt column is identified by its own geometry, not by where it is
+    // expected: two vertices at one plan position whose heights differ by exactly
+    // the skirt's depth.
+    const skirtDepth = DEFAULT_CLIPMAP.skirtDepth ?? 0;
+    let columns = 0;
+    let worstFoot = 0;
+    let worstTop = 0;
+    let worstFeet = 0;
+    const rims: number[] = [];
+    for (const level of [0, 1, 2]) {
+      const geometry = buildClipmapLevel({ centre: CAMP, bounds, height: drawn }, level);
+      expect(geometry).not.toBeNull();
+      const p = geometry!.positions;
+      const byColumn = new Map<string, number[]>();
+      for (let v = 0; v < p.length; v += 3) {
+        const x = p[v] as number;
+        const z = p[v + 2] as number;
+        const y = p[v + 1] as number;
+        const key = `${x.toFixed(4)},${z.toFixed(4)}`;
+        byColumn.set(key, [...(byColumn.get(key) ?? []), y]);
+      }
+      let onThisRim = 0;
+      for (const [key, ys] of byColumn) {
+        const top = Math.max(...ys);
+        const low = Math.min(...ys);
+        if (Math.abs(top - low - skirtDepth) > 1e-3) continue;
+        // A cut is a hole with a vertical face, and a skirt built on a rim point
+        // that sits on that face hangs from the floor rather than from the
+        // surface. That is a wall inside the pit, which the way-down tests own;
+        // this test is about the seams between levels on the open ground.
+        const [cx0, cz0] = key.split(",").map(Number) as [number, number];
+        const nearCut = context.cuts.some(
+          (cut) =>
+            cx0 > cut.x0 - 1.5 && cx0 < cut.x1 + 1.5 && cz0 > cut.z0 - 1.5 && cz0 < cut.z1 + 1.5,
+        );
+        if (nearCut) continue;
+        onThisRim += 1;
+        const [x, z] = key.split(",").map(Number) as [number, number];
+        worstFoot = Math.max(worstFoot, Math.abs(top - low - skirtDepth));
+        worstTop = Math.max(worstTop, Math.abs(top - drawn(x, z)));
+        worstFeet = Math.max(worstFeet, Math.abs(supportAt(x, z, context) - top));
+      }
+      columns += onThisRim;
+      rims.push(onThisRim);
+      console.log(`level ${level}: ${onThisRim} skirt columns on its rim`);
+    }
+    console.log(`skirt columns ${columns} (${rims.join(", ")} by level); foot off by ${worstFoot.toFixed(6)} m from skirtDepth ${skirtDepth}; top off by ${worstTop.toFixed(6)} m from the surface; the prop surface against the mesh top ${worstFeet.toFixed(6)} m`);
+    expect(columns).toBeGreaterThan(100);
+    expect(worstFoot).toBeLessThan(1e-3);
+    expect(worstTop).toBeLessThan(1e-3);
+    expect(worstFeet).toBeLessThan(0.03);
   });
 
   it("puts no ripple on a dug floor, which is not the plateau", () => {
