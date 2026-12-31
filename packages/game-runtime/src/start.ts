@@ -4,6 +4,7 @@
  */
 import { GameBootError, mountGame } from "./boot.js";
 import { startBasisTranscoder } from "./basis.js";
+import { detectSoftwareRenderer } from "./bench/collector.js";
 
 /**
  * The boot signal the installed-build smoke waits for.
@@ -56,10 +57,14 @@ const showError = (title: string, lines: readonly string[]): void => {
   panel.append(list);
 };
 
-const startHud = (levelId: string, entityCount: number, frameCounter: () => number): void => {
+const startHud = (levelId: string, entityCount: number, frameCounter: () => number, software: string | null): void => {
   const hud = document.getElementById("echo-hud");
   if (hud === null) return;
   hud.hidden = false;
+  // A frame rate read off a software renderer is not the game's frame rate. The
+  // number is still the honest thing to show for the machine that is running it,
+  // but a reader who does not know the difference will take 1.7 fps for a defect.
+  const renderer = software === null ? "" : " · software renderer";
   let lastFrames = frameCounter();
   let lastSample = performance.now();
   window.setInterval(() => {
@@ -68,8 +73,17 @@ const startHud = (levelId: string, entityCount: number, frameCounter: () => numb
     const fps = ((frames - lastFrames) * 1000) / (now - lastSample);
     lastFrames = frames;
     lastSample = now;
-    hud.textContent = `${levelId} · ${entityCount} entities · ${fps.toFixed(1)} fps`;
+    hud.textContent = `${levelId} · ${entityCount} entities · ${fps.toFixed(1)} fps${renderer}`;
   }, 500);
+};
+
+/** The renderer behind the canvas, named only when it is a software one. */
+const softwareRenderer = (canvas: HTMLCanvasElement): string | null => {
+  const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+  if (gl === null) return null;
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  if (info === null) return null;
+  return detectSoftwareRenderer(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
 };
 
 export const startRuntime = (): void => {
@@ -80,8 +94,10 @@ export const startRuntime = (): void => {
 
   const params = new URLSearchParams(window.location.search);
   const requestedLevel = params.get("level");
-  // Capture mode is for screenshots: the HUD would be baked into the frame.
-  const captureMode = params.has("capture");
+  // The HUD is off unless it is asked for. It used to be the other way round -
+  // `?capture` turned it off for screenshots - which put a frame counter and an
+  // entity count on a player's screen in the shipped build. `?hud` turns it on.
+  const hudRequested = params.has("hud");
   // Before the first asset loads, not after: a KTX2 that arrives before the
   // transcoder has a worker is queued forever, because the engine hands the job
   // to a client that does not exist yet and never re-checks. It is also silent -
@@ -94,7 +110,7 @@ export const startRuntime = (): void => {
       // outside check has been waiting for, and it is a fact the app knows and a
       // clock does not.
       reportBoot("ready");
-      if (!captureMode) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount);
+      if (hudRequested) startHud(game.status.levelId ?? "unknown", game.status.entityCount, () => game.status.frameCount, softwareRenderer(canvas));
       if (game.status.warnings.length > 0) console.warn("level warnings", game.status.warnings);
     })
     .catch((error: unknown) => {
