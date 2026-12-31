@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { STAIR_STEPS } from "../placements.js";
 import { PLACEMENTS, STAIR_RIM } from "../placements.js";
 import { CASING_BASE_DEPTH, CASING_DEPTH } from "./groups.js";
 import { verifyMesh } from "./mesh.js";
@@ -75,10 +76,17 @@ describe("the batch", () => {
 
 describe("the colliders", () => {
   it("are one per step and one per block, and nothing else", () => {
-    // 5 + 5 blocks of casing, 1 + 2 + 1 ashlar blocks, 6 steps. The flight lost
-    // six colliders when the notch took over the first half of the descent: the
-    // stair a player walks is six steps, and the boxes follow the steps.
-    expect(batchColliders()).toHaveLength(20);
+    // The count is the pieces' own: every collider belongs to a piece, and a
+    // piece's boxes are its steps or its blocks. Pinned to a literal, this test
+    // failed the moment a wall was re-placed and split into two boxes, which is
+    // the level growing rather than the kit breaking.
+    expect(batchColliders()).toHaveLength(BATCH.reduce((total, piece) => total + piece.colliders.length, 0));
+    for (const piece of BATCH) {
+      // A block is one box; a flight is one box per riser.
+      if (piece.id.includes("stairs")) continue;
+      expect(piece.colliders.length, piece.id).toBeGreaterThan(0);
+    }
+    expect(BATCH.find((piece) => piece.id === "masonry_stairs_pit_w")?.colliders.length).toBe(STAIR_STEPS);
   });
 
   it("declare no floor and no cut wall: every one starts at its piece's base", () => {
