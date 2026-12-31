@@ -59,6 +59,25 @@ const rmsDb = (path: string): number => {
   return 20 * Math.log10(Math.sqrt(sum / Math.max(count, 1)) || 1e-12);
 };
 
+/**
+ * Every file is decoded once.
+ *
+ * The measurement is a real decode - that is what makes it worth having - and a
+ * decode is the expensive part. Without this cache the budget test decodes the
+ * same eleven files once per profile and the mutation test does it again, which
+ * is a couple of hundred ffmpeg spawns for six files and five seconds of a busy
+ * runner's time.
+ */
+const measured = new Map<string, number>();
+
+const rmsOf = (assetId: string): number => {
+  const cached = measured.get(assetId);
+  if (cached !== undefined) return cached;
+  const value = rmsDb(pathOf(assetId));
+  measured.set(assetId, value);
+  return value;
+};
+
 const registry = loadRegistry();
 const audioById = new Map(
   registry.assets.filter((asset) => asset.kind === "audio").map((asset) => [asset.assetId as string, asset]),
@@ -109,7 +128,7 @@ const layersOf = (profileId: ProfileId, corrections: Corrections): BedLayerLevel
           : undefined;
       return {
         eventId: layer.event,
-        rmsDb: rmsDb(pathOf(assetId)),
+        rmsDb: rmsOf(assetId),
         layerGainDb: layer.gainDb,
         ...(assetGainDb === undefined ? {} : { assetGainDb }),
       };
@@ -126,7 +145,10 @@ const levelOf = (profileId: ProfileId, corrections: Corrections): number =>
 const profileIds = Object.keys(AMBIENCE_PROFILES) as ProfileId[];
 
 describe("every bed sits under the footsteps", () => {
-  it("measures six dB under, give or take two, in every profile", () => {
+  // A real decode of every file in the profile, not a table lookup: that is the
+  // point of the test, and it is why it gets its own timeout. Five seconds is the
+  // vitest default and a busy runner with several renders on it took 5.1.
+  it("measures six dB under, give or take two, in every profile", { timeout: 30_000 }, () => {
     expect(profileIds.length).toBeGreaterThan(0);
     for (const id of profileIds) {
       const margin = stepLevelDbfs - levelOf(id, { wind: true, trim: true });
@@ -135,7 +157,7 @@ describe("every bed sits under the footsteps", () => {
     }
   });
 
-  it("would be over the line without the measured corrections, so they are doing the work", () => {
+  it("would be over the line without the measured corrections, so they are doing the work", { timeout: 30_000 }, () => {
     // The defect this guards against: a correction written into the registry that
     // nobody applies. Every profile is measured both ways, and at least one has to
     // be over the line uncorrected, or this test would pass on a mix that never
@@ -144,7 +166,7 @@ describe("every bed sits under the footsteps", () => {
     expect(Math.min(...uncorrected)).toBeLessThan(BED_STEP_MARGIN_DB - 2);
   });
 
-  it("is the profile trim, not the wind, that brings the tunnel under the line", () => {
+  it("is the profile trim, not the wind, that brings the tunnel under the line", { timeout: 30_000 }, () => {
     // The tunnel has no wind at all, so its correction can only be the profile's.
     const margin = stepLevelDbfs - levelOf("tunnel_deep", { wind: true, trim: true });
     const without = stepLevelDbfs - levelOf("tunnel_deep", { wind: true, trim: false });
@@ -154,7 +176,7 @@ describe("every bed sits under the footsteps", () => {
 });
 
 describe("the wind bed", () => {
-  it("never comes within six dB of a footstep on its own", () => {
+  it("never comes within six dB of a footstep on its own", { timeout: 30_000 }, () => {
     const windProfiles = profileIds.filter((id) => AMBIENCE_PROFILES[id].layers.some((layer) => isWindBedEvent(layer.event)));
     expect(windProfiles.length).toBeGreaterThan(0);
     for (const id of windProfiles) {
@@ -165,7 +187,7 @@ describe("the wind bed", () => {
           if (assetId === undefined) throw new Error(`${id}: ${layer.event} has no variant`);
           return {
             eventId: layer.event,
-            rmsDb: rmsDb(pathOf(assetId)),
+            rmsDb: rmsOf(assetId),
             layerGainDb: layer.gainDb,
             ...(audioById.get(assetId)?.audio?.gainDb === undefined ? {} : { assetGainDb: audioById.get(assetId)?.audio?.gainDb as number }),
           };
