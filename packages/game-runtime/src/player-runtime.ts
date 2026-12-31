@@ -20,6 +20,7 @@ import type { ResolvedLevel } from "@echo/level-loader";
 import type { InteractionRegistry } from "@echo/gameplay";
 import type { InteractionId } from "@echo/shared-contracts";
 import { climbExit } from "@echo/support";
+import { placeThirdPersonDecision } from "./visuals/third-person-placement.js";
 import { createPlayerRig, type PlayerRig } from "./visuals/player-rig.js";
 import { buildPlayerWorld } from "./player/collision-world.js";
 
@@ -326,51 +327,30 @@ export const createPlayerRuntime = (options: {
     const pivotY = eye[1] - THIRD_PERSON.pivotDrop;
     const pivotZ = eye[2] + rightZ * THIRD_PERSON.shoulder;
 
-    // Walk out from the pivot and keep the last distance that was clear. The first
-    // version broke out of this loop and used `minDistance` as the answer, so one
-    // blocked sample collapsed the camera onto the player's chest - which is what
-    // put it inside the character at four positions out of five.
-    const clearAt = (t: number, lift: number): boolean => {
-      const x = pivotX - forwardX * t;
-      const y = pivotY - forwardY * t + lift;
-      const z = pivotZ - forwardZ * t;
-      if (world.blocked(x, z, 0.24, y - 0.24, 0.48)) return false;
-      if (y < ground(x, z) + 0.2) return false;
-      return true;
-    };
-
-    const steps = 10;
-    let reach = 0;
-    for (let index = steps; index >= 1; index -= 1) {
-      const t = THIRD_PERSON.minDistance + (THIRD_PERSON.distance - THIRD_PERSON.minDistance) * (index / steps);
-      if (clearAt(t, 0)) {
-        reach = t;
-        break;
-      }
-    }
-    // Blocked everywhere along the line: lift before shortening. A camera that
-    // rises over the obstruction keeps the player in frame, where a camera that
-    // dives to the minimum puts the lens inside their back.
-    let lift = 0;
-    if (reach === 0) {
-      for (let attempt = 1; attempt <= THIRD_PERSON.liftTries; attempt += 1) {
-        const height = THIRD_PERSON.liftStep * attempt;
-        if (clearAt(THIRD_PERSON.minDistance, height)) {
-          reach = THIRD_PERSON.minDistance;
-          lift = height;
-          break;
-        }
-      }
-    }
+    // The decision itself lives in third-person-placement.ts, where a test can
+    // drive it without a renderer: the version of this that shipped put the lens
+    // inside the player's chest, and the only thing that keeps that fixed is a
+    // test that runs on a machine with no GPU.
+    const placement = placeThirdPersonDecision({
+      pivot: [pivotX, pivotY, pivotZ],
+      forward: [forwardX, forwardY, forwardZ],
+      blocked: (x, y, z) => world.blocked(x, z, 0.24, y - 0.24, 0.48),
+      ground,
+      minDistance: THIRD_PERSON.minDistance,
+      maxDistance: THIRD_PERSON.distance,
+      liftStep: THIRD_PERSON.liftStep,
+      liftTries: THIRD_PERSON.liftTries,
+    });
     // Nothing clear even lifted: the honest answer is the player's own eyes, not a
     // camera inside their body.
-    const forcedFirstPerson = reach === 0;
-    if (forcedFirstPerson) {
+    if (placement.fallbackToEyes) {
       camera.setPosition(eye[0], eye[1], eye[2]);
       camera.setEulerAngles((pitch * 180) / Math.PI, (yaw * 180) / Math.PI, 0);
       body.setFirstPerson(true);
       return;
     }
+    const reach = placement.distance;
+    const lift = placement.lift;
     // Pull in at once, ease back out: a camera that snaps back after a corner
     // is more noticeable than one that takes a moment to return.
     const rate = reach < cameraDistance ? 40 : 6;
