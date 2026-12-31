@@ -22,30 +22,11 @@ import { echoDataPlugin } from "../../tools/build/data-plugin";
  */
 const bootBeacon = (): Plugin => ({
   name: "boot-beacon",
+  // An external file, not an inline script: `script-src 'self'` blocks inline
+  // scripts, and the inline version was in the built page and still painted
+  // nothing for exactly that reason.
   transformIndexHtml: (html: string) =>
-    html.replace(
-      "<head>",
-      `<head>
-    <script>
-      (function () {
-        var lines = [];
-        var el = null;
-        function paint() {
-          if (!el) {
-            el = document.createElement("pre");
-            el.style.cssText = "position:fixed;inset:0;margin:0;padding:28px;background:#000;color:#fff;font:700 28px/1.6 ui-monospace,monospace;white-space:pre-wrap;z-index:2147483647";
-            (document.body || document.documentElement).appendChild(el);
-          }
-          el.textContent = lines.join("\n");
-        }
-        function say(line) { lines.push(line); paint(); }
-        window.__BOOT_BEACON__ = say;
-        window.addEventListener("error", function (e) { say("ERROR " + (e.message || e.error) + " @ " + (e.filename || "?") + ":" + (e.lineno || 0)); });
-        window.addEventListener("unhandledrejection", function (e) { say("REJECTION " + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)); });
-        say("html");
-      })();
-    </script>`,
-    ),
+    html.replace("<head>", `<head>\n    <script src="./boot-beacon.js"></script>`),
 });
 
 const stripCrossorigin = (): Plugin => ({
