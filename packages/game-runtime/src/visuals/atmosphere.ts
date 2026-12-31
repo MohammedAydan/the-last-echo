@@ -408,14 +408,19 @@ const FAR_FRACTION = 0.93;
  * spawn and the village at 554. The one thing the player is meant to see first
  * rendered as the fog colour itself. Not faint: absent.
  *
- * Half at 824 m is a density of 0.00101, and it is chosen from those distances
- * rather than from a taste for clear air. Of the object itself: Khafre at 804 m
- * keeps 52 per cent, Khufu at 884 keeps 45, Menkaure at 911 keeps 43, the
- * village at 554 keeps 73, the Sphinx at 391 keeps 86 - and the far ground at
- * the 1800 m clip still ends at 96 per cent, so the sky and the ground still
- * meet in haze rather than in a hard line. The near field loses its wash along
- * with it: 4 per cent at 200 m where it was half, 0.6 per cent at 75 m, which is
- * the plateau edge the player walks to.
+ * Half at 500 m is a density of 0.00167. It sits between the two failures this
+ * number has already had: half at 200 m put the air so thick that Khafre
+ * rendered as the fog colour itself - not faint, absent - and half at 824 m put
+ * so little of it on the landmarks that the far ground read at the same
+ * saturation as the near ground, which is the complaint that brought it here.
+ *
+ * Of the object itself, on the squared law: Khafre at 804 m keeps 17 per cent,
+ * Khufu at 884 keeps 11, Menkaure at 911 keeps 10, the village at 554 keeps 43,
+ * the Sphinx at 391 keeps 65. The far ground at the 1800 m clip ends at 100 per
+ * cent, so the sky and the ground meet in haze rather than in a hard line. The
+ * near field is untouched: 1 per cent at 50 m, 2 at the 75 m plateau edge, and
+ * 10 per cent at 200 m, which is the first distance where the air should be
+ * seen at all.
  *
  * The law stays the squared exponential: PlayCanvas keeps exp(-(depth *
  * density)^2), so one density sets the whole curve, and on it 0.00101 gives the
@@ -423,7 +428,7 @@ const FAR_FRACTION = 0.93;
  * exponential would at the same reach.
  */
 export const HAZE_AT_ANCHOR = 0.5;
-export const ANCHOR_DISTANCE = 824;
+export const ANCHOR_DISTANCE = 500;
 
 const HAZE_RECORD = [5, 10, 15, 40, 80, 150, 300, 600, 1200, 1800] as const;
 
