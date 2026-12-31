@@ -48,6 +48,8 @@ export const DEFAULT_SETTINGS: UiSettings = {
   uiScale: 1,
   reduceMotion: false,
   quality: "full",
+  crosshair: true,
+  compass: true,
   highContrast: false,
 };
 
@@ -94,6 +96,12 @@ export interface UiRuntime {
     readonly clipsHeld: number | null;
     readonly clipsCapacity: number | null;
     readonly echoMs: number | null;
+    /** Something interactive is within reach, aimed at or not. */
+    readonly nearby: boolean;
+    /** The reticle is on it. */
+    readonly targeting: boolean;
+    /** Landmarks for the bearing strip, in bearing degrees. */
+    readonly marks: readonly { readonly id: "camp" | "dig"; readonly bearing: number }[];
   }): void;
   settings(): UiSettings;
   dispose(): void;
@@ -130,6 +138,8 @@ const loadSettings = (doc: Document): UiSettings => {
         merged.quality === "full" || merged.quality === "reduced" || merged.quality === "off"
           ? merged.quality
           : DEFAULT_SETTINGS.quality,
+      crosshair: flag(merged.crosshair, DEFAULT_SETTINGS.crosshair),
+      compass: flag(merged.compass, DEFAULT_SETTINGS.compass),
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -178,7 +188,7 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
   let current: Screen | null = null;
   const t = (): UiStrings => strings[settings.locale];
 
-  const hud = createHudScreen(doc);
+  const hud = createHudScreen(doc, t());
 
   /** Eight points, named in the interface's own language. */
   const cardinal = (degrees: number): string => {
@@ -206,6 +216,9 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
     readonly clipsHeld: number | null;
     readonly clipsCapacity: number | null;
     readonly echoMs: number | null;
+    readonly nearby: boolean;
+    readonly targeting: boolean;
+    readonly marks: readonly { readonly id: "camp" | "dig"; readonly bearing: number }[];
   }): void => {
     hud.recorder.setLabel(t().hudRecorder);
     hud.recorder.setValue(recorderLabel(readings.recorder));
@@ -217,6 +230,16 @@ export const createUiRuntime = (options: UiRuntimeOptions): UiRuntime => {
         ? ""
         : `${String(readings.clipsHeld)}/${String(readings.clipsCapacity)}`,
     );
+    // The crosshair and the compass are the two things a first-person player
+    // reads without looking away from the world, and both can be turned off.
+    hud.crosshair.setState(!settings.crosshair ? "hidden" : readings.targeting ? "target" : readings.nearby ? "near" : "hidden");
+    hud.compass.element.hidden = !settings.compass;
+    if (settings.compass) {
+      hud.compass.setHeading(
+        readings.bearingDegrees ?? 0,
+        readings.marks.map((mark) => ({ id: mark.id, bearing: mark.bearing, label: mark.id === "camp" ? t().markerCamp : t().markerDig })),
+      );
+    }
     hud.echo.setLabel(t().hudEcho);
     hud.echo.setValue(readings.echoMs === null ? "—" : `${String(Math.round(readings.echoMs))} ${t().millis}`);
     hud.bearing.setLabel(t().hudBearing);

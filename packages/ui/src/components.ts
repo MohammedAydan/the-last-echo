@@ -308,6 +308,114 @@ export const createRail = (
   };
 };
 
+/* ---- crosshair ---------------------------------------------------------- */
+
+/**
+ * The reticle, and what it says.
+ *
+ * Three states rather than two: nothing in reach, something in reach, and the
+ * reticle actually on it. A reticle that only lights up when aimed is a reticle
+ * the player has to hunt with, and one that always shows the same dot says
+ * nothing about whether pressing the key will do anything.
+ */
+export type CrosshairState = "hidden" | "near" | "target";
+
+export interface Crosshair {
+  readonly element: HTMLElement;
+  setState(state: CrosshairState): void;
+}
+
+export const createCrosshair = (doc: Document): Crosshair => {
+  const element = el(doc, "div", "e-crosshair");
+  element.setAttribute("data-state", "hidden");
+  return {
+    element,
+    setState: (state: CrosshairState) => {
+      if (element.getAttribute("data-state") !== state) element.setAttribute("data-state", state);
+    },
+  };
+};
+
+/* ---- compass ------------------------------------------------------------ */
+
+/**
+ * A bearing strip: the heading under the middle tick, cardinal marks either
+ * side, and a mark for each named landmark.
+ *
+ * It is a strip rather than a dial because a dial costs a corner of the screen
+ * and this costs a band twelve pixels high across the top, which is the space a
+ * first-person game can actually spare.
+ */
+export interface CompassMark {
+  readonly id: string;
+  /** Where the landmark is, in bearing degrees. */
+  readonly bearing: number;
+  readonly label: string;
+}
+
+export interface Compass {
+  readonly element: HTMLElement;
+  setHeading(bearingDegrees: number, marks: readonly CompassMark[]): void;
+}
+
+const COMPASS_SPAN = 120;
+
+export const createCompass = (doc: Document, cardinals: readonly [string, string, string, string]): Compass => {
+  const element = el(doc, "div", "e-compass");
+  const strip = el(doc, "div", "e-compass__strip");
+  element.append(strip);
+  // The ticks are made once and moved. Rebuilding the strip four times a second
+  // threw away and recreated every node on the HUD's own update, which is the
+  // kind of churn that shows up as flicker on a slow machine.
+  const ticks: HTMLElement[] = [];
+  const tickOffsets: number[] = [];
+  for (let offset = -COMPASS_SPAN / 2; offset <= COMPASS_SPAN / 2; offset += 15) {
+    const tick = el(doc, "span", "e-compass__tick");
+    tick.style.insetInlineStart = `${String(((offset + COMPASS_SPAN / 2) / COMPASS_SPAN) * 100)}%`;
+    strip.append(tick);
+    ticks.push(tick);
+    tickOffsets.push(offset);
+  }
+  const marksById = new Map<string, HTMLElement>();
+  return {
+    element,
+    setHeading: (bearingDegrees: number, marks: readonly CompassMark[]) => {
+      const heading = ((bearingDegrees % 360) + 360) % 360;
+      // One tick every fifteen degrees across the visible span, with a cardinal
+      // letter where the heading falls on one.
+      for (const [index, offset] of tickOffsets.entries()) {
+        const tick = ticks[index];
+        if (tick === undefined) continue;
+        const bearing = (((heading + offset) % 360) + 360) % 360;
+        const cardinalIndex = Math.round(bearing / 90) % 4;
+        const isCardinal = Math.abs(bearing - cardinalIndex * 90) < 0.5;
+        tick.textContent = isCardinal ? (cardinals[cardinalIndex] ?? "") : "";
+        tick.classList.toggle("e-compass__tick--cardinal", isCardinal);
+      }
+      const live = new Set<string>();
+      for (const mark of marks) {
+        const delta = ((mark.bearing - heading + 540) % 360) - 180;
+        const visible = Math.abs(delta) <= COMPASS_SPAN / 2;
+        let node = marksById.get(mark.id);
+        if (!visible) {
+          if (node !== undefined) node.hidden = true;
+          continue;
+        }
+        if (node === undefined) {
+          node = el(doc, "span", "e-compass__mark", mark.label);
+          strip.append(node);
+          marksById.set(mark.id, node);
+        }
+        if (node.textContent !== mark.label) node.textContent = mark.label;
+        node.hidden = false;
+        node.style.insetInlineStart = `${String(((delta + COMPASS_SPAN / 2) / COMPASS_SPAN) * 100)}%`;
+        live.add(mark.id);
+      }
+      for (const [id, node] of marksById) if (!live.has(id)) node.hidden = true;
+    },
+  };
+};
+
 /* ---- segmented control -------------------------------------------------- */
 
 /**

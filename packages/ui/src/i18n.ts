@@ -60,6 +60,10 @@ export interface UiStrings {
   readonly hudBearing: string;
   readonly hudClips: string;
   readonly hudEcho: string;
+  readonly crosshair: string;
+  readonly compass: string;
+  readonly markerCamp: string;
+  readonly markerDig: string;
   readonly millis: string;
   readonly cardinalN: string;
   readonly cardinalNE: string;
@@ -135,6 +139,10 @@ const AR: UiStrings = {
   hudBearing: "الاتجاه",
   hudClips: "المقاطع",
   hudEcho: "الارتداد",
+  crosshair: "مؤشر التصويب",
+  compass: "البوصلة",
+  markerCamp: "المخيم",
+  markerDig: "الحفر",
   millis: "مللي",
   cardinalN: "شمال",
   cardinalNE: "شمال شرق",
@@ -210,6 +218,10 @@ const EN: UiStrings = {
   hudBearing: "Bearing",
   hudClips: "Clips",
   hudEcho: "Echo",
+  crosshair: "Crosshair",
+  compass: "Compass",
+  markerCamp: "Camp",
+  markerDig: "The dig",
   millis: "ms",
   cardinalN: "north",
   cardinalNE: "north-east",

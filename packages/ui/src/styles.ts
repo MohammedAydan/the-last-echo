@@ -444,18 +444,74 @@ const COMPONENT_CSS = `
 .e-root[lang="ar"] .e-readout__label { letter-spacing: 0; text-transform: none; font-size: var(--e-text-micro); }
 .e-hud__line { font-size: var(--e-text-micro); letter-spacing: 0.1em; color: var(--e-bone-dim); font-variant-numeric: tabular-nums; }
 .e-root[lang="ar"] .e-hud__line { letter-spacing: 0; font-size: var(--e-text-small); }
+/* The crosshair's three states are the information: nothing near, something in
+   reach, and the reticle actually on it. */
 .e-crosshair {
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: 50%;
-  width: 3px;
-  height: 3px;
-  margin: -1.5px 0 0 -1.5px;
-  background: rgba(232, 223, 202, 0.55);
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
   border-radius: 50%;
-  transition: transform var(--e-quick) var(--e-enter), background-color var(--e-quick) var(--e-enter);
+  background: var(--e-bone);
+  opacity: 0.5;
+  transition: width var(--e-quick) var(--e-enter), height var(--e-quick) var(--e-enter),
+    opacity var(--e-quick) var(--e-enter), border-color var(--e-quick) var(--e-enter);
 }
-.e-crosshair[data-active="true"] { transform: scale(1.8); background: var(--e-amber); }
+.e-crosshair[data-state="hidden"] { display: none; }
+.e-crosshair[data-state="near"] {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: transparent;
+  border: 1px solid var(--e-bone-dim);
+  opacity: 0.85;
+}
+.e-crosshair[data-state="target"] {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  background: transparent;
+  border: 1px solid var(--e-amber);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  opacity: 1;
+}
+
+/* A bearing strip across the top: twenty-four pixels of screen, not a corner. */
+.e-compass { position: absolute; inset-block-start: 0; inset-inline: 0; display: grid; justify-items: center; pointer-events: none; }
+/* Left to right even in Arabic: a compass is a physical instrument, and a
+   mirrored one puts east on the player's left. The strip keeps one coordinate
+   system and the marks are placed in it, so a bearing means the same thing on
+   screen whatever the language. */
+.e-compass__strip { position: relative; direction: ltr; width: min(34rem, 56vw); height: 24px; margin-block-start: 0.55rem; overflow: hidden; }
+.e-compass__tick {
+  position: absolute;
+  inset-block-start: 7px;
+  width: 1px;
+  height: 5px;
+  background: var(--e-hairline-strong);
+  transform: translateX(-50%);
+}
+.e-compass__tick--cardinal {
+  width: auto;
+  height: auto;
+  background: none;
+  inset-block-start: 0;
+  font-size: var(--e-text-micro);
+  /* The strip is laid out left to right so a bearing means one thing; the
+     letters are still Arabic, so each one keeps its own direction. */
+  direction: rtl;
+  color: var(--e-bone-dim);
+}
+.e-compass__mark {
+  position: absolute;
+  inset-block-start: 13px;
+  transform: translateX(-50%);
+  font-size: var(--e-text-micro);
+  color: var(--e-amber);
+  white-space: nowrap;
+}
 
 /* ---- recorder strip ---------------------------------------------------- */
 .e-strip {

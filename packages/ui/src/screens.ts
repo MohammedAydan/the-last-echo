@@ -6,7 +6,7 @@
  * the runtime (or a capture tool) can put any screen on screen without booting a
  * game behind it.
  */
-import { createButton, createMenu, createPanel, createPrompt, createRail, createReadout, createSegmented, createSlider, createSubtitleView, createSwitch, createTabs, el, type MenuItem, type Readout } from "./components.js";
+import { createButton, createCompass, createCrosshair, createMenu, createPanel, createPrompt, createRail, createReadout, createSegmented, createSlider, createSubtitleView, createSwitch, createTabs, el, type Compass, type Crosshair, type MenuItem, type Readout } from "./components.js";
 import type { UiStrings } from "./i18n.js";
 import type { Locale } from "./i18n.js";
 
@@ -196,6 +196,8 @@ export interface UiSettingsValues {
   readonly highContrast: boolean;
   /** Which quality preset the renderer should resolve. */
   readonly quality: "full" | "reduced" | "off";
+  readonly crosshair: boolean;
+  readonly compass: boolean;
 }
 
 export interface SettingsScreen extends Screen {
@@ -254,6 +256,8 @@ export const createSettingsScreen = (
   iface.append(
     createSlider(doc, { label: strings.uiScale, min: 0.8, max: 1.6, step: 0.05, value: values.uiScale, format: (v) => `${Math.round(v * 100)}%`, onInput: (v) => onChange({ uiScale: v }) }).element,
     createSwitch(doc, { label: strings.language, checked: values.locale === "en", onChange: (v) => onChange({ locale: v ? "en" : "ar" }), onLabel: "English", offLabel: "العربية" }).element,
+    createSwitch(doc, { label: strings.crosshair, checked: values.crosshair, onChange: (v) => onChange({ crosshair: v }), onLabel: strings.on, offLabel: strings.off }).element,
+    createSwitch(doc, { label: strings.compass, checked: values.compass, onChange: (v) => onChange({ compass: v }), onLabel: strings.on, offLabel: strings.off }).element,
   );
   const access = el(doc, "div");
   access.append(
@@ -346,6 +350,8 @@ export const createErrorScreen = (
 export interface HudScreen extends Screen {
   readonly prompt: ReturnType<typeof createPrompt>;
   readonly subtitles: ReturnType<typeof createSubtitleView>;
+  readonly compass: Compass;
+  readonly crosshair: Crosshair;
   readonly recorder: Readout;
   readonly clips: Readout;
   readonly echo: Readout;
@@ -354,7 +360,7 @@ export interface HudScreen extends Screen {
   setDebug(visible: boolean): void;
 }
 
-export const createHudScreen = (doc: Document): HudScreen => {
+export const createHudScreen = (doc: Document, strings: UiStrings): HudScreen => {
   const root = el(doc, "div", "e-hud");
   const corner = el(doc, "div", "e-hud__corner");
   // The readings are the HUD. The status line below them is a development
@@ -367,16 +373,19 @@ export const createHudScreen = (doc: Document): HudScreen => {
   status.setAttribute("data-debug", "true");
   status.setAttribute("hidden", "true");
   corner.append(recorder.element, clips.element, echo.element, bearing.element, status);
-  const crosshair = el(doc, "div", "e-crosshair");
+  const crosshair = createCrosshair(doc);
+  const compass = createCompass(doc, [strings.cardinalN, strings.cardinalE, strings.cardinalS, strings.cardinalW]);
   const prompt = createPrompt(doc);
   const subtitles = createSubtitleView(doc);
 
-  root.append(corner, crosshair, prompt.element, subtitles.element);
+  root.append(compass.element, corner, crosshair.element, prompt.element, subtitles.element);
 
   return {
     element: root,
     prompt,
     subtitles,
+    compass,
+    crosshair,
     recorder,
     clips,
     echo,

@@ -97,14 +97,40 @@ const startHudFeed = (ui: UiRuntime, game: GameHandle, debugLine: boolean): numb
     // No camera means no heading. It does not mean north: a missing value that
     // renders as a confident 000 would be believed.
     const bearing = forward === undefined ? null : compassBearing(forward);
+    // Landmarks for the bearing strip: the recorder case is the camp and the pit
+    // ladder is the dig. Both are level entities, so the mark points at something
+    // that exists rather than at a coordinate someone typed. The labels belong to
+    // the UI's string table, so only the kind travels.
+    const marks: { id: "camp" | "dig"; bearing: number }[] = [];
+    const eye = camera?.getPosition();
+    if (game !== null && eye !== undefined) {
+      for (const entity of game.level.entities) {
+        const kind = entity.id === "recorder_case_01" ? "camp" : entity.id === "ladder_pit" ? "dig" : null;
+        if (kind === null) continue;
+        const dx = entity.position[0] - eye.x;
+        const dz = entity.position[2] - eye.z;
+        marks.push({ id: kind, bearing: ((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360 });
+      }
+    }
+    // Reach, not sight: the reticle is a promise that pressing the key does
+    // something, so it lights up on the same distance the interaction uses.
+    const nearest = game === null || eye === undefined
+      ? Number.POSITIVE_INFINITY
+      : game.level.entities.reduce((best, entity) => {
+          if (!entity.interactive) return best;
+          return Math.min(best, Math.hypot(entity.position[0] - eye.x, entity.position[2] - eye.z));
+        }, Number.POSITIVE_INFINITY);
+    const prompt = game.interaction?.prompt();
     ui.setHud({
       recorder: snapshot?.recorder.state ?? null,
       bearingDegrees: bearing,
       clipsHeld: snapshot?.clipsHeld ?? null,
       clipsCapacity: snapshot?.clipsCapacity ?? null,
       echoMs: snapshot?.echoMs ?? null,
+      nearby: nearest <= 3,
+      targeting: prompt !== null && prompt !== undefined,
+      marks,
     });
-    const prompt = game.interaction?.prompt();
     if (prompt === null || prompt === undefined) ui.hud.prompt.hide();
     else {
       ui.hud.prompt.show("E", prompt.ar);
