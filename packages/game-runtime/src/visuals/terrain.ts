@@ -17,7 +17,7 @@
  * The height fields are the same relief quantised to int16 centimetres, so
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
-import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
+import { Color, Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
 import { VALLEY, displaceFarGround, displaceHeightFields, type ValleyProfile } from "./valley.js";
 import { colourTexture } from "./textures.js";
@@ -196,8 +196,21 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Textu
   // the library sets a light mask or a layer. What is left is the shading normal
   // the normal map produces, so this removes it: one frame with the flag and the
   // far ground's brightness says whether the map is the mechanism.
-  if (new URLSearchParams(window.location.search).get("far") === "flatnorm") {
+  const farFlag = new URLSearchParams(window.location.search).get("far");
+  if (farFlag === "flatnorm") {
     material.normalMap = null;
+  }
+  // `?far=paint` is the frame that answers whether anything is drawn out there at
+  // all. A south-facing frame came back with 90 per cent of the screen at a
+  // uniform 19.63 of 255 and a standard deviation of zero: that is a fill, not a
+  // lit surface, so either no geometry covers that ground or the geometry draws
+  // nothing. Magenta and unlit cannot be mistaken for either.
+  if (farFlag === "paint") {
+    material.useLighting = false;
+    material.diffuse = new Color(1, 0, 1);
+    material.diffuseMap = null;
+    material.emissive = new Color(1, 0, 1);
+    material.emissiveIntensity = 1;
   }
   material.update();
   return material;
