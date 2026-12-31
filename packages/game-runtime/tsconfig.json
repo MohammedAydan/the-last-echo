@@ -13,6 +13,9 @@
   ],
   "references": [
     {
+      "path": "../assets"
+    },
+    {
       "path": "../shared-contracts"
     },
     {
@@ -32,6 +35,15 @@
     },
     {
       "path": "../audio-system"
+    },
+    {
+      "path": "../terrain"
+    },
+    {
+      "path": "../material"
+    },
+    {
+      "path": "../support"
     }
   ]
 }

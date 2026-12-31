@@ -17,7 +17,11 @@
  * The height fields are the same relief quantised to int16 centimetres, so
  * anything placed on the ground asks `heightAt` instead of guessing y = 0.
  */
-import { Entity, StandardMaterial, Vec2 } from "playcanvas";
+import { Entity, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
+import { setSurfaceMetres, isTwoSetGround } from "./materials.js";
+import { VALLEY, displaceFarGround, displaceHeightFields, type ValleyProfile } from "./valley.js";
+import { colourTexture } from "./textures.js";
+import { toneTileValue } from "./tone-tile.js";
 
 export interface HeightField {
   /** Samples along x. */
@@ -101,10 +105,26 @@ export interface TerrainAssets {
 }
 
 export interface TerrainOptions {
+  /**
+   * Colour variation at the scale of tens of metres, the same field the plateau
+   * carries, baked into a tile and multiplied per pixel from the detail slot.
+   *
+   * Per pixel and not per vertex, because this mesh's vertices are 107 m apart
+   * on its first ring: a vertex colour across that is a hundred metre ramp, and
+   * a hundred metre ramp beside the plateau's 40 m one is a visible line at the
+   * join. The texture does not care how far apart the vertices are.
+   */
+  readonly tone: (x: number, z: number) => number;
+  /** World metres one repeat of the tone covers, so the bake tiles on the field's own period. */
+  readonly toneMetres: number;
   /** Material carrying the ground PBR set; cloned once per ring. */
   readonly material: StandardMaterial;
   /** World metres one repeat of the material's maps covers. */
   readonly tileMetres: number;
+  /** The play area: the valley's fall starts at its edge and never crosses it. */
+  readonly bounds: { readonly x: number; readonly z: number };
+  /** The valley cut. Off by `enabled: false` and the bake's own surface is back. */
+  readonly valley?: ValleyProfile;
 }
 
 export interface TerrainHandle {
@@ -113,18 +133,60 @@ export interface TerrainHandle {
   dispose(): void;
 }
 
+/**
+ * The plateau's tone, baked so it can be sampled per pixel.
+ *
+ * The bake is made periodic rather than trusting the field to be: each texel
+ * blends the field at its own position with the field one period back in each
+ * axis, weighted by where it sits in the tile, so the value at u = 1 is the
+ * value at u = 0 by construction. A tiled field that is not periodic shows a
+ * crease every period, and at 400 m a crease is a line.
+ *
+ * Values are the multiplier itself, so the far ground multiplies by the number
+ * the plateau multiplies by rather than by something that merely looks similar.
+ */
+export const terrainToneTexture = (
+  app: Application,
+  tone: (x: number, z: number) => number,
+  metres: number,
+): Texture => {
+  // 512 across 1280 m is 2.5 m per texel, sixteen texels across a 40 m feature:
+  // the same density the 256 over 320 m had, spread over four field periods so
+  // the far ground shows under four repeats instead of fifteen.
+  const size = 512;
+  const value = toneTileValue(tone, metres);
+  const values = new Float32Array(size * size);
+  for (let j = 0; j < size; j += 1) {
+    for (let i = 0; i < size; i += 1) values[j * size + i] = value(i / size, j / size);
+  }
+  const scaled = new Float32Array(values.length);
+  for (let i = 0; i < values.length; i += 1) scaled[i] = Math.max(0, Math.min(255, (values[i] as number) * 255));
+  return colourTexture(app, size, scaled, (level) => [level, level, level]);
+};
+
 /** The ground material with the two-sample tiling a ring needs. */
-const ringMaterial = (source: StandardMaterial, tileMetres: number): StandardMaterial => {
+const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Texture, toneMetres = 1): StandardMaterial => {
   const material = source.clone();
-  material.diffuseMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
-  material.normalMapTiling = new Vec2(1 / tileMetres, 1 / tileMetres);
-  // A second sample of the same map, rotated 90 degrees and 2.7x larger, is what
-  // stops the ring reading as a grid: the two periods never line up.
-  if (material.diffuseMap !== null) {
-    material.diffuseDetailMap = material.diffuseMap;
-    material.diffuseDetailMapTiling = new Vec2(1 / (tileMetres * 2.7), 1 / (tileMetres * 2.7));
-    material.diffuseDetailMapRotation = 90;
-    material.diffuseDetailMode = "overlay";
+  // The far ground is the same sand continuing, so its metres come from the one
+  // function the plateau uses: the gloss tiling, the detail normal and the
+  // nine-tile second colour sample come with it.
+  setSurfaceMetres(material, tileMetres);
+  // The distance variation, per pixel, from the plateau's own field: a multiply,
+  // the same operation the plateau's vertex colour performs. It takes the detail
+  // slot, so the far ground gives up the plateau's nine-tile second colour
+  // sample: at four hundred metres a 10.8 m band is four pixels of a field that
+  // is already varying at 1280 m, and the tone is the layer that still has
+  // something to say at that distance.
+  //
+  // Not on a two-set material: that chunk reads the detail texture as the second
+  // set's albedo, so the tone would be sampled as sand. The scene hands the far
+  // ground the library's sand for exactly this reason, and the guard is here so a
+  // later caller cannot quietly get it wrong. Same rule the slab builder follows.
+  if (tone !== undefined && !isTwoSetGround(material)) {
+    material.diffuseDetailMap = tone;
+    material.diffuseDetailMapTiling = new Vec2(1 / toneMetres, 1 / toneMetres);
+    material.diffuseDetailMapRotation = 0;
+    material.diffuseDetailMode = "mul";
   }
   material.update();
   return material;
@@ -135,6 +197,7 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number): StandardMat
  * arrive from the boot step, already instantiated from their containers.
  */
 export const buildTerrain = (
+  app: Application,
   parent: Entity,
   rings: readonly Entity[],
   fields: readonly (HeightField | null)[],
@@ -142,7 +205,29 @@ export const buildTerrain = (
 ): TerrainHandle => {
   const root = new Entity("far-ground");
   parent.addChild(root);
-  const material = ringMaterial(options.material, options.tileMetres);
+  // Where the far ground's time goes, published the moment each part finishes.
+  // The scene's own marks say the ground stage costs seconds; this says which of
+  // the four parts of it does.
+  const started = performance.now();
+  const marks: Record<string, number> = {};
+  const mark = (name: string): void => {
+    marks[name] = Math.round(performance.now() - started);
+    (globalThis as { __ECHO_TERRAIN_MARKS__?: Record<string, number> }).__ECHO_TERRAIN_MARKS__ = marks;
+  };
+  // The valley, before anything is measured or drawn: the height fields and the
+  // mesh are one surface, and both have to carry the fall or `heightAt` puts a
+  // prop on ground that is not there.
+  const valley = options.valley ?? VALLEY;
+  const cut = displaceFarGround(rings, options.bounds, valley);
+  mark("valley-mesh");
+  const samples = displaceHeightFields(fields, options.bounds, valley);
+  mark("valley-fields");
+  // Hoisted out of the `ringMaterial` call so the tone texture's cost can be
+  // read on its own instead of arriving folded into the material's.
+  const tone = terrainToneTexture(app, options.tone, options.toneMetres);
+  mark("tone-texture");
+  const material = ringMaterial(options.material, options.tileMetres, tone, options.toneMetres);
+  mark("material");
   for (const ring of rings) {
     ring.forEach((node) => {
       const renderable = node as Entity & {
@@ -161,6 +246,17 @@ export const buildTerrain = (
     });
     root.addChild(ring);
   }
+  (globalThis as { __ECHO_VALLEY__?: unknown }).__ECHO_VALLEY__ = {
+    enabled: valley.enabled,
+    depth: valley.depth,
+    run: valley.run,
+    sector: [valley.fromBearing, valley.toBearing],
+    rings: cut.rings,
+    ringsDisplaced: cut.ringsDisplaced,
+    meshVertices: cut.vertices,
+    meshVerticesMoved: cut.moved,
+    heightSamplesMoved: samples,
+  };
   return {
     root,
     heightAt: (x: number, z: number): number => groundHeight(fields, x, z),

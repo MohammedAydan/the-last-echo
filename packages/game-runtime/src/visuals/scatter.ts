@@ -11,6 +11,7 @@
  * Placement is deterministic: the same world on every load, and a screenshot
  * that can be compared with the last one.
  */
+import { tintedColours } from "./tint.js";
 import { Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, type Application } from "playcanvas";
 
 export interface ScatterPiece {
@@ -40,8 +41,14 @@ export interface ScatterHandle {
   dispose(): void;
 }
 
-/** Deterministic hash in [0, 1), the same family the ground macro uses. */
-const hash = (a: number, b: number, seed: number): number => {
+/**
+ * Deterministic hash in [0, 1), the same family the ground macro uses.
+ *
+ * Exported because a modular walk is the trap this exists to avoid: `(i * 73) %
+ * 31` looks random in the source and lays out a perfect lattice on the ground.
+ * Anything that needs scatter positions uses this, not a second generator.
+ */
+export const hash = (a: number, b: number, seed: number): number => {
   let n = (a * 374761393 + b * 668265263 + seed * 1442695041) | 0;
   n = (n ^ (n >>> 13)) * 1274126177;
   return (((n ^ (n >>> 16)) >>> 0) % 100000) / 100000;
@@ -141,8 +148,13 @@ const mergePiece = (app: Application, piece: ScatterPiece, options: ScatterOptio
       normals[target + 1] = ny;
       normals[target + 2] = -nx * s + nz * c;
       if (colors !== null && sourceColors !== null) {
+        // The colour is copied, the alpha is written as 1 rather than copied:
+        // nineteen of the runtime's GLBs pack occlusion or wear into that channel,
+        // some as low as 0.008, and the day a material asks for vertex colours a
+        // copied 0.008 would make a boulder see-through.
+        const tinted = tintedColours(sourceColors, 1);
         for (let channel = 0; channel < 4; channel += 1) {
-          colors[(vertexBase + i) * 4 + channel] = sourceColors[i * 4 + channel] as number;
+          colors[(vertexBase + i) * 4 + channel] = tinted[channel] as number;
         }
       }
     }

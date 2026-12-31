@@ -5,4 +5,8 @@
 import "@echo/game-runtime/hud.css";
 import { startRuntime } from "@echo/game-runtime/start";
 
+const beacon = (globalThis as { __BOOT_BEACON__?: (line: string) => void }).__BOOT_BEACON__;
+beacon?.("module executed");
 startRuntime();
+beacon?.("app created");
+requestAnimationFrame(() => beacon?.("first frame"));

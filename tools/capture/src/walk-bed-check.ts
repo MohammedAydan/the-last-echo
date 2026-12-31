@@ -26,8 +26,11 @@ const main = async (): Promise<void> => {
   mkdirSync(REPORTS_DIR, { recursive: true });
   const server = await startPreviewServer(DEFAULT_URL);
   const { browser, page, consoleErrors } = await launch({
-    width: 1280,
-    height: 720,
+    // A software-rendered frame is slow: at 1280x720 the page runs at 1-2 fps,
+    // dt is clamped at 0.1 s, and two seconds of walking is a tenth of a metre.
+    // A walk bed needs frames, not pixels.
+    width: 480,
+    height: 360,
     extraArgs: ["--autoplay-policy=no-user-gesture-required"],
     muteAudio: false,
   });
@@ -57,6 +60,9 @@ const main = async (): Promise<void> => {
       await page.waitForTimeout(250);
       onPlatform = (await page.evaluate(() => window.__ECHO_AUDIO__!.walkBed())) as WalkBed | null;
     }
+    const platformEnd = await page.evaluate(() => window.__ECHO_PLAYER__!.snapshot().position);
+    const platformWalked = Math.hypot(platformEnd[0] - platformStart[0], platformEnd[2] - platformStart[2]);
+    if (platformWalked < 0.5) failures.push(`the harness is not walking: the player moved ${platformWalked.toFixed(2)} m, so this run cannot say whether footsteps are broken`);
     const platformSteps = await page.evaluate(() =>
       window.__ECHO_AUDIO__!.snapshot().lastEvents.filter((event) => event.eventId.startsWith("audio.step.")).map((event) => event.eventId),
     );
@@ -85,6 +91,7 @@ const main = async (): Promise<void> => {
 
     const summary = {
       platformStart,
+      platformWalked: Math.round(platformWalked * 100) / 100,
       onPlatform,
       platformSteps: [...new Set(platformSteps)],
       afterStopping,

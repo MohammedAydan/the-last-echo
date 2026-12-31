@@ -11,18 +11,22 @@
     "./hud.css": "./src/hud.css"
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
-    "build": "vite build",
+    "dev": "node ../../tools/build/copy-basis-transcoder.mjs && vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "node ../../tools/build/copy-basis-transcoder.mjs && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@echo/assets": "workspace:*",
     "@echo/audio-system": "workspace:*",
     "@echo/gameplay": "workspace:*",
     "@echo/level-loader": "workspace:*",
+    "@echo/material": "workspace:*",
     "@echo/narrative": "workspace:*",
     "@echo/persistence": "workspace:*",
     "@echo/shared-contracts": "workspace:*",
+    "@echo/support": "workspace:*",
+    "@echo/terrain": "workspace:*",
     "@echo/ui": "workspace:*",
     "playcanvas": "2.25.0"
   },

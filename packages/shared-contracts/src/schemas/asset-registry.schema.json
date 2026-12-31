@@ -51,7 +51,7 @@
           },
           "runtimePath": {
             "type": "string",
-            "pattern": "^assets/runtime/[a-z0-9_]+(/[a-z0-9_]+)*\\.(glb|ktx2|hdr|ogg|wav|webm|json)$"
+            "pattern": "^assets/runtime/[a-z0-9_]+(/[a-z0-9_]+)*\\.(glb|ktx2|hdr|ogg|wav|webm|json|woff2)$"
           },
           "sourcePath": {
             "type": "string",
@@ -88,6 +88,11 @@
                 "triangles": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "switchDistanceM": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Measured one-pixel switch distance in metres."
                 }
               }
             }
@@ -115,9 +120,149 @@
           },
           "shadowCaster": {
             "type": "boolean"
+          },
+          "albedoGrade": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Per-channel multiplier on the asset's albedo at load, for a scan whose white balance does not match the ground it stands on. 1 leaves the texture alone."
+          },
+          "audio": {
+            "type": "object",
+            "description": "Required for kind audio: the measured file, not a guess.",
+            "additionalProperties": false,
+            "required": [
+              "bytes",
+              "durationSec",
+              "channels",
+              "codec",
+              "loop",
+              "eventId"
+            ],
+            "properties": {
+              "bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8388608
+              },
+              "durationSec": {
+                "type": "number",
+                "minimum": 0
+              },
+              "channels": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "codec": {
+                "const": "opus"
+              },
+              "loop": {
+                "type": "boolean"
+              },
+              "eventId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^audio\\.[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+              }
+            }
+          },
+          "bounds": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "boundsCentre": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "boundsParts": {
+            "type": "array",
+            "description": "Boxes that follow the shape, in the asset's frame, when one box around the prop is mostly air. Optional: an asset whose shape is a box is described by `bounds` alone, and a single-part array would only repeat it.",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "size",
+                "centre"
+              ],
+              "properties": {
+                "size": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "centre": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            }
+          },
+          "boundsFrom": {
+            "type": "object",
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
           }
         },
         "allOf": [
+          {
+            "if": {
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "audio"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "audio"
+              ],
+              "properties": {
+                "audio": {}
+              }
+            },
+            "description": "An audio asset must carry its measured file: bytes, durationSec, channels, codec, loop and eventId. Added here; the triangle clause beside it is unchanged."
+          },
           {
             "description": "A ready mesh asset must state its triangle count; audio and UI assets have none.",
             "if": {

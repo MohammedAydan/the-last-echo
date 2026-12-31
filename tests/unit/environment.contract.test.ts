@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadLevel, validateAgainstSchema } from "@echo/level-loader";
 import { knownStoryTriggerIds } from "@echo/narrative";
-import { createPhase0Interactions } from "@echo/gameplay";
+import { createDefaultInteractions } from "@echo/gameplay";
 import { isAssetId } from "@echo/shared-contracts";
 import { clone, loadGizaLevel, loadRegistry, typedGizaLevel } from "../helpers/repo.js";
 
@@ -13,7 +13,7 @@ import { clone, loadGizaLevel, loadRegistry, typedGizaLevel } from "../helpers/r
 const context = () => ({
   registry: loadRegistry(),
   knownStoryTriggers: knownStoryTriggerIds,
-  knownInteractions: createPhase0Interactions().ids(),
+  knownInteractions: createDefaultInteractions().ids(),
 });
 
 const issuesFor = (mutate: (manifest: Record<string, unknown>) => void) => {
@@ -102,7 +102,7 @@ describe("level environment", () => {
     const result = loadLevel(manifest, {
       registry: registry as never,
       knownStoryTriggers: knownStoryTriggerIds,
-      knownInteractions: createPhase0Interactions().ids(),
+      knownInteractions: createDefaultInteractions().ids(),
     });
     expect(result.ok ? [] : result.error).toEqual([]);
   });

@@ -5,13 +5,47 @@
  * shadows, air that thickens toward the horizon so sky and ground meet in haze
  * instead of a hard line, and ground geometry that can have holes in it.
  */
-import { BLEND_ADDITIVE, Color, Entity, FOG_EXP2, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
+// FOG_EXP2 is gone with the fog itself: the air is solved in `atmosphere.ts`
+// from the sky's own horizon band, and this file no longer sets it.
+import { BLEND_ADDITIVE, Color, Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
+import { createRelief, type Cut } from "@echo/terrain";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
+import { isTwoSetGround, setSurfaceMetres } from "./materials.js";
+import { groundMacroTone } from "./ground-tone.js";
 
+/**
+ * Where the sun stands, in the compass the skyline established: +Z is north,
+ * +X is east, and the azimuth is degrees clockwise from north.
+ *
+ * 14 degrees, and this is a measurement rather than an argument. The arm was
+ * shot from one pose in one run at azimuths 14 and 117 and intensities 2.07 and
+ * 3.0 (`?sunaz=`, `?sun=`), and the frames answered it: at 117 the three
+ * pyramids are near-black silhouettes at either intensity, and at 14 with an
+ * intensity of 3.0 their faces are lit stone. The reasoning that put this at 117
+ * - that a December sunrise at Giza is 117 degrees, and that a sun behind the
+ * player lights the stone - is sound about the compass and wrong about this
+ * frame, and the frame is what the player sees.
+ *
+ * 117 is still reachable with `?sunaz=117`; it is no longer the default.
+ */
 export const SUN_AZIMUTH_DEG = 14;
 export const SUN_ELEVATION_DEG = 22;
-export const HORIZON_COLOUR = new Color(0.83, 0.76, 0.64);
+/**
+ * How far the sun's shadow map reaches, in metres.
+ *
+ * Exported because it is an invariant, not a taste: the caster budget in
+ * `boot.ts` decides which objects pay for a shadow draw, and a budget that
+ * reaches further than the map is paying for draws the map has no pixels to
+ * show. The two numbers are one number, so they are one constant.
+ */
+export const SUN_SHADOW_DISTANCE = 32;
+// The haze takes the dust colour measured from aarfontein_sunrise one degree
+// above the horizon on the anti-sun side, #c4a898, converted to linear because
+// that is the space the fog and the clear colour are applied in. The sun side
+// of a real dawn warms to #fbf3cf, but a fog has one colour: the warmth comes
+// from the sky itself rather than from the air.
+export const HORIZON_COLOUR = new Color(0.552, 0.445, 0.314);
 
 /** Unit vector from the site toward the sun. */
 export const sunDirection = (): readonly [number, number, number] => {
@@ -24,8 +58,10 @@ export const sunDirection = (): readonly [number, number, number] => {
 // v = 0.5 is the horizon on the dome. The stop there is exactly the fog
 // colour, which is what stops the sky and the ground meeting in a hard band.
 const SKY_STOPS: readonly (readonly [number, readonly [number, number, number]])[] = [
-  [0.0, [44, 66, 92]],
-  [0.24, [96, 118, 141]],
+  // The top of the dome takes the measured dawn zenith, #4a6a8b: the old stop
+  // was darker and less blue than the sky it was standing in for.
+  [0.0, [74, 106, 139]],
+  [0.24, [112, 132, 152]],
   [0.4, [150, 160, 160]],
   [0.5, [212, 194, 163]],
   [0.6, [214, 197, 168]],
@@ -102,8 +138,11 @@ export const buildSky = (app: Application, parent: Entity, bounds: { x: number; 
   const sunMaterial = new StandardMaterial();
   sunMaterial.useLighting = false;
   sunMaterial.useFog = false;
-  sunMaterial.emissive = new Color(1, 0.95, 0.84);
-  sunMaterial.emissiveIntensity = 1.6;
+  // 1925 K, the measured disc at a quarter of a degree of elevation, in linear
+  // space. A near-neutral disc is a midday sun; a dawn one is an orange ball
+  // with limb darkening, and that colour is what says how low it is.
+  sunMaterial.emissive = new Color(1, 0.26, 0.05);
+  sunMaterial.emissiveIntensity = 1.15;
   sunMaterial.update();
   const sun = new Entity("sun-disc");
   sun.addComponent("render", { type: "sphere", material: sunMaterial });
@@ -152,9 +191,53 @@ export interface LightingHandle {
   dispose(): void;
 }
 
+/**
+ * `?sun=` is a measurement arm, not a setting.
+ *
+ * The sun is the only lever that raises the lit side without raising the
+ * ambient: the environment atlas is scaled separately (`ATLAS_FILL_GAIN`) and
+ * `scene.skyboxIntensity` moves the drawn sky and the atlas together. Whether a
+ * shadow reads at all is the ratio between the two, so the sweep that settles it
+ * is three intensities from one pose, and three builds to get them is three
+ * chances for the pose to differ.
+ *
+ * With no parameter the intensity is the number below, unchanged. The value is
+ * published so the frame carries the number it was drawn at instead of relying
+ * on the URL that was typed.
+ */
+const sunIntensityArm = (): number | null => {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  // `?lights=off` is the sun and the environment together; `?sun=0` is the sun
+  // alone, and it has to be expressible - a zero that reads as "no parameter"
+  // would make the one frame that matters the one frame that cannot be shot.
+  if (params.get("lights") === "off") return 0;
+  const raw = params.get("sun");
+  if (raw === null) return null;
+  const value = Number.parseFloat(raw);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+};
+
 /** One shadow-casting sun, one cool sky fill, and filmic tone mapping. */
 export const buildLighting = (app: Application, parent: Entity): LightingHandle => {
   app.scene.ambientLight = new Color(0.18, 0.17, 0.16);
+  const arm = sunIntensityArm();
+  const sunIntensity = arm ?? 3.0;
+  // `?shadows=0` is a measurement arm, not a setting. A frame whose ground is
+  // dark has two possible owners: the light is not reaching the surface, or the
+  // shadow term is taking it away. Turning the sun's shadow off separates them
+  // from one pose in one build, and the answer is a number - the ground's mean
+  // luma in the two frames - rather than an argument about which subsystem is
+  // at fault.
+  const shadowsOff = typeof window === "undefined"
+    ? false
+    : new URLSearchParams(window.location.search).get("shadows") === "0";
+  (globalThis as { __ECHO_SUN__?: unknown }).__ECHO_SUN__ = {
+    intensity: sunIntensity,
+    arm: arm !== null,
+    elevationDeg: SUN_ELEVATION_DEG,
+    azimuthDeg: SUN_AZIMUTH_DEG,
+  };
 
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
@@ -162,18 +245,50 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     color: new Color(1, 0.94, 0.88),
     // With an environment atlas lighting the scene, the sun is no longer the
     // only source: it is the key, not the whole exposure.
-    intensity: 1.05,
-    castShadows: true,
-    shadowDistance: 32,
+    //
+    // 3.0, measured: the arm was shot at 2.07 and 3.0 from one pose, and at the
+    // bearing above 3.0 is the intensity at which the pyramids' faces read as
+    // lit stone rather than as near-black. The history below is why 2.07 was
+    // where it was, and it is kept because the fill scaling it describes is
+    // still true.
+    //
+    // 2.07, not 1.05, because the atlas' fill was scaled to 0.504 in the bake
+    // (`ATLAS_FILL_GAIN`, boot.ts). Measured contributions before: sun 0.373,
+    // atlas 0.700, fill 0.028, lit 1.101, shadow 0.728, lit-to-shadow 1.51. The
+    // fill scale takes the shadow side to 0.367, and this intensity takes the
+    // sun to 0.734 so the lit side stays at 1.101 and the ratio becomes 3.00.
+    // The lit side is deliberately unchanged: it is what keeps the exposure, the
+    // sky's own luma and the sunlit sand where they are, so the frame moves in
+    // one direction only. At a 22 degree sun, clear-sky diffuse is a tenth to a
+    // fifth of the global horizontal irradiance, which puts flat sand at 4 to 5:
+    // 3.00 is a step toward that, not past it.
+    intensity: sunIntensity,
+    castShadows: !shadowsOff,
+    shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
     shadowType: SHADOW_PCF3,
-    // shadowBias is in normalised depth, so it scales with the shadow camera's
-    // depth range: 0.06 over a 150 m range is nine metres of bias and erases
-    // every shadow. Keep it small and lean on the normal offset instead.
+    // Neither unit here is a distance along the ground, and the earlier note in
+    // this spot was wrong about both. For a directional light the engine applies
+    // `shadowBias` as a polygon offset while it draws the shadow map -
+    // `shadowDepthState.depthBias = shadowBias * -1e3`, so 200 depth-buffer
+    // units - and the shader's comparison path says "depth bias is already
+    // applied on render" and never reads it. It moves no sample point.
+    // `normalOffsetBias` is the one that moves: the shader offsets the sample by
+    // `normal * shadowParams.y`, so 0.05 is five centimetres along the surface
+    // normal, which at a 3.75 cm texel is 1.33 texels.
     shadowBias: 0.2,
     normalOffsetBias: 0.05,
   });
-  sun.setEulerAngles(-SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
+  // PlayCanvas aims a directional light along its node's -Y, not its -Z: the
+  // renderer takes the world matrix's Y column and negates it
+  // (`wtm.getY(directional._direction).mulScalar(-1)` in the engine). Aiming
+  // this node with the sun's elevation as a pitch therefore put the light at
+  // 90 - elevation, which is 68 degrees above the horizon instead of 22: the
+  // scene was lit from almost overhead, the sky's own sun disc sat where the
+  // light was not, and no shadow ever fell where the sun said it should. The
+  // pitch that puts -Y along the sun is 90 - elevation, and the azimuth is
+  // unchanged because it is a rotation about the axis the engine reads.
+  sun.setEulerAngles(90 - SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
   sun.setLocalPosition(0, 40, 0);
   parent.addChild(sun);
 
@@ -181,22 +296,23 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   fill.addComponent("light", {
     type: "directional",
     color: new Color(0.58, 0.62, 0.7),
-    intensity: 0.12,
+    // Scaled with the atlas (0.028 -> 0.014), because it is the same light: the
+    // sky's own cool fill, aimed from above and behind the sun. Moving one and
+    // not the other would change the shadow's hue as well as its level, and the
+    // hue is not what this change is about.
+    intensity: 0.06,
     castShadows: false,
   });
-  fill.setEulerAngles(-38, SUN_AZIMUTH_DEG + 165, 0);
+  // The same convention as the sun above: a directional light points along its
+  // node's -Y, so the pitch is 90 minus the elevation it should have. At -38 it
+  // was sitting at 52 degrees instead of 38, which is a fill from closer to
+  // overhead than intended.
+  fill.setEulerAngles(90 - 38, SUN_AZIMUTH_DEG + 165, 0);
   parent.addChild(fill);
 
-  const fog = app.scene.fog;
-  // Linear fog with a start and an end, not an exponential curve. The plateau
-  // is a flat slab 800 m long and the ground beyond it is real relief: with a
-  // curve, the join between them stays visible for hundreds of metres because
-  // the fog only becomes total somewhere past the far clip. A linear ramp that
-  // is complete at 350 m dissolves the join before the eye can find it.
-  fog.type = FOG_EXP2;
-  fog.color = HORIZON_COLOUR;
-  fog.density = 0.0019;
-
+  // The air is not set here any more: it is solved from the sky's own horizon
+  // band in `visuals/atmosphere.ts`, because a fog colour that was remembered
+  // instead of measured is what put a warm wall under a cool sky.
   return {
     sun,
     dispose: () => {
@@ -206,20 +322,6 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   };
 };
 
-export interface Cut {
-  readonly x0: number;
-  readonly x1: number;
-  readonly z0: number;
-  readonly z1: number;
-}
-
-/**
- * Broad, slow variation in the sand's value, sampled per ground slab. Texture
- * tiling cannot supply this: a four metre tile is fully mip-blurred by fifteen
- * metres, which is why the plateau read as one flat plane. The wavelength is
- * long enough that neighbouring slabs differ by a few percent and the steps
- * between them stay invisible, and short enough to break the horizon up.
- */
 const MACRO_WAVELENGTH = 47;
 
 const macroNoise = (x: number, z: number): number => {
@@ -249,6 +351,30 @@ const inside = (cut: Cut, x: number, z: number): boolean => x > cut.x0 && x < cu
  * The plateau floor as one mesh with rectangular holes for the cuts, UVs in
  * metres so the sand detail keeps the same scale everywhere.
  */
+
+/**
+ * The plateau is not a table. Wind moves sand in ridges a few metres apart and
+ * a dig floor is cut, trodden and drifted; a flat plane with a normal map reads
+ * as a painted surface because nothing on it occludes anything else.
+ *
+ * Two crossed waves at 7 m and 2.7 m give ridges at the scale a foot and a
+ * shadow read, kept to 35 cm so a prop sits on it rather than floating over it.
+ * It fades to nothing within three metres of a cut edge, so a trench wall stays
+ * a clean cut and the slab that carries it does not tilt into the hole.
+ */
+/**
+ * The plateau is not a table. Wind moves sand in ridges a few metres apart and
+ * a dig floor is cut, trodden and drifted; a flat plane with a normal map reads
+ * as a painted surface because nothing on it occludes anything else.
+ *
+ * The field is the project's own fbm, not a sum of sines: three crossed sines
+ * are periodic, and from the rim camera that periodicity reads as a ploughed
+ * field with every furrow parallel to the last. Four octaves of value noise at
+ * 5.3 m down to 0.7 m, warped by a second slower fbm so the ridge direction
+ * turns with the ground, and one very slow tilt on top so the plateau is not
+ * level. Amplitude stays inside 40 cm, which is what a prop can sit on without
+ * floating.
+ */
 export interface GroundGrid {
   /** Edge length of one cell in metres. */
   readonly size: number;
@@ -261,12 +387,27 @@ export const DEFAULT_GROUND_GRID: GroundGrid = { size: 16, origin: [0, 0] };
 
 /** One part of the plateau: a PBR set and the world size its maps cover. */
 export interface GroundSurface {
+  /** Which part of the plateau this is: named on the slab so a capture can
+   *  isolate one surface without guessing from a material handle. */
+  readonly kind: string;
   readonly material: StandardMaterial;
   /** World metres one repeat of the maps covers. */
   readonly tileMetres: number;
 }
 
-export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2): Entity => {
+/**
+ * Colour variation at the scale of tens of metres.
+ *
+ * The ground tile is 1.2 m, so past about 150 m one tile is smaller than one
+ * pixel and the minification averages the whole thing to a single value: the
+ * field beyond the camp reads as one flat brown. A variation that is 40 m
+ * across survives that averaging, because it is far larger than a pixel at any
+ * distance the player can stand.
+ *
+ * It fades in away from the camp: the ground the player walks on keeps the
+ * pixel it had, and what changes is the distance.
+ */
+export const buildGround = (app: Application, parent: Entity, bounds: { x: number; z: number }, cuts: readonly Cut[], surfaceAt: (x: number, z: number) => GroundSurface, grid: GroundGrid = DEFAULT_GROUND_GRID, regions: readonly (readonly [number, number, number, number])[] = [], regionStep = 2, camp: readonly [number, number] = [0, 0]): Entity => {
   const xs = new Set<number>([-bounds.x / 2, bounds.x / 2]);
   const zs = new Set<number>([-bounds.z / 2, bounds.z / 2]);
   for (const cut of cuts) {
@@ -317,27 +458,24 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       // it was authored at however big the slab is. A shared material would
       // stretch one tile across two hundred metres.
       const tile = surface.tileMetres;
+      // A material that mixes a second set keeps the detail slot for that set and
+      // carries its own second sample of the tile inside its albedo chunk.
+      const twoSet = isTwoSetGround(surface.material);
       const slab = surface.material.clone();
-      slab.diffuseMapTiling = new Vec2(width / tile, depth / tile);
-      slab.normalMapTiling = new Vec2(width / tile, depth / tile);
-      // One texture space for the whole plateau, not one per slab. Each slab
-      // used to pick its own corner of the map, which broke the grain at every
-      // cell edge: a straight line with a jump of scale across it. The offset
-      // is now the slab's own world position in tiles, so the map is continuous
-      // across the join however the cells are cut.
-      const offsetX = ((x0 / tile) % 1 + 1) % 1;
-      const offsetZ = ((z0 / tile) % 1 + 1) % 1;
-      slab.diffuseMapOffset = new Vec2(offsetX, offsetZ);
-      slab.normalMapOffset = new Vec2(offsetX, offsetZ);
+      slab.diffuseVertexColor = true;
+      // One texture space for the whole plateau, not one per slab. The mesh
+      // below carries world-metre UVs, so the tiling is one tile per `tile`
+      // metres and there is no offset to speak of: the grain runs across a cell
+      // edge exactly as it runs across the middle of a cell.
+      setSurfaceMetres(slab, tile);
       // A second sample of the same map, rotated 90 degrees and 2.7x larger.
       // The two periods never line up, so the tile stops reading as a grid even
       // though it is one texture sampled twice.
-      if (slab.diffuseMap !== null) {
+      if (slab.diffuseMap !== null && !twoSet) {
         slab.diffuseDetailMap = slab.diffuseMap;
-        slab.diffuseDetailMapTiling = new Vec2(width / (tile * 2.7), depth / (tile * 2.7));
+        slab.diffuseDetailMapTiling = new Vec2(1 / (tile * 2.7), 1 / (tile * 2.7));
         slab.diffuseDetailMapRotation = 90;
         slab.diffuseDetailMode = "overlay";
-        slab.diffuseDetailMapOffset = new Vec2(((x0 / (tile * 2.7)) % 1 + 1) % 1, ((z0 / (tile * 2.7)) % 1 + 1) % 1);
       }
       // Large-scale variation, one value per slab. It stays inside a few percent
       // on purpose: a stronger tint turns every slab edge into a visible line,
@@ -345,10 +483,64 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       const macro = 0.95 + 0.09 * macroNoise((x0 + x1) / 2, (z0 + z1) / 2);
       slab.diffuse = new Color(slab.diffuse.r * macro, slab.diffuse.g * macro, slab.diffuse.b * macro);
       slab.update();
-      const node = new Entity(`ground-slab-${ix}-${iz}`);
-      node.addComponent("render", { type: "box", material: slab });
-      node.setLocalScale(width, 0.4, depth);
-      node.setLocalPosition((x0 + x1) / 2, -0.2, (z0 + z1) / 2);
+      // The slab is a grid, not a box: the relief needs vertices to move, and a
+      // box has four. Two metres is the step the ridge wavelength can carry
+      // without turning into a terrace; the coarse cells outside the dig are cut
+      // at the same two metres so the surface does not step down between them.
+      const relief = createRelief({ bounds, cuts });
+      const stepsX = Math.max(1, Math.min(24, Math.ceil(width / 2)));
+      const stepsZ = Math.max(1, Math.min(24, Math.ceil(depth / 2)));
+      const count = (stepsX + 1) * (stepsZ + 1);
+      const positions = new Float32Array(count * 3);
+      const normals = new Float32Array(count * 3);
+      const uvs = new Float32Array(count * 2);
+      const colours = new Float32Array(count * 4);
+      for (let iy = 0; iy <= stepsZ; iy += 1) {
+        for (let ix2 = 0; ix2 <= stepsX; ix2 += 1) {
+          const at = iy * (stepsX + 1) + ix2;
+          const px = x0 + (width * ix2) / stepsX;
+          const pz = z0 + (depth * iy) / stepsZ;
+          const py = relief(px, pz);
+          positions[at * 3] = px;
+          positions[at * 3 + 1] = py;
+          positions[at * 3 + 2] = pz;
+          const dx = (relief(px + 0.35, pz) - relief(px - 0.35, pz)) / 0.7;
+          const dz = (relief(px, pz + 0.35) - relief(px, pz - 0.35)) / 0.7;
+          const length = Math.hypot(dx, 1, dz);
+          normals[at * 3] = -dx / length;
+          normals[at * 3 + 1] = 1 / length;
+          normals[at * 3 + 2] = -dz / length;
+          uvs[at * 2] = px;
+          uvs[at * 2 + 1] = pz;
+          const tone = groundMacroTone(px, pz, camp);
+          colours[at * 4] = tone.r;
+          colours[at * 4 + 1] = tone.g;
+          colours[at * 4 + 2] = tone.b;
+          colours[at * 4 + 3] = 1;
+        }
+      }
+      const indices = new Uint32Array(stepsX * stepsZ * 6);
+      let write = 0;
+      for (let iy = 0; iy < stepsZ; iy += 1) {
+        for (let ix2 = 0; ix2 < stepsX; ix2 += 1) {
+          const a0 = iy * (stepsX + 1) + ix2;
+          const b0 = a0 + 1;
+          const c0 = a0 + stepsX + 1;
+          const d0 = c0 + 1;
+          indices[write] = a0; indices[write + 1] = c0; indices[write + 2] = b0;
+          indices[write + 3] = b0; indices[write + 4] = c0; indices[write + 5] = d0;
+          write += 6;
+        }
+      }
+      const mesh = new Mesh(app.graphicsDevice);
+      mesh.setPositions(positions, 3, count);
+      mesh.setNormals(normals, 3, count);
+      mesh.setUvs(0, uvs, 2, count);
+      mesh.setColors(colours, 4, count);
+      mesh.setIndices(indices);
+      mesh.update(PRIMITIVE_TRIANGLES);
+      const node = new Entity(`ground-slab-${ix}-${iz}-${surface.kind}`);
+      node.addComponent("render", { meshInstances: [new MeshInstance(mesh, slab)] });
       group.addChild(node);
       const render = (node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
       if (render !== undefined) {
@@ -357,7 +549,52 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
       }
     }
   }
-  void app;
+  return group;
+};
+
+/**
+ * The plateau the level does not describe.
+ *
+ * `worldBounds` is the play area, not the world: Giza is 800 by 120 metres, so
+ * looking along the short axis the built ground ended sixty metres out and the
+ * sky's own lower hemisphere showed through beyond it as a dark band across
+ * every frame. This is one plane, one draw call, a little below the detailed
+ * ground so it is only ever seen past the edge of it.
+ */
+export const buildFarGround = (parent: Entity, bounds: { x: number; z: number }, material: StandardMaterial): Entity => {
+  const reach = Math.max(4000, Math.max(bounds.x, bounds.z) * 5);
+  const outerX = reach;
+  const outerZ = reach;
+  const innerX = bounds.x;
+  const innerZ = bounds.z;
+  const group = new Entity("far-ground");
+  parent.addChild(group);
+  // A ring, not a plane: the hole is exactly the level's own bounds, so the
+  // ground outside the play area is covered and nothing inside it is touched.
+  // A plane across the whole world would lie over the pit and bury it.
+  const bands: readonly (readonly [string, number, number, number, number])[] = [
+    // name, centre x, centre z, size x, size z
+    ["north", 0, -(innerZ + outerZ) / 4, outerX, (outerZ - innerZ) / 2],
+    ["south", 0, (innerZ + outerZ) / 4, outerX, (outerZ - innerZ) / 2],
+    ["east", (innerX + outerX) / 4, 0, (outerX - innerX) / 2, innerZ],
+    ["west", -(innerX + outerX) / 4, 0, (outerX - innerX) / 2, innerZ],
+  ];
+  for (const [name, x, z, sizeX, sizeZ] of bands) {
+    const slab = material.clone();
+    slab.diffuseMapTiling = new Vec2(sizeX / 4, sizeZ / 4);
+    slab.normalMapTiling = new Vec2(sizeX / 4, sizeZ / 4);
+    slab.update();
+    const node = new Entity(`far-ground-${name}`);
+    node.addComponent("render", { type: "box", material: slab });
+    node.setLocalScale(sizeX, 0.4, sizeZ);
+    node.setLocalPosition(x, -0.25, z);
+    group.addChild(node);
+    const render = (node as Entity & { render?: { castShadows: boolean; receiveShadows: boolean } }).render;
+    if (render !== undefined) {
+      render.castShadows = false;
+      render.receiveShadows = true;
+    }
+  }
   return group;
 };
 

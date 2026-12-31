@@ -123,6 +123,12 @@
             "minimum": -360,
             "maximum": 360
           },
+          "pitch": {
+            "type": "number",
+            "minimum": -45,
+            "maximum": 45,
+            "description": "Lean about the entity's own X axis, in degrees. Negative tips the top toward -Z. A stacked bag leans into its neighbour instead of standing to attention."
+          },
           "interactive": {
             "type": "boolean"
           },
@@ -135,6 +141,16 @@
             "exclusiveMinimum": 0,
             "maximum": 100,
             "description": "Uniform scale applied to the asset's authored size."
+          },
+          "foundation": {
+            "description": "How this placement met the ground. Filled by whoever places the piece, never generated.",
+            "enum": [
+              "cut-edge",
+              "cut-floor",
+              "sampled",
+              "fallback-0.44",
+              "stacked"
+            ]
           }
         },
         "if": {
@@ -325,7 +341,8 @@
               "table",
               "lamp",
               "sign",
-              "spoil"
+              "spoil",
+              "stairs"
             ]
           },
           "position": {

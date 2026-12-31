@@ -1,1 +1,1 @@
-_rope - /workspace/repo-fresh/reports/props/_rope.png
+wooden_broom_01 - /workspace/repo-fresh/reports/props/wooden_broom_01_close.png

@@ -5,8 +5,8 @@
   "type": "module",
   "description": "Tauri 2 shell. Loads the same runtime bundle as the browser dev build.",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
-    "build": "vite build",
+    "dev": "node ../../tools/build/copy-basis-transcoder.mjs apps/desktop/public/basis && vite --host 127.0.0.1 --port 5174 --strictPort",
+    "build": "node ../../tools/build/copy-basis-transcoder.mjs apps/desktop/public/basis && vite build",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",

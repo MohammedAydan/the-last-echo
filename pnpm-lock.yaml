@@ -247,6 +247,28 @@ importers:
         specifier: 8.4.6
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)
 
+  packages/_template:
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
+  packages/assets:
+    dependencies:
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
   packages/audio-system:
     dependencies:
       '@echo/shared-contracts':
@@ -257,8 +279,27 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
 
+  packages/babylon-scene:
+    dependencies:
+      '@babylonjs/core':
+        specifier: 9.40.0
+        version: 9.40.0
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vite:
+        specifier: 8.4.6
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)
+
   packages/game-runtime:
     dependencies:
+      '@echo/assets':
+        specifier: workspace:*
+        version: link:../assets
       '@echo/audio-system':
         specifier: workspace:*
         version: link:../audio-system
@@ -268,6 +309,9 @@ importers:
       '@echo/level-loader':
         specifier: workspace:*
         version: link:../level-loader
+      '@echo/material':
+        specifier: workspace:*
+        version: link:../material
       '@echo/narrative':
         specifier: workspace:*
         version: link:../narrative
@@ -277,6 +321,12 @@ importers:
       '@echo/shared-contracts':
         specifier: workspace:*
         version: link:../shared-contracts
+      '@echo/support':
+        specifier: workspace:*
+        version: link:../support
+      '@echo/terrain':
+        specifier: workspace:*
+        version: link:../terrain
       '@echo/ui':
         specifier: workspace:*
         version: link:../ui
@@ -316,6 +366,50 @@ importers:
       typescript:
         specifier: 7.1.2
         version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
+  packages/masonry:
+    dependencies:
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+      '@echo/terrain':
+        specifier: workspace:*
+        version: link:../terrain
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
+  packages/masonry-ci:
+    dependencies:
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../masonry
+    devDependencies:
+      tsx:
+        specifier: 4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
+  packages/material:
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
 
   packages/narrative:
     dependencies:
@@ -343,7 +437,48 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
 
+  packages/scene:
+    dependencies:
+      '@echo/level-loader':
+        specifier: workspace:*
+        version: link:../level-loader
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
   packages/shared-contracts: {}
+
+  packages/support:
+    dependencies:
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../shared-contracts
+      '@echo/terrain':
+        specifier: workspace:*
+        version: link:../terrain
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
+  packages/terrain:
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
 
   packages/ui:
     dependencies:
@@ -355,8 +490,20 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
 
+  packages/validate:
+    devDependencies:
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+
   tools/assets:
     dependencies:
+      '@echo/assets':
+        specifier: workspace:*
+        version: link:../../packages/assets
       '@echo/shared-contracts':
         specifier: workspace:*
         version: link:../../packages/shared-contracts
@@ -366,6 +513,13 @@ importers:
         version: 7.1.2
 
   tools/audio:
+    dependencies:
+      '@echo/audio-system':
+        specifier: workspace:*
+        version: link:../../packages/audio-system
+      '@echo/shared-contracts':
+        specifier: workspace:*
+        version: link:../../packages/shared-contracts
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -373,6 +527,16 @@ importers:
       tsx:
         specifier: 4.23.16
         version: 4.23.16
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+
+  tools/bake:
+    dependencies:
+      '@echo/scene':
+        specifier: workspace:*
+        version: link:../../packages/scene
+    devDependencies:
       typescript:
         specifier: 7.1.2
         version: 7.1.2
@@ -410,6 +574,9 @@ importers:
         version: 7.1.2
 
 packages:
+
+  '@babylonjs/core@9.40.0':
+    resolution: {integrity: sha512-XWjjp31lrA7Oer6OmMdgoQ8Fs1Zwd9NJFhz8m4J/BX84oJ+gmzPaMQbjl2n5bQR0zwk11CFEyAleBonMw8GF3w==}
 
   '@colors/colors@1.5.0':
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
@@ -1932,6 +2099,8 @@ packages:
     engines: {node: '>=18'}
 
 snapshots:
+
+  '@babylonjs/core@9.40.0': {}
 
   '@colors/colors@1.5.0': {}
 

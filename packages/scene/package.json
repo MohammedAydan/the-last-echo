@@ -1,0 +1,24 @@
+{
+  "name": "@echo/scene",
+  "version": "0.1.0",
+  "private": true,
+  "library": true,
+  "type": "module",
+  "description": "The scene format: the deterministic storage-to-runtime bake, and the one seam the game loads a level through.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@echo/level-loader": "workspace:*",
+    "@echo/shared-contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

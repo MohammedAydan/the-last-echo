@@ -14,3 +14,11 @@ reports/*.png
 # every file from assets/manifests/library-lock.json (md5 per file).
 /assets/source/ambientcg_*/
 /assets/source/polyhaven_*/
+
+# wasm-pack output
+crates/*/pkg/
+
+# Copied from @babylonjs/core by tools/build/copy-basis-transcoder.mjs. Derived
+# build input, not source: the bytes belong to the dependency.
+/packages/game-runtime/public/basis/
+/apps/desktop/public/basis/

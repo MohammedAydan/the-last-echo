@@ -24,6 +24,11 @@ import { AssetResolver, type ResolvedAsset } from "./asset-resolver.js";
 
 export interface LevelValidationContext {
   readonly registry: AssetRegistry;
+  /**
+   * Asset ids the caller builds in code. They have no registry entry and no
+   * file, and they validate as ready; see `AssetResolver`. Omitted means none.
+   */
+  readonly generatedAssets?: readonly AssetId[];
   readonly knownStoryTriggers: ReadonlySet<string>;
   readonly knownInteractions: ReadonlySet<string>;
   /** True for release builds: pending assets are a hard failure. */
@@ -35,6 +40,8 @@ export interface ResolvedEntity {
   readonly asset: ResolvedAsset;
   readonly position: readonly [number, number, number];
   readonly yaw: number;
+  /** Lean about the entity's own X axis, in degrees; absent means upright. */
+  readonly pitch?: number;
   readonly scale: number;
   readonly interactive: boolean;
   readonly interactionId?: string;
@@ -78,7 +85,7 @@ export const checkLevelSemantics = (
   context: LevelValidationContext,
 ): readonly ContractIssue[] => {
   const problems: ContractIssue[] = [];
-  const resolver = new AssetResolver(context.registry);
+  const resolver = new AssetResolver(context.registry, context.generatedAssets);
 
   for (const duplicate of resolver.duplicates) {
     problems.push(issue("", "registry.duplicate_asset", `asset "${duplicate}" is registered more than once`));
@@ -241,7 +248,7 @@ export const resolveLevel = (
   const problems = checkLevelSemantics(manifest, context);
   if (problems.length > 0) return err(problems);
 
-  const resolver = new AssetResolver(context.registry);
+  const resolver = new AssetResolver(context.registry, context.generatedAssets);
   const entities: ResolvedEntity[] = [];
   for (const entity of manifest.entities) {
     const resolved = resolver.resolve(entity.asset as AssetId);
@@ -251,6 +258,7 @@ export const resolveLevel = (
       asset: resolved.value,
       position: entity.position,
       yaw: entity.yaw,
+      ...(entity.pitch === undefined ? {} : { pitch: entity.pitch }),
       scale: entity.scale ?? 1,
       interactive: entity.interactive,
       ...(entity.interactionId === undefined ? {} : { interactionId: entity.interactionId }),
