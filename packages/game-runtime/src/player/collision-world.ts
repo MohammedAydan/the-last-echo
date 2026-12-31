@@ -151,6 +151,11 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
     // into a second "wall" and given a collider nobody authored. A crate is a
     // box you step over, not a course of bags.
     if (!prop.assetId.includes("sandbag")) return false;
+    // `bounds` is a collider measurement, not a description of the geometry: for a
+    // character it is the body without its bind-pose arms, because that is the room
+    // the thing takes up. A character placed as a prop still may want a collider
+    // authored by hand - this field is a reasonable default, not a decision about
+    // how the player meets it.
     const bounds = prop.bounds;
     if (bounds === undefined) return false;
     const scale = Number.isFinite(prop.scale) && prop.scale > 0 ? prop.scale : 1;

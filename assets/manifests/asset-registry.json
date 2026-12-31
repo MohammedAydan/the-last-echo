@@ -625,7 +625,7 @@
       "notes": "Adam: Quaternius Universal Base Characters (Superhero male, 65-joint skin) with the Male_Peasant outfit from Modular Character Outfits - Fantasy merged on the same skin; the outfit measured 65 joints, none missing, none extra, same order. Body, eyes and eyebrows are three meshes on one skin - not a bug, do not merge. Textures capped at 512; image URIs remapped at build.",
       "lods": [],
       "bounds": [
-        1.8589,
+        0.424,
         1.8196,
         0.337
       ],

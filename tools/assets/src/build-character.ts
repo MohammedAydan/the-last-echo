@@ -34,6 +34,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NodeIO, type Document } from "@gltf-transform/core";
 import { cloneDocument, dedup, prune, resample } from "@gltf-transform/functions";
+
+import { isArmBone } from "./arm-bones.js";
 import sharp from "sharp";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -86,7 +88,7 @@ const CLIPS: Readonly<Record<string, string>> = {
  * Bones whose triangles belong to the first-person arms. A triangle is kept when
  * the bone that dominates it is one of these; everything else is left out.
  */
-const ARM_BONES = /^(clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)/;
+
 
 /**
  * The three images the Standard export names and does not ship. The mapping is
@@ -189,7 +191,7 @@ const armsOnly = (document: Document): number => {
   const root = document.getRoot();
   const skin = root.listSkins()[0];
   if (skin === undefined) throw new Error("the character has no skin");
-  const bones = skin.listJoints().map((joint) => ARM_BONES.test(joint.getName()));
+  const bones = skin.listJoints().map((joint) => isArmBone(joint.getName()));
   let kept = 0;
   let dropped = 0;
 

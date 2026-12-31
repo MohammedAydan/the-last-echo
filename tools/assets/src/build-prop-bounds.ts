@@ -32,10 +32,13 @@
  *      pnpm build:prop-bounds --check  (CI)
  */
 import { createHash } from "node:crypto";
+import { pathToFileURL } from "node:url";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { propCategoryOf, propSurfaceFor } from "@echo/shared-contracts";
 import assetRegistrySchema from "@echo/shared-contracts/schemas/asset-registry.schema.json" with { type: "json" };
+
+import { isArmBone } from "./arm-bones.js";
 import { generatedAssetIds } from "@echo/masonry";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
@@ -223,6 +226,7 @@ interface GltfAccessor {
   max?: number[];
 }
 interface GltfNode {
+  name?: string;
   mesh?: number;
   children?: number[];
   matrix?: number[];
@@ -241,7 +245,7 @@ interface GltfPrimitive {
 interface Gltf {
   meshes?: { primitives: GltfPrimitive[] }[];
   /** A skinned file draws only the vertices its indices reference. */
-  skins?: unknown[];
+  skins?: { joints?: number[] }[];
   accessors?: GltfAccessor[];
   nodes?: GltfNode[];
   scenes?: { nodes?: number[] }[];
@@ -393,7 +397,111 @@ const readIndices = (gltf: Gltf, bin: Buffer | null, index: number): number[] =>
  * drawn vertices are the only honest answer, and a collider built from anything
  * else is a collider for a file that is not there.
  */
-const drawnBounds = (bytes: Buffer): { size: [number, number, number]; centre: [number, number, number] } | null => {
+/** Reads a numeric accessor as an array of components per vertex. */
+const readComponents = (gltf: Gltf, bin: Buffer | null, index: number, components: number): number[][] => {
+  const accessor = gltf.accessors?.[index] as GltfVertexAccessor | undefined;
+  if (accessor === undefined || bin === null) return [];
+  const view = gltf.bufferViews?.[accessor.bufferView ?? -1];
+  if (view === undefined) return [];
+  const componentType = accessor.componentType ?? 5126;
+  const size = componentType === 5121 ? 1 : componentType === 5123 ? 2 : 4;
+  const format = componentType === 5126 ? "float" : "uint";
+  const base = (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+  const stride = view.byteStride ?? size * components;
+  const count = accessor.count ?? 0;
+  const out: number[][] = [];
+  for (let i = 0; i < count; i += 1) {
+    const at = base + i * stride;
+    if (at + size * components > bin.length) break;
+    const row: number[] = [];
+    for (let c = 0; c < components; c += 1) {
+      const offset = at + c * size;
+      if (format === "float") row.push(bin.readFloatLE(offset));
+      else row.push(size === 1 ? bin.readUInt8(offset) : size === 2 ? bin.readUInt16LE(offset) : bin.readUInt32LE(offset));
+    }
+    out.push(row);
+  }
+  return out;
+};
+
+/**
+ * The space a skinned character takes up, which is not the width of its mesh.
+ *
+ * `bounds` is read by the collision world to build a collider, so it has to mean
+ * "how much room does this need", not "how wide is the geometry". A character in
+ * bind pose stands with its arms out, and nothing in the game is ever drawn that
+ * way: a box measured from it is a box for a pose the player never sees, and 1.86 m
+ * across does not fit down a corridor.
+ *
+ * So the arm-dominated triangles are left out, by the same rule the arms cut uses
+ * (arm-bones.ts), and the box that remains is the body. A file that is all arms -
+ * `adam_arms.glb`, which is a first-person viewmodel and is never placed - has
+ * nothing else to measure, so it keeps its drawn box.
+ */
+export const colliderBounds = (bytes: Buffer): { size: [number, number, number]; centre: [number, number, number] } | null => {
+  const { json, bin } = glbChunks(bytes);
+  const gltf = json as Gltf;
+  const joints = gltf.skins?.[0]?.joints ?? [];
+  if (joints.length === 0) return null;
+  const armJoint = joints.map((node) => isArmBone(gltf.nodes?.[node]?.name ?? ""));
+  const bodyMin = [Infinity, Infinity, Infinity];
+  const bodyMax = [-Infinity, -Infinity, -Infinity];
+  const allMin = [Infinity, Infinity, Infinity];
+  const allMax = [-Infinity, -Infinity, -Infinity];
+  let bodyFound = 0;
+  let allFound = 0;
+  for (const mesh of gltf.meshes ?? []) {
+    for (const primitive of mesh.primitives ?? []) {
+      const positionIndex = primitive.attributes["POSITION"];
+      const jointsIndex = primitive.attributes["JOINTS_0"];
+      const weightsIndex = primitive.attributes["WEIGHTS_0"];
+      if (positionIndex === undefined || jointsIndex === undefined || weightsIndex === undefined) continue;
+      if (primitive.indices === undefined) continue;
+      const positions = readPositions(gltf, bin, positionIndex);
+      const indices = readIndices(gltf, bin, primitive.indices);
+      const vertexJoints = readComponents(gltf, bin, jointsIndex, 4);
+      const vertexWeights = readComponents(gltf, bin, weightsIndex, 4);
+      for (let corner = 0; corner + 2 < indices.length; corner += 3) {
+        const a = indices[corner] ?? 0;
+        const row = vertexJoints[a];
+        const weights = vertexWeights[a];
+        let arm = false;
+        if (row !== undefined && weights !== undefined) {
+          let best = 0;
+          for (let slot = 1; slot < 4; slot += 1) {
+            if ((weights[slot] ?? 0) > (weights[best] ?? 0)) best = slot;
+          }
+          arm = armJoint[row[best] ?? 0] === true;
+        }
+        for (const vertex of [indices[corner] ?? 0, indices[corner + 1] ?? 0, indices[corner + 2] ?? 0]) {
+          const point = positions[vertex];
+          if (point === undefined) continue;
+          for (let axis = 0; axis < 3; axis += 1) {
+            allMin[axis] = Math.min(allMin[axis] ?? Infinity, point[axis] ?? 0);
+            allMax[axis] = Math.max(allMax[axis] ?? -Infinity, point[axis] ?? 0);
+          }
+          allFound += 1;
+          if (arm) continue;
+          for (let axis = 0; axis < 3; axis += 1) {
+            bodyMin[axis] = Math.min(bodyMin[axis] ?? Infinity, point[axis] ?? 0);
+            bodyMax[axis] = Math.max(bodyMax[axis] ?? -Infinity, point[axis] ?? 0);
+          }
+          bodyFound += 1;
+        }
+      }
+    }
+  }
+  const box = (min: number[], max: number[], found: number) => {
+    if (found === 0) return null;
+    return {
+      size: [round((max[0] ?? 0) - (min[0] ?? 0)), round((max[1] ?? 0) - (min[1] ?? 0)), round((max[2] ?? 0) - (min[2] ?? 0))] as [number, number, number],
+      centre: [round(((max[0] ?? 0) + (min[0] ?? 0)) / 2), round(((max[1] ?? 0) + (min[1] ?? 0)) / 2), round(((max[2] ?? 0) + (min[2] ?? 0)) / 2)] as [number, number, number],
+    };
+  };
+  return box(bodyMin, bodyMax, bodyFound) ?? box(allMin, allMax, allFound);
+};
+
+export const drawnBounds = (bytes: Buffer): { size: [number, number, number]; centre: [number, number, number] } | null => {
   const { json, bin } = glbChunks(bytes);
   const gltf = json as Gltf;
   if ((gltf.skins?.length ?? 0) === 0) return null;
@@ -458,7 +566,7 @@ const measure = (entry: RegistryEntry): Measurement | { error: string } | { skip
   const path = entry.runtimePath;
   if (!path.endsWith(".glb")) return { error: "not a GLB" };
   const bytes = readFileSync(resolve(REPO_ROOT, path));
-  const box = drawnBounds(bytes) ?? measureGlb(bytes);
+  const box = colliderBounds(bytes) ?? drawnBounds(bytes) ?? measureGlb(bytes);
   if (box === null) {
     // No mesh: out of scope. Meshes but no POSITION range: a real defect.
     if (!declaresMesh(bytes)) return { skip: "no mesh" };
@@ -669,4 +777,7 @@ const main = (): void => {
   console.log(`${categories.size} prop categories classified: ${[...categories].sort().join(", ")}`);
 };
 
-main();
+// Importable: the collider rule has a test, and a test that runs `main()` would
+// rewrite the registry it is checking.
+const invokedDirectly = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (invokedDirectly) main();
