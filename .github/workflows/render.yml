@@ -13,6 +13,10 @@ on:
         description: "Set to weld to capture the sandbag row in both forms from one build"
         type: string
         default: ""
+      sky:
+        description: "Asset id of a sky to draw and light instead of the level's own, e.g. sky.morning.kiara_3_morning. Captures the spawn frame only, on this same build and camera, so two dispatches differ by the sky alone."
+        type: string
+        default: ""
   pull_request:
     paths:
       - "packages/game-runtime/src/visuals/**"
@@ -166,6 +170,16 @@ jobs:
       # these two frames are the same camera, the same level and the same build
       # with one query string between them: the image the game actually draws,
       # and the stripped one it has been judged by.
+      # Two skies on one build, one camera and one level. The frame is named
+      # after the sky so a download of two runs is unambiguous, and the band
+      # statistics printed by the tool are the same rows in both frames.
+      - name: Capture the spawn frame with the sky from the input
+        if: inputs.sky != ''
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 0 --to 0 --post 0 --sky "${{ inputs.sky }}" --prefix "sky-${{ inputs.sky }}" 2>&1 | tee "reports/capture-sky.txt"
+
+
       # ---- part b: the post pair, the wall, the clipmap, post on ----
       - name: Capture the post-processing pair
         if: matrix.part == 'b'
