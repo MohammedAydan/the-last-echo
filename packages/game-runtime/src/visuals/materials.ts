@@ -349,8 +349,20 @@ uniform vec3 material_diffuse;
 // to 1. If the binding ever fails the ground renders exactly as it does without
 // this chunk - flat - rather than black, which is the difference between a
 // missing feature and a broken frame.
-uniform sampler2D uMacroTint;
+uniform sampler2D uMacroField;
 uniform float uMacroStrength;
+// The one fetch of the macro field, taken here because getAlbedo runs first in
+// the engine's front end; the normal and gloss chunks read the sample back.
+vec4 dMacroField = vec4(0.5, 0.5, 0.5, 0.5);
+vec3 macroTintOffsets(vec4 field) {
+    float level = field.r - 0.5;
+    float warm = (field.a - 0.5) * 2.0;
+    return vec3(
+        level + 0.35 * warm * 0.18,
+        level - 0.10 * warm * 0.18,
+        level - 0.60 * warm * 0.18
+    );
+}
 #include "detailModesPS"
 void getAlbedo() {
     dAlbedo = material_diffuse.rgb;
@@ -396,73 +408,104 @@ void getAlbedo() {
     // repeats every 1.2 m.
     if (uMacroStrength > 0.0) {
         vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.375;
-        vec3 macroTint = texture2DBias(uMacroTint, macroUv, 0.0).rgb - 0.5;
-        dAlbedo *= mix(vec3(1.0), vec3(1.0) + macroTint, uMacroStrength);
+        dMacroField = texture2DBias(uMacroField, macroUv, 0.0);
+        dAlbedo *= mix(vec3(1.0), vec3(1.0) + macroTintOffsets(dMacroField), uMacroStrength);
     }
 }
 `;
 
 /**
- * The ground's macro tint, generated rather than loaded.
+ * The ground's macro field, generated rather than loaded.
+ *
+ * One texture, four channels, because everything that reads it wants the same
+ * field at the same uv: the albedo tint, the gloss shift, and the normal octave.
+ * It used to be two textures and three fetches, one of which read the tint twice
+ * for the same value.
+ *
+ *   R  level  the pale/dark patch, as 0.5 + level, so it swings both ways
+ *   G  nx     the field's slope, as 0.5 + 0.5 nx
+ *   B  ny     the field's slope, as 0.5 + 0.5 ny
+ *   A  warm   the hue swing, as 0.5 + 0.5 warm
+ *
+ * Level and warm are kept apart rather than baked into three colour offsets,
+ * because the shader rebuilds the same three offsets from them and a per-channel
+ * 8-bit encode of the result would otherwise have to be decoded back. z is rebuilt
+ * from x and y in the shader, which is exact for a unit normal and costs no
+ * channel. Everything is 0.5-centred: an 8-bit texture cannot hold a signed value,
+ * and the tint is signed by construction.
  *
  * Deterministic from a fixed seed and the same noise family the terrain uses, so
- * the build carries no extra file and two runs produce the same ground. It is a
- * pale/dark patch field at 3.2 m with a warm cast in the hollows, which is the
- * colour variation a sand surface has and the scan does not.
+ * the build carries no extra file and two runs produce the same ground.
  */
-export const groundMacroPixel = (u: number, v: number): readonly [number, number, number] => {
+const macroHeight = (u: number, v: number): number => {
   const patch = fbm(u, v, 4, 3, 21.7);
   const fine = fbm(u, v, 11, 2, 57.3);
   // fbm returns a narrow band around its mean, so the tone is stretched to use
-  // the whole 0-1 range before it drives anything: without the gain the tint
+  // the whole 0-1 range before it drives anything: without the gain the field
   // varies by 4 percent and does nothing at all.
-  const raw = patch * 0.72 + fine * 0.28;
-  const tone = Math.max(0, Math.min(1, (raw - 0.5) * 2.4 + 0.5));
+  return Math.max(0, Math.min(1, (patch * 0.72 + fine * 0.28 - 0.5) * 2.4 + 0.5));
+};
+
+export const groundMacroFieldPixel = (u: number, v: number): readonly [number, number, number, number] => {
+  const tone = macroHeight(u, v);
   // Plus or minus 18 percent around 1.0, warm where the ground is bare and pale
   // where it has been swept: the same relationship the camp's trodden ground
   // already has, at the scale a person reads while walking.
   const level = (tone * 2 - 1) * 0.18;
   const warm = (tone - 0.5) * 2;
-  // A signed offset, encoded as 0.5 + delta, because an 8-bit texture cannot
-  // hold a multiplier above 1.0 without clipping at white. The shader reads it
-  // back as `tex - 0.5` and adds it to 1.0, so the tint brightens and darkens
-  // symmetrically with 0.32 to 0.68 of headroom either side of the middle.
-  const encode = (delta: number): number => Math.max(0, Math.min(255, Math.round(255 * (0.5 + delta))));
-  return [encode(level + 0.35 * warm * 0.18), encode(level - 0.10 * warm * 0.18), encode(level - 0.60 * warm * 0.18)];
+  // The field is smooth, so the slope is scaled to a gentle tilt: the octave is a
+  // bend across metres, not a ripple.
+  const step = 1 / 256;
+  const dx = (macroHeight(u + step, v) - macroHeight(u - step, v)) / (2 * step);
+  const dy = (macroHeight(u, v + step) - macroHeight(u, v - step)) / (2 * step);
+  const nx = -dx * 0.02;
+  const ny = -dy * 0.02;
+  const length = Math.hypot(nx, ny, 1);
+  const encode = (value: number): number => Math.max(0, Math.min(255, Math.round(255 * value)));
+  return [
+    encode(0.5 + level),
+    encode(0.5 + 0.5 * (nx / length)),
+    encode(0.5 + 0.5 * (ny / length)),
+    encode(0.5 + 0.5 * warm),
+  ];
 };
 
 export const groundMacroTexture = (app: Application, size = 256): Texture => {
   const pixels = new Uint8ClampedArray(size * size * 4);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
-      const [r, g, b] = groundMacroPixel(x / size, y / size);
+      const [r, g, b, a] = groundMacroFieldPixel(x / size, y / size);
       const at = (y * size + x) * 4;
       pixels[at] = r;
       pixels[at + 1] = g;
       pixels[at + 2] = b;
-      pixels[at + 3] = 255;
+      pixels[at + 3] = a;
     }
   }
   return createTexture(app, size, pixels);
 };
 
 /**
- * The gloss chunk with the macro tint folded in.
+ * The gloss chunk with the macro field folded in.
  *
  * A copy of the engine's own chunk rather than a rewrite: everything here that is
  * not the last block has to keep doing exactly what the standard material did, or
  * the ground loses its roughness map or its invert and nobody knows why. The added
- * block shifts glossiness by the same signed offset the albedo uses, so dry and
- * packed patches have different sheen across the same 3.2 m field - which is the
- * other half of why the ground read as one material everywhere.
+ * block shifts glossiness by the field's level, so dry and packed patches have
+ * different sheen across the same 3.2 m field - which is the other half of why the
+ * ground read as one material everywhere.
+ *
+ * It reads the sample getAlbedo already took. The tint used to be fetched here as
+ * well, which is the same texel read twice in one fragment.
  */
 const MACRO_GROUND_GLOSS = `
 #ifdef STD_GLOSS_CONSTANT
 uniform float material_gloss;
 #endif
 
-uniform sampler2D uMacroTint;
-uniform float uMacroStrength;
+// uMacroField, uMacroStrength and dMacroField are declared by the albedo chunk,
+// which the engine's front end includes before this one. Declaring them again
+// here is a duplicate declaration and a shader that does not compile.
 
 void getGlossiness() {
     dGlossiness = 1.0;
@@ -484,10 +527,9 @@ void getGlossiness() {
     #endif
 
     if (uMacroStrength > 0.0) {
-        vec2 macroUv = vec2(-{STD_GLOSS_TEXTURE_UV}.y, {STD_GLOSS_TEXTURE_UV}.x) * 0.375;
-        float tint = texture2DBias(uMacroTint, macroUv, 0.0).r - 0.5;
+        float tint = dMacroField.r - 0.5;
         // Glossiness, so a positive offset is a smoother patch: about 0.12 of
-        // roughness across the full range of the tint.
+        // roughness across the full range of the field.
         dGlossiness = clamp(dGlossiness + tint * 0.35, 0.05, 0.98);
     }
 
@@ -496,93 +538,75 @@ void getGlossiness() {
 `;
 
 /**
- * The normal chunk with a macro octave folded in, on the same field as the tint.
+ * The three-set normal with the macro octave folded in.
  *
- * Copied from the engine's own chunk, detail-normal block and all, with one added
- * block: a second normal sample at 3.2 m, rotated off the tile, blended by the
- * detail-oriented method the engine already uses for its own detail normal. This
- * is the band the ground has never had - 98 percent of the scan's relief is below
- * 12 cm and nothing sits above the 1.2 m tile - and at a quarter strength it bends
- * the sheen across a metre or three rather than painting relief onto it.
+ * One chunk, because two of them could not both win. `blendGroundSets` installs
+ * the apron blend and `installGroundMacro` installed the macro octave on the same
+ * `normalMap` key afterwards, so the apron's normal was built, bound, warned about,
+ * and then thrown away: the gravel shaded with the sand's ripple relief, which is
+ * the exact failure the blend was written to prevent. A reader of either chunk saw
+ * a feature the drawn material did not have.
+ *
+ * So this is both of them in one place: the apron's weighted whiteout, the detail
+ * normal, and the macro octave. The apron's weight comes from the albedo chunk's
+ * sample rather than a second read of the weight map in this function.
  */
-const MACRO_GROUND_NORMAL = `
+const GROUND_NORMAL = `
+#define GRAVEL_NORMAL
 #ifdef STD_NORMAL_TEXTURE
-    uniform float material_bumpiness;
+	uniform float material_bumpiness;
 #endif
-
 #ifdef STD_NORMALDETAIL_TEXTURE
-    uniform float material_normalDetailMapBumpiness;
+	uniform float material_normalDetailMapBumpiness;
 #endif
-
-uniform sampler2D uMacroNormal;
-uniform float uMacroNormalStrength;
-
-vec3 macroBlendNormals(vec3 n1, vec3 n2) {
-    n1 += vec3(0.0, 0.0, 1.0);
-    n2 *= vec3(-1.0, -1.0, 1.0);
-    return normalize(n1 * dot(n1, n2) / n1.z - n2);
+// The engine's whiteout blend, outside the detail-normal guard: the macro octave
+// uses it whether or not this material carries a detail normal.
+vec3 blendNormals(vec3 n1, vec3 n2) {
+	n1 += vec3(0, 0, 1);
+	n2 *= vec3(-1, -1, 1);
+	return n1 * dot(n1, n2) / n1.z - n2;
 }
-
+#ifdef GRAVEL_NORMAL
+	uniform sampler2D gravelNormal;
+	uniform float gravelNormalBumpiness;
+#endif
 void getNormal() {
 #ifdef STD_NORMAL_TEXTURE
-    vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
-    normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
-
-    #ifdef STD_NORMALDETAIL_TEXTURE
-        vec3 normalDetailMap = {STD_NORMALDETAIL_TEXTURE_DECODE}(texture2DBias({STD_NORMALDETAIL_TEXTURE_NAME}, {STD_NORMALDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
-        normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness);
-        normalMap = macroBlendNormals(normalMap, normalDetailMap);
-    #endif
-
-    if (uMacroNormalStrength > 0.0) {
-        vec2 macroUv = vec2(-{STD_NORMAL_TEXTURE_UV}.y, {STD_NORMAL_TEXTURE_UV}.x) * 0.375;
-        vec3 macroNormal = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias(uMacroNormal, macroUv, 0.0));
-        macroNormal = mix(vec3(0.0, 0.0, 1.0), macroNormal, uMacroNormalStrength);
-        normalMap = macroBlendNormals(normalMap, macroNormal);
-    }
-
-    dNormalW = normalize(dTBN * normalMap);
+	vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+	normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
+	#ifdef STD_NORMALDETAIL_TEXTURE
+		vec3 normalDetailMap = {STD_NORMALDETAIL_TEXTURE_DECODE}(texture2DBias({STD_NORMALDETAIL_TEXTURE_NAME}, {STD_NORMALDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+		normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness);
+		normalMap = blendNormals(normalMap, normalDetailMap);
+	#endif
+	#ifdef GRAVEL_NORMAL
+		// The weight the albedo chunk already read out of the weight map's green
+		// channel, as gravel-ness. It is 0 on the whole plateau and 1 inside the
+		// cuts, so the branch costs a compare and saves a fetch almost everywhere.
+		if (dGroundGravelWeight > 0.002) {
+			vec3 gravelNormalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias(gravelNormal, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
+			gravelNormalMap = mix(vec3(0.0, 0.0, 1.0), gravelNormalMap, gravelNormalBumpiness);
+			normalMap = normalize(vec3(
+				normalMap.xy + gravelNormalMap.xy * dGroundGravelWeight,
+				max(normalMap.z * mix(1.0, gravelNormalMap.z, dGroundGravelWeight), 1e-3)
+			));
+		}
+	#endif
+	if (uMacroStrength > 0.0) {
+		// The macro octave, out of the field the albedo already sampled. z is
+		// rebuilt from x and y: the field is a unit normal in a texture, and the
+		// blue channel is spent on the tint's warm component instead.
+		vec3 macroNormal = vec3(dMacroField.g * 2.0 - 1.0, dMacroField.b * 2.0 - 1.0, 0.0);
+		macroNormal.z = sqrt(max(1.0 - dot(macroNormal.xy, macroNormal.xy), 0.0));
+		macroNormal = mix(vec3(0.0, 0.0, 1.0), macroNormal, 0.25);
+		normalMap = blendNormals(normalMap, macroNormal);
+	}
+	dNormalW = normalize(dTBN * normalMap);
 #else
-    dNormalW = dVertexNormalW;
+	dNormalW = dVertexNormalW;
 #endif
 }
 `;
-
-/**
- * The macro normal, generated from the same field the tint comes from.
- *
- * One texture, no file: the height field is the tint's own, differentiated into a
- * tangent-space normal, so the sheen and the colour vary together instead of
- * arguing about where the ground is high.
- */
-export const groundMacroNormalTexture = (app: Application, size = 256): Texture => {
-  const pixels = new Uint8ClampedArray(size * size * 4);
-  const height = (u: number, v: number): number => {
-    const patch = fbm(u, v, 4, 3, 21.7);
-    const fine = fbm(u, v, 11, 2, 57.3);
-    return Math.max(0, Math.min(1, (patch * 0.72 + fine * 0.28 - 0.5) * 2.4 + 0.5));
-  };
-  const step = 1 / size;
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const u = x / size;
-      const v = y / size;
-      const dx = (height(u + step, v) - height(u - step, v)) / (2 * step);
-      const dy = (height(u, v + step) - height(u, v - step)) / (2 * step);
-      // The field is smooth, so the slope is scaled to a gentle tilt: the octave
-      // is a bend across metres, not a ripple.
-      const nx = -dx * 0.02;
-      const ny = -dy * 0.02;
-      const length = Math.hypot(nx, ny, 1);
-      const at = (y * size + x) * 4;
-      pixels[at] = Math.round(((nx / length) * 0.5 + 0.5) * 255);
-      pixels[at + 1] = Math.round(((ny / length) * 0.5 + 0.5) * 255);
-      pixels[at + 2] = Math.round(((1 / length) * 0.5 + 0.5) * 255);
-      pixels[at + 3] = 255;
-    }
-  }
-  return createTexture(app, size, pixels);
-};
 
 /**
  * One switch for every chunk this file overrides on the ground.
@@ -604,16 +628,21 @@ export const installGroundMacro = (app: Application, material: StandardMaterial)
   const texture = groundMacroTexture(app);
   // 3.2 m a repeat, expressed in the same world-metre uv the tile uses: the chunk
   // multiplies the uv by 0.375, which is 1.2 / 3.2.
-  material.setParameter("uMacroTint", texture);
+  //
+  // One texture for the tint, the gloss shift and the normal octave, because they
+  // are one field: the albedo chunk samples it once and the other two read the
+  // sample. The octave's strength is inside the chunk (a quarter: the preview at
+  // full amplitude read as water stains, and its job is to bend the sheen across
+  // metres, not to paint relief).
+  material.setParameter("uMacroField", texture);
   material.setParameter("uMacroStrength", 1);
-  // The gloss override rides the same binding and the same guard: with the
-  // strength at zero its block is skipped and the chunk is the engine's own.
-  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("gloss", MACRO_GROUND_GLOSS);
-  material.setParameter("uMacroNormal", groundMacroNormalTexture(app));
-  // A quarter strength: the preview at full amplitude read as water stains, and
-  // the octave's job is to bend the sheen across metres, not to paint relief.
-  material.setParameter("uMacroNormalStrength", 0.25);
-  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } }).shaderChunks.glsl.set("normalMap", MACRO_GROUND_NORMAL);
+  // The gloss and normal overrides ride the same binding and the same guard: with
+  // the strength at zero their blocks are skipped and the chunks are the engine's.
+  const chunks = material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } };
+  chunks.shaderChunks.glsl.set("gloss", MACRO_GROUND_GLOSS);
+  // The one normal chunk: the apron's blend and the macro octave together. Setting
+  // a second chunk on this key is what threw the apron's normal away.
+  chunks.shaderChunks.glsl.set("normalMap", GROUND_NORMAL);
   material.update();
   return texture;
 };
@@ -658,6 +687,38 @@ export const groundWeightOffset = (
  * engine mixes the occlusion back to 1.0, so the slot costs the lighting nothing
  * and the chunk reads it as the weight instead.
  */
+/**
+ * The engine's `ao` chunk with its fetch taken out.
+ *
+ * This material carries the ground's blend weights in the aoMap slot with
+ * `aoIntensity` at zero, so the engine's own chunk reads that texture and then
+ * multiplies the result by zero: `dAo = mix(1.0, dAo, 0.0)`. That fetch is the
+ * second read of the same texture in one fragment - getAlbedo has already read it
+ * for the weights - and it is the one sample in the ground's shader that produces
+ * nothing at all.
+ *
+ * The chunk is the engine's own with the texture block deleted and the vertex path
+ * kept, which is exactly what `aoIntensity: 0` was already computing. Nothing about
+ * the frame changes; one fetch per ground fragment goes away.
+ */
+const GROUND_AO_NO_FETCH = `
+#if defined(STD_AO_TEXTURE) || defined(STD_AO_VERTEX)
+    uniform float material_aoIntensity;
+#endif
+
+void getAO() {
+    dAo = 1.0;
+
+    #ifdef STD_AO_VERTEX
+        dAo *= saturate(vVertexColor.{STD_AO_VERTEX_CHANNEL});
+    #endif
+
+    #if defined(STD_AO_TEXTURE) || defined(STD_AO_VERTEX)
+        dAo = mix(1.0, dAo, material_aoIntensity);
+    #endif
+}
+`;
+
 export const setGroundWeightMap = (
   material: StandardMaterial,
   texture: Texture,
@@ -671,6 +732,9 @@ export const setGroundWeightMap = (
   material.aoMapTiling = new Vec2(tiling, tiling);
   const offset = groundWeightOffset(centre, boxMetres);
   material.aoMapOffset = new Vec2(offset[0], offset[1]);
+  // The slot is a carrier, not an occlusion map: see GROUND_AO_NO_FETCH.
+  (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } })
+    .shaderChunks.glsl.set("ao", GROUND_AO_NO_FETCH);
   material.update();
 };
 
@@ -781,12 +845,14 @@ const THREE_SET_GROUND_NORMAL = `
 #endif
 #ifdef STD_NORMALDETAIL_TEXTURE
 	uniform float material_normalDetailMapBumpiness;
-	vec3 blendNormals(vec3 n1, vec3 n2) {
-		n1 += vec3(0, 0, 1);
-		n2 *= vec3(-1, -1, 1);
-		return n1 * dot(n1, n2) / n1.z - n2;
-	}
 #endif
+// The engine's whiteout blend, outside the detail-normal guard: the macro octave
+// uses it whether or not this material carries a detail normal.
+vec3 blendNormals(vec3 n1, vec3 n2) {
+	n1 += vec3(0, 0, 1);
+	n2 *= vec3(-1, -1, 1);
+	return n1 * dot(n1, n2) / n1.z - n2;
+}
 #ifdef GRAVEL_NORMAL
 	uniform sampler2D gravelNormal;
 	uniform float gravelNormalBumpiness;
@@ -801,11 +867,10 @@ void getNormal() {
 		normalMap = blendNormals(normalMap, normalDetailMap);
 	#endif
 	#ifdef GRAVEL_NORMAL
-		#ifdef STD_AO_TEXTURE
-			float gravelWeight = 1.0 - texture2DBias({STD_AO_TEXTURE_NAME}, {STD_AO_TEXTURE_UV}, {STD_TEXTURE_BIAS}).g;
-		#else
-			float gravelWeight = 0.0;
-		#endif
+		// The gravel-ness the albedo chunk already read out of the weight map's
+		// green channel: reading the same texture again here was a second fetch of
+		// one texel per fragment.
+		float gravelWeight = dGroundGravelWeight;
 		vec3 gravelNormalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias(gravelNormal, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
 		gravelNormalMap = mix(vec3(0.0, 0.0, 1.0), gravelNormalMap, gravelNormalBumpiness);
 		normalMap = normalize(vec3(
@@ -823,6 +888,23 @@ void getNormal() {
 const THREE_SET_GROUND_ALBEDO = `
 uniform vec3 material_diffuse;
 uniform sampler2D gravelAlbedo;
+uniform sampler2D uMacroField;
+uniform float uMacroStrength;
+// The one fetch of the macro field, taken here because getAlbedo runs first in
+// the engine's front end; the normal and gloss chunks read the sample back.
+vec4 dMacroField = vec4(0.5, 0.5, 0.5, 0.5);
+// How much of the apron's gravel covers this fragment, read out of the weight map
+// here so the normal chunk does not have to read the same texture again.
+float dGroundGravelWeight = 0.0;
+vec3 macroTintOffsets(vec4 field) {
+    float level = field.r - 0.5;
+    float warm = (field.a - 0.5) * 2.0;
+    return vec3(
+        level + 0.35 * warm * 0.18,
+        level - 0.10 * warm * 0.18,
+        level - 0.60 * warm * 0.18
+    );
+}
 #include "detailModesPS"
 void getAlbedo() {
     dAlbedo = material_diffuse.rgb;
@@ -846,8 +928,15 @@ void getAlbedo() {
                 float gravelWeight = 0.0;
             #endif
             albedoTexture = mix(albedoSecond, albedoTexture, setWeight);
-            vec3 albedoGravel = texture2DBias(gravelAlbedo, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS}).rgb;
-            albedoTexture = mix(albedoTexture, albedoGravel, gravelWeight);
+            // The apron covers the ground inside the cuts and a few metres round
+            // them; on the rest of the plateau its weight is zero and the fetch is
+            // a texel nobody looks at. The branch is uniform across almost every
+            // quad, which is the case a GPU skips.
+            dGroundGravelWeight = gravelWeight;
+            if (gravelWeight > 0.002) {
+                vec3 albedoGravel = texture2DBias(gravelAlbedo, {STD_DIFFUSE_TEXTURE_UV}, {STD_TEXTURE_BIAS}).rgb;
+                albedoTexture = mix(albedoTexture, albedoGravel, gravelWeight);
+            }
         #endif
         vec2 rotatedUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.37037037;
         vec3 albedoRotated = {STD_DIFFUSE_TEXTURE_DECODE}(texture2DBias({STD_DIFFUSE_TEXTURE_NAME}, rotatedUv, {STD_TEXTURE_BIAS})).{STD_DIFFUSE_TEXTURE_CHANNEL};
@@ -857,6 +946,16 @@ void getAlbedo() {
     #ifdef STD_DIFFUSE_VERTEX
         dAlbedo *= saturate(vVertexColor.{STD_DIFFUSE_VERTEX_CHANNEL});
     #endif
+    // The macro tint, at 3.2 m, from the field the normal and the gloss also read.
+    // It was missing here: the two-set chunk carried it and this one did not, so
+    // the commit that added the macro band to the ground added it to a material the
+    // plateau does not use, and the drawn ground got the sheen and the normal
+    // without the colour that was supposed to vary with them.
+    if (uMacroStrength > 0.0) {
+        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.375;
+        dMacroField = texture2DBias(uMacroField, macroUv, 0.0);
+        dAlbedo *= mix(vec3(1.0), vec3(1.0) + macroTintOffsets(dMacroField), uMacroStrength);
+    }
 }
 `;
 
