@@ -33,9 +33,19 @@
     // Once the app has drawn a frame, get out of the way so the photograph is
     // of the game and not of the diagnostic.
     if (line === "first frame") {
+      // The sky and the atlas are built from different bytes - the skybox from
+      // the folded, clamped result and the atlas from the source before the
+      // fold - so a black sky over a lit ground means the fold produced
+      // nothing, not that the sky failed to load. These are the numbers that
+      // separate those two, and they are already in the build.
       setTimeout(function () {
-        if (el) el.style.display = "none";
-      }, 4000);
+        var sky = window.__ECHO_SKY__ || {};
+        var fold = window.__ECHO_SKY_FOLD__ || {};
+        var skybox = sky.skyboxIntensity === undefined ? "missing" : String(sky.skyboxIntensity);
+        say("SKY skyboxIntensity=" + skybox + " skybox=" + (window.__ECHO_SKY__ ? "present" : "null"));
+        say("FOLD peakBefore=" + String(fold.peakBefore) + " peakAfter=" + String(fold.peakAfter));
+        say("ENVATLAS " + (sky.envAtlas === undefined ? "unreported" : sky.envAtlas));
+      }, 1500);
     }
   }
   window.__BOOT_BEACON__ = say;
