@@ -253,7 +253,19 @@ export const buildTerrain = (
       // The far ground receives the sun's shadow but never casts one: it is
       // below every caster and a 4 km shadow caster would only cost fill.
       renderable.render.castShadows = false;
-      renderable.render.receiveShadows = true;
+      // `?far=noshadow` is a probe, not a path. The sun's shadow map covers
+      // SUN_SHADOW_DISTANCE and the far ground starts where the plateau ends, so
+      // every fragment of it is outside the map. The shader is supposed to hand
+      // back 1.0 out there (`if (dViewDepth > light_shadowCascadeDistances.w)
+      // return 1.0;`), and the far ground measures as if it hands back 0, so this
+      // turns the term off and lets one frame say which of the two is true.
+      const shadowed = new URLSearchParams(window.location.search).get("far") !== "noshadow";
+      renderable.render.receiveShadows = shadowed;
+      if (!shadowed) {
+        for (const meshInstance of renderable.render.meshInstances) {
+          (meshInstance as unknown as { receiveShadow: boolean }).receiveShadow = false;
+        }
+      }
     });
     root.addChild(ring);
   }
