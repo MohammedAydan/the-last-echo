@@ -40,6 +40,21 @@ const registry = JSON.parse(readFileSync(resolve(root, "assets/manifests/asset-r
 const catalogue = JSON.parse(readFileSync(resolve(root, "assets/manifests/asset-catalog.json"), "utf8"));
 const entries = new Map(registry.assets.map((entry) => [entry.assetId, entry]));
 const sizes = new Map(catalogue.items.map((item) => [item.assetId, item.sizeMeters]));
+/**
+ * The assets that have no file: the kit builds its geometry in code, so
+ * `env.masonry.*` has no GLB to decode and no catalogue row to read. Without
+ * this the fallback below measured a six-metre wall as a half-metre box and the
+ * frame's coverage number was quietly wrong — an under-count, not a crash, which
+ * is the kind of error this tool exists to prevent. The extents come from the
+ * meshes the kit draws, written by `pnpm build:generated-bounds`.
+ */
+let generated = new Map();
+try {
+  const manifest = JSON.parse(readFileSync(resolve(root, "assets/manifests/generated-bounds.json"), "utf8"));
+  generated = new Map(manifest.assets.map((item) => [item.assetId, item.size]));
+} catch {
+  console.warn("generated-bounds.json is missing: generated assets fall back to a half-metre box. Run `pnpm build:generated-bounds`.");
+}
 
 /** A mesh's own bounding box, decoded out of the GLB's JSON chunk. */
 const glbBounds = (path) => {
@@ -69,6 +84,8 @@ const glbBounds = (path) => {
 const sizeOf = (assetId) => {
   const fromCatalogue = sizes.get(assetId);
   if (fromCatalogue !== undefined && fromCatalogue.length === 3) return fromCatalogue;
+  const fromKit = generated.get(assetId);
+  if (fromKit !== undefined && fromKit.length === 3) return fromKit;
   const entry = entries.get(assetId);
   if (entry === undefined) return [0.5, 0.5, 0.5];
   return glbBounds(entry.runtimePath);

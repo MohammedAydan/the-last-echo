@@ -38,6 +38,7 @@ import { buildPlain } from "./visuals/plain.js";
 import { buildSphinx } from "./visuals/sphinx.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
+import { buildMasonry } from "./visuals/masonry.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
 import { createFootprintLayer } from "./visuals/footprints.js";
 import { GROUND_MARKS, expandGroundMarks } from "./visuals/ground-marks.js";
@@ -79,6 +80,8 @@ export interface SceneHandle {
   readonly camera: Entity;
   readonly entityCount: number;
   readonly structureNodeCount: number;
+  /** Kit pieces drawn, one node each. Zero until the level places a kit id. */
+  readonly masonryNodeCount: number;
   /** Contact patches drawn, split by where their footprint came from. */
   readonly contactPatches: { readonly props: number; readonly structures: number };
   /**
@@ -741,6 +744,15 @@ export const buildScene = (
   // builder adds it here rather than reading the number as a world height.
   const structureNodeCount = buildStructures({ app, lib: materials, ground: heightAt }, root, structures, structureInstances);
   mark("structures");
+  // The kit's own pieces. They carry their world-space vertices, so nothing here
+  // reads the entity's transform: a level entity naming a kit id is a switch that
+  // says "this piece is placed", and the kit already decided where it sits.
+  const masonryNodeCount = buildMasonry({ app, lib: materials }, root, level.entities);
+  // The count, on the page, because "the kit is wired" and "the kit drew
+  // nothing" are the same picture when the level places no kit: a number that
+  // reaches the capture log is the difference between the two.
+  (globalThis as { __ECHO_MASONRY__?: unknown }).__ECHO_MASONRY__ = { nodes: masonryNodeCount };
+  mark("masonry");
   // The code-built pieces get their patches here, before the merge pass welds
   // them: after welding there is no per-piece box left to measure. Their
   // footprint comes from the geometry the builder drew, one level down from the
@@ -1417,6 +1429,7 @@ export const buildScene = (
     camera,
     entityCount: level.entities.length,
     structureNodeCount,
+    masonryNodeCount,
     contactPatches: { props: propPatchCount, structures: structurePatchCount },
     terrain,
     ground: heightAt,

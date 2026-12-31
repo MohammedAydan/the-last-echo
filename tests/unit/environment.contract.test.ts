@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadLevel, validateAgainstSchema } from "@echo/level-loader";
+import { generatedAssetIds } from "@echo/masonry";
 import { knownStoryTriggerIds } from "@echo/narrative";
 import { createDefaultInteractions } from "@echo/gameplay";
 import { isAssetId } from "@echo/shared-contracts";
@@ -12,6 +13,7 @@ import { clone, loadGizaLevel, loadRegistry, typedGizaLevel } from "../helpers/r
  */
 const context = () => ({
   registry: loadRegistry(),
+  generatedAssets: generatedAssetIds() as never,
   knownStoryTriggers: knownStoryTriggerIds,
   knownInteractions: createDefaultInteractions().ids(),
 });
@@ -101,6 +103,7 @@ describe("level environment", () => {
     manifest["environment"] = { skyAsset: "sky.dawn.contract_probe", skyIntensity: 1 };
     const result = loadLevel(manifest, {
       registry: registry as never,
+      generatedAssets: generatedAssetIds() as never,
       knownStoryTriggers: knownStoryTriggerIds,
       knownInteractions: createDefaultInteractions().ids(),
     });

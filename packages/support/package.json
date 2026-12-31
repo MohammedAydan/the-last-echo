@@ -15,6 +15,7 @@
     "fixture": "node scripts/build-fixture.mjs"
   },
   "dependencies": {
+    "@echo/masonry": "workspace:*",
     "@echo/shared-contracts": "workspace:*",
     "@echo/terrain": "workspace:*"
   },

@@ -309,6 +309,9 @@ importers:
       '@echo/level-loader':
         specifier: workspace:*
         version: link:../level-loader
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../masonry
       '@echo/material':
         specifier: workspace:*
         version: link:../material
@@ -457,6 +460,9 @@ importers:
 
   packages/support:
     dependencies:
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../masonry
       '@echo/shared-contracts':
         specifier: workspace:*
         version: link:../shared-contracts
@@ -504,6 +510,9 @@ importers:
       '@echo/assets':
         specifier: workspace:*
         version: link:../../packages/assets
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../../packages/masonry
       '@echo/shared-contracts':
         specifier: workspace:*
         version: link:../../packages/shared-contracts
@@ -562,6 +571,9 @@ importers:
       '@echo/level-loader':
         specifier: workspace:*
         version: link:../../packages/level-loader
+      '@echo/masonry':
+        specifier: workspace:*
+        version: link:../../packages/masonry
       '@echo/narrative':
         specifier: workspace:*
         version: link:../../packages/narrative

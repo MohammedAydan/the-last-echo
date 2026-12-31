@@ -10,7 +10,7 @@
  * is a cut wall, and the lowest one is the base of the piece it belongs to.
  */
 import { coursesFor, type Course } from "../course.js";
-import { PLACEMENTS, STAIR_RISER, type MasonryPlacement } from "../placements.js";
+import { PLACEMENTS, STAIR_RISER, STAIR_STEPS, type MasonryPlacement } from "../placements.js";
 import { surfaceFor, type PieceSurface } from "../channels.js";
 import { batterFor, type BlockSurface } from "./block.js";
 import { placeMesh, type MeshData, type Vec3 } from "./mesh.js";
@@ -119,8 +119,13 @@ export const stairPiece = (): GroupPiece => {
   const [x0, z0, x1, z1] = placement.footprint;
   const width = z1 - z0;
   const rise = STAIR_RISER;
-  const count = 12;
-  const tread = (x1 - x0) / count;
+  // Six risers over the notch's own run. The footprint is the flight plus the
+  // tread that lands on the floor, so there is one more tread than there are
+  // risers: seven treads for six risers is what a flight that ends on a floor
+  // looks like. Derived from the footprint rather than from a constant, so the
+  // mesh and the colliders follow the placement if the notch's run ever moves.
+  const count = STAIR_STEPS;
+  const tread = (x1 - x0) / (count + 1);
   const params = { width, rise, tread, count };
   const mesh = stairMesh(params, blockSurface(surface));
   const base = placement.position[1];

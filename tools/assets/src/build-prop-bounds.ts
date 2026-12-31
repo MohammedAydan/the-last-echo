@@ -36,6 +36,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { propCategoryOf, propSurfaceFor } from "@echo/shared-contracts";
 import assetRegistrySchema from "@echo/shared-contracts/schemas/asset-registry.schema.json" with { type: "json" };
+import { generatedAssetIds } from "@echo/masonry";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const REGISTRY = "assets/manifests/asset-registry.json";
@@ -525,8 +526,14 @@ const main = (): void => {
 
   // A prop a level places with no bounds has no collider, and a warning at
   // runtime is a message nobody reads. A red check is a decision someone makes.
+  // A generated asset has no registry row on purpose: the kit builds it in code,
+  // so the level places an id the registry was never asked to describe. Reading
+  // the registry alone would call that a hole, which is the check being wrong
+  // rather than the level.
+  const generated = new Set(generatedAssetIds());
   const byId = new Map(registry.assets.map((entry) => [entry.assetId, entry]));
   for (const placed of placedAssetIds()) {
+    if (generated.has(placed.id)) continue;
     const entry = byId.get(placed.id);
     if (entry === undefined) {
       problems.push(`${placed.level}: places "${placed.id}", which the registry does not describe`);

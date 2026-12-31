@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadLevel } from "@echo/level-loader";
+import { generatedAssetIds } from "@echo/masonry";
+import type { AssetId } from "@echo/shared-contracts";
 import { knownStoryTriggerIds, validateDialogueDocument } from "@echo/narrative";
 import { createDefaultInteractions } from "@echo/gameplay";
 import { REPO_ROOT, loadRegistry } from "../helpers/repo.js";
@@ -25,6 +27,10 @@ describe("repository data", () => {
       const raw = JSON.parse(readFileSync(file, "utf8")) as unknown;
       const result = loadLevel(raw, {
         registry: loadRegistry(),
+        // The kit's pieces are built in code and have no registry row; a level
+        // that places one is valid, and without the set this test would call the
+        // six placements unknown assets.
+        generatedAssets: generatedAssetIds() as readonly AssetId[],
         knownStoryTriggers: knownStoryTriggerIds,
         knownInteractions: interactions.ids(),
       });

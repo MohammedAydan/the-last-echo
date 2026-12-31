@@ -1,0 +1,32 @@
+{
+  "note": "Generated assets have no GLB; these are the extents of the meshes the kit draws. Written by tools/assets/src/build-generated-bounds.ts.",
+  "assets": [
+    {
+      "assetId": "env.masonry.ashlar_wall",
+      "size": [
+        4.5,
+        1.46,
+        0.9
+      ],
+      "pieces": 3
+    },
+    {
+      "assetId": "env.masonry.casing_block",
+      "size": [
+        14.027,
+        1.5139,
+        2.2766
+      ],
+      "pieces": 2
+    },
+    {
+      "assetId": "env.masonry.stairs_stone",
+      "size": [
+        1.6,
+        1.52,
+        1.4
+      ],
+      "pieces": 1
+    }
+  ]
+}

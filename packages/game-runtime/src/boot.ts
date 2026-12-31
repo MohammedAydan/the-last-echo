@@ -8,6 +8,7 @@ import { createInitialStoryState, type AssetRegistry, type ContractIssue } from 
 import type { SaveStore } from "@echo/persistence";
 import { requireFile, type ResolvedLevel } from "@echo/level-loader";
 import { loadRuntimeData, createResolver } from "./level-source.js";
+import { generatedAssetIds } from "@echo/masonry";
 import { createDefaultInteractions } from "@echo/gameplay";
 import { buildScene, type SceneHandle } from "./scene.js";
 import { installBenchApi, type BenchApi } from "./bench/harness.js";
@@ -160,7 +161,7 @@ const loadStructureAssets = async (
   registry: AssetRegistry,
 ): Promise<Map<string, Entity>> => {
   const instances = new Map<string, Entity>();
-  const resolver = createResolver(registry);
+  const resolver = createResolver(registry, generatedAssetIds());
   for (const structure of level.manifest.structures ?? []) {
     if (structure.model === undefined) continue;
     const resolved = resolver.resolve(structure.model as AssetId, { requireReady: true });
@@ -228,7 +229,7 @@ export type MaterialOverrides = Partial<Record<keyof typeof MATERIAL_SLOTS, Stan
  */
 const loadMaterialAssets = async (app: Application, registry: AssetRegistry): Promise<MaterialOverrides> => {
   const overrides: MaterialOverrides = {};
-  const resolver = createResolver(registry);
+  const resolver = createResolver(registry, generatedAssetIds());
   for (const [slot, assetId] of Object.entries(MATERIAL_SLOTS) as [keyof typeof MATERIAL_SLOTS, string][]) {
     const resolved = resolver.resolve(assetId as AssetId, { requireReady: true });
     if (!resolved.ok) continue;
@@ -267,7 +268,7 @@ const instantiateContainer = (asset: Asset, label: string): Entity => {
 const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Promise<TerrainAssets | null> => {
   const entry = registry.assets.find((candidate) => candidate.assetId === TERRAIN_ASSET);
   if (entry === undefined || entry.status !== "ready") return null;
-  const resolver = createResolver(registry);
+  const resolver = createResolver(registry, generatedAssetIds());
   const resolved = resolver.resolve(TERRAIN_ASSET as AssetId, { requireReady: true });
   if (!resolved.ok) return null;
 
@@ -321,7 +322,7 @@ const SCATTER_PIECES: readonly { readonly assetId: AssetId; readonly name: strin
 ];
 
 const loadScatterPieces = async (app: Application, registry: AssetRegistry): Promise<ScatterPiece[]> => {
-  const resolver = createResolver(registry);
+  const resolver = createResolver(registry, generatedAssetIds());
   const pieces: ScatterPiece[] = [];
   for (const spec of SCATTER_PIECES) {
     const resolved = resolver.resolve(spec.assetId, { requireReady: true });
@@ -583,7 +584,7 @@ const loadSkyTextures = async (
 ): Promise<SkyTextures | null> => {
   const environment = level.manifest.environment;
   if (environment === undefined || environment.skyAsset === null) return null;
-  const resolver = createResolver(registry);
+  const resolver = createResolver(registry, generatedAssetIds());
   const resolved = resolver.resolve(environment.skyAsset as AssetId, { requireReady: true });
   if (!resolved.ok) return null;
   const asset = new Asset(`asset:${environment.skyAsset}`, "texture", { url: requireFile(resolved.value).url });
@@ -1125,7 +1126,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // The recorder and any later station write story events through this hook.
   if (interaction !== null) window.__ECHO_STORY__ = interaction.story;
 
-  const resolver = createResolver(data.value.registry);
+  const resolver = createResolver(data.value.registry, generatedAssetIds());
   // What the registry measured about each file: the loop flag, the event it
   // belongs to, and the level correction for a footstep take. Read from the
   // registry rather than typed, so a replaced take carries a new number.

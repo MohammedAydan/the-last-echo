@@ -22,6 +22,9 @@
       "path": "../level-loader"
     },
     {
+      "path": "../masonry"
+    },
+    {
       "path": "../narrative"
     },
     {

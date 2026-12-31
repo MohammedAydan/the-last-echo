@@ -8,8 +8,9 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@echo/shared-contracts": "workspace:*",
-    "@echo/assets": "workspace:*"
+    "@echo/assets": "workspace:*",
+    "@echo/masonry": "workspace:*",
+    "@echo/shared-contracts": "workspace:*"
   },
   "devDependencies": {
     "typescript": "7.1.2"

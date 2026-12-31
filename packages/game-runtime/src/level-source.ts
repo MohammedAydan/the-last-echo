@@ -7,6 +7,7 @@ import {
   issue,
   ok,
   type AssetRegistry,
+  type AssetId,
   type ContractIssue,
   type Result,
 } from "@echo/shared-contracts";
@@ -17,6 +18,7 @@ import {
   type ResolvedLevel,
 } from "@echo/level-loader";
 import { knownStoryTriggerIds } from "@echo/narrative";
+import { generatedAssetIds } from "@echo/masonry";
 import type { InteractionRegistry } from "@echo/gameplay";
 
 export interface RuntimeData {
@@ -70,6 +72,11 @@ export const loadRuntimeData = async (options: LoadOptions): Promise<Result<Runt
 
   const loaded = loadLevel(levelRaw.value, {
     registry,
+    // The kit's pieces have no registry row: they are built from parameters at
+    // boot. Without this set the loader rejects the level on the six placements
+    // before anything draws, which is a boot that never becomes ready - the
+    // capture sees a timeout and nothing in the console says why.
+    generatedAssets: generatedAssetIds() as readonly AssetId[],
     knownStoryTriggers: knownStoryTriggerIds,
     knownInteractions: options.interactions.ids(),
     ...(options.requireReadyAssets === undefined ? {} : { requireReadyAssets: options.requireReadyAssets }),

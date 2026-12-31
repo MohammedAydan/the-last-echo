@@ -22,6 +22,7 @@
  *  - the temporary way into the pit.
  */
 import { CollisionWorld, type ColliderShape, type RampCollider } from "@echo/gameplay";
+import { entityPiece } from "@echo/masonry";
 import type { SurfaceType } from "@echo/shared-contracts";
 import type { ColliderSpec, StructureSpec } from "@echo/shared-contracts";
 import {
@@ -58,6 +59,8 @@ export interface PlayerWorld {
     readonly walls: number;
     readonly access: number;
     readonly steppableProps: number;
+    /** Boxes the masonry kit measured for the pieces the level places. */
+    readonly kit: number;
     readonly unmeasuredProps: number;
     readonly mergedWalls: number;
     readonly total: number;
@@ -100,11 +103,25 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
     max: box.max,
     surface: "stone" as const,
   }));
+  // A kit piece is not a prop: it has no GLB, no measured prop bounds and no
+  // registry row. The kit measured its own boxes when it built the geometry, so
+  // they come from there - the same boxes the renderer draws, which is the only
+  // way a player can see a wall and be stopped by it.
+  const kitBoxes: ColliderShape[] = [];
+  for (const prop of input.props) {
+    const piece = entityPiece(prop.id);
+    if (piece === undefined) continue;
+    piece.colliders.forEach((box, index) => {
+      kitBoxes.push({ id: `kit:${prop.id}:${index}`, min: box.min, max: box.max, surface: "stone" });
+    });
+  }
+  const propInput = input.props.filter((prop) => entityPiece(prop.id) === undefined);
+
   // Props are colliders too, from the size each asset's GLB was measured at. The
   // base of a prop is the surface it stands on, not the manifest's y, which is an
   // offset above it: the same rule the renderer places them by.
   const propCollision = propBoxColliders(
-    input.props.map((prop) => ({
+    propInput.map((prop) => ({
       ...prop,
       position: [
         prop.position[0],
@@ -128,7 +145,7 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
   // revetment at the pit's rim is three courses of a 0.15 m bag and stops nobody
   // until the courses are merged. The merge is a height field, so a heap stays a
   // heap and only stacked ground over an area becomes a wall.
-  const steppable = input.props.filter((prop) => {
+  const steppable = propInput.filter((prop) => {
     // Sandbags only. The merge is a height field, so any cluster of low props
     // qualifies: three crates and a jug in the camp clearing were being merged
     // into a second "wall" and given a collider nobody authored. A crate is a
@@ -158,6 +175,7 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
     ...walls,
     ...access,
     ...wallsMerged.map((wall) => ({ id: wall.id, min: wall.min, max: wall.max, surface: wall.surface })),
+    ...kitBoxes,
   ];
   const ramps: readonly RampCollider[] = structureCollision.ramps;
 
@@ -170,6 +188,7 @@ export const buildPlayerWorld = (input: PlayerWorldInput): PlayerWorld => {
       authored: authored.length,
       walls: walls.length,
       access: access.length,
+      kit: kitBoxes.length,
       steppableProps: propCollision.skipped.filter((entry) => entry.reason === "steppable").length,
       unmeasuredProps: propCollision.skipped.filter((entry) => entry.reason === "unmeasured").length,
       mergedWalls: wallsMerged.length,

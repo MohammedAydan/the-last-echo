@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { generatedAssetIds } from "@echo/masonry";
 import type { LevelManifest } from "@echo/shared-contracts";
 import { buildClipmapLevel, createRipples, DEFAULT_CLIPMAP, DEFAULT_RIPPLES } from "@echo/terrain";
 import { groundSurface, ledgeBandFor, ledgeBands, restingY, supportAt, supportContext } from "./index.js";
@@ -60,6 +61,9 @@ const audit = (level: LevelManifest, place: (authoredY: number, support: number)
   const placements: Placement[] = [];
   const missing: string[] = [];
   for (const entity of level.entities ?? []) {
+    // A generated asset is built in code, so it has no GLB and no bounds row.
+    // It is not a prop that failed to resolve; it is a piece the kit draws.
+    if (generatedAssetIds().includes(entity.asset)) continue;
     const bounds = fixture.bounds[entity.asset];
     if (bounds === undefined) {
       missing.push(`${entity.id}:${entity.asset}`);
