@@ -3,7 +3,7 @@
  * Boot order is fixed: data contract -> scene -> engine start. Nothing renders
  * before the level has passed validation.
  */
-import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST, PIXELFORMAT_RGBA8, RESOLUTION_AUTO, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
+import { ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, Application, Asset, Entity, EnvLighting, FILLMODE_FILL_WINDOW, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR, FILTER_NEAREST, PIXELFORMAT_RGBA8, PIXELFORMAT_RGBA16F, RESOLUTION_AUTO, TEXTURETYPE_DEFAULT, TEXTURETYPE_RGBE, Texture, type StandardMaterial } from "playcanvas";
 import { createInitialStoryState, type AssetRegistry, type ContractIssue } from "@echo/shared-contracts";
 import type { SaveStore } from "@echo/persistence";
 import { requireFile, type ResolvedLevel } from "@echo/level-loader";
@@ -481,6 +481,65 @@ const decodeSkyFileAsFallback = async (url: string, device: unknown): Promise<Te
   }
 };
 
+/** IEEE 754 binary32 to binary16, the encoding an RGBA16F texture stores. */
+const floatToHalf = (() => {
+  const f32 = new Float32Array(1);
+  const i32 = new Int32Array(f32.buffer);
+  return (value: number): number => {
+    f32[0] = value;
+    const x = i32[0] as number;
+    let bits = (x >> 16) & 0x8000;
+    let m = (x >> 12) & 0x07ff;
+    const e = (x >> 23) & 0xff;
+    if (e < 103) return bits;
+    if (e > 142) {
+      bits |= 0x7c00;
+      bits |= e === 255 ? 0 : 1;
+      return bits;
+    }
+    if (e < 113) {
+      m |= 0x0800;
+      bits |= (m >> (114 - e)) + ((m >> (113 - e)) & 1);
+      return bits;
+    }
+    bits |= ((e - 112) << 10) | (m >> 1);
+    bits += m & 1;
+    return bits;
+  };
+})();
+
+/**
+ * A Radiance RGBE buffer as RGBA half floats.
+ *
+ * The lighting file is stored RGBE: three mantissas and a shared exponent,
+ * because the sky's own sun is a thousand times the sky beside it and eight bits
+ * a channel cannot hold both. An `RGBA8` texture tagged `TEXTURETYPE_RGBE` is
+ * therefore *not* an eight-bit colour texture, and anything that reads it as one
+ * - the reprojection that builds the environment lighting source, for one - gets
+ * the mantissas as if they were the values.
+ *
+ * Decoding here, once, means the texture the engine reprojects from is the
+ * radiance itself in a format the device already supports. Measured: the
+ * environment was delivering about two per cent of the light the sky file holds,
+ * and every surface in the scene was lit almost entirely by the sun.
+ */
+const rgbeToHalf = (bytes: Uint8Array): Uint16Array => {
+  const pixels = bytes.length / 4;
+  const out = new Uint16Array(pixels * 4);
+  for (let i = 0; i < pixels; i += 1) {
+    const r = bytes[i * 4] as number;
+    const g = bytes[i * 4 + 1] as number;
+    const b = bytes[i * 4 + 2] as number;
+    const e = bytes[i * 4 + 3] as number;
+    const scale = e === 0 ? 0 : 2 ** (e - 136);
+    out[i * 4] = floatToHalf(r * scale);
+    out[i * 4 + 1] = floatToHalf(g * scale);
+    out[i * 4 + 2] = floatToHalf(b * scale);
+    out[i * 4 + 3] = floatToHalf(1);
+  }
+  return out;
+};
+
 const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number; bytes: Uint8Array; width: number; height: number } => {
   const level = source.lock() as unknown;
   if (!(level instanceof Uint8Array) || level.length < 4) {
@@ -793,25 +852,52 @@ const loadSkyTextures = async (
         fillGain: ATLAS_FILL_GAIN,
       })
     : null;
-  const lightingTexture = prepared === null ? null : new Texture(app.graphicsDevice, {
-    name: "sky-lighting-prepared",
-    width: pre.width,
-    height: pre.height,
-    levels: [prepared.bytes],
-    format: PIXELFORMAT_RGBA8,
-    type: TEXTURETYPE_RGBE,
-    srgb: false,
-    mipmaps: false,
-    addressU: ADDRESS_REPEAT,
-    addressV: ADDRESS_CLAMP_TO_EDGE,
-    minFilter: FILTER_LINEAR,
-    magFilter: FILTER_LINEAR,
-  });
+  // Half float where the device has it, which is the format the environment is
+  // built in anyway; the RGBE texture is the fallback for a device without
+  // float render targets, and it is a fallback rather than the default because
+  // a value read past that encoding is wrong by orders of magnitude.
+  const halfFloats = prepared === null ? null : rgbeToHalf(prepared.bytes);
+  const halfFloatOk = halfFloats !== null && app.graphicsDevice.textureHalfFloatRenderable !== false;
+  const lightingTexture = prepared === null ? null : new Texture(app.graphicsDevice, halfFloatOk
+    ? {
+        name: "sky-lighting-prepared",
+        width: pre.width,
+        height: pre.height,
+        levels: [halfFloats as Uint16Array],
+        format: PIXELFORMAT_RGBA16F,
+        type: TEXTURETYPE_DEFAULT,
+        srgb: false,
+        mipmaps: false,
+        addressU: ADDRESS_REPEAT,
+        addressV: ADDRESS_CLAMP_TO_EDGE,
+        minFilter: FILTER_LINEAR,
+        magFilter: FILTER_LINEAR,
+      }
+    : {
+        name: "sky-lighting-prepared",
+        width: pre.width,
+        height: pre.height,
+        levels: [prepared.bytes],
+        format: PIXELFORMAT_RGBA8,
+        type: TEXTURETYPE_RGBE,
+        srgb: false,
+        mipmaps: false,
+        addressU: ADDRESS_REPEAT,
+        addressV: ADDRESS_CLAMP_TO_EDGE,
+        minFilter: FILTER_LINEAR,
+        magFilter: FILTER_LINEAR,
+      });
   lightingTexture?.upload();
   const lighting = EnvLighting.generateLightingSource(lightingTexture ?? pre.texture);
   (globalThis as { __ECHO_SKY_PREP__?: unknown }).__ECHO_SKY_PREP__ = prepared === null
     ? null
-    : { shiftedDegrees: prepared.shiftedDegrees, clampedTexels: prepared.clampedTexels, sunAzimuthDeg, fillGain: ATLAS_FILL_GAIN };
+    : {
+        shiftedDegrees: prepared.shiftedDegrees,
+        clampedTexels: prepared.clampedTexels,
+        sunAzimuthDeg,
+        fillGain: ATLAS_FILL_GAIN,
+        preparedEncoding: halfFloatOk ? "rgba16f" : "rgbe",
+      };
   const atlas = EnvLighting.generateAtlas(lighting, { size: 512 });
   // What the air is. The fog colour has to equal the sky it sits under, and
   // the only honest source for that is the file that is drawn: its horizon
