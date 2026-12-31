@@ -47,6 +47,20 @@ jobs:
       - name: Build the runtime asset
         run: pnpm build:library -- --only=${{ inputs.only }}
 
+      # gltf-transform shells out to toktx, and a runner without it answers
+      # "converted 0 textures" - the same line a pattern that matched nothing
+      # prints. The encoder has to be here before the compression step runs.
+      - name: Install the KTX2 encoder
+        run: |
+          set -euo pipefail
+          version=4.4.2
+          name="KTX-Software-${version}-Linux-x86_64"
+          curl -sSL "https://github.com/KhronosGroup/KTX-Software/releases/download/v${version}/${name}.tar.bz2" -o "/tmp/${name}.tar.bz2"
+          echo "c6b08c817f8c8dd299deccae4f2fbb8d55e9acd2  /tmp/${name}.tar.bz2" | sha1sum -c -
+          tar -xjf "/tmp/${name}.tar.bz2" -C /opt
+          echo "KTX_BIN=/opt/${name}/bin" >> "$GITHUB_ENV"
+          echo "/opt/${name}/bin" >> "$GITHUB_PATH"
+
       - name: Compress the textures to KTX2
         run: node tools/assets/scripts/compress-textures.mjs --only=${{ inputs.material }}
 
