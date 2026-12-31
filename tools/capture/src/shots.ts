@@ -319,6 +319,18 @@ const main = async (): Promise<void> => {
     });
     console.log(`camera position: ${JSON.stringify(cameraAt)}`);
 
+    // The air, because the fog colour is the horizon's own mean times the sky's
+    // intensity: when the sun's azimuth moved, the horizon the colour is measured
+    // on moved with it, and the far ground dimmed by an order of magnitude while
+    // the near ground only followed the exposure. One line settles which of the
+    // two happened.
+    const air = await page.evaluate(() => {
+      const api = (window as unknown as { __ECHO_AIR__?: { fogColor?: unknown; density?: unknown; horizon?: unknown } }).__ECHO_AIR__;
+      if (api === undefined) return null;
+      return { fogColor: api.fogColor ?? null, density: api.density ?? null, horizon: api.horizon ?? null };
+    });
+    console.log(`air: ${JSON.stringify(air)}`);
+
     // Which material the ground is actually drawn with, from the renderer rather
     // than from a colour statistic. A pale surface can be a wrong albedo, a wrong
     // material on the wrong mesh, or a fallback; naming the material the frame
