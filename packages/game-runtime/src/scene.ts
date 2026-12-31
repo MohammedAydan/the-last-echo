@@ -290,7 +290,9 @@ export const buildScene = (
   const bloomOff = budgetFlags.get("bloom") === "off";
   (globalThis as { __ECHO_FLAGS__?: unknown }).__ECHO_FLAGS__ = { sky: skyOff ? "off" : "on", fog: fogOff ? "off" : "on", bloom: bloomOff ? "off" : "on" };
   const farClip = Math.max(400, Math.max(bounds.x, bounds.z) * 1.4, 4200);
-  const lighting = buildLighting(app, root);
+  // The light follows the sky the level names, not a constant beside it: the
+  // sky's own sun and the shadows have to be the same sun.
+  const lighting = buildLighting(app, root, skyTextures?.sun ?? undefined);
   mark("lighting");
   // A real HDR sky replaces the procedural dome, and lights the scene as an
   // environment: that is what gives metal and cloth their reflections and the

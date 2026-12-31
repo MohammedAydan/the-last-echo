@@ -47,12 +47,24 @@ export const SUN_SHADOW_DISTANCE = 32;
 // from the sky itself rather than from the air.
 export const HORIZON_COLOUR = new Color(0.552, 0.445, 0.314);
 
-/** Unit vector from the site toward the sun. */
-export const sunDirection = (): readonly [number, number, number] => {
-  const azimuth = (SUN_AZIMUTH_DEG * Math.PI) / 180;
-  const elevation = (SUN_ELEVATION_DEG * Math.PI) / 180;
+/** The sun's angles, in degrees, in the convention the light and the sky share. */
+export interface SunAngles {
+  readonly azimuthDeg: number;
+  readonly elevationDeg: number;
+}
+
+/** The level's own sun, for a level that has not measured one. */
+export const SUN_ANGLES: SunAngles = { azimuthDeg: SUN_AZIMUTH_DEG, elevationDeg: SUN_ELEVATION_DEG };
+
+/** Unit vector toward a sun at these angles. */
+export const sunDirectionAt = (azimuthDeg: number, elevationDeg: number): readonly [number, number, number] => {
+  const azimuth = (azimuthDeg * Math.PI) / 180;
+  const elevation = (elevationDeg * Math.PI) / 180;
   return [Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation)];
 };
+
+/** Unit vector from the site toward the level's sun. */
+export const sunDirection = (): readonly [number, number, number] => sunDirectionAt(SUN_AZIMUTH_DEG, SUN_ELEVATION_DEG);
 
 /** Vertical dawn ramp: dusty blue overhead, pale sand at the horizon. */
 // v = 0.5 is the horizon on the dome. The stop there is exactly the fog
@@ -219,7 +231,18 @@ const sunIntensityArm = (): number | null => {
 };
 
 /** One shadow-casting sun, one cool sky fill, and filmic tone mapping. */
-export const buildLighting = (app: Application, parent: Entity): LightingHandle => {
+/**
+ * The sun the scene is lit by.
+ *
+ * Its angles come from the sky asset, not from the level: a level that names a
+ * sky and a sun separately can name two different suns, and the frame then
+ * shows a disc in one place and shadows pointing away from another. Measured
+ * on `qwantani_sunrise_puresky`: the file's sun sits at azimuth 36 and the
+ * level's constant at 14, which is two suns twenty-two degrees apart.
+ * `boot.ts` samples the file and hands the answer in here, so there is one
+ * source of truth and a new sky cannot arrive out of step with the light.
+ */
+export const buildLighting = (app: Application, parent: Entity, sunAngles: SunAngles = SUN_ANGLES): LightingHandle => {
   app.scene.ambientLight = new Color(0.18, 0.17, 0.16);
   const arm = sunIntensityArm();
   const sunIntensity = arm ?? 3.0;
@@ -288,7 +311,7 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   // light was not, and no shadow ever fell where the sun said it should. The
   // pitch that puts -Y along the sun is 90 - elevation, and the azimuth is
   // unchanged because it is a rotation about the axis the engine reads.
-  sun.setEulerAngles(90 - SUN_ELEVATION_DEG, SUN_AZIMUTH_DEG, 0);
+  sun.setEulerAngles(90 - sunAngles.elevationDeg, sunAngles.azimuthDeg, 0);
   sun.setLocalPosition(0, 40, 0);
   parent.addChild(sun);
 
@@ -307,7 +330,7 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
   // node's -Y, so the pitch is 90 minus the elevation it should have. At -38 it
   // was sitting at 52 degrees instead of 38, which is a fill from closer to
   // overhead than intended.
-  fill.setEulerAngles(90 - 38, SUN_AZIMUTH_DEG + 165, 0);
+  fill.setEulerAngles(90 - 38, sunAngles.azimuthDeg + 165, 0);
   parent.addChild(fill);
 
   // The air is not set here any more: it is solved from the sky's own horizon
