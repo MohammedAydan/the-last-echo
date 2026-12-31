@@ -14,10 +14,13 @@ import { SCAN_LUMINANCE, SAND_ALBEDO, trimFor } from "./surface-exposure.js";
 const albedoOf = (slot: keyof typeof SCAN_LUMINANCE, relative: number): number => SCAN_LUMINANCE[slot] * trimFor(slot, relative);
 
 describe("every surface in the ground family agrees about how bright the desert is", () => {
-  it("reproduces the sand's existing trim exactly, which is what makes it a model and not a retune", () => {
-    // 0.58 is the number the level's exposure was tuned against. The model has to
-    // land on it, or it is changing two things at once.
-    expect(trimFor("ground", 1)).toBeCloseTo(0.58, 2);
+  it("leaves the sand at the albedo its own map measured, so the trim is a no-op on it", () => {
+    // The anchor is SCAN_LUMINANCE.ground, so the ground's trim is exactly 1.0:
+    // the map reaches the frame as measured. It used to be 0.58, an anchor on
+    // 0.206 that came from no material at all, which is what made the sand read
+    // burnt brown. A trim of 1.0 here is the point of the model, not a missing
+    // retune.
+    expect(trimFor("ground", 1)).toBeCloseTo(1.0, 6);
   });
 
   it("keeps bedded sandstone within 15 percent of dry sand, not four times it", () => {
@@ -38,12 +41,12 @@ describe("every surface in the ground family agrees about how bright the desert 
     }
   });
 
-  it("records that the family sits below physical albedo, so the gap is visible rather than lost", () => {
-    // Dry sand is 0.35-0.45 linear in the world. This level's sand sits at about
-    // half that, which is an exposure decision for the whole scene - one number,
-    // made once - and not something five per-surface trims should paper over.
-    const physical = 0.40;
-    expect(SAND_ALBEDO / physical).toBeGreaterThan(0.4);
-    expect(SAND_ALBEDO / physical).toBeLessThan(0.6);
+  it("puts the anchor where the world says dry sand is, not where the exposure wanted it", () => {
+    // Dry sand is 0.35-0.45 linear. The anchor is the ground scan's measured
+    // luminance, so the level's sand sits inside that band instead of at the
+    // 0.206 it sat at when the anchor was a lighting decision in disguise.
+    expect(SAND_ALBEDO).toBeCloseTo(SCAN_LUMINANCE.ground, 6);
+    expect(SAND_ALBEDO).toBeGreaterThan(0.35);
+    expect(SAND_ALBEDO).toBeLessThan(0.45);
   });
 });
