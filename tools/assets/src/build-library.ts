@@ -170,7 +170,22 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 /** Grade the base colour only: normal and roughness maps must stay untouched. */
 const gradeAlbedo = async (
   images: { readonly albedo: string; readonly normal: string; readonly orm: string },
-  grade: { readonly saturation?: number; readonly brightness?: number } | undefined,
+  grade:
+    | {
+        readonly saturation?: number;
+        readonly brightness?: number;
+        /**
+         * The roughness band the scan arrives in and the band it should leave in.
+         *
+         * Both are stored (sRGB-encoded) green values, because that is what the
+         * map holds: 0.797 and 0.864 are linear 0.60 and 0.706, and 0.906 and
+         * 0.955 are linear 0.80 and 0.90.
+         */
+        /** Linear roughness the map should average, and the spread it should keep. */
+        readonly roughnessMean?: number;
+        readonly roughnessSpread?: number;
+      }
+    | undefined,
 ): Promise<{ albedo: Uint8Array; normal: Uint8Array; orm: Uint8Array }> => {
   const read = async (file: string): Promise<Uint8Array> => new Uint8Array(readFileSync(file));
   if (!grade) {
@@ -181,10 +196,53 @@ const gradeAlbedo = async (
   if (grade.saturation !== undefined) modulate.saturation = grade.saturation;
   if (grade.brightness !== undefined) modulate.brightness = grade.brightness;
   pipeline = pipeline.modulate(modulate);
+  // Roughness, moved to the band dry sand actually has.
+  //
+  // The scan arrives at a linear mean of 0.652 with a 0.11 spread, which is a
+  // slightly polished surface; dry sand measures 0.80 to 0.90 and has no sharp
+  // specular at all. That is the whole difference between sand and a plastic sheet
+  // under the same light, and it is one channel of one map.
+  //
+  // The green channel only, in raw pixels: a whole-image `linear()` would move
+  // occlusion and metalness with it, and metalness at 0.3 is a metal ground.
+  const orm =
+    grade.roughnessMean === undefined
+      ? await read(images.orm)
+      : new Uint8Array(
+          await (async () => {
+            const raw = await sharp(readFileSync(images.orm)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+            const pixels = new Uint8Array(raw.data);
+            const toLinear = (value: number): number => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+            const toStored = (value: number): number =>
+              value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055;
+            // Measured in linear, moved in linear: the mean and the spread are the
+            // two things the surface's look actually depends on, and working from
+            // the map's own statistics means this holds for any scan rather than
+            // for the one that happened to be measured.
+            const greens: number[] = [];
+            for (let index = 1; index < pixels.length; index += 4) greens.push(toLinear((pixels[index] ?? 0) / 255));
+            const mean = greens.reduce((a, b) => a + b, 0) / Math.max(1, greens.length);
+            const variance = greens.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, greens.length);
+            const deviation = Math.sqrt(variance) || 1e-6;
+            const spread = grade.roughnessSpread ?? 0.1;
+            const targetMean = grade.roughnessMean ?? 0.85;
+            // p05 to p95 of a normal distribution is 3.29 deviations: a 0.10 spread
+            // is a standard deviation of 0.030, which is what a ground's roughness
+            // varies by across a few metres.
+            const gain = spread / 3.29 / deviation;
+            for (let index = 1, g = 0; index < pixels.length; index += 4, g += 1) {
+              const target = targetMean + ((greens[g] as number) - mean) * gain;
+              pixels[index] = Math.round(255 * toStored(Math.max(0.05, Math.min(0.98, target))));
+            }
+            return sharp(Buffer.from(pixels), { raw: { width: raw.info.width, height: raw.info.height, channels: 4 } })
+              .jpeg({ quality: 95 })
+              .toBuffer();
+          })(),
+        );
   return {
     albedo: new Uint8Array(await pipeline.jpeg({ quality: 92 }).toBuffer()),
     normal: await read(images.normal),
-    orm: await read(images.orm),
+    orm,
   };
 };
 
