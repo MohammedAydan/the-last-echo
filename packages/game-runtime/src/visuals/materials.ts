@@ -21,7 +21,7 @@
 import { Color, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
 import { fbm } from "@echo/terrain";
 import { materialById, TINTS, type MaterialDescriptor, type Rgb as DescriptorRgb } from "@echo/material";
-import { colourTexture, createTexture, detailNormalTexture, glossTexture, normalTexture, sampleField, type Rgb, type Sample } from "./textures.js";
+import { colourPixels, createTexture, createTextureFromSource, detailNormalTexture, glossPixels, normalPixels, sampleField, type Rgb, type Sample } from "./textures.js";
 import {
   cavityOf,
   canvasHeight,
@@ -47,7 +47,24 @@ export interface Surface {
   readonly gloss: Texture;
 }
 
-interface SurfaceSpec {
+/**
+ * One surface's three maps, already decoded.
+ *
+ * Present when the baked files loaded, absent when they did not - and absent is
+ * the whole fallback. The generator below stays the only thing that decides what
+ * a surface looks like, and `pnpm assets:surfaces --check` fails the build if a
+ * baked file stops matching it.
+ */
+export interface SurfaceSource {
+  readonly colour: HTMLImageElement | ImageBitmap;
+  readonly normal: HTMLImageElement | ImageBitmap;
+  readonly gloss: HTMLImageElement | ImageBitmap;
+}
+
+/** Every surface the build baked, keyed as `SURFACE_SPECS` keys them. */
+export type SurfaceSources = Partial<Record<SurfaceKey, SurfaceSource>>;
+
+export interface SurfaceSpec {
   readonly size: number;
   readonly height: Sample;
   readonly tint: (height: number, u: number, v: number) => Rgb;
@@ -57,16 +74,138 @@ interface SurfaceSpec {
   readonly cavity: number;
 }
 
-const surface = (app: Application, spec: SurfaceSpec, roughness: { readonly min: number; readonly max: number }): Surface => {
+/**
+ * What building one generated surface costs, stage by stage.
+ *
+ * The library's own mark says `surfaces` is where the boot's seconds are, and
+ * that is twelve calls to `surface()`: on a frame that came back as 35.4 s, or
+ * 2.9 s a surface, against 130 ms for the same surface in Node. A single number
+ * for the whole call cannot say whether the gap is the field, the maps, the
+ * percentiles or the cavity, and the four scale with different things - texels,
+ * sort cost, kernel radius - so they are separated here rather than argued
+ * about. Published per surface so a frame reports the same six numbers Node
+ * does, and the ratio between the two boxes can be read off stage by stage.
+ */
+export interface SurfaceStage {
+  /** The height field's own function name: `farSandHeight`, `sandHeight`, ... */
+  readonly name: string;
+  readonly size: number;
+  /** `sampleField`: the field itself, size squared samples of the noise. */
+  readonly fieldMs: number;
+  /** `glossField`: roughness per texel from the same heights. */
+  readonly glossFieldMs: number;
+  /** `cavityOf`: the separable box pass, then the normalisation. */
+  readonly cavityMs: number;
+  /** `colourTexture`: albedo plus the baked cavity, then the canvas. */
+  readonly colourMs: number;
+  /** `normalTexture`: wrapped gradients, the 95th percentile sort, the pixels. */
+  readonly normalMs: number;
+  /** `glossTexture`: the small map. */
+  readonly glossMs: number;
+  readonly totalMs: number;
+}
+
+export interface SurfaceStageReport {
+  count: number;
+  /** Summed over every surface built so far, by stage. */
+  readonly totals: Record<keyof Omit<SurfaceStage, "name" | "size">, number>;
+  surfaces: SurfaceStage[];
+}
+
+const surfaceStageReport: SurfaceStageReport = {
+  count: 0,
+  totals: { fieldMs: 0, glossFieldMs: 0, cavityMs: 0, colourMs: 0, normalMs: 0, glossMs: 0, totalMs: 0 },
+  surfaces: [],
+};
+
+const round = (value: number): number => Math.round(value * 10) / 10;
+
+/** The pixels one surface is made of, before any of them is a texture. */
+export interface SurfacePixels {
+  /** The height field's function name: `farSandHeight`, `sandHeight`, ... */
+  readonly name: string;
+  readonly size: number;
+  readonly glossSize: number;
+  readonly colour: Uint8ClampedArray;
+  readonly normal: Uint8ClampedArray;
+  readonly gloss: Uint8ClampedArray;
+  readonly stage: SurfaceStage;
+}
+
+/**
+ * Everything a surface is, as pixels and nothing else.
+ *
+ * The bake and the runtime have to produce the same bytes or the baked file
+ * becomes a second source of truth, so the pixel half is one function with no
+ * engine in it: the bake calls it and writes the result, the runtime calls it
+ * only when there is no baked file to load. `surface()` below is the same
+ * function with three `createTexture` calls on the end.
+ */
+export const surfacePixels = (spec: SurfaceSpec, roughness: { readonly min: number; readonly max: number }): SurfacePixels => {
+  const started = performance.now();
   const heights = sampleField(spec.size, spec.height);
+  const fieldMs = performance.now() - started;
   // Roughness is authored per material in the descriptor; the field only says
   // where inside that range each texel sits, so a map can never leave its budget.
+  const glossStart = performance.now();
   const gloss = glossField(heights, spec.size, roughness.min, roughness.max);
+  const glossFieldMs = performance.now() - glossStart;
+  const cavityStart = performance.now();
   const cavity = cavityOf(heights, spec.size, Math.max(1, Math.round(spec.size / 128)));
+  const cavityMs = performance.now() - cavityStart;
+  const colourStart = performance.now();
+  const colour = colourPixels(spec.size, heights, spec.tint, cavity, spec.cavity);
+  const colourMs = performance.now() - colourStart;
+  const normalStart = performance.now();
+  const normal = normalPixels(spec.size, heights, spec.tiltDegrees);
+  const normalMs = performance.now() - normalStart;
+  const glossTextureStart = performance.now();
+  const glossSize = Math.max(64, spec.size / 4);
+  const glossMap = glossPixels(glossSize, gloss);
+  const glossMs = performance.now() - glossTextureStart;
+  const stage: SurfaceStage = {
+    name: spec.height.name === "" ? "anonymous" : spec.height.name,
+    size: spec.size,
+    fieldMs: round(fieldMs),
+    glossFieldMs: round(glossFieldMs),
+    cavityMs: round(cavityMs),
+    colourMs: round(colourMs),
+    normalMs: round(normalMs),
+    glossMs: round(glossMs),
+    totalMs: round(performance.now() - started),
+  };
+  surfaceStageReport.surfaces.push(stage);
+  surfaceStageReport.count = surfaceStageReport.surfaces.length;
+  for (const key of ["fieldMs", "glossFieldMs", "cavityMs", "colourMs", "normalMs", "glossMs", "totalMs"] as const) {
+    surfaceStageReport.totals[key] = round(surfaceStageReport.totals[key] + stage[key]);
+  }
+  (globalThis as { __ECHO_SURFACE_STAGES__?: SurfaceStageReport }).__ECHO_SURFACE_STAGES__ = surfaceStageReport;
+  return { name: stage.name, size: spec.size, glossSize, colour, normal, gloss: glossMap, stage };
+};
+
+const surface = (
+  app: Application,
+  spec: SurfaceSpec,
+  roughness: { readonly min: number; readonly max: number },
+  pixels?: SurfacePixels,
+  source?: SurfaceSource,
+): Surface => {
+  // Baked: three files and no pixel work at all. This branch is the 35.4 s of a
+  // 46 s boot. The gloss size is the same expression `surfacePixels` uses, not a
+  // number read back from the manifest: one rule, so a baked map cannot be a
+  // different size from the one the code would have made.
+  if (source !== undefined) {
+    return {
+      colour: createTextureFromSource(app, spec.size, source.colour),
+      normal: createTextureFromSource(app, spec.size, source.normal),
+      gloss: createTextureFromSource(app, Math.max(64, spec.size / 4), source.gloss),
+    };
+  }
+  const maps = pixels ?? surfacePixels(spec, roughness);
   return {
-    colour: colourTexture(app, spec.size, heights, spec.tint, cavity, spec.cavity),
-    normal: normalTexture(app, spec.size, heights, spec.tiltDegrees),
-    gloss: glossTexture(app, Math.max(64, spec.size / 4), gloss),
+    colour: createTexture(app, maps.size, maps.colour),
+    normal: createTexture(app, maps.size, maps.normal),
+    gloss: createTexture(app, maps.glossSize, maps.gloss),
   };
 };
 
@@ -157,7 +296,7 @@ const flatColour = (name: string, colour: readonly [number, number, number], rou
   material.gloss = 1 - roughness;
   material.specular = new Color(0.02, 0.02, 0.02);
   material.useMetalness = false;
-  material.update();
+  timedUpdate(material);
   return material;
 };
 
@@ -243,7 +382,7 @@ export const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDes
     material.depthWrite = false;
     material.blendType = 2; // BLEND_NORMAL
   }
-  material.update();
+  timedUpdate(material);
   return material;
 };
 
@@ -313,7 +452,7 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number,
     material.diffuseDetailMapTiling = new Vec2(repeats / GROUND_BAND_RATIO, repeats / GROUND_BAND_RATIO);
     material.diffuseDetailMode = "overlay";
   }
-  material.update();
+  timedUpdate(material);
 };
 
 /**
@@ -757,7 +896,11 @@ export const setGroundWeightMap = (
   // The slot is a carrier, not an occlusion map: see GROUND_AO_NO_FETCH.
   (material as unknown as { shaderChunks: { glsl: { set: (key: string, value: string) => void } } })
     .shaderChunks.glsl.set("ao", GROUND_AO_NO_FETCH);
-  material.update();
+  // Both, not either: the chunk above is the semantic change that made this slot
+  // a carrier instead of a fetch, and `timedUpdate` is the same `material.update()`
+  // with the cost recorded. Taking one side would have dropped a rendering fix or
+  // the only measurement of what the update costs.
+  timedUpdate(material);
 };
 
 /**
@@ -1040,7 +1183,7 @@ export const blendGroundSets = (material: StandardMaterial, second: StandardMate
   }
   twoSetMaterials.add(material);
   material.setParameter(TWO_SET_PARAMETER, 1);
-  material.update();
+  timedUpdate(material);
 };
 
 /**
@@ -1059,7 +1202,7 @@ export const blendGroundSets = (material: StandardMaterial, second: StandardMate
  */
 export const tintAdopted = (material: StandardMaterial, tint: Rgb): void => {
   material.diffuse = new Color(tint[0], tint[1], tint[2]);
-  material.update();
+  timedUpdate(material);
 };
 
 export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | undefined, trim = 0.58): void => {
@@ -1131,184 +1274,235 @@ export const adoptMaps = (target: StandardMaterial, source: StandardMaterial | u
   for (const map of [target.diffuseMap, target.normalMap, target.glossMap]) {
     if (map !== null && map !== undefined) map.anisotropy = 8;
   }
-  target.update();
+  timedUpdate(target);
 };
 
-export const createMaterialLibrary = (app: Application): MaterialLibrary => {
-  const sandDescriptor = materialById("sand");
-  const surfaces = {
-    farSand: surface(
-      app,
-      {
-        // 256 over a 12 m tile is 47 mm a texel, and this layer is only ever seen
-        // from 40 m outward, where one pixel covers 1.2 m of ground: a finer map
-        // would be minified to its mean before it reached the screen.
-        size: 256,
-        height: farSandHeight,
-        // 12 degrees. The near sand's 26 is the steep face of a wind ripple; at
-        // this scale the relief is a dune face, and a ripple's angle on a 6 m
-        // swell would read as noise rather than as ground.
-        tiltDegrees: 12,
-        cavity: 0.18,
-        tint: (height, u, v) => {
-          const drift = fbm(u, v, 2, 2, 88.1) * 0.12 + 0.94;
-          // Iron-stained ground goes red in the hollows and pale on the crests,
-          // which is the hue shift the near ground carries at 40 m.
-          const warm = 0.97 + (1 - height) * 0.09;
-          return scale([SAND[0] * warm, SAND[1], SAND[2] * (2 - warm)] as Rgb, drift * (0.9 + height * 0.16));
-        },
+/**
+ * What `material.update()` costs, counted.
+ *
+ * Updating a material is where the engine decides a shader variant, and on a
+ * device that is the one part of the library build that is neither pixel work
+ * nor an upload. Counted here so a frame can say which of the three it was.
+ */
+const updateStats = { calls: 0, ms: 0 };
+const timedUpdate = (material: StandardMaterial): void => {
+  const started = performance.now();
+  material.update();
+  updateStats.calls += 1;
+  updateStats.ms += performance.now() - started;
+  (globalThis as { __ECHO_MATERIAL_UPDATE__?: typeof updateStats }).__ECHO_MATERIAL_UPDATE__ = updateStats;
+};
+
+/**
+ * Every generated surface the library owns, as data.
+ *
+ * The bake writes one file per map from exactly this list, and the runtime
+ * builds the same list when there is no baked file to load. It is exported so
+ * the two paths cannot drift: a surface added here is a surface the bake is
+ * missing until it runs, and the build check says so.
+ */
+export interface SurfaceRequest {
+  readonly spec: SurfaceSpec;
+  readonly roughness: { readonly min: number; readonly max: number };
+}
+
+export const SURFACE_SPECS = {
+  farSand: {
+    spec: {
+      // 256 over a 12 m tile is 47 mm a texel, and this layer is only ever seen
+      // from 40 m outward, where one pixel covers 1.2 m of ground: a finer map
+      // would be minified to its mean before it reached the screen.
+      size: 256,
+      height: farSandHeight,
+      // 12 degrees. The near sand's 26 is the steep face of a wind ripple; at
+      // this scale the relief is a dune face, and a ripple's angle on a 6 m
+      // swell would read as noise rather than as ground.
+      tiltDegrees: 12,
+      cavity: 0.18,
+      tint: (height, u, v) => {
+        const drift = fbm(u, v, 2, 2, 88.1) * 0.12 + 0.94;
+        // Iron-stained ground goes red in the hollows and pale on the crests,
+        // which is the hue shift the near ground carries at 40 m.
+        const warm = 0.97 + (1 - height) * 0.09;
+        return scale([SAND[0] * warm, SAND[1], SAND[2] * (2 - warm)] as Rgb, drift * (0.9 + height * 0.16));
       },
-      materialById("sand").channels.roughness,
-    ),
-    sand: surface(
-      app,
-      {
-        size: 512,
-        height: sandHeight,
-        // 26 degrees: the steep face of wind-blown sand. Below about 12 the map
-        // catches no light at all and the ground reads as a printed colour.
-        tiltDegrees: 26,
-        cavity: 0.32,
-        tint: (height, u, v) => {
-          const drift = fbm(u, v, 3, 2, 88.1) * 0.16 + 0.94;
-          return scale(SAND, drift * (0.88 + height * 0.24));
-        },
+    },
+    roughness: materialById("sand").channels.roughness,
+  },
+  sand: {
+    spec: {
+      size: 512,
+      height: sandHeight,
+      // 26 degrees: the steep face of wind-blown sand. Below about 12 the map
+      // catches no light at all and the ground reads as a printed colour.
+      tiltDegrees: 26,
+      cavity: 0.32,
+      tint: (height, u, v) => {
+        const drift = fbm(u, v, 3, 2, 88.1) * 0.16 + 0.94;
+        return scale(SAND, drift * (0.88 + height * 0.24));
       },
-      sandDescriptor.channels.roughness,
-    ),
-    strata: surface(
-      app,
-      {
-        size: 512,
-        height: strataHeight,
-        tiltDegrees: 48,
-        cavity: 0.45,
-        tint: (height, _u, v) => {
-          const index = Math.min(STRATA.length - 1, Math.floor(v * STRATA.length));
-          return scale(STRATA[index] as Rgb, 0.9 + height * 0.2);
-        },
+    },
+    roughness: materialById("sand").channels.roughness,
+  },
+  strata: {
+    spec: {
+      size: 512,
+      height: strataHeight,
+      tiltDegrees: 48,
+      cavity: 0.45,
+      tint: (height, _u, v) => {
+        const index = Math.min(STRATA.length - 1, Math.floor(v * STRATA.length));
+        return scale(STRATA[index] as Rgb, 0.9 + height * 0.2);
       },
-      materialById("strata").channels.roughness,
-    ),
-    sandCut: surface(
-      app,
-      {
-        size: 256,
-        height: sandCutHeight,
-        tiltDegrees: 34,
-        cavity: 0.4,
-        tint: (height, u, v) => {
-          const damp = fbm(u, v, 4, 2, 44.9) * 0.2 + 0.9;
-          return scale(SAND_DEEP, damp * (0.84 + height * 0.26));
-        },
+    },
+    roughness: materialById("strata").channels.roughness,
+  },
+  sandCut: {
+    spec: {
+      size: 256,
+      height: sandCutHeight,
+      tiltDegrees: 34,
+      cavity: 0.4,
+      tint: (height, u, v) => {
+        const damp = fbm(u, v, 4, 2, 44.9) * 0.2 + 0.9;
+        return scale(SAND_DEEP, damp * (0.84 + height * 0.26));
       },
-      materialById("sandCut").channels.roughness,
-    ),
-    mudbrick: surface(
-      app,
-      {
-        size: 256,
-        height: mudbrickHeight,
-        tiltDegrees: 52,
-        cavity: 0.42,
-        tint: (height) => scale(MUD, 0.78 + height * 0.4),
+    },
+    roughness: materialById("sandCut").channels.roughness,
+  },
+  mudbrick: {
+    spec: {
+      size: 256,
+      height: mudbrickHeight,
+      tiltDegrees: 52,
+      cavity: 0.42,
+      tint: (height) => scale(MUD, 0.78 + height * 0.4),
+    },
+    roughness: materialById("mudbrick").channels.roughness,
+  },
+  limestone: {
+    spec: {
+      size: 256,
+      height: limestoneHeight,
+      tiltDegrees: 46,
+      cavity: 0.38,
+      tint: (height) => scale(STONE, 0.8 + height * 0.34),
+    },
+    roughness: materialById("limestone").channels.roughness,
+  },
+  timber: {
+    spec: {
+      size: 256,
+      height: timberHeight,
+      tiltDegrees: 30,
+      cavity: 0.34,
+      tint: (height) => scale(TIMBER, 0.82 + height * 0.34),
+    },
+    roughness: materialById("timber").channels.roughness,
+  },
+  canvas: {
+    spec: {
+      // 512, not 256. The canvas descriptor tiles at 2 repeats a metre, so a
+      // repeat is 0.5 m and 96 threads is a 5.2 mm yarn: 5.3 texels per yarn
+      // here, 2.7 at 256. The yarn is 2 px on screen at 1.7 m and 1.2 px at
+      // 3 m, so no map resolution fixes the far case - the mip chain averages
+      // it to a cloth tone, which is correct. What 512 fixes is the near case:
+      // at 1.7 m the yarn covers two screen pixels, and 2.7 texels of a 256 map
+      // is not enough to give those two pixels a shape.
+      size: 512,
+      height: canvasHeight,
+      tiltDegrees: 22,
+      cavity: 0.28,
+      tint: (height) => scale(CANVAS, 0.86 + height * 0.2),
+    },
+    roughness: materialById("canvas").channels.roughness,
+  },
+  tarp: {
+    spec: {
+      size: 128,
+      height: canvasHeight,
+      tiltDegrees: 26,
+      cavity: 0.3,
+      tint: (height) => scale(TARP, 0.84 + height * 0.26),
+    },
+    roughness: materialById("tarp").channels.roughness,
+  },
+  steel: {
+    spec: {
+      size: 128,
+      height: steelHeight,
+      tiltDegrees: 20,
+      cavity: 0.26,
+      tint: (height, u, v) => {
+        const worn = 0.82 + height * 0.3;
+        const base = scale(STEEL, worn);
+        // Rust is darker and warmer than the steel it sits on. The old tint
+        // brightened it, which only looked right while the steel itself was
+        // nearly black: on a real steel reflectance a bright patch reads as
+        // polish, not as corrosion.
+        if (fbm(u, v, 7, 2, 91.3) <= 0.62) return base;
+        return [base[0] * 0.86, base[1] * 0.58, base[2] * 0.44];
       },
-      materialById("mudbrick").channels.roughness,
-    ),
-    limestone: surface(
-      app,
-      {
-        size: 256,
-        height: limestoneHeight,
-        tiltDegrees: 46,
-        cavity: 0.38,
-        tint: (height) => scale(STONE, 0.8 + height * 0.34),
-      },
-      materialById("limestone").channels.roughness,
-    ),
-    timber: surface(
-      app,
-      {
-        size: 256,
-        height: timberHeight,
-        tiltDegrees: 30,
-        cavity: 0.34,
-        tint: (height) => scale(TIMBER, 0.82 + height * 0.34),
-      },
-      materialById("timber").channels.roughness,
-    ),
-    canvas: surface(
-      app,
-      {
-        // 512, not 256. The canvas descriptor tiles at 2 repeats a metre, so a
-        // repeat is 0.5 m and 96 threads is a 5.2 mm yarn: 5.3 texels per yarn
-        // here, 2.7 at 256. The yarn is 2 px on screen at 1.7 m and 1.2 px at
-        // 3 m, so no map resolution fixes the far case - the mip chain averages
-        // it to a cloth tone, which is correct. What 512 fixes is the near case:
-        // at 1.7 m the yarn covers two screen pixels, and 2.7 texels of a 256 map
-        // is not enough to give those two pixels a shape.
-        size: 512,
-        height: canvasHeight,
-        tiltDegrees: 22,
-        cavity: 0.28,
-        tint: (height) => scale(CANVAS, 0.86 + height * 0.2),
-      },
-      materialById("canvas").channels.roughness,
-    ),
-    tarp: surface(
-      app,
-      {
-        size: 128,
-        height: canvasHeight,
-        tiltDegrees: 26,
-        cavity: 0.3,
-        tint: (height) => scale(TARP, 0.84 + height * 0.26),
-      },
-      materialById("tarp").channels.roughness,
-    ),
-    steel: surface(
-      app,
-      {
-        size: 128,
-        height: steelHeight,
-        tiltDegrees: 20,
-        cavity: 0.26,
-        tint: (height, u, v) => {
-          const worn = 0.82 + height * 0.3;
-          const base = scale(STEEL, worn);
-          // Rust is darker and warmer than the steel it sits on. The old tint
-          // brightened it, which only looked right while the steel itself was
-          // nearly black: on a real steel reflectance a bright patch reads as
-          // polish, not as corrosion.
-          if (fbm(u, v, 7, 2, 91.3) <= 0.62) return base;
-          return [base[0] * 0.86, base[1] * 0.58, base[2] * 0.44];
-        },
-      },
-      materialById("steel").channels.roughness,
-    ),
-    rope: surface(
-      app,
-      {
-        size: 128,
-        height: ropeHeight,
-        tiltDegrees: 40,
-        cavity: 0.42,
-        tint: (height) => scale(ROPE, 0.78 + height * 0.36),
-      },
-      materialById("rope").channels.roughness,
-    ),
-    accent: surface(
-      app,
-      {
-        size: 128,
-        height: steelHeight,
-        tiltDegrees: 16,
-        cavity: 0.22,
-        tint: (height) => scale(ACCENT, 0.8 + height * 0.3),
-      },
-      materialById("accent").channels.roughness,
-    ),
+    },
+    roughness: materialById("steel").channels.roughness,
+  },
+  rope: {
+    spec: {
+      size: 128,
+      height: ropeHeight,
+      tiltDegrees: 40,
+      cavity: 0.42,
+      tint: (height) => scale(ROPE, 0.78 + height * 0.36),
+    },
+    roughness: materialById("rope").channels.roughness,
+  },
+  accent: {
+    spec: {
+      size: 128,
+      height: steelHeight,
+      tiltDegrees: 16,
+      cavity: 0.22,
+      tint: (height) => scale(ACCENT, 0.8 + height * 0.3),
+    },
+    roughness: materialById("accent").channels.roughness,
+  },
+} satisfies Record<string, SurfaceRequest>;
+
+export type SurfaceKey = keyof typeof SURFACE_SPECS;
+
+export const createMaterialLibrary = (app: Application, sources?: SurfaceSources): MaterialLibrary => {
+  // Per library, not cumulative: the report is read by a frame that boots once,
+  // but a test or a bench calls this more than once and a running total would
+  // read as a library that got slower every call.
+  surfaceStageReport.count = 0;
+  surfaceStageReport.surfaces.length = 0;
+  for (const key of ["fieldMs", "glossFieldMs", "cavityMs", "colourMs", "normalMs", "glossMs", "totalMs"] as const) {
+    surfaceStageReport.totals[key] = 0;
+  }
+  // Where the library's time goes, published as each part finishes. The boot's
+  // own mark says this call costs tens of seconds on a real frame; this says
+  // whether that is the pixel work, the texture objects, or the materials.
+  const started = performance.now();
+  const marks: Record<string, number> = {};
+  const mark = (name: string): void => {
+    marks[name] = Math.round(performance.now() - started);
+    (globalThis as { __ECHO_MATERIAL_MARKS__?: Record<string, number> }).__ECHO_MATERIAL_MARKS__ = marks;
   };
+  const surfaces = Object.fromEntries(
+    Object.entries(SURFACE_SPECS).map(([key, entry]) => [
+      key,
+      surface(app, entry.spec, entry.roughness, undefined, sources?.[key as SurfaceKey]),
+    ]),
+  ) as Record<SurfaceKey, Surface>;
+  mark("surfaces");
+  const surfaceCount = Object.keys(surfaces).length;
+  let textureCount = 0;
+  let texturePixels = 0;
+  for (const entry of Object.values(surfaces)) {
+    textureCount += 3;
+    texturePixels += entry.colour.width * entry.colour.height + entry.normal.width * entry.normal.height + entry.gloss.width * entry.gloss.height;
+  }
+  (globalThis as { __ECHO_MATERIAL_COUNTS__?: unknown }).__ECHO_MATERIAL_COUNTS__ = { surfaceCount, textureCount, texturePixels };
 
   // Two detail normals for the whole library, at 256 pixels: grain for particles,
   // fibre for strands. The sand's grain is the one that has to read at 1.7 m.
@@ -1361,10 +1555,10 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   // matte: a gloss on dug earth catches the sky and reads as a varnished table.
   const floorDirt = makeMaterial(null, materialById("floorDirt"), null);
   floorDirt.useMetalness = false;
-  floorDirt.update();
+  timedUpdate(floorDirt);
   const floorDirtSecond = makeMaterial(null, materialById("floorDirtSecond"), null);
   floorDirtSecond.useMetalness = false;
-  floorDirtSecond.update();
+  timedUpdate(floorDirtSecond);
   const contactShadow = makeMaterial(null, materialById("contactShadow"), null);
   // Marks on the ground are not surfaces: a print is a darkening of what is
   // under it, so it is unlit (a lit print would vanish at noon and glow at
@@ -1379,7 +1573,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   footprint.cull = 1; // CULLFACE_NONE
   footprint.diffuseVertexColor = true;
   footprint.useFog = true;
-  footprint.update();
+  timedUpdate(footprint);
   // Dust is lit air, not a surface: warm sand, faint, and it fades by the
   // vertex alpha the layer writes each frame.
   const dust = new StandardMaterial();
@@ -1394,7 +1588,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   dust.cull = 1; // CULLFACE_NONE
   dust.diffuseVertexColor = true;
   dust.useFog = true;
-  dust.update();
+  timedUpdate(dust);
 
   // The valley floor's massing. Dark olive rather than green, because that is
   // what palms average to in a low warm sun, and matte so nothing catches a
@@ -1404,6 +1598,7 @@ export const createMaterialLibrary = (app: Application): MaterialLibrary => {
   const track = flatColour("track", [0.235, 0.196, 0.146], 0.88);
 
   const materials = [sand, farSand, sandBox, sandCut, sandCutBox, strata, mudbrick, limestone, timber, canvas, canvasCloth, tarp, steel, rope, accent, paper, interior, tentInterior, lamp, dune, floorDirt, floorDirtSecond, contactShadow, footprint, dust, palmCrown, field, track];
+  mark("materials");
   const textures = [...Object.values(surfaces).flatMap((entry) => [entry.colour, entry.normal, entry.gloss]), detail.grain, detail.fibre, detail.sand];
 
   return {

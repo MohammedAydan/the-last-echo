@@ -1,0 +1,254 @@
+{
+  "farSand": {
+    "size": 256,
+    "glossSize": 64,
+    "files": {
+      "colour": {
+        "file": "farSand-colour.png",
+        "bytes": 31617,
+        "sha256": "f6ea62368ff77902fec0cceaf351d35d54e8769e849e34014294010d1c92dadd"
+      },
+      "normal": {
+        "file": "farSand-normal.png",
+        "bytes": 51864,
+        "sha256": "52bb06f9b2320f5d1d6d577c176ca4fa698daeb9ec7a145a8a3445a436cac8e0"
+      },
+      "gloss": {
+        "file": "farSand-gloss.png",
+        "bytes": 891,
+        "sha256": "6ed8f2e41fe0b69136da3303ee6b142bf4ee946a0c8f8aff29271da3f28ebf34"
+      }
+    }
+  },
+  "sand": {
+    "size": 512,
+    "glossSize": 128,
+    "files": {
+      "colour": {
+        "file": "sand-colour.png",
+        "bytes": 298537,
+        "sha256": "6ba3df285ee96a0e9802d4324da1f2f9c6271d10fc1fc3360f503fc7253915c6"
+      },
+      "normal": {
+        "file": "sand-normal.png",
+        "bytes": 657745,
+        "sha256": "231348739a3ecb215040c072b93826fc2f0828c421f1d386011c83ea7bb909b0"
+      },
+      "gloss": {
+        "file": "sand-gloss.png",
+        "bytes": 8991,
+        "sha256": "ee400ecc4c8d451da34780cf1e45bcbcad6b05055fa62cb248e26188b625a7cb"
+      }
+    }
+  },
+  "strata": {
+    "size": 512,
+    "glossSize": 128,
+    "files": {
+      "colour": {
+        "file": "strata-colour.png",
+        "bytes": 264507,
+        "sha256": "ee2fbfac52440e9cab8b2ef4c72f37a685deaf14fd7011fbb9e738db6f0f907f"
+      },
+      "normal": {
+        "file": "strata-normal.png",
+        "bytes": 797035,
+        "sha256": "7463938219a03016c38e689ec4e28eafdd006e7b33116803b19274843ff3e7de"
+      },
+      "gloss": {
+        "file": "strata-gloss.png",
+        "bytes": 8901,
+        "sha256": "34ef4945eb189ba26e39e640368ed1f10f02e55361d72c18675b39faa2b60021"
+      }
+    }
+  },
+  "sandCut": {
+    "size": 256,
+    "glossSize": 64,
+    "files": {
+      "colour": {
+        "file": "sandCut-colour.png",
+        "bytes": 80777,
+        "sha256": "6f6ecb13a6cc32d865cdb52e2ece3657aacdf4fd8e082b8626be6cac02a18a81"
+      },
+      "normal": {
+        "file": "sandCut-normal.png",
+        "bytes": 181825,
+        "sha256": "d8b84408f1714b69008dc1dc6e1c0e7a3501ebc771bfd975e1d8fb2026b39068"
+      },
+      "gloss": {
+        "file": "sandCut-gloss.png",
+        "bytes": 3074,
+        "sha256": "a40929ba12a16da2f59064c31faf1027ce8f3386f05adc504259ef6a91dbdea7"
+      }
+    }
+  },
+  "mudbrick": {
+    "size": 256,
+    "glossSize": 64,
+    "files": {
+      "colour": {
+        "file": "mudbrick-colour.png",
+        "bytes": 45626,
+        "sha256": "55ebce31b8c20b984c4b028072cfb622d91c187bbc6b1bc3c023437e3c4c4dae"
+      },
+      "normal": {
+        "file": "mudbrick-normal.png",
+        "bytes": 70121,
+        "sha256": "e6158c1d5d29bbb5f5e4b44dedcd8356145d6a7a1ff36a2847a46967224002ad"
+      },
+      "gloss": {
+        "file": "mudbrick-gloss.png",
+        "bytes": 1101,
+        "sha256": "4107035c1c182a14cd6b43d8bcd14e1d9027ee9e0ea64cb482f61b9455c30f9f"
+      }
+    }
+  },
+  "limestone": {
+    "size": 256,
+    "glossSize": 64,
+    "files": {
+      "colour": {
+        "file": "limestone-colour.png",
+        "bytes": 45911,
+        "sha256": "afc13afae8a18b4e225e6b91c5baa74a96133eb537e93f83658452b66ecbfebc"
+      },
+      "normal": {
+        "file": "limestone-normal.png",
+        "bytes": 69362,
+        "sha256": "18b37bd8f8a2e5dd2517206b7b42d70367cb31d0de86cd0a5f2e83b89676c194"
+      },
+      "gloss": {
+        "file": "limestone-gloss.png",
+        "bytes": 1211,
+        "sha256": "94a740d520b6d4f58217a6b91f2364ccde439d2d07f844b1b9a5f4fb40987b57"
+      }
+    }
+  },
+  "timber": {
+    "size": 256,
+    "glossSize": 64,
+    "files": {
+      "colour": {
+        "file": "timber-colour.png",
+        "bytes": 40573,
+        "sha256": "04d37e7168430eb56e909a38a16590ca45dcb29d2492da41383056e38e5118ee"
+      },
+      "normal": {
+        "file": "timber-normal.png",
+        "bytes": 116666,
+        "sha256": "cfe99d1a954bd12f25806731a7849318526827c177e6ff4cc740ae1f592b0ad8"
+      },
+      "gloss": {
+        "file": "timber-gloss.png",
+        "bytes": 1968,
+        "sha256": "edcbc718a95d2d78cbafcc653bba771f2c5b26426b913f9611842ddef5e89782"
+      }
+    }
+  },
+  "canvas": {
+    "size": 512,
+    "glossSize": 128,
+    "files": {
+      "colour": {
+        "file": "canvas-colour.png",
+        "bytes": 267636,
+        "sha256": "845d44cb492fc6096e60ad07bc298509a535d839ee73d6a658c0107097bc1208"
+      },
+      "normal": {
+        "file": "canvas-normal.png",
+        "bytes": 316452,
+        "sha256": "89e33392f2f65514fc4bd2895122e0aff563ddfc5316bbeda039659fd01fcd17"
+      },
+      "gloss": {
+        "file": "canvas-gloss.png",
+        "bytes": 8415,
+        "sha256": "9f6b64211cdb66c89a677ba7a7e7fa97a65e92f133072b236dca6b8d59fa26ea"
+      }
+    }
+  },
+  "tarp": {
+    "size": 128,
+    "glossSize": 64,
+    "files": {
+      "colour": {
+        "file": "tarp-colour.png",
+        "bytes": 14809,
+        "sha256": "a9236c85ff3f403b086d704110b4b839b74f0e97b2056bb44be4704440f11898"
+      },
+      "normal": {
+        "file": "tarp-normal.png",
+        "bytes": 28590,
+        "sha256": "9e94db348578d6182612039e09e5e38ab3a00ffc2ccc4cbe42810a8364927898"
+      },
+      "gloss": {
+        "file": "tarp-gloss.png",
+        "bytes": 2640,
+        "sha256": "2f1146a3739f912ef98df750d25c4c323f8aeddef0c7bf04ec76ee6639a7b191"
+      }
+    }
+  },
+  "steel": {
+    "size": 128,
+    "glossSize": 64,
+    "files": {
+      "colour": {
+        "file": "steel-colour.png",
+        "bytes": 23675,
+        "sha256": "23452ae09c3c36b3ee6cd085570c0d3292658c597f75e685d2a082cb425493fe"
+      },
+      "normal": {
+        "file": "steel-normal.png",
+        "bytes": 39385,
+        "sha256": "c7589a4d6f1cd5f1aaac5102b488005450c2eb9828546347d8a2d6d5f515aa04"
+      },
+      "gloss": {
+        "file": "steel-gloss.png",
+        "bytes": 4207,
+        "sha256": "e1ad49adcfc206e213925a612242636585ecff7f6e1570d7f5950427d2a17aac"
+      }
+    }
+  },
+  "rope": {
+    "size": 128,
+    "glossSize": 64,
+    "files": {
+      "colour": {
+        "file": "rope-colour.png",
+        "bytes": 22983,
+        "sha256": "e1f1d3f3e15bd0391180e1e20821e94dfeed9eedb14870ff45e452f3753a06e2"
+      },
+      "normal": {
+        "file": "rope-normal.png",
+        "bytes": 43262,
+        "sha256": "12ceef1ef09ff614cd2c70e3ba00b3fc628db945fb0c4902d57416d688a291aa"
+      },
+      "gloss": {
+        "file": "rope-gloss.png",
+        "bytes": 3375,
+        "sha256": "7d190995acc829a3d69a65e30d2baba1e5147f8f01c6c612c0ce596665d8e99e"
+      }
+    }
+  },
+  "accent": {
+    "size": 128,
+    "glossSize": 64,
+    "files": {
+      "colour": {
+        "file": "accent-colour.png",
+        "bytes": 19372,
+        "sha256": "78375e7b1c3f3ae03007aa4af45001d1f81b7dfa0d2235baba831afad6be7ee0"
+      },
+      "normal": {
+        "file": "accent-normal.png",
+        "bytes": 36870,
+        "sha256": "3d01b0cf07a951b72920af7f0fdba43ce5692dfe8e9a028f4622bb82bf51c2b9"
+      },
+      "gloss": {
+        "file": "accent-gloss.png",
+        "bytes": 3878,
+        "sha256": "18c97a7b96388c56ee13b3016e7ea334bbc60c7f3be66b134ec48196ed4e0bb1"
+      }
+    }
+  }
+}

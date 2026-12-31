@@ -11,6 +11,8 @@ import { loadRuntimeData, createResolver } from "./level-source.js";
 import { generatedAssetIds } from "@echo/masonry";
 import { createDefaultInteractions } from "@echo/gameplay";
 import { buildScene, type SceneHandle } from "./scene.js";
+import { SURFACE_URLS } from "./visuals/surfaces.generated.js";
+import type { SurfaceSource, SurfaceSources } from "./visuals/materials.js";
 import { installBenchApi, type BenchApi } from "./bench/harness.js";
 import { mountDebugOverlay, type DebugOverlay } from "./bench/debug-overlay.js";
 import { createPlayerRuntime, type PlayerRuntime } from "./player-runtime.js";
@@ -30,6 +32,7 @@ import { installAudioGate } from "./audio-gate.js";
 import type { AssetId } from "@echo/shared-contracts";
 import { decodeHeightField, type HeightField, type TerrainAssets } from "./visuals/terrain.js";
 import type { ScatterPiece } from "./visuals/scatter.js";
+import { readGlbGeometry, type GlbGeometry } from "./visuals/valley.js";
 
 export interface AppStatus {
   readonly state: "booting" | "ready" | "error";
@@ -102,6 +105,23 @@ export interface GameHandle {
   readonly status: AppStatus;
   dispose(): void;
 }
+
+/**
+ * Tell the status the outside checks read that the boot failed.
+ *
+ * A throw during boot used to show the error panel and leave `__ECHO_APP__.state`
+ * at "booting" for ever, so a harness waiting for ready-or-error waited out its
+ * whole timeout and reported a hang. The cause was in the console and the symptom
+ * was a clock, which is the worst pair to debug: every later step blamed the wait.
+ * The one catch that sees every boot failure calls this, so a failed boot is a
+ * named failure wherever it happened.
+ */
+export const reportBootFailure = (error: unknown): void => {
+  const status = (globalThis as { __ECHO_APP__?: MutableAppStatus }).__ECHO_APP__;
+  if (status === undefined) return;
+  status.state = "error";
+  if (error instanceof GameBootError && error.issues.length > 0) status.issues = error.issues;
+};
 
 const publishStatus = (status: MutableAppStatus): void => {
   window.__ECHO_APP__ = status;
@@ -277,6 +297,7 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
   const urls = [requireFile(resolved.value).url];
 
   const rings: Entity[] = [];
+  const geometry: (GlbGeometry | null)[] = [];
   for (const [index, url] of urls.entries()) {
     const asset = new Asset(`asset:terrain-lod${index}`, "container", { url });
     await new Promise<void>((resolve, reject) => {
@@ -288,6 +309,14 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
     const ring = instantiateContainer(asset, `terrain ring ${index} (${url})`);
     ring.name = `terrain-ring-${index}`;
     rings.push(ring);
+    // The valley is cut on the file's own vertex data: reading it back out of the
+    // uploaded mesh costs about a hundred and thirty microseconds a vertex.
+    const bytes = await fetch(url).then((response) => response.arrayBuffer());
+    const parsed = readGlbGeometry(bytes);
+    if (parsed === null) {
+      throw new GameBootError(`terrain ring ${index}: ${url} has no readable POSITION and NORMAL, so the valley cannot be cut on it`, []);
+    }
+    geometry.push(parsed);
   }
 
   const fields: (HeightField | null)[] = [];
@@ -306,7 +335,7 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
     });
     fields.push(decodeHeightField(asset.resource));
   }
-  return { rings, fields };
+  return { rings, fields, geometry };
 };
 
 /** The 8 scatter pieces, kept as containers so each instance is a fresh clone. */
@@ -577,6 +606,42 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
  * metal their reflections and the ground its bounce. A manifest without an
  * `environment` block keeps the procedural dome.
  */
+/** One baked map, decoded and ready for `Texture.setSource`. */
+const decodeSurfaceMap = (url: string): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`could not load the baked surface map ${url}`));
+    image.src = url;
+  });
+
+/**
+ * The baked surface maps, decoded before the scene is built.
+ *
+ * The twelve surfaces cost 35.4 s of a 46 s boot when they are generated, and
+ * they are pure functions of a hash, so the build bakes them and the runtime
+ * loads the files. The URLs come through `surfaces.generated.ts` rather than a
+ * fixed path, because a fixed path is only right if that directory is served as
+ * a static root, which is true in neither the dev server nor the desktop bundle.
+ *
+ * An empty result is not an error: it means generate. A build with no baked
+ * files, a checkout without them, and the tests all take that path, and drawing
+ * untextured ground would be a worse answer than spending the seconds.
+ */
+const loadSurfaceSources = async (): Promise<SurfaceSources> => {
+  const sources: Record<string, SurfaceSource> = {};
+  for (const [key, urls] of Object.entries(SURFACE_URLS)) {
+    const [colour, normal, gloss] = await Promise.all([
+      decodeSurfaceMap(urls.colour as string),
+      decodeSurfaceMap(urls.normal as string),
+      decodeSurfaceMap(urls.gloss as string),
+    ]);
+    sources[key] = { colour, normal, gloss };
+  }
+  return sources as SurfaceSources;
+};
+
 const loadSkyTextures = async (
   app: Application,
   level: ResolvedLevel,
@@ -941,7 +1006,11 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // which also changes the build. It is refused outside capture mode, and it is
   // refused for an id the registry does not name, because a sky that silently
   // falls back to the procedural dome would look like a sky that came out black.
-  const skyOverride = captureMode ? query.get("sky") : null;
+  // `?sky=off` is the budget flag that removes the sky, and the capture override
+  // reads the same key: treating "off" as an asset id made a request to switch
+  // the sky off throw "not a registered sky asset" and stop the boot. The flag
+  // and the override are two different things on one key, so the flag wins.
+  const skyOverride = captureMode && query.get("sky") !== "off" ? query.get("sky") : null;
   if (skyOverride !== null) {
     const registered = (data.value.registry.assets ?? []).some((entry) => entry.assetId === skyOverride && entry.kind === "sky");
     if (!registered) throw new GameBootError(`?sky=${skyOverride} is not a registered sky asset`, []);
@@ -965,6 +1034,14 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
   const terrainAssets = await loadTerrainAssets(app, data.value.registry);
   const scatterPieces = await loadScatterPieces(app, data.value.registry);
+  const surfaceSources = await loadSurfaceSources().catch((error: unknown) => {
+    // Recorded, not swallowed: a build that quietly regenerates every surface
+    // looks exactly like a build with no baked files, and the difference is the
+    // thirty-five seconds this exists to remove.
+    console.warn("baked surfaces did not load; generating them instead", error);
+    return {} as SurfaceSources;
+  });
+  mark("surface-maps");
   const scene = buildScene(
     app,
     data.value.level,
@@ -974,6 +1051,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     skyTextures,
     terrainAssets,
     scatterPieces,
+    surfaceSources,
     // The build reports its own stages. Without this, `scene-build` is one number
     // covering the ground, the structures, the props and the tier loads, and the
     // only way to find out which of them was expensive is to guess.

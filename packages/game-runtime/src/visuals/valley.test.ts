@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { VALLEY, bearingOf, sectorWeight, valleyDrop } from "./valley.js";
+import type { Entity } from "playcanvas";
+import { VALLEY, bearingOf, displaceFarGround, sectorWeight, valleyDrop } from "./valley.js";
 
 const BOUNDS = { x: 800, z: 120 };
 
@@ -69,5 +70,23 @@ describe("the valley", () => {
     expect(bearingOf(1, 0)).toBeCloseTo(90, 6);
     expect(bearingOf(0, -1)).toBeCloseTo(180, 6);
     expect(bearingOf(-1, 0)).toBeCloseTo(270, 6);
+  });
+});
+
+describe("a far ground that cannot be cut", () => {
+  it("is reported, not thrown for", () => {
+    // The CI failure this exists for: `terrain-ring-0` was instantiated with no
+    // mesh instance the walk could see, `displaceFarGround` threw, and the whole
+    // game stopped booting - every later check in that run then failed on a wait
+    // that had nothing to wait for. A ring that cannot be cut is the far ground
+    // at the height its file baked, which is a surface; it is not a reason to
+    // stop the boot. What the caller must not do is cut the height fields
+    // without the mesh, so the ring is named in the answer and the caller skips
+    // both together.
+    const ring = { name: "terrain-ring-0", forEach: () => undefined } as unknown as Entity;
+    const cut = displaceFarGround([ring], [null], BOUNDS);
+    expect(cut.rings).toBe(1);
+    expect(cut.ringsDisplaced).toBe(0);
+    expect(cut.ringsWithoutMesh).toEqual(["terrain-ring-0"]);
   });
 });

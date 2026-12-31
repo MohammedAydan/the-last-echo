@@ -2,7 +2,7 @@
  * DOM wiring shared by the browser dev entry and the Tauri shell. Both call
  * this, so the two builds run identical code against the same markup ids.
  */
-import { GameBootError, mountGame, type GameHandle } from "./boot.js";
+import { GameBootError, mountGame, reportBootFailure, type GameHandle } from "./boot.js";
 import { createUiRuntime, type UiRuntime } from "./ui-runtime.js";
 import { startBasisTranscoder } from "./basis.js";
 import { detectSoftwareRenderer } from "./bench/collector.js";
@@ -270,6 +270,7 @@ export const startRuntime = (): void => {
       if (handle.status.warnings.length > 0) console.warn("level warnings", handle.status.warnings);
     })
     .catch((error: unknown) => {
+      reportBootFailure(error);
       reportBoot("failed");
       if (error instanceof GameBootError) {
         // A boot error does not always carry contract issues: a failed asset

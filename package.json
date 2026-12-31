@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "pnpm --filter @echo/game-runtime dev",
     "build": "pnpm --filter @echo/game-runtime build",
+    "assets:surfaces": "tsx packages/game-runtime/scripts/bake-surfaces.ts",
     "preview": "pnpm --filter @echo/game-runtime preview",
     "typecheck": "tsc -b tsconfig.build.json",
     "check:atlas-format": "tsx tools/capture/src/check-atlas-format.ts",
