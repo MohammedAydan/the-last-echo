@@ -46,6 +46,7 @@ import { cutFor, groundSurface, restingY, supportContext } from "@echo/support";
 import { surfaceForGround, type SurfaceType } from "@echo/gameplay";
 import { chooseLodTier, lodLadder } from "@echo/assets";
 import { mergeStaticGroup } from "./visuals/static-merge.js";
+import { publishLightAudit } from "./visuals/light-audit.js";
 import { buildMergedRow, createRowSwitch, rowPivots, suppressRowCasters, type RowSwitch } from "./visuals/row-merge.js";
 import {
   adoptMaps,
@@ -284,9 +285,18 @@ export const buildScene = (
   // environment: that is what gives metal and cloth their reflections and the
   // ground its soft bounce, which no amount of directional light fakes.
   const sky = skyTextures === null ? buildSky(app, root, bounds) : null;
+  // `?ibl=0` is the environment light alone, and `?lights=off` is that and the
+  // sun together. They are separate because "the ground is dark" has two
+  // different owners - the light not arriving, and the light arriving and being
+  // taken away - and one frame with both off cannot say which.
+  //
+  // `envAtlas` is what a lit material samples for its ambient; with it null the
+  // engine falls back to `scene.ambientLight`, which is why that is zeroed too.
+  // The drawn skybox is untouched: this measures the light, not the picture.
+  const iblOff = budgetFlags.get("ibl") === "0" || budgetFlags.get("lights") === "off";
   if (skyTextures !== null) {
     app.scene.skybox = skyOff ? null : skyTextures.skybox;
-    app.scene.envAtlas = skyTextures.atlas;
+    app.scene.envAtlas = iblOff ? null : skyTextures.atlas;
     const intensity = level.manifest.environment?.skyIntensity ?? 1;
     // The skybox was pre-exposed in linear space before the bake, so the
     // cubemap holds the sky divided by a power of two and nothing was clipped.
@@ -317,7 +327,7 @@ export const buildScene = (
     // no reflection source still falls back to it, and because the units should
     // still be right - but do not tune a shadow's colour here.
     // `docs/ATLAS_PROBE.md`.
-    app.scene.ambientLight = new Color(0.072, 0.076, 0.086);
+    app.scene.ambientLight = iblOff ? new Color(0, 0, 0) : new Color(0.072, 0.076, 0.086);
   }
   // The air: one colour, taken from the sky's own horizon band and scaled by the
   // same intensity the skybox is drawn at, with the density solved from the far
@@ -1163,6 +1173,12 @@ export const buildScene = (
     farClip,
     toneMapping: TONEMAP_ACES,
   });
+  // What the ground is actually handed at draw time: the sun's derived
+  // direction, whether an environment is bound, and the normal at the vertex
+  // under the camera read out of the clipmap's own buffer. Published after a few
+  // frames so a rebuild has settled; see `light-audit.ts` for why the buffer and
+  // not the height function.
+  publishLightAudit(app, root, camera);
   // Two cameras matter for a frame budget: the spawn the player starts from, and
   // the edge of the plateau, where the whole site is in frame. The edge pose is a
   // measurement preset (`?camera=edge&player=off`), not a second spawn.

@@ -207,10 +207,15 @@ export interface LightingHandle {
  */
 const sunIntensityArm = (): number | null => {
   if (typeof window === "undefined") return null;
-  const raw = new URLSearchParams(window.location.search).get("sun");
+  const params = new URLSearchParams(window.location.search);
+  // `?lights=off` is the sun and the environment together; `?sun=0` is the sun
+  // alone, and it has to be expressible - a zero that reads as "no parameter"
+  // would make the one frame that matters the one frame that cannot be shot.
+  if (params.get("lights") === "off") return 0;
+  const raw = params.get("sun");
   if (raw === null) return null;
   const value = Number.parseFloat(raw);
-  return Number.isFinite(value) && value > 0 ? value : null;
+  return Number.isFinite(value) && value >= 0 ? value : null;
 };
 
 /** One shadow-casting sun, one cool sky fill, and filmic tone mapping. */
