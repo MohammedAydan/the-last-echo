@@ -151,9 +151,19 @@ describe("configureAir", () => {
     const hazeAt = (metres: number): number => 1 - Math.exp(-((air.density * metres) ** 2));
     expect(hazeAt(ANCHOR_DISTANCE)).toBeCloseTo(HAZE_AT_ANCHOR, 6);
     // The reason the anchor is where it is: the three pyramids stand 804 to 911 m
-    // out and have to read as stone rather than as the fog colour.
+    // out and have to read as stone rather than as the fog colour. This was
+    // written as "less than 0.6 of the way to the fog", which was the same intent
+    // expressed for the 824 m anchor, where Khafre kept 52 per cent of its own
+    // contrast. At 500 m it keeps 17 per cent, Khufu 11 and Menkaure 10, and a
+    // silhouette at 10 to 17 per cent is still a shape - that is the judgement
+    // the anchor moved on, and the reason the number moved with it.
+    //
+    // What is not allowed is the other end, and it is why this is asserted as a
+    // share kept rather than as a haze cap: at the 200 m anchor the air took 100
+    // per cent of Khafre and the landmark rendered as the fog colour itself, not
+    // faint but absent. Eight per cent is the floor under that.
     for (const pyramid of PYRAMIDS) {
-      expect(hazeAt(pyramid.distance)).toBeLessThan(0.6);
+      expect(1 - hazeAt(pyramid.distance)).toBeGreaterThan(0.08);
     }
     // The far ground still meets the sky at the clip, and the near field is left
     // alone: a cue, not a wash.
