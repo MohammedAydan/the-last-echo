@@ -58,6 +58,7 @@ import {
 } from "./visuals/materials.js";
 import { GROUND_WEIGHT_METRES, groundWeightTexture } from "./visuals/ground-weight.js";
 import { trimFor } from "./visuals/surface-exposure.js";
+import { SCENE_EXPOSURE } from "./visuals/scene-exposure.js";
 import type { MaterialOverrides, SkyTextures } from "./boot.js";
 
 
@@ -66,7 +67,6 @@ import type { MaterialOverrides, SkyTextures } from "./boot.js";
 // linear radiance is what it is, and this is the one number that decides where
 // the frame sits on the curve. Chosen from the measured linear distribution
 // (docs/EXPOSURE_PROBE.md) rather than by eye.
-const SCENE_EXPOSURE = 0.7;
 
 export interface SceneEnvironment {
   readonly materials: MaterialLibrary;
@@ -1293,6 +1293,17 @@ export const buildScene = (
   // can show them; it is slower and it is still not a hardware measurement.
   const forced = new URLSearchParams(window.location.search).get("post") === "1";
   const softwareRenderer = detectSoftwareRenderer(rendererName) !== null && !forced;
+  // The exposure is not a property of the post stack: it scales what the camera
+  // writes whether or not the frame exists, and it belongs to the scene for the
+  // same reason. It used to be set inside the frame's block below, so on a
+  // software rasteriser - which is every capture the CI takes, because the
+  // capture tools run on SwiftShader - the scene kept the engine default of 1.0
+  // and every frame was rendered 43% brighter than the game, with no AO, no
+  // bloom and no TAA on top. Measured in 8-bit with the ACES curve this camera
+  // applies: the sky's zenith lands at 106 instead of 83, and lit sand at 158
+  // instead of 132. The frames the look was judged by were not the picture the
+  // player sees.
+  app.scene.exposure = SCENE_EXPOSURE;
   const frame = cameraComponent === undefined || softwareRenderer ? null : new CameraFrame(app, cameraComponent);
   let volumetricAir: ReturnType<typeof configureVolumetricAir> | null = null;
   if (frame !== null && cameraComponent !== undefined) {
@@ -1334,7 +1345,6 @@ export const buildScene = (
           farClip,
         })
       : null;
-    app.scene.exposure = SCENE_EXPOSURE;
     frame.update();
     // The frame builds its own render pass in its constructor and `update()`
     // configures that one. `createRenderPass()` returns a second, separate pass
