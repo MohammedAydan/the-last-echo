@@ -11,6 +11,7 @@ import { loadRuntimeData, createResolver } from "./level-source.js";
 import { createDefaultInteractions } from "@echo/gameplay";
 import { buildScene, type SceneHandle } from "./scene.js";
 import { installBenchApi, type BenchApi } from "./bench/harness.js";
+import { mountDebugOverlay, type DebugOverlay } from "./bench/debug-overlay.js";
 import { createPlayerRuntime, type PlayerRuntime } from "./player-runtime.js";
 import { createInteractionRuntime, type InteractionRuntime } from "./interaction-runtime.js";
 import { createThreatRuntime, type ThreatRuntime } from "./threat-runtime.js";
@@ -1032,6 +1033,14 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     (window as unknown as Record<string, unknown>)["__ECHO_ENGINE__"] = app;
   }
 
+  // `?debug=1` puts the two numbers a frame-rate report cannot be argued with
+  // on screen: the rasteriser the browser actually chose, and the size it chose
+  // to draw into. Nothing else mounts it, so play and every capture are the
+  // build they were.
+  const debugOverlay: DebugOverlay | null = new URLSearchParams(window.location.search).has("debug")
+    ? mountDebugOverlay(app, options.canvas)
+    : null;
+
   // `?player=off` is a measurement switch: the player runtime owns the camera, so
   // a capture from a pose nobody walks to needs it out of the way. It is off in
   // play; only a capture tool asks for it.
@@ -1178,6 +1187,7 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     cost,
     status,
     dispose: () => {
+      debugOverlay?.dispose();
       cost.stop();
       recorder?.dispose();
       audioGate.dispose();
