@@ -5,22 +5,26 @@
  */
 import type { InteractionId } from "@echo/shared-contracts";
 import { CollisionWorld } from "./collision.js";
-import { STRIDE_JOG, STRIDE_WALK, footstepEvent, stepNoise, type SurfaceType } from "../audio/footsteps.js";
+import { footstepEvent, stepNoise, type SurfaceType } from "../audio/footsteps.js";
 import {
+  accelerationAt,
+  stepCamera,
+  strideFor,
+  TURN_HESITATION_SCALE,
+  TURN_HESITATION_SECONDS,
+  type StepCamera,
   CROUCH_TRANSITION_PER_SECOND,
   EYE_HEIGHT_STAND,
   GRAVITY,
   PLAYER_RADIUS,
   STEP_HEIGHT,
   SLIDE_ACCELERATION,
-  ACCELERATION,
   DECELERATION,
   MAX_PITCH,
   approach,
   applyLook,
   desiredVelocity,
   eyeHeightFor,
-  headBobOffset,
   type Gait,
   type Stance,
 } from "./movement.js";
@@ -111,6 +115,8 @@ export class PlayerController {
   private eyeHeight = EYE_HEIGHT_STAND;
   private travelled = 0;
   private strideAccumulator = 0;
+  /** Seconds left of a plant taken because the heading reversed. */
+  private turnHesitation = 0;
   private onGround = true;
   /** The foot that planted last; it is the one the walk cycle starts from. */
   private planted: Foot = "left";
@@ -176,7 +182,23 @@ export class PlayerController {
 
     const gait: Gait = input.jog && this.stance === "stand" ? "jog" : "walk";
     const target = desiredVelocity({ strafe: input.strafe, forward: input.forward, gait, stance: this.stance }, this.yaw);
-    const rate = target.x === 0 && target.z === 0 ? DECELERATION : ACCELERATION;
+    // Acceleration depends on how fast the body is already going (a push-off is
+    // slow, a stride is not), and a turn of more than a right angle costs the
+    // first tenth of a second to a plant rather than to travel.
+    const speedNow = Math.hypot(this.velocityX, this.velocityZ);
+    const stopping = target.x === 0 && target.z === 0;
+    const turning = !stopping && this.hesitationFor(target.x, target.z, speedNow) > 0;
+    const rate = stopping
+      ? DECELERATION
+      : accelerationAt(speedNow) * (turning ? TURN_HESITATION_SCALE : 1);
+    if (!stopping) {
+      // Count down the plant, and start a new one only when the heading really
+      // has reversed: a stick held at 45 degrees is not a turn every frame.
+      if (this.hesitationFor(target.x, target.z, speedNow) > 0 && this.turnHesitation <= 0) {
+        this.turnHesitation = TURN_HESITATION_SECONDS;
+      }
+    }
+    this.turnHesitation = Math.max(0, this.turnHesitation - dt);
     this.velocityX = approach(this.velocityX, target.x, rate, dt);
     this.velocityZ = approach(this.velocityZ, target.z, rate, dt);
 
@@ -229,7 +251,9 @@ export class PlayerController {
     }
     this.wasMoving = speed > 0.25;
 
-    const stride = gait === "jog" ? STRIDE_JOG : STRIDE_WALK;
+    // Stride length follows the speed, so the cadence stays a cadence a person
+    // has instead of the feet spinning faster under a body that is barely moving.
+    const stride = strideFor(speed, gait === "jog");
     this.strideAccumulator += distance;
     this.sinceStep += dt;
     if (speed > 0.25 && this.strideAccumulator >= stride) {
@@ -269,8 +293,33 @@ export class PlayerController {
    * is supposed to be making.
    */
   gaitPhase(): number {
-    const stride = this.speed() > 3.5 ? STRIDE_JOG : STRIDE_WALK;
+    const stride = strideFor(this.speed(), this.speed() > 3.5);
     return Math.max(0, Math.min(1, this.strideAccumulator / stride));
+  }
+
+  /**
+   * How far the heading being asked for is from the heading the body has, in
+   * radians, when that is more than a right angle. Zero otherwise: a gentle
+   * correction is not a plant.
+   */
+  private hesitationFor(targetX: number, targetZ: number, speed: number): number {
+    if (speed < 0.4) return 0;
+    const current = Math.atan2(this.velocityX, this.velocityZ);
+    const wanted = Math.atan2(targetX, targetZ);
+    let difference = Math.abs(wanted - current);
+    if (difference > Math.PI) difference = Math.PI * 2 - difference;
+    return difference > Math.PI / 2 ? difference : 0;
+  }
+
+  /** The camera's step: dip, sway, roll and the impact kick. */
+  cameraStep(): StepCamera {
+    return stepCamera(
+      this.gaitPhase(),
+      this.speed(),
+      this.settings.headBob,
+      this.stance,
+      this.planted === "left" ? -1 : 1,
+    );
   }
 
   /** Takes the footfall that ended the last walk, if there is one. */
@@ -308,9 +357,8 @@ export class PlayerController {
 
   /** Eye position including head bob; the renderer uses this, tests use snapshot(). */
   cameraEye(): readonly [number, number, number] {
-    const speed = Math.hypot(this.velocityX, this.velocityZ);
-    const bob = headBobOffset(this.travelled, speed, this.settings.headBob, this.stance);
-    return [this.x, this.y + this.eyeHeight + bob, this.z];
+    const step = this.cameraStep();
+    return [this.x + step.dx, this.y + this.eyeHeight + step.dy, this.z];
   }
 
   /**

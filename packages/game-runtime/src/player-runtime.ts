@@ -351,7 +351,16 @@ export const createPlayerRuntime = (options: {
     const eye = controller.cameraEye();
     camera.setPosition(eye[0], eye[1], eye[2]);
     const snapshot = controller.snapshot();
-    camera.setEulerAngles((snapshot.pitch * 180) / Math.PI, (snapshot.yaw * 180) / Math.PI, 0);
+    // The step is a roll as well as a drop: a body leans onto the foot that is
+    // carrying it, and the impact tips the head forward for a fraction of a
+    // second. Both are small; both are the difference between a camera on rails
+    // and a person walking.
+    const step = controller.cameraStep();
+    camera.setEulerAngles(
+      ((snapshot.pitch + step.pitch) * 180) / Math.PI,
+      (snapshot.yaw * 180) / Math.PI,
+      (step.roll * 180) / Math.PI,
+    );
     body.setFirstPerson(true);
   });
 
