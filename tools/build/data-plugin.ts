@@ -6,7 +6,9 @@
  * and reloaded without touching TypeScript, and the browser build and the Tauri
  * build serve byte-identical files.
  */
-import { cpSync, createReadStream, existsSync, statSync } from "node:fs";
+import { cpSync, createReadStream, existsSync, mkdirSync, statSync, copyFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { runtimeAssets } from "./runtime-assets.js";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import type { Plugin, ViteDevServer } from "vite";
 
@@ -76,7 +78,16 @@ export const echoDataPlugin = (options: DataPluginOptions): Plugin => {
       const dataRoot = join(outDir, prefix);
       cpSync(levelsDir, join(dataRoot, "levels"), { recursive: true });
       cpSync(manifestsDir, join(dataRoot, "manifests"), { recursive: true });
-      cpSync(runtimeAssetsDir, join(outDir, "assets", "runtime"), { recursive: true });
+      // Copy what the registry names, not the folder: a file nothing loads is
+      // installer weight. check-runtime-allowlist.ts keeps the list honest.
+      const { included } = runtimeAssets(options.repoRoot);
+      for (const path of included) {
+        const from = join(options.repoRoot, path);
+        if (!existsSync(from)) continue;
+        const to = join(outDir, path);
+        mkdirSync(dirname(to), { recursive: true });
+        copyFileSync(from, to);
+      }
     },
   };
 };
