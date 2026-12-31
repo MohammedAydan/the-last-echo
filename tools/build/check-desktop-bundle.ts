@@ -13,7 +13,7 @@
  *
  * Run: pnpm check:desktop-bundle [-- --dist packages/game-runtime/dist]
  */
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, resolve } from "node:path";
 import { launch } from "../capture/src/browser.js";
@@ -99,6 +99,28 @@ const main = async (): Promise<void> => {
   // The bundle must carry the level and the runtime assets, not only JavaScript.
   for (const path of REQUIRED) {
     if (!existsSync(path)) fail(`missing from the bundle: ${path.slice(REPO_ROOT.length + 1)}`);
+  }
+
+  // Every sky the registry names must be in the bundle, and must still be a
+  // Radiance file. This is not a size check: a sky that is not in the bundle is
+  // not a missing texture. The host answers the path with its single-page
+  // fallback - a 200 with index.html in the body - the HDR parser declines it,
+  // and the asset layer hands back a default 4x4 texture. The result is a black
+  // sky, no error, and no line in the console; the only place it was visible was
+  // a photograph of an installed Windows build.
+  const registry = JSON.parse(readFileSync(join(DIST, "data", "manifests", "asset-registry.json"), "utf8")) as
+    | { assets?: { assetId: string; kind: string; status: string; runtimePath?: string }[] }
+    | { assetId: string; kind: string; status: string; runtimePath?: string }[];
+  const entries = Array.isArray(registry) ? registry : (registry.assets ?? []);
+  const skies = entries.filter((entry) => entry.kind === "sky" && entry.status === "ready" && entry.runtimePath !== undefined);
+  if (skies.length === 0) fail("the bundle's registry names no skies; this check would pass on nothing");
+  const unusable = skies.filter((entry) => {
+    const file = join(DIST, entry.runtimePath as string);
+    if (!existsSync(file)) return true;
+    return readFileSync(file).subarray(0, 10).toString("latin1") !== "#?RADIANCE";
+  });
+  if (unusable.length > 0) {
+    fail(`skies missing or unreadable in the bundle: ${unusable.map((entry) => `${entry.assetId} (${String(entry.runtimePath)})`).join(", ")}`);
   }
 
   const server = serve();
