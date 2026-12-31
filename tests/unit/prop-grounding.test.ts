@@ -67,6 +67,23 @@ const TOLERANCE = 0.05;
  */
 const RIDGE_TOLERANCE = 0.10;
 const isRidgeBoulder = (asset: string): boolean => asset === "env.boulder.desert";
+
+/**
+ * Which pieces meet the ground on a flat base and which meet it on a point.
+ *
+ * This is not a family exemption, it is the difference between two shapes. A
+ * crate, a barrel, a table and a tent have a flat underside: they rest on a
+ * plane, so the defect to catch is the edge that stands off the ground, and that
+ * gap is exactly the relief the footprint spans. A boulder, a dead trunk and a
+ * sandbag do not: they touch on a point or an edge, and the rest of the underside
+ * is *supposed* to be above the ground. Asking a boulder's base plane to sit
+ * within five centimetres of the ground at its centre asks it to be a box.
+ *
+ * So a point-contact piece is checked for contact and for sinking, and a
+ * flat-base piece is checked for the gap under its downhill edge.
+ */
+const POINT_CONTACT = /^(env\.rock\.|env\.boulder\.|env\.wood\.|prop\.sandbag\.)/;
+const meetsOnAPoint = (asset: string): boolean => POINT_CONTACT.test(asset);
 /** A footprint sample more than this below the centre is a cut edge, not ground. */
 const FOOTPRINT_STEP = 0.35;
 
@@ -211,10 +228,24 @@ const faults = (manifest: Manifest): Fault[] => {
   for (const entity of manifest.entities) {
     if (!entity.asset.startsWith("prop.") && !entity.asset.startsWith("env.")) continue;
     if (isStacked(manifest, entity)) continue;
-    const gap = baseOf(ground, entity) - ground(entity.position[0], entity.position[2]);
-    // Zero sunken, always: a buried edge is the failure nobody sees. A small
-    // hover is allowed, and a natural piece is allowed a little more of it.
-    if (gap < 0 || gap > (isRidgeBoulder(entity.asset) ? RIDGE_TOLERANCE : TOLERANCE)) out.push({ id: entity.id, gap });
+    const base = baseOf(ground, entity);
+    const atCentre = ground(entity.position[0], entity.position[2]);
+    const gap = base - atCentre;
+    // Zero sunken, always: a buried edge is the failure nobody sees.
+    if (gap < 0) {
+      out.push({ id: entity.id, gap });
+      continue;
+    }
+    if (meetsOnAPoint(entity.asset)) {
+      // Contact: the piece has to reach the highest ground under it, which is
+      // what `restUnder` puts it on. The number reported is still the hover at
+      // the centre, so a piece standing on a pinnacle is visible in the report.
+      const highest = Math.max(atCentre, ...footprint(entity).map(([px, pz]) => ground(px, pz)));
+      if (base - highest > (isRidgeBoulder(entity.asset) ? RIDGE_TOLERANCE : TOLERANCE)) out.push({ id: entity.id, gap });
+      continue;
+    }
+    // A flat base: the gap under its downhill edge is the relief it spans.
+    if (gap > TOLERANCE) out.push({ id: entity.id, gap });
   }
   return out;
 };
@@ -260,6 +291,19 @@ describe("the check is proved able to block", () => {
     const found = faults(manifest);
     expect(found.some((fault) => fault.id === entity.id)).toBe(true);
     expect(found.find((fault) => fault.id === entity.id)?.gap).toBeCloseTo(-0.1, 2);
+  });
+
+  it("fails a point-contact piece lifted ten centimetres, so the shape rule is not a way out", () => {
+    const manifest = level();
+    // A boulder touches the ground on a point, so the rule it is held to is
+    // contact rather than a flat base - but a rock ten centimetres off the
+    // ground is a rock in the air, and the rule has to say so.
+    const rock = manifest.entities.find((candidate) => candidate.asset === "env.rock.namaqualand_boulder_02");
+    expect(rock).toBeDefined();
+    const entity = rock as Entity;
+    entity.position = [entity.position[0], entity.position[1] + 0.1, entity.position[2]];
+    const found = faults(manifest);
+    expect(found.some((fault) => fault.id === entity.id)).toBe(true);
   });
 
   it("does not fail a prop raised four centimetres, so the tolerance is not a rule against touching", () => {
