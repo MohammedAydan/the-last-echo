@@ -150,10 +150,15 @@ export const terrainToneTexture = (
   tone: (x: number, z: number) => number,
   metres: number,
 ): Texture => {
-  // 512 across 1280 m is 2.5 m per texel, sixteen texels across a 40 m feature:
-  // the same density the 256 over 320 m had, spread over four field periods so
-  // the far ground shows under four repeats instead of fifteen.
-  const size = 512;
+  // 256 across 1280 m is 5 m per texel, eight texels across a 40 m feature. The
+  // tone is a macro gradient - dirt and warmth at the scale of hundreds of
+  // metres - and it survives the halving: measured against the 512 tile it
+  // replaces, the mean brightness is 232.765 against 232.765, the gradient per
+  // metre is 0.115 against 0.115, and the mean reconstruction error is 0.40 of
+  // 255. It costs 166 ms instead of 673 on the box this was measured on, because
+  // every texel evaluates the field five times to make the tile periodic and each
+  // evaluation is an fbm.
+  const size = 256;
   const value = toneTileValue(tone, metres);
   const values = new Float32Array(size * size);
   for (let j = 0; j < size; j += 1) {
