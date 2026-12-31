@@ -402,6 +402,25 @@ jobs:
             exit 1
           fi
 
+      # One variable, one frame: `?sky=off` is already in scene.ts, so the same
+      # camera and the same build with one flag between them says whether the
+      # lower part of the frame is the skybox's bottom hemisphere or a surface.
+      # A fill disappears or becomes the clear colour; a surface stays.
+      - name: Capture the same frame with the skybox switched off
+        if: matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 6 --to 6 --post 0 --query "sky=off" --prefix "sky-off" \
+            2>&1 | tee reports/capture-sky-off.txt
+          ls -1 reports/sky-off-*.png reports/state-shadows=1-06-camp-wide.png
+          md5sum reports/sky-off-06-camp-wide.png reports/state-shadows=1-06-camp-wide.png \
+            | tee reports/sky-off.md5
+          distinct=$(awk '{print $1}' reports/sky-off.md5 | sort -u | wc -l)
+          if [ "$distinct" -eq 1 ]; then
+            echo "::error::the frame with the skybox off is byte-identical; the flag is not reaching the scene"
+            exit 1
+          fi
+
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:
