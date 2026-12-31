@@ -190,9 +190,39 @@ export interface LightingHandle {
   dispose(): void;
 }
 
+/**
+ * `?sun=` is a measurement arm, not a setting.
+ *
+ * The sun is the only lever that raises the lit side without raising the
+ * ambient: the environment atlas is scaled separately (`ATLAS_FILL_GAIN`) and
+ * `scene.skyboxIntensity` moves the drawn sky and the atlas together. Whether a
+ * shadow reads at all is the ratio between the two, so the sweep that settles it
+ * is three intensities from one pose, and three builds to get them is three
+ * chances for the pose to differ.
+ *
+ * With no parameter the intensity is the number below, unchanged. The value is
+ * published so the frame carries the number it was drawn at instead of relying
+ * on the URL that was typed.
+ */
+const sunIntensityArm = (): number | null => {
+  if (typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get("sun");
+  if (raw === null) return null;
+  const value = Number.parseFloat(raw);
+  return Number.isFinite(value) && value > 0 ? value : null;
+};
+
 /** One shadow-casting sun, one cool sky fill, and filmic tone mapping. */
 export const buildLighting = (app: Application, parent: Entity): LightingHandle => {
   app.scene.ambientLight = new Color(0.18, 0.17, 0.16);
+  const arm = sunIntensityArm();
+  const sunIntensity = arm ?? 2.07;
+  (globalThis as { __ECHO_SUN__?: unknown }).__ECHO_SUN__ = {
+    intensity: sunIntensity,
+    arm: arm !== null,
+    elevationDeg: SUN_ELEVATION_DEG,
+    azimuthDeg: SUN_AZIMUTH_DEG,
+  };
 
   const sun = new Entity("sun-light");
   sun.addComponent("light", {
@@ -211,7 +241,7 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     // one direction only. At a 22 degree sun, clear-sky diffuse is a tenth to a
     // fifth of the global horizontal irradiance, which puts flat sand at 4 to 5:
     // 3.00 is a step toward that, not past it.
-    intensity: 2.07,
+    intensity: sunIntensity,
     castShadows: true,
     shadowDistance: SUN_SHADOW_DISTANCE,
     shadowResolution: 2048,
