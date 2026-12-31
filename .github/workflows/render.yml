@@ -21,6 +21,12 @@ on:
     paths:
       - "packages/game-runtime/src/visuals/**"
       - "packages/game-runtime/src/scene.ts"
+      # The ground is drawn from `packages/terrain`: the ripples, the clipmap
+      # and the height fields all live there, and a change to any of them is a
+      # change to what the frame looks like. The ripple field went through this
+      # workflow untouched - no render ran, so the pull request was green with
+      # nobody having seen the sand.
+      - "packages/terrain/**"
       - "levels/giza/**"
       - "tools/capture/**"
 
