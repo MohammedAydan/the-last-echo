@@ -188,6 +188,17 @@ const ringMaterial = (source: StandardMaterial, tileMetres: number, tone?: Textu
     material.diffuseDetailMapRotation = 0;
     material.diffuseDetailMode = "mul";
   }
+  // A probe, not a path. The far ground receives 3.8 per cent of the light the
+  // plateau receives at the same distance (luma 19.5 against 117 in one frame),
+  // and every other candidate has been measured out: the albedo means differ by
+  // 3.8 per cent, the mesh's normals average 0.9625 up, the air is 15 per cent at
+  // 400 m, the sun's shadow returns lit past its 32 m cascade, and no material in
+  // the library sets a light mask or a layer. What is left is the shading normal
+  // the normal map produces, so this removes it: one frame with the flag and the
+  // far ground's brightness says whether the map is the mechanism.
+  if (new URLSearchParams(window.location.search).get("far") === "flatnorm") {
+    material.normalMap = null;
+  }
   material.update();
   return material;
 };
