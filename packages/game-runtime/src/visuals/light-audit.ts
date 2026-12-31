@@ -118,11 +118,13 @@ export const readLightAudit = (app: Application, root: Entity, camera: Entity): 
   if (clipmap !== null) {
     // The innermost level is the one under the camera's feet; its cells are the
     // finest, so its vertices are the nearest thing to the surface being judged.
-    clipmap.forEach((node: Entity) => {
+    // Babylon's forEach hands back a GraphNode, not an Entity; the render
+    // component is on the node at runtime, so the cast is where the type is.
+    clipmap.forEach((node) => {
       if (groundNormal !== null) return;
       const name = node.name;
       if (!name.startsWith("ground-level-0-")) return;
-      const render = (node as Entity & { render?: { meshInstances?: { mesh?: unknown }[] } }).render;
+      const render = (node as unknown as Entity & { render?: { meshInstances?: { mesh?: unknown }[] } }).render;
       const mesh = render?.meshInstances?.[0]?.mesh;
       if (mesh === undefined) return;
       const found = nearestVertex(mesh as unknown as Parameters<typeof nearestVertex>[0], position.x, position.z);
