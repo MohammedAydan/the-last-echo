@@ -24,8 +24,16 @@ on:
       - "levels/giza/**"
       - "tools/capture/**"
 
+# One capture per ref, latest wins. The group is keyed by the event as well as
+# the ref so that a dispatched capture and a push on the same branch do not
+# cancel each other: they are two different questions asked of the same tree, and
+# a dispatch is the only way to re-render a tree that has not changed.
+#
+# Not keyed by run id: that would give every dispatch its own group, so two
+# dispatches would run at once and compete for runners. Event name keeps the
+# queue serial per ref while letting the two kinds coexist.
 concurrency:
-  group: render-${{ github.ref }}
+  group: render-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
