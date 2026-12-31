@@ -48,7 +48,7 @@ export interface ClipmapOptions {
   readonly cuts?: readonly Cut[];
   readonly config?: ClipmapConfig;
   /** Height at a world position. Usually `createRelief(world)`, plus ripples. */
-  readonly height: (x: number, z: number) => number;
+  readonly height: (x: number, z: number, cell?: number) => number;
 }
 
 export interface Rect {
@@ -175,7 +175,7 @@ const buildLevel = (
           if (rx1 - rx0 <= 1e-9 || rz1 - rz0 <= 1e-9) return;
           const base = positions.length / 3;
           for (const [px, pz] of [[rx0, rz0], [rx1, rz0], [rx0, rz1], [rx1, rz1]] as const) {
-            positions.push(px, height(px, pz), pz);
+            positions.push(px, height(px, pz, cell), pz);
             uvs.push(px, pz);
           }
           indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
@@ -248,8 +248,8 @@ const buildLevel = (
           (mx > cut.x0 && mx < cut.x1 && mz > cut.z0 && mz < cut.z1)
           || (ex0 > cut.x0 && ex0 < cut.x1 && ez0 > cut.z0 && ez0 < cut.z1)
           || (ex1 > cut.x0 && ex1 < cut.x1 && ez1 > cut.z0 && ez1 < cut.z1))) continue;
-        const h0 = height(ex0, ez0);
-        const h1 = height(ex1, ez1);
+        const h0 = height(ex0, ez0, cell);
+        const h1 = height(ex1, ez1, cell);
         const base = positions.length / 3;
         positions.push(ex0, h0, ez0, ex1, h1, ez1, ex0, h0 - skirt, ez0, ex1, h1 - skirt, ez1);
         uvs.push(ex0, ez0, ex1, ez1, ex0, ez0, ex1, ez1);

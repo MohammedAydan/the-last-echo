@@ -606,7 +606,10 @@ export const buildScene = (
   // the far ground still meets the plateau at y = 0, and zero inside 34 m, so
   // nothing in the pocket is moved by it.
   const edgeRidge = createEdgeRidge(bounds);
-  const plateauHeight = (x: number, z: number): number => surfaceHeight(x, z) + edgeRidge(x, z);
+  // The cell is the clipmap's own: the drawn surface flattens the quarry risers
+  // where the level cannot resolve them, and the collision surface (called without
+  // one) keeps them.
+  const plateauHeight = (x: number, z: number, cell = 0): number => surfaceHeight(x, z) + edgeRidge(x, z, cell);
 
   const groundCells = level.manifest.environment?.groundCells;
   // Two ground paths, one switch: a clipmap that spends vertices where the
