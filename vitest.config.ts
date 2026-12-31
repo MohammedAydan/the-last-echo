@@ -11,6 +11,7 @@ const aliases = [
   { find: /^@echo\/terrain$/, replacement: fromRoot("./packages/terrain/src/index.ts") },
   { find: /^@echo\/shared-contracts$/, replacement: fromRoot("./packages/shared-contracts/src/index.ts") },
   { find: /^@echo\/level-loader$/, replacement: fromRoot("./packages/level-loader/src/index.ts") },
+  { find: /^@echo\/masonry$/, replacement: fromRoot("./packages/masonry/src/index.ts") },
   { find: /^@echo\/narrative$/, replacement: fromRoot("./packages/narrative/src/index.ts") },
   { find: /^@echo\/persistence$/, replacement: fromRoot("./packages/persistence/src/index.ts") },
   { find: /^@echo\/gameplay$/, replacement: fromRoot("./packages/gameplay/src/index.ts") },
