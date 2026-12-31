@@ -380,6 +380,25 @@ jobs:
           fi
           echo "::notice::the five states differ: $distinct distinct frames of 5"
 
+      # The far ground's 12 m tile is minified 142 to 283 times more along the
+      # view than across it. `?farfade=0` installs none of the fade, so this pair
+      # is one build, one camera, one query string: the default frame above is
+      # the faded one.
+      - name: Capture the far ground with the tile fade and without it
+        if: matrix.part == 'd'
+        run: |
+          set -euo pipefail
+          pnpm shots -- --from 6 --to 6 --post 0 --query "farfade=0" --prefix "farfade-off" \
+            2>&1 | tee reports/capture-farfade-off.txt
+          ls -1 reports/farfade-*.png reports/state-shadows=1-06-camp-wide.png
+          md5sum reports/farfade-off-06-camp-wide.png reports/state-shadows=1-06-camp-wide.png \
+            | tee reports/farfade.md5
+          distinct=$(awk '{print $1}' reports/farfade.md5 | sort -u | wc -l)
+          if [ "$distinct" -eq 1 ]; then
+            echo "::error::the fade and the default are byte-identical; the switch is not reaching the material"
+            exit 1
+          fi
+
       - name: Upload the frames
         uses: actions/upload-artifact@v4
         with:

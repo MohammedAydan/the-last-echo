@@ -735,6 +735,13 @@ export const installFarGroundTiling = (material: StandardMaterial): { installed:
   const chunks = material as unknown as { shaderChunks: { glsl: { get: (key: string) => string | undefined; set: (key: string, value: string) => void } } };
   const twoSet = isTwoSetGround(material);
   const threeSet = material.getParameter("gravelAlbedo") !== undefined;
+  // `?farfade=0` installs nothing, so the faded frame and the unfaded one come
+  // from one build and differ by one query string. A pair from two builds is not
+  // a comparison. Guarded because the install tests run in node, with no window.
+  const search = typeof window === "undefined" ? "" : window.location.search;
+  if (new URLSearchParams(search).get("farfade") === "0") {
+    return { installed: false, twoSet, reason: "?farfade=0" };
+  }
   // Whatever chunk the material already carries wins: the two-set and three-set
   // paths put their own there, and replacing it would drop the blend rather than
   // fade it. Only a material with no override gets one written for it.
