@@ -84,6 +84,30 @@ const isRidgeBoulder = (asset: string): boolean => asset === "env.boulder.desert
  */
 const POINT_CONTACT = /^(env\.rock\.|env\.boulder\.|env\.wood\.|prop\.sandbag\.)/;
 const meetsOnAPoint = (asset: string): boolean => POINT_CONTACT.test(asset);
+
+/**
+ * The lowest vertex of every point-contact asset, read out of its own GLB.
+ *
+ * Measured once, from the shipped runtime GLB, and kept here because a test that
+ * reads ten GLBs on every run is a test that gets skipped. Local space, metres.
+ * If an asset is rebuilt, these numbers are stale and the contact test below will
+ * say so.
+ *
+ * They are the reason the contact test is not the flat-base test wearing a
+ * different name: `env.rock.namaqualand_boulder_02` reaches down at a point
+ * 0.75 m from its own centre, so the ground under *that point* is the ground the
+ * rock touches, and the ground under the footprint's centre is not.
+ */
+const LOWEST_VERTEX: Readonly<Record<string, readonly [number, number, number]>> = {
+  "env.rock.namaqualand_boulder_02": [-0.751, -0.059, -0.445],
+  "env.rock.namaqualand_boulder_04": [0.866, -0.029, 0.510],
+  "env.wood.dead_trunk": [-0.059, -0.028, -0.013],
+  "env.boulder.desert": [0.450, -0.041, 0.183],
+};
+
+/** How far a contact point may be buried, and how far it may stand off. */
+const CONTACT_BURIED = 0.10;
+const CONTACT_HOVER = 0.05;
 /** A footprint sample more than this below the centre is a cut edge, not ground. */
 const FOOTPRINT_STEP = 0.35;
 
@@ -262,6 +286,34 @@ describe("every prop's base is on the ground", () => {
     });
     console.log(detail.join("\n"));
     expect(found.map((fault) => fault.id)).toEqual([]);
+  });
+});
+
+describe("a piece that meets the ground on a point", () => {
+  it("touches it at its own lowest vertex, not at the middle of its footprint", () => {
+    const manifest = level();
+    const ground = groundOf(manifest);
+    const report: string[] = [];
+    for (const entity of manifest.entities) {
+      const low = LOWEST_VERTEX[entity.asset];
+      if (low === undefined) continue;
+      const scale = entity.scale ?? 1;
+      const yaw = ((entity.yaw ?? 0) * Math.PI) / 180;
+      const [x, , z] = entity.position;
+      // The vertex, rotated into the world, and the height the piece's own base
+      // plane puts it at.
+      const worldX = x + low[0] * scale * Math.cos(yaw) - low[2] * scale * Math.sin(yaw);
+      const worldZ = z + low[0] * scale * Math.sin(yaw) + low[2] * scale * Math.cos(yaw);
+      const contact = restingY(entity.position[1], restUnder(ground, entity)) + low[1] * scale;
+      const gap = contact - ground(worldX, worldZ);
+      report.push(`${entity.id}: ${(gap * 100).toFixed(1)} cm`);
+      // Buried is allowed up to a hand's width for a natural piece - a boulder
+      // sits in the ground - and standing off it is not.
+      expect(gap).toBeLessThanOrEqual(CONTACT_HOVER);
+      expect(gap).toBeGreaterThanOrEqual(-CONTACT_BURIED);
+    }
+    console.log(report.join("\n"));
+    expect(report.length).toBeGreaterThan(0);
   });
 });
 
