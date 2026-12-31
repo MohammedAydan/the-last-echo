@@ -8879,6 +8879,15 @@
       "runtimePath": "assets/runtime/ui/noto_sans_arabic_latin.woff2",
       "licenseRecordId": "FONT_NOTO_SANS_ARABIC",
       "notes": "Latin subset of Noto Sans Arabic, for the English locale. Same licence row as the Arabic subset."
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_skybox",
+      "kind": "sky",
+      "status": "ready",
+      "runtimePath": "assets/runtime/env/sky/qwantani_late_afternoon_skybox.hdr",
+      "licenseRecordId": "PH_QWANTANI_LATE_AFTERNOON_SKYBOX",
+      "sourcePath": "assets/source/derived_qwantani_late_afternoon_skybox/qwantani_late_afternoon_skybox.hdr",
+      "notes": "Drawn copy of qwantani_late_afternoon_puresky. The light still comes from the untouched file, so the drawn sky and the sun are one sun."
     }
   ]
 }

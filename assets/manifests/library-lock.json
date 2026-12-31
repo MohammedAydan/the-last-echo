@@ -5430,6 +5430,24 @@
         }
       ],
       "fetchedAt": "2026-12-28T20:27:34.502Z"
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_skybox",
+      "slug": "qwantani_late_afternoon_puresky",
+      "provider": "polyhaven",
+      "sourceDir": "assets/source/derived_qwantani_late_afternoon_skybox",
+      "pageUrl": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licenseRecordId": "PH_QWANTANI_LATE_AFTERNOON_SKYBOX",
+      "files": [
+        {
+          "path": "qwantani_late_afternoon_skybox.hdr",
+          "bytes": 1185608,
+          "md5": "73215a08554329ba502b0b923e2f78d0",
+          "url": "https://polyhaven.com/a/qwantani_late_afternoon_puresky"
+        }
+      ],
+      "fetchedAt": "2026-12-31T19:45:00.000Z"
     }
   ]
 }

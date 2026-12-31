@@ -3028,6 +3028,21 @@
       "colliderPath": "assets/runtime/colliders/wooden_broom_01_collider.glb",
       "bytes": 429516,
       "notes": "Wooden broom for sweeping the trench edge, re-imported from Poly Haven wooden_broom (CC0, Balen)."
+    },
+    {
+      "assetId": "sky.afternoon.qwantani_late_afternoon_skybox",
+      "kind": "sky",
+      "runtimePath": "assets/runtime/env/sky/qwantani_late_afternoon_skybox.hdr",
+      "sourceUrl": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+      "creator": "Greg Zaal, Jarod Guest",
+      "licence": "CC0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "triangles": null,
+      "sizeMeters": null,
+      "textureCapPixels": null,
+      "colliderPath": null,
+      "bytes": 1185608,
+      "notes": "Drawn copy of qwantani_late_afternoon_puresky. The light still comes from the untouched file, so the drawn sky and the sun are one sun."
     }
   ]
 }
