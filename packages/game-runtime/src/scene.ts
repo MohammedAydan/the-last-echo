@@ -34,6 +34,7 @@ import type { GroundKind } from "@echo/gameplay";
 import { buildTerrain, type TerrainAssets, type TerrainHandle } from "./visuals/terrain.js";
 import { buildSkyline } from "./visuals/skyline.js";
 import { buildVillage } from "./visuals/village.js";
+import { buildPlain } from "./visuals/plain.js";
 import { buildScatter, type ScatterHandle, type ScatterPiece } from "./visuals/scatter.js";
 import { buildStructures } from "./visuals/structures.js";
 import { ContactPatches, contactPatchFor, contactPatchMaterial, footprintOf } from "./visuals/contact.js";
@@ -658,6 +659,9 @@ export const buildScene = (
   // mudbrick, welded into chunks, standing on whatever the ground is under each
   // house now that the valley falls.
   buildVillage(app, root, materials, heightAt);
+  // The valley floor: palm groves and fields as massed colour and height, and the
+  // track from the dig down the escarpment to the village. Three draws.
+  buildPlain(app, root, heightAt);
   // Every piece that stands on the ground gets a soft dark patch under it. One
   // mesh for the lot: the falloff rides in the vertex alpha, so the whole site
   // costs one draw call and no texture.
