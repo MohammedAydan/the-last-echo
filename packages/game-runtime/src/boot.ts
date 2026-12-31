@@ -106,6 +106,99 @@ const publishStatus = (status: MutableAppStatus): void => {
 };
 
 /**
+ * One GPU texture per image file, across every container the level loads.
+ *
+ * The engine's glTF parser builds a fresh texture asset for every image it
+ * meets, named by a counter rather than by the image's URL (`loadTexture` in
+ * playcanvas: `gltf-texture-${gltfTextureUniqueId++}`), so a texture used by six
+ * ground variants is decoded and uploaded six times. Our asset build writes every
+ * distinct texture to one file named by the hash of its bytes, so that URL is a
+ * stable identity for the pixels.
+ *
+ * The parser's `processAsync` hook would have replaced the load outright, and it
+ * was the first thing tried: it stalled the boot (85 s and still booting on a
+ * level that otherwise reaches ready in 7.4 s), so the parser's own path is left
+ * alone. `postprocess` runs after each image has loaded and is safe; the
+ * substitution happens on the materials, and the duplicates are freed once every
+ * container has loaded.
+ */
+const sharedTextures = new Map<string, Texture>();
+const textureOrigin = new WeakMap<Texture, string>();
+const duplicateTextures: Texture[] = [];
+
+/** Standard material properties that hold a texture. */
+const TEXTURE_SLOTS = [
+  "diffuseMap", "normalMap", "metalnessMap", "glossMap", "emissiveMap", "aoMap",
+  "heightMap", "opacityMap", "specularMap", "clearCoatMap", "clearCoatNormalMap",
+  "sheenMap", "sheenGlossMap", "refractionMap", "thicknessMap", "iridescenceMap",
+  "iridescenceThicknessMap", "lightMap",
+] as const;
+
+type GltfImageRef = { readonly uri?: unknown };
+
+/** Records each image file's first texture, keyed by the file the build gave it. */
+const rememberSharedTexture = (image: GltfImageRef, textureAsset: Asset | undefined): void => {
+  const uri = image.uri;
+  if (typeof uri !== "string" || uri.length === 0) return;
+  if (textureAsset === undefined || !textureAsset.loaded) return;
+  const texture = textureAsset.resource as Texture | null;
+  if (texture === null || texture === undefined) return;
+  textureOrigin.set(texture, uri);
+  if (!sharedTextures.has(uri)) sharedTextures.set(uri, texture);
+};
+
+/**
+ * Points a loaded container's materials at the first texture for each file.
+ *
+ * Runs before the container is instantiated, so every clone is made from the
+ * shared texture and no duplicate survives into the scene.
+ */
+const shareContainerTextures = (asset: Asset): void => {
+  const resource = asset.resource as { materials?: unknown } | null;
+  const materials = resource?.materials;
+  if (!Array.isArray(materials)) return;
+  for (const entry of materials) {
+    const material = entry as unknown as Record<string, unknown>;
+    for (const slot of TEXTURE_SLOTS) {
+      const current = material[slot];
+      if (!(current instanceof Texture)) continue;
+      const uri = textureOrigin.get(current);
+      if (uri === undefined) continue;
+      const shared = sharedTextures.get(uri);
+      if (shared === undefined || shared === current) continue;
+      material[slot] = shared;
+      duplicateTextures.push(current);
+    }
+  }
+};
+
+/**
+ * Frees the textures a shared one replaced.
+ *
+ * Called once, after every container has loaded: freeing a texture while a
+ * later container still holds it would swap a working material for a destroyed
+ * one, which is the failure this ordering exists to prevent.
+ */
+const releaseDuplicateTextures = (): void => {
+  for (const texture of duplicateTextures) texture.destroy();
+  duplicateTextures.length = 0;
+};
+
+/**
+ * A container asset whose glTF parse options record one texture per image file.
+ *
+ * The engine reads `asset.options` as the glTF parse options and passes it
+ * straight to the parser (`GlbContainerParser.load` -> `GlbParser.parse`), but
+ * the constructor's type describes only the file options, so the assignment is
+ * how the engine's own API is shaped rather than a workaround for ours.
+ */
+const containerAsset = (name: string, url: string): Asset => {
+  const asset = new Asset(name, "container", { url });
+  (asset.options as Record<string, unknown>).texture = { postprocess: rememberSharedTexture };
+  return asset;
+};
+
+/**
  * Loads a GLB for every placed entity whose asset is ready. Pending assets are
  * left to the scene builder, which draws a stand-in volume instead.
  */
@@ -118,7 +211,7 @@ const loadEntityAssets = async (app: Application, level: ResolvedLevel): Promise
     // A kit piece is built from parameters, not fetched. There is no file to
     // load, and `requireFile` would throw here by design if one slipped through.
     if (entity.asset.source !== "file") continue;
-    const asset = new Asset(`asset:${entity.asset.assetId}`, "container", { url: requireFile(entity.asset).url });
+    const asset = containerAsset(`asset:${entity.asset.assetId}`, requireFile(entity.asset).url);
     app.assets.add(asset);
     pending.push({ id: entity.id, asset });
   }
@@ -130,7 +223,10 @@ const loadEntityAssets = async (app: Application, level: ResolvedLevel): Promise
     pending.map(
       ({ id, asset }) =>
         new Promise<void>((resolve, reject) => {
-          asset.once("load", () => resolve());
+          asset.once("load", () => {
+            shareContainerTextures(asset);
+            resolve();
+          });
           asset.once("error", (error: unknown) => reject(new GameBootError(`could not load entity "${id}" (${asset.name}): ${String(error)}`, [])));
           app.assets.load(asset);
         }),
@@ -166,9 +262,12 @@ const loadStructureAssets = async (
     if (!resolved.ok) {
       throw new GameBootError(`structure "${structure.id}": ${resolved.error.message}`, []);
     }
-    const asset = new Asset(`asset:${structure.model}`, "container", { url: requireFile(resolved.value).url });
+    const asset = containerAsset(`asset:${structure.model}`, requireFile(resolved.value).url);
     await new Promise<void>((resolve, reject) => {
-      asset.once("load", () => resolve());
+      asset.once("load", () => {
+            shareContainerTextures(asset);
+            resolve();
+          });
       asset.once("error", (error: unknown) =>
         reject(new GameBootError(`structure "${structure.id}": could not load ${requireFile(resolved.value).url}: ${String(error)}`, [])),
       );
@@ -231,9 +330,12 @@ const loadMaterialAssets = async (app: Application, registry: AssetRegistry): Pr
   for (const [slot, assetId] of Object.entries(MATERIAL_SLOTS) as [keyof typeof MATERIAL_SLOTS, string][]) {
     const resolved = resolver.resolve(assetId as AssetId, { requireReady: true });
     if (!resolved.ok) continue;
-    const asset = new Asset(`asset:${assetId}`, "container", { url: requireFile(resolved.value).url });
+    const asset = containerAsset(`asset:${assetId}`, requireFile(resolved.value).url);
     await new Promise<void>((resolve, reject) => {
-      asset.once("load", () => resolve());
+      asset.once("load", () => {
+            shareContainerTextures(asset);
+            resolve();
+          });
       asset.once("error", (error: unknown) => reject(new GameBootError(`material ${assetId}: could not load: ${String(error)}`, [])));
       app.assets.add(asset);
       app.assets.load(asset);
@@ -278,7 +380,10 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
   for (const [index, url] of urls.entries()) {
     const asset = new Asset(`asset:terrain-lod${index}`, "container", { url });
     await new Promise<void>((resolve, reject) => {
-      asset.once("load", () => resolve());
+      asset.once("load", () => {
+            shareContainerTextures(asset);
+            resolve();
+          });
       asset.once("error", (error: unknown) => reject(new GameBootError(`terrain ring ${index}: could not load ${url}: ${String(error)}`, [])));
       app.assets.add(asset);
       app.assets.load(asset);
@@ -297,7 +402,10 @@ const loadTerrainAssets = async (app: Application, registry: AssetRegistry): Pro
     }
     const asset = new Asset(`asset:${assetId}`, "json", { url: requireFile(fieldUrl.value).url });
     await new Promise<void>((resolve, reject) => {
-      asset.once("load", () => resolve());
+      asset.once("load", () => {
+            shareContainerTextures(asset);
+            resolve();
+          });
       asset.once("error", (error: unknown) => reject(new GameBootError(`${assetId}: could not load: ${String(error)}`, [])));
       app.assets.add(asset);
       app.assets.load(asset);
@@ -327,7 +435,10 @@ const loadScatterPieces = async (app: Application, registry: AssetRegistry): Pro
     if (!resolved.ok) continue;
     const asset = new Asset(`asset:${spec.assetId}`, "container", { url: requireFile(resolved.value).url });
     await new Promise<void>((resolve, reject) => {
-      asset.once("load", () => resolve());
+      asset.once("load", () => {
+            shareContainerTextures(asset);
+            resolve();
+          });
       asset.once("error", (error: unknown) => reject(new GameBootError(`${spec.assetId}: could not load: ${String(error)}`, [])));
       app.assets.add(asset);
       app.assets.load(asset);
@@ -581,7 +692,10 @@ const loadSkyTextures = async (
   if (!resolved.ok) return null;
   const asset = new Asset(`asset:${environment.skyAsset}`, "texture", { url: requireFile(resolved.value).url });
   await new Promise<void>((resolve, reject) => {
-    asset.once("load", () => resolve());
+    asset.once("load", () => {
+            shareContainerTextures(asset);
+            resolve();
+          });
     asset.once("error", (error: unknown) => reject(new GameBootError(`sky ${environment.skyAsset}: ${String(error)}`, [])));
     app.assets.add(asset);
     app.assets.load(asset);
@@ -928,6 +1042,9 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   const structureInstances = await loadStructureAssets(app, data.value.level, data.value.registry);
   mark("structure-assets");
   const materialOverrides = await loadMaterialAssets(app, data.value.registry);
+  // Every container has parsed by here, so no material can still point at a
+  // texture that is about to be freed.
+  releaseDuplicateTextures();
   mark("material-assets");
   const skyTextures = await loadSkyTextures(app, data.value.level, data.value.registry);
   const terrainAssets = await loadTerrainAssets(app, data.value.registry);
