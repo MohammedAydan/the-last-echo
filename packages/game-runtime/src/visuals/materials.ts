@@ -41,7 +41,7 @@ import {
   timberHeight,
 } from "./surface-fields.js";
 
-interface Surface {
+export interface Surface {
   readonly colour: Texture;
   readonly normal: Texture;
   readonly gloss: Texture;
@@ -187,7 +187,7 @@ const DETAIL_REPEATS = 3.7;
  * — is applied here and nowhere else, so a material cannot drift from its
  * description. Nothing in this function decides anything.
  */
-const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor, detail: Texture | null): StandardMaterial => {
+export const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor, detail: Texture | null): StandardMaterial => {
   const material = new StandardMaterial();
   material.useMetalness = true;
   material.metalness = descriptor.metalness;
@@ -200,10 +200,15 @@ const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDescriptor
     material.diffuseMapTiling = new Vec2(descriptor.tiling, descriptor.tiling);
     material.normalMap = surfaceMap.normal;
     material.normalMapTiling = new Vec2(descriptor.tiling, descriptor.tiling);
-    // The gloss rides in the normal map's alpha: same texture, same tiling, no
-    // second upload. `gloss` above is then the ceiling the map multiplies.
-    material.glossMap = surfaceMap.normal;
-    material.glossMapChannel = "a";
+    // The gloss is the surface's own generated map, in its red channel. It used to
+    // be the normal map's alpha, which is 255 in every texel - normalTexture writes
+    // it that way - so every generated surface read gloss 1.0 and rendered at
+    // roughness 0: a mirror where the descriptor says 0.85 to 0.95. The gloss
+    // texture was generated for exactly this and then never read, which is a value
+    // written in one place and read in another. glossField already stores
+    // 1 - roughness, so the channel is the value and the scalar stays 1.
+    material.glossMap = surfaceMap.gloss;
+    material.glossMapChannel = "r";
     // The engine multiplies the material's gloss by the map, so the scalar has
     // to become 1 here or a map authored at 0.05-0.15 is multiplied by the
     // descriptor's 0.08 and the surface loses its sheen entirely. The
