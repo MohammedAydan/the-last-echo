@@ -18,12 +18,27 @@ on:
         type: string
         default: ""
   pull_request:
+    # Everything a frame could differ by, and nothing else.
+    #
+    # This was an allow-list: the visual modules, scene.ts, the level, the
+    # capture tool. In one afternoon two changes went through it unseen - the
+    # ripple field in packages/terrain, and the half-float lighting source in
+    # boot.ts - because an allow-list has to remember every place that draws
+    # something, and it only takes one omission for a visual change to be merged
+    # with nobody having looked at it. The frame is the only evidence anyone
+    # accepts, so the rule is inverted: anything under the packages, the
+    # capture tool, the levels or the assets renders, and the files that cannot
+    # change a pixel are excluded by name.
     paths:
-      - "packages/game-runtime/src/visuals/**"
-      - "packages/game-runtime/src/scene.ts"
-      - "levels/giza/**"
+      - "packages/**"
       - "tools/capture/**"
-
+      - "levels/**"
+      - "assets/**"
+      - "!**/*.md"
+      - "!**/*.test.ts"
+      - "!**/*.test.tsx"
+      - "!**/__snapshots__/**"
+      - "!**/*.snap"
 concurrency:
   group: render-${{ github.ref }}
   cancel-in-progress: true
