@@ -2583,7 +2583,7 @@
         0
       ]
     },
-    "skyboxAsset": null,
+    "skyboxAsset": "sky.afternoon.qwantani_late_afternoon_skybox",
     "shadowMinExtent": 0.1
   }
 }
