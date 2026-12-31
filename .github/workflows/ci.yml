@@ -44,6 +44,13 @@ jobs:
       - name: glTF validation (Khronos validator)
         run: pnpm validate:gltf
 
+      # This already ran inside `pnpm verify`, but that only runs in the Windows
+      # job, so a prop whose GLB changed and whose bounds did not was discovered
+      # after a full installer build. Here it fails in two minutes. Both stay:
+      # this one protects the pull request, verify protects the bundle.
+      - name: Prop bounds match the shipped GLBs
+        run: pnpm build:prop-bounds --check
+
       # The LOD chain and the triangle budget were audited only when someone
       # remembered to run this: it measures each mesh's simplification floor and
       # fails anything that cannot reach its budget. The checks were right and

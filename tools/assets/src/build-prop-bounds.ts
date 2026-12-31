@@ -481,7 +481,7 @@ const main = (): void => {
     }
     if (check) {
       problems.push(
-        `${entry.assetId}: bounds are stale — recorded ${JSON.stringify(entry.bounds)} from ${entry.boundsFrom?.sha256?.slice(0, 12) ?? "nothing"}, measured ${JSON.stringify(result.size)} from ${result.sha256.slice(0, 12)}`,
+        `${entry.assetId}: bounds are stale — recorded ${JSON.stringify(entry.bounds)} from ${entry.boundsFrom?.sha256?.slice(0, 12) ?? "nothing"}, measured ${JSON.stringify(result.size)} from ${result.sha256.slice(0, 12)}. Run \`pnpm build:prop-bounds\` and commit asset-registry.json in the same commit as the model.`,
       );
       continue;
     }
