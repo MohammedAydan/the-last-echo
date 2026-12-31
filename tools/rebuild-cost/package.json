@@ -1,0 +1,13 @@
+{
+  "name": "@echo/tool-rebuild-cost",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Measures what one clipmap rebuild costs in CPU, with no browser and no GPU.",
+  "scripts": { "typecheck": "tsc -b" },
+  "dependencies": {
+    "@echo/support": "workspace:*",
+    "@echo/terrain": "workspace:*"
+  },
+  "devDependencies": { "typescript": "7.1.2" }
+}

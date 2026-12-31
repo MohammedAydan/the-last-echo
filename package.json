@@ -67,8 +67,7 @@
     "placement:audit": "tsx tools/placement/src/audit.ts",
     "build:prop-bounds": "tsx tools/assets/src/build-prop-bounds.ts",
     "check:runtime-allowlist": "tsx tools/build/check-runtime-allowlist.ts",
-    "ui:shots": "tsx tools/capture/src/ui-shots.ts",
-    "ui:layout": "tsx tools/capture/src/layout-audit.ts"
+    "rebuild-cost": "tsx tools/rebuild-cost/src/rebuild-cost.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

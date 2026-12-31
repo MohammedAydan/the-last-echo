@@ -45,6 +45,9 @@
     },
     {
       "path": "./tools/bake"
+    },
+    {
+      "path": "./tools/rebuild-cost"
     }
   ]
 }
