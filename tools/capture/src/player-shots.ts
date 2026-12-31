@@ -39,6 +39,19 @@ const walkSeconds = Number(argument("walk-seconds", "1.6"));
  * game does not ship, and the body is the one thing only a picture can check.
  */
 const postQuery = argument("post", "0") === "1" ? "&post=1" : "";
+/**
+ * A walk, rather than a set of poses: frames from the player's own eyes, one
+ * step apart, so a reader can see the ground change between them.
+ *
+ * The step is measured and printed, not assumed. A sequence whose frames drifted
+ * half a step would still look like a walk in a contact sheet and would be
+ * worthless as evidence about what a player sees while moving.
+ */
+const walk = argument("walk", "") !== "";
+const walkStep = Number(argument("walk-step", "2"));
+const walkCount = Number(argument("walk-count", "6"));
+const walkYaw = Number(argument("walk-yaw", "0"));
+const walkFrom = argument("walk-from", "0,0").split(",").map(Number) as [number, number];
 
 interface Pose {
   readonly name: string;
@@ -92,6 +105,64 @@ const main = async (): Promise<void> => {
     const spawn = await page.evaluate(() => window.__ECHO_PLAYER__!.snapshot().position);
 
     const shots: string[] = [];
+
+    if (walk) {
+      // One frame per step along a heading, from eye height. The player is put
+      // at the start of the line and then stepped, so every frame is a real
+      // controller position and not a camera placed by hand.
+      const heading = (walkYaw * Math.PI) / 180;
+      const places: number[] = [];
+      for (let index = 0; index < walkCount; index += 1) {
+        const along = index * walkStep;
+        const x = spawn[0] + walkFrom[0] + Math.sin(heading) * along;
+        const z = spawn[2] + walkFrom[1] + Math.cos(heading) * along;
+        await page.evaluate(
+          ([px, pz, yaw]) => {
+            const player = window.__ECHO_PLAYER__!;
+            player.setMode("first");
+            player.setView([px, 0, pz], yaw, -4);
+            // Held forward, so the frame is of a player walking rather than a
+            // camera parked on the spot.
+            player.setInput({ forward: 1 });
+          },
+          [x, z, walkYaw] as const,
+        );
+        await page.waitForTimeout(walkSeconds * 1000);
+        const path = resolve(REPORTS_DIR, `${prefix}-walk-${String(index + 1).padStart(2, "0")}.png`);
+        await page.evaluate(() => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          if (engine !== undefined) {
+            engine.autoRender = false;
+            engine.renderNextFrame = true;
+          }
+        });
+        await page.waitForTimeout(400);
+        await page.screenshot({ path, timeout: 90_000 });
+        await page.evaluate(() => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          if (engine !== undefined) engine.autoRender = true;
+        });
+        const snapshot = await page.evaluate(() => window.__ECHO_PLAYER__!.snapshot());
+        const eye = await page.evaluate(() => {
+          const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+          const camera = engine?.root?.findByName("player-camera");
+          const p = camera?.getPosition?.();
+          return p === undefined ? null : Number(p.y.toFixed(3));
+        });
+        places.push(snapshot.position[2]);
+        console.error(
+          `walk ${index + 1}/${walkCount}: feet z ${snapshot.position[2].toFixed(2)} eye y ${String(eye)} speed ${snapshot.speed.toFixed(2)}`,
+        );
+        shots.push(path);
+      }
+      const gaps = places.slice(1).map((value, index) => Number((value - (places[index] as number)).toFixed(2)));
+      console.log(JSON.stringify({ level, width, height, walk: true, walkStep, walkCount, gaps, shots, consoleErrors }, null, 2));
+      const drifted = gaps.some((gap) => Math.abs(Math.abs(gap) - walkStep) > walkStep * 0.5);
+      if (drifted) console.error(`FAIL the frames are not one step apart: gaps ${JSON.stringify(gaps)} against a ${walkStep} m step`);
+      if (consoleErrors.length > 0) process.exitCode = 1;
+      return;
+    }
+
     for (const pose of POSES.filter((entry) => only === "" || entry.name.includes(only))) {
       const at: readonly [number, number, number] = [
         spawn[0] + pose.position[0],
