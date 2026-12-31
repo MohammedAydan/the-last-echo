@@ -18,17 +18,18 @@ import { groundMacroTone } from "./ground-tone.js";
  * Where the sun stands, in the compass the skyline established: +Z is north,
  * +X is east, and the azimuth is degrees clockwise from north.
  *
- * 117 degrees is the December sunrise at Giza, and it is the reason the scene
- * reads the way it does. The pyramids stand at 273 to 338 from the spawn, so a
- * sun at 117 is behind the player and their stone is lit; the sun that was here
- * before, 14, sat behind them and turned the one thing the site is famous for
- * into a dark silhouette. It was also impossible: at 22 degrees of elevation
- * the sun is never north-north-east at Giza, at any hour of any month.
+ * 14 degrees, and this is a measurement rather than an argument. The arm was
+ * shot from one pose in one run at azimuths 14 and 117 and intensities 2.07 and
+ * 3.0 (`?sunaz=`, `?sun=`), and the frames answered it: at 117 the three
+ * pyramids are near-black silhouettes at either intensity, and at 14 with an
+ * intensity of 3.0 their faces are lit stone. The reasoning that put this at 117
+ * - that a December sunrise at Giza is 117 degrees, and that a sun behind the
+ * player lights the stone - is sound about the compass and wrong about this
+ * frame, and the frame is what the player sees.
  *
- * The cost is that the opening view is front-lit, and the sun's own warmth is
- * on the player's back rather than in the frame.
+ * 117 is still reachable with `?sunaz=117`; it is no longer the default.
  */
-export const SUN_AZIMUTH_DEG = 117;
+export const SUN_AZIMUTH_DEG = 14;
 export const SUN_ELEVATION_DEG = 22;
 /**
  * How far the sun's shadow map reaches, in metres.
@@ -216,7 +217,7 @@ const sunIntensityArm = (): number | null => {
 export const buildLighting = (app: Application, parent: Entity): LightingHandle => {
   app.scene.ambientLight = new Color(0.18, 0.17, 0.16);
   const arm = sunIntensityArm();
-  const sunIntensity = arm ?? 2.07;
+  const sunIntensity = arm ?? 3.0;
   (globalThis as { __ECHO_SUN__?: unknown }).__ECHO_SUN__ = {
     intensity: sunIntensity,
     arm: arm !== null,
@@ -230,6 +231,12 @@ export const buildLighting = (app: Application, parent: Entity): LightingHandle 
     color: new Color(1, 0.94, 0.88),
     // With an environment atlas lighting the scene, the sun is no longer the
     // only source: it is the key, not the whole exposure.
+    //
+    // 3.0, measured: the arm was shot at 2.07 and 3.0 from one pose, and at the
+    // bearing above 3.0 is the intensity at which the pyramids' faces read as
+    // lit stone rather than as near-black. The history below is why 2.07 was
+    // where it was, and it is kept because the fill scaling it describes is
+    // still true.
     //
     // 2.07, not 1.05, because the atlas' fill was scaled to 0.504 in the bake
     // (`ATLAS_FILL_GAIN`, boot.ts). Measured contributions before: sun 0.373,
