@@ -56,6 +56,22 @@ export interface SunAngles {
 /** The level's own sun, for a level that has not measured one. */
 export const SUN_ANGLES: SunAngles = { azimuthDeg: SUN_AZIMUTH_DEG, elevationDeg: SUN_ELEVATION_DEG };
 
+/**
+ * The sun's intensity, with no arm on it.
+ *
+ * One number in one place because it is read in two: the light it is set to, and
+ * the probe that says what the light got. Two literals would be two sources of
+ * truth for the same quantity, and the day one of them was edited the frame would
+ * disagree with the number that claims to describe it - which is the failure this
+ * file has already had once, when the probe published the constants while the
+ * light was built from the sky's own sun.
+ *
+ * 3.0, measured: at azimuth 14 the three pyramids' faces read as lit stone at
+ * 3.0 and as near-black silhouettes at 2.07, and the fill scaling in
+ * `buildLighting` is written against this number.
+ */
+export const SUN_INTENSITY = 3.0;
+
 /** Unit vector toward a sun at these angles. */
 export const sunDirectionAt = (azimuthDeg: number, elevationDeg: number): readonly [number, number, number] => {
   const azimuth = (azimuthDeg * Math.PI) / 180;
@@ -245,7 +261,7 @@ const sunIntensityArm = (): number | null => {
 export const buildLighting = (app: Application, parent: Entity, sunAngles: SunAngles = SUN_ANGLES): LightingHandle => {
   app.scene.ambientLight = new Color(0.18, 0.17, 0.16);
   const arm = sunIntensityArm();
-  const sunIntensity = arm ?? 3.0;
+  const sunIntensity = arm ?? SUN_INTENSITY;
   // `?shadows=0` is a measurement arm, not a setting. A frame whose ground is
   // dark has two possible owners: the light is not reaching the surface, or the
   // shadow term is taking it away. Turning the sun's shadow off separates them
