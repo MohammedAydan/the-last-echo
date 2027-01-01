@@ -129,12 +129,20 @@ export const buildClipmap = (options: ClipmapOptions): LevelGeometry[] => {
  * over twelve metres: two tiles a metre apart no longer arrive in the same phase,
  * and the period stops being findable without anything inside the tile changing.
  *
- * Amplitude is in world metres, because the uv this displaces is in world metres.
- * 0.18 is 15% of a 1.2 m tile. The displacement is a function of the world point,
- * so two quads that share an edge agree about it along the edge.
+ * Amplitude and distance are a pair, not two numbers. A displacement of `a`
+ * metres over a field of `F` metres is a local stretch of `a * 2pi / F` and moves
+ * the phase by that much again over one tile. At 0.18 over twelve metres that is
+ * 0.09 and 11% of a tile: the frame showed the ripple unmoved and the rhythm
+ * intact, because a phase that moves an eighth of a tile per tile is still a
+ * phase. Five metres at 0.24 is 0.30 of stretch and 36% of a tile, which is where
+ * the crests in the frame start branching and merging instead of running parallel.
+ *
+ * Both are in world metres, because the uv this displaces is in world metres. The
+ * displacement is a function of the world point, so two quads that share an edge
+ * agree about it along the edge.
  */
-export const GROUND_UV_WARP_METRES = 12;
-export const GROUND_UV_WARP_AMPLITUDE = 0.18;
+export const GROUND_UV_WARP_METRES = 5;
+export const GROUND_UV_WARP_AMPLITUDE = 0.24;
 
 /** The uv displacement at a world point. Two seeds, so u and v do not move together. */
 export const groundUvWarp = (x: number, z: number): readonly [number, number] => [
