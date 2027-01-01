@@ -65,6 +65,22 @@ const CONFIGS: readonly { readonly name: string; readonly query: string; readonl
   // faster than the frame it makes more expensive because the post stack renders the
   // scene into a single-sample target; this is the switch that separates the two.
   { name: "aa=0", query: "aa=0", asks: "multisampling on the backbuffer" },
+  // The category bisect, on the frame without multisampling.
+  //
+  // `aa=0` took 48% off the frame with a spread of 0.3% across runs, so a category
+  // measured with antialiasing on is measured on a baseline twice the size of the
+  // thing being measured. These are the same categories with the samples already
+  // gone, and `aa0` is the reference the deltas are taken against.
+  { name: "aa0", query: "aa=0", asks: "the frame without multisampling" },
+  { name: "aa0+post=1", query: "aa=0&post=1", asks: "the post stack on a frame that is not paying for multisampling" },
+  { name: "aa0+hide=ground", query: "aa=0&hide=ground", asks: "the ground clipmap" },
+  { name: "aa0+hide=sky", query: "aa=0&hide=sky", asks: "the sky" },
+  { name: "aa0+hide=pyramid", query: "aa=0&hide=pyramid", asks: "the pyramids" },
+  { name: "aa0+hide=dune", query: "aa=0&hide=dune", asks: "the dunes" },
+  { name: "aa0+hide=trench", query: "aa=0&hide=trench", asks: "the trench" },
+  { name: "aa0+hide=camp", query: "aa=0&hide=camp", asks: "the camp" },
+  { name: "aa0+hide=prop", query: "aa=0&hide=prop", asks: "the props" },
+  { name: "aa0+hide=player-rig", query: "aa=0&hide=player-rig", asks: "the player rig" },
 ];
 
 /**
@@ -103,7 +119,10 @@ const EXPECTS: Readonly<Record<string, (row: RowFacts) => string | null>> = {
   // exist in this build, and it has to say so rather than report a full frame.
   "aa=0": (row) => (row.samples === null ? "no sample count" : row.samples <= 1 ? null : `still multisampled: ${String(row.samples)} samples`),
   ...Object.fromEntries(
-    ["hide=ground", "hide=sky", "hide=pyramid", "hide=dune", "hide=trench", "hide=camp", "hide=prop", "hide=player-rig"].map((name) => [
+    [
+      "hide=ground", "hide=sky", "hide=pyramid", "hide=dune", "hide=trench", "hide=camp", "hide=prop", "hide=player-rig",
+      "aa0+hide=ground", "aa0+hide=sky", "aa0+hide=pyramid", "aa0+hide=dune", "aa0+hide=trench", "aa0+hide=camp", "aa0+hide=prop", "aa0+hide=player-rig",
+    ].map((name) => [
       name,
       (row: RowFacts) =>
         row.hiddenMeshes === null ? "no hide count" : row.hiddenMeshes > 0 ? null : "hid nothing: the name matches no entity in this build",
@@ -424,7 +443,12 @@ const main = async (): Promise<void> => {
       .filter((row) => row.config === config && row.minMs !== null)
       .map((row) => row.minMs as number);
 
-  const baselineMin = minimum(mins("baseline"));
+  // The reference is `baseline` when it was run, and otherwise the first
+  // configuration selected: a subset that starts from the frame without
+  // multisampling has no row called baseline, and a delta column of dashes is a
+  // table that cannot say what anything cost.
+  const reference = SELECTED.some((config) => config.name === "baseline") ? "baseline" : (SELECTED[0]?.name ?? "baseline");
+  const baselineMin = minimum(mins(reference));
   const round = (value: number | null): string => (value === null ? "-" : String(Math.round(value)));
 
   console.log(`renderer: ${rows[0]?.renderer ?? "unknown"}`);
@@ -434,7 +458,7 @@ const main = async (): Promise<void> => {
     const pair = rows.filter((row) => row.config === config.name);
     for (const row of pair) {
       const delta =
-        row.minMs !== null && baselineMin !== null && config.name !== "baseline"
+        row.minMs !== null && baselineMin !== null && config.name !== reference
           ? `${(((row.minMs - baselineMin) / baselineMin) * 100).toFixed(1)}%`
           : "-";
       const verdict = row.error !== undefined ? row.error : (row.flag ?? "ok");
