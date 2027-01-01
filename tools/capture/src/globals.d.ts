@@ -8,6 +8,16 @@ interface EchoAppStatus {
   readonly entityCount: number;
   readonly frameCount: number;
   readonly issues: readonly { readonly path: string; readonly code: string; readonly message: string }[];
+  readonly warnings: readonly { readonly path: string; readonly code: string; readonly message: string }[];
+  readonly glRenderer: string | null;
+  /**
+   * The exposure the scene rendered at, published so a capture can prove it.
+   *
+   * This copy of `AppStatus` was missing it, and `check-desktop-bundle.ts` reads
+   * it: a check that photographs a frame at the wrong exposure cannot say so
+   * through a declaration that does not admit the field exists.
+   */
+  readonly exposure: number | null;
 }
 
 interface EchoBenchApi {
