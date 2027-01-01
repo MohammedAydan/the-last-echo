@@ -155,10 +155,17 @@ export const pyramidGeometry = (spec: PyramidSpec): MeshData => {
 /**
  * The three, on whatever the far ground is at their feet.
  *
- * They cast no shadow and receive none: they stand 578 to 807 m out, past every
- * cascade, so a caster flag would be a draw into a map with no pixels there. The
- * fog does the work instead, and at those distances it is 70 to 90 per cent of
- * what the eye gets - which is what a pyramid looks like from the plateau.
+ * They cast no shadow and receive none: they stand 804 to 911 m out, past every
+ * cascade, so a caster flag would be a draw into a map with no pixels there.
+ *
+ * This said "578 to 807 m" and "70 to 90 per cent", and both were wrong. The
+ * distances are the ones in `PYRAMIDS` below, and the air is one density
+ * (`atmosphere.ts`, 0.00101038 at half the light lost at 824 m) under the law
+ * PlayCanvas keeps, `exp(-(depth * density)^2)`. Run it: Khafre at 804 m keeps
+ * 51.7 per cent, Khufu at 884 keeps 45.0, Menkaure at 911 keeps 42.8 - so the
+ * fog is 48 to 57 per cent of what the eye gets, not 70 to 90. A comment that
+ * states a number wrongly is worse than one that states none, because the next
+ * person builds on it.
  */
 export const buildSkyline = (
   app: Application,
