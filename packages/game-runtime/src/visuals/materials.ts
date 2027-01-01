@@ -308,13 +308,15 @@ const detailFor = (surfaceName: string): Sample =>
  *
  * 3.7, not 4, and the difference is the point. At exactly 4 the detail lands on
  * the tile's own grid every single repeat, so the pair reads as one texture at
- * one period - which is what the eye finds on the plateau, a countable repeat
- * every 1.2 m. At 3.7 the two grids coincide every tenth tile instead, so the
- * repeat a person can actually find is 12 m rather than 1.2 m.
+ * one period. At 3.7 the two grids coincide every tenth tile instead, so the
+ * repeat a person can actually find is ten tiles rather than one.
  *
- * The size stays right: 1.2 / 3.7 is a 0.32 m detail repeat, the scale a person
- * reads standing on the ground and the scale the mesh cannot carry (the terrain's
- * finest cells are 0.15 m and nothing finer than 0.3 m survives its LODs).
+ * On the 0.3 m tile that is a 0.081 m detail repeat and a coincidence every 3 m,
+ * where the 1.2 m tile it was written for gave 0.32 m and 12 m. Both moved with
+ * the tile, and the honest reading is that the base tile is now close enough to
+ * the ripple's own 15 cm period to hide inside it, while the grid coincidence
+ * sits at 3 m, which is inside the band a person walks through. The frame is
+ * where that gets judged, not this comment.
  */
 const DETAIL_REPEATS = 3.7;
 
@@ -398,20 +400,24 @@ export const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDes
 /**
  * How many tiles wide the second colour sample is.
  *
- * The sand's own tile carries grain at 3.4 mm, a 133 mm ripple and a 400 mm drift,
- * and then nothing until the far ground's 60 m macro: on a 1.2 m tile the band
- * between 0.4 m and 26 m is empty, and a player standing on the plateau at 1.7 m is
- * looking at exactly that band. The eye reads the 1.2 m boundary with nothing above
- * it to break it, which is why the plateau reads as wallpaper.
+ * The sand's own tile carries grain, a ripple and a drift, and then nothing until
+ * the far ground's 60 m macro: the band above the tile is empty, and a player
+ * standing on the plateau at 1.7 m is looking at exactly that band. The eye reads
+ * the tile boundary with nothing above it to break it, which is why the plateau
+ * reads as wallpaper.
  *
- * Nine tiles is 10.8 m on the plateau, and nine is chosen for what it does not line
- * up with: the detail normal repeats 3.7 times per tile, so 9 / 3.7 is 2.43 and the
- * two grids only coincide at 108 m, while the second sample meets the base tile at
- * 10.8 m, which is above the band a person's eye is in at standing height. Eight
- * would have put a coincidence at 9.6 m and a fourth sample would only add another
- * grid to shimmer.
+ * Nine tiles is 10.8 m on the 1.2 m tile the ground was first drawn at, and 2.7 m
+ * on the 0.3 m tile it is drawn at now. Nine is chosen for what it does not line
+ * up with: the detail normal repeats 3.7 times per tile, so 9 / 3.7 is 2.43 and
+ * the two grids only coincide at ninety tiles, while the second sample meets the
+ * base tile at nine, which is above the band a person's eye is in at standing
+ * height. Eight would have put a coincidence at eight tiles and a fourth sample
+ * would only add another grid to shimmer.
  */
 const GROUND_BAND_RATIO = 9;
+
+/** World metres one repeat of the macro field covers, whatever the tile is. */
+const MACRO_METRES = 3.2;
 
 export interface SurfaceMetresOptions {
   /**
@@ -431,6 +437,10 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number,
   material.diffuseMapOffset = new Vec2(0, 0);
   material.normalMapOffset = new Vec2(0, 0);
   material.normalDetailMapTiling = new Vec2(repeats * DETAIL_REPEATS, repeats * DETAIL_REPEATS);
+  // The macro band is a world size, not a fraction of the tile. Harmless on a
+  // material that carries no macro chunk: an unbound uniform reads zero and the
+  // chunk's own strength gate skips the fetch.
+  material.setParameter("uMacroScale", tileMetres / MACRO_METRES);
   // A second sample of the same colour, nine tiles wide. Overlay, not multiply, so
   // it varies the colour without moving its mean: the ground family's albedo is
   // anchored to a measured scan and a multiply would have darkened every surface by
@@ -490,6 +500,12 @@ uniform vec3 material_diffuse;
 // missing feature and a broken frame.
 uniform sampler2D uMacroField;
 uniform float uMacroStrength;
+// How far one repeat of the macro field covers, in tile uvs. The uv here is the
+// tiled one - 0..1 per ground tile - so a constant here is a number of tiles, not
+// a number of metres: it was 0.375, which is 3.2 m only while the tile is 1.2 m.
+// setSurfaceMetres writes tileMetres / 3.2 so the band stays 3.2 m whatever the
+// tile becomes.
+uniform float uMacroScale;
 // The one fetch of the macro field, taken here because getAlbedo runs first in
 // the engine's front end; the normal and gloss chunks read the sample back.
 vec4 dMacroField = vec4(0.5, 0.5, 0.5, 0.5);
@@ -546,7 +562,7 @@ void getAlbedo() {
     // nothing in it varies at the scale a person reads as ground, and the tile
     // repeats every 1.2 m.
     if (uMacroStrength > 0.0) {
-        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.375;
+        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * uMacroScale;
         dMacroField = texture2DBias(uMacroField, macroUv, 0.0);
         dAlbedo *= mix(vec3(1.0), vec3(1.0) + macroTintOffsets(dMacroField), uMacroStrength);
     }
@@ -819,8 +835,9 @@ export const GROUND_MACRO_ENABLED = true;
 export const installGroundMacro = (app: Application, material: StandardMaterial): Texture | null => {
   if (!GROUND_MACRO_ENABLED) return null;
   const texture = groundMacroTexture(app);
-  // 3.2 m a repeat, expressed in the same world-metre uv the tile uses: the chunk
-  // multiplies the uv by 0.375, which is 1.2 / 3.2.
+  // 3.2 m a repeat, expressed in tile uvs: setSurfaceMetres writes tileMetres /
+  // 3.2 into uMacroScale, so the band keeps its world size when the tile changes.
+  // It used to be a constant 0.375, which was 3.2 m only at the 1.2 m tile.
   //
   // One texture for the tint, the gloss shift and the normal octave, because they
   // are one field: the albedo chunk samples it once and the other two read the
@@ -1087,6 +1104,12 @@ uniform vec3 material_diffuse;
 uniform sampler2D gravelAlbedo;
 uniform sampler2D uMacroField;
 uniform float uMacroStrength;
+// How far one repeat of the macro field covers, in tile uvs. The uv here is the
+// tiled one - 0..1 per ground tile - so a constant here is a number of tiles, not
+// a number of metres: it was 0.375, which is 3.2 m only while the tile is 1.2 m.
+// setSurfaceMetres writes tileMetres / 3.2 so the band stays 3.2 m whatever the
+// tile becomes.
+uniform float uMacroScale;
 // The one fetch of the macro field, taken here because getAlbedo runs first in
 // the engine's front end; the normal and gloss chunks read the sample back.
 vec4 dMacroField = vec4(0.5, 0.5, 0.5, 0.5);
@@ -1155,7 +1178,7 @@ void getAlbedo() {
     // plateau does not use, and the drawn ground got the sheen and the normal
     // without the colour that was supposed to vary with them.
     if (uMacroStrength > 0.0) {
-        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.375;
+        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * uMacroScale;
         dMacroField = texture2DBias(uMacroField, macroUv, 0.0);
         dAlbedo *= mix(vec3(1.0), vec3(1.0) + macroTintOffsets(dMacroField), uMacroStrength);
     }

@@ -523,7 +523,12 @@ export const buildScene = (
   // inert unless it binds.
   installGroundMacro(app, plateauMaterial);
   const groundSets = {
-    ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 1.2 },
+    // 0.3 m, not 1.2. The ripple inside the tile is a physical 15 cm either way -
+    // it is the tile that was findable. At 1.2 m the pattern restarted every 1.2 m,
+    // a period with nothing in the world to justify it, and the eye locks onto a
+    // period it can name. At 0.3 m the restart is below the distance at which a
+    // person can pick the rhythm out of sand.
+    ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 0.3 },
     rock,
     gravel,
     // No mud set: no reachable ground kind produces it (see GROUND_KINDS).

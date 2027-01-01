@@ -246,8 +246,8 @@ describe("a cut face is beds with joints, not a ribbed wall", () => {
 
 describe("the far ground carries a scale a pixel can still resolve", () => {
   // At 40 m from a 1.8 m eye one pixel row covers about 1.2 m of ground along
-  // depth, so a 1.2 m tile is one pixel wide and its mips have averaged it to a
-  // single value. This layer exists to carry 3 to 6 m, which is 4 to 8 pixels at
+  // depth, so the plateau's 0.3 m tile is a quarter of a pixel wide out there and
+  // its mips have averaged it to a single value. This layer exists to carry 3 to 6 m, which is 4 to 8 pixels at
   // that incidence. A field that is as steep as the near sand would be noise at
   // that distance, and a field that is flat would not be there at all.
   const medianSlope = (field: (u: number, v: number) => number, size: number, tileMetres: number): number => {
@@ -266,7 +266,7 @@ describe("the far ground carries a scale a pixel can still resolve", () => {
   };
 
   it("is gentler than the near sand by a wide margin", () => {
-    const near = medianSlope(sandHeight, 256, 1.2);
+    const near = medianSlope(sandHeight, 256, 0.3);
     const far = medianSlope(farSandHeight, 256, 12);
     expect(far).toBeGreaterThan(0.01);
     expect(far).toBeLessThan(near / 4);

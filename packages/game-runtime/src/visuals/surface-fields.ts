@@ -32,21 +32,38 @@ export const hash2 = (x: number, y: number): number => {
 export const sandHeight: Sample = (u, v) => {
   const macro = fbm(u, v, 3, 3, 21.3);
   const grain = fbm(u, v, 128, 3, 3.1);
-  const warp = fbm(u, v, 6, 2, 9.7);
-  // Wind ripples run broad and shallow: at 1.2 m per tile this is a 13 cm
+  // Two cycles, not six: the warp has to vary over a longer distance than the
+  // ripple it bends. Six was right on the 1.2 m tile, where it put the bend every
+  // 20 cm; on a 0.3 m tile the same count puts it every 5 cm, faster than the
+  // 15 cm ripple it is bending, and a phase that turns faster than the wave it
+  // shifts closes the crests into loops instead of waving them.
+  const warp = fbm(u, v, 2, 2, 9.7);
+  // Wind ripples run broad and shallow: at 0.3 m per tile two cycles is a 15 cm
   // wavelength, which is what sand does at arm's length. Tight ripples read as
   // wood grain.
-  const ripple = Math.sin((v * 9 + warp * 2.6) * Math.PI * 2) * 0.5 + 0.5;
+  //
+  // Two cycles, not nine. Nine was right at the 1.2 m tile it was written for -
+  // 1.2 / 9 is the same 13 cm - and it is wrong here: carrying the old count to
+  // the smaller tile would have made the ripple 33 mm, four times tighter than
+  // any sand, and four times denser to alias at distance. The wavelength is the
+  // physical thing and it stays; the tile is what moved.
+  const ripple = Math.sin((v * 2 + warp * 2.6) * Math.PI * 2) * 0.5 + 0.5;
   // Crests are sharper than troughs: a sine is symmetric, wind-blown sand is
   // not. The crest carries the sharp edge a person recognises as sand.
   const crest = Math.pow(ripple, 1.6);
-  return macro * 0.44 + grain * 0.34 + crest * 0.22;
+  // The ripple's weight carries its slope, and slope is amplitude over
+  // wavelength. Two cycles on a 0.3 m tile is a 15 cm wavelength where the 1.2 m
+  // tile gave 13 cm with nine cycles, so the same amplitude would have left the
+  // ripple four and a half times flatter - and the normal pass, which scales to a
+  // percentile, would have handed that margin to the grain and painted the ripple
+  // out. The weight is the 0.22 the nine-cycle tile needed times 9 / 2.
+  return macro * 0.44 + grain * 0.34 + crest * 0.99;
 };
 
 /**
  * The grain of the sand, alone, for the detail normal.
  *
- * The 1.2 m tile carries the ripple and the drift. This carries what a person
+ * The 0.3 m tile carries the ripple and the drift. This carries what a person
  * standing on it sees: loose grains, a broken crust, the small pits where a
  * grain has been lifted out. It is isotropic and periodic, and it is sampled
  * at a third of a metre so it never lines up with the tile underneath it.

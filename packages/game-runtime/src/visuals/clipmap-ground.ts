@@ -46,7 +46,7 @@ export interface ClipmapGroundOptions {
   readonly surface: (x: number, z: number) => GroundSurface;
   /**
    * Colour variation at the scale of tens of metres, as a multiplier at a world
-   * point. The ground tile is 1.2 m, so past about 150 m a tile is smaller than
+   * point. The ground tile is 0.3 m, so past about 37 m a tile is smaller than
    * a pixel and the field averages to one flat brown; this is what keeps the
    * distance from doing that, and it is what the far ground's macro texture
    * carries on the other side of the plateau edge. Without it the plateau ends
