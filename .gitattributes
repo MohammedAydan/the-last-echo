@@ -30,3 +30,11 @@
 *.mp3 binary
 *.wav binary
 *.ico binary
+
+# Generated manifests are compared byte for byte by their own --check, which is
+# the right check: it is what catches a committed file that no longer matches the
+# source. But a Windows checkout with core.autocrlf rewrites every LF to CRLF, so
+# the file on disk is not the file that was committed and the comparison fails on
+# windows-latest while passing everywhere else. Pinned to LF so the bytes the
+# check compares are the bytes in the repository.
+assets/manifests/*.json text eol=lf
