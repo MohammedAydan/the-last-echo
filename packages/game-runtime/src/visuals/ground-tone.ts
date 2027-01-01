@@ -31,7 +31,7 @@ export interface MacroTone {
 /**
  * Colour variation at the scale of tens of metres.
  *
- * The ground tile is 1.2 m, so past about 150 m one tile is smaller than one
+ * The ground tile is 0.3 m, so past about 37 m one tile is smaller than one
  * pixel and the minification averages the whole thing to a single value: the
  * field beyond the camp reads as one flat brown. A variation that is 40 m
  * across survives that averaging, because it is far larger than a pixel at any
