@@ -134,7 +134,7 @@ export const buildClipmap = (options: ClipmapOptions): LevelGeometry[] => {
  * so two quads that share an edge agree about it along the edge.
  */
 export const GROUND_UV_WARP_METRES = 12;
-export const GROUND_UV_WARP_AMPLITUDE = 0.18;
+export const GROUND_UV_WARP_AMPLITUDE = 0.5;
 
 /** The uv displacement at a world point. Two seeds, so u and v do not move together. */
 export const groundUvWarp = (x: number, z: number): readonly [number, number] => [
