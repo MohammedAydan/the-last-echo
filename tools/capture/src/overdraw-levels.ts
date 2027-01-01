@@ -73,10 +73,25 @@ const main = async (): Promise<void> => {
     await page.goto(`${DEFAULT_URL}${QUERY}`, { waitUntil: "domcontentloaded" });
     await waitForReady(page, BOOT_TIMEOUT_MS);
     console.log(`boot ${((Date.now() - bootStart) / 1000).toFixed(1)}s for ${QUERY}`);
-    // The probe publishes on its own schedule; wait for the object, not for a guess.
-    await page.waitForFunction(() => (window as unknown as { __ECHO_OVERDRAW__?: unknown }).__ECHO_OVERDRAW__ !== undefined, undefined, {
-      timeout: 180_000,
-    });
+    // The probe rasterises at its second frame, and at that frame the world is not
+    // built yet: the cost series shows the scene finishing at frame three or four, and
+    // the table this tool first produced was 391 meshes and zero covered cells - a
+    // measurement of a half-built scene, which is the same defect as the fast frames.
+    // So wait until the world has settled and ask the probe to run again.
+    await page.waitForFunction(
+      () => ((window as unknown as { __ECHO_COST_LOG__?: readonly unknown[] }).__ECHO_COST_LOG__?.length ?? 0) >= 50,
+      undefined,
+      { timeout: 240_000 },
+    );
+    await page.evaluate(`window.__ECHO_OVERDRAW_RUN__ && window.__ECHO_OVERDRAW_RUN__()`);
+    await page.waitForFunction(
+      () => {
+        const result = (window as unknown as { __ECHO_OVERDRAW__?: { covered?: number } }).__ECHO_OVERDRAW__;
+        return result !== undefined && (result.covered ?? 0) > 0;
+      },
+      undefined,
+      { timeout: 180_000 },
+    );
     const raw = String(await page.evaluate(`JSON.stringify(window.__ECHO_OVERDRAW__)`));
     const table = JSON.parse(raw) as Overdraw;
 
