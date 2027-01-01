@@ -220,6 +220,10 @@ export const createPlayerRuntime = (options: {
     body.setFirstPerson(next === "first");
   };
   const toggleMode = (): void => setMode(mode === "first" ? "third" : "first");
+  // `?view=third` boots behind the player instead of in their eyes. Until this
+  // existed every cost capture measured the one view where the figure is not drawn,
+  // so a table could say what a loaded rig costs and never what a drawn one does.
+  if (new URLSearchParams(window.location.search).get("view") === "third") setMode("third");
 
   const pressed = new Set<string>();
   let lookX = 0;

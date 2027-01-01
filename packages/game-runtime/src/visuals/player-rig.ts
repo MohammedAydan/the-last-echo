@@ -268,6 +268,17 @@ export interface PlayerRig {
    * graph actually moving their bones, in first person, where they are drawn.
    */
   armDebug(): Record<string, unknown>;
+  /**
+   * What the rig is doing to the frame, in numbers that are true when it draws nothing.
+   *
+   * A frame with the rig came out twenty-three times slower than the same frame with
+   * `?rig=0`, and the forward draw count is identical in both: the rig is not in the
+   * picture. So the question is not what it costs to draw - it is what a loaded rig
+   * that is not drawn still does every frame. These are the counts that answer it:
+   * did it load, how many instances would draw, is the animation ticking, and is the
+   * skin being rebuilt.
+   */
+  stats(): Record<string, unknown>;
   /** Turns the arms off, so a first-person frame can say whether they are the body in the way. */
   setArmsVisible(on: boolean): void;
   dispose(): void;
@@ -394,6 +405,14 @@ export const createPlayerRig = (app: Application, parent: Entity, camera: Entity
   const root = new Entity("player-rig");
   parent.addChild(root);
 
+  // `?anim=0` leaves the rig loaded and stops its animation graph. It is the switch
+  // for the one cost a rig pays while it is not drawn: sixty-five bones updating and
+  // a skin rebuilt every frame. A frame that returns to normal with this is paying
+  // for the animation, and no amount of work on the drawing would have found it.
+  const animDisabled = new URLSearchParams(window.location.search).get("anim") === "0";
+  /** Frames this rig's own update ran with its animation still enabled. */
+  let animTicks = 0;
+
   let body: { entity: Entity; anim: AnimComponent } | null = null;
   let arms: { entity: Entity; anim: AnimComponent } | null = null;
   let clipsForDebug: { name: string; resource: unknown }[] = [];
@@ -499,6 +518,11 @@ export const createPlayerRig = (app: Application, parent: Entity, camera: Entity
           entity.findComponents("render").forEach((render) => {
             for (const instance of render.meshInstances) instance.material = plain;
           });
+        }
+      }
+      if (animDisabled) {
+        for (const model of [body, arms]) {
+          if (model !== null) model.anim.enabled = false;
         }
       }
       applyVisibility();
@@ -704,6 +728,7 @@ export const createPlayerRig = (app: Application, parent: Entity, camera: Entity
       // where the ground is: one stride of animation per stride of ground. A clip
       // played at its own rate under a body moving faster than it is the slide.
       const rate = playbackRateFor(speed, options.crouch);
+      if (body?.anim.enabled === true || arms?.anim.enabled === true) animTicks += 1;
       for (const model of [body, arms]) {
         if (model === null) continue;
         if (bucket !== lastSpeedBucket) model.anim.setInteger("speed", bucket);
@@ -815,6 +840,74 @@ export const createPlayerRig = (app: Application, parent: Entity, camera: Entity
         upperarm_l: read("Armature/root/pelvis/spine_01/spine_02/spine_03/clavicle_l/upperarm_l"),
         lowerarm_l: read("Armature/root/pelvis/spine_01/spine_02/spine_03/clavicle_l/upperarm_l/lowerarm_l"),
         worldPos: entity === undefined ? null : (() => { const p = entity.getPosition(); return [p.x, p.y, p.z]; })(),
+      };
+    },
+    stats: () => {
+      interface Instance {
+        visible?: boolean;
+        mesh?: { primitive?: readonly { count: number }[]; vertexBuffer?: { numVertices?: number } };
+        skinInstance?: { bones?: readonly unknown[]; _skinUpdateIndex?: number } | null;
+      }
+      interface Node {
+        enabled?: boolean;
+        children?: Node[];
+        render?: { enabled?: boolean; visible?: boolean; meshInstances?: Instance[] };
+      }
+      const parts = [body, arms].filter((model): model is { entity: Entity; anim: AnimComponent } => model !== null);
+      let meshInstances = 0;
+      let drawn = 0;
+      let triangles = 0;
+      let vertices = 0;
+      let bones = 0;
+      let skinned = 0;
+      let skinUpdates = 0;
+      const visit = (node: Node, parentOn: boolean): void => {
+        const on = parentOn && node.enabled !== false;
+        const render = node.render;
+        if (render !== undefined && render.enabled !== false && render.visible !== false) {
+          for (const instance of render.meshInstances ?? []) {
+            meshInstances += 1;
+            if (!on || instance.visible === false) continue;
+            drawn += 1;
+            for (const primitive of instance.mesh?.primitive ?? []) triangles += Math.floor(primitive.count / 3);
+            vertices += instance.mesh?.vertexBuffer?.numVertices ?? 0;
+            const skin = instance.skinInstance;
+            if (skin !== undefined && skin !== null) {
+              skinned += 1;
+              bones = Math.max(bones, skin.bones?.length ?? 0);
+              skinUpdates = Math.max(skinUpdates, skin._skinUpdateIndex ?? 0);
+            }
+          }
+        }
+        for (const child of node.children ?? []) visit(child, on);
+      };
+      for (const part of parts) visit(part.entity as unknown as Node, true);
+      // Is there a camera left to draw with? A switch that disables the level root
+      // takes the camera with it, and the frame that comes back is fast because
+      // nothing was rendered. This column is what catches that instead of reading
+      // it as a win.
+      let cameraActive = true;
+      let walker: Entity | null | undefined = camera;
+      while (walker !== null && walker !== undefined) {
+        if (walker.enabled === false) {
+          cameraActive = false;
+          break;
+        }
+        walker = walker.parent as Entity | null | undefined;
+      }
+      return {
+        loadState,
+        loadReason,
+        meshInstances,
+        drawn,
+        triangles,
+        vertices,
+        bones,
+        skinned,
+        animEnabled: body?.anim.enabled ?? arms?.anim.enabled ?? null,
+        animTicks,
+        skinUpdates,
+        cameraActive,
       };
     },
     setArmsVisible: (on) => {

@@ -41,6 +41,13 @@ const CONFIGS: readonly { readonly name: string; readonly query: string; readonl
   // switch is paying for the rig's fragments, and one that stays slow is paying
   // for its vertices.
   { name: "rigmat=basic", query: "rigmat=basic", asks: "the rig's fragments against its vertices" },
+  // The three that ask about a rig that is loaded and not drawn. Every capture so
+  // far was the first-person view, where the body is disabled and the arms are off:
+  // the forward pass is identical with the rig and with `?rig=0`, so the twenty-three
+  // times difference is not a drawing cost at all. These separate what is left.
+  { name: "anim=0", query: "anim=0", asks: "the animation graph, with the rig not drawn" },
+  { name: "view=third", query: "view=third", asks: "the rig actually drawn, behind the player" },
+  { name: "body=off", query: "body=off", asks: "the control: hidden, still loaded" },
 ];
 
 /**
@@ -52,11 +59,27 @@ const CONFIGS: readonly { readonly name: string; readonly query: string; readonl
  * switch that has a counter is checked against it, and a row that fails says
  * FLAG-NOT-APPLIED instead of a time.
  */
-const EXPECTS: Readonly<Record<string, (row: { shadow: number | null; rebuilds: number | null; draws: number | null }) => string | null>> = {
+interface RowFacts {
+  readonly shadow: number | null;
+  readonly rebuilds: number | null;
+  readonly draws: number | null;
+  readonly rigDrawn: number | null;
+  readonly animTicks: number | null;
+  readonly cameraActive: boolean | null;
+}
+
+const EXPECTS: Readonly<Record<string, (row: RowFacts) => string | null>> = {
   "shadows=0": (row) => (row.shadow === 0 ? null : `shadow pass still drawing: ${String(row.shadow)} calls`),
   "ground=slab": (row) => (row.rebuilds === null ? null : `clipmap still rebuilding: ${String(row.rebuilds)}`),
   "rig=0": (row) => (row.draws === null ? "no draw count" : null),
   "post=1": (row) => (row.draws === null ? "no draw count" : null),
+  // A switch that only changes what is drawn has to prove something was drawn.
+  "anim=0": (row) =>
+    row.animTicks === null ? "no animation count" : row.animTicks === 0 ? null : `animation still ticking: ${String(row.animTicks)}`,
+  "view=third": (row) =>
+    row.rigDrawn === null ? "no rig count" : row.rigDrawn > 0 ? null : "the rig is not drawn in this view",
+  "body=off": (row) =>
+    row.rigDrawn === null ? "no rig count" : row.rigDrawn === 0 ? null : `the rig is still drawing: ${String(row.rigDrawn)}`,
 };
 
 /**
@@ -120,6 +143,26 @@ interface FrameRow {
   readonly rigTriangles: number | null;
   readonly rigVertices: number | null;
   readonly rigBones: number | null;
+  /** The rig's own account of itself: did it load, how many instances would draw. */
+  readonly rigLoaded: string | null;
+  readonly rigReason: string | null;
+  readonly rigMeshInstances: number | null;
+  readonly rigDrawn: number | null;
+  readonly rigSkinned: number | null;
+  /** Frames the rig's own update ran with its animation enabled. */
+  readonly animTicks: number | null;
+  /** The engine's own skin rebuild counter, read off the skin instance. */
+  readonly skinUpdates: number | null;
+  /** Whether a camera is still enabled up the whole chain. False means an empty frame. */
+  readonly cameraActive: boolean | null;
+  /**
+   * Console errors, failed requests and 4xx/5xx responses from this run.
+   *
+   * A load that fails and is retried every frame costs a frame without drawing
+   * anything, and it leaves a line in the console. A table without this column
+   * cannot tell that apart from a slow scene.
+   */
+  readonly consoleErrors: readonly string[];
   readonly rebuildSeries: readonly (number | null)[];
   readonly camera: string | null;
   readonly renderer: string | null;
@@ -150,6 +193,22 @@ const main = async (): Promise<void> => {
       for (let run = 1; run <= RUNS; run += 1) {
         const page = await browser.newPage();
         const query = config.query === "" ? "?cost=1" : `?cost=1&${config.query}`;
+        // Everything the page complains about, kept for the row. A 404 on a GLB or a
+        // KTX2 that will not decode is a frame spent retrying a load that cannot
+        // succeed, and it is invisible in a draw count and in a frame time.
+        const complaints: string[] = [];
+        const note = (text: string): void => {
+          const clean = text.replace(/\s+/g, " ").slice(0, 200);
+          if (complaints.length < 20 && !complaints.includes(clean)) complaints.push(clean);
+        };
+        page.on("console", (message) => {
+          if (message.type() === "error") note(message.text());
+        });
+        page.on("pageerror", (error) => note(String(error)));
+        page.on("requestfailed", (request) => note(`request failed ${request.url()} ${request.failure()?.errorText ?? ""}`));
+        page.on("response", (response) => {
+          if (response.status() >= 400) note(`HTTP ${String(response.status())} ${response.url()}`);
+        });
         try {
           await page.goto(`${DEFAULT_URL}${query}`, { waitUntil: "domcontentloaded" });
           await waitForReady(page, BOOT_TIMEOUT_MS);
@@ -190,6 +249,7 @@ const main = async (): Promise<void> => {
               rigTriangles: (last["rigTriangles"] as number | null | undefined) ?? null,
               rigVertices: (last["rigVertices"] as number | null | undefined) ?? null,
               rigBones: (last["rigBones"] as number | null | undefined) ?? null,
+              rig: (last["rigApi"] as Record<string, unknown> | null | undefined) ?? null,
               rebuildSeries: tail.map((entry) => (entry["clipmapRebuilds"] as number | null | undefined) ?? null),
               camera: (last["camera"] as string | undefined) ?? null,
               renderer: (window as unknown as { __ECHO_APP__?: { glRenderer?: string } }).__ECHO_APP__?.glRenderer ?? null,
@@ -206,11 +266,27 @@ const main = async (): Promise<void> => {
           // The warm-up comes off the head of what was read, not off the log:
           // every run starts from a fresh page, so every run has one.
           const measured = read.times.slice(Math.min(WARMUP, Math.max(0, read.times.length - 1)));
+          const rig = read.rig ?? {};
+          const rigNumber = (key: string): number | null => {
+            const value = rig[key];
+            return typeof value === "number" ? value : null;
+          };
+          const rigText = (key: string): string | null => {
+            const value = rig[key];
+            return typeof value === "string" ? value : null;
+          };
+          const rigFlag = (key: string): boolean | null => {
+            const value = rig[key];
+            return typeof value === "boolean" ? value : null;
+          };
           const expects = EXPECTS[config.name];
           const complaint = expects === undefined ? null : expects({
             shadow: read.shadow,
             rebuilds: read.rebuilds,
             draws: read.drawCalls,
+            rigDrawn: rigNumber("drawn"),
+            animTicks: rigNumber("animTicks"),
+            cameraActive: rigFlag("cameraActive"),
           });
           rows.push({
             config: config.name,
@@ -230,6 +306,15 @@ const main = async (): Promise<void> => {
             rigTriangles: read.rigTriangles,
             rigVertices: read.rigVertices,
             rigBones: read.rigBones,
+            rigLoaded: rigText("loadState"),
+            rigReason: rigText("loadReason"),
+            rigMeshInstances: rigNumber("meshInstances"),
+            rigDrawn: rigNumber("drawn"),
+            rigSkinned: rigNumber("skinned"),
+            animTicks: rigNumber("animTicks"),
+            skinUpdates: rigNumber("skinUpdates"),
+            cameraActive: rigFlag("cameraActive"),
+            consoleErrors: complaints,
             rebuildSeries: read.rebuildSeries,
             camera: read.camera,
             renderer: read.renderer,
@@ -253,6 +338,15 @@ const main = async (): Promise<void> => {
             rigTriangles: null,
             rigVertices: null,
             rigBones: null,
+            rigLoaded: null,
+            rigReason: null,
+            rigMeshInstances: null,
+            rigDrawn: null,
+            rigSkinned: null,
+            animTicks: null,
+            skinUpdates: null,
+            cameraActive: null,
+            consoleErrors: complaints,
             rebuildSeries: [],
             camera: null,
             renderer: null,
@@ -278,7 +372,7 @@ const main = async (): Promise<void> => {
 
   console.log(`renderer: ${rows[0]?.renderer ?? "unknown"}`);
   console.log("");
-  console.log("config        flag              run  min ms  p25   p75   n   delta(min)  draws  fwd  shadow  rebuilds  rigTri  rigVert  bones  page");
+  console.log("config        flag              run  min ms  p25   p75   n   delta(min)  draws  fwd  shadow  rebuilds  rigTri  rigVert  bones  drawn  ticks  skin  cam  err  page");
   for (const config of SELECTED) {
     const pair = rows.filter((row) => row.config === config.name);
     for (const row of pair) {
@@ -288,9 +382,24 @@ const main = async (): Promise<void> => {
           : "-";
       const verdict = row.error !== undefined ? row.error : (row.flag ?? "ok");
       console.log(
-        `${config.name.padEnd(13)} ${verdict.slice(0, 17).padEnd(18)} ${String(row.run).padEnd(4)} ${round(row.minMs).padEnd(7)} ${round(row.p25Ms).padEnd(5)} ${round(row.p75Ms).padEnd(5)} ${String(row.n).padEnd(3)} ${delta.padEnd(11)} ${String(row.drawCalls ?? "-").padEnd(6)} ${String(row.forward ?? "-").padEnd(4)} ${String(row.shadow ?? "-").padEnd(7)} ${String(row.clipmapRebuilds ?? "-").padEnd(10)} ${String(row.rigTriangles ?? "-").padEnd(7)} ${String(row.rigVertices ?? "-").padEnd(8)} ${String(row.rigBones ?? "-").padEnd(6)} ${row.pageSearch ?? "-"}`,
+        `${config.name.padEnd(13)} ${verdict.slice(0, 17).padEnd(18)} ${String(row.run).padEnd(4)} ${round(row.minMs).padEnd(7)} ${round(row.p25Ms).padEnd(5)} ${round(row.p75Ms).padEnd(5)} ${String(row.n).padEnd(3)} ${delta.padEnd(11)} ${String(row.drawCalls ?? "-").padEnd(6)} ${String(row.forward ?? "-").padEnd(4)} ${String(row.shadow ?? "-").padEnd(7)} ${String(row.clipmapRebuilds ?? "-").padEnd(10)} ${String(row.rigTriangles ?? "-").padEnd(7)} ${String(row.rigVertices ?? "-").padEnd(8)} ${String(row.rigBones ?? "-").padEnd(6)} ${String(row.rigDrawn ?? "-").padEnd(6)} ${String(row.animTicks ?? "-").padEnd(6)} ${String(row.skinUpdates ?? "-").padEnd(5)} ${String(row.cameraActive ?? "-").padEnd(4)} ${String(row.consoleErrors.length).padEnd(4)} ${row.pageSearch ?? "-"}`,
       );
     }
+  }
+
+  // What the page said, verbatim, before any number is read as a result: a failed
+  // GLB or a texture that will not decode is a frame spent on a load that cannot
+  // finish, and it is the first thing to rule out.
+  const complained = rows.filter((row) => row.consoleErrors.length > 0);
+  if (complained.length > 0) {
+    console.log("");
+    console.log("console errors:");
+    for (const row of complained) {
+      for (const line of row.consoleErrors) console.log(`  [${row.config} run ${String(row.run)}] ${line}`);
+    }
+  } else {
+    console.log("");
+    console.log("console errors: none in any run");
   }
 
   // The number the table is for: the fastest frame of the three runs, which is

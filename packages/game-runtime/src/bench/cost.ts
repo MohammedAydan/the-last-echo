@@ -162,6 +162,16 @@ export interface FrameCost {
   readonly rigBones: number | null;
   readonly rigMeshes: number | null;
   /**
+   * What the rig is doing when it draws nothing, read from the rig itself.
+   *
+   * The counters above walk the scene and only count what is enabled, so they can
+   * say the rig submits nothing - they cannot say whether it loaded, whether its
+   * animation is still ticking or whether the skin is still rebuilt every frame.
+   * Those are the costs a loaded rig pays without being drawn, and they are the
+   * only ones left once the forward pass is identical with and without it.
+   */
+  readonly rigApi: Readonly<Record<string, unknown>> | null;
+  /**
    * How many drawn entities sit at each LOD tier, or null when nothing published
    * a tier map. Null is the honest value: a default of {0: frameCount} is a
    * frame count wearing a tier's name, and it survived in reports for a day.
@@ -621,6 +631,19 @@ export const attachCostProbe = (app: {
     const fetched = fetchedAssetBytes();
     const textures = textureStats(app);
     const rig = rigStats(app.root);
+    // The rig's own account of itself, beside the scene walk: one counts what the
+    // graph would draw, the other says whether the thing loaded, is ticking and is
+    // rebuilding a skin. Two readings that must agree, and a disagreement is the
+    // finding.
+    const rigApi = ((): Record<string, unknown> | null => {
+      const api = (globalThis as { __ECHO_RIG__?: { stats?: () => Record<string, unknown> } }).__ECHO_RIG__;
+      if (api?.stats === undefined) return null;
+      try {
+        return api.stats();
+      } catch {
+        return null;
+      }
+    })();
     const cost: FrameCost = {
       frame,
       atMs: Math.round(now),
@@ -660,6 +683,7 @@ export const attachCostProbe = (app: {
       rigVertices: rig.vertices,
       rigBones: rig.bones,
       rigMeshes: rig.meshes,
+      rigApi,
       tiers,
       clipmapRebuilds: (scope as unknown as { __ECHO_CLIPMAP__?: { readonly rebuildCount: number } }).__ECHO_CLIPMAP__?.rebuildCount ?? null,
       tierSwitches: (scope as unknown as { __ECHO_SWITCH_TIMES__?: readonly number[] }).__ECHO_SWITCH_TIMES__?.length ?? null,
