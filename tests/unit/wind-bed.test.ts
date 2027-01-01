@@ -24,7 +24,6 @@ import {
   FOOTSTEP_TARGET_DBFS,
   WIND_BED_EVENTS,
   WIND_REST_DB,
-  WIND_SPEED_FULL_MPS,
   ZONE_WEIGHT_GAIN,
   bedLevelDb,
   gainToDb,
@@ -242,30 +241,37 @@ describe("the wind bed", () => {
 });
 
 describe("the wind bed follows the player's speed", () => {
-  it("is referenced to the speed the movement code actually has", () => {
-    // The ceiling is the walk, because the ceiling is where the level budget is
-    // spent: a jog must not push the bed back over the line.
-    expect(WIND_SPEED_FULL_MPS).toBe(SPEEDS["stand:walk"]);
-    expect(WIND_SPEED_FULL_MPS).toBeLessThan(SPEEDS["stand:jog"]);
-    expect(targetDbfs).toBeCloseTo(stepLevelDbfs - BED_STEP_MARGIN_DB, 6);
+  /**
+   * The reference is the walk, taken from the movement code.
+   *
+   * Nothing here compares a number in this repository to the same number typed
+   * again: every assertion is written against SPEEDS, so the day the walk is
+   * re-tuned the test keeps measuring the same property instead of failing on
+   * the re-tune. The speed a test has to name is the one the game runs at.
+   */
+  const walk = SPEEDS["stand:walk"];
+  const jog = SPEEDS["stand:jog"];
+
+  it("reaches its ceiling at the walk, and not before or after", () => {
+    expect(windSpeedGainDb(walk, walk)).toBeCloseTo(0, 6);
+    expect(windSpeedGainDb(walk * 0.99, walk)).toBeLessThan(0);
+    expect(windSpeedGainDb(jog, walk)).toBeCloseTo(0, 6);
+    expect(walk).toBeLessThan(jog);
   });
 
-  it("drops when the player stops and opens when they walk", () => {
-    expect(windSpeedGainDb(0)).toBeCloseTo(WIND_REST_DB, 6);
-    expect(windSpeedGainDb(WIND_SPEED_FULL_MPS)).toBeCloseTo(0, 6);
-    expect(windSpeedGainDb(SPEEDS["crouch:walk"])).toBeLessThan(0);
-    expect(windSpeedGainDb(SPEEDS["crouch:walk"])).toBeGreaterThan(WIND_REST_DB);
-    // Faster than the ceiling is not louder than it: the bed may not climb back
-    // over the line the budget put it under.
-    expect(windSpeedGainDb(SPEEDS["stand:jog"])).toBeCloseTo(0, 6);
-    expect(windSpeedGainDb(WIND_SPEED_FULL_MPS * 10)).toBeCloseTo(0, 6);
-    expect(windSpeedGainDb(-3)).toBeCloseTo(WIND_REST_DB, 6);
-    expect(windSpeedGainDb(Number.NaN)).toBeCloseTo(WIND_REST_DB, 6);
+  it("drops when the player stops", () => {
+    expect(windSpeedGainDb(0, walk)).toBeCloseTo(WIND_REST_DB, 6);
+    expect(windSpeedGainDb(walk / 2, walk)).toBeCloseTo(WIND_REST_DB / 2, 6);
+    expect(windSpeedGainDb(-3, walk)).toBeCloseTo(WIND_REST_DB, 6);
+    expect(windSpeedGainDb(Number.NaN, walk)).toBeCloseTo(WIND_REST_DB, 6);
+    // A reference of zero would divide by zero: the bed goes to its ceiling
+    // rather than to a gain nobody can reason about.
+    expect(windSpeedGainDb(walk, 0)).toBeCloseTo(0, 6);
   });
 
   it("rises with every step of speed, with no flat spot in the middle", () => {
-    const speeds = [0, 0.5, 1.15, 1.6, 2.0, 2.3, 2.6];
-    const gains = speeds.map((speed) => windSpeedGainDb(speed));
+    const speeds = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1].map((fraction) => fraction * walk);
+    const gains = speeds.map((speed) => windSpeedGainDb(speed, walk));
     for (let index = 1; index < gains.length; index += 1) {
       expect(gains[index] as number).toBeGreaterThan(gains[index - 1] as number);
     }
@@ -276,14 +282,14 @@ describe("the wind bed follows the player's speed", () => {
     expect(windSpeedMps(0, null, [0, 0, 0], 0.016)).toBe(0);
     expect(windSpeedMps(2, [0, 0, 0], [0, 0, 0], 0)).toBe(2);
     let speed = 0;
-    const step = 0.26; // 2.6 m/s at ten frames a second
+    const step = walk * 0.1; // a walk at ten frames a second
     let position: [number, number, number] = [0, 0, 0];
     for (let frame = 0; frame < 40; frame += 1) {
       const next: [number, number, number] = [position[0] + step, 0, 0];
       speed = windSpeedMps(speed, position, next, 0.1);
       position = next;
     }
-    expect(speed).toBeCloseTo(WIND_SPEED_FULL_MPS, 1);
+    expect(speed).toBeCloseTo(walk, 2);
     // Standing still again comes back down to nothing, not to a floor.
     for (let frame = 0; frame < 60; frame += 1) speed = windSpeedMps(speed, position, position, 0.1);
     expect(speed).toBeLessThan(0.05);

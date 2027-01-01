@@ -62,7 +62,7 @@ import {
   type Vec3,
 } from "@echo/shared-contracts";
 import type { ReverbSpaceId } from "@echo/shared-contracts";
-import type { FootstepEvent } from "@echo/gameplay";
+import { SPEEDS, type FootstepEvent } from "@echo/gameplay";
 import type { SurfaceType } from "@echo/shared-contracts";
 import type { ResolvedLevel } from "@echo/level-loader";
 
@@ -434,7 +434,11 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
    */
   let windSpeed = 0;
   let windListener: Vec3 | null = null;
-  let windBedGainDb = windSpeedGainDb(0);
+  // The reference is the walk, read from the movement code rather than typed:
+  // a number written here is a number that stops matching the player the day the
+  // walk speed changes, and the bed then has a ceiling nobody can reach.
+  const windFullSpeedMps = SPEEDS["stand:walk"];
+  let windBedGainDb = windSpeedGainDb(0, windFullSpeedMps);
   /**
    * Ducking: which source holds the floor, until when, and what the buses are
    * sitting at because of it.
@@ -1141,7 +1145,7 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
     const position = options.listener().position;
     windSpeed = windSpeedMps(windSpeed, windListener, position, deltaSeconds);
     windListener = position;
-    const next = windSpeedGainDb(windSpeed);
+    const next = windSpeedGainDb(windSpeed, windFullSpeedMps);
     if (Math.abs(next - windBedGainDb) < 0.01) return;
     windBedGainDb = next;
     const gain = dbToGain(next);

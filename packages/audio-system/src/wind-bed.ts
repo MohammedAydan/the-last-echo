@@ -33,18 +33,20 @@ export const WIND_BED_EVENTS: ReadonlySet<string> = new Set([
 export const isWindBedEvent = (eventId: string): boolean => WIND_BED_EVENTS.has(eventId);
 
 /**
- * The speed at which the wind is as loud as it gets: the walk.
+ * The speed the wind reaches its ceiling at: the walk, and nothing else.
  *
- * A standing walk is 2.6 m/s, a jog 4.4 (gameplay/player/movement.ts). The
- * ceiling is the walk and not the jog, because the ceiling is where the level
+ * It is a parameter and not a constant here, because the number belongs to the
+ * movement code. This file used to carry `WIND_SPEED_FULL_MPS = 2.6` and a test
+ * that compared it to `SPEEDS["stand:walk"]`: when the walk became 1.5 m/s the
+ * test failed and the bed kept a ceiling nobody could reach, which is a guard
+ * that only fails the person who fixes the movement. The reference is passed in
+ * from the one place that knows it, and these functions never learn its value.
+ *
+ * The ceiling is the walk and not the jog because the ceiling is where the level
  * budget is spent: a bed may not come within six dB of a footstep, the budget is
  * measured at the speed a player spends the level at, and a jog may not push the
  * bed back over that line. Above the walk the wind simply does not get louder.
- *
- * A test holds this to the movement code, so a change to the walk speed cannot
- * leave the wind reaching its top at a speed nobody walks at.
  */
-export const WIND_SPEED_FULL_MPS = 2.6;
 
 /** How far the bed drops when the player stands still, in dB. */
 export const WIND_REST_DB = -6;
@@ -59,14 +61,19 @@ export const WIND_REST_DB = -6;
  */
 export const WIND_SPEED_HALF_LIFE_SECONDS = 0.25;
 
-/** 0 at rest, 1 at the jog speed, clamped outside. */
-export const windSpeedFraction = (speedMps: number): number => {
+/** 0 at rest, 1 at the reference speed, clamped outside. */
+export const windSpeedFraction = (speedMps: number, fullSpeedMps: number): number => {
   if (!Number.isFinite(speedMps) || speedMps <= 0) return 0;
-  return Math.min(1, speedMps / WIND_SPEED_FULL_MPS);
+  if (!Number.isFinite(fullSpeedMps) || fullSpeedMps <= 0) return 1;
+  return Math.min(1, speedMps / fullSpeedMps);
 };
 
-/** The bed's gain in dB for a speed: WIND_REST_DB standing still, 0 at a jog. */
-export const windSpeedGainDb = (speedMps: number): number => WIND_REST_DB * (1 - windSpeedFraction(speedMps));
+/**
+ * The bed's gain in dB for a speed: WIND_REST_DB standing still, 0 at the
+ * reference speed and above.
+ */
+export const windSpeedGainDb = (speedMps: number, fullSpeedMps: number): number =>
+  WIND_REST_DB * (1 - windSpeedFraction(speedMps, fullSpeedMps));
 
 /**
  * The listener's speed, smoothed.
