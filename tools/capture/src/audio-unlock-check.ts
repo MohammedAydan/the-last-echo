@@ -41,9 +41,15 @@ const main = async (): Promise<void> => {
 
   try {
     await page.goto(`${DEFAULT_URL}?capture=1&level=test/TEST_COURSE.level.json`, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.__ECHO_AUDIO__ !== undefined, undefined, { timeout: 30_000 });
+    // The boot is what these waits are racing, and it is slower than the waits
+    // were. Measured on the same runners: `ready` at 47,065 ms and 43,434 ms for
+    // a level frame, and this check waits for the audio runtime to mount on top of
+    // that. Thirty seconds was the Playwright default written out by hand, and on
+    // 2026-12-31 it expired with nothing wrong in the page - the run that made
+    // this fail also passed `audio:check` immediately before it.
+    await page.waitForFunction(() => window.__ECHO_AUDIO__ !== undefined, undefined, { timeout: 150_000 });
     await page.waitForFunction(() => (window.__ECHO_AUDIO__?.snapshot().decodedAssets ?? 0) > 5, undefined, {
-      timeout: 25_000,
+      timeout: 120_000,
     });
     await page.waitForTimeout(600);
 

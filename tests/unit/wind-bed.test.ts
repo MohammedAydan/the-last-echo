@@ -14,8 +14,9 @@
  * registry's level numbers are what the corrections were computed from.
  */
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { readFileSync, unlinkSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AMBIENCE_PROFILES,
@@ -45,7 +46,9 @@ import { REPO_ROOT, loadRegistry } from "../helpers/repo.js";
  * would flatter the bed.
  */
 const rmsDb = (path: string): number => {
-  const raw = "/tmp/wind-bed.raw";
+  // Not "/tmp": this runs on windows-latest too, where that path does not exist and
+  // the four tests that read the raw file failed on every run, not intermittently.
+  const raw = join(tmpdir(), "wind-bed.raw");
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "16000", "-af", "highpass=f=32", "-f", "s16le", raw]);
   const buffer = readFileSync(raw);
   unlinkSync(raw);
