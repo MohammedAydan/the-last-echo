@@ -13,7 +13,7 @@
     "build": "pnpm assets:surfaces && pnpm --filter @echo/game-runtime build",
     "assets:surfaces": "tsx packages/game-runtime/scripts/bake-surfaces.ts",
     "preview": "pnpm --filter @echo/game-runtime preview",
-    "typecheck": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -b tsconfig.build.json && tsc -p tools/build/tsconfig.json",
     "check:atlas-format": "tsx tools/capture/src/check-atlas-format.ts",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -43,7 +43,7 @@
     "build:site-kit": "tsx tools/assets/src/build-site-kit.ts",
     "check:desktop-bundle": "tsx tools/build/check-desktop-bundle.ts",
     "check:basis": "tsx tools/build/check-basis-transcoder.ts",
-  "check:basis:self-test": "tsx tools/build/check-basis-transcoder.ts --self-test",
+    "check:basis:self-test": "tsx tools/build/check-basis-transcoder.ts --self-test",
     "build:recorder": "tsx tools/assets/src/build-recorder.ts",
     "cost": "tsx tools/capture/src/cost.ts",
     "audio:vet": "tsx tools/audio/src/vet-audio.ts",
@@ -90,6 +90,7 @@
     "sharp": "^0.35.6",
     "tsx": "4.23.16",
     "typescript": "7.1.2",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   }
 }
