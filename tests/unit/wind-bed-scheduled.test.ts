@@ -13,6 +13,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createAudioRuntime } from "../../packages/game-runtime/src/audio-runtime.js";
 import { WIND_BED_EVENTS, WIND_REST_DB, dbToGain, windSpeedGainDb } from "@echo/audio-system";
+import { SPEEDS } from "@echo/gameplay";
 import { audioEventDefinition } from "@echo/shared-contracts";
 import type { Application } from "playcanvas";
 
@@ -228,9 +229,11 @@ describe("the wind bed is in the graph", () => {
     app.fire("update", 0.1);
     await settle();
 
-    // A jog: 4.4 m/s, ten frames a second.
+    // The walk the game actually runs at, ten frames a second. Taken from SPEEDS
+    // and not typed: this is the assertion that catches the bed being wired to a
+    // speed the player no longer moves at.
     for (let frame = 0; frame < 30; frame += 1) {
-      position = [position[0] + 0.44, position[1], position[2]];
+      position = [position[0] + SPEEDS["stand:walk"] * 0.1, position[1], position[2]];
       app.fire("update", 0.1);
       await Promise.resolve();
     }
@@ -239,7 +242,7 @@ describe("the wind bed is in the graph", () => {
     // ramps: the zone gain starts at zero, and a layer gain is seeded once and
     // never touched again. The bed's own offset voice happens to sit at exactly
     // the rest level (-6 dB), which is why the ramp is part of the signature.
-    const restGain = dbToGain(windSpeedGainDb(0));
+    const restGain = dbToGain(windSpeedGainDb(0, SPEEDS["stand:walk"]));
     const wind = gains.filter((record) => Math.abs(record.initialValue - restGain) < 1e-6 && record.targets.length > 0);
     expect(wind.length, "no gain node was seeded with the rest level and ramped").toBe(1);
     const windGain = wind[0] as Recorded;
