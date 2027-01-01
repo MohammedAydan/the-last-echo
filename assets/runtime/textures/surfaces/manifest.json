@@ -26,18 +26,18 @@
     "files": {
       "colour": {
         "file": "sand-colour.png",
-        "bytes": 326983,
-        "sha256": "edb0f8321b258294630494e5de37441ca20b8780d18af815b2fa3a361471bb0f"
+        "bytes": 307629,
+        "sha256": "22cd4e6c1bc3243e573b67c898af20cacb16ffe01c5a7c094879ebbbc3b153cc"
       },
       "normal": {
         "file": "sand-normal.png",
-        "bytes": 655449,
-        "sha256": "cc6ee3e9127d59864d60d2d7f5f56b3a5ea89d10e6ca662363a153ec8bdbcc10"
+        "bytes": 657589,
+        "sha256": "bb9f8c26be565911931773a85231709d6c7bcee14f333527a2550c1e87cc1f66"
       },
       "gloss": {
         "file": "sand-gloss.png",
-        "bytes": 6902,
-        "sha256": "32ab050d52af98f4076cf9ec7b3a79efd4b7e105ce5b82db23cf3a745a87f0be"
+        "bytes": 8061,
+        "sha256": "6e01fe883dad8bbbde12383ff053d28e19ecf32ad3c9432cf27a5219bb03481f"
       }
     }
   },

@@ -37,7 +37,7 @@ export const sandHeight: Sample = (u, v) => {
   // 20 cm; on a 0.3 m tile the same count puts it every 5 cm, faster than the
   // 15 cm ripple it is bending, and a phase that turns faster than the wave it
   // shifts closes the crests into loops instead of waving them.
-  const warp = fbm(u, v, 2, 2, 9.7);
+  const warp = fbm(u, v, 3, 2, 9.7);
   // Wind ripples run broad and shallow: at 0.3 m per tile two cycles is a 15 cm
   // wavelength, which is what sand does at arm's length. Tight ripples read as
   // wood grain.
@@ -47,7 +47,7 @@ export const sandHeight: Sample = (u, v) => {
   // the smaller tile would have made the ripple 33 mm, four times tighter than
   // any sand, and four times denser to alias at distance. The wavelength is the
   // physical thing and it stays; the tile is what moved.
-  const ripple = Math.sin((v * 2 + warp * 2.6) * Math.PI * 2) * 0.5 + 0.5;
+  const ripple = Math.sin((v * 4 + warp * 2.6) * Math.PI * 2) * 0.5 + 0.5;
   // Crests are sharper than troughs: a sine is symmetric, wind-blown sand is
   // not. The crest carries the sharp edge a person recognises as sand.
   const crest = Math.pow(ripple, 1.6);
@@ -57,7 +57,7 @@ export const sandHeight: Sample = (u, v) => {
   // ripple four and a half times flatter - and the normal pass, which scales to a
   // percentile, would have handed that margin to the grain and painted the ripple
   // out. The weight is the 0.22 the nine-cycle tile needed times 9 / 2.
-  return macro * 0.44 + grain * 0.34 + crest * 0.99;
+  return macro * 0.44 + grain * 0.34 + crest * 0.495;
 };
 
 /**

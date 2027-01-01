@@ -528,7 +528,7 @@ export const buildScene = (
     // a period with nothing in the world to justify it, and the eye locks onto a
     // period it can name. At 0.3 m the restart is below the distance at which a
     // person can pick the rhythm out of sand.
-    ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 0.3 },
+    ripples: { kind: "ripples", material: plateauMaterial, tileMetres: 0.6 },
     rock,
     gravel,
     // No mud set: no reachable ground kind produces it (see GROUND_KINDS).
