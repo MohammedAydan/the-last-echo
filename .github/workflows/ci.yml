@@ -69,9 +69,34 @@ jobs:
       - name: Production web build
         run: pnpm build
 
-      # The capture checks drive the built runtime in a browser: they read
-      # `window.__ECHO_AUDIO__` out of dist/. Run them against a stale build and
-      # they fail with a missing method that exists in the source, which is how
+      # The desktop bundle is a second build of the same runtime with its own
+      # vite config. It shipped without the level and the assets for weeks
+      # because nothing checked the built output, so this checks the output.
+      - name: Build the desktop bundle
+        run: pnpm --filter @echo/desktop build
+
+      - name: The desktop bundle boots with its level and assets
+        run: pnpm check:desktop-bundle
+
+      # The bundle check above also runs this, because a level whose textures
+      # are KTX2 cannot boot without it. It is its own step so the failure says
+      # "the transcoder" instead of "the bundle", and it is cheap: one page, one
+      # texture, no level.
+      - name: The KTX2 transcoder decodes a real texture
+        run: pnpm check:basis
+
+      # The step above proves the transcoder decodes. This one proves the step
+      # above can fail: eight deliberately broken transcoders, each of which it
+      # has to catch. A check nobody has watched fail is a check nobody knows
+      # the meaning of, and this repository has already shipped one of those.
+      - name: The KTX2 check can fail (eight negative controls)
+        run: pnpm check:basis:self-test
+
+      # The capture checks run last, after the KTX2 steps rather than before
+      # them. In six of the last twelve runs on main this step failed first and
+      # GitHub skipped everything after it, so half the time the transcoder was
+      # never proved to decode at all. A check a failing neighbour can skip is
+      # not a check.
       # `audio:demand` came to look broken when only dist/ was old.
       # The capture checks drive the built runtime in a browser, and on a
       # shared runner they do not behave: audio:check fails outright, and
@@ -88,21 +113,6 @@ jobs:
           pnpm audio:offset
           pnpm audio:demand
 
-      # The desktop bundle is a second build of the same runtime with its own
-      # vite config. It shipped without the level and the assets for weeks
-      # because nothing checked the built output, so this checks the output.
-      - name: Build the desktop bundle
-        run: pnpm --filter @echo/desktop build
-
-      - name: The desktop bundle boots with its level and assets
-        run: pnpm check:desktop-bundle
-
-      # The bundle check above also runs this, because a level whose textures
-      # are KTX2 cannot boot without it. It is its own step so the failure says
-      # "the transcoder" instead of "the bundle", and it is cheap: one page, one
-      # texture, no level.
-      - name: The KTX2 transcoder decodes a real texture
-        run: pnpm check:basis
 
       # The baked levels are derived, so they are not committed. That makes their
       # absence from the artifact a silent failure: the runtime fetches a file
