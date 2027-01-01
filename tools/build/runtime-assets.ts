@@ -10,7 +10,7 @@
  * by exact path with the reason, so `check-runtime-allowlist.ts` can tell a
  * decision from a stray file that someone forgot to register.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Repository-relative prefix every shipped runtime path starts with. */
@@ -81,11 +81,52 @@ const registryPaths = (repoRoot: string): string[] => {
   return found;
 };
 
+/**
+ * The surfaces manifest `pnpm assets:surfaces` writes next to the maps it bakes.
+ *
+ * It is the record of what is generated: every PNG, with its sha256, keyed by
+ * surface. Reading it is how this module knows those files are made by the build
+ * rather than stray, and it stays honest on its own - a map the code stops
+ * baking drops out of the manifest, so the check reports it again.
+ */
+export const SURFACE_MANIFEST = `${RUNTIME_PREFIX}textures/surfaces/manifest.json`;
+
+interface SurfaceEntry {
+  readonly files?: Readonly<Record<string, { readonly file?: string }>>;
+}
+
+/** Every repository-relative path `pnpm assets:surfaces` writes, with the reason. */
+export const generatedSurfaces = (repoRoot: string): Map<string, string> => {
+  const generated = new Map<string, string>();
+  const manifestPath = join(repoRoot, SURFACE_MANIFEST);
+  // A checkout with no baked surfaces is a real state, and an honest one: nothing
+  // is generated, so nothing is excused, and the check reports the files as stray.
+  if (!existsSync(manifestPath)) return generated;
+  const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const dir = `${RUNTIME_PREFIX}textures/surfaces/`;
+  if (manifest === null || typeof manifest !== "object") return generated;
+  for (const entry of Object.values(manifest as Record<string, SurfaceEntry>)) {
+    for (const map of Object.values(entry?.files ?? {})) {
+      if (typeof map?.file === "string") generated.set(dir + map.file, "baked by `pnpm assets:surfaces`, imported through SURFACE_URLS");
+    }
+  }
+  generated.set(SURFACE_MANIFEST, "the manifest that names every baked surface");
+  return generated;
+};
+
 export interface RuntimeAssets {
   /** Repository-relative paths that ship. */
   readonly included: ReadonlySet<string>;
   /** Repository-relative paths that stay behind, each with its reason. */
   readonly excluded: ReadonlyMap<string, string>;
+  /**
+   * Repository-relative paths the build generates, each with the reason.
+   *
+   * Not shipped by the data plugin: the surfaces reach the bundle as imports, so
+   * `included` stays exactly the set the registry names. This exists so the
+   * allowlist can tell a generated file from a file someone forgot to register.
+   */
+  readonly generated: ReadonlyMap<string, string>;
 }
 
 export const runtimeAssets = (repoRoot: string): RuntimeAssets => {
@@ -97,5 +138,5 @@ export const runtimeAssets = (repoRoot: string): RuntimeAssets => {
     // only the webm. The fallback has to travel with it.
     if (path.endsWith(".webm")) included.add(`${path.slice(0, -".webm".length)}.ogg`);
   }
-  return { included, excluded: RUNTIME_EXCLUSIONS };
+  return { included, excluded: RUNTIME_EXCLUSIONS, generated: generatedSurfaces(repoRoot) };
 };
