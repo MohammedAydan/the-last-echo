@@ -386,7 +386,23 @@ export const createPlayerRig = (app: Application, parent: Entity, camera: Entity
     if (arms !== null) arms.entity.enabled = visible && firstPerson && ARMS_IN_FIRST_PERSON;
   };
 
-  const loaded = Promise.all([
+  /**
+   * `?rig=0` builds no rig at all.
+   *
+   * `?body=off` hides the figure and still pays to load it, which is why a boot
+   * could not be compared with and without the player: the thing being compared
+   * was still there. With this flag there are no requests, no skin, no animation
+   * and no materials, so a frame job can shoot the same scene twice and the only
+   * difference is the player.
+   */
+  const rigDisabled = new URLSearchParams(window.location.search).get("rig") === "0";
+  if (rigDisabled) {
+    loadState = "ok";
+    loadReason = "disabled by ?rig=0";
+  }
+  const loaded: Promise<boolean> = rigDisabled
+    ? Promise.resolve(true)
+    : Promise.all([
     load(app, "char:adam-body", BODY_URL),
     load(app, "char:adam-arms", ARMS_URL),
     load(app, "char:adam-clips", CLIPS_URL),

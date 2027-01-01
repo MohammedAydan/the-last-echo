@@ -13,6 +13,7 @@ import { mkdirSync } from "node:fs";
 import { launch } from "./browser.js";
 import { startPreviewServer } from "./server.js";
 import { DEFAULT_URL, REPORTS_DIR } from "./paths.js";
+import { isSettled } from "./settle.js";
 
 const argument = (name: string, fallback: string): string => {
   const index = process.argv.indexOf(`--${name}`);
@@ -65,8 +66,7 @@ try {
       const second = await read();
       if (first === null || second === null) return "no rig";
       const state = second.activeState ?? "";
-      const advancing = (second.progress ?? 0) > (first.progress ?? 0);
-      if (state.includes(match) && advancing && (second.progress ?? 0) > 0.25) {
+      if (isSettled(first, second, { match })) {
         return `${state} at ${(second.progress ?? 0).toFixed(2)} after ${attempt + 1} reads`;
       }
     }
