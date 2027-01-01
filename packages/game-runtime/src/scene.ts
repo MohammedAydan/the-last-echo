@@ -53,6 +53,7 @@ import { buildMergedRow, createRowSwitch, rowPivots, suppressRowCasters, type Ro
 import {
   adoptMaps,
   blendGroundSets,
+  nameUnnamedMaterials,
   groundWeightVerdict,
   installGroundMacro,
   setGroundWeightMap,
@@ -1476,6 +1477,11 @@ export const buildScene = (
       .renderPassCamera;
     cameraComponent.framePasses = [framedPass ?? frame.createRenderPass()];
   }
+
+  // Named once the graph is complete: every material the scene can draw gets the
+  // name of the entity that draws it, so the engine's stats and any audit read
+  // "ground-level-3-ripples" instead of 142 materials called "Untitled".
+  nameUnnamedMaterials(root);
 
   return {
     setTierSwitchHandler: (handler: (() => void) | undefined) => {

@@ -18,7 +18,7 @@
  * - The gloss map is the normal map's alpha. The normal decode never reads it,
  *   so the roughness variation costs no texture, no upload and no second sample.
  */
-import { Color, StandardMaterial, Vec2, type Application, type Texture } from "playcanvas";
+import { Color, StandardMaterial, Vec2, type Application, type GraphNode, type Texture } from "playcanvas";
 import { fbm } from "@echo/terrain";
 import { materialById, TINTS, type MaterialDescriptor, type Rgb as DescriptorRgb } from "@echo/material";
 import { colourPixels, createTexture, createTextureFromSource, detailNormalTexture, glossPixels, normalPixels, sampleField, type Rgb, type Sample } from "./textures.js";
@@ -768,6 +768,38 @@ void getNormal() {
 #endif
 }
 `;
+
+/**
+ * Give every material the scene draws a name, from the entity it is on.
+ *
+ * A material with no name reports as "Untitled" in the engine's stats and in
+ * anything that walks the scene, which is why the texture audit had to go
+ * through texture names: 142 materials, all anonymous, and no way to say which
+ * one was costing what. This costs one walk of a graph that is already built,
+ * and turns "Untitled" into "ground-level-3-ripples".
+ *
+ * A material shared by several entities keeps the name of the first one that
+ * draws it: that is the entity that chose it, and a name listing five entities
+ * would not be a name.
+ */
+export const nameUnnamedMaterials = (root: { forEach(callback: (node: GraphNode) => void): void }): number => {
+  const seen = new Set<StandardMaterial>();
+  let named = 0;
+  root.forEach((node: GraphNode) => {
+    const render = (node as GraphNode & { render?: { meshInstances?: readonly { material?: unknown }[] } }).render;
+    if (render === undefined || render.meshInstances === undefined) return;
+    for (const instance of render.meshInstances) {
+      const material = instance.material;
+      if (!(material instanceof StandardMaterial) || seen.has(material)) continue;
+      seen.add(material);
+      const current = material.name;
+      if (current.length > 0 && current !== "Untitled") continue;
+      material.name = node.name.length > 0 ? node.name : `material-${seen.size}`;
+      named += 1;
+    }
+  });
+  return named;
+};
 
 /**
  * One switch for every chunk this file overrides on the ground.
