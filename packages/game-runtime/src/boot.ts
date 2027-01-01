@@ -1118,7 +1118,15 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
     manifest.environment = { ...(manifest.environment ?? {}), skyAsset: skyOverride, skyboxAsset: skyOverride };
   }
   const app = new Application(options.canvas, {
-    graphicsDeviceOptions: { preserveDrawingBuffer: captureMode },
+    // `?aa=0` takes multisampling off the backbuffer.
+    //
+    // The engine turns it on by default, and on a software rasteriser four samples
+    // is four times the fragment work for a softer edge nobody in a measurement is
+    // looking at. `?post=1` was coming out 23% *faster* than the frame it was
+    // supposed to make more expensive, because the post stack renders the scene into
+    // a single-sample target and the antialiasing went away with it. This is the
+    // switch that separates the two.
+    graphicsDeviceOptions: { preserveDrawingBuffer: captureMode, antialias: query.get("aa") !== "0" },
   });
   app.setCanvasFillMode(FILLMODE_FILL_WINDOW);
   app.setCanvasResolution(RESOLUTION_AUTO);

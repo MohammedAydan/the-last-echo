@@ -180,6 +180,14 @@ export interface FrameCost {
    */
   readonly hidden: { readonly patterns: readonly string[]; readonly entities: number; readonly meshes: number } | null;
   /**
+   * Multisample count on the device, or null when the engine does not expose it.
+   *
+   * A switch that turns antialiasing off has to prove it: the frame it saves is the
+   * largest single lever found so far, and a row that reads fast because the flag was
+   * ignored is the defect this whole table exists to avoid.
+   */
+  readonly samples: number | null;
+  /**
    * Whether the scene is growing, read every fiftieth frame.
    *
    * The frame goes from seventy milliseconds to two and a third seconds with the
@@ -790,6 +798,7 @@ export const attachCostProbe = (app: {
       rigMeshes: rig.meshes,
       rigApi,
       hidden: (globalThis as { __ECHO_HIDDEN__?: { patterns: string[]; entities: number; meshes: number } }).__ECHO_HIDDEN__ ?? null,
+      samples: (app.graphicsDevice as { samples?: number }).samples ?? null,
       scene: frame % 50 === 0 || frame < 5 ? sceneGrowth(app, gameDtMs) : null,
       tiers,
       clipmapRebuilds: (scope as unknown as { __ECHO_CLIPMAP__?: { readonly rebuildCount: number } }).__ECHO_CLIPMAP__?.rebuildCount ?? null,

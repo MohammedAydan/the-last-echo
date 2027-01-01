@@ -60,6 +60,11 @@ const CONFIGS: readonly { readonly name: string; readonly query: string; readonl
   { name: "hide=camp", query: "hide=camp", asks: "the camp" },
   { name: "hide=prop", query: "hide=prop", asks: "the props" },
   { name: "hide=player-rig", query: "hide=player-rig", asks: "the player rig" },
+  // Antialiasing, on its own. The engine defaults it on and nothing in this repo
+  // turns it off, so every frame measured today paid for it. `post=1` came out 23%
+  // faster than the frame it makes more expensive because the post stack renders the
+  // scene into a single-sample target; this is the switch that separates the two.
+  { name: "aa=0", query: "aa=0", asks: "multisampling on the backbuffer" },
 ];
 
 /**
@@ -79,6 +84,7 @@ interface RowFacts {
   readonly animTicks: number | null;
   readonly cameraActive: boolean | null;
   readonly hiddenMeshes: number | null;
+  readonly samples: number | null;
 }
 
 const EXPECTS: Readonly<Record<string, (row: RowFacts) => string | null>> = {
@@ -95,6 +101,7 @@ const EXPECTS: Readonly<Record<string, (row: RowFacts) => string | null>> = {
     row.rigDrawn === null ? "no rig count" : row.rigDrawn === 0 ? null : `the rig is still drawing: ${String(row.rigDrawn)}`,
   // A category that hid nothing is not a free category, it is a name that does not
   // exist in this build, and it has to say so rather than report a full frame.
+  "aa=0": (row) => (row.samples === null ? "no sample count" : row.samples <= 1 ? null : `still multisampled: ${String(row.samples)} samples`),
   ...Object.fromEntries(
     ["hide=ground", "hide=sky", "hide=pyramid", "hide=dune", "hide=trench", "hide=camp", "hide=prop", "hide=player-rig"].map((name) => [
       name,
@@ -185,6 +192,8 @@ interface FrameRow {
   readonly skinUpdates: number | null;
   /** Whether a camera is still enabled up the whole chain. False means an empty frame. */
   readonly cameraActive: boolean | null;
+  /** Multisample count the device reported, so `aa=0` can be checked. */
+  readonly samples: number | null;
   /** Meshes `?hide=` switched off, and the entities it matched. */
   readonly hiddenMeshes: number | null;
   readonly hiddenEntities: number | null;
@@ -287,6 +296,7 @@ const main = async (): Promise<void> => {
               rig: (last["rigApi"] as Record<string, unknown> | null | undefined) ?? null,
               rebuildSeries: tail.map((entry) => (entry["clipmapRebuilds"] as number | null | undefined) ?? null),
               camera: (last["camera"] as string | undefined) ?? null,
+              samples: (last["samples"] as number | null | undefined) ?? null,
               hidden: (last["hidden"] as { patterns: string[]; entities: number; meshes: number } | null | undefined) ?? null,
               drawGroups: (last["drawGroups"] as Record<string, number> | null | undefined) ?? null,
               renderer: (window as unknown as { __ECHO_APP__?: { glRenderer?: string } }).__ECHO_APP__?.glRenderer ?? null,
@@ -325,6 +335,7 @@ const main = async (): Promise<void> => {
             animTicks: rigNumber("animTicks"),
             cameraActive: rigFlag("cameraActive"),
             hiddenMeshes: read.hidden === null ? null : read.hidden.meshes,
+            samples: read.samples,
           });
           rows.push({
             config: config.name,
@@ -352,6 +363,7 @@ const main = async (): Promise<void> => {
             animTicks: rigNumber("animTicks"),
             skinUpdates: rigNumber("skinUpdates"),
             cameraActive: rigFlag("cameraActive"),
+            samples: read.samples,
             hiddenMeshes: read.hidden === null ? null : read.hidden.meshes,
             hiddenEntities: read.hidden === null ? null : read.hidden.entities,
             drawGroups: read.drawGroups,
@@ -387,6 +399,7 @@ const main = async (): Promise<void> => {
             animTicks: null,
             skinUpdates: null,
             cameraActive: null,
+            samples: null,
             hiddenMeshes: null,
             hiddenEntities: null,
             drawGroups: null,
