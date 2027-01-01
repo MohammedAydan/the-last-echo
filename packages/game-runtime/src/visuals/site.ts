@@ -9,7 +9,7 @@
 // from the sky's own horizon band, and this file no longer sets it.
 import { BLEND_ADDITIVE, Color, Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
 import { SHADOW_MAP_SIZE, SHADOW_TEXEL_METRES, shadowNormalOffsetFor } from "./shadow-bias.js";
-import { createRelief, type Cut } from "@echo/terrain";
+import { createRelief, groundUvWarp, type Cut } from "@echo/terrain";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
 import { isTwoSetGround, setSurfaceMetres } from "./materials.js";
@@ -438,6 +438,15 @@ export interface GroundGrid {
 /** The grid a manifest gets when it does not describe one. */
 export const DEFAULT_GROUND_GRID: GroundGrid = { size: 16, origin: [0, 0] };
 
+/**
+ * The uv displacement the clipmap draws with, applied here too.
+ *
+ * This path only draws with `?ground=slab`, where it exists to be compared
+ * against the clipmap. A comparison against a ground that is not displaced would
+ * be a comparison of two different surfaces, so both paths call the same
+ * function rather than each carrying its own copy of the constants.
+ */
+
 /** One part of the plateau: a PBR set and the world size its maps cover. */
 export interface GroundSurface {
   /** Which part of the plateau this is: named on the slab so a capture can
@@ -563,8 +572,12 @@ export const buildGround = (app: Application, parent: Entity, bounds: { x: numbe
           normals[at * 3] = -dx / length;
           normals[at * 3 + 1] = 1 / length;
           normals[at * 3 + 2] = -dz / length;
-          uvs[at * 2] = px;
-          uvs[at * 2 + 1] = pz;
+          // The tile is displaced, not resized: see groundUvWarp. Both
+          // components are functions of the world point, so two slabs that share
+          // an edge agree about the displacement along it.
+          const [warpU, warpV] = groundUvWarp(px, pz);
+          uvs[at * 2] = px + warpU;
+          uvs[at * 2 + 1] = pz + warpV;
           const tone = groundMacroTone(px, pz, camp);
           colours[at * 4] = tone.r;
           colours[at * 4 + 1] = tone.g;

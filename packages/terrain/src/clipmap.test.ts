@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { groundUvWarp } from "./clipmap.js";
 import { buildClipmap, clipmapStats, DEFAULT_CLIPMAP, levelLayout, type Rect } from "./clipmap.js";
 import { createRelief } from "./relief.js";
 import { createRipples, DEFAULT_RIPPLES } from "./ripples.js";
@@ -118,14 +119,55 @@ describe("clipmap", () => {
   });
 
   it("carries world-metre UVs, so the grain is continuous across levels", () => {
+    // World metres, not level-local ones: the uv is the world point, displaced by
+    // a field that is also a function of the world point. The identity alone was
+    // the assertion until the displacement existed; what matters - and what this
+    // has to keep saying - is that the uv depends on where a vertex is and not on
+    // which level drew it, because that is what makes the grain run across a
+    // level's edge instead of restarting at it.
     const levels = buildClipmap(options);
     for (const level of levels) {
       for (let i = 0; i < level.positions.length; i += 3) {
         const uvIndex = (i / 3) * 2;
-        expect(level.uvs[uvIndex]).toBeCloseTo(level.positions[i] as number, 5);
-        expect(level.uvs[uvIndex + 1]).toBeCloseTo(level.positions[i + 2] as number, 5);
+        const px = level.positions[i] as number;
+        const pz = level.positions[i + 2] as number;
+        const [warpU, warpV] = groundUvWarp(px, pz);
+        // Four decimals, not five: the uv is stored in a Float32Array and the
+        // expected value is computed in double, so at a hundred metres of world
+        // the buffer's own precision is the floor on this comparison.
+        expect(level.uvs[uvIndex]).toBeCloseTo(px + warpU, 4);
+        expect(level.uvs[uvIndex + 1]).toBeCloseTo(pz + warpV, 4);
       }
     }
+  });
+
+  it("gives the same uv to a point whichever level draws it", () => {
+    // The displaced uv has to be one function of the world point. If it were
+    // computed per level - from a level-local coordinate, or with a per-level
+    // offset - two levels would disagree along the edge they share and the grain
+    // would restart there, which is the seam this whole path exists to avoid.
+    const levels = buildClipmap(options);
+    const seen = new Map<string, readonly [number, number]>();
+    let shared = 0;
+    for (const level of levels) {
+      for (let i = 0; i < level.positions.length; i += 3) {
+        const px = level.positions[i] as number;
+        const pz = level.positions[i + 2] as number;
+        const uvIndex = (i / 3) * 2;
+        const key = `${px.toFixed(4)}|${pz.toFixed(4)}`;
+        const uv: readonly [number, number] = [level.uvs[uvIndex] as number, level.uvs[uvIndex + 1] as number];
+        const previous = seen.get(key);
+        if (previous === undefined) {
+          seen.set(key, uv);
+          continue;
+        }
+        expect(uv[0]).toBeCloseTo(previous[0], 5);
+        expect(uv[1]).toBeCloseTo(previous[1], 5);
+        shared += 1;
+      }
+    }
+    // A test that never finds a shared point proves nothing about agreement.
+    expect(shared).toBeGreaterThan(0);
   });
 
   it("puts a vertex every base cell at the viewer", () => {
