@@ -591,7 +591,7 @@ jobs:
     # by design, and an assert that then fails on frames nobody asked for is noise
     # that reads as a red job - the same shape that let a permanently-red Windows
     # job hide ten real failures behind it.
-    if: always() && inputs.only == '' && inputs.frame_flags != '1'
+    if: always() && inputs.only == '' && inputs.frame_flags != '1' && inputs.frame_series != '1'
     runs-on: ubuntu-latest
     # The asserts need the whole set, which now lives in three artifacts.
     timeout-minutes: 15
