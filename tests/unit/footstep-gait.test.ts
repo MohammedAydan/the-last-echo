@@ -69,9 +69,9 @@ describe("surfaces are not aliases of each other", () => {
 
 describe("the gait threshold matches the speeds the controller has", () => {
   it("calls a normal walk a walk and a jog a run", () => {
-    // SPEEDS: stand:walk 2.6 m/s, stand:jog 4.4 m/s, and stepNoise is speed/4.4.
-    const walkNoise = Math.min(1, 2.6 / 4.4);
-    const jogNoise = Math.min(1, 4.4 / 4.4);
+    // SPEEDS: stand:walk 1.5 m/s, stand:jog 3.6 m/s, and stepNoise is speed/3.6.
+    const walkNoise = Math.min(1, 1.5 / 3.6);
+    const jogNoise = Math.min(1, 3.6 / 3.6);
     expect(walkNoise).toBeLessThan(RUN_NOISE);
     expect(jogNoise).toBeGreaterThanOrEqual(RUN_NOISE);
   });

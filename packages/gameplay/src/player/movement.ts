@@ -23,9 +23,22 @@ export const GRAVITY = -18;
  */
 export const SLIDE_ACCELERATION = 14;
 
+/**
+ * How fast the player moves, in metres per second.
+ *
+ * These are matched to the walk and jog clips in `anim.adam.locomotion`, measured
+ * from the clips themselves: `Walk_Loop` covers 1.284 m of stride in 1.333 s
+ * (0.96 m/s) and `Jog_Fwd_Loop` 2.339 m in 0.933 s (2.51 m/s). The previous values
+ * were 2.6 and 4.4, which is 2.7x the walk clip's own speed - the feet slid that
+ * far on every step, and a walk at 2.6 m/s is a run with a walk's cadence.
+ *
+ * 1.5 m/s is 140 steps a minute and 3.6 m/s is 185, which are cadences people
+ * have. The rig scales each clip by `speed / clipSpeed`, clamped, so these two
+ * numbers and the clips stay in step with each other.
+ */
 export const SPEEDS: Readonly<Record<`${Stance}:${Gait}`, number>> = {
-  "stand:walk": 2.6,
-  "stand:jog": 4.4,
+  "stand:walk": 1.5,
+  "stand:jog": 3.6,
   "crouch:walk": 1.15,
   "crouch:jog": 1.6,
 };
@@ -165,9 +178,9 @@ export const stepCamera = (
   const crouched = stance === "crouch";
   // Amplitudes are the references' ranges, at the top of them for a jog and the
   // bottom for a walk: 1.5-3 cm of bob, and a sway a little under half of it.
-  const dip = crouched ? 0.012 : 0.015 + Math.min(1, speed / 4.4) * 0.008;
-  const sway = crouched ? 0.006 : 0.008 + Math.min(1, speed / 4.4) * 0.004;
-  const impact = crouched ? 0.006 : 0.009 + Math.min(1, speed / 4.4) * 0.004;
+  const dip = crouched ? 0.012 : 0.015 + Math.min(1, speed / SPEEDS["stand:jog"]) * 0.008;
+  const sway = crouched ? 0.006 : 0.008 + Math.min(1, speed / SPEEDS["stand:jog"]) * 0.004;
+  const impact = crouched ? 0.006 : 0.009 + Math.min(1, speed / SPEEDS["stand:jog"]) * 0.004;
   // Lowest at the plant, highest a third of the way through the step: the body
   // is still rising when the next foot reaches for the ground.
   const rise = Math.cos(phase * Math.PI * 2) * 0.5 + 0.5;
@@ -196,7 +209,7 @@ export const headBobOffset = (
 /**
  * Stride length for a speed, so the steps land at a cadence a body has.
  *
- * A 0.78 m stride at 2.6 m/s is 3.33 steps a second - 200 steps a minute, which is
+ * A 0.78 m stride at 2.6 m/s is 3.33 steps a second - 200 steps a minute, which was
  * a sprint's cadence at a walk's speed. Short fast steps under a body that barely
  * accelerates is most of what "no weight" means. These cadences are the ones a
  * person actually walks and runs at (about 115 and 175 steps a minute), so the
