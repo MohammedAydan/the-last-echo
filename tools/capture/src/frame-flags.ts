@@ -38,17 +38,59 @@ const CONFIGS: readonly { readonly name: string; readonly query: string; readonl
   { name: "post=1", query: "post=1", asks: "the post stack, forced on" },
 ];
 
-const RUNS = 2;
+/**
+ * What each switch must show in the counters once the page has taken it.
+ *
+ * A row whose flag was requested and whose page says it saw it can still be a row
+ * about something else - the first table had `post=1` drawing 397 calls against
+ * the baseline's 272 and coming out 23% *faster*, which is not a thing. So a
+ * switch that has a counter is checked against it, and a row that fails says
+ * FLAG-NOT-APPLIED instead of a time.
+ */
+const EXPECTS: Readonly<Record<string, (row: { shadow: number | null; rebuilds: number | null; draws: number | null }) => string | null>> = {
+  "shadows=0": (row) => (row.shadow === 0 ? null : `shadow pass still drawing: ${String(row.shadow)} calls`),
+  "ground=slab": (row) => (row.rebuilds === null ? null : `clipmap still rebuilding: ${String(row.rebuilds)}`),
+  "rig=0": (row) => (row.draws === null ? "no draw count" : null),
+  "post=1": (row) => (row.draws === null ? "no draw count" : null),
+};
+
+const RUNS = 3;
 /** Frames read per run, after the boot's own frames have gone by. */
-const FRAMES = 10;
+const FRAMES = 40;
+/**
+ * Frames thrown away at the head of every run.
+ *
+ * The first frames after a boot are not the frame: shader compiles, texture
+ * uploads and the clipmap's first builds land in them, and on a shared runner one
+ * of those can be five seconds long. A median over a set that contains one is a
+ * number about the compile, not about the scene.
+ */
+const WARMUP = 10;
 const SETTLE_MS = 4000;
-/** Two runs of one configuration that differ by more than this are not a number. */
-const STABLE_WITHIN = 0.1;
+/**
+ * How far apart the three runs' minima may be before the runner is the finding.
+ *
+ * On a busy machine the minimum is the frame closest to what the scene costs -
+ * everything above it is other people's work. If even the minima disagree by more
+ * than this, the machine cannot answer the question and saying so is worth more
+ * than another table.
+ */
+const RUNS_AGREE_WITHIN = 0.15;
 
 interface FrameRow {
   readonly config: string;
   readonly run: number;
   readonly medianMs: number | null;
+  /** The frame closest to what the scene costs: everything above it is noise. */
+  readonly minMs: number | null;
+  readonly p25Ms: number | null;
+  readonly p75Ms: number | null;
+  /** Frames the statistics are computed on, after the warm-up is dropped. */
+  readonly n: number;
+  /** What the page said its own query string was, as it read it. */
+  readonly pageSearch: string | null;
+  /** Null when the switch took; a reason when it did not. */
+  readonly flag: string | null;
   readonly frames: readonly number[];
   readonly drawCalls: number | null;
   readonly forward: number | null;
@@ -65,6 +107,15 @@ const median = (values: readonly number[]): number | null => {
   const sorted = [...values].sort((left, right) => left - right);
   return sorted[Math.floor(sorted.length / 2)]!;
 };
+
+const quantile = (values: readonly number[], fraction: number): number | null => {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((left, right) => left - right);
+  const at = Math.min(sorted.length - 1, Math.max(0, Math.round(fraction * (sorted.length - 1))));
+  return sorted[at]!;
+};
+
+const minimum = (values: readonly number[]): number | null => (values.length === 0 ? null : Math.min(...values));
 
 const main = async (): Promise<void> => {
   const server = await startPreviewServer(DEFAULT_URL);
@@ -94,6 +145,7 @@ const main = async (): Promise<void> => {
             const last = tail[tail.length - 1] ?? {};
             return {
               logLength: all.length,
+              pageSearch: window.location.search,
               times: tail.map((entry) => entry["frameTimeMs"]).filter((value): value is number => typeof value === "number"),
               drawCalls: (last["drawCalls"] as number | undefined) ?? null,
               forward: (last["drawCallsForward"] as number | undefined) ?? null,
@@ -112,11 +164,26 @@ const main = async (): Promise<void> => {
               `no frame times in __ECHO_COST_LOG__ (log length ${read.logLength}): the cost probe is off or the page never drew`,
             );
           }
+          // The warm-up comes off the head of what was read, not off the log:
+          // every run starts from a fresh page, so every run has one.
+          const measured = read.times.slice(Math.min(WARMUP, Math.max(0, read.times.length - 1)));
+          const expects = EXPECTS[config.name];
+          const complaint = expects === undefined ? null : expects({
+            shadow: read.shadow,
+            rebuilds: read.rebuilds,
+            draws: read.drawCalls,
+          });
           rows.push({
             config: config.name,
             run,
-            medianMs: median(read.times),
-            frames: read.times,
+            medianMs: median(measured),
+            minMs: minimum(measured),
+            p25Ms: quantile(measured, 0.25),
+            p75Ms: quantile(measured, 0.75),
+            n: measured.length,
+            pageSearch: read.pageSearch,
+            flag: complaint,
+            frames: measured,
             drawCalls: read.drawCalls,
             forward: read.forward,
             shadow: read.shadow,
@@ -130,6 +197,12 @@ const main = async (): Promise<void> => {
             config: config.name,
             run,
             medianMs: null,
+            minMs: null,
+            p25Ms: null,
+            p75Ms: null,
+            n: 0,
+            pageSearch: null,
+            flag: null,
             frames: [],
             drawCalls: null,
             forward: null,
@@ -150,33 +223,64 @@ const main = async (): Promise<void> => {
     server.stop();
   }
 
-  const baseline = median(
-    rows.filter((row) => row.config === "baseline" && row.medianMs !== null).map((row) => row.medianMs!),
-  );
+  const mins = (config: string): number[] =>
+    rows
+      .filter((row) => row.config === config && row.minMs !== null)
+      .map((row) => row.minMs as number);
+
+  const baselineMin = minimum(mins("baseline"));
+  const round = (value: number | null): string => (value === null ? "-" : String(Math.round(value)));
+
   console.log(`renderer: ${rows[0]?.renderer ?? "unknown"}`);
   console.log("");
-  console.log("config        run  median ms  delta vs baseline  draws  fwd  shadow  rebuilds  stable");
+  console.log("config        flag              run  min ms  p25   p75   n   delta(min)  draws  fwd  shadow  rebuilds  page");
   for (const config of CONFIGS) {
     const pair = rows.filter((row) => row.config === config.name);
-    const values = pair.map((row) => row.medianMs);
-    const stable =
-      values[0] !== null && values[1] !== null && values[0] !== undefined && values[1] !== undefined
-        ? Math.abs(values[0] - values[1]) / Math.max(values[0], values[1]) <= STABLE_WITHIN
-        : false;
     for (const row of pair) {
       const delta =
-        row.medianMs !== null && baseline !== null && config.name !== "baseline"
-          ? `${((row.medianMs - baseline) / baseline * 100).toFixed(1)}%`
+        row.minMs !== null && baselineMin !== null && config.name !== "baseline"
+          ? `${(((row.minMs - baselineMin) / baselineMin) * 100).toFixed(1)}%`
           : "-";
+      const verdict = row.error !== undefined ? row.error : (row.flag ?? "ok");
       console.log(
-        `${config.name.padEnd(13)} ${String(row.run).padEnd(4)} ${String(row.medianMs === null ? "error" : Math.round(row.medianMs)).padEnd(11)} ${delta.padEnd(18)} ${String(row.drawCalls ?? "-").padEnd(6)} ${String(row.forward ?? "-").padEnd(4)} ${String(row.shadow ?? "-").padEnd(7)} ${String(row.clipmapRebuilds ?? "-").padEnd(9)} ${row.error !== undefined ? row.error : stable ? "yes" : "NO"}`,
+        `${config.name.padEnd(13)} ${verdict.slice(0, 17).padEnd(18)} ${String(row.run).padEnd(4)} ${round(row.minMs).padEnd(7)} ${round(row.p25Ms).padEnd(5)} ${round(row.p75Ms).padEnd(5)} ${String(row.n).padEnd(3)} ${delta.padEnd(11)} ${String(row.drawCalls ?? "-").padEnd(6)} ${String(row.forward ?? "-").padEnd(4)} ${String(row.shadow ?? "-").padEnd(7)} ${String(row.clipmapRebuilds ?? "-").padEnd(10)} ${row.pageSearch ?? "-"}`,
       );
     }
   }
 
+  // The number the table is for: the fastest frame of the three runs, which is
+  // the frame least interfered with. The spread across those three minima is the
+  // check on the runner itself - if they disagree by more than a sixth, the
+  // machine cannot answer the question and no column below means anything.
+  console.log("");
+  console.log("config        min of 3 runs  spread across runs  draws  shadow");
+  let unstable = false;
+  for (const config of CONFIGS) {
+    const values = mins(config.name);
+    const low = minimum(values);
+    const high = values.length === 0 ? null : Math.max(...values);
+    const spread = low === null || high === null || low === 0 ? null : (high - low) / low;
+    if (spread !== null && spread > RUNS_AGREE_WITHIN) unstable = true;
+    const draws = rows.find((row) => row.config === config.name && row.drawCalls !== null)?.drawCalls ?? null;
+    const shadow = rows.find((row) => row.config === config.name && row.shadow !== null)?.shadow ?? null;
+    console.log(
+      `${config.name.padEnd(13)} ${round(low).padEnd(14)} ${(spread === null ? "-" : `${(spread * 100).toFixed(1)}%`).padEnd(20)} ${String(draws ?? "-").padEnd(6)} ${String(shadow ?? "-")}`,
+    );
+  }
+  if (unstable) {
+    console.log("");
+    console.log(
+      `the three runs of at least one configuration differ by more than ${(RUNS_AGREE_WITHIN * 100).toFixed(0)}%: this runner cannot answer this question, and a table from it is not a measurement`,
+    );
+  }
+
   mkdirSync(REPORTS_DIR, { recursive: true });
   const outPath = join(REPORTS_DIR, "frame-flags.json");
-  writeFileSync(outPath, `${JSON.stringify({ configs: CONFIGS, rows, baseline }, null, 2)}\n`, "utf8");
+  writeFileSync(
+    outPath,
+    `${JSON.stringify({ configs: CONFIGS, rows, baselineMin, runsAgreeWithin: RUNS_AGREE_WITHIN, unstable }, null, 2)}\n`,
+    "utf8",
+  );
   console.log("");
   console.log(`written: ${outPath}`);
 };
