@@ -413,6 +413,9 @@ export const makeMaterial = (surfaceMap: Surface | null, descriptor: MaterialDes
  */
 const GROUND_BAND_RATIO = 9;
 
+/** World metres one repeat of the macro field covers, whatever the tile is. */
+const MACRO_METRES = 3.2;
+
 export interface SurfaceMetresOptions {
   /**
    * Whether to write the nine-tile band sample into the detail slot. False for a
@@ -431,6 +434,12 @@ export const setSurfaceMetres = (material: StandardMaterial, tileMetres: number,
   material.diffuseMapOffset = new Vec2(0, 0);
   material.normalMapOffset = new Vec2(0, 0);
   material.normalDetailMapTiling = new Vec2(repeats * DETAIL_REPEATS, repeats * DETAIL_REPEATS);
+  // The macro band is a world size, not a fraction of the tile. Harmless on a
+  // material that carries no macro chunk: an unbound uniform reads zero and the
+  // chunk's own strength gate skips the fetch. At the plateau's 1.2 m tile this
+  // writes 0.375, which is exactly the constant it replaces - the frame cannot
+  // tell the difference, and that is the point of landing it on its own.
+  material.setParameter("uMacroScale", tileMetres / MACRO_METRES);
   // A second sample of the same colour, nine tiles wide. Overlay, not multiply, so
   // it varies the colour without moving its mean: the ground family's albedo is
   // anchored to a measured scan and a multiply would have darkened every surface by
@@ -490,6 +499,12 @@ uniform vec3 material_diffuse;
 // missing feature and a broken frame.
 uniform sampler2D uMacroField;
 uniform float uMacroStrength;
+// How far one repeat of the macro field covers, in tile uvs. The uv here is the
+// tiled one - 0..1 per ground tile - so a constant here is a fraction of a tile,
+// not a distance in metres: it was 0.375, which is 3.2 m only while the tile is
+// 1.2 m. setSurfaceMetres writes tileMetres / 3.2 so the band keeps its world
+// size whatever the tile is.
+uniform float uMacroScale;
 // The one fetch of the macro field, taken here because getAlbedo runs first in
 // the engine's front end; the normal and gloss chunks read the sample back.
 vec4 dMacroField = vec4(0.5, 0.5, 0.5, 0.5);
@@ -546,7 +561,7 @@ void getAlbedo() {
     // nothing in it varies at the scale a person reads as ground, and the tile
     // repeats every 1.2 m.
     if (uMacroStrength > 0.0) {
-        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.375;
+        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * uMacroScale;
         dMacroField = texture2DBias(uMacroField, macroUv, 0.0);
         dAlbedo *= mix(vec3(1.0), vec3(1.0) + macroTintOffsets(dMacroField), uMacroStrength);
     }
@@ -819,8 +834,9 @@ export const GROUND_MACRO_ENABLED = true;
 export const installGroundMacro = (app: Application, material: StandardMaterial): Texture | null => {
   if (!GROUND_MACRO_ENABLED) return null;
   const texture = groundMacroTexture(app);
-  // 3.2 m a repeat, expressed in the same world-metre uv the tile uses: the chunk
-  // multiplies the uv by 0.375, which is 1.2 / 3.2.
+  // 3.2 m a repeat, expressed in tile uvs: setSurfaceMetres writes tileMetres /
+  // 3.2 into uMacroScale, so the band keeps its world size when the tile changes.
+  // It used to be the constant 0.375, which is 3.2 m only at a 1.2 m tile.
   //
   // One texture for the tint, the gloss shift and the normal octave, because they
   // are one field: the albedo chunk samples it once and the other two read the
@@ -1087,6 +1103,12 @@ uniform vec3 material_diffuse;
 uniform sampler2D gravelAlbedo;
 uniform sampler2D uMacroField;
 uniform float uMacroStrength;
+// How far one repeat of the macro field covers, in tile uvs. The uv here is the
+// tiled one - 0..1 per ground tile - so a constant here is a fraction of a tile,
+// not a distance in metres: it was 0.375, which is 3.2 m only while the tile is
+// 1.2 m. setSurfaceMetres writes tileMetres / 3.2 so the band keeps its world
+// size whatever the tile is.
+uniform float uMacroScale;
 // The one fetch of the macro field, taken here because getAlbedo runs first in
 // the engine's front end; the normal and gloss chunks read the sample back.
 vec4 dMacroField = vec4(0.5, 0.5, 0.5, 0.5);
@@ -1155,7 +1177,7 @@ void getAlbedo() {
     // plateau does not use, and the drawn ground got the sheen and the normal
     // without the colour that was supposed to vary with them.
     if (uMacroStrength > 0.0) {
-        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * 0.375;
+        vec2 macroUv = vec2(-{STD_DIFFUSE_TEXTURE_UV}.y, {STD_DIFFUSE_TEXTURE_UV}.x) * uMacroScale;
         dMacroField = texture2DBias(uMacroField, macroUv, 0.0);
         dAlbedo *= mix(vec3(1.0), vec3(1.0) + macroTintOffsets(dMacroField), uMacroStrength);
     }
