@@ -1438,7 +1438,27 @@ export const buildScene = (
   // instead of 132. The frames the look was judged by were not the picture the
   // player sees.
   app.scene.exposure = SCENE_EXPOSURE;
-  const frame = cameraComponent === undefined || softwareRenderer ? null : new CameraFrame(app, cameraComponent);
+  // `?aart=N` draws the scene into a render target with N samples and no effects.
+  //
+  // The backbuffer is four samples or one and nothing in between: PlayCanvas sets
+  // `samples = backBufferAntialias ? 4 : 1` and caps at maxSamples 4, so a two-sample
+  // frame has to be an offscreen target. That makes this the switch that separates
+  // the sample count from the route: N = 1, 2 and 4 all take the same path, and the
+  // only thing that differs between them is how many samples the scene pays for.
+  const aaTarget = ((): number | null => {
+    const raw = new URLSearchParams(window.location.search).get("aart");
+    if (raw === null) return null;
+    const parsed = Number.parseInt(raw, 10);
+    return Number.isFinite(parsed) && parsed >= 1 && parsed <= 4 ? parsed : null;
+  })();
+  const frame = cameraComponent === undefined || (softwareRenderer && aaTarget === null) ? null : new CameraFrame(app, cameraComponent);
+  // What the scene pass is actually multisampled at, published so a switch that
+  // claims to change it can be checked instead of believed. The backbuffer and a
+  // render target have different counts, and a row that reads fast because the flag
+  // was ignored is the defect this number exists to catch.
+  (globalThis as { __ECHO_FRAME_SAMPLES__?: number }).__ECHO_FRAME_SAMPLES__ = frame === null
+    ? ((app.graphicsDevice as unknown as { samples?: number }).samples ?? 1)
+    : (aaTarget ?? frame.rendering.samples);
   let volumetricAir: ReturnType<typeof configureVolumetricAir> | null = null;
   if (frame !== null && cameraComponent !== undefined) {
     // The frame tonemaps in its own pass, so the camera hands it linear light.
@@ -1466,11 +1486,19 @@ export const buildScene = (
     frame.bloom.intensity = 0.05;
     frame.bloom.blurLevel = 8;
     frame.taa.enabled = true;
+    if (aaTarget !== null) {
+      // Same route, one variable: the sample count. The effects come off so the row
+      // is about multisampling and nothing else.
+      frame.rendering.samples = aaTarget;
+      frame.ssao.enabled = false;
+      frame.bloom.enabled = false;
+      frame.taa.enabled = false;
+    }
     // Air with the sun in it, and shafts from the lamp heads: opt-in, because
     // `AGENTS.md` forbids high-cost volumetrics as a default and the capture
     // checks that judge a frame run on a software rasteriser. `?fog=volumetric`.
     const volumetric = new URLSearchParams(window.location.search).get("fog") === "volumetric";
-    volumetricAir = volumetric && frame !== null
+    volumetricAir = volumetric && frame !== null && aaTarget === null
       ? configureVolumetricAir(app, frame, {
           light: lighting.sun.light ?? null,
           horizon: skyTextures?.horizon ?? null,

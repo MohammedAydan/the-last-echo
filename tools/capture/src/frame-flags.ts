@@ -81,6 +81,13 @@ const CONFIGS: readonly { readonly name: string; readonly query: string; readonl
   { name: "aa0+hide=camp", query: "aa=0&hide=camp", asks: "the camp" },
   { name: "aa0+hide=prop", query: "aa=0&hide=prop", asks: "the props" },
   { name: "aa0+hide=player-rig", query: "aa=0&hide=player-rig", asks: "the player rig" },
+  // The sample count on one route. The backbuffer is four samples or one and nothing
+  // between, so a two-sample frame has to be a render target - which is what these
+  // three are: the same offscreen path with the effects off, differing only in how
+  // many samples the scene pass pays for.
+  { name: "aart=1", query: "aart=1", asks: "the scene in a render target, one sample" },
+  { name: "aart=2", query: "aart=2", asks: "two samples on the same route" },
+  { name: "aart=4", query: "aart=4", asks: "four samples on the same route" },
 ];
 
 /**
@@ -101,6 +108,7 @@ interface RowFacts {
   readonly cameraActive: boolean | null;
   readonly hiddenMeshes: number | null;
   readonly samples: number | null;
+  readonly frameSamples: number | null;
 }
 
 const EXPECTS: Readonly<Record<string, (row: RowFacts) => string | null>> = {
@@ -118,6 +126,9 @@ const EXPECTS: Readonly<Record<string, (row: RowFacts) => string | null>> = {
   // A category that hid nothing is not a free category, it is a name that does not
   // exist in this build, and it has to say so rather than report a full frame.
   "aa=0": (row) => (row.samples === null ? "no sample count" : row.samples <= 1 ? null : `still multisampled: ${String(row.samples)} samples`),
+  "aart=1": (row) => (row.frameSamples === null ? "no frame sample count" : row.frameSamples === 1 ? null : `scene pass at ${String(row.frameSamples)} samples`),
+  "aart=2": (row) => (row.frameSamples === null ? "no frame sample count" : row.frameSamples === 2 ? null : `scene pass at ${String(row.frameSamples)} samples`),
+  "aart=4": (row) => (row.frameSamples === null ? "no frame sample count" : row.frameSamples === 4 ? null : `scene pass at ${String(row.frameSamples)} samples`),
   ...Object.fromEntries(
     [
       "hide=ground", "hide=sky", "hide=pyramid", "hide=dune", "hide=trench", "hide=camp", "hide=prop", "hide=player-rig",
@@ -213,6 +224,7 @@ interface FrameRow {
   readonly cameraActive: boolean | null;
   /** Multisample count the device reported, so `aa=0` can be checked. */
   readonly samples: number | null;
+  readonly frameSamples: number | null;
   /** Meshes `?hide=` switched off, and the entities it matched. */
   readonly hiddenMeshes: number | null;
   readonly hiddenEntities: number | null;
@@ -316,6 +328,7 @@ const main = async (): Promise<void> => {
               rebuildSeries: tail.map((entry) => (entry["clipmapRebuilds"] as number | null | undefined) ?? null),
               camera: (last["camera"] as string | undefined) ?? null,
               samples: (last["samples"] as number | null | undefined) ?? null,
+              frameSamples: (last["frameSamples"] as number | null | undefined) ?? null,
               hidden: (last["hidden"] as { patterns: string[]; entities: number; meshes: number } | null | undefined) ?? null,
               drawGroups: (last["drawGroups"] as Record<string, number> | null | undefined) ?? null,
               renderer: (window as unknown as { __ECHO_APP__?: { glRenderer?: string } }).__ECHO_APP__?.glRenderer ?? null,
@@ -355,6 +368,7 @@ const main = async (): Promise<void> => {
             cameraActive: rigFlag("cameraActive"),
             hiddenMeshes: read.hidden === null ? null : read.hidden.meshes,
             samples: read.samples,
+            frameSamples: read.frameSamples,
           });
           rows.push({
             config: config.name,
@@ -383,6 +397,7 @@ const main = async (): Promise<void> => {
             skinUpdates: rigNumber("skinUpdates"),
             cameraActive: rigFlag("cameraActive"),
             samples: read.samples,
+            frameSamples: read.frameSamples,
             hiddenMeshes: read.hidden === null ? null : read.hidden.meshes,
             hiddenEntities: read.hidden === null ? null : read.hidden.entities,
             drawGroups: read.drawGroups,
@@ -419,6 +434,7 @@ const main = async (): Promise<void> => {
             skinUpdates: null,
             cameraActive: null,
             samples: null,
+            frameSamples: null,
             hiddenMeshes: null,
             hiddenEntities: null,
             drawGroups: null,

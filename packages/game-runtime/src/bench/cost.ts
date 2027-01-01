@@ -187,6 +187,8 @@ export interface FrameCost {
    * ignored is the defect this whole table exists to avoid.
    */
   readonly samples: number | null;
+  /** Samples the scene pass itself renders at, which is what a switch changes. */
+  readonly frameSamples: number | null;
   /**
    * Whether the scene is growing, read every fiftieth frame.
    *
@@ -799,6 +801,7 @@ export const attachCostProbe = (app: {
       rigApi,
       hidden: (globalThis as { __ECHO_HIDDEN__?: { patterns: string[]; entities: number; meshes: number } }).__ECHO_HIDDEN__ ?? null,
       samples: (app.graphicsDevice as { samples?: number }).samples ?? null,
+      frameSamples: (globalThis as { __ECHO_FRAME_SAMPLES__?: number }).__ECHO_FRAME_SAMPLES__ ?? null,
       scene: frame % 50 === 0 || frame < 5 ? sceneGrowth(app, gameDtMs) : null,
       tiers,
       clipmapRebuilds: (scope as unknown as { __ECHO_CLIPMAP__?: { readonly rebuildCount: number } }).__ECHO_CLIPMAP__?.rebuildCount ?? null,
