@@ -78,7 +78,20 @@ if (process.argv.includes("--check")) {
     process.exit(1);
   }
   if (current !== body) {
-    console.error(`FAIL ${OUT} is stale. Run \`pnpm build:generated-bounds\` and commit it with the kit change.`);
+    // Say what differs. The check failed on windows-latest while passing on linux and
+    // "stale" alone does not distinguish a real kit change from a platform difference
+    // in the measurement, which is the only thing that can make the same source write
+    // two files.
+    const wasLines = current.split("\n");
+    const nowLines = body.split("\n");
+    for (let i = 0; i < Math.max(wasLines.length, nowLines.length); i += 1) {
+      if (wasLines[i] === nowLines[i]) continue;
+      console.error(`FAIL ${OUT} is stale at line ${i + 1}:`);
+      console.error(`  committed: ${wasLines[i] ?? "<end of file>"}`);
+      console.error(`  generated: ${nowLines[i] ?? "<end of file>"}`);
+      break;
+    }
+    console.error(`Run \`pnpm build:generated-bounds\` and commit it with the kit change.`);
     process.exit(1);
   }
   console.log(`generated bounds current: ${written.length} asset(s), ${BATCH.length} piece(s)`);
