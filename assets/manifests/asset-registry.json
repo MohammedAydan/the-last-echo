@@ -590,6 +590,56 @@
       }
     },
     {
+      "assetId": "char.adam.arms",
+      "kind": "char",
+      "status": "ready",
+      "runtimePath": "assets/runtime/char/adam_arms.glb",
+      "licenseRecordId": "QTN_UBC_ADAM_ARMS",
+      "sourcePath": "assets/source/quaternius_characters_export/Superhero_Male_FullBody.gltf",
+      "triangles": 7722,
+      "notes": "The same skin and skeleton as char.adam.body with only the arm-dominated triangles kept, for first person. Cut at build so both files share one rig and one clip set.",
+      "lods": [],
+      "bounds": [
+        1.8589,
+        0.2282,
+        0.2505
+      ],
+      "boundsCentre": [
+        0,
+        1.4488,
+        -0.0344
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/char/adam_arms.glb",
+        "sha256": "4119a56154a712f6eb410daf68e53bda6b41b37e8cedc382ec385684871755ee"
+      }
+    },
+    {
+      "assetId": "char.adam.body",
+      "kind": "char",
+      "status": "ready",
+      "runtimePath": "assets/runtime/char/adam_body.glb",
+      "licenseRecordId": "QTN_UBC_ADAM_BODY",
+      "sourcePath": "assets/source/quaternius_characters_export/Superhero_Male_FullBody.gltf",
+      "triangles": 22838,
+      "notes": "Adam: Quaternius Universal Base Characters (Superhero male, 65-joint skin) with the Male_Peasant outfit from Modular Character Outfits - Fantasy merged on the same skin; the outfit measured 65 joints, none missing, none extra, same order. Body, eyes and eyebrows are three meshes on one skin - not a bug, do not merge. Textures capped at 512; image URIs remapped at build.",
+      "lods": [],
+      "bounds": [
+        0.424,
+        1.8196,
+        0.337
+      ],
+      "boundsCentre": [
+        0,
+        0.9003,
+        -0.0059
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/char/adam_body.glb",
+        "sha256": "35bf8f2d7060826e0ce2609b59f4be85fb196af4eada2532cc7933f2cc95533b"
+      }
+    },
+    {
       "assetId": "audio.ambience.wind_desert_cc0",
       "kind": "audio",
       "status": "ready",
@@ -8895,6 +8945,31 @@
       "licenseRecordId": "PH_QWANTANI_LATE_AFTERNOON_SKYBOX",
       "sourcePath": "assets/source/derived_qwantani_late_afternoon_skybox/qwantani_late_afternoon_skybox.hdr",
       "notes": "Drawn copy of qwantani_late_afternoon_puresky. The light still comes from the untouched file, so the drawn sky and the sun are one sun."
+    },
+    {
+      "assetId": "anim.adam.locomotion",
+      "kind": "anim",
+      "status": "ready",
+      "runtimePath": "assets/runtime/char/adam_clips.glb",
+      "licenseRecordId": "QTN_UAL_CLIPS",
+      "sourcePath": "assets/source/quaternius_animation_library/Unreal-Godot/UAL1_Standard.glb",
+      "triangles": 0,
+      "notes": "Seven clips on the Adam skeleton, no mesh: Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Crouch_Idle_Loop, Crouch_Fwd_Loop, Interact, Farm_Harvest. Merged from UAL1 and UAL2 at build; both share the character's bone names, so no retargeting.",
+      "lods": [],
+      "bounds": [
+        0,
+        0,
+        0
+      ],
+      "boundsCentre": [
+        0,
+        0,
+        0
+      ],
+      "boundsFrom": {
+        "path": "assets/runtime/char/adam_clips.glb",
+        "sha256": "c63ab2803a0b0fc145470a91b6f2541f86978ae13f250d5717db6f58a7b853fd"
+      }
     }
   ],
   "ambienceProfiles": {

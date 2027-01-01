@@ -22,3 +22,6 @@ crates/*/pkg/
 # build input, not source: the bytes belong to the dependency.
 /packages/game-runtime/public/basis/
 /apps/desktop/public/basis/
+
+# Character source packs stay out of the repo: the built GLBs are committed.
+assets/source/quaternius_*/

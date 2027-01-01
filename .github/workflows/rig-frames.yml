@@ -1,0 +1,87 @@
+name: Rig frames
+
+# The rigged player is photographed where the player stands: one frame from the
+# eyes and one from behind. It cannot be done on a developer sandbox - the app
+# does not reach `ready` there under the software rasteriser - and a frame from CI
+# is one anyone can reproduce from the commit it names.
+#
+# The shot tool waits for the state graph to settle before it shoots. A frame
+# taken during the graph's transition shows a T-posed body that works perfectly,
+# which cost an afternoon once already.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "packages/game-runtime/src/visuals/player-rig.ts"
+      - "packages/game-runtime/src/player-runtime.ts"
+      - "assets/runtime/char/**"
+      - "tools/capture/src/rig-shot.ts"
+
+concurrency:
+  group: rig-frames-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  frame:
+    name: Frame — ${{ matrix.frame.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        frame:
+          # Third person, walking: the figure from behind, on the ground it stands on.
+          # `shadows=0` because the shadow pass is the most expensive thing under a
+          # software rasteriser, and a frame of the figure does not need the figure's
+          # shadow. If this is still slow the next levers are `aniso=1` and
+          # `skyint=0.5`: the frame has to show, not to be pretty.
+          - name: third-person
+            args: --only 3 --width 640 --height 360 --params shadows=0
+          # First person: what the player sees. The arms are off by design until a
+          # pose is authored for the view, so this frame is the view, not the hands.
+          - name: first-person
+            args: --only 2 --width 640 --height 360 --params shadows=0
+    env:
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      # `pnpm build` bakes the surface maps first: a tree without them boots by
+      # regenerating them, which costs the boot thirty-five seconds in silence.
+      - name: Production web build
+        run: pnpm build
+      - name: Shoot ${{ matrix.frame.name }}
+        run: |
+          set -euo pipefail
+          pnpm rig:shots -- ${{ matrix.frame.args }} 2>&1 | tee "reports/rig-${{ matrix.frame.name }}.txt"
+      - name: Assert the frame
+        run: |
+          set -eu
+          shot=$(ls reports/rig-*.png | head -1)
+          if [ ! -s "$shot" ]; then echo "::error::no frame written"; ls -la reports; exit 1; fi
+          # The settle check is the point: a run that never settled still writes a
+          # frame, and the log is where that is visible.
+          if ! grep -q "settle" "reports/rig-${{ matrix.frame.name }}.txt"; then
+            echo "::error::the shot tool did not report a settle"; cat "reports/rig-${{ matrix.frame.name }}.txt"; exit 1
+          fi
+          grep -E "settle|boot |wrote " "reports/rig-${{ matrix.frame.name }}.txt"
+          echo "frame: $shot ($(wc -c < "$shot") bytes)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rig-frame-${{ matrix.frame.name }}
+          path: |
+            reports/rig-*.png
+            reports/rig-${{ matrix.frame.name }}.txt
+          if-no-files-found: error

@@ -1,0 +1,16 @@
+import { launch } from "./browser.js";
+import { startPreviewServer } from "./server.js";
+import { DEFAULT_URL } from "./paths.js";
+const t0 = Date.now();
+const server = await startPreviewServer(DEFAULT_URL); void server;
+const { browser, page } = await launch({ width: 320, height: 180 });
+page.on("console", (m) => console.log("PAGE:", m.type(), m.text().slice(0, 240)));
+page.on("pageerror", (e) => console.log("PAGEERROR:", String(e).slice(0, 240)));
+await page.goto(`${DEFAULT_URL}?capture=1&level=test/TEST_COURSE.level.json`, { waitUntil: "domcontentloaded" });
+console.log("navigated", Date.now() - t0);
+await page.waitForTimeout(25000);
+console.log("state:", await page.evaluate(`JSON.stringify({ state: (window.__ECHO_APP__||{}).state, issues: ((window.__ECHO_APP__||{}).issues||[]).map(i => i.message || i.code) })`));
+console.log("env:", await page.evaluate(`JSON.stringify({ engine: typeof window.__ECHO_ENGINE__, app: typeof window.__ECHO_APP__, player: typeof window.__ECHO_PLAYER__, rig: typeof window.__ECHO_RIG__, scripts: document.querySelectorAll('script').length, canvas: !!document.querySelector('canvas') })`));
+console.log("boot:", await page.evaluate(`JSON.stringify(window.__ECHO_BOOT__ || null)`));
+console.log("phases:", await page.evaluate(`JSON.stringify(window.__ECHO_SCENE_PHASES__ || null)`));
+await browser.close();

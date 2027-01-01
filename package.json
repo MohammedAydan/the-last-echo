@@ -71,7 +71,9 @@
     "check:runtime-allowlist": "tsx tools/build/check-runtime-allowlist.ts",
     "ui:shots": "tsx tools/capture/src/ui-shots.ts",
     "ui:layout": "tsx tools/capture/src/layout-audit.ts",
-    "build:generated-bounds": "tsx tools/assets/src/build-generated-bounds.ts"
+    "build:generated-bounds": "tsx tools/assets/src/build-generated-bounds.ts",
+    "build:character": "tsx tools/assets/src/build-character.ts",
+    "rig:shots": "tsx tools/capture/src/rig-shot.ts"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
