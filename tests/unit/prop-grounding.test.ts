@@ -59,28 +59,22 @@ const TOLERANCE = 0.05;
 /**
  * How close the level comes to this threshold, measured on it.
  *
- * Eighty-two props stand on the ground once structures and stacks are excluded,
+ * Eighty-one props stand on the ground once structures and stacks are excluded,
  * and the numbers below are the gated gap, not the raw relief the footprint
  * spans. The two differ because `restUnder` drops any sample more than
  * FOOTPRINT_STEP above the centre: `rocks_02` passes with a gap of 2.46 cm over
  * ground that spans 18 cm across its own footprint, and `rocks_01` 10 cm. Read
  * the raw relief as the gate and the gate looks broken; read these and it is
- * 1.5 mm away from one piece.
+ * 3.6 mm away from one piece.
  *
- *   litter_stool_01 4.85 cm, ladder_02 4.64, chair_01 4.45, ladder_01 3.31,
- *   crate_period_01 3.09, chair_02 2.95, crate_02 2.62
+ *   ladder_02 4.64 cm, chair_01 4.62, litter_stool_01 3.89, chair_02 3.68,
+ *   ladder_01 3.31, crate_period_01 3.18
  *
- * Three are above 4.0 cm, three above 3.5 and five above 3.0, so a change to the
+ * Two are above 4.0 cm, four above 3.5 and six above 3.0, so a change to the
  * relief or to the ripples under the camp re-runs this measurement before it
  * lands. A piece that crosses is moved onto ground its own footprint can span.
  * The threshold is not widened: widening it hides the fault, moving the piece
  * fixes it.
- *
- * Measured after the geometry's own undulation moved from three fine trains
- * (0.72, 1.68, 1.03 m) to one at 5.9 m, which took the worst from 4.64 at
- * `ladder_02` to 4.85 at `litter_stool_01`: a longer wave bends the ground under
- * a footprint less, and the three leaders now sit where the ground was already
- * least level.
  */
 
 /**
