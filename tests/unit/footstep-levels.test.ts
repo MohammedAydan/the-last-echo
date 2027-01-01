@@ -11,6 +11,8 @@
  * is the thing under test.
  */
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { readFileSync, unlinkSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FOOTSTEP_SURFACES, type FootstepSurfaceName } from "@echo/shared-contracts";
@@ -32,7 +34,7 @@ const median = (values: readonly number[]): number => {
 
 /** RMS of a take, measured by decoding it to raw PCM and squaring. */
 const rmsDb = (path: string): number => {
-  const raw = "/tmp/footstep-levels.raw";
+  const raw = join(tmpdir(), "footstep-levels.raw");
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "s16le", raw]);
   const buffer = readFileSync(raw);
   unlinkSync(raw);
@@ -99,7 +101,7 @@ describe("footstep levels across surfaces", () => {
         if (path === undefined) continue;
         // Peak of the file, measured the same way, plus the corrections applied
         // in code, must stay below 0 dBFS or the take clips on the way out.
-        const raw = "/tmp/footstep-peak.raw";
+        const raw = join(tmpdir(), "footstep-peak.raw");
         execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "s16le", raw]);
         const buffer = readFileSync(raw);
         unlinkSync(raw);
