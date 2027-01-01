@@ -401,8 +401,23 @@ export const buildScene = (
   // albedo of 0.93 - chalk, or white paint - standing on sand at 0.21, a ratio
   // of 4.5 to 1 where the real ratio between bedded sandstone and dry sand is
   // about 0.8 to 1.
-  adoptMaps(materials.sand, materialOverrides.ground, trimFor("ground", 1));
-  adoptMaps(materials.sandBox, materialOverrides.ground, trimFor("ground", 1));
+  // 1.81, measured on the frame rather than derived, and the difference between
+  // those two things is the honest part of this number.
+  //
+  // The sand's albedo is 0.206 by the anchor table and a 19.16 degree sun puts
+  // 0.985 of irradiance on flat ground, so the arithmetic predicts a radiance of
+  // 0.203 and a pixel of 173. The frame measured 62.5 - a radiance of 0.0446 -
+  // and no shadow explains the gap: the ground read 62.5 with the shadow bias at
+  // 0.05 and 62.5 again at the derived 0.329, so the shadow term is not what
+  // took it. Until that 2.77x is explained, the trim is the one lever that moves
+  // the surface without moving the light, and 1.81 is what puts the measured
+  // pixel at 90: radiance 0.0446 -> 0.0807, trim 0.581 -> 1.050, albedo 0.206 ->
+  // 0.373, which is where dry sand actually sits in linear albedo.
+  //
+  // This is compensation, not a mechanism. If the missing light is ever found,
+  // this number has to come back down with it.
+  adoptMaps(materials.sand, materialOverrides.ground, trimFor("ground", 1.81));
+  adoptMaps(materials.sandBox, materialOverrides.ground, trimFor("ground", 1.81));
   adoptMaps(materials.sandCut, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.sandCutBox, materialOverrides.cut, trimFor("cut", 0.75));
   adoptMaps(materials.strata, materialOverrides.cut, trimFor("cut", 0.75));
