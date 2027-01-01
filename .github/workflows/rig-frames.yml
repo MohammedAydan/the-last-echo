@@ -45,6 +45,11 @@ jobs:
           # pose is authored for the view, so this frame is the view, not the hands.
           - name: first-person
             args: --only 2 --width 640 --height 360 --params shadows=0
+          # Two frames of the walk, one step apart, from the same page: the pair is
+          # what shows whether a foot lands where the ground is. One frame shows a
+          # pose, and a pose can be right in the air.
+          - name: walk-pair
+            args: --pair 1 --width 640 --height 360 --params shadows=0
     env:
       ECHO_CHROME_PATH: /usr/bin/google-chrome
     steps:
@@ -71,6 +76,8 @@ jobs:
           set -eu
           shot=$(ls reports/rig-*.png | head -1)
           if [ ! -s "$shot" ]; then echo "::error::no frame written"; ls -la reports; exit 1; fi
+          # A pair is two files: print both, so a run that wrote one of the two says so.
+          ls -l reports/rig-*.png
           # The settle check is the point: a run that never settled still writes a
           # frame, and the log is where that is visible.
           if ! grep -q "settle" "reports/rig-${{ matrix.frame.name }}.txt"; then

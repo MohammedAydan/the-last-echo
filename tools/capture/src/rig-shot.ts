@@ -83,13 +83,49 @@ try {
   };
 
   // Third person, walking: the figure from behind on the ground it stands on.
-  if (argument("only", "") !== "2") await shot(
+  const pairMode = argument("pair", "") === "1";
+  if (!pairMode && argument("only", "") !== "2") await shot(
     "03-third-walking",
     `(() => { const p = window.__ECHO_PLAYER__; p.setMode('third'); p.setView([0, 0, 6], 0, -6); p.setInput({ forward: true, jog: false }); })()`,
     "Walk",
   );
 
-  if (argument("only", "") === "2") {
+  if (pairMode) {
+    // Two frames of the walk, one step apart.
+    //
+    // A pair is the only way to see whether a foot lands where the ground is: one
+    // frame shows a pose, and a pose can be right in the air. The step is half the
+    // clip's cycle, read off the state graph's own progress rather than from a
+    // stopwatch, because the clip plays at the rate the body moves and a fixed wait
+    // is a wait for an unknown fraction of a step.
+    const readProgress = async (): Promise<number | null> => {
+      const raw = String(await page.evaluate(`JSON.stringify(window.__ECHO_RIG__ ? window.__ECHO_RIG__.debug() : null)`));
+      if (raw === "null") return null;
+      const parsed = JSON.parse(raw) as { progress: number | null };
+      return parsed.progress;
+    };
+    await page.evaluate(`(() => { const p = window.__ECHO_PLAYER__; p.setMode('third'); p.setView([0, 0, 6], 0, -6); p.setInput({ forward: true, jog: false }); })()`);
+    console.log(`settle walk-pair: ${await settle("Walk")}`);
+    const first = await readProgress();
+    const a = `${REPORTS_DIR}/rig-05-walk-step-a.png`;
+    await page.screenshot({ path: a });
+    console.log(`wrote ${a} at progress ${first === null ? "unknown" : first.toFixed(3)}`);
+    const target = first === null ? null : (first + 0.5) % 1;
+    let reached = false;
+    for (let attempt = 0; attempt < 120 && target !== null; attempt += 1) {
+      const now = await readProgress();
+      if (now !== null && Math.abs(now - target) < 0.03) {
+        reached = true;
+        break;
+      }
+      await page.waitForTimeout(50);
+    }
+    console.log(`step: from ${first?.toFixed(3) ?? "?"} to ${target?.toFixed(3) ?? "?"} reached=${String(reached)}`);
+    const b = `${REPORTS_DIR}/rig-06-walk-step-b.png`;
+    await page.screenshot({ path: b });
+    console.log(`wrote ${b} at progress ${(await readProgress())?.toFixed(3) ?? "unknown"}`);
+    console.log("pair done");
+  } else if (argument("only", "") === "2") {
     await shot(
       "01-first-person",
       `(() => { const p = window.__ECHO_PLAYER__; p.setMode('first'); p.setView([0, 0, 6], 0, -12); })()`,
