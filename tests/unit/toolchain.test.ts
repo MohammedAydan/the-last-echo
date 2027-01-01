@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { REPO_ROOT } from "../helpers/repo.js";
 
@@ -28,9 +28,18 @@ describe("toolchain pins", () => {
     }
   });
 
-  it("pins the same Rust version in CI", () => {
-    const workflow = read(".github/workflows/ci.yml");
-    expect(workflow).toContain(`dtolnay/rust-toolchain@${channel}`);
+  it("pins the same Rust version in every workflow that installs Rust", () => {
+    // Every workflow, not ci.yml by name. The Windows jobs moved to windows.yml
+    // and they are the ones that build Rust, so a guard that read one file by name
+    // would have gone on passing while guarding nothing.
+    const dir = ".github/workflows";
+    const files = readdirSync(resolve(REPO_ROOT, dir)).filter((name) => name.endsWith(".yml")).sort();
+    const installing = files.filter((name) => read(`${dir}/${name}`).includes("dtolnay/rust-toolchain"));
+    // A test that finds no workflow proves nothing about pinning.
+    expect(installing.length).toBeGreaterThan(0);
+    for (const name of installing) {
+      expect(read(`${dir}/${name}`), name).toContain(`dtolnay/rust-toolchain@${channel}`);
+    }
   });
 
   it("resolves every path dependency to a real crate", () => {
