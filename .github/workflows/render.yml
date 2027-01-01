@@ -30,7 +30,11 @@ on:
         type: string
         default: "900"
       frame_flags:
-        description: "Set to 1 to run the frame-flags table instead of any capture: five URL switches, two runs each, one page load per run."
+        description: "Set to 1 to run the frame-flags table instead of any capture: five URL switches, three runs each, one page load per run."
+        type: string
+        default: ""
+      frame_flags_configs:
+        description: "Optional: comma-separated configuration names to run instead of the whole table, e.g. `baseline,rigmat=basic`. Empty runs every configuration."
         type: string
         default: ""
       params:
@@ -721,7 +725,9 @@ jobs:
       - name: Production web build
         run: pnpm build
 
-      - name: Five configurations, two runs each
+      - name: The frame-flags table
+        env:
+          ECHO_FRAME_FLAGS_ONLY: ${{ inputs.frame_flags_configs }}
         run: |
           set -eu
           mkdir -p reports

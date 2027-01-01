@@ -36,6 +36,11 @@ const CONFIGS: readonly { readonly name: string; readonly query: string; readonl
   // force it on), so `post=0` would measure the baseline twice. This is the
   // switch that answers what the post stack costs when it is there.
   { name: "post=1", query: "post=1", asks: "the post stack, forced on" },
+  // The rig with a material that carries no map, no normal and no specular. Same
+  // meshes, same skin, same animation: a frame that returns to normal with this
+  // switch is paying for the rig's fragments, and one that stays slow is paying
+  // for its vertices.
+  { name: "rigmat=basic", query: "rigmat=basic", asks: "the rig's fragments against its vertices" },
 ];
 
 /**
@@ -53,6 +58,22 @@ const EXPECTS: Readonly<Record<string, (row: { shadow: number | null; rebuilds: 
   "rig=0": (row) => (row.draws === null ? "no draw count" : null),
   "post=1": (row) => (row.draws === null ? "no draw count" : null),
 };
+
+/**
+ * Which configurations to run, when a caller wants one question answered.
+ *
+ * The whole table is eighteen page loads and half an hour; a question like "is the
+ * rig paying for fragments or vertices" is two of them and twelve minutes. The
+ * names are the `name` fields above, comma separated, in `ECHO_FRAME_FLAGS_ONLY`.
+ */
+const ONLY = (process.env["ECHO_FRAME_FLAGS_ONLY"] ?? "")
+  .split(",")
+  .map((entry) => entry.trim())
+  .filter((entry) => entry !== "");
+const SELECTED = ONLY.length === 0 ? CONFIGS : CONFIGS.filter((config) => ONLY.includes(config.name));
+if (SELECTED.length === 0) {
+  throw new Error(`ECHO_FRAME_FLAGS_ONLY named no configuration: ${ONLY.join(", ")}`);
+}
 
 const RUNS = 3;
 /** Frames read per run, after the boot's own frames have gone by. */
@@ -96,6 +117,9 @@ interface FrameRow {
   readonly forward: number | null;
   readonly shadow: number | null;
   readonly clipmapRebuilds: number | null;
+  readonly rigTriangles: number | null;
+  readonly rigVertices: number | null;
+  readonly rigBones: number | null;
   readonly rebuildSeries: readonly (number | null)[];
   readonly camera: string | null;
   readonly renderer: string | null;
@@ -122,7 +146,7 @@ const main = async (): Promise<void> => {
   const { browser } = await launch({ width: 1600, height: 813 });
   const rows: FrameRow[] = [];
   try {
-    for (const config of CONFIGS) {
+    for (const config of SELECTED) {
       for (let run = 1; run <= RUNS; run += 1) {
         const page = await browser.newPage();
         const query = config.query === "" ? "?cost=1" : `?cost=1&${config.query}`;
@@ -163,6 +187,9 @@ const main = async (): Promise<void> => {
               forward: (last["drawCallsForward"] as number | undefined) ?? null,
               shadow: (last["drawCallsShadow"] as number | undefined) ?? null,
               rebuilds: (last["clipmapRebuilds"] as number | null | undefined) ?? null,
+              rigTriangles: (last["rigTriangles"] as number | null | undefined) ?? null,
+              rigVertices: (last["rigVertices"] as number | null | undefined) ?? null,
+              rigBones: (last["rigBones"] as number | null | undefined) ?? null,
               rebuildSeries: tail.map((entry) => (entry["clipmapRebuilds"] as number | null | undefined) ?? null),
               camera: (last["camera"] as string | undefined) ?? null,
               renderer: (window as unknown as { __ECHO_APP__?: { glRenderer?: string } }).__ECHO_APP__?.glRenderer ?? null,
@@ -200,6 +227,9 @@ const main = async (): Promise<void> => {
             forward: read.forward,
             shadow: read.shadow,
             clipmapRebuilds: read.rebuilds,
+            rigTriangles: read.rigTriangles,
+            rigVertices: read.rigVertices,
+            rigBones: read.rigBones,
             rebuildSeries: read.rebuildSeries,
             camera: read.camera,
             renderer: read.renderer,
@@ -220,6 +250,9 @@ const main = async (): Promise<void> => {
             forward: null,
             shadow: null,
             clipmapRebuilds: null,
+            rigTriangles: null,
+            rigVertices: null,
+            rigBones: null,
             rebuildSeries: [],
             camera: null,
             renderer: null,
@@ -245,8 +278,8 @@ const main = async (): Promise<void> => {
 
   console.log(`renderer: ${rows[0]?.renderer ?? "unknown"}`);
   console.log("");
-  console.log("config        flag              run  min ms  p25   p75   n   delta(min)  draws  fwd  shadow  rebuilds  page");
-  for (const config of CONFIGS) {
+  console.log("config        flag              run  min ms  p25   p75   n   delta(min)  draws  fwd  shadow  rebuilds  rigTri  rigVert  bones  page");
+  for (const config of SELECTED) {
     const pair = rows.filter((row) => row.config === config.name);
     for (const row of pair) {
       const delta =
@@ -255,7 +288,7 @@ const main = async (): Promise<void> => {
           : "-";
       const verdict = row.error !== undefined ? row.error : (row.flag ?? "ok");
       console.log(
-        `${config.name.padEnd(13)} ${verdict.slice(0, 17).padEnd(18)} ${String(row.run).padEnd(4)} ${round(row.minMs).padEnd(7)} ${round(row.p25Ms).padEnd(5)} ${round(row.p75Ms).padEnd(5)} ${String(row.n).padEnd(3)} ${delta.padEnd(11)} ${String(row.drawCalls ?? "-").padEnd(6)} ${String(row.forward ?? "-").padEnd(4)} ${String(row.shadow ?? "-").padEnd(7)} ${String(row.clipmapRebuilds ?? "-").padEnd(10)} ${row.pageSearch ?? "-"}`,
+        `${config.name.padEnd(13)} ${verdict.slice(0, 17).padEnd(18)} ${String(row.run).padEnd(4)} ${round(row.minMs).padEnd(7)} ${round(row.p25Ms).padEnd(5)} ${round(row.p75Ms).padEnd(5)} ${String(row.n).padEnd(3)} ${delta.padEnd(11)} ${String(row.drawCalls ?? "-").padEnd(6)} ${String(row.forward ?? "-").padEnd(4)} ${String(row.shadow ?? "-").padEnd(7)} ${String(row.clipmapRebuilds ?? "-").padEnd(10)} ${String(row.rigTriangles ?? "-").padEnd(7)} ${String(row.rigVertices ?? "-").padEnd(8)} ${String(row.rigBones ?? "-").padEnd(6)} ${row.pageSearch ?? "-"}`,
       );
     }
   }
@@ -267,7 +300,7 @@ const main = async (): Promise<void> => {
   console.log("");
   console.log("config        min of 3 runs  spread across runs  draws  shadow");
   let unstable = false;
-  for (const config of CONFIGS) {
+  for (const config of SELECTED) {
     const values = mins(config.name);
     const low = minimum(values);
     const high = values.length === 0 ? null : Math.max(...values);
@@ -290,7 +323,7 @@ const main = async (): Promise<void> => {
   const outPath = join(REPORTS_DIR, "frame-flags.json");
   writeFileSync(
     outPath,
-    `${JSON.stringify({ configs: CONFIGS, rows, baselineMin, runsAgreeWithin: RUNS_AGREE_WITHIN, unstable }, null, 2)}\n`,
+    `${JSON.stringify({ configs: SELECTED, rows, baselineMin, runsAgreeWithin: RUNS_AGREE_WITHIN, unstable }, null, 2)}\n`,
     "utf8",
   );
   console.log("");

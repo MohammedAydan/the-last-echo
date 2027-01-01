@@ -148,6 +148,20 @@ export interface FrameCost {
   /** Enabled triangles per scene group. */
   readonly trianglesByGroup: Record<string, number>;
   /**
+   * The player rig's own cost, counted apart from the scene.
+   *
+   * `?rig=0` came out twenty-three times faster than the same frame with the rig
+   * in it, which is not a number geometry explains: removing a character does not
+   * remove a second and a half from a frame. These three counters are what the
+   * claim has to rest on - how many triangles, how many vertices and how many
+   * bones the rig actually submits - so the next table says what the rig is made
+   * of instead of asking anyone to believe a delta.
+   */
+  readonly rigTriangles: number | null;
+  readonly rigVertices: number | null;
+  readonly rigBones: number | null;
+  readonly rigMeshes: number | null;
+  /**
    * How many drawn entities sit at each LOD tier, or null when nothing published
    * a tier map. Null is the honest value: a default of {0: frameCount} is a
    * frame count wearing a tier's name, and it survived in reports for a day.
@@ -458,6 +472,62 @@ const shadowCasterGroups = (root: { children?: readonly unknown[] }): Record<str
  * budget conversation can say "the rocks are 400k of it" instead of "the frame
  * is 800k".
  */
+/**
+ * What the player rig submits, counted on its own.
+ *
+ * Walks to the entity named `player-rig` and adds up its render components. Bones
+ * come from the skin instance: a rig with forty bones skins every vertex forty
+ * matrices' worth of influence, and on a software rasteriser that is a vertex
+ * shader cost that does not show up in a triangle count.
+ */
+const rigStats = (root: { children?: readonly unknown[] }): { triangles: number | null; vertices: number | null; bones: number | null; meshes: number | null } => {
+  interface SkinnedInstance {
+    visible?: boolean;
+    mesh?: {
+      primitive?: readonly { count: number }[];
+      vertexBuffer?: { numVertices?: number };
+    };
+    skinInstance?: { bones?: readonly unknown[] };
+  }
+  interface Node {
+    name?: string;
+    enabled?: boolean;
+    children?: Node[];
+    render?: { enabled?: boolean; visible?: boolean; meshInstances?: SkinnedInstance[] };
+  }
+  let found: Node | null = null;
+  const find = (node: Node): void => {
+    if (found !== null) return;
+    if (node.name === "player-rig") {
+      found = node;
+      return;
+    }
+    for (const child of node.children ?? []) find(child);
+  };
+  find(root as Node);
+  if (found === null) return { triangles: null, vertices: null, bones: null, meshes: null };
+  let triangles = 0;
+  let vertices = 0;
+  let bones = 0;
+  let meshes = 0;
+  const visit = (node: Node): void => {
+    if (node.enabled === false) return;
+    const render = node.render;
+    if (render !== undefined && render.enabled !== false && render.visible !== false) {
+      for (const instance of render.meshInstances ?? []) {
+        if (instance.visible === false) continue;
+        meshes += 1;
+        for (const primitive of instance.mesh?.primitive ?? []) triangles += Math.floor(primitive.count / 3);
+        vertices += instance.mesh?.vertexBuffer?.numVertices ?? 0;
+        bones = Math.max(bones, instance.skinInstance?.bones?.length ?? 0);
+      }
+    }
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(found);
+  return { triangles, vertices, bones, meshes };
+};
+
 const trianglesByGroup = (root: { children?: readonly unknown[] }): Record<string, number> => {
   const groups: Record<string, number> = {};
   interface Node {
@@ -550,6 +620,7 @@ export const attachCostProbe = (app: {
     const attribution = drawsByAsset(app.root);
     const fetched = fetchedAssetBytes();
     const textures = textureStats(app);
+    const rig = rigStats(app.root);
     const cost: FrameCost = {
       frame,
       atMs: Math.round(now),
@@ -585,6 +656,10 @@ export const attachCostProbe = (app: {
       })(),
       casterUnmeasured: (scope as unknown as { __ECHO_CASTER_UNMEASURED__?: string[] }).__ECHO_CASTER_UNMEASURED__ ?? [],
       trianglesByGroup: trianglesByGroup(app.root),
+      rigTriangles: rig.triangles,
+      rigVertices: rig.vertices,
+      rigBones: rig.bones,
+      rigMeshes: rig.meshes,
       tiers,
       clipmapRebuilds: (scope as unknown as { __ECHO_CLIPMAP__?: { readonly rebuildCount: number } }).__ECHO_CLIPMAP__?.rebuildCount ?? null,
       tierSwitches: (scope as unknown as { __ECHO_SWITCH_TIMES__?: readonly number[] }).__ECHO_SWITCH_TIMES__?.length ?? null,

@@ -33,7 +33,9 @@ import {
   ANIM_PARAMETER_INTEGER,
   ANIM_PARAMETER_TRIGGER,
   Asset,
+  Color,
   Entity,
+  StandardMaterial,
   type AnimComponent,
   type Application,
 } from "playcanvas";
@@ -480,6 +482,25 @@ export const createPlayerRig = (app: Application, parent: Entity, camera: Entity
       // above the file's own origin. To put that band a quarter metre below the eye
       // the offset has to carry the whole shoulder height, not a hand's width.
       arms.entity.setLocalPosition(0, -1.56, -0.55);
+      // `?rigmat=basic` draws the rig with a material that carries no texture, no
+      // normal map and no specular, and nothing else changes: same meshes, same
+      // skin, same animation. It exists to split one question in two. A frame that
+      // returns to normal with this switch is paying for the rig's fragments; a
+      // frame that stays slow is paying for its vertices, and those are two
+      // different repairs.
+      if (new URLSearchParams(window.location.search).get("rigmat") === "basic") {
+        const plain = new StandardMaterial();
+        plain.diffuse = new Color(0.8, 0.8, 0.8);
+        plain.useMetalness = false;
+        plain.specular = new Color(0, 0, 0);
+        plain.gloss = 0.1;
+        plain.update();
+        for (const entity of [body.entity, arms.entity]) {
+          entity.findComponents("render").forEach((render) => {
+            for (const instance of render.meshInstances) instance.material = plain;
+          });
+        }
+      }
       applyVisibility();
       loadState = "ok";
       return true;
