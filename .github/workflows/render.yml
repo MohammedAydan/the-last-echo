@@ -448,6 +448,10 @@ jobs:
 
   cost:
     name: Measure the frame cost
+    # Not on a probe dispatch. A frame-flags table and a frame series both boot the
+    # game themselves, and a hundred and twenty walking frames measured beside them
+    # is six minutes of runner answering a question nobody asked in that run.
+    if: inputs.frame_flags != '1' && inputs.frame_series != '1'
     runs-on: ubuntu-latest
     # Its own job, because it is its own work: a hundred and twenty walking
     # frames that measure something, beside a capture set that measures
