@@ -735,6 +735,15 @@ void getNormal() {
 #ifdef STD_NORMAL_TEXTURE
 	vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
 	normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
+	// The same tile again, a quarter turn and 2.7 times larger. The colour has
+	// carried this sample since the band was added (see TWO_SET_GROUND_ALBEDO);
+	// the relief did not, so the one grid the eye could lock was the relief's.
+	// 1.2 m and 3.24 m only line up every 10.8 m, which is above the band a
+	// person's eye is in at standing height.
+	vec2 reliefRotatedUv = vec2(-{STD_NORMAL_TEXTURE_UV}.y, {STD_NORMAL_TEXTURE_UV}.x) * 0.37037037;
+	vec3 reliefRotated = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, reliefRotatedUv, {STD_TEXTURE_BIAS}));
+	reliefRotated = mix(vec3(0.0, 0.0, 1.0), reliefRotated, material_bumpiness);
+	normalMap = blendNormals(normalMap, reliefRotated);
 	#ifdef STD_NORMALDETAIL_TEXTURE
 		vec3 normalDetailMap = {STD_NORMALDETAIL_TEXTURE_DECODE}(texture2DBias({STD_NORMALDETAIL_TEXTURE_NAME}, {STD_NORMALDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
 		normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness);
@@ -1058,6 +1067,15 @@ void getNormal() {
 #ifdef STD_NORMAL_TEXTURE
 	vec3 normalMap = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, {STD_NORMAL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
 	normalMap = mix(vec3(0.0, 0.0, 1.0), normalMap, material_bumpiness);
+	// The same tile again, a quarter turn and 2.7 times larger. The colour has
+	// carried this sample since the band was added (see TWO_SET_GROUND_ALBEDO);
+	// the relief did not, so the one grid the eye could lock was the relief's.
+	// 1.2 m and 3.24 m only line up every 10.8 m, which is above the band a
+	// person's eye is in at standing height.
+	vec2 reliefRotatedUv = vec2(-{STD_NORMAL_TEXTURE_UV}.y, {STD_NORMAL_TEXTURE_UV}.x) * 0.37037037;
+	vec3 reliefRotated = {STD_NORMAL_TEXTURE_DECODE}(texture2DBias({STD_NORMAL_TEXTURE_NAME}, reliefRotatedUv, {STD_TEXTURE_BIAS}));
+	reliefRotated = mix(vec3(0.0, 0.0, 1.0), reliefRotated, material_bumpiness);
+	normalMap = blendNormals(normalMap, reliefRotated);
 	#ifdef STD_NORMALDETAIL_TEXTURE
 		vec3 normalDetailMap = {STD_NORMALDETAIL_TEXTURE_DECODE}(texture2DBias({STD_NORMALDETAIL_TEXTURE_NAME}, {STD_NORMALDETAIL_TEXTURE_UV}, {STD_TEXTURE_BIAS}));
 		normalDetailMap = mix(vec3(0.0, 0.0, 1.0), normalDetailMap, material_normalDetailMapBumpiness);
@@ -1075,6 +1093,24 @@ void getNormal() {
 			max(normalMap.z * mix(1.0, gravelNormalMap.z, gravelWeight), 1e-3)
 		));
 	#endif
+	// The relief's macro octave, which this chunk did not have. The tile's own
+	// content stops at 0.4 m and the detail normal sits at 0.324 m, so on the
+	// plateau there was nothing in relief between 0.4 m and the far ground: the
+	// 1.2 m tile was the only grid, and a single clean grid is the pattern the eye
+	// locks first. Ten point eight metres, nine tiles, and turned 25 degrees off
+	// the tile's own ripple axis: a macro octave parallel to the ripples only
+	// re-states them nine times larger and the pair reads as one lattice.
+	if (uMacroStrength > 0.0) {
+		vec2 reliefMacroUv = vec2(
+			0.9063078 * {STD_NORMAL_TEXTURE_UV}.x - 0.4226183 * {STD_NORMAL_TEXTURE_UV}.y,
+			0.4226183 * {STD_NORMAL_TEXTURE_UV}.x + 0.9063078 * {STD_NORMAL_TEXTURE_UV}.y
+		) * 0.11111111;
+		vec4 macroRelief = texture2DBias(uMacroField, reliefMacroUv, 0.0);
+		vec3 macroNormal = vec3(macroRelief.g * 2.0 - 1.0, macroRelief.b * 2.0 - 1.0, 0.0);
+		macroNormal.z = sqrt(max(1.0 - dot(macroNormal.xy, macroNormal.xy), 0.0));
+		macroNormal = mix(vec3(0.0, 0.0, 1.0), macroNormal, 0.30);
+		normalMap = blendNormals(normalMap, macroNormal);
+	}
 	dNormalW = normalize(dTBN * normalMap);
 #else
 	dNormalW = dVertexNormalW;
