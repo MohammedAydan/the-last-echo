@@ -17,6 +17,22 @@ on:
         description: "Asset id of a sky to draw and light instead of the level's own, e.g. sky.morning.kiara_3_morning. Captures the spawn frame only, on this same build and camera, so two dispatches differ by the sky alone."
         type: string
         default: ""
+      only:
+        description: "Viewpoint numbers to shoot, comma separated, e.g. `6` or `19,20`. Empty runs the whole set in four parts. Each number becomes its own job."
+        type: string
+        default: ""
+      width:
+        description: "Frame width in pixels."
+        type: string
+        default: "1600"
+      height:
+        description: "Frame height in pixels."
+        type: string
+        default: "900"
+      params:
+        description: "Renderer switches for one frame, e.g. `rig=0`. Separate groups with `;` and every group becomes its own job in the SAME run, on the same commit and the same runner image - which is what makes two frames a comparison rather than two runs. Leave a group empty for the unmodified frame: `;rig=0` is one plain frame and one with the rig off."
+        type: string
+        default: ""
   pull_request:
     paths:
       - "packages/game-runtime/src/visuals/**"
@@ -31,6 +47,9 @@ concurrency:
 jobs:
   frames:
     name: Capture the level's viewpoints (${{ matrix.part }})
+    # `only` selects single frames in the `selected` job below; the whole set is
+    # twenty-eight shots and would be twenty-eight questions nobody asked.
+    if: inputs.only == ''
     runs-on: ubuntu-latest
     # Three passes in parallel, split by what a pass is, not by viewpoint
     # index. The cost of this job is twenty-eight `pnpm shots` invocations at
@@ -581,3 +600,73 @@ jobs:
             if [ ! -s "$frame" ]; then echo "missing: $frame"; exit 1; fi
             echo "$frame: $(wc -c < "$frame") bytes"
           done
+
+  # One viewpoint and one set of switches, per job. The matrix is what makes an
+  # A/B a comparison: both frames come from the same run, the same commit and the
+  # same runner image, which two dispatches can never guarantee.
+  plan:
+    name: Plan the selected frames
+    if: inputs.only != ''
+    runs-on: ubuntu-latest
+    outputs:
+      views: ${{ steps.split.outputs.views }}
+      groups: ${{ steps.split.outputs.groups }}
+    steps:
+      - id: split
+        env:
+          ONLY: ${{ inputs.only }}
+          PARAMS: ${{ inputs.params }}
+        run: |
+          set -eu
+          views=$(printf '%s' "$ONLY" | tr ',' '\n' | sed '/^$/d' | jq -R . | jq -sc .)
+          groups=$(printf '%s' "$PARAMS" | tr ';' '\n' | sed '/^$/d' | jq -R . | jq -sc .)
+          # An empty list is one unmodified frame, not no frame.
+          if [ "$groups" = "[]" ]; then groups='[""]'; fi
+          if [ "$views" = "[]" ]; then echo "::error::only is set but names no viewpoint"; exit 1; fi
+          echo "views=$views" >> "$GITHUB_OUTPUT"
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
+          echo "views $views groups $groups"
+
+  selected:
+    name: Frame — ${{ matrix.view }} ${{ matrix.group }}
+    needs: plan
+    if: inputs.only != ''
+    runs-on: ubuntu-latest
+    # A frame that hangs holds the slot for everyone else.
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        view: ${{ fromJSON(needs.plan.outputs.views) }}
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    env:
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Shoot
+        env:
+          VIEW: ${{ matrix.view }}
+          GROUP: ${{ matrix.group }}
+          WIDTH: ${{ inputs.width }}
+          HEIGHT: ${{ inputs.height }}
+        run: |
+          set -eu
+          suffix=$(printf '%s' "$GROUP" | tr -c 'a-zA-Z0-9' '-' | sed 's/-*$//')
+          if [ -n "$suffix" ]; then prefix="sel-$VIEW-$suffix"; else prefix="sel-$VIEW"; fi
+          echo "shooting viewpoint $VIEW at ${WIDTH}x${HEIGHT} with '$GROUP' -> $prefix"
+          pnpm shots -- --from "$VIEW" --to "$VIEW" --width "$WIDTH" --height "$HEIGHT" --query "$GROUP" --prefix "$prefix" 2>&1 | tee "reports/capture-$prefix.txt"
+      # The frame is the artefact, so it is uploaded even when the step above
+      # failed: a missing picture with no file to look at is the one outcome
+      # that teaches nothing.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selected-${{ matrix.view }}-${{ strategy.job-index }}
+          path: |
+            reports/*.png
+            reports/*.txt

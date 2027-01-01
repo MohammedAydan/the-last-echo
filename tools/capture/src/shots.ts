@@ -549,7 +549,46 @@ const main = async (): Promise<void> => {
       console.error(`pose ${viewpoint.name}: ${JSON.stringify(pose)}`);
       await page.waitForTimeout(600);
       const path = resolve(REPORTS_DIR, `${prefix}-${viewpoint.name}.png`);
-      await page.screenshot({ path });
+      // Freeze, capture, resume.
+      //
+      // This is a workaround for a capture wall, NOT a rendering choice: a
+      // software rasteriser is saturated by the render loop and will not hand
+      // the compositor a frame while it is drawing, so the screenshot times out
+      // with the scene perfectly fine. The frame captured is the last one the
+      // loop presented, which is the posed frame. Do not copy this into a real
+      // capture path: a capture that returns by changing what is rendered is a
+      // lie, and this one changes only when it is drawn, not what.
+      //
+      // a 30 s screenshot timeout against a frame that takes 47 s is a race, not
+      // a hang. The viewpoint before this one finished in 47 s on the same page
+      // and this one was reported as a hang, and the difference was that the
+      // timeout here was the Playwright default while the pose that costs the
+      // most was the one that lost the race.
+      // A guard that passes in silence when the condition is unmet is not a
+      // guard, it is a cover. If the engine is not on the page the freeze does
+      // nothing, the screenshot falls back to racing the render loop, and a
+      // frame that arrives anyway would be read as proof the fix works.
+      const froze = await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        if (engine === undefined) return false;
+        engine.autoRender = false;
+        // One more frame, of the pose that was just set: freezing without this
+        // captures whatever was on screen before the view changed.
+        engine.renderNextFrame = true;
+        return true;
+      });
+      if (!froze) {
+        console.error(
+          "capture: __ECHO_ENGINE__ not found - freeze skipped, the screenshot is racing the render loop and may time out",
+        );
+      }
+      await page.waitForTimeout(400);
+      await page.screenshot({ path, timeout: 180_000 });
+      await page.evaluate(() => {
+        const engine = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
+        if (engine !== undefined)
+          engine.autoRender = true;
+      });
       if (pixels.length > 0) {
         const shortlist = await page.evaluate((points: { x: number; y: number }[]) => {
           const app = (window as unknown as Record<string, any>)["__ECHO_ENGINE__"];
