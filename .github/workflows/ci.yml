@@ -172,6 +172,14 @@ jobs:
       - name: Install ffmpeg
         run: choco install ffmpeg --no-progress -y
 
+      # The build bakes the surface textures into KTX2 and removes the PNGs they
+      # came from, and check:runtime-allowlist reads what is on disk. Without the
+      # build, the thirty-seven committed PNGs are still there and every one of
+      # them is reported as a file that ships by accident - which is why this job
+      # has failed on that step for as long as it has existed.
+      - name: Production web build
+        run: pnpm build
+
       - name: Verify
         run: pnpm verify
 
