@@ -48,6 +48,7 @@
     "cost": "tsx tools/capture/src/cost.ts",
     "frame-flags": "tsx tools/capture/src/frame-flags.ts",
     "frame-series": "tsx tools/capture/src/frame-series.ts",
+    "overdraw-levels": "tsx tools/capture/src/overdraw-levels.ts",
     "audio:vet": "tsx tools/audio/src/vet-audio.ts",
     "audio:probe": "tsx tools/capture/src/audio-level-probe.ts",
     "music:check": "tsx tools/capture/src/music-check.ts",

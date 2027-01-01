@@ -41,6 +41,10 @@ on:
         description: "Optional: runs per configuration for the frame-flags table. Empty is three; a bisect over eight categories asks for two so it fits in the job's forty minutes."
         type: string
         default: ""
+      overdraw_levels:
+        description: "Set to 1 to run the overdraw table grouped by clipmap level: one page, the rasteriser, and the pixels each ground level covers."
+        type: string
+        default: ""
       frame_series:
         description: "Set to 1 to run the frame series instead of any capture: one page per configuration, every frame from boot to the end of the ring, with the counters that say whether the scene is growing."
         type: string
@@ -69,7 +73,7 @@ jobs:
     name: Capture the level's viewpoints (${{ matrix.part }})
     # `only` selects single frames in the `selected` job below; the whole set is
     # twenty-eight shots and would be twenty-eight questions nobody asked.
-    if: inputs.only == '' && inputs.frame_flags != '1' && inputs.frame_series != '1'
+    if: inputs.only == '' && inputs.frame_flags != '1' && inputs.frame_series != '1' && inputs.overdraw_levels != '1'
     runs-on: ubuntu-latest
     # Three passes in parallel, split by what a pass is, not by viewpoint
     # index. The cost of this job is twenty-eight `pnpm shots` invocations at
@@ -455,7 +459,7 @@ jobs:
     # Not on a probe dispatch. A frame-flags table and a frame series both boot the
     # game themselves, and a hundred and twenty walking frames measured beside them
     # is six minutes of runner answering a question nobody asked in that run.
-    if: inputs.frame_flags != '1' && inputs.frame_series != '1'
+    if: inputs.frame_flags != '1' && inputs.frame_series != '1' && inputs.overdraw_levels != '1'
     runs-on: ubuntu-latest
     # Its own job, because it is its own work: a hundred and twenty walking
     # frames that measure something, beside a capture set that measures
@@ -595,7 +599,7 @@ jobs:
     # by design, and an assert that then fails on frames nobody asked for is noise
     # that reads as a red job - the same shape that let a permanently-red Windows
     # job hide ten real failures behind it.
-    if: always() && inputs.only == '' && inputs.frame_flags != '1' && inputs.frame_series != '1'
+    if: always() && inputs.only == '' && inputs.frame_flags != '1' && inputs.frame_series != '1' && inputs.overdraw_levels != '1'
     runs-on: ubuntu-latest
     # The asserts need the whole set, which now lives in three artifacts.
     timeout-minutes: 15
@@ -634,7 +638,7 @@ jobs:
   # same runner image, which two dispatches can never guarantee.
   plan:
     name: Plan the selected frames
-    if: inputs.only != '' && inputs.frame_flags != '1' && inputs.frame_series != '1'
+    if: inputs.only != '' && inputs.frame_flags != '1' && inputs.frame_series != '1' && inputs.overdraw_levels != '1'
     runs-on: ubuntu-latest
     outputs:
       views: ${{ steps.split.outputs.views }}
@@ -658,7 +662,7 @@ jobs:
   selected:
     name: Frame — ${{ matrix.view }} ${{ matrix.group }}
     needs: plan
-    if: inputs.only != '' && inputs.frame_series != '1'
+    if: inputs.only != '' && inputs.frame_series != '1' && inputs.overdraw_levels != '1'
     runs-on: ubuntu-latest
     # A frame that hangs holds the slot for everyone else.
     timeout-minutes: 25
@@ -804,3 +808,44 @@ jobs:
         with:
           name: frame-series
           path: reports/frame-series.*
+
+  # The ground, level by level, in the pixels each level covers.
+  #
+  # Hiding the ground takes the frame from 865 ms to 249 ms: seventy-one percent of
+  # what is left after multisampling is twenty-six mesh instances of clipmap. Whether
+  # that is overdraw the geometry asks for or a level drawing a square where it should
+  # draw a ring is a question about pixels, and the rasteriser that answers it is
+  # already in the page behind `?overdraw=1`.
+  #
+  # Dispatch only, and never on a pull request: instrumentation, not a check.
+  overdraw-levels:
+    name: Overdraw by ground level
+    if: inputs.overdraw_levels == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: Production web build
+        run: pnpm build
+      - name: The overdraw table, by level
+        run: |
+          set -eu
+          mkdir -p reports
+          pnpm overdraw-levels 2>&1 | tee reports/overdraw-levels.txt
+      - name: Upload the table
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: overdraw-levels
+          path: reports/overdraw-levels.*
