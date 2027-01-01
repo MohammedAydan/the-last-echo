@@ -8,6 +8,7 @@
 // FOG_EXP2 is gone with the fog itself: the air is solved in `atmosphere.ts`
 // from the sky's own horizon band, and this file no longer sets it.
 import { BLEND_ADDITIVE, Color, Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
+import { SHADOW_MAP_SIZE, SHADOW_TEXEL_METRES, shadowNormalOffsetFor } from "./shadow-bias.js";
 import { createRelief, type Cut } from "@echo/terrain";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
@@ -40,6 +41,7 @@ export const SUN_ELEVATION_DEG = 22;
  * show. The two numbers are one number, so they are one constant.
  */
 export const SUN_SHADOW_DISTANCE = 32;
+
 // The haze takes the dust colour measured from aarfontein_sunrise one degree
 // above the horizon on the anti-sun side, #c4a898, converted to linear because
 // that is the space the fog and the clear colour are applied in. The sun side
@@ -284,6 +286,10 @@ export const buildLighting = (app: Application, parent: Entity, sunAngles: SunAn
     // say "22 because nobody told me" rather than "22, measured".
     defaultElevationDeg: SUN_ANGLES.elevationDeg,
     aimedFromSky: sunAngles !== SUN_ANGLES,
+    // The shadow lookup's offset is derived from the sun, so a frame can read
+    // what it got and check it against the texel it has to clear.
+    shadowTexelMetres: SHADOW_TEXEL_METRES,
+    normalOffsetBias: shadowNormalOffsetFor(sunAngles.elevationDeg),
   };
 
   const sun = new Entity("sun-light");
@@ -312,7 +318,7 @@ export const buildLighting = (app: Application, parent: Entity, sunAngles: SunAn
     intensity: sunIntensity,
     castShadows: !shadowsOff,
     shadowDistance: SUN_SHADOW_DISTANCE,
-    shadowResolution: 2048,
+    shadowResolution: SHADOW_MAP_SIZE,
     shadowType: SHADOW_PCF3,
     // Neither unit here is a distance along the ground, and the earlier note in
     // this spot was wrong about both. For a directional light the engine applies
@@ -324,7 +330,7 @@ export const buildLighting = (app: Application, parent: Entity, sunAngles: SunAn
     // `normal * shadowParams.y`, so 0.05 is five centimetres along the surface
     // normal, which at a 3.75 cm texel is 1.33 texels.
     shadowBias: 0.2,
-    normalOffsetBias: 0.05,
+    normalOffsetBias: shadowNormalOffsetFor(sunAngles.elevationDeg),
   });
   // PlayCanvas aims a directional light along its node's -Y, not its -Z: the
   // renderer takes the world matrix's Y column and negates it
