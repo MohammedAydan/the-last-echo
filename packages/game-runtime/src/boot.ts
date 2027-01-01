@@ -493,15 +493,13 @@ const isUsableSky = (texture: Texture | null | undefined): texture is Texture =>
  */
 const decodeSkyFileAsFallback = async (url: string, device: unknown): Promise<Texture | null> => {
   try {
-    const response = await fetch(url);
-    if (!response.ok) return null;
-    const parsed = parseRadianceRgbe(new Uint8Array(await response.arrayBuffer()));
+    const parsed = await readSkyFile(url);
     if (parsed === null) return null;
     const texture = new Texture(device as never, {
       name: "sky-from-file",
       width: parsed.width,
       height: parsed.height,
-      levels: [parsed.rgbe],
+      levels: [parsed.bytes],
       format: PIXELFORMAT_RGBA8,
       type: TEXTURETYPE_RGBE,
       srgb: false,
@@ -518,15 +516,106 @@ const decodeSkyFileAsFallback = async (url: string, device: unknown): Promise<Te
   }
 };
 
-const preExposedSky = (source: Texture, device: unknown): { texture: Texture; exposure: number; bytes: Uint8Array; width: number; height: number } => {
-  const level = source.lock() as unknown;
-  if (!(level instanceof Uint8Array) || level.length < 4) {
+/**
+ * The Radiance bytes behind a sky texture, read once per URL.
+ *
+ * The sky used to take its pixels from `Texture.lock()`, which made the whole
+ * drawn-sky path - the fold, the grade, the cirrus, the baked disc and the
+ * clamp - depend on two things that are not guarantees: that the texture's CPU
+ * copy is still resident after `smoothSky` uploads it with mipmaps, and that the
+ * texture is RGBA8. `lock()` never returns nothing - it allocates a zero-filled
+ * level when the data is gone - so a texture that lost its copy reads as a sky
+ * of zeros, and a float texture fails the `Uint8Array` guard and reads as an
+ * empty one. Both arrived as "the drawn sky is not drawn".
+ *
+ * The file is the source of truth for the file, so it is read from the file.
+ * One fetch per URL, shared by both skies and by the fallback decoder.
+ */
+const skyFileCache = new Map<string, Promise<{ bytes: Uint8Array; width: number; height: number; maxExponent: number } | null>>();
+
+const readSkyFile = (url: string): Promise<{ bytes: Uint8Array; width: number; height: number; maxExponent: number } | null> => {
+  const cached = skyFileCache.get(url);
+  if (cached !== undefined) return cached;
+  const pending = (async () => {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return null;
+      const parsed = parseRadianceRgbe(new Uint8Array(await response.arrayBuffer()));
+      if (parsed === null) return null;
+      let maxExponent = 0;
+      for (let index = 3; index < parsed.rgbe.length; index += 4) {
+        const exponent = parsed.rgbe[index] as number;
+        if (exponent > maxExponent) maxExponent = exponent;
+      }
+      return { bytes: parsed.rgbe, width: parsed.width, height: parsed.height, maxExponent };
+    } catch {
+      return null;
+    }
+  })();
+  skyFileCache.set(url, pending);
+  return pending;
+};
+
+const preExposedSky = async (
+  source: Texture,
+  url: string | null,
+  device: unknown,
+): Promise<{ texture: Texture; exposure: number; bytes: Uint8Array; width: number; height: number }> => {
+  // What the texture's own CPU copy says, recorded and not used. It is the
+  // answer to "which of the two faults was it" - a level that is absent reads
+  // as zeros here, a level of the wrong type reads as its own type name - and
+  // the next capture can tell the two apart from the probe alone.
+  let lockedType = "not read";
+  let lockedLength = -1;
+  let lockedMaxExponent = -1;
+  try {
+    const level = source.lock() as unknown;
+    if (level instanceof Uint8Array) {
+      lockedType = "Uint8Array";
+      lockedLength = level.length;
+      for (let index = 3; index < level.length; index += 4) {
+        const exponent = level[index] as number;
+        if (exponent > lockedMaxExponent) lockedMaxExponent = exponent;
+      }
+    } else {
+      lockedType = Object.prototype.toString.call(level);
+      lockedLength = (level as { length?: number }).length ?? -1;
+    }
     source.unlock();
-    return { texture: source, exposure: 1, bytes: new Uint8Array(0), width: source.width, height: source.height };
+  } catch (error) {
+    lockedType = `threw ${String(error)}`;
   }
-  const copy = new Uint8Array(level.length);
-  copy.set(level);
-  source.unlock();
+  const fromFile = url === null ? null : await readSkyFile(url);
+  const width = source.width;
+  const height = source.height;
+  let copy: Uint8Array | null = null;
+  let source0 = "texture";
+  if (fromFile !== null && fromFile.width === width && fromFile.height === height) {
+    copy = new Uint8Array(fromFile.bytes);
+    source0 = "file";
+  } else if (lockedType === "Uint8Array" && lockedLength === width * height * 4) {
+    // The file was unreachable or did not match the texture; the old path
+    // still works when the texture kept its copy, so it is kept, loudly.
+    const level = source.lock() as Uint8Array;
+    copy = new Uint8Array(level);
+    source.unlock();
+    console.warn(`sky: could not read ${String(url)}; took the texture's own copy instead (${String(lockedLength)} bytes)`);
+  }
+  if (copy === null) {
+    console.warn(`sky: no pixels for ${String(url)} - the file answered nothing usable and the texture has ${lockedType} of ${String(lockedLength)} bytes`);
+    return { texture: source, exposure: 1, bytes: new Uint8Array(0), width, height };
+  }
+  (globalThis as { __ECHO_SKY_BYTES__?: unknown }).__ECHO_SKY_BYTES__ = {
+    url,
+    source: source0,
+    width,
+    height,
+    bytes: copy.length,
+    lockedType,
+    lockedLength,
+    lockedMaxExponent,
+    fileMaxExponent: fromFile?.maxExponent ?? null,
+  };
   let maxExponent = 0;
   for (let i = 3; i < copy.length; i += 4) {
     const exponent = copy[i] as number;
@@ -577,8 +666,8 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
   }
   const texture = new Texture(device as never, {
     name: "sky-equirect-pre-exposed",
-    width: source.width,
-    height: source.height,
+    width,
+    height,
     levels: [copy],
     format: PIXELFORMAT_RGBA8,
     type: TEXTURETYPE_RGBE,
@@ -596,7 +685,7 @@ const preExposedSky = (source: Texture, device: unknown): { texture: Texture; ex
     magFilter: FILTER_LINEAR,
   });
   texture.upload();
-  return { texture, exposure: 2 ** shift, bytes: copy, width: source.width, height: source.height };
+  return { texture, exposure: 2 ** shift, bytes: copy, width, height };
 };
 
 /**
@@ -756,10 +845,10 @@ const loadSkyTextures = async (
   // environment sample by `skyboxIntensity` too (`processEnvironment` is shared
   // by the skybox and the image-based lighting), so the two have to sit on the
   // same scale or the world is lit 1024 times too hard.
-  const pre = preExposedSky(equirect, app.graphicsDevice);
+  const pre = await preExposedSky(equirect, requireFile(resolved.value).url, app.graphicsDevice);
   // The skybox may be a different file from the one that lights the scene; it
   // gets the same exposure trim so the two agree on scale.
-  const skyboxPre = skyboxSource === equirect ? pre : preExposedSky(skyboxSource, app.graphicsDevice);
+  const skyboxPre = skyboxSource === equirect ? pre : await preExposedSky(skyboxSource, skyboxUrl, app.graphicsDevice);
   // The drawn sky is baked into an 8-bit cubemap, so anything above 1.0 in the
   // file becomes a flat plateau: measured, this file's horizon band peaks at
   // 8.3, which is why its glow arrives with no falloff at all. Folded in before
