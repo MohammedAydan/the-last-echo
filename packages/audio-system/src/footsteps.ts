@@ -29,6 +29,50 @@ export const footstepEventId = (surface: SurfaceType): AudioEventId => `audio.st
 export const RUN_NOISE = 0.75;
 
 /**
+ * What the ground under the foot does to the step, and how much of it.
+ *
+ * A surface name says what the ground is made of. This is the other half: what
+ * it did under this foot. Wind ripples on the plateau are a metre-wide wave field
+ * about 1.45 cm high, so one foot lands on a crest and the next in a trough, and
+ * the two are the same sand and a different step.
+ *
+ * The reference is that amplitude: a foot that lands GROUND_DROP_REFERENCE_M
+ * below the last one is a foot that went into a trough, and the scale is CHOSEN
+ * from it. A step into loose sand gives a little: it is louder and duller, and a
+ * step onto a crest is drier and brighter. Both are small by design - this is a
+ * texture on the surface, not a second surface.
+ */
+export const GROUND_DROP_REFERENCE_M = 0.015;
+export const GROUND_DROP_GAIN_DB = 1.5;
+export const GROUND_DROP_PITCH_CENTS = 30;
+
+export interface GroundTone {
+  readonly gainDb: number;
+  readonly pitchCents: number;
+}
+
+/** No ground under the foot, or a flat one: the step is the take and nothing else. */
+export const NO_GROUND_TONE: GroundTone = { gainDb: 0, pitchCents: 0 };
+
+/**
+ * The step's tone from the ground it landed on.
+ *
+ * A drop is negative when the foot landed below the last one, and that is the
+ * foot that went into the trough: it is the louder, duller one. The value is
+ * clamped at one reference either way, so a slope the player walks down is not
+ * heard as an ever-deeper hole - it is the wave field this is for, not the
+ * terrain's relief.
+ */
+export const groundToneFor = (ground: { readonly dropM: number } | undefined): GroundTone => {
+  if (ground === undefined || !Number.isFinite(ground.dropM)) return NO_GROUND_TONE;
+  const normalized = Math.max(-1, Math.min(1, ground.dropM / GROUND_DROP_REFERENCE_M));
+  return {
+    gainDb: Number((-normalized * GROUND_DROP_GAIN_DB).toFixed(3)),
+    pitchCents: Number((-normalized * GROUND_DROP_PITCH_CENTS).toFixed(1)),
+  };
+};
+
+/**
  * The level every footstep take is brought to, in dBFS.
  *
  * A footstep is a short transient and the takes come from six libraries: before

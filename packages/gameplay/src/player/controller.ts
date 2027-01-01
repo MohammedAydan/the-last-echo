@@ -66,6 +66,23 @@ export interface FootstepEvent {
    * else needs to know the foot has a blend.
    */
   readonly blend?: { readonly surface: SurfaceType; readonly weight: number };
+  /**
+   * The ground the foot actually landed on, measured at the foot.
+   *
+   * A surface name says what the ground is made of; this says what it did under
+   * this foot. Rippled sand is a metre-wide wave field 1.45 cm high, so one foot
+   * lands on a crest and the next in a trough, and the step that goes down into
+   * the trough is a different sound from the one that lands on top of a crest -
+   * the same sand, a different step. It is measured from the collision world's
+   * own height at the foot position rather than read from the ground's kind, so
+   * a flattened patch of the same sand reads as flat.
+   */
+  readonly ground?: {
+    /** How far this foot landed above (positive) or below the last one, in metres. */
+    readonly dropM: number;
+    /** That drop over the stride: the ground's own slope along the walk, in radians. */
+    readonly slopeRad: number;
+  };
 }
 
 /**
@@ -126,6 +143,8 @@ export class PlayerController {
   private eyeHeight = EYE_HEIGHT_STAND;
   private travelled = 0;
   private strideAccumulator = 0;
+  /** The ground height under the last foot that landed, for the next one to compare with. */
+  private lastStepGroundY: number | null = null;
   /**
    * The stride length the current step is measured against, in metres.
    *
@@ -287,15 +306,36 @@ export class PlayerController {
       // The step is taken on the foot that is about to land, and then the other
       // foot is the next one: the cycle and the events are the same clock.
       this.planted = foot === "left" ? "right" : "left";
+      const position = this.footPosition(foot);
+      const ground = this.groundUnderFoot(position[0], position[2]);
       return {
         surface,
         noise: stepNoise(speed, this.stance),
         side: foot,
-        position: this.footPosition(foot),
+        position,
         eventId: footstepEvent(surface),
+        ...(ground === null ? {} : { ground }),
       };
     }
     return null;
+  }
+
+  /**
+   * The ground under a foot, and how far it moved since the last foot.
+   *
+   * The height comes from the collision world at the foot's own position, which
+   * is where the ground is sampled for the collider too: the wave field under a
+   * foot is the wave field the body stands on. The first step of a walk has no
+   * previous foot to compare with and carries nothing, so a walk that starts on
+   * a crest is not reported as a step that fell.
+   */
+  private groundUnderFoot(x: number, z: number): { readonly dropM: number; readonly slopeRad: number } | null {
+    const height = this.world.heightAt(x, z, this.y + 1);
+    const previous = this.lastStepGroundY;
+    this.lastStepGroundY = height;
+    if (previous === null) return null;
+    const dropM = height - previous;
+    return { dropM, slopeRad: Math.atan2(dropM, Math.max(this.stride, 0.1)) };
   }
 
   /**

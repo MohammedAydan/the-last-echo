@@ -45,6 +45,7 @@ import {
   duckSourceFor,
   isWindBedEvent,
   walkBedFor,
+  groundToneFor,
   windSpeedGainDb,
   windSpeedMps,
   type DuckSource,
@@ -1051,11 +1052,19 @@ export const createAudioRuntime = (options: AudioRuntimeOptions): AudioRuntime =
       void loadBuffer(resolved.assetId);
       return;
     }
+    // The ground the foot landed on, as a tone on top of the take: a foot into a
+    // trough is a little louder and duller than a foot onto a crest.
+    const groundTone = groundToneFor(step.ground);
     const scheduled = scheduleBuffer(
       graph,
       buffer,
       resolved.definition,
-      { position: step.position, gainDb: resolved.gainDb - resolved.definition.gainDb, pitchCents: resolved.pitchCents, occlusion },
+      {
+        position: step.position,
+        gainDb: resolved.gainDb - resolved.definition.gainDb + groundTone.gainDb,
+        pitchCents: resolved.pitchCents + groundTone.pitchCents,
+        occlusion,
+      },
       target.currentTime + 0.005,
     );
     record({
