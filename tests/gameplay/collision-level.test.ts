@@ -18,7 +18,7 @@
  * real one is the defect it is meant to catch, one layer up.
  */
 import { describe, expect, it } from "vitest";
-import { IDLE_INPUT, PLAYER_RADIUS, PlayerController, type PlayerInput } from "@echo/gameplay";
+import { IDLE_INPUT, PLAYER_RADIUS, PlayerController, speedFor, type PlayerInput } from "@echo/gameplay";
 import { supportAt, supportContext, type PlacedProp } from "@echo/support";
 import { buildPlayerWorld } from "../../packages/game-runtime/src/player/collision-world.js";
 import { entityPiece } from "@echo/masonry";
@@ -69,6 +69,16 @@ const walk = (spawn: readonly [number, number, number], yaw: number, seconds: nu
   const [x, y, z] = controller.snapshot().position;
   return { x, y, z };
 };
+
+/**
+ * Walks a distance, not a duration.
+ *
+ * A test that walks "for four seconds" is a test of the controller's speed as much
+ * as of the terrain: when the walk speed was matched to the walk clip, four seconds
+ * stopped covering the same ground. Distance is what these tests mean.
+ */
+const walkMetres = (spawn: readonly [number, number, number], yaw: number, metres: number): { x: number; y: number; z: number } =>
+  walk(spawn, yaw, metres / speedFor("stand", "walk"));
 
 /** A point in a structure's own frame, the way the renderer yaws it. */
 const local = (yawDegrees: number, centre: readonly [number, number], x: number, z: number): readonly [number, number] => {
@@ -158,7 +168,7 @@ describe("the slope the level has", () => {
     const centre: readonly [number, number] = [spoil?.position[0] ?? 0, spoil?.position[2] ?? 0];
     const top = (spoil?.position[1] ?? 0) + (spoil?.size[1] ?? 0);
     const start = [centre[0] - 6, ground(centre[0] - 6, centre[1]), centre[1]] as const;
-    const end = walk(start, -Math.PI / 2, 4);
+    const end = walkMetres(start, -Math.PI / 2, 9);
     console.log(`spoil    top ${top.toFixed(2)} -> reached y ${end.y.toFixed(2)} at x ${end.x.toFixed(2)}`);
     expect(end.y).toBeGreaterThan(top * 0.75);
   });

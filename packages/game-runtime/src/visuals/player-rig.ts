@@ -181,6 +181,38 @@ const STATE_GRAPH = {
 /** The speeds that separate idle, walking and running, in metres per second. */
 const WALK_CEILING = 3.2;
 
+/**
+ * How fast each locomotion clip moves the body on its own, in metres per second.
+ *
+ * Measured from the clips, not assumed: the foot joint's forward travel across one
+ * cycle, doubled for the two steps in a cycle, over the clip's duration.
+ * `Walk_Loop` 2 x 0.642 m in 1.333 s = 0.96, `Jog_Fwd_Loop` 2 x 1.170 m in 0.933 s
+ * = 2.51, `Crouch_Fwd_Loop` 2 x 0.779 m in 2.000 s = 0.78. The root track is a flat
+ * zero in all three, so the clips are in place and this is the whole of their speed.
+ */
+export const CLIP_SPEED = { walk: 0.96, jog: 2.51, crouch: 0.78 } as const;
+
+/**
+ * How far the clips may be sped up or slowed down to match the body.
+ *
+ * Above 1.6 the cadence stops being a walk and becomes a run under a walk's name -
+ * which reads as weightless just as sliding does, only in the other direction. Below
+ * 0.8 the feet start to look like they are wading.
+ *
+ * The clamp is a limit on damage, not a fix: if the controller's speed is raised far
+ * above the clip's, the feet stop sliding but the legs turn over faster than a person
+ * can, and the clamp will happily let that happen. Keeping `SPEEDS` near the clip
+ * speeds is what makes this correct; the clamp only stops it from getting worse.
+ */
+const PLAYBACK_MIN = 0.8;
+const PLAYBACK_MAX = 1.6;
+
+export const playbackRateFor = (speed: number, crouch: boolean): number => {
+  const clip = crouch ? CLIP_SPEED.crouch : speed < WALK_CEILING ? CLIP_SPEED.walk : CLIP_SPEED.jog;
+  const wanted = speed / clip;
+  return Math.max(PLAYBACK_MIN, Math.min(PLAYBACK_MAX, wanted));
+};
+
 export interface PlayerRig {
   /** The entity the whole person hangs off. Its origin is the feet. */
   readonly root: Entity;
@@ -647,10 +679,16 @@ export const createPlayerRig = (app: Application, parent: Entity, camera: Entity
       root.setPosition(position[0], position[1], position[2]);
       root.setEulerAngles(0, (yawRadians * 180) / Math.PI, 0);
       const bucket = speed < 0.15 ? 0 : speed < WALK_CEILING && !options.jogging ? 1 : 2;
+      // The clip is played at the rate the body is actually moving, so the feet land
+      // where the ground is: one stride of animation per stride of ground. A clip
+      // played at its own rate under a body moving faster than it is the slide.
+      const rate = playbackRateFor(speed, options.crouch);
       for (const model of [body, arms]) {
         if (model === null) continue;
         if (bucket !== lastSpeedBucket) model.anim.setInteger("speed", bucket);
         if (options.crouch !== lastCrouch) model.anim.setBoolean("crouch", options.crouch);
+        const layer = model.anim.baseLayer as unknown as { playbackRate?: number } | null;
+        if (layer !== null && layer !== undefined) layer.playbackRate = rate;
       }
       lastSpeedBucket = bucket;
       lastCrouch = options.crouch;

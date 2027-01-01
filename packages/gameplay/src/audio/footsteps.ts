@@ -6,6 +6,10 @@
  */
 import { FOOTSTEP_SURFACES, RUN_TAKE_SPEED, footstepSurfaceRow, type AudioEventId } from "@echo/shared-contracts";
 
+import { SPEEDS } from "../player/movement.js";
+
+const JOG_SPEED = SPEEDS["stand:jog"];
+
 export const SURFACES = ["sand", "stone", "wood", "water", "metal", "gravel", "mud", "rubble", "debris"] as const;
 export type SurfaceType = (typeof SURFACES)[number];
 
@@ -99,6 +103,9 @@ export const footstepEvent = (surface: SurfaceType): AudioEventId => `audio.step
 
 /** Noise the Listener can hear, 0..1. Running is loud; crouching is not. */
 export const stepNoise = (speed: number, stance: "stand" | "crouch"): number => {
-  const base = Math.min(1, speed / 4.4);
+  // Normalised against the jog speed: a full-speed jog is as loud as a step gets,
+  // and that has to be the speed the controller actually jogs at, not a constant
+  // that used to be it.
+  const base = Math.min(1, speed / JOG_SPEED);
   return stance === "crouch" ? base * 0.25 : base;
 };

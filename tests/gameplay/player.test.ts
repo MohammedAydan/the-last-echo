@@ -33,8 +33,8 @@ const run = (controller: PlayerController, frames: number, value: PlayerInput): 
 
 describe("movement model", () => {
   it("uses the documented speeds", () => {
-    expect(speedFor("stand", "walk")).toBe(2.6);
-    expect(speedFor("stand", "jog")).toBe(4.4);
+    expect(speedFor("stand", "walk")).toBe(1.5);
+    expect(speedFor("stand", "jog")).toBe(3.6);
     expect(speedFor("crouch", "walk")).toBe(1.15);
   });
 
