@@ -29,6 +29,10 @@ on:
         description: "Frame height in pixels."
         type: string
         default: "900"
+      frame_flags:
+        description: "Set to 1 to run the frame-flags table instead of any capture: five URL switches, two runs each, one page load per run."
+        type: string
+        default: ""
       params:
         description: "Renderer switches for one frame, e.g. `rig=0`. Separate groups with `;` and every group becomes its own job in the SAME run, on the same commit and the same runner image - which is what makes two frames a comparison rather than two runs. Leave a group empty for the unmodified frame: `;rig=0` is one plain frame and one with the rig off."
         type: string
@@ -53,7 +57,7 @@ jobs:
     name: Capture the level's viewpoints (${{ matrix.part }})
     # `only` selects single frames in the `selected` job below; the whole set is
     # twenty-eight shots and would be twenty-eight questions nobody asked.
-    if: inputs.only == ''
+    if: inputs.only == '' && inputs.frame_flags != '1'
     runs-on: ubuntu-latest
     # Three passes in parallel, split by what a pass is, not by viewpoint
     # index. The cost of this job is twenty-eight `pnpm shots` invocations at
@@ -575,7 +579,7 @@ jobs:
     # by design, and an assert that then fails on frames nobody asked for is noise
     # that reads as a red job - the same shape that let a permanently-red Windows
     # job hide ten real failures behind it.
-    if: always() && inputs.only == ''
+    if: always() && inputs.only == '' && inputs.frame_flags != '1'
     runs-on: ubuntu-latest
     # The asserts need the whole set, which now lives in three artifacts.
     timeout-minutes: 15
@@ -614,7 +618,7 @@ jobs:
   # same runner image, which two dispatches can never guarantee.
   plan:
     name: Plan the selected frames
-    if: inputs.only != ''
+    if: inputs.only != '' && inputs.frame_flags != '1'
     runs-on: ubuntu-latest
     outputs:
       views: ${{ steps.split.outputs.views }}
@@ -678,3 +682,54 @@ jobs:
           path: |
             reports/*.png
             reports/*.txt
+
+  # The frame-flags table. Five URL switches, two runs each, one page load per
+  # run: what each of the scene's switches costs per frame. That is the question
+  # the fill split could not answer - a floor under the frame that no viewport
+  # change moves could be the shadow pass, the clipmap update or the CPU work,
+  # and only one of those is a switch.
+  #
+  # Dispatch only, and never on a pull request: it is instrumentation, it is not
+  # in `pnpm verify`, and a table nobody asked for is a job that fails at 3 a.m.
+  frame-flags:
+    name: Frame flags
+    if: inputs.frame_flags == '1'
+    runs-on: ubuntu-latest
+    # Ten page loads at a boot of forty-odd seconds each on a software
+    # rasteriser, plus a build. Forty leaves room for a slow runner without
+    # hiding a hang.
+    timeout-minutes: 40
+    env:
+      # Google Chrome is preinstalled on the runner image, and the capture tool
+      # reads this rather than guessing which browser is on the box.
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Production web build
+        run: pnpm build
+
+      - name: Five configurations, two runs each
+        run: |
+          set -eu
+          mkdir -p reports
+          pnpm frame-flags 2>&1 | tee reports/frame-flags.txt
+
+      - name: Upload the table
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame-flags
+          path: reports/frame-flags.*

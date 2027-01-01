@@ -22,6 +22,7 @@ import { createSaveRuntime, SaveLoadError, type SaveRuntime } from "./save-runti
 import { createHostSaveStore } from "./save-stores.js";
 import { captureEnvironment } from "./bench/collector.js";
 import { attachCostProbe, type CostProbe } from "./bench/cost.js";
+import { attachOverdrawProbe } from "./bench/overdraw.js";
 import { createShadowBudget } from "./visuals/shadow-budget.js";
 import { bakeSunIntoEquirect, compressSkyHighlights, compositeCirrus, gradeSky, parseRadiance, parseRadianceRgbe, prepareLightingSky, sampleHorizon, sampleSun, scaleRadiance, type HorizonSample, type LinearRgb } from "./visuals/atmosphere.js";
 import { SUN_AZIMUTH_DEG, SUN_ELEVATION_DEG, SUN_SHADOW_DISTANCE, sunDirectionAt, type SunAngles } from "./visuals/site.js";
@@ -1171,6 +1172,11 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   // pays for a number nobody reads. `?cost=1` is a person profiling by hand.
   const costWanted = captureMode || new URLSearchParams(window.location.search).has("cost");
   const cost: CostProbe = attachCostProbe(app, { enabled: costWanted });
+  // Overdraw, on request only: it reads every vertex of every visible mesh, so
+  // it is a measurement someone asked for and not a tax on every boot.
+  if (new URLSearchParams(window.location.search).has("overdraw")) {
+    attachOverdrawProbe(app as unknown as Parameters<typeof attachOverdrawProbe>[0]);
+  }
 
   // Shadow casters by distance: the probe had 589 of 1,144 draw calls in the
   // shadow pass, every mesh in the level casting into a map with no resolution
