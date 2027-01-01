@@ -129,6 +129,18 @@ const main = async (): Promise<void> => {
         try {
           await page.goto(`${DEFAULT_URL}${query}`, { waitUntil: "domcontentloaded" });
           await waitForReady(page, BOOT_TIMEOUT_MS);
+          // Wait for the frames, not for a stopwatch. A fixed settle gave one
+          // usable frame a run: the log holds the frames drawn during the boot
+          // too, so ten of them were warm-up and the eleventh was the whole
+          // sample. The wait is on the log reaching warm-up plus sample.
+          await page.waitForFunction(
+            (want: number) => {
+              const log = (window as unknown as { __ECHO_COST_LOG__?: readonly unknown[] }).__ECHO_COST_LOG__;
+              return (log?.length ?? 0) >= want;
+            },
+            WARMUP + FRAMES,
+            { timeout: 240_000 },
+          );
           await page.waitForTimeout(SETTLE_MS);
           const read = await page.evaluate((frames: number) => {
             // The probe publishes two globals: `__ECHO_COST_LOG__`, the ring of
@@ -155,7 +167,7 @@ const main = async (): Promise<void> => {
               camera: (last["camera"] as string | undefined) ?? null,
               renderer: (window as unknown as { __ECHO_APP__?: { glRenderer?: string } }).__ECHO_APP__?.glRenderer ?? null,
             };
-          }, FRAMES);
+          }, WARMUP + FRAMES);
           // A run that read no frame is not a slow frame, it is no measurement.
           // Say which, by name, instead of leaving a null in a column that reads
           // like a number.
