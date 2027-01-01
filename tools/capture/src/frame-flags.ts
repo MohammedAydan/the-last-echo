@@ -80,13 +80,20 @@ const main = async (): Promise<void> => {
           await waitForReady(page, BOOT_TIMEOUT_MS);
           await page.waitForTimeout(SETTLE_MS);
           const read = await page.evaluate((frames: number) => {
-            const log = (window as unknown as {
-              __ECHO_COST__?: { frames?: readonly Record<string, unknown>[] };
-            }).__ECHO_COST__;
-            const all = log?.frames ?? [];
+            // The probe publishes two globals: `__ECHO_COST_LOG__`, the ring of
+            // the last six hundred frames, and `__ECHO_COST__`, the latest one.
+            // Reading `__ECHO_COST__.frames` found neither - the single frame has
+            // no such field - and every row came back null with no error, which is
+            // a table that looks like a measurement and is not one.
+            const scope = window as unknown as {
+              __ECHO_COST_LOG__?: readonly Record<string, unknown>[];
+              __ECHO_APP__?: { glRenderer?: string };
+            };
+            const all = scope.__ECHO_COST_LOG__ ?? [];
             const tail = all.slice(-frames);
             const last = tail[tail.length - 1] ?? {};
             return {
+              logLength: all.length,
               times: tail.map((entry) => entry["frameTimeMs"]).filter((value): value is number => typeof value === "number"),
               drawCalls: (last["drawCalls"] as number | undefined) ?? null,
               forward: (last["drawCallsForward"] as number | undefined) ?? null,
@@ -97,6 +104,14 @@ const main = async (): Promise<void> => {
               renderer: (window as unknown as { __ECHO_APP__?: { glRenderer?: string } }).__ECHO_APP__?.glRenderer ?? null,
             };
           }, FRAMES);
+          // A run that read no frame is not a slow frame, it is no measurement.
+          // Say which, by name, instead of leaving a null in a column that reads
+          // like a number.
+          if (read.times.length === 0) {
+            throw new Error(
+              `no frame times in __ECHO_COST_LOG__ (log length ${read.logLength}): the cost probe is off or the page never drew`,
+            );
+          }
           rows.push({
             config: config.name,
             run,
