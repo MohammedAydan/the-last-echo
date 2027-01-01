@@ -297,7 +297,11 @@ describe("the surface the level draws", () => {
     expect(samples).toBeGreaterThan(100);
     expect(worstNow).toBeLessThan(0.001);
     // The defect this replaced: the old prop path missed the ripple entirely.
-    expect(worstBefore).toBeGreaterThan(0.02);
+    // The number follows the field's amplitude rather than a constant that goes
+    // stale: it was 2.5 cm when the geometry carried three fine trains and it is
+    // 1.8 cm now that the geometry carries one 5.9 m undulation, so the bound is
+    // stated against the amplitude the field is built with.
+    expect(worstBefore).toBeGreaterThan(DEFAULT_RIPPLES.amplitude * 0.9);
   });
 
   it("hangs the skirt below the surface the player walks on, not across it", () => {
