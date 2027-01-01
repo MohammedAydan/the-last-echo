@@ -37,6 +37,10 @@ on:
         description: "Optional: comma-separated configuration names to run instead of the whole table, e.g. `baseline,rigmat=basic`. Empty runs every configuration."
         type: string
         default: ""
+      frame_series:
+        description: "Set to 1 to run the frame series instead of any capture: one page per configuration, every frame from boot to the end of the ring, with the counters that say whether the scene is growing."
+        type: string
+        default: ""
       params:
         description: "Renderer switches for one frame, e.g. `rig=0`. Separate groups with `;` and every group becomes its own job in the SAME run, on the same commit and the same runner image - which is what makes two frames a comparison rather than two runs. Leave a group empty for the unmodified frame: `;rig=0` is one plain frame and one with the rig off."
         type: string
@@ -61,7 +65,7 @@ jobs:
     name: Capture the level's viewpoints (${{ matrix.part }})
     # `only` selects single frames in the `selected` job below; the whole set is
     # twenty-eight shots and would be twenty-eight questions nobody asked.
-    if: inputs.only == '' && inputs.frame_flags != '1'
+    if: inputs.only == '' && inputs.frame_flags != '1' && inputs.frame_series != '1'
     runs-on: ubuntu-latest
     # Three passes in parallel, split by what a pass is, not by viewpoint
     # index. The cost of this job is twenty-eight `pnpm shots` invocations at
@@ -622,7 +626,7 @@ jobs:
   # same runner image, which two dispatches can never guarantee.
   plan:
     name: Plan the selected frames
-    if: inputs.only != '' && inputs.frame_flags != '1'
+    if: inputs.only != '' && inputs.frame_flags != '1' && inputs.frame_series != '1'
     runs-on: ubuntu-latest
     outputs:
       views: ${{ steps.split.outputs.views }}
@@ -646,7 +650,7 @@ jobs:
   selected:
     name: Frame — ${{ matrix.view }} ${{ matrix.group }}
     needs: plan
-    if: inputs.only != ''
+    if: inputs.only != '' && inputs.frame_series != '1'
     runs-on: ubuntu-latest
     # A frame that hangs holds the slot for everyone else.
     timeout-minutes: 25
@@ -739,3 +743,55 @@ jobs:
         with:
           name: frame-flags
           path: reports/frame-flags.*
+
+  # The frame series. One page per configuration, every frame kept from boot to the
+  # end of the ring, with the counters that say whether the scene is growing.
+  #
+  # A table of switches cannot answer a frame that changes while it runs, and this
+  # build does: seventy milliseconds four seconds after it was ready, two and a third
+  # seconds fifty frames later, same draw counts. The question is no longer which
+  # switch is expensive but what accumulates, and that needs the series and the
+  # counts beside it rather than another column of minima.
+  #
+  # Dispatch only, and never on a pull request: instrumentation, not a check.
+  frame-series:
+    name: Frame series
+    if: inputs.frame_series == '1'
+    runs-on: ubuntu-latest
+    # Two page loads, each bounded at eight minutes of wall clock by the tool, plus
+    # the build. Forty leaves room for a slow runner without hiding a hang.
+    timeout-minutes: 40
+    env:
+      # Google Chrome is preinstalled on the runner image, and the capture tool
+      # reads this rather than guessing which browser is on the box.
+      ECHO_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Production web build
+        run: pnpm build
+
+      - name: The frame series
+        run: |
+          set -eu
+          mkdir -p reports
+          pnpm frame-series 2>&1 | tee reports/frame-series.txt
+
+      - name: Upload the series
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame-series
+          path: reports/frame-series.*

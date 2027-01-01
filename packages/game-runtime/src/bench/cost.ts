@@ -172,6 +172,25 @@ export interface FrameCost {
    */
   readonly rigApi: Readonly<Record<string, unknown>> | null;
   /**
+   * Whether the scene is growing, read every fiftieth frame.
+   *
+   * The frame goes from seventy milliseconds to two and a third seconds with the
+   * draw counts unchanged and the clipmap rebuilding the same seventeen times. That
+   * is not a frame that got expensive, it is a scene that got bigger: entities, mesh
+   * instances, materials, textures, listeners, or a heap that filled. Sampled rather
+   * than read every frame because it walks the whole graph, and null between samples
+   * so a sample can never be mistaken for a frame.
+   */
+  readonly scene: {
+    readonly rootChildren: number;
+    readonly meshInstances: number;
+    readonly materials: number | null;
+    readonly textures: number;
+    readonly listeners: number | null;
+    readonly heapMB: number | null;
+    readonly dtMs: number | null;
+  } | null;
+  /**
    * How many drawn entities sit at each LOD tier, or null when nothing published
    * a tier map. Null is the honest value: a default of {0: frameCount} is a
    * frame count wearing a tier's name, and it survived in reports for a day.
@@ -538,6 +557,77 @@ const rigStats = (root: { children?: readonly unknown[] }): { triangles: number 
   return { triangles, vertices, bones, meshes };
 };
 
+/**
+ * The counters that say whether the scene is growing rather than getting slower.
+ *
+ * A frame that moves from seventy milliseconds to two and a third seconds while the
+ * draw counts and the clipmap rebuild count stay put is not a frame that got
+ * expensive. It is a scene that got bigger, or a list that got longer. These are
+ * cheap enough to read every fiftieth frame and impossible to reconstruct after the
+ * fact: a capture that keeps only the time keeps the symptom and throws away the
+ * evidence.
+ */
+const sceneGrowth = (
+  app: { root: unknown; graphicsDevice: { textures?: Iterable<unknown> } },
+  dtMs: number | null,
+): {
+  rootChildren: number;
+  meshInstances: number;
+  materials: number | null;
+  textures: number;
+  listeners: number | null;
+  heapMB: number | null;
+  dtMs: number | null;
+} => {
+  interface Node {
+    children?: Node[];
+    render?: { meshInstances?: { material?: unknown }[] };
+    _callbacks?: unknown;
+  }
+  let meshInstances = 0;
+  let listeners = 0;
+  let sawListeners = false;
+  const materials = new Set<unknown>();
+  const countHandlers = (callbacks: unknown): number => {
+    if (callbacks instanceof Map) {
+      let total = 0;
+      for (const value of callbacks.values()) total += Array.isArray(value) ? value.length : 0;
+      return total;
+    }
+    if (callbacks !== null && typeof callbacks === "object") {
+      let total = 0;
+      for (const value of Object.values(callbacks as Record<string, unknown>)) total += Array.isArray(value) ? value.length : 0;
+      return total;
+    }
+    return 0;
+  };
+  const visit = (node: Node): void => {
+    for (const instance of node.render?.meshInstances ?? []) {
+      meshInstances += 1;
+      if (instance.material !== undefined && instance.material !== null) materials.add(instance.material);
+    }
+    if (node._callbacks !== undefined) {
+      sawListeners = true;
+      listeners += countHandlers(node._callbacks);
+    }
+    for (const child of node.children ?? []) visit(child);
+  };
+  const root = app.root as Node;
+  visit(root);
+  const memory = (performance as { memory?: { usedJSHeapSize?: number } }).memory;
+  const heap = memory?.usedJSHeapSize;
+  const textures = app.graphicsDevice.textures;
+  return {
+    rootChildren: root.children?.length ?? 0,
+    meshInstances,
+    materials: materials.size,
+    textures: textures === undefined ? 0 : [...textures].length,
+    listeners: sawListeners ? listeners : null,
+    heapMB: typeof heap === "number" ? Math.round(heap / 104857.6) / 10 : null,
+    dtMs,
+  };
+};
+
 const trianglesByGroup = (root: { children?: readonly unknown[] }): Record<string, number> => {
   const groups: Record<string, number> = {};
   interface Node {
@@ -598,6 +688,13 @@ export const attachCostProbe = (app: {
   let last = performance.now();
   let frame = 0;
   let warnedNoTierMap = false;
+  // The game's own delta, not the frame time. A simulation falling behind and a
+  // renderer starving the frame are different problems, and only one of them is
+  // fixed by drawing less.
+  let gameDtMs: number | null = null;
+  (app as unknown as { on?: (event: string, handler: (dt: number) => void) => void }).on?.("update", (dt) => {
+    gameDtMs = typeof dt === "number" ? Math.round(dt * 1000 * 10) / 10 : null;
+  });
 
   const onFrameEnd = (): void => {
     // Nothing is measured unless something asked. A frame that records costs
@@ -684,6 +781,7 @@ export const attachCostProbe = (app: {
       rigBones: rig.bones,
       rigMeshes: rig.meshes,
       rigApi,
+      scene: frame % 50 === 0 || frame < 5 ? sceneGrowth(app, gameDtMs) : null,
       tiers,
       clipmapRebuilds: (scope as unknown as { __ECHO_CLIPMAP__?: { readonly rebuildCount: number } }).__ECHO_CLIPMAP__?.rebuildCount ?? null,
       tierSwitches: (scope as unknown as { __ECHO_SWITCH_TIMES__?: readonly number[] }).__ECHO_SWITCH_TIMES__?.length ?? null,
