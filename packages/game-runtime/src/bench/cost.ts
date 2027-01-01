@@ -172,6 +172,14 @@ export interface FrameCost {
    */
   readonly rigApi: Readonly<Record<string, unknown>> | null;
   /**
+   * What `?hide=` switched off, counted.
+   *
+   * The category a switch names is not evidence that the category exists: a
+   * substring that matches nothing leaves the frame whole, and the row that hides
+   * nothing reads exactly like the row that hides a category and finds it free.
+   */
+  readonly hidden: { readonly patterns: readonly string[]; readonly entities: number; readonly meshes: number } | null;
+  /**
    * Whether the scene is growing, read every fiftieth frame.
    *
    * The frame goes from seventy milliseconds to two and a third seconds with the
@@ -781,6 +789,7 @@ export const attachCostProbe = (app: {
       rigBones: rig.bones,
       rigMeshes: rig.meshes,
       rigApi,
+      hidden: (globalThis as { __ECHO_HIDDEN__?: { patterns: string[]; entities: number; meshes: number } }).__ECHO_HIDDEN__ ?? null,
       scene: frame % 50 === 0 || frame < 5 ? sceneGrowth(app, gameDtMs) : null,
       tiers,
       clipmapRebuilds: (scope as unknown as { __ECHO_CLIPMAP__?: { readonly rebuildCount: number } }).__ECHO_CLIPMAP__?.rebuildCount ?? null,

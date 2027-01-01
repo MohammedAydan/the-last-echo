@@ -37,6 +37,10 @@ on:
         description: "Optional: comma-separated configuration names to run instead of the whole table, e.g. `baseline,rigmat=basic`. Empty runs every configuration."
         type: string
         default: ""
+      frame_flags_runs:
+        description: "Optional: runs per configuration for the frame-flags table. Empty is three; a bisect over eight categories asks for two so it fits in the job's forty minutes."
+        type: string
+        default: ""
       frame_series:
         description: "Set to 1 to run the frame series instead of any capture: one page per configuration, every frame from boot to the end of the ring, with the counters that say whether the scene is growing."
         type: string
@@ -736,6 +740,7 @@ jobs:
       - name: The frame-flags table
         env:
           ECHO_FRAME_FLAGS_ONLY: ${{ inputs.frame_flags_configs }}
+          ECHO_FRAME_FLAGS_RUNS: ${{ inputs.frame_flags_runs }}
         run: |
           set -eu
           mkdir -p reports

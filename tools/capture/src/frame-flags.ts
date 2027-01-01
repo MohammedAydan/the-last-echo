@@ -48,6 +48,18 @@ const CONFIGS: readonly { readonly name: string; readonly query: string; readonl
   { name: "anim=0", query: "anim=0", asks: "the animation graph, with the rig not drawn" },
   { name: "view=third", query: "view=third", asks: "the rig actually drawn, behind the player" },
   { name: "body=off", query: "body=off", asks: "the control: hidden, still loaded" },
+  // One category of the scene per configuration. The frame is 2686 ms at 272 draw
+  // calls and roughly 42% of it is accounted for; the way to find the rest is to
+  // take one part out and measure the same frame, not to rank it from a different
+  // measurement. Each row carries how many entities and meshes it actually hid.
+  { name: "hide=ground", query: "hide=ground", asks: "the ground clipmap" },
+  { name: "hide=sky", query: "hide=sky", asks: "the sky" },
+  { name: "hide=pyramid", query: "hide=pyramid", asks: "the pyramids" },
+  { name: "hide=dune", query: "hide=dune", asks: "the dunes" },
+  { name: "hide=trench", query: "hide=trench", asks: "the trench" },
+  { name: "hide=camp", query: "hide=camp", asks: "the camp" },
+  { name: "hide=prop", query: "hide=prop", asks: "the props" },
+  { name: "hide=player-rig", query: "hide=player-rig", asks: "the player rig" },
 ];
 
 /**
@@ -66,6 +78,7 @@ interface RowFacts {
   readonly rigDrawn: number | null;
   readonly animTicks: number | null;
   readonly cameraActive: boolean | null;
+  readonly hiddenMeshes: number | null;
 }
 
 const EXPECTS: Readonly<Record<string, (row: RowFacts) => string | null>> = {
@@ -80,6 +93,15 @@ const EXPECTS: Readonly<Record<string, (row: RowFacts) => string | null>> = {
     row.rigDrawn === null ? "no rig count" : row.rigDrawn > 0 ? null : "the rig is not drawn in this view",
   "body=off": (row) =>
     row.rigDrawn === null ? "no rig count" : row.rigDrawn === 0 ? null : `the rig is still drawing: ${String(row.rigDrawn)}`,
+  // A category that hid nothing is not a free category, it is a name that does not
+  // exist in this build, and it has to say so rather than report a full frame.
+  ...Object.fromEntries(
+    ["hide=ground", "hide=sky", "hide=pyramid", "hide=dune", "hide=trench", "hide=camp", "hide=prop", "hide=player-rig"].map((name) => [
+      name,
+      (row: RowFacts) =>
+        row.hiddenMeshes === null ? "no hide count" : row.hiddenMeshes > 0 ? null : "hid nothing: the name matches no entity in this build",
+    ]),
+  ),
 };
 
 /**
@@ -98,7 +120,15 @@ if (SELECTED.length === 0) {
   throw new Error(`ECHO_FRAME_FLAGS_ONLY named no configuration: ${ONLY.join(", ")}`);
 }
 
-const RUNS = 3;
+/**
+ * Runs per configuration.
+ *
+ * Three is the default because a frame is a minimum over a machine that is not
+ * idle. A bisect over eight categories is eighty page loads at three runs and does
+ * not fit in the job's forty minutes, so the caller can ask for two: the same
+ * question, one fewer sample of the noise.
+ */
+const RUNS = Number(process.env["ECHO_FRAME_FLAGS_RUNS"] ?? "3") || 3;
 /** Frames read per run, after the boot's own frames have gone by. */
 const FRAMES = 40;
 /**
@@ -155,6 +185,11 @@ interface FrameRow {
   readonly skinUpdates: number | null;
   /** Whether a camera is still enabled up the whole chain. False means an empty frame. */
   readonly cameraActive: boolean | null;
+  /** Meshes `?hide=` switched off, and the entities it matched. */
+  readonly hiddenMeshes: number | null;
+  readonly hiddenEntities: number | null;
+  /** Instances per scene group, so the vocabulary is in the table and not guessed. */
+  readonly drawGroups: Record<string, number> | null;
   /**
    * Console errors, failed requests and 4xx/5xx responses from this run.
    *
@@ -252,6 +287,8 @@ const main = async (): Promise<void> => {
               rig: (last["rigApi"] as Record<string, unknown> | null | undefined) ?? null,
               rebuildSeries: tail.map((entry) => (entry["clipmapRebuilds"] as number | null | undefined) ?? null),
               camera: (last["camera"] as string | undefined) ?? null,
+              hidden: (last["hidden"] as { patterns: string[]; entities: number; meshes: number } | null | undefined) ?? null,
+              drawGroups: (last["drawGroups"] as Record<string, number> | null | undefined) ?? null,
               renderer: (window as unknown as { __ECHO_APP__?: { glRenderer?: string } }).__ECHO_APP__?.glRenderer ?? null,
             };
           }, WARMUP + FRAMES);
@@ -287,6 +324,7 @@ const main = async (): Promise<void> => {
             rigDrawn: rigNumber("drawn"),
             animTicks: rigNumber("animTicks"),
             cameraActive: rigFlag("cameraActive"),
+            hiddenMeshes: read.hidden === null ? null : read.hidden.meshes,
           });
           rows.push({
             config: config.name,
@@ -314,6 +352,9 @@ const main = async (): Promise<void> => {
             animTicks: rigNumber("animTicks"),
             skinUpdates: rigNumber("skinUpdates"),
             cameraActive: rigFlag("cameraActive"),
+            hiddenMeshes: read.hidden === null ? null : read.hidden.meshes,
+            hiddenEntities: read.hidden === null ? null : read.hidden.entities,
+            drawGroups: read.drawGroups,
             consoleErrors: complaints,
             rebuildSeries: read.rebuildSeries,
             camera: read.camera,
@@ -346,6 +387,9 @@ const main = async (): Promise<void> => {
             animTicks: null,
             skinUpdates: null,
             cameraActive: null,
+            hiddenMeshes: null,
+            hiddenEntities: null,
+            drawGroups: null,
             consoleErrors: complaints,
             rebuildSeries: [],
             camera: null,
@@ -372,7 +416,7 @@ const main = async (): Promise<void> => {
 
   console.log(`renderer: ${rows[0]?.renderer ?? "unknown"}`);
   console.log("");
-  console.log("config        flag              run  min ms  p25   p75   n   delta(min)  draws  fwd  shadow  rebuilds  rigTri  rigVert  bones  drawn  ticks  skin  cam  err  page");
+  console.log("config        flag              run  min ms  p25   p75   n   delta(min)  draws  fwd  shadow  rebuilds  rigTri  rigVert  bones  drawn  ticks  skin  cam  hid  err  page");
   for (const config of SELECTED) {
     const pair = rows.filter((row) => row.config === config.name);
     for (const row of pair) {
@@ -382,7 +426,7 @@ const main = async (): Promise<void> => {
           : "-";
       const verdict = row.error !== undefined ? row.error : (row.flag ?? "ok");
       console.log(
-        `${config.name.padEnd(13)} ${verdict.slice(0, 17).padEnd(18)} ${String(row.run).padEnd(4)} ${round(row.minMs).padEnd(7)} ${round(row.p25Ms).padEnd(5)} ${round(row.p75Ms).padEnd(5)} ${String(row.n).padEnd(3)} ${delta.padEnd(11)} ${String(row.drawCalls ?? "-").padEnd(6)} ${String(row.forward ?? "-").padEnd(4)} ${String(row.shadow ?? "-").padEnd(7)} ${String(row.clipmapRebuilds ?? "-").padEnd(10)} ${String(row.rigTriangles ?? "-").padEnd(7)} ${String(row.rigVertices ?? "-").padEnd(8)} ${String(row.rigBones ?? "-").padEnd(6)} ${String(row.rigDrawn ?? "-").padEnd(6)} ${String(row.animTicks ?? "-").padEnd(6)} ${String(row.skinUpdates ?? "-").padEnd(5)} ${String(row.cameraActive ?? "-").padEnd(4)} ${String(row.consoleErrors.length).padEnd(4)} ${row.pageSearch ?? "-"}`,
+        `${config.name.padEnd(13)} ${verdict.slice(0, 17).padEnd(18)} ${String(row.run).padEnd(4)} ${round(row.minMs).padEnd(7)} ${round(row.p25Ms).padEnd(5)} ${round(row.p75Ms).padEnd(5)} ${String(row.n).padEnd(3)} ${delta.padEnd(11)} ${String(row.drawCalls ?? "-").padEnd(6)} ${String(row.forward ?? "-").padEnd(4)} ${String(row.shadow ?? "-").padEnd(7)} ${String(row.clipmapRebuilds ?? "-").padEnd(10)} ${String(row.rigTriangles ?? "-").padEnd(7)} ${String(row.rigVertices ?? "-").padEnd(8)} ${String(row.rigBones ?? "-").padEnd(6)} ${String(row.rigDrawn ?? "-").padEnd(6)} ${String(row.animTicks ?? "-").padEnd(6)} ${String(row.skinUpdates ?? "-").padEnd(5)} ${String(row.cameraActive ?? "-").padEnd(4)} ${String(row.hiddenMeshes ?? "-").padEnd(6)} ${String(row.consoleErrors.length).padEnd(4)} ${row.pageSearch ?? "-"}`,
       );
     }
   }

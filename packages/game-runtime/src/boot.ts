@@ -1162,6 +1162,47 @@ export const mountGame = async (options: BootOptions): Promise<GameHandle> => {
   );
   mark("scene-build");
 
+  // `?hide=<text>` switches off every entity whose name contains the text, and
+  // counts what it removed.
+  //
+  // A frame of 2686 ms at 272 draw calls is not explained by a ranking taken from a
+  // different measurement: the way to say which part of the scene the frame is spent
+  // on is to take one part out and measure the same frame. The count is published
+  // with the switch, because a category name that matches nothing would otherwise
+  // report a full frame as the cost of that category.
+  const hide = new URLSearchParams(window.location.search).get("hide");
+  if (hide !== null && hide.trim() !== "") {
+    const patterns = hide
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter((entry) => entry !== "");
+    let hiddenEntities = 0;
+    let hiddenMeshes = 0;
+    const countMeshes = (node: Entity): number => {
+      const render = (node as Entity).render as unknown as { meshInstances?: unknown[] } | null;
+      let total = render?.meshInstances?.length ?? 0;
+      for (const child of node.children) total += countMeshes(child as unknown as Entity);
+      return total;
+    };
+    const hideWalk = (node: Entity): void => {
+      const name = typeof node.name === "string" ? node.name : "";
+      if (patterns.some((pattern) => name.includes(pattern))) {
+        hiddenEntities += 1;
+        hiddenMeshes += countMeshes(node);
+        node.enabled = false;
+        return;
+      }
+      for (const child of node.children) hideWalk(child as unknown as Entity);
+    };
+    for (const child of scene.root.children) hideWalk(child as unknown as Entity);
+    (globalThis as { __ECHO_HIDDEN__?: { patterns: string[]; entities: number; meshes: number } }).__ECHO_HIDDEN__ = {
+      patterns,
+      entities: hiddenEntities,
+      meshes: hiddenMeshes,
+    };
+    mark(`hide:${hide}`);
+  }
+
   app.on("update", () => {
     status.frameCount += 1;
   });
