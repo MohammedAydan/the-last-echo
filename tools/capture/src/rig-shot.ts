@@ -106,9 +106,12 @@ try {
     };
     await page.evaluate(`(() => { const p = window.__ECHO_PLAYER__; p.setMode('third'); p.setView([0, 0, 6], 0, -6); p.setInput({ forward: true, jog: false }); })()`);
     console.log(`settle walk-pair: ${await settle("Walk")}`);
-    const first = await readProgress();
+    // Read the progress after the screenshot, not before it: a screenshot on this
+    // renderer takes a frame or two, and the number that belongs to the picture is
+    // the one the picture was drawn at.
     const a = `${REPORTS_DIR}/rig-05-walk-step-a.png`;
     await page.screenshot({ path: a });
+    const first = await readProgress();
     console.log(`wrote ${a} at progress ${first === null ? "unknown" : first.toFixed(3)}`);
     const target = first === null ? null : (first + 0.5) % 1;
     let reached = false;
@@ -123,7 +126,16 @@ try {
     console.log(`step: from ${first?.toFixed(3) ?? "?"} to ${target?.toFixed(3) ?? "?"} reached=${String(reached)}`);
     const b = `${REPORTS_DIR}/rig-06-walk-step-b.png`;
     await page.screenshot({ path: b });
-    console.log(`wrote ${b} at progress ${(await readProgress())?.toFixed(3) ?? "unknown"}`);
+    const second = await readProgress();
+    console.log(`wrote ${b} at progress ${second?.toFixed(3) ?? "unknown"}`);
+    // The gap, measured rather than intended: a pair that is not one step apart is
+    // not a pair, and the log is where that is visible instead of the picture.
+    if (first !== null && second !== null) {
+      const gap = (second - first + 1) % 1;
+      console.log(`pair gap: ${gap.toFixed(3)} of a cycle (${(gap * 2).toFixed(2)} steps)`);
+    } else {
+      console.log("pair gap: unknown");
+    }
     console.log("pair done");
   } else if (argument("only", "") === "2") {
     await shot(
@@ -160,4 +172,9 @@ try {
   console.log("rig tree:", state);
 } finally {
   await browser.close();
+  // The preview server keeps the event loop alive, so the process outlives its work:
+  // this tool printed "pair done" and then sat there until the job's forty-five
+  // minute timeout cancelled it, and the frames it had written were never uploaded.
+  server.stop();
+  process.exit(0);
 }
