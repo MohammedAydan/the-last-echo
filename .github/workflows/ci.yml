@@ -164,6 +164,14 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # The audio tests decode the shipped files with ffmpeg rather than trusting
+      # the registry, and the windows image does not ship it: seven tests failed
+      # with `spawnSync ffmpeg ENOENT` on every run. Installing it keeps the
+      # measurement real on Windows instead of skipping the tests there, which
+      # would be the same silence the /tmp path produced.
+      - name: Install ffmpeg
+        run: choco install ffmpeg --no-progress -y
+
       - name: Verify
         run: pnpm verify
 
