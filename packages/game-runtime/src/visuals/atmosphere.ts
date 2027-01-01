@@ -414,20 +414,30 @@ const FAR_FRACTION = 0.93;
  * so little of it on the landmarks that the far ground read at the same
  * saturation as the near ground, which is the complaint that brought it here.
  *
- * Of the object itself, on the squared law: Khafre at 804 m keeps 17 per cent,
- * Khufu at 884 keeps 11, Menkaure at 911 keeps 10, the village at 554 keeps 43,
- * the Sphinx at 391 keeps 65. The far ground at the 1800 m clip ends at 100 per
+ * Of the object itself, on the squared law: Khafre at 804 m keeps 39.8 per cent,
+ * Khufu at 884 keeps 32.8, Menkaure at 911 keeps 30.6, the village at 554 keeps
+ * 64.5, the Sphinx at 391 keeps 80.4. The far ground at the 1800 m clip ends at 100 per
  * cent, so the sky and the ground meet in haze rather than in a hard line. The
- * near field is untouched: 1 per cent at 50 m, 2 at the 75 m plateau edge, and
- * 10 per cent at 200 m, which is the first distance where the air should be
- * seen at all.
+ * near field is untouched: 0.36 per cent at 50 m, 0.8 at the 75 m plateau edge,
+ * and 5.55 per cent at 200 m.
+ *
+ * Why 0.3 and not 0.5. At the old anchor the pyramids were 83 per cent air: a
+ * measured frame put Khafre's body at 226.4 and the sky beside it at 226.4, the
+ * same number to the decimal, so the object had no edge against its own
+ * background. Haze is the only thing that put them there - the sun, the
+ * limestone and the exposure were each checked and cleared - and 0.3 puts 60 per
+ * cent of the air in front of them at 804 m instead of 83. It is not the whole
+ * fix: the lit and shaded faces of a pyramid differ by about 0.4 in radiance
+ * while the air in front of both is 0.96, so most of what separates them has to
+ * come from the face contrast, which is the sun-to-ambient ratio and not this
+ * number. What this buys is that 40 per cent of the object is now the object.
  *
  * The law stays the squared exponential: PlayCanvas keeps exp(-(depth *
- * density)^2), so one density sets the whole curve, and on it 0.00101 gives the
- * 4 per cent at 200 m above without flattening the near field the way plain
- * exponential would at the same reach.
+ * density)^2), so one density sets the whole curve, and on it 0.0011965 gives
+ * the 5.6 per cent at 200 m above without flattening the near field the way
+ * plain exponential would at the same reach.
  */
-export const HAZE_AT_ANCHOR = 0.5;
+export const HAZE_AT_ANCHOR = 0.3;
 export const ANCHOR_DISTANCE = 500;
 
 const HAZE_RECORD = [5, 10, 15, 40, 80, 150, 300, 600, 1200, 1800] as const;
