@@ -9,7 +9,7 @@
 // from the sky's own horizon band, and this file no longer sets it.
 import { BLEND_ADDITIVE, Color, Entity, Mesh, MeshInstance, PRIMITIVE_TRIANGLES, SHADOW_PCF3, StandardMaterial, Vec2, type Application } from "playcanvas";
 import { SHADOW_MAP_SIZE, SHADOW_TEXEL_METRES, shadowNormalOffsetFor } from "./shadow-bias.js";
-import { createRelief, fbm, type Cut } from "@echo/terrain";
+import { createRelief, groundUvWarp, type Cut } from "@echo/terrain";
 import { createTexture } from "./textures.js";
 import type { MaterialLibrary } from "./materials.js";
 import { isTwoSetGround, setSurfaceMetres } from "./materials.js";
@@ -439,33 +439,13 @@ export interface GroundGrid {
 export const DEFAULT_GROUND_GRID: GroundGrid = { size: 16, origin: [0, 0] };
 
 /**
- * How far the ground's uv is pushed sideways, and over what distance.
+ * The uv displacement the clipmap draws with, applied here too.
  *
- * The tile repeats every 1.2 m, and a period the eye can name is a period the eye
- * will find: neighbouring tiles arrive in the same phase, so the pattern lines up
- * across them and the plateau reads as wallpaper however good the sand inside the
- * tile is. Shrinking the tile is the obvious answer and the wrong one - the
- * features inside it shrink with it, so the ripple that gives sand its character
- * mips away at a quarter of the distance.
- *
- * So the tile stays 1.2 m and the ripple stays 13 cm, and the uv is displaced by a
- * noise field that varies over twelve metres: two tiles a metre apart no longer
- * arrive in the same phase, and the period stops being findable without anything
- * inside the tile changing. It is the standard fix, and it costs one fbm per
- * vertex - the mesh is two metres a cell, so that is a smooth field, not a
- * per-pixel cost.
- *
- * The amplitude is a fraction of a tile, in world metres, because the uv this
- * displaces is in world metres: 0.18 m is 15% of a 1.2 m tile.
+ * This path only draws with `?ground=slab`, where it exists to be compared
+ * against the clipmap. A comparison against a ground that is not displaced would
+ * be a comparison of two different surfaces, so both paths call the same
+ * function rather than each carrying its own copy of the constants.
  */
-const GROUND_UV_WARP_METRES = 12;
-const GROUND_UV_WARP_AMPLITUDE = 0.18;
-
-/** The displacement at a world point. Two seeds, so u and v do not move together. */
-export const groundUvWarp = (x: number, z: number): readonly [number, number] => [
-  (fbm(x / GROUND_UV_WARP_METRES, z / GROUND_UV_WARP_METRES, 2, 2, 41.7) - 0.5) * 2 * GROUND_UV_WARP_AMPLITUDE,
-  (fbm(x / GROUND_UV_WARP_METRES + 17.3, z / GROUND_UV_WARP_METRES - 9.1, 2, 2, 73.9) - 0.5) * 2 * GROUND_UV_WARP_AMPLITUDE,
-];
 
 /** One part of the plateau: a PBR set and the world size its maps cover. */
 export interface GroundSurface {

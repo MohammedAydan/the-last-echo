@@ -18,6 +18,7 @@
  * happens to overhang it.
  */
 
+import { fbm } from "./noise.js";
 import type { Cut } from "./relief.js";
 
 export interface ClipmapConfig {
@@ -114,6 +115,33 @@ export const buildClipmap = (options: ClipmapOptions): LevelGeometry[] => {
   return out;
 };
 
+/**
+ * How far the ground's uv is pushed sideways, and over what distance.
+ *
+ * The tile repeats every 1.2 m, and a period the eye can name is a period the eye
+ * will find: neighbouring tiles arrive in the same phase, so the pattern lines up
+ * across them and the plateau reads as wallpaper however good the sand inside the
+ * tile is. Shrinking the tile is the obvious answer and the wrong one - the
+ * features inside it shrink with it, so the ripple that gives sand its character
+ * mips away a quarter of the distance out.
+ *
+ * So the tile stays 1.2 m and the uv is displaced by a noise field that varies
+ * over twelve metres: two tiles a metre apart no longer arrive in the same phase,
+ * and the period stops being findable without anything inside the tile changing.
+ *
+ * Amplitude is in world metres, because the uv this displaces is in world metres.
+ * 0.18 is 15% of a 1.2 m tile. The displacement is a function of the world point,
+ * so two quads that share an edge agree about it along the edge.
+ */
+export const GROUND_UV_WARP_METRES = 12;
+export const GROUND_UV_WARP_AMPLITUDE = 0.18;
+
+/** The uv displacement at a world point. Two seeds, so u and v do not move together. */
+export const groundUvWarp = (x: number, z: number): readonly [number, number] => [
+  (fbm(x / GROUND_UV_WARP_METRES, z / GROUND_UV_WARP_METRES, 2, 2, 41.7) - 0.5) * 2 * GROUND_UV_WARP_AMPLITUDE,
+  (fbm(x / GROUND_UV_WARP_METRES + 17.3, z / GROUND_UV_WARP_METRES - 9.1, 2, 2, 73.9) - 0.5) * 2 * GROUND_UV_WARP_AMPLITUDE,
+];
+
 const buildLevel = (
   options: ClipmapOptions,
   config: ClipmapConfig,
@@ -176,7 +204,10 @@ const buildLevel = (
           const base = positions.length / 3;
           for (const [px, pz] of [[rx0, rz0], [rx1, rz0], [rx0, rz1], [rx1, rz1]] as const) {
             positions.push(px, height(px, pz, cell), pz);
-            uvs.push(px, pz);
+            // Displaced, not resized: the tile is still 1.2 m and the ripple
+            // inside it is still 13 cm. See groundUvWarp.
+            const [warpU, warpV] = groundUvWarp(px, pz);
+            uvs.push(px + warpU, pz + warpV);
           }
           indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
         };
@@ -252,7 +283,17 @@ const buildLevel = (
         const h1 = height(ex1, ez1, cell);
         const base = positions.length / 3;
         positions.push(ex0, h0, ez0, ex1, h1, ez1, ex0, h0 - skirt, ez0, ex1, h1 - skirt, ez1);
-        uvs.push(ex0, ez0, ex1, ez1, ex0, ez0, ex1, ez1);
+        // The skirt is the same surface's grain hanging below the rim, so it is
+        // displaced by the same field: a wall that sampled the undisplaced uv
+        // would restart the pattern along the edge it hangs from.
+        const [skirtWarpU0, skirtWarpV0] = groundUvWarp(ex0, ez0);
+        const [skirtWarpU1, skirtWarpV1] = groundUvWarp(ex1, ez1);
+        uvs.push(
+          ex0 + skirtWarpU0, ez0 + skirtWarpV0,
+          ex1 + skirtWarpU1, ez1 + skirtWarpV1,
+          ex0 + skirtWarpU0, ez0 + skirtWarpV0,
+          ex1 + skirtWarpU1, ez1 + skirtWarpV1,
+        );
         indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
         indices.push(base + 2, base + 1, base, base + 2, base + 3, base + 1);
       }
