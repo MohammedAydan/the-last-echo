@@ -40,8 +40,12 @@ on:
       - "levels/giza/**"
       - "tools/capture/**"
 
+# One run per ref per trigger. Two dispatches on the same ref still cancel each
+# other, which is what a re-dispatch means; a dispatch and the pull request's own
+# run do not, because they are answering different questions and cancelling one
+# to start the other loses the answer nobody asked to lose.
 concurrency:
-  group: render-${{ github.ref }}
+  group: render-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -567,7 +571,11 @@ jobs:
   attach:
     name: Assert the frames exist
     needs: [frames]
-    if: always()
+    # Only when the full set was asked for. On a selected run `frames` is skipped
+    # by design, and an assert that then fails on frames nobody asked for is noise
+    # that reads as a red job - the same shape that let a permanently-red Windows
+    # job hide ten real failures behind it.
+    if: always() && inputs.only == ''
     runs-on: ubuntu-latest
     # The asserts need the whole set, which now lives in three artifacts.
     timeout-minutes: 15
